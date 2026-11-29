@@ -84,3 +84,22 @@ is the preferred future integration; do not duplicate it.
    or publication date alone, never permit the model to approve itself.
    Requalify affected roles when model, runtime, policy, prompt, retrieval
    corpus or evaluation changes. No automatic model updates now.
+
+## Independent review correction
+
+[Independent finding](https://github.com/edithatogo/repository-standards/pull/210#discussion_r4730583286)
+on the original exact head identified an excluded-access observation being
+discarded before reconciliation. Red reproduced seven failing cases/subcases
+(public-to-gated, disabled or private and reverse order, and cross-role
+contradiction). Corrected parser retains excluded identity/access state only
+in memory and never emits it. A conflicting access observation invalidates
+all affected roles, clears their candidates, and prevents healthy coverage;
+stable exclusions remain omitted. Twelve focused synthetic test methods now
+pass locally (Python 3.13.5); compilation passes. Exact corrected tested blobs:
+
+- script: dc86682d0d8c7eae00f1dbe9f2287d2d3e8cea00
+- tests: 789b9d7c0e587982d8b9c3652114467eecb4d67d
+
+Original-head checks and review are historical, not acceptance of corrected
+bytes. Require fresh full hosted checks, independent review of the correction
+and receiving-main API canary; preserve all existing gates.

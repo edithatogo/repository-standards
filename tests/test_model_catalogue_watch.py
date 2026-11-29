@@ -74,6 +74,44 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(report['roles']['coding']['candidates'], [])
         self.assertEqual(report['roles']['coding']['status'], 'revision_conflict')
 
+    def test_access_change_holds_role_in_either_order(self):
+        for field, value in (('gated', 'manual'), ('disabled', True), ('private', True)):
+            for excluded_first in (True, False):
+                with self.subTest(field=field, excluded_first=excluded_first):
+                    def fetch(query, order):
+                        item = row()
+                        if (order == 'createdAt') == excluded_first:
+                            item[field] = value
+                        return json.dumps([item]).encode()
+                    report = catalogue(fetch)
+                    self.assertFalse(report['all_queries_observed'])
+                    self.assertEqual(report['roles']['coding']['status'], 'access_conflict')
+                    self.assertEqual(report['roles']['coding']['candidates'], [])
+                    self.assertNotIn('org/model', json.dumps(report))
+
+    def test_stable_excluded_identity_is_not_reported(self):
+        excluded = row('org/excluded')
+        excluded['gated'] = 'auto'
+        report = catalogue(lambda query, order: json.dumps([row(), excluded]).encode())
+        self.assertTrue(report['all_queries_observed'])
+        self.assertEqual(len(report['roles']['coding']['candidates']), 1)
+        self.assertNotIn('org/excluded', json.dumps(report))
+
+    def test_access_change_across_roles_suppresses_affected_roles(self):
+        def fetch(query, order):
+            if query not in ('coder', 'instruct'):
+                return b'[]'
+            item = row()
+            if query == 'instruct':
+                item['gated'] = 'manual'
+            return json.dumps([item]).encode()
+        report = catalogue(fetch)
+        self.assertFalse(report['all_queries_observed'])
+        for role in ('coding', 'language'):
+            self.assertEqual(report['roles'][role]['status'], 'access_conflict')
+            self.assertEqual(report['roles'][role]['candidates'], [])
+        self.assertNotIn('org/model', json.dumps(report))
+
     def test_untrusted_metadata_not_reflected(self):
         item = row()
         item['tags'] += ['license:bad\n::error::injected', 'arbitrary text']

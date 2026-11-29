@@ -31,14 +31,14 @@ def timestamp(value):
     return datetime.fromisoformat(value[:-1] + '+00:00').isoformat()
 
 
-def parse_page(data):
+def _parse_observations(data):
     if not isinstance(data, bytes) or len(data) > MAX_BYTES:
         raise ValueError('invalid_size')
     items = json.loads(data, object_pairs_hook=unique_object)
     if not isinstance(items, list) or len(items) > LIMIT:
         raise ValueError('invalid_page')
     seen = set()
-    candidates = []
+    observations = []
     for item in items:
         if not isinstance(item, dict):
             raise ValueError('invalid_item')
@@ -52,7 +52,9 @@ def parse_page(data):
         private, gated, disabled = (item.get(k) for k in ('private', 'gated', 'disabled'))
         if type(private) is not bool or type(disabled) is not bool or not (type(gated) is bool or gated in ('auto', 'manual')):
             raise ValueError('unknown_access')
+        access = (private, gated, disabled)
         if private or gated or disabled:
+            observations.append((name.casefold(), access, None))
             continue
         tags = item.get('tags')
         if not isinstance(tags, list) or len(tags) > 1000 or any(not isinstance(t, str) for t in tags):
@@ -61,25 +63,34 @@ def parse_page(data):
         created, modified = timestamp(item.get('createdAt')), timestamp(item.get('lastModified'))
         if datetime.fromisoformat(created) > datetime.fromisoformat(modified):
             raise ValueError('invalid_chronology')
-        candidates.append({'id': name, 'revision': sha, 'created_at': created,
-                           'last_modified': modified, 'declared_licenses': licenses,
-                           'status': 'unqualified'})
-    return candidates
+        candidate = {'id': name, 'revision': sha, 'created_at': created,
+                     'last_modified': modified, 'declared_licenses': licenses,
+                     'status': 'unqualified'}
+        observations.append((name.casefold(), access, candidate))
+    return observations
+
+
+def parse_page(data):
+    return [item for _, _, item in _parse_observations(data) if item is not None]
 
 
 def catalogue(fetch):
     roles = {}
+    access_states, affected_roles = {}, {}
     for role, query in QUERIES.items():
         modes, candidates, conflict = {}, {}, False
         for order in ORDERS:
             try:
-                items = parse_page(fetch(query, order))
+                observations = _parse_observations(fetch(query, order))
             except (ValueError, OSError, RecursionError):
                 modes[order] = 'unavailable'
                 continue
             modes[order] = 'observed'
-            for item in items:
-                key = item['id'].casefold()
+            for key, access, item in observations:
+                access_states.setdefault(key, set()).add(access)
+                affected_roles.setdefault(key, set()).add(role)
+                if item is None:
+                    continue
                 if key in candidates and candidates[key] != item:
                     conflict = True
                 candidates[key] = item
@@ -87,6 +98,13 @@ def catalogue(fetch):
         roles[role] = {'queries': modes, 'query': query,
                        'status': 'revision_conflict' if conflict else 'observed' if complete else 'partial',
                        'candidates': [] if conflict else sorted(candidates.values(), key=lambda i: i['id'])}
+    # Excluded identities are retained only in memory, never in the report.
+    # A changed access state invalidates every role that observed the identity.
+    for key, states in access_states.items():
+        if len(states) > 1:
+            for role in affected_roles[key]:
+                roles[role]['status'] = 'access_conflict'
+                roles[role]['candidates'] = []
     return {'schema_version': 1, 'observed_at': datetime.now(timezone.utc).isoformat(),
             'all_queries_observed': all(r['status'] == 'observed' for r in roles.values()),
             'catalogue_complete': False, 'inference_authorized': False,
