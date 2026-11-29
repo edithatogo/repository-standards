@@ -54,3 +54,7 @@ the first operational target is the existing repository-standards PR backlog, th
 disposable write canaries and opt-in standards_check. Model weights must come from
 Hugging Face and run locally, with no proprietary model APIs. See the respective
 track plans for scope and gates. No new track, rollout or activation is implied.
+
+## 29 November 2026 — estate-wide autonomous engineering extension
+
+The [estate-wide autonomous engineering execution specification](estate-autonomous-engineering-20261129.md) maps observed estate problems to F01–F07 capability owners, a shared work/evidence lifecycle, model roles, independent monitoring, drift and gated delivery. It reuses the merged #203–#207 telemetry and provenance increments, preserves #196/#202 holds and issue #192 scope, and introduces no parallel control plane or activation. Proposed checklist items remain open until their track owners record actual acceptance.
