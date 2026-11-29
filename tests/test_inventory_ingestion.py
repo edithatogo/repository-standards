@@ -134,6 +134,22 @@ class InventoryIngestionTests(unittest.TestCase):
         self.assertEqual(provider.downloads, [])
         self.assertFalse(result['all_target_snapshots_recorded'])
 
+    def test_metadata_only_ingestion_accepts_two_reviewed_generations_without_promoting_trust(self):
+        pins = dict(PINS)
+        path = '.github/workflows/pr-integration-plan.yml'
+        pins[path] = ('a' * 40, PINS[path])
+        provider = Provider(sample())
+        result = ingest(provider.get, provider.download, self.db, repository=REPO,
+                        repository_id=7, workflow_id=22, start=START, end=END, producer_pins=pins)
+        self.assertTrue(result['all_target_snapshots_recorded'])
+        self.assertFalse(result['attestation_verified'])
+        for value in ((), tuple('a' * 40 for _ in range(3)), ['a' * 40], ('bad',)):
+            with self.subTest(value=value):
+                pins[path] = value
+                with self.assertRaises(CoverageError):
+                    ingest(provider.get, provider.download, self.db, repository=REPO,
+                           repository_id=7, workflow_id=22, start=START, end=END, producer_pins=pins)
+
     def test_rerun_or_artifact_expiry_during_download_cannot_commit(self):
         for attribute in ('rerun', 'artifact_drift'):
             with self.subTest(attribute=attribute):

@@ -11,10 +11,13 @@ from inventory_coverage import CoverageError, _matches, _time, gh_get, gh_read, 
 from inventory_snapshot_ledger import MAX_ARCHIVE, SnapshotError, inspect_snapshot, record_snapshot, snapshot_history
 
 
-# Reviewed producer components at receiving main 499f1943. These are Git blob
-# identities, not a signature or a complete execution dependency closure.
+# Reviewed component Git blobs, not a complete execution dependency closure.
+# Metadata-only ingestion supports both reviewed producer generations without
+# claiming signature verification. The signed consumer permits only the latter.
+LEGACY_WORKFLOW_SHA = '45ff955b20a525265859f8d83c2694c681aa7970'
+SIGNED_WORKFLOW_SHA = 'd0bdf2318a9baa85ed1a957b20569aac11edafb4'
 PRODUCER_PINS = {
-    '.github/workflows/pr-integration-plan.yml': '45ff955b20a525265859f8d83c2694c681aa7970',
+    '.github/workflows/pr-integration-plan.yml': (LEGACY_WORKFLOW_SHA, SIGNED_WORKFLOW_SHA),
     'scripts/pr_integration_plan.py': '54f77f214efe560bcaa9a653f77c7d86299fb827',
     'tests/test_pr_integration_plan.py': '34e8d2a52491d09b907f4d35aff1c70490cea94c',
 }
@@ -28,9 +31,10 @@ ARTIFACT_FIELDS = ('id', 'name', 'expired', 'size_in_bytes', 'digest', 'created_
 
 def _producer_pinned(get, repository, revision, pins):
     for path, expected in pins.items():
+        approved = (expected,) if isinstance(expected, str) else expected
         source = get(f'repos/{repository}/contents/{path}', {'ref': revision})
         if (not isinstance(source, dict) or source.get('type') != 'file'
-                or source.get('path') != path or source.get('sha') != expected):
+                or source.get('path') != path or source.get('sha') not in approved):
             return False
     return True
 
@@ -56,7 +60,10 @@ def ingest(get, download, db, *, repository, repository_id, workflow_id, start, 
     against observed provider metadata, not producer signatures or full history.
     """
     if (not isinstance(producer_pins, dict) or set(producer_pins) != set(PRODUCER_PINS)
-            or any(not _matches(value, r'[0-9a-f]{40}') for value in producer_pins.values())):
+            or any(not (_matches(value, r'[0-9a-f]{40}') or
+                        isinstance(value, tuple) and 1 <= len(value) <= 2 and
+                        all(_matches(pin, r'[0-9a-f]{40}') for pin in value))
+                   for value in producer_pins.values())):
         raise CoverageError('invalid_producer_pins')
     coverage, candidates = observe(get, repository=repository, repository_id=repository_id,
                                    workflow_id=workflow_id, start=start, end=end)
@@ -119,7 +126,7 @@ def ingest(get, download, db, *, repository, repository_id, workflow_id, start, 
             'historical_attempts_complete': False, 'write_authorized': False}
 
 
-def canary(get, download, **context):
+def canary(get, download, *, ingester=ingest, **context):
     """Qualify private file lifecycle within one runner, then delete its private data."""
     from inventory_private_store import StoreError, backup_store, open_store, restore_store
 
@@ -133,7 +140,7 @@ def canary(get, download, **context):
                     'snapshots': None, 'scope': 'ephemeral_runner'}
         try:
             with open_store(live) as db:
-                report = ingest(get, download, db, **context)
+                report = ingester(get, download, db, **context)
                 expected = snapshot_history(db, repository_id=context['repository_id'])
                 recovery['snapshots'] = len(expected)
                 receipt = backup_store(db, backups)
