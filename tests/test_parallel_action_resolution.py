@@ -17,6 +17,7 @@ class ParallelActionResolutionTests(unittest.TestCase):
         client = Mock()
         client.tree.return_value = [{"type": "blob", "path": ".github/workflows/ci.yml"}]
         client.text.return_value = "\n".join(f"  uses: {ref}" for ref in refs)
+        client.texts.return_value = [client.text.return_value]
         client.get.return_value = []
         return client
 
