@@ -28,9 +28,24 @@ track owners retain their work.
   Those skips do not establish scanner execution; final-byte checks are recorded
   in the coordinating PR.
 - [x] Publish [coordinating draft #155](https://github.com/edithatogo/repository-standards/pull/155).
-- [ ] Observe the coordinating draft's final-head hosted policy/privacy checks.
+- [x] Observe the original coordinator head's hosted policy/privacy checks.
+  Head `d6834063af98b41e50c3d93ff0e911a3035153cf` passed
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/44609993510),
+  [privacy](https://github.com/edithatogo/repository-standards/actions/runs/44609993624),
+  [workflow security](https://github.com/edithatogo/repository-standards/actions/runs/44609993983)
+  and [CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/44609984816).
+  These completed on 20 November 2026 AEST and were rechecked on 29 November.
 - [ ] Reconcile consumer full gates, branch integration and receiving-main
   receipts before any rollout-acceptance claim or archival.
+
+## Current-base reconciliation — 29 November 2026
+
+The coordinator is being reconciled with central main
+`041a5063c6f2f6c69a7ab0ad850a33c9ef2929e6`. The ledger retains its explicit
+19 November observation window; its consumer statuses have not been promoted
+from those historical receipts. A changed coordinator head needs fresh hosted
+checks before integration. Consumer acceptance and receiving-main qualification
+remain open independently of merging this documentation.
 
 ## Admission and handoff
 
