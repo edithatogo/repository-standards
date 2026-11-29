@@ -63,7 +63,7 @@ jobs:
             env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" \
             HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
             PYTHONPATH="$GITHUB_WORKSPACE/reference/scripts" \
-            timeout 180 "$RUNNER_TEMP/model-venv/bin/python" \
+            timeout --kill-after=5s 180s "$RUNNER_TEMP/model-venv/bin/python" \
             "$GITHUB_WORKSPACE/scripts/integration_model_benchmark.py" \
             --assets "$RUNNER_TEMP/model-assets" --revision "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/model-evidence/receipt.json"

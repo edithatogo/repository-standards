@@ -133,3 +133,40 @@ current-head review and checks. No additional model experiment until this
 integration gate is resolved. Future conflict and repair fixtures are synthetic
 only under the owner's 27 November scope; no historical live PR replay, App
 writes, automatic merges, or estate rollout.
+
+### 29 November 2026 — timeout correction prepared for distinct security review
+
+The supplementary [exact-head finding on #196](https://github.com/edithatogo/repository-standards/pull/196#issuecomment-7254679867)
+showed that plain `timeout 180` did not force termination of a process ignoring
+SIGTERM. The existing 15-minute job deadline remained an outer bound. This
+candidate changes the command to `timeout --kill-after=5s 180s`: request TERM at
+the 180-second inference deadline, then KILL after a five-second grace period
+if the monitored process remains running.
+
+Three native tests derive their timeout argv from the actual workflow, scale
+only its durations by 1/100, and use harmless synthetic processes. They verify
+ordinary success/failure exit codes and output, a TERM-ignoring child, and a
+TERM-ignoring parent/descendant process group. Both forced-termination cases
+failed against the original command, with bounded independent test cleanup;
+all three passed after the correction on CPython 3.15.2 and GNU coreutils 9.7.
+A fourth regression covers fixture cleanup when the monitored parent exits
+before a descendant holding captured pipes: it failed before the helper was
+corrected to kill its owned group and drain/reap even after its leader exits.
+The production timeout does not supervise descendants that outlive an
+already-exited monitored parent, arbitrary descendants that escape its process
+group, or replace container/resource isolation.
+
+Preparation reconciles the candidate with receiving main
+`4ce58e23c1312d7b6d2b7c03a604d31963753172`. Publish the corrected source on a
+separate review branch first: moving the active #196 PR head would trigger its
+model workflow. This preparation does not change that active head or its
+distinct security-review hold. The exact candidate, full policy-suite result,
+source parity and remaining review requirements are recorded under #192/#196.
+No model assets, inference or workflow dispatch are part of this preparation.
+
+The historical asset/checksum/fixture pins and advisory output remain intact.
+The top-level-only dependency installation and network-namespace isolation in
+this held workflow still need the later #219 hash-lock/container controls before
+an untrusted repair lane. The successful #219/#220 receipts are separate and do
+not authorize this candidate. Preserve #195's failed receipt, #202's submitted
+approval hold, F01/private-storage prerequisites and all writer/rollout gates.
