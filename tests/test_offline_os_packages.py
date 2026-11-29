@@ -207,20 +207,72 @@ class OSPackageTests(unittest.TestCase):
         with self.assertRaises(MODULE.PreparationError):
             MODULE.read_catalog(self.source / MODULE.CATALOG)
 
+    def test_snapshot_source_preserves_package_and_receipt_verification(self):
+        package = self.catalog["packages"][0]
+        package["version"] = "1.0-1+security1"
+        package["filename"] = "zlib1g_1.0-1+security1_amd64.deb"
+        package["url"] = ("https://snapshot.debian.org/file/" + "a" * 40
+                          + "/zlib1g_1.0-1%2Bsecurity1_amd64.deb")
+        self.write_catalog()
+        status, receipt = self.invoke()
+        self.assertEqual((status, receipt["status"]), (0, "prepared"))
+        prepared = self.root / "prepared" / "debs" / package["filename"]
+        self.assertEqual(prepared.read_bytes(), self.payloads["zlib1g"])
+        self.assertEqual(MODULE.digest(prepared), package["sha256"])
+        self.assertTrue(any(c[:2] == ["dpkg-deb", "--field"]
+                            and Path(c[2]).name == package["filename"] for c in self.calls))
+        self.assertFalse(any(c[:2] == ["dpkg", "--install"] for c in self.calls))
+
+    def test_snapshot_catalog_rejects_mutable_ambiguous_and_untrusted_urls(self):
+        package = self.catalog["packages"][0]
+        package["version"] = "1.0-1+security1"
+        package["filename"] = "zlib1g_1.0-1+security1_amd64.deb"
+        good = ("https://snapshot.debian.org/file/" + "a" * 40
+                + "/zlib1g_1.0-1%2Bsecurity1_amd64.deb")
+        invalid = [
+            good.replace("https://", "http://"),
+            good.replace("snapshot.debian.org", "snapshot.debian.org.example.invalid"),
+            good.replace("snapshot.debian.org", "user@snapshot.debian.org"),
+            good.replace("snapshot.debian.org", "snapshot.debian.org:443"),
+            good.replace("/file/" + "a" * 40, "/archive/debian/latest"),
+            good.replace("/file/" + "a" * 40, "/archive/debian/20261121T000000Z"),
+            good.replace("a" * 40, "a" * 39),
+            good.replace("a" * 40, "g" * 40),
+            good.replace("a" * 40, "latest"),
+            good.replace("/file/", "/file//"),
+            good.replace("%2B", "+"),
+            good.replace("%2B", "%252B"),
+            good.replace("zlib1g_", "libatomic1_"),
+            good.replace("zlib1g_", "../zlib1g_"),
+            good.replace("zlib1g_", "%2E%2E%2Fzlib1g_"),
+            good + "?download=1",
+            good + "#fragment",
+        ]
+        for url in invalid:
+            with self.subTest(url=url):
+                package["url"] = url
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
+
     def test_download_size_hash_and_https_redirect_fail_closed(self):
         package = self.catalog["packages"][0]
         good = self.payloads[package["name"]]
-        for payload, url in ((good[:-1], package["url"]), (good + b"x", package["url"]),
-                             (b"x" * len(good), package["url"]),
-                             (good, "http://example.invalid/file")):
-            with self.subTest(payload=payload, url=url):
-                response = io.BytesIO(payload)
-                response.geturl = lambda: url
-                target = self.root / "download.deb"
-                with patch.object(MODULE.urllib.request, "urlopen", return_value=response):
-                    with self.assertRaises(MODULE.PreparationError):
-                        MODULE.download(package, target)
-                self.assertFalse(target.exists())
+        sources = [package["url"], "https://snapshot.debian.org/file/" + "a" * 40
+                   + "/" + package["filename"]]
+        for source in sources:
+            package["url"] = source
+            for payload, url in ((good[:-1], source), (good + b"x", source),
+                                 (b"x" * len(good), source),
+                                 (good, "http://example.invalid/file")):
+                with self.subTest(source=source, payload=payload, url=url):
+                    response = io.BytesIO(payload)
+                    response.geturl = lambda: url
+                    target = self.root / "download.deb"
+                    with patch.object(MODULE.urllib.request, "urlopen", return_value=response):
+                        with self.assertRaises(MODULE.PreparationError):
+                            MODULE.download(package, target)
+                    self.assertFalse(target.exists())
 
     def test_existing_destination_is_never_removed_by_download_failure(self):
         target = self.root / "existing.deb"

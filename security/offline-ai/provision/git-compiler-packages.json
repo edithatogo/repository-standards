@@ -270,7 +270,7 @@
       "version": "2.41-12+deb13u4",
       "architecture": "amd64",
       "filename": "libc6-dev_2.41-12+deb13u4_amd64.deb",
-      "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6-dev_2.41-12+deb13u4_amd64.deb",
+      "url": "https://snapshot.debian.org/file/f3859a3c0528bb85c746a18270793b295d2c80dc/libc6-dev_2.41-12%2Bdeb13u4_amd64.deb",
       "size_bytes": 1994660,
       "sha256": "1fda734dabcd80b77266a09ab62b0f1e3e16d8091db62899890b2200745632a2"
     },

@@ -192,6 +192,30 @@ resulting scanner's own eight controls, SPDX inventory and complete all-layer
 vulnerability results before approving it. Include retained base-layer records
 and findings outside these seven patches in that review.
 
+## Recovery of a pinned compiler package — 29 November 2026
+
+The [receiving-head image run](https://github.com/edithatogo/repository-standards/actions/runs/46267234409)
+prepared the five runtime packages, then failed while downloading the separate
+Git compiler closure. Its retained receipt records the `downloads` stage.
+The pinned `libc6-dev_2.41-12+deb13u4_amd64.deb` URL now returns HTTP 404 from
+the Debian mirror. The other 38 compiler URLs returned HTTP 200 during the
+bounded availability check; that check did not reverify their payload hashes.
+
+The catalog now selects the [same package from Debian Snapshot](https://snapshot.debian.org/file/f3859a3c0528bb85c746a18270793b295d2c80dc/libc6-dev_2.41-12%2Bdeb13u4_amd64.deb).
+The downloaded file retains the locked size of 1,994,660 bytes and SHA-256
+`1fda734dabcd80b77266a09ab62b0f1e3e16d8091db62899890b2200745632a2`.
+`dpkg-deb` independently reported package `libc6-dev`, version
+`2.41-12+deb13u4` and architecture `amd64`. No package version, byte hash,
+compiler dependency or installed base requirement changed.
+
+Only the official Snapshot host's content-addressed `/file/<40-hex-key>/`
+form with the exact encoded package filename is admitted. The SHA-1 path is a
+retrieval key; the existing SHA-256, size and package-identity checks remain the
+integrity gates. Mutable archive selectors, extra URL fields and alternate hosts
+are rejected. The OpenSSL compiler catalog retains its explicit binding to the
+updated Git compiler catalog. Fresh source and image checks remain required;
+historical image passes do not qualify this repaired acquisition path.
+
 ## Source acquisition and lock review
 
 This directory separates online acquisition of pinned public assets from offline image construction and real qualification. Preparation never registers a runner or declares an image qualified.

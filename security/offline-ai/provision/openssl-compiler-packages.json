@@ -5,7 +5,7 @@
   "architecture": "amd64",
   "base_image": "docker.io/library/python@sha256:fd2aef5e0d8438208de9fe154ab5b331a2428fc0c9838d41611e611fd7a80d85",
   "base_stage": "git-compiler",
-  "base_catalog_sha256": "b300c7ddf6bbb026c572aa5fb9f3bdff4c5d58863b8ceb499a84a653af0acd62",
+  "base_catalog_sha256": "626d96f1d0633039022efdf6bc451d67f4b60ebd91820bf2358dceb102c0c2fb",
   "base_status_sha256": "1fd9aad0beca79aded656ff0bc3e65e587c5ce0035b72c778d553bff14df24dc",
   "dependency_policy": "Debian-signed APT release and package indexes, amd64, no Recommends",
   "required_roots": [
