@@ -70,7 +70,7 @@ class ReusableCiSecurityTests(unittest.TestCase):
                 self.assertEqual(upload['steps'][0]['with'].get('submodules'), 'false')
                 download = upload['steps'][1]['with']
                 self.assertEqual(download['artifact-ids'],
-                                 '${{ needs.test.outputs.coverage-artifact-id }}')
+                                 "${{ needs.test.outputs.coverage-artifact-id || '0' }}")
                 self.assertEqual(download['path'], '${{ runner.temp }}/ci-coverage')
                 self.assertEqual(download['digest-mismatch'], 'error')
                 for key in ('github-token', 'repository', 'run-id', 'pattern'):
