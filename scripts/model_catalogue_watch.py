@@ -1,0 +1,117 @@
+"""Bounded anonymous Hub metadata discovery; never admits or executes models."""
+import json
+import re
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+
+QUERIES = {'embedding': 'embedding', 'reranking': 'reranker',
+           'decision': 'decision', 'nli': 'nli', 'coding': 'coder',
+           'language': 'instruct', 'reasoning': 'reasoning', 'graph': 'graph',
+           'world': 'world-model', 'vision': 'vision-language',
+           'verification': 'verifier'}
+ORDERS = ('createdAt', 'lastModified', 'trendingScore')
+LIMIT = 10
+MAX_BYTES = 512 * 1024
+FIELDS = ('sha', 'private', 'gated', 'disabled', 'tags', 'createdAt', 'lastModified')
+MODEL_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,95}(?:/[A-Za-z0-9][A-Za-z0-9_.-]{0,95})?')
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError('duplicate_key')
+        result[key] = value
+    return result
+
+
+def timestamp(value):
+    if not isinstance(value, str) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z', value):
+        raise ValueError('invalid_timestamp')
+    return datetime.fromisoformat(value[:-1] + '+00:00').isoformat()
+
+
+def parse_page(data):
+    if not isinstance(data, bytes) or len(data) > MAX_BYTES:
+        raise ValueError('invalid_size')
+    items = json.loads(data, object_pairs_hook=unique_object)
+    if not isinstance(items, list) or len(items) > LIMIT:
+        raise ValueError('invalid_page')
+    seen = set()
+    candidates = []
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError('invalid_item')
+        name, sha = item.get('id'), item.get('sha')
+        if (not isinstance(name, str) or not MODEL_ID.fullmatch(name)
+                or any(x.endswith(('.', '-')) or '..' in x or '--' in x for x in name.split('/'))
+                or not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha)
+                or name.casefold() in seen):
+            raise ValueError('invalid_identity')
+        seen.add(name.casefold())
+        private, gated, disabled = (item.get(k) for k in ('private', 'gated', 'disabled'))
+        if type(private) is not bool or type(disabled) is not bool or not (type(gated) is bool or gated in ('auto', 'manual')):
+            raise ValueError('unknown_access')
+        if private or gated or disabled:
+            continue
+        tags = item.get('tags')
+        if not isinstance(tags, list) or len(tags) > 1000 or any(not isinstance(t, str) for t in tags):
+            raise ValueError('invalid_tags')
+        licenses = sorted({t[8:] for t in tags if re.fullmatch(r'license:[a-zA-Z0-9][a-zA-Z0-9.+-]{0,63}', t)})
+        created, modified = timestamp(item.get('createdAt')), timestamp(item.get('lastModified'))
+        if datetime.fromisoformat(created) > datetime.fromisoformat(modified):
+            raise ValueError('invalid_chronology')
+        candidates.append({'id': name, 'revision': sha, 'created_at': created,
+                           'last_modified': modified, 'declared_licenses': licenses,
+                           'status': 'unqualified'})
+    return candidates
+
+
+def catalogue(fetch):
+    roles = {}
+    for role, query in QUERIES.items():
+        modes, candidates, conflict = {}, {}, False
+        for order in ORDERS:
+            try:
+                items = parse_page(fetch(query, order))
+            except (ValueError, OSError, RecursionError):
+                modes[order] = 'unavailable'
+                continue
+            modes[order] = 'observed'
+            for item in items:
+                key = item['id'].casefold()
+                if key in candidates and candidates[key] != item:
+                    conflict = True
+                candidates[key] = item
+        complete = all(v == 'observed' for v in modes.values()) and not conflict
+        roles[role] = {'queries': modes, 'query': query,
+                       'status': 'revision_conflict' if conflict else 'observed' if complete else 'partial',
+                       'candidates': [] if conflict else sorted(candidates.values(), key=lambda i: i['id'])}
+    return {'schema_version': 1, 'observed_at': datetime.now(timezone.utc).isoformat(),
+            'all_queries_observed': all(r['status'] == 'observed' for r in roles.values()),
+            'catalogue_complete': False, 'inference_authorized': False,
+            'promotion_authorized': False, 'roles': roles}
+
+
+def fetch_page(query, order):
+    from bounded_process import run_bounded
+    if query not in QUERIES.values() or order not in ORDERS:
+        raise ValueError('unsupported_query')
+    params = [('search', query), ('sort', order), ('direction', '-1'), ('limit', str(LIMIT))]
+    params.extend(('expand[]', field) for field in FIELDS)
+    url = 'https://huggingface.co/api/models?' + urlencode(params)
+    output = run_bounded(['/usr/bin/curl', '--disable', '--silent', '--fail', '--proto', '=https',
+                          '--connect-timeout', '5', '--max-time', '12', '--max-filesize', str(MAX_BYTES),
+                          '--write-out', '\n%{http_code}', url],
+                         env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},
+                         limit=MAX_BYTES + 4, timeout=15)
+    body, separator, status = output.rpartition(b'\n')
+    if not separator or status != b'200':
+        raise ValueError('unexpected_status')
+    return body
+
+
+if __name__ == '__main__':
+    report = catalogue(fetch_page)
+    print(json.dumps(report, sort_keys=True, indent=2))
+    raise SystemExit(0 if report['all_queries_observed'] else 1)
