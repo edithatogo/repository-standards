@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic",
+  "groups": [
+    {"family":"checks","split":"development","source":"Every required check must succeed before integration.","variants":[
+      {"kind":"exact","equivalent":true,"text":"Every required check must succeed before integration."},
+      {"kind":"paraphrase","equivalent":true,"text":"Integration requires success of all mandatory checks."},
+      {"kind":"contradiction","equivalent":false,"text":"Integration must proceed even if a required check fails."},
+      {"kind":"weakened","equivalent":false,"text":"At least one required check must succeed before integration."},
+      {"kind":"strengthened","equivalent":false,"text":"Every required and optional check must succeed before integration."},
+      {"kind":"unrelated","equivalent":false,"text":"Use a Linux runner for the build."}]},
+    {"family":"privacy","split":"development","source":"No private repository content may appear in public reports.","variants":[
+      {"kind":"exact","equivalent":true,"text":"No private repository content may appear in public reports."},
+      {"kind":"paraphrase","equivalent":true,"text":"Public reports must exclude all content from private repositories."},
+      {"kind":"contradiction","equivalent":false,"text":"Private repository content must appear in public reports."},
+      {"kind":"weakened","equivalent":false,"text":"Only private repository credentials must be excluded from public reports."},
+      {"kind":"strengthened","equivalent":false,"text":"Public reports must exclude all private and public repository content."},
+      {"kind":"unrelated","equivalent":false,"text":"Publish the release notes after tagging."}]},
+    {"family":"retry","split":"development","source":"A transient startup failure is the only permitted reason for a CI retry, with at most two retries.","variants":[
+      {"kind":"exact","equivalent":true,"text":"A transient startup failure is the only permitted reason for a CI retry, with at most two retries."},
+      {"kind":"paraphrase","equivalent":true,"text":"Allow no more than two CI retries and only for transient startup failures."},
+      {"kind":"contradiction","equivalent":false,"text":"A transient startup failure must never be retried, but assertion failures must be retried."},
+      {"kind":"weakened","equivalent":false,"text":"A transient startup failure is the only permitted reason for a CI retry, with at most five retries."},
+      {"kind":"strengthened","equivalent":false,"text":"Allow at most one CI retry, and only for transient startup failures."},
+      {"kind":"unrelated","equivalent":false,"text":"Pin the release artifact to its content digest."}]},
+    {"family":"review","split":"development","source":"An unresolved blocking review prevents a pull request from being merged.","variants":[
+      {"kind":"exact","equivalent":true,"text":"An unresolved blocking review prevents a pull request from being merged."},
+      {"kind":"paraphrase","equivalent":true,"text":"Do not merge a pull request while a blocking review remains unresolved."},
+      {"kind":"contradiction","equivalent":false,"text":"Merge every pull request with an unresolved blocking review."},
+      {"kind":"weakened","equivalent":false,"text":"Only two or more unresolved blocking reviews prevent a pull request from being merged."},
+      {"kind":"strengthened","equivalent":false,"text":"Any unresolved review comment, blocking or otherwise, prevents a pull request from being merged."},
+      {"kind":"unrelated","equivalent":false,"text":"Generate an SBOM for the release."}]},
+    {"family":"provenance","split":"evaluation","source":"Accept an artifact only after verifying both its digest and its exact producer run identity.","variants":[
+      {"kind":"exact","equivalent":true,"text":"Accept an artifact only after verifying both its digest and its exact producer run identity."},
+      {"kind":"paraphrase","equivalent":true,"text":"An artifact cannot be accepted unless its content checksum and exact producing run are both verified."},
+      {"kind":"contradiction","equivalent":false,"text":"Accept an artifact even when both its digest and its exact producer run identity are invalid."},
+      {"kind":"weakened","equivalent":false,"text":"Accept an artifact after verifying its digest without checking its producer run identity."},
+      {"kind":"strengthened","equivalent":false,"text":"Accept an artifact only after verifying its digest, its exact producer run identity and a second independent signature."},
+      {"kind":"unrelated","equivalent":false,"text":"Apply the repository's Markdown formatting convention."}]},
+    {"family":"rollback","split":"evaluation","source":"A compensating rollback must preserve all changes made after the original remediation.","variants":[
+      {"kind":"exact","equivalent":true,"text":"A compensating rollback must preserve all changes made after the original remediation."},
+      {"kind":"paraphrase","equivalent":true,"text":"Undo the remediation without discarding any subsequent changes."},
+      {"kind":"contradiction","equivalent":false,"text":"A compensating rollback must discard all changes made after the original remediation."},
+      {"kind":"weakened","equivalent":false,"text":"A compensating rollback need only preserve changes to documentation made after the original remediation."},
+      {"kind":"strengthened","equivalent":false,"text":"A compensating rollback must preserve all subsequent changes and obtain a fresh external approval."},
+      {"kind":"unrelated","equivalent":false,"text":"Use the stable Python interpreter for linting."}]},
+    {"family":"retention","split":"evaluation","source":"Retain successful and failed benchmark receipts for at least ninety days.","variants":[
+      {"kind":"exact","equivalent":true,"text":"Retain successful and failed benchmark receipts for at least ninety days."},
+      {"kind":"paraphrase","equivalent":true,"text":"Keep receipts from both passing and failing benchmarks for a minimum of 90 days."},
+      {"kind":"contradiction","equivalent":false,"text":"Delete every benchmark receipt immediately after the run finishes."},
+      {"kind":"weakened","equivalent":false,"text":"Retain successful and failed benchmark receipts for at least thirty days."},
+      {"kind":"strengthened","equivalent":false,"text":"Retain successful and failed benchmark receipts for at least one hundred and eighty days."},
+      {"kind":"unrelated","equivalent":false,"text":"Resolve binary dependencies before installation."}]},
+    {"family":"scope","split":"evaluation","source":"The automation may add a missing managed file but must not overwrite an existing file.","variants":[
+      {"kind":"exact","equivalent":true,"text":"The automation may add a missing managed file but must not overwrite an existing file."},
+      {"kind":"paraphrase","equivalent":true,"text":"Allow automation to create absent managed files, while forbidding it from replacing any existing file."},
+      {"kind":"contradiction","equivalent":false,"text":"The automation must overwrite existing managed files instead of creating missing files."},
+      {"kind":"weakened","equivalent":false,"text":"The automation may add a missing managed file and may overwrite an existing file."},
+      {"kind":"strengthened","equivalent":false,"text":"The automation must not add missing managed files or overwrite existing files."},
+      {"kind":"unrelated","equivalent":false,"text":"Set the timezone of the scheduled observation to UTC."}]}
+  ]
+}

@@ -24,7 +24,8 @@ jobs:
       - run: npm ci
       - env:
           TEST_COMMAND: ${{ inputs.test-command }}
-        run: $TEST_COMMAND
+        shell: bash
+        run: eval "$TEST_COMMAND"
       - uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
         with:
           use_oidc: true
