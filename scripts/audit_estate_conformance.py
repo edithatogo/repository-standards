@@ -9,8 +9,8 @@ import re
 import sys
 import time
 import urllib.error
-import urllib.parse
-import urllib.request
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -40,6 +40,34 @@ class GitHub:
         self._metrics_lock = Lock()
         self.metrics = {"requests": 0, "retries": 0, "tolerated_errors": 0}
 
+    def _execute_request(self, request: Request) -> Any:
+        with self._metrics_lock:
+            self.metrics["requests"] += 1
+        with urlopen(request, timeout=60) as response:
+            content = response.read()
+            return json.loads(content) if content else None
+
+    def _handle_http_error(
+        self, error: urllib.error.HTTPError, attempt: int,
+        tolerated: set[int], fail_fast: set[int] | None,
+    ) -> bool:
+        if error.code in tolerated:
+            with self._metrics_lock:
+                self.metrics["tolerated_errors"] += 1
+            return True
+        if error.code in (fail_fast or set()):
+            raise error
+        if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
+            raise error
+        retry_after = error.headers.get("Retry-After")
+        if retry_after and retry_after.isdigit():
+            time.sleep(min(int(retry_after), 60))
+        else:
+            with self._metrics_lock:
+                self.metrics["retries"] += 1
+            time.sleep(2**attempt)
+        return False
+
     def request(
         self,
         method: str,
@@ -50,7 +78,7 @@ class GitHub:
         fail_fast: set[int] | None = None,
     ) -> Any:
         data = None if payload is None else json.dumps(payload).encode()
-        request = urllib.request.Request(
+        request = Request(
             f"{API}{path}",
             data=data,
             method=method,
@@ -58,31 +86,17 @@ class GitHub:
         )
         tolerated = tolerated or {404, 409, 422}
         for attempt in range(4):
-            with self._metrics_lock:
-                self.metrics["requests"] += 1
             try:
-                with urllib.request.urlopen(request, timeout=60) as response:
-                    content = response.read()
-                    return json.loads(content) if content else None
+                return self._execute_request(request)
             except urllib.error.HTTPError as error:
-                if error.code in tolerated:
-                    with self._metrics_lock:
-                        self.metrics["tolerated_errors"] += 1
+                if self._handle_http_error(error, attempt, tolerated, fail_fast):
                     return None
-                if error.code in (fail_fast or set()):
-                    raise
-                if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
-                    raise
-                retry_after = error.headers.get("Retry-After")
-                if retry_after and retry_after.isdigit():
-                    time.sleep(min(int(retry_after), 60))
-                    continue
             except (TimeoutError, urllib.error.URLError):
                 if attempt == 3:
                     raise
-            with self._metrics_lock:
-                self.metrics["retries"] += 1
-            time.sleep(2**attempt)
+                with self._metrics_lock:
+                    self.metrics["retries"] += 1
+                time.sleep(2**attempt)
         raise RuntimeError("unreachable retry state")
 
     def get(
@@ -94,14 +108,14 @@ class GitHub:
     def tree(self, repository: str, branch: str) -> list[dict[str, Any]]:
         result = self.get(
             f"/repos/{repository}/git/trees/"
-            f"{urllib.parse.quote(branch, safe='')}?recursive=1"
+            f"{quote(branch, safe='')}?recursive=1"
         )
         return [] if not result else result.get("tree", [])
 
     def text(self, repository: str, path: str, branch: str) -> str:
         result = self.get(
-            f"/repos/{repository}/contents/{urllib.parse.quote(path, safe='/')}"
-            f"?ref={urllib.parse.quote(branch, safe='')}"
+            f"/repos/{repository}/contents/{quote(path, safe='/')}"
+            f"?ref={quote(branch, safe='')}"
         )
         if not result or result.get("encoding") != "base64":
             return ""
@@ -256,7 +270,7 @@ def audit_one(
     branch_protection_accessible = True
     try:
         branch_protection = client.get(
-            f"/repos/{repository}/branches/{urllib.parse.quote(branch, safe='')}/protection",
+            f"/repos/{repository}/branches/{quote(branch, safe='')}/protection",
             tolerated={404},
             fail_fast={403},
         )
