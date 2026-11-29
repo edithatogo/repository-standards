@@ -15,8 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class GraphQLMetadataTests(unittest.TestCase):
     def test_batch_preserves_special_characters_as_variables(self):
         paths = ['docs/quoted"name.md', 'docs/back\\slash.md']
-        body = {"data": {"repository": {"f0": {"text": "# First"}, "f1": {"text": ""}}}}
-        with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(body).encode())) as send:
+        body = {"data": {"repository": {
+            "f0": {"text": "# First", "isTruncated": False},
+            "f1": {"text": "", "isTruncated": False},
+        }}}
+        with patch("audit_repository_product_metadata.urlopen", return_value=io.BytesIO(json.dumps(body).encode())) as send:
             result = GitHub("").texts("owner/repo", paths, 'feature/quoted"branch')
 
         request = send.call_args.args[0]
@@ -31,16 +34,19 @@ class GraphQLMetadataTests(unittest.TestCase):
             "expression1": 'feature/quoted"branch:docs/back\\slash.md',
         })
         self.assertNotIn('quoted"', payload["query"])
+        self.assertIn("isTruncated", payload["query"])
         self.assertEqual(result, {paths[0]: "# First", paths[1]: ""})
 
     def test_empty_batch_does_not_make_a_request(self):
-        with patch("urllib.request.urlopen") as send:
+        with patch("audit_repository_product_metadata.urlopen") as send:
             self.assertEqual(GitHub("").texts("owner/repo", [""], "main"), {})
         send.assert_not_called()
 
     def test_missing_blob_is_omitted(self):
-        body = {"data": {"repository": {"f0": None, "f1": {"text": "# README"}}}}
-        with patch("urllib.request.urlopen", return_value=io.BytesIO(json.dumps(body).encode())):
+        body = {"data": {"repository": {
+            "f0": None, "f1": {"text": "# README", "isTruncated": False},
+        }}}
+        with patch("audit_repository_product_metadata.urlopen", return_value=io.BytesIO(json.dumps(body).encode())):
             result = GitHub("").texts("owner/repo", ["missing.md", "README.md"], "main")
         self.assertEqual(result, {"readme.md": "# README"})
 

@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Audit an owner's active GitHub repositories for product-metadata standards."""
 
-from __future__ import annotations
-
 import argparse
 import base64
 import json
@@ -12,27 +10,25 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
+from urllib.parse import urlsplit
+from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+
 API = "https://api.github.com"
 README_SECTIONS = {
-    "installation": re.compile(
-        r"^#{1,3}\s+(installation|install|setup)\b", re.I | re.M
-    ),
-    "usage": re.compile(
-        r"^#{1,3}\s+(usage|quick ?start|getting started)\b", re.I | re.M
-    ),
-    "development": re.compile(
-        r"^#{1,3}\s+(development|developing|contributing)\b", re.I | re.M
-    ),
+    "installation": re.compile(r"^#{1,3}\s+(installation|install|setup)\b", re.I | re.M),
+    "usage": re.compile(r"^#{1,3}\s+(usage|quick ?start|getting started)\b", re.I | re.M),
+    "development": re.compile(r"^#{1,3}\s+(development|developing|contributing)\b", re.I | re.M),
     "security": re.compile(r"^#{1,3}\s+security\b", re.I | re.M),
     "license": re.compile(r"^#{1,3}\s+licen[cs]e\b", re.I | re.M),
     "citation": re.compile(r"^#{1,3}\s+(citation|citing)\b", re.I | re.M),
 }
-LICENSE_NAMES = re.compile(r"(^|/)(license|licence|copying|copyright)(\.[^/]+)?$", re.I)
+LICENSE_NAMES = re.compile(
+    r"(^|/)(license|licence|copying|copyright)(\.[^/]+)?$", re.I
+)
 CITATION_NAMES = {"citation.cff", "citation.bib", "codemeta.json", ".zenodo.json"}
 EXECUTABLE_MARKERS = {
     "pyproject.toml",
@@ -54,6 +50,10 @@ LOGGING_TERMS = re.compile(
     r"bunyan|serilog|nlog|slf4j|log4j|zap|zerolog)\b",
     re.I,
 )
+LOGGING_PATHS = re.compile(
+    r"(^|/)(logging|logger|telemetry|observability)(\.|/)",
+    re.I,
+)
 APP_TERMS = re.compile(
     r"\b(api|service|server|cli|command.line|pipeline|etl|daemon|worker|bot|"
     r"application|app|scraper|crawler|ingest)\b",
@@ -72,10 +72,10 @@ class GitHub:
         }
 
     def get(self, path: str) -> Any:
-        request = urllib.request.Request(f"{API}{path}", headers=self.headers)
+        request = Request(f"{API}{path}", headers=self.headers)
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(request, timeout=60) as response:
+                with urlopen(request, timeout=60) as response:
                     return json.load(response)
             except urllib.error.HTTPError as error:
                 if error.code in {404, 409, 422}:
@@ -129,7 +129,9 @@ class GitHub:
 
     def tree(self, repository: str, branch: str) -> list[dict[str, Any]]:
         encoded_branch = urllib.parse.quote(branch, safe="")
-        result = self.get(f"/repos/{repository}/git/trees/{encoded_branch}?recursive=1")
+        result = self.get(
+            f"/repos/{repository}/git/trees/{encoded_branch}?recursive=1"
+        )
         return [] if not result else result.get("tree", [])
 
     def text(self, repository: str, path: str, branch: str) -> str:
@@ -142,13 +144,14 @@ class GitHub:
             return ""
         return base64.b64decode(result["content"]).decode("utf-8", errors="replace")
 
+
     def graphql(
         self, query: str, variables: dict[str, str] | None = None
-    ) -> dict[str, Any] | None:
+    ) -> dict[str, Any]:
         payload: dict[str, Any] = {"query": query}
         if variables is not None:
             payload["variables"] = variables
-        request = urllib.request.Request(
+        request = Request(
             f"{API}/graphql",
             data=json.dumps(payload).encode("utf-8"),
             headers={**self.headers, "Content-Type": "application/json"},
@@ -156,11 +159,17 @@ class GitHub:
         )
         for attempt in range(4):
             try:
-                with urllib.request.urlopen(request, timeout=60) as response:
-                    return json.load(response)
+                with urlopen(request, timeout=60) as response:
+                    result = json.load(response)
+                if (
+                    not isinstance(result, dict)
+                    or "errors" in result
+                    or not isinstance(result.get("data"), dict)
+                ):
+                    # Keep private server diagnostics out of audit exceptions.
+                    raise RuntimeError("GitHub GraphQL response unavailable")
+                return result
             except urllib.error.HTTPError as error:
-                if error.code in {404, 409, 422}:
-                    return None
                 if error.code not in {429, 500, 502, 503, 504} or attempt == 3:
                     raise
             except (TimeoutError, urllib.error.URLError):
@@ -168,6 +177,7 @@ class GitHub:
                     raise
             time.sleep(2**attempt)
         raise RuntimeError("unreachable retry state")
+
 
     def texts(self, repository: str, paths: list[str], branch: str) -> dict[str, str]:
         valid_paths = [p for p in paths if p]
@@ -187,7 +197,8 @@ class GitHub:
             variable_definitions.append(f"${variable}: String!")
             variables[variable] = f"{branch}:{path}"
             query_parts.append(
-                f"{alias}: object(expression: ${variable}) {{ ... on Blob {{ text }} }}"
+                f"{alias}: object(expression: ${variable}) "
+                "{ ... on Blob { text isTruncated } }"
             )
 
         query = f"""
@@ -199,20 +210,27 @@ class GitHub:
         """
 
         result = self.graphql(query, variables)
-        if not result:
-            return {}
-
-        repo_data = result.get("data", {}).get("repository")
-        if not repo_data:
-            return {}
+        repo_data = result["data"].get("repository")
+        if not isinstance(repo_data, dict):
+            raise RuntimeError("GitHub GraphQL response unavailable")
 
         contents = {}
         for alias, path in aliases:
-            file_data = repo_data.get(alias)
-            if file_data and file_data.get("text") is not None:
-                contents[path.casefold()] = file_data["text"]
+            if alias not in repo_data:
+                raise RuntimeError("GitHub GraphQL response unavailable")
+            file_data = repo_data[alias]
+            if file_data is None:
+                continue
+            if (
+                not isinstance(file_data, dict)
+                or not isinstance(file_data.get("text"), str)
+                or file_data.get("isTruncated") is not False
+            ):
+                raise RuntimeError("GitHub GraphQL response unavailable")
+            contents[path.casefold()] = file_data["text"]
 
         return contents
+
 
 
 def archetype(paths: set[str], description: str) -> str:
@@ -231,6 +249,32 @@ def archetype(paths: set[str], description: str) -> str:
     if lowered.intersection(EXECUTABLE_MARKERS):
         return "software"
     return "documentation"
+
+
+def _has_doi_reference(readme: str) -> bool:
+    candidates = re.finditer(
+        r"(?<![\w./:@-])(?:https?://[^\s<>()\[\]\"']+|"
+        r"(?:dx\.)?doi\.org/[^\s<>()\[\]\"']+)",
+        readme,
+        re.I,
+    )
+    for match in candidates:
+        candidate = match.group()
+        if "://" not in candidate:
+            candidate = "https://" + candidate
+        try:
+            url = urlsplit(candidate)
+            if (
+                url.scheme in {"http", "https"}
+                and url.hostname in {"doi.org", "dx.doi.org"}
+                and url.username is None
+                and url.password is None
+                and url.port in {None, 80, 443}
+            ):
+                return True
+        except ValueError:
+            continue
+    return False
 
 
 def badge_state(readme: str) -> dict[str, bool | int]:
@@ -271,7 +315,7 @@ def badge_state(readme: str) -> dict[str, bool | int]:
         "coverage": "codecov" in lowered or "coveralls" in lowered,
         "license": "license-" in lowered or "/license" in lowered,
         "citation": "citation.cff" in lowered
-        or "doi.org" in lowered
+        or _has_doi_reference(readme)
         or "zenodo" in lowered,
         "version": "version-" in lowered
         or "/v/release" in lowered
@@ -279,12 +323,11 @@ def badge_state(readme: str) -> dict[str, bool | int]:
     }
 
 
-def version_state(files: dict[str, str], kind: str) -> dict[str, Any]:
+def _manifest_state(files: dict[str, str], kind: str) -> tuple[str, str | None, bool]:
     pyproject = files.get("pyproject.toml", "")
     cargo = files.get("cargo.toml", "")
     package = files.get("package.json", "")
     typst = files.get("typst.toml", "")
-    citation = files.get("citation.cff", "")
     source = "not_applicable"
     manifest_version: str | None = None
     dynamic = False
@@ -293,9 +336,7 @@ def version_state(files: dict[str, str], kind: str) -> dict[str, Any]:
         manifest_version = match.group(1) if match else None
         dynamic = bool(
             re.search(r'(?s)dynamic\s*=\s*\[[^\]]*"version"', pyproject)
-            and re.search(
-                r"hatch-vcs|setuptools[-_]scm|versioningit|pdm-backend", pyproject, re.I
-            )
+            and re.search(r"hatch-vcs|setuptools[-_]scm|versioningit|pdm-backend", pyproject, re.I)
         )
         source = "git_tags_dynamic" if dynamic else "pyproject_manifest"
     elif cargo:
@@ -314,7 +355,12 @@ def version_state(files: dict[str, str], kind: str) -> dict[str, Any]:
         source = "typst_manifest"
     elif kind in {"documentation", "typesetting", "data"}:
         source = "release_tags_or_doi"
+    return source, manifest_version, dynamic
 
+
+def version_state(files: dict[str, str], kind: str) -> dict[str, Any]:
+    source, manifest_version, dynamic = _manifest_state(files, kind)
+    citation = files.get("citation.cff", "")
     citation_match = re.search(r'(?m)^version:\s*["\']?([^"\'\s]+)', citation)
     citation_version = citation_match.group(1) if citation_match else None
     return {
@@ -340,11 +386,7 @@ def audit_repository(client: GitHub, repository: dict[str, Any]) -> dict[str, An
     kind = archetype(paths, description)
 
     readme_path = next(
-        (
-            actual
-            for lowered, actual in lowered_paths.items()
-            if lowered in {"readme.md", "readme.rst", "readme"}
-        ),
+        (actual for lowered, actual in lowered_paths.items() if lowered in {"readme.md", "readme.rst", "readme"}),
         "",
     )
     candidate_names = [
@@ -362,29 +404,22 @@ def audit_repository(client: GitHub, repository: dict[str, Any]) -> dict[str, An
         path for path in paths if path.casefold().rsplit("/", 1)[-1] in CITATION_NAMES
     )
     license_files = sorted(path for path in paths if LICENSE_NAMES.search(path))
-    executable = bool(
-        {path.casefold() for path in paths}.intersection(EXECUTABLE_MARKERS)
-    )
-    logging_warranted = (
-        kind in {"software", "data"}
-        and executable
-        and bool(
-            APP_TERMS.search(f"{repository['name']} {description}")
-            or any(
-                path.casefold().startswith(("src/", "app/", "cmd/", "scripts/"))
-                for path in paths
-            )
+    executable = bool(lowered_paths.keys() & EXECUTABLE_MARKERS)
+    logging_warranted = kind in {"software", "data"} and executable and bool(
+        APP_TERMS.search(f"{repository['name']} {description}")
+        or any(
+            lowered.startswith(("src/", "app/", "cmd/", "scripts/"))
+            for lowered in lowered_paths
         )
     )
     manifest_text = "\n".join(
-        files.get(name, "") for name in ("pyproject.toml", "cargo.toml", "package.json")
+        files.get(name, "")
+        for name in ("pyproject.toml", "cargo.toml", "package.json")
     )
     logging_detected = bool(
         LOGGING_TERMS.search(manifest_text)
         or any(
-            re.search(
-                r"(^|/)(logging|logger|telemetry|observability)(\.|/)", path, re.I
-            )
+            LOGGING_PATHS.search(path)
             for path in paths
         )
     )
@@ -508,7 +543,9 @@ def main() -> int:
     parser.add_argument("--owner", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    github_token = os.environ.pop("GITHUB_TOKEN", None)
+    gh_token = os.environ.pop("GH_TOKEN", None)
+    token = github_token or gh_token
     if not token:
         print("GITHUB_TOKEN or GH_TOKEN is required", file=sys.stderr)
         return 2
