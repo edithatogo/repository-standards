@@ -137,12 +137,14 @@ def inherited_profile(name: str, profiles: dict[str, Any]) -> dict[str, Any]:
 
 
 def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
+    lowered = {path.casefold() for path in paths}
     for pattern in patterns:
-        if pattern.endswith("/*"):
-            prefix = pattern[:-1]
-            if any(path.startswith(prefix) for path in paths):
+        candidate = pattern.casefold()
+        if candidate.endswith("/*"):
+            prefix = candidate[:-1]
+            if any(path.startswith(prefix) for path in lowered):
                 return True
-        elif pattern in paths:
+        elif candidate in lowered or any(path.endswith(candidate) for path in lowered):
             return True
     return False
 

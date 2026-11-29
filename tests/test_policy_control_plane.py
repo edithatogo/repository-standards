@@ -79,6 +79,7 @@ class PolicyTests(unittest.TestCase):
         error = urllib.error.HTTPError(
             "https://api.github.com/example", 403, "Forbidden", {}, None
         )
+        self.addCleanup(error.close)
         client = audit.GitHub("not-used")
         with patch.object(audit.urllib.request, "urlopen", side_effect=error) as urlopen:
             with patch.object(audit.time, "sleep") as sleep:
@@ -137,14 +138,27 @@ class PolicyTests(unittest.TestCase):
         self.assertTrue(audit.present({"a/b.txt"}, ("a/*",)))
         self.assertTrue(audit.present({"dir/a/b.txt"}, ("dir/*",)))
         self.assertFalse(audit.present({"dir/a/b.txt"}, ("a/*",)))
+        self.assertFalse(audit.present({"directory/file.txt"}, ("dir/*",)))
+
+    def test_present_preserves_case_insensitive_matching(self) -> None:
+        for path in ("LICENSE", "LICENCE", "Makefile", "CHANGELOG.md"):
+            with self.subTest(path=path):
+                self.assertTrue(audit.present({path}, (path.lower(),)))
+        self.assertTrue(audit.present({"A/B.TXT"}, ("a/b.txt",)))
+        self.assertTrue(audit.present({"docs/guide.md"}, ("DOCS/*",)))
+        self.assertTrue(audit.present({"DOCS/GUIDE.MD"}, ("docs/*",)))
+
+    def test_present_preserves_suffix_matching(self) -> None:
+        self.assertTrue(audit.present({"a/b.txt"}, ("b.txt",)))
+        self.assertTrue(audit.present({"docs/LICENSE"}, ("license",)))
 
     def test_present_empty_inputs(self) -> None:
         self.assertFalse(audit.present(set(), ("makefile",)))
         self.assertFalse(audit.present({"makefile"}, ()))
 
     def test_present_no_match_returns_false(self) -> None:
-        self.assertFalse(audit.present({"a/b.txt"}, ("b.txt",)))
-        self.assertFalse(audit.present({"A/B.TXT"}, ("a/b.txt",)))
+        self.assertFalse(audit.present({"a/b.txt"}, ("missing.txt",)))
+
 
 if __name__ == "__main__":
     unittest.main()
