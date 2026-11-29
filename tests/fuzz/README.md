@@ -7,7 +7,7 @@ paths, contact consumers, authenticate a producer or authorize repository writes
 
 ## Oracle and corpus
 
-The dependency-free harness interface is in
+The harness interface without a fuzz-engine dependency is in
 [receipt_boundary.py](receipt_boundary.py). It accepts only the verifier's
 documented rejection type; unexpected exceptions fail. Every accepted input is
 independently checked for identity, timestamp representation and freshness,

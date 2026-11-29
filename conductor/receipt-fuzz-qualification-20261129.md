@@ -80,3 +80,13 @@ evidence. This PR must remain draft until the following are actually observed:
 Hosted run URLs, exact tested heads and observed outcomes belong in the PR
 qualification receipt. A queued, skipped or cancelled job remains unqualified.
 Changes to source or runtime invalidate earlier execution receipts.
+
+## Observed initial workflow-definition failure
+
+Initial head 87811ee95568d11f898a354bb78f96097bacb296 produced
+[run 46269263444](https://github.com/edithatogo/repository-standards/actions/runs/46269263444),
+a completed failure with zero jobs. No Python or native campaign execution is
+inferred from that run. Source inspection found a plain YAML run scalar with
+an unquoted colon-space sequence in the pip --only-binary argument. The follow-up
+uses a block scalar. The corrected definition and all runtime gates require
+fresh observed results; the failed run is retained as failure evidence.
