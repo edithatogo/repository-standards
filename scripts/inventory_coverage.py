@@ -5,8 +5,9 @@ import argparse
 import json
 import os
 import re
+import selectors
 import subprocess
-import tempfile
+import time
 from datetime import UTC, datetime, timedelta
 
 
@@ -84,23 +85,25 @@ def _target(row, repository, repository_id, workflow_id, start, end):
     return True
 
 
-def _artifact_state(get, prefix, row, repository_id):
+def _artifact_observation(get, prefix, row, repository_id):
     status, conclusion = row.get('status'), row.get('conclusion')
     if status != 'completed':
-        return 'run_pending' if status in ('queued', 'in_progress', 'waiting', 'requested', 'pending') and conclusion is None else 'run_unknown'
+        state = 'run_pending' if status in ('queued', 'in_progress', 'waiting', 'requested', 'pending') and conclusion is None else 'run_unknown'
+        return state, None
     if conclusion != 'success':
-        return 'run_failed' if conclusion in ('failure', 'cancelled', 'timed_out', 'action_required',
+        state = 'run_failed' if conclusion in ('failure', 'cancelled', 'timed_out', 'action_required',
             'neutral', 'skipped', 'stale', 'startup_failure') else 'run_unknown'
+        return state, None
     try:
         artifacts = _pages(get, f"{prefix}/runs/{row['id']}/artifacts", 'artifacts', {}, 1)
     except CoverageError:
-        return 'artifact_unavailable'
+        return 'artifact_unavailable', None
     expected = f"pr-integration-plan-{row['id']}-{row['run_attempt']}"
     matches = [a for a in artifacts if a.get('name') == expected]
     if not matches:
-        return 'artifact_missing'
+        return 'artifact_missing', None
     if len(matches) != 1:
-        return 'artifact_invalid'
+        return 'artifact_invalid', None
     a = matches[0]
     arun = a.get('workflow_run')
     if (not isinstance(arun, dict) or any(not _id(arun.get(k)) for k in
@@ -110,12 +113,12 @@ def _artifact_state(get, prefix, row, repository_id):
             or type(a.get('expired')) is not bool or type(a.get('size_in_bytes')) is not int
             or not 0 < a['size_in_bytes'] <= 256 * 1024
             or not _matches(a.get('digest'), r'sha256:[0-9a-f]{64}')):
-        return 'artifact_invalid'
-    return 'artifact_expired' if a['expired'] else 'artifact_available'
+        return 'artifact_invalid', None
+    return ('artifact_expired', None) if a['expired'] else ('artifact_available', a)
 
 
-def collect(get, *, repository, repository_id, workflow_id, start, end):
-    """Collect latest run attempts in a fixed UTC window; metadata only, no authorization."""
+def observe(get, *, repository, repository_id, workflow_id, start, end):
+    """Return the public report and private candidates from one bounded metadata pass."""
     if (not _matches(repository, r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+')
             or not _id(repository_id) or not _id(workflow_id)):
         raise CoverageError('invalid_trusted_identity')
@@ -128,18 +131,19 @@ def collect(get, *, repository, repository_id, workflow_id, start, end):
     if len(target) > MAX_TARGET_RUNS:
         raise CoverageError('target_run_budget')
     states = dict.fromkeys(STATES, 0)
-    available, scheduled = [], []
+    available, scheduled, candidates = [], [], []
     for row in target:
-        state = _artifact_state(get, prefix, row, repository_id)
+        state, artifact = _artifact_observation(get, prefix, row, repository_id)
         states[state] += 1
         created = _time(row['created_at'])
         if row['event'] == 'schedule':
             scheduled.append(created)
         if state == 'artifact_available':
             available.append(created)
+            candidates.append((row, artifact))
     scheduled.sort()
     gaps = [int((b - a).total_seconds()) for a, b in zip(scheduled, scheduled[1:])]
-    return {'schema_version': 1, 'window_start': start, 'window_end': end,
+    report = {'schema_version': 1, 'window_start': start, 'window_end': end,
             'provider_runs': len(rows), 'target_runs': len(target), 'scheduled_runs': len(scheduled),
             'run_listing_complete': True, 'artifact_listing_complete': not states['artifact_unavailable'],
             'states': states, 'all_target_runs_have_available_artifact': bool(target) and len(available) == len(target),
@@ -149,24 +153,60 @@ def collect(get, *, repository, repository_id, workflow_id, start, end):
                               'over_nominal_interval': sum(g > INTERVAL for g in gaps), 'missed_schedule_count': None},
             'historical_attempts_complete': False, 'archive_bytes_verified': False,
             'attestation_verified': False, 'write_authorized': False}
+    return report, candidates
 
 
-def gh_get(path, query):
-    """Only fixed GET paths constructed by collect, no shell or output of provider errors."""
+def collect(get, **context):
+    """Collect latest run attempts; public metadata-only contract remains unchanged."""
+    return observe(get, **context)[0]
+
+
+def gh_read(path, query, limit, *, timeout=30):
+    """Stream a fixed GET endpoint with an in-flight byte cap and process deadline."""
+    if type(limit) is not int or not 0 < limit <= MAX_RESPONSE or not 0 < timeout <= 60:
+        raise CoverageError('invalid_transport_budget')
     args = ['gh', 'api', '--hostname', 'github.com', '--method', 'GET', path]
     for key, value in query.items():
         args.extend(['-f', f'{key}={value}'])
     env = dict(os.environ, GH_PROMPT_DISABLED='1', GH_NO_UPDATE_NOTIFIER='1',
                GH_NO_EXTENSION_UPDATE_NOTIFIER='1')
+    deadline = time.monotonic() + timeout
+    process = None
     try:
-        with tempfile.TemporaryFile() as output:
-            result = subprocess.run(args, env=env, stdin=subprocess.DEVNULL, stdout=output,
-                                    stderr=subprocess.DEVNULL, timeout=30, check=False)
-            if result.returncode or output.tell() > MAX_RESPONSE:
-                raise CoverageError('provider_unavailable')
-            output.seek(0)
-            return json.load(output)
-    except (OSError, ValueError, RecursionError, subprocess.SubprocessError):
+        process = subprocess.Popen(args, env=env, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        content = bytearray()
+        with selectors.DefaultSelector() as ready:
+            ready.register(process.stdout, selectors.EVENT_READ)
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not ready.select(remaining):
+                    raise CoverageError('provider_unavailable')
+                chunk = os.read(process.stdout.fileno(), min(65536, limit + 1 - len(content)))
+                if not chunk:
+                    break
+                content.extend(chunk)
+                if len(content) > limit:
+                    raise CoverageError('provider_unavailable')
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or process.wait(timeout=remaining) != 0:
+            raise CoverageError('provider_unavailable')
+        return bytes(content)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        raise CoverageError('provider_unavailable') from None
+    finally:
+        if process is not None:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            process.stdout.close()
+
+
+def gh_get(path, query):
+    """Only generated GET paths; provider stderr and bodies never enter error reports."""
+    try:
+        return json.loads(gh_read(path, query, MAX_RESPONSE))
+    except (ValueError, RecursionError):
         raise CoverageError('provider_unavailable') from None
 
 
