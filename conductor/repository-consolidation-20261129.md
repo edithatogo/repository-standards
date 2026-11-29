@@ -37,7 +37,7 @@ suite opportunities are intentionally absent from this public ranking.
 | 2. [conductor-next](https://github.com/edithatogo/conductor-next), [canonical fork](https://github.com/edithatogo/conductor-upstream-canonical) | High / low–medium / medium | One product implementation; retain upstream reference and accepted consumers. [Product #48](https://github.com/edithatogo/conductor-next/pull/48) adds the missing npm launcher and GUI/CLI fixes; [fork #38](https://github.com/edithatogo/conductor-upstream-canonical/pull/38) records ownership and parity gates. |
 | 3. [Hermes hub](https://github.com/edithatogo/hermes-training), [Gemma lab](https://github.com/edithatogo/hermes-gemma-lab), [LFM2 lab](https://github.com/edithatogo/hermes-lfm2-lab), [Ollama pack](https://github.com/edithatogo/hermes-ollama-pack) | High / medium / medium | Extract only the six identical lab helpers first. [Hub #13](https://github.com/edithatogo/hermes-training/pull/13), [Gemma #10](https://github.com/edithatogo/hermes-gemma-lab/pull/10), [LFM2 #10](https://github.com/edithatogo/hermes-lfm2-lab/pull/10) preserve standalone entrypoints and exact candidate dependencies. Accepted hub gitlinks and pack remain unchanged. |
 | 4. [Authentext](https://github.com/edithatogo/authentext), [distribution](https://github.com/edithatogo/authentext-distribution) | Medium / low–medium / medium for install URLs | Canonical generation is already implemented. [Source #351](https://github.com/edithatogo/authentext/pull/351) qualifies host install/update/CLI parity/rollback before retiring a delivery surface. |
-| 5. [AegisArchive](https://github.com/edithatogo/aegisarchive) archive/knowledge/motion/forge lanes | High / high / high until receiving history and native evidence | Continue the existing [#108](https://github.com/edithatogo/aegisarchive/issues/108) migration owner. R11 remains local-only. No new Aegis commit: mandatory pre-commit checks cannot run in the unavailable environment. Preserve the action matrix below for the owner. |
+| 5. [AegisArchive](https://github.com/edithatogo/aegisarchive) archive/knowledge/motion/forge lanes | High / high / high until receiving history and native evidence | Continue the existing [#108](https://github.com/edithatogo/aegisarchive/issues/108) migration owner. R11 remains local-only. [Aegis #111](https://github.com/edithatogo/aegisarchive/pull/111) adds the bounded owner track and action matrix after mandatory guards passed. |
 | 6. [SourceRight](https://github.com/edithatogo/sourceright), [SearchRight](https://github.com/edithatogo/searchright), [CiteWeft](https://github.com/edithatogo/citeweft) | High / medium–high / medium–high | Reuse existing neutral provider core per qualified adapter. [SourceRight #162](https://github.com/edithatogo/sourceright/pull/162) adds the consumer-owned qualification track; products and extraction remain separate. |
 | 7. [DNZ](https://github.com/edithatogo/dnz), [pydnz](https://github.com/edithatogo/pydnz) | Medium / medium / high for package/rights replacement | Qualify the existing compatibility facade; preserve GPL reference. [DNZ #74](https://github.com/edithatogo/dnz/pull/74) fixes repeated filter values and records package/runtime/rights gates. |
 | 8. [OSF Go CLI/MCP](https://github.com/edithatogo/osf-cli-go), [Python MCP fork](https://github.com/edithatogo/osf-mcp-server) | Medium / medium / medium–high for unique tools | Retire only proven duplicate consumer paths. [OSF #156](https://github.com/edithatogo/osf-cli-go/pull/156) records actual Go/Python parity and remaining consumers; no forced cross-language merge. |
@@ -72,8 +72,8 @@ completion of all GUI operations.
   The historical `edithatogo/conductor` URL redirects to the canonical fork.
   Existing npm licence/repository metadata and package identity require separate
   qualification; a root licence does not automatically fix package metadata.
-  Product #48 fixes launcher and command forwarding, while tracked compiled
-  extension outputs still require normal regeneration and review.
+  Product #48 fixes launcher and command forwarding; the normal compiler output
+  and source map have been regenerated, committed and independently tested.
 - **Hermes:** the six original shared helpers comprise 828 duplicated lines per
   lab. The draft extraction keeps their origins and file hashes, direct command
   names, root/cwd semantics and explicit immutable source installation. It adds
@@ -88,9 +88,11 @@ completion of all GUI operations.
   registry receipt authority. Open #327 retains protected-edit/builder ownership.
 - **Aegis:** the [R11 receipt](https://github.com/edithatogo/aegisarchive/issues/108#issuecomment-7250129198)
   records local candidate `e09d437680e8e8c5843b6b10429eb9f8b5415cd3`; current
-  inspected main is `874685617389121d5e37ae2ef496e98577143f21`. Local history or
-  other PR greens do not qualify the receiving migration head. #91/#105/#107/#109
-  retain their security, native and provider lanes.
+  source snapshot was `874685617389121d5e37ae2ef496e98577143f21`. Its owner merged
+  privacy #105, advancing main to `46b642cd0b9c0d459f3f09292e02994c356d67e2`;
+  #111 is based on that current source. Local history or other PR greens do not
+  qualify the receiving migration head. #91/#107/#109 and the merged privacy
+  implementation retain their separate security, native and provider boundaries.
 - **Source/Search:** CiteWeft extraction is already separate, with differing
   accepted consumer pins. Searchright owns an existing neutral crate and migration
   packet; Sourceright currently has no `evidence-search-core` Cargo dependency.
@@ -144,22 +146,24 @@ This records source evidence, not native interaction proof.
 | GUI aspect | Existing terminal route / remaining work |
 | --- | --- |
 | Profile selection and editing | Capture consumes `--profile`; list/create/edit/validate need product commands |
-| Start capture | Existing profile/output/max-pages/depth/log options; native/browser route and authorized robots override remain gaps |
+| Start capture, confirm or cancel | Existing profile/output/max-pages/depth/log options; equivalent consent/cancel behavior, native/browser route and authorized robots override remain qualification gaps |
 | Pause/resume/stop-finalize | No corresponding terminal action demonstrated |
 | Saved-session recovery and hiding recovery prompt | Explicit terminal status/select/resume/recover/preferences remain gaps |
 | Debug, diagnostic summary, coverage, audit CSV/JSON | `--log-file` is partial; distinct inspection/export commands remain |
-| Saved archive location | Output selection exists; discover/status for the same session remains |
+| Saved location and raw export fallback | Output selection exists; discover/status and the GUI's raw .warc/.cdx fallback downloads need explicit equivalent commands |
 | WARC/CDXJ/WACZ export and verification | Existing `cli.export_mirror` subcommands; does not establish audit-report export |
 | Viewer selection, filters, history and selected-record download | Replay serving exists; terminal record actions remain incomplete |
 | Catalogue and document search | Existing `portable.archive_search_intake` and `portable.document_search`; preserve handling and optional agentic-mode boundaries |
 | Help, theme and persistent presentation settings | Explicit terminal equivalents still need qualification |
 | Quarantine, retention, removal and safe export | Library operations alone are insufficient; add supported CLI with identical authorization/handling |
 
-The first reversible Aegis step is to attach this matrix to the existing migration
-owner's receiving acceptance after the mandatory guards run. Preserve package/
-launcher names and external providers. Aegis AGENTS and implementation contract
-require baseline/leak/station checks before committing; the unavailable executor
-prevents those checks, so no Aegis branch or PR was created through an API bypass.
+The owner-scoped matrix and follow-up track are now in [Aegis #111](https://github.com/edithatogo/aegisarchive/pull/111).
+Preserve package/launcher names and external providers while qualifying actual
+commands and receiving behavior. After execution resumed, required baseline,
+leak, station, profile and staged whitespace/Gitleaks checks passed before commit.
+The published tree equals the guarded local tree; no required pre-commit guard
+was bypassed. The existing R11 history migration and full GUI/CLI implementation
+remain distinct acceptance work.
 
 ## Wider screen: preserve useful separation
 
@@ -175,31 +179,51 @@ than reopened merely because the old repository remains visible.
 
 ## Validation, delivery and next reversible steps
 
-The local executor became unavailable during implementation. Conductor's six
-launcher/compiled-command tests and 19 Python tests, DNZ's four facade tests, and
-Hermes' initial seven offline tests ran before interruption. These are dated
-development observations, not final remote-head acceptance. The public drafts
-were persisted using ordinary source commits from fetched bases and recorded
-changes. Required final-head reruns remain open; no encoded payload or workflow
-writeback mechanism was added.
+The local executor was interrupted during implementation and subsequently
+returned. Ordinary GitHub source commits preserved reviewable candidates during
+the interruption; qualification resumed from separately fetched exact heads.
+No encoded payload or workflow writeback mechanism was added.
 
-Independent source review identified and corrected Conductor's leading-option
-argument handling and Hermes' interpreter mismatch. Hermes now has eight tests;
-the new interpreter case and final installed wheel have not run. Conductor's
-tracked compiler output still needs regeneration, review and commit. Native
-VS Code/multi-platform packaging, DNZ's supported native wheel, Julia/native
-parity, host acceptance and actual migration rollback remain separate gates.
-Hosted privacy/check runs alone do not execute all those contracts.
+Independent review identified and corrected Conductor's leading-option argument
+handling and Hermes' interpreter mismatch. Restored checks now establish:
+
+- Conductor: normal TypeScript compilation, committed JavaScript/source map, six
+  Node tests and 19 Python CLI tests, literal-argument CLI smoke and executable
+  npm package dry-run. Independent review reran tests against the committed JS.
+- Hermes: eight offline contract cases across the exact hub and both lab
+  candidates, a clean inspected source-only wheel, and 17 isolated installed
+  entrypoint checks using Python isolation without source-tree imports.
+- DNZ: four facade tests on Python 3.12 and supported Python 3.14.10. The fake
+  native builder means these remain facade diagnostics, not native-wheel proof.
+- Authentext: current Conductor, distribution and docs validators plus ten
+  relevant Node tests, changed-file JSON/links and whitespace checks.
+- SourceRight: changed-file JSON/links, whitespace and pinned Markdown lint,
+  including track files normally excluded by the repository's lint ignore.
+- MCHS: Ruff 0.17.3, three maintenance-configuration tests, JSON/links and diff
+  checks on Python 3.15.1. Full pytest collection remains blocked because the
+  native `nwau_py._rust` extension is not built; Julia/native acceptance is open.
+- Aegis: 391 baseline tests with 12 skips, 19 station tests and 96 Node tests,
+  CLI/profile/leak checks, 70 local links and actual staged whitespace/Gitleaks
+  pre-commit checks passed for the documentation candidate on Python 3.15.2.
+- Central policy: the documented Python 3.15.2 suite completed 597 tests with
+  38 optional Presidio/Gitleaks checks skipped. Skips are not scanner execution.
+
+Native VS Code interaction, running-child cancellation, supported-platform
+packages, native MLX/model evaluation, DNZ wheels, Julia/API parity, host installs
+and actual migration rollback remain separate gates. Current hosted checks and
+any known workflow failures must be resolved before integration. Source review,
+local checks and historical receipts do not establish full GUI/CLI or consumer
+acceptance.
 
 | Work | Next reversible step |
 | --- | --- |
 | Julia notices/track | Review and integrate documentation after current checks; capture actual installed-consumer contracts before selecting a release projection |
-| Conductor | Regenerate and review tracked extension output from the exact source, run all focused/package tests, then qualify actual GUI and CLI interactions |
-| Hermes | Run the eight-test suite against both exact candidate lab trees; build, inspect and install a clean wheel outside the source checkout |
+| Conductor | Qualify actual native GUI/CLI interactions and supported-platform installed packages; compiler output and focused tests are now verified |
+| Hermes | Retain the passing eight-test and isolated-wheel evidence, then qualify native Apple Silicon training/evaluation and any accepted consumer promotion |
 | Authentext | Reuse existing builder/tests for one actual host's clean install, update and rollback with old URLs retained |
-| Aegis | Run mandatory pre-commit guards in the qualified checkout, then owner-attach the action matrix and exact R11 receiving gates |
+| Aegis | Use the existing migration owner to qualify the exact R11 receiving history and implement/test one action from the now-recorded CLI matrix |
 | SourceRight | Select one provider with an existing producer parity case and run the actual old/new consumer adapters without changing defaults |
-| DNZ | Execute the filter regression and installed facade/API matrix on the supported native runtime; retain the GPL reference and old pin |
+| DNZ | Build/install the supported native wheel and run the broader facade/API matrix; retain the passing supported-interpreter filter diagnostics, GPL reference and old pin |
 | OSF | Inventory actual Python-tool consumers and dual-run one equivalent Go tool; retain unique tools and distribution routes |
 
 Rollback for documentation is a normal revert. For runtime extraction, retain
@@ -213,6 +237,8 @@ owner-specific guards remain integration requirements.
 
 Owned files are this map and its Conductor index link. No profile, schema,
 registry, managed writer, security policy, workflow, F01 live inventory or F03
-apply permission changes. The central Python 3.15.2 policy suite has not run
-because the executor is unavailable; text/JSON and source readback checks are
-not substitutes. Keep this PR draft pending required hosted qualification.
+apply permission changes. The central Python 3.15.2 policy suite passed with the optional scanner skips
+recorded above, alongside ten local link checks and diff validation. This final
+evidence update requires the same affected checks before acceptance. Keep this
+PR draft pending current hosted qualification; no live policy deployment is
+claimed.
