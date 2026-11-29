@@ -1,0 +1,55 @@
+name: Inventory snapshot canary
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inventory-snapshot-canary.yml'
+      - 'scripts/inventory_coverage.py'
+      - 'scripts/inventory_ingestion.py'
+      - 'scripts/inventory_private_store.py'
+      - 'scripts/inventory_snapshot_ledger.py'
+      - 'tests/test_inventory*.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: inventory-snapshot-canary
+  cancel-in-progress: false
+
+jobs:
+  snapshot-canary:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.15.2'
+      - name: Run inventory boundary and recovery tests
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inventory*.py' -v
+      - name: Verify archives and ephemeral private recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/inventory_ingestion.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --repository-id "$REPOSITORY_ID" \
+            --workflow-id 431362678 \
+            > "$RUNNER_TEMP/inventory-ingestion.json"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: inventory-ingestion-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inventory-ingestion.json
+          retention-days: 30
+          if-no-files-found: error
