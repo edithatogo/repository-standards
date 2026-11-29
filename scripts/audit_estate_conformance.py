@@ -40,6 +40,34 @@ class GitHub:
         self._metrics_lock = Lock()
         self.metrics = {"requests": 0, "retries": 0, "tolerated_errors": 0}
 
+    def _execute_request(self, request: Request) -> Any:
+        with self._metrics_lock:
+            self.metrics["requests"] += 1
+        with urlopen(request, timeout=60) as response:
+            content = response.read()
+            return json.loads(content) if content else None
+
+    def _handle_http_error(
+        self, error: urllib.error.HTTPError, attempt: int,
+        tolerated: set[int], fail_fast: set[int] | None,
+    ) -> bool:
+        if error.code in tolerated:
+            with self._metrics_lock:
+                self.metrics["tolerated_errors"] += 1
+            return True
+        if error.code in (fail_fast or set()):
+            raise error
+        if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
+            raise error
+        retry_after = error.headers.get("Retry-After")
+        if retry_after and retry_after.isdigit():
+            time.sleep(min(int(retry_after), 60))
+        else:
+            with self._metrics_lock:
+                self.metrics["retries"] += 1
+            time.sleep(2**attempt)
+        return False
+
     def request(
         self,
         method: str,
@@ -58,31 +86,17 @@ class GitHub:
         )
         tolerated = tolerated or {404, 409, 422}
         for attempt in range(4):
-            with self._metrics_lock:
-                self.metrics["requests"] += 1
             try:
-                with urlopen(request, timeout=60) as response:
-                    content = response.read()
-                    return json.loads(content) if content else None
+                return self._execute_request(request)
             except urllib.error.HTTPError as error:
-                if error.code in tolerated:
-                    with self._metrics_lock:
-                        self.metrics["tolerated_errors"] += 1
+                if self._handle_http_error(error, attempt, tolerated, fail_fast):
                     return None
-                if error.code in (fail_fast or set()):
-                    raise
-                if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
-                    raise
-                retry_after = error.headers.get("Retry-After")
-                if retry_after and retry_after.isdigit():
-                    time.sleep(min(int(retry_after), 60))
-                    continue
             except (TimeoutError, urllib.error.URLError):
                 if attempt == 3:
                     raise
-            with self._metrics_lock:
-                self.metrics["retries"] += 1
-            time.sleep(2**attempt)
+                with self._metrics_lock:
+                    self.metrics["retries"] += 1
+                time.sleep(2**attempt)
         raise RuntimeError("unreachable retry state")
 
     def get(
