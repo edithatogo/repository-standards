@@ -103,3 +103,44 @@ pass locally (Python 3.13.5); compilation passes. Exact corrected tested blobs:
 Original-head checks and review are historical, not acceptance of corrected
 bytes. Require fresh full hosted checks, independent review of the correction
 and receiving-main API canary; preserve all existing gates.
+
+## Receiving-main API compatibility correction
+
+[#210](https://github.com/edithatogo/repository-standards/pull/210) merged
+at 3530d88afb2815822af054c8387be9888ba842b0 after eight successful refreshed
+exact-head checks, independent no-finding review and resolved original access
+race. Five of six observed receiving-main checks passed; the actual catalogue
+[run 46242140013](https://github.com/edithatogo/repository-standards/actions/runs/46242140013)
+failed after all 12 focused controls passed. Downloaded artifact 15301614189
+is 13883 bytes; independently computed SHA-256 matches provider metadata:
+32c846fc07e8bcecc2da1bb741b89d8a14fdc28d2ca6b1b8b45d88812755ff3a.
+29/33 queries were observed, with trending queries unavailable for NLI, graph,
+world and verification. No raw historical responses or failure codes were
+retained, so exact historical causes cannot be reconstructed. Independently
+retrieved subsequent public responses for all four query URLs reproduced
+creation timestamps on 2022-03-02 at 23:29:04 or 23:29:05 UTC with last
+modification before that instant. The original parser rejects these pages as
+invalid chronology. The Hub ModelInfo documentation explains the creation-date
+floor: https://huggingface.co/docs/huggingface_hub/en/package_reference/hf_api#huggingface_hub.ModelInfo .
+
+This correction recognizes only the two exact observed backfill instants.
+Schema v2 retains the reported timestamp, marks possible legacy backfill,
+sets usable created_at to null, and keeps ordinary inverted chronology invalid.
+No assertion of true publication date or role fitness is made. Other access,
+identity, size and validation controls remain. Per-query diagnostic reason
+codes are allowlisted, never raw provider text. A failed query still fails
+collection; no blind retry, inferred completeness, admission or promotion.
+Transport failures remain bounded and safely categorized.
+
+Python 3.13.5: verified original source and test blobs, added four regression
+methods, RED with four failing subcases and three errors, then all 16 focused
+methods passed and compileall passed. Exact corrected tested blobs:
+- script: 4479206bd2a252c124944e3b50f3de71c9b3b527
+- tests: 38cb036c2014efe49012abe19e09431c67796194
+
+Receiving-main native requalification required, including independent artifact
+readback. Do not claim real API compatibility from fixture results. #212 is
+the existing paired candidate-review owner; #213 is the separate role admission
+candidate. Keep scope to this compatibility correction before adding curated
+model revision checks and three extra discovery roles from #211. No inference
+or authority change; preserve #196/#202 and operator gates.
