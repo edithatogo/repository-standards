@@ -15,8 +15,13 @@ canonical; failed collection is preserved but not signed as successful.
 The signer has OIDC/attestations write only in its isolated job; acquisition
 retains read-only permissions and anonymous bounded Hub requests.
 
-A separate main-only read-only consumer runs after completed producer runs
-(including failures), monthly on day 1 at 03:43 UTC, and on manual dispatch.
+A separate main-only read-only consumer runs independently on producer-path
+pushes to main, Mondays at 04:43 UTC, monthly on day 1 at 03:43 UTC, and on
+manual dispatch. It deliberately does not use workflow_run. A trusted push
+selects the exact receiving-main head and waits at most twelve bounded
+provider queries with eleven ten-second sleeps for the producer to complete.
+A missing, ambiguous, failed or substituted producer is held. Selection
+binds run ID, attempt and revision; no implicit older or rerun substitution.
 The monthly selection requires a scheduled observation in a bounded preceding
 eight-day window and never silently chooses an older successful run over the
 latest failure. This is a cadence/readiness check, not a completed monthly
@@ -61,3 +66,26 @@ Hosted policy, current-head independent review, receiving-main producer
 and independent consumer canaries and actual verified aggregate artifact
 remain required. Monthly cadence and failed-run behavior require operational
 readback. No expansion of model execution or promotion authority.
+
+## Review and security corrections
+
+The original submitted head 2376ffb967b7d073de231e7e46cdcee5d62ca28a had
+a hosted zizmor code-scanning failure for the workflow_run trigger and an
+independent P1 finding for a mistyped paired evaluator blob pin. Both are
+corrected without suppression or reduced acceptance requirements. The new
+independent push and scheduled observer is read-only, checks exact producer
+completion and rejects changed attempt or revision. The actual checkout
+files are hashed in a new regression, which reproduced the incorrect
+38-character pin before correcting it to the verified merged 40-character
+blob 439044bfb1be025ecc52f6c8178a07388385ecfa. Six producer pins match
+actual bytes, not mock constants. Added three push/selection controls and
+one pin regression. Local Python 3.13.5: 17 readiness and 24 existing
+catalogue tests passed (41 total), compilation passed; exact corrected blobs:
+
+- script: 3768a9e99be2bbf5840ebecc2234ea3029d9f614
+- tests: d7e57d5e7d15cf250e5c1b65985ba7459fc49832
+- readiness workflow: 992c378ba8c22d6976df59db6bc0669768102154
+
+The producer workflow and its signing job are unchanged from initial #218.
+Fresh exact-head checks, review and actual independent producer/consumer
+canaries remain necessary. Recurrence and durable storage are not qualified.

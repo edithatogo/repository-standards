@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import re
+import time
 import zipfile
 import zlib
 from datetime import datetime, timedelta, timezone
@@ -29,7 +30,7 @@ PRODUCER_PINS = {
     'tests/test_model_catalogue_watch.py': '272cbc87b5264ea4a948c8addad1afcf5d35cce5',
     'scripts/bounded_process.py': 'bf14b901894d96a36c4b8b956d19fdb2b563f4b0',
     'scripts/model_candidate_review.py': 'dc2efee50d958fc2dc1ea76168bb9e6ac20fb114',
-    'scripts/paired_maintenance_evaluation.py': '439044bfb1be025ecc52f6c8178a073885ecfa',
+    'scripts/paired_maintenance_evaluation.py': '439044bfb1be025ecc52f6c8178a07388385ecfa',
 }
 RUN_FIELDS = ('id', 'run_attempt', 'workflow_id', 'path', 'event', 'head_branch', 'head_sha',
               'status', 'conclusion', 'created_at', 'run_started_at', 'updated_at')
@@ -114,7 +115,28 @@ def select_monthly_run(get, *, repository, repository_id, now):
     if latest['id'] != recent_schedule['id']:
         _require(recent_schedule.get('status') == 'completed' and recent_schedule.get('conclusion') == 'success',
                  'scheduled_catalogue_unsuccessful')
-    return latest['id']
+    return latest['id'], latest['run_attempt'], latest['head_sha']
+
+
+def select_push_run(get, *, revision, repository, repository_id, sleep=time.sleep):
+    """Wait briefly for the exact receiving-main producer; never use an older run."""
+    _require(repository == REPOSITORY and type(repository_id) is int and repository_id == REPOSITORY_ID
+             and _sha(revision), 'invalid_trusted_context')
+    path = f'repos/{repository}/actions/workflows/{WORKFLOW_ID}/runs'
+    for index in range(12):
+        rows = _listing(get(path, {'branch': 'main', 'event': 'push', 'head_sha': revision,
+                                   'per_page': 100, 'page': 1}), 'workflow_runs')
+        for row in rows:
+            _run_identity(row)
+            _require(row['event'] == 'push' and row['head_sha'] == revision, 'wrong_push_producer')
+        _require(len(rows) <= 1, 'ambiguous_push_producer')
+        if rows and rows[0].get('status') == 'completed':
+            row = rows[0]
+            _require(row.get('conclusion') == 'success', 'producer_not_successful')
+            return row['id'], row['run_attempt'], row['head_sha']
+        if index < 11:
+            sleep(10)
+    raise EvidenceError('push_producer_not_completed')
 
 
 def _unique(pairs):
@@ -249,7 +271,8 @@ def _readiness(data, registry, *, started, uploaded):
             'registry_sha256': hashlib.sha256(json.dumps(registry, sort_keys=True, separators=(',', ':')).encode()).hexdigest()}
 
 
-def verify_catalogue(get, download, authenticate, *, registry, repository, repository_id, run_id, now):
+def verify_catalogue(get, download, authenticate, *, registry, repository, repository_id, run_id, now,
+                     expected_attempt=None, expected_revision=None):
     """Provider metadata and native signature verification are separate evidence sources."""
     _context(repository, repository_id, now)
     _require(_id(run_id), 'invalid_selected_run')
@@ -258,6 +281,9 @@ def verify_catalogue(get, download, authenticate, *, registry, repository, repos
     _run_identity(run)
     _require(run['id'] == run_id and run.get('status') == 'completed' and run.get('conclusion') == 'success',
              'producer_not_successful')
+    _require((expected_attempt is None or _id(expected_attempt) and expected_attempt == run['run_attempt'])
+             and (expected_revision is None or _sha(expected_revision) and expected_revision == run['head_sha']),
+             'selected_run_changed')
     created, started, finished = (_time(run.get(k)) for k in ('created_at', 'run_started_at', 'updated_at'))
     _require(now - MAX_AGE <= created <= started <= finished <= now, 'stale_or_invalid_run')
     rows = _listing(get(f'{prefix}/runs/{run_id}/artifacts', {'per_page': 100, 'page': 1}), 'artifacts')
@@ -311,19 +337,28 @@ def main(argv=None):
     parser.add_argument('--repository', required=True)
     parser.add_argument('--repository-id', required=True, type=int)
     parser.add_argument('--run-id', default='')
+    parser.add_argument('--expected-revision', default='')
     args = parser.parse_args(argv)
     now = datetime.now(timezone.utc).replace(microsecond=0)
     context = dict(repository=args.repository, repository_id=args.repository_id, now=now)
     try:
         _context(**context)
-        if args.run_id:
+        _require(not (args.run_id and args.expected_revision), 'ambiguous_selection')
+        attempt, revision = None, None
+        if args.expected_revision:
+            run_id, attempt, revision = select_push_run(gh_get, revision=args.expected_revision,
+                                                        repository=args.repository, repository_id=args.repository_id)
+            # Establish the cutoff after waiting for the independent producer.
+            context['now'] = datetime.now(timezone.utc).replace(microsecond=0)
+        elif args.run_id:
             _require(re.fullmatch(r'[1-9][0-9]{0,18}', args.run_id), 'invalid_selected_run')
             run_id = int(args.run_id)
         else:
-            run_id = select_monthly_run(gh_get, **context)
+            run_id, attempt, revision = select_monthly_run(gh_get, **context)
         registry = json.loads(Path('registry/model-roles.json').read_bytes(), object_pairs_hook=_unique, parse_constant=_nonfinite)
         report = verify_catalogue(gh_get, lambda path, limit: gh_read(path, {}, limit), authenticate_bytes,
-                                  registry=registry, run_id=run_id, **context)
+                                  registry=registry, run_id=run_id, expected_attempt=attempt,
+                                  expected_revision=revision, **context)
     except (ValueError, OSError, TypeError, RecursionError) as exc:
         report = {'schema_version': 1, 'reason': str(exc) if isinstance(exc, EvidenceError) else 'evidence_unavailable',
                   'producer_attestation_verified': False, 'evaluation_authorized': False,

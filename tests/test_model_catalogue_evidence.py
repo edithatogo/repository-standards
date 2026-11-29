@@ -9,7 +9,7 @@ from pathlib import Path
 
 from model_catalogue_watch import QUERIES, SEEDS, ORDERS, catalogue
 from model_catalogue_evidence import (EvidenceError, WORKFLOW, WORKFLOW_ID, PRODUCER_PINS,
-                                      verify_catalogue, select_monthly_run)
+                                      verify_catalogue, select_monthly_run, select_push_run)
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = 'edithatogo/repository-standards'
@@ -56,7 +56,7 @@ class CatalogueEvidenceTests(unittest.TestCase):
         self.extra = False
         self.bad_signature = False
 
-    def verify(self):
+    def verify(self, **expected):
         raw = archive(self.report, self.extra)
         self.artifact.update(size_in_bytes=len(raw), digest='sha256:' + hashlib.sha256(raw).hexdigest())
         def get(path, query):
@@ -78,7 +78,14 @@ class CatalogueEvidenceTests(unittest.TestCase):
             return {'producer_attestation_verified': not self.bad_signature,
                     'producer_run_verified': True, 'artifact_sha256': hashlib.sha256(data).hexdigest()}
         return verify_catalogue(get, lambda *_: raw, authenticate, registry=self.registry,
-                                repository=REPO, repository_id=REPO_ID, run_id=123, now=NOW)
+                                repository=REPO, repository_id=REPO_ID, run_id=123, now=NOW, **expected)
+
+    def test_reviewed_producer_pins_match_actual_files(self):
+        for name, expected in PRODUCER_PINS.items():
+            with self.subTest(name=name):
+                raw = (ROOT / name).read_bytes()
+                actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+                self.assertEqual(actual, expected)
 
     def test_valid_signed_report_is_discovery_not_admission(self):
         result = self.verify()
@@ -166,7 +173,32 @@ class CatalogueEvidenceTests(unittest.TestCase):
         failed = dict(self.run, conclusion='failure')
         def get(path, query):
             return {'total_count': 2, 'workflow_runs': [older, failed]}
-        self.assertEqual(select_monthly_run(get, repository=REPO, repository_id=REPO_ID, now=NOW), 123)
+        self.assertEqual(select_monthly_run(get, repository=REPO, repository_id=REPO_ID, now=NOW), (123, 1, SHA))
+
+    def test_same_head_push_waits_for_completed_run(self):
+        pending = dict(self.run, event='push', status='in_progress', conclusion=None)
+        complete = dict(self.run, event='push')
+        replies = iter([{'total_count': 0, 'workflow_runs': []},
+                        {'total_count': 1, 'workflow_runs': [pending]},
+                        {'total_count': 1, 'workflow_runs': [complete]}])
+        sleeps = []
+        self.assertEqual(select_push_run(lambda *_: next(replies), revision=SHA,
+                         repository=REPO, repository_id=REPO_ID, sleep=sleeps.append), (123, 1, SHA))
+        self.assertEqual(len(sleeps), 2)
+
+    def test_same_head_push_refuses_failure_substitution_and_missing(self):
+        for row in (dict(self.run, event='push', conclusion='failure'),
+                    dict(self.run, event='push', head_sha='f' * 40), None):
+            listing = {'total_count': int(row is not None), 'workflow_runs': [row] if row else []}
+            with self.subTest(row=row), self.assertRaises(EvidenceError):
+                select_push_run(lambda *_: listing, revision=SHA, repository=REPO,
+                                repository_id=REPO_ID, sleep=lambda _: None)
+
+    def test_selected_attempt_and_revision_are_not_silently_replaced(self):
+        for selected in ({'expected_attempt': 2}, {'expected_revision': 'f' * 40}):
+            with self.subTest(selected=selected), self.assertRaises(EvidenceError):
+                self.verify(**selected)
+        self.assertEqual(self.verify(expected_attempt=1, expected_revision=SHA)['producer_run_attempt'], 1)
 
     def test_monthly_missing_schedule_and_incomplete_listing_hold(self):
         for listing in ({'total_count': 1, 'workflow_runs': [dict(self.run, event='push')]},
