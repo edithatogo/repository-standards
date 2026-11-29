@@ -24,9 +24,10 @@ disabled. It retains normal uploader integrity validation.
 
 The programme runs with Bash error handling and pipefail enabled. Compound
 commands, working-directory changes, environment assignments, multiline code
-and quoted arguments remain supported. A failed command or pipeline fails the
-step; do not rely on a successful final pipeline command hiding an earlier
-failure.
+and quoted arguments remain supported. An unhandled nonzero command or pipeline status fails the step. Bash still
+permits deliberate failure handling through conditions and AND/OR lists; do not
+use that handling to hide a failed test. Do not rely on a successful final
+pipeline command hiding an earlier failure.
 
 For example, a caller can retain a literal compound command:
 
@@ -58,7 +59,7 @@ the same language workflow more than once in one run, provide a distinct
 coverage-artifact-name for each invocation or matrix entry. The uploader selects
 the immutable artifact ID returned by its own successful build job. An absent
 ID is replaced by the invalid ID zero so the download action fails instead of
-listing all artifacts. The download checks the provider digest and writes into
+falling back to downloading all artifacts. The download checks the provider digest and writes into
 a dedicated temporary directory.
 
 Only the report crosses the job boundary. Its contents are data; they are not
