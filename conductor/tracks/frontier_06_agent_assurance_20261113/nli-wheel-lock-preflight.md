@@ -39,3 +39,7 @@ and compileall. Source/test blobs df9d85dfdb4cb3c613b8d30285b8bf17ad712a14 and
 locally; actual hosted receipt and review required. Even if successful, a
 separate review of the candidate lock and production runtime/asset provenance,
 licensing, vulnerability, model and security acceptance remains necessary.
+
+## Initial actual acquisition and frozen-lock correction
+
+Initial head 9f2db9e259c7248b61519bd9276a9231dd6a1be4: [native run 46244885033](https://github.com/edithatogo/repository-standards/actions/runs/46244885033), artifact 15303602427 (3818 bytes), independently downloaded SHA-256 958614ff34f1b83ad098b4c332b28fa8e4a84063e80401acf711f21763bd63fc. All 24 actual wheels matched release metadata (51,060,010 bytes); offline resolver verified every local wheel/version/hash; no packages installed, no model executed. Candidate lock SHA-256 9bc0a016dacca3f375e4d0d75098213b85a1b4c69e953e50f2bb2f2eae6277eb, exact bytes now committed as tooling/nli-runtime-candidate.lock. Change acquisition to require the committed hashes; independently reconstruct lock from published metadata and require byte equality with the committed candidate. No automatically replaced lock or production admission. Seven focused tests and compilation passed locally after adding the static pins/lock equality check. This refresh preserves the original qualified artifact and reconciles concurrent non-overlapping catalogue merge #216. Fresh hosted qualification and review required.

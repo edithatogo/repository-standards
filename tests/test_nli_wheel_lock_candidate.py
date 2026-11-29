@@ -1,4 +1,5 @@
 import hashlib
+import re
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +8,21 @@ from nli_wheel_lock_candidate import LockError, build_lock, parse_pins, verify_r
 
 
 class WheelLockTests(unittest.TestCase):
+    def test_committed_candidate_lock_matches_historical_pins(self):
+        tooling = Path(__file__).resolve().parents[1] / 'tooling'
+        pins = parse_pins((tooling / 'nli-runtime-pins.txt').read_text(encoding='ascii'))
+        lock = (tooling / 'nli-runtime-candidate.lock').read_text(encoding='ascii')
+        lines = lock.splitlines()
+        self.assertEqual(len(lines), 24)
+        observed = {}
+        for line in lines:
+            match = re.fullmatch(r'([a-z0-9-]+)==([0-9][A-Za-z0-9.+!_-]*) --hash=sha256:([0-9a-f]{64})', line)
+            self.assertIsNotNone(match)
+            self.assertNotIn(match[1], observed)
+            observed[match[1]] = match[2]
+        self.assertEqual(observed, pins)
+        self.assertEqual(list(observed), sorted(observed))
+
     def fixture(self, root):
         wheel = root / 'fixture_alpha-1.0-py3-none-any.whl'
         wheel.write_bytes(b'fixture')
