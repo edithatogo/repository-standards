@@ -24,8 +24,14 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
           cache: pip
-      - run: ${{ inputs.install-command }}
-      - run: ${{ inputs.test-command }}
+      - name: Run install command
+        run: eval "$INSTALL_COMMAND"
+        env:
+          INSTALL_COMMAND: ${{ inputs.install-command }}
+      - name: Run test command
+        run: eval "$TEST_COMMAND"
+        env:
+          TEST_COMMAND: ${{ inputs.test-command }}
       - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
