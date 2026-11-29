@@ -144,3 +144,61 @@ the existing paired candidate-review owner; #213 is the separate role admission
 candidate. Keep scope to this compatibility correction before adding curated
 model revision checks and three extra discovery roles from #211. No inference
 or authority change; preserve #196/#202 and operator gates.
+
+## Canonical role coverage and curated revision surveillance
+
+Receiving #213 at f5c1c22eb63210a0b91c86118fc8d3bcad50ff5c had all five
+receiving checks green. #215 merged independently at 1a9c193d72549c0dccd4da76dae834a8fa8effa1;
+runtime qualification remains its owner's scope. #214 native catalogue run
+46243080648 observed all 33 queries, 249 distinct model/revision pairs,
+13 legacy creation-date unknowns; independently verified archive in #214
+closeout. This change extends that single catalogue, not the superseded
+#211 implementation.
+
+Schema v3 uses the canonical paired evaluator ROLE_METRICS taxonomy, adds
+CI diagnosis, privacy detection and security review, and observes 14 roles
+with 42 search requests plus ten fixed exact-model requests (52 total).
+Each exact observation checks the requested identity. The observed current
+public MiniLM repository revision b95119ce93d3e065de6214e38cd4a97b0f2f2c6d
+differs from the held experimental pin c847a3c0e1cad93a5343183ef183f3044e3fc7c2
+(#196). No change to that pin or hold. Ten public exact endpoints were
+separately retrieved; all ten had expected identity and public access on
+this observation. These are curated discovery hypotheses, not measured
+winners. Graph/world roles retain deterministic state/graph baselines;
+keyword candidates are not demonstrated relevant. Exact requests use
+the existing anonymous bounded transport and no arbitrary URL input.
+
+Catalogue rows now retain constrained pipeline, format and safetensors
+parameter-count hints, with explicit licence/custom-code/format/size
+review holds and an initial >8B screening heuristic. Safetensors total
+is a metadata hint, not verified total architecture parameters, weight
+bytes or memory fit. Missing values stay unknown; GGUF-only repositories
+may have no safetensors count. No licence or executable-format admission
+is inferred even if no screening hold is present. LiquidAI's licence
+metadata was 'other', and the guard model advertised custom_code; these
+require further review. Search role labels, popularity and size never
+establish task performance. Full rights text, exact asset hashes, runtime
+closure, resource benchmarks and independent qualification remain gated.
+
+Cross-role revision and access changes and within-role metadata conflicts
+invalidate affected roles. Exact lookup exclusions remain omitted from
+candidate rows; conflicting seed revisions are suppressed. Reports
+separate search coverage, exact observation coverage, all-source coverage
+and benchmark_state=not_run. Access exclusion is a known observation, not
+admission. Missing exact observations fail all-source coverage. Workflow
+uses 16-minute ceiling to accommodate 52 bounded requests (each <=15s),
+with no weights or credentials. Schema v3 supersedes v2 for new reports;
+no migration or durable ingestion claims.
+
+Local Python 3.13.5: original source/test and evaluator dependencies matched
+merged blobs; added six focused methods and updated role/schema assertions.
+RED: 22 methods, 6 failing assertions/subcases and 5 errors. GREEN: all 22
+methods passed, compileall passed. Exact tested source and test blobs:
+- b0e767f23cc3cdbf443ee3d5e66add89e96c0edb
+- 8a5c2477a4bb8f6bc4d1604ccb2af7a4203bcfc5
+
+Require complete hosted policy, independent exact-head review, actual
+receiving-main canary and verified artifact. Weekly recurrence, durable
+signed retention, full candidate admission, benchmark scheduling, actual
+role oracles and model replacement remain open. Preserve #196/#202 and
+operator prerequisites; no new inference experiment or writer activation.
