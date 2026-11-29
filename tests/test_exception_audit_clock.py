@@ -37,6 +37,7 @@ class ExceptionAuditClockTests(unittest.TestCase):
     def test_repeated_audits_refresh_once_each_after_midnight(self) -> None:
         client = Mock()
         client.tree.return_value = []
+        client.texts.return_value = []
         client.get.return_value = []
         profiles = {"profiles": {"example": {}}, "supply_chain_profiles": {"baseline": []}}
         with patch.object(audit, "date") as clock:
