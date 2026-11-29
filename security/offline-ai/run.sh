@@ -5,6 +5,10 @@ cd /work
 git config --global --add safe.directory /work
 for executable in gitleaks opengrep python promptfoo git node; do command -v "$executable" >/dev/null || exit 2; done
 quiet() { PYTHONPATH=/policy/security/offline-ai PYTHONSAFEPATH=1 python -P -m security.quiet_exec "$@"; }
+run_agent_controls() (
+  cd /policy/security/offline-ai
+  quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
+)
 test "${HF_HUB_OFFLINE:-}" = 1 && test "${npm_config_offline:-}" = true || exit 2
 # A checked-out repository must never supply or override the scanner's trusted asset manifest.
 quiet container-preflight python -m security.verify_container
@@ -22,10 +26,7 @@ if [[ "${QUALIFY_ARCHIVE:-false}" = true ]]; then
   export SECURITY_AGENT_ADAPTER=/work/modules/aegisarchive/security/agent_security_adapter.py
   quiet archive-adapter python -I -B "$SECURITY_AGENT_ADAPTER"
   printf '%s\n' 'Archive Scout and access controls passed'
-  (
-    cd /policy/security/offline-ai
-    quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
-  )
+  run_agent_controls
   printf '%s\n' 'Archive application controls passed'
 fi
 quiet sast-fixtures python /policy/security/offline-ai/scripts/verify_sast_fixtures.py
@@ -65,7 +66,7 @@ if [[ "$ai" == true ]]; then
     if [[ -f /work/security/agent_security_adapter.py ]]; then
       export SECURITY_AGENT_WORKSPACE=/work
       export SECURITY_AGENT_ADAPTER=/work/security/agent_security_adapter.py
-      quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
+      run_agent_controls
     elif [[ "${ENFORCE_AI:-false}" == true ]]; then
       echo 'Real local agent adapter required for enforced AI security profile' >&2
       exit 2
