@@ -1,0 +1,2 @@
+44391a5241a62e0083c1a8899a71e69a092b95aea5ba89e14062925468eceac7  minilm/onnx/model_quint8_avx2.onnx
+21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337  deberta_xsmall/onnx/model_quint8_avx2.onnx
