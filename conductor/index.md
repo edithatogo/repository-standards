@@ -8,3 +8,6 @@
 - [Sequential PR reconciliation, second batch (2026-11-14)](merge-reconciliation-20261114-batch2.md)
 - [Tracks registry](tracks.md)
 - [Tracks directory](tracks/)
+
+- [Community and repository bootstrap](tracks/community_bootstrap_20261115/index.md)
+- [Grype dependency and release scanning](tracks/grype_rollout_20261120/index.md)
