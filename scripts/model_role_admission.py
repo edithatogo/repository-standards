@@ -5,9 +5,10 @@ import re
 from datetime import datetime, timedelta, timezone
 
 
-ROLES = ('embedding', 'reranking', 'decision', 'nli', 'coding', 'language',
-         'reasoning', 'graph', 'world', 'vision', 'verification', 'ci_diagnosis',
-         'privacy_ner', 'security_review')
+from model_candidate_review import ROLE_METRICS
+
+
+ROLES = tuple(ROLE_METRICS)
 DIGESTS = ('asset_manifest_sha256', 'rights_receipt_sha256', 'runtime_receipt_sha256',
            'resource_receipt_sha256', 'policy_sha256', 'benchmark_spec_sha256', 'context_sha256')
 IDENTITY = {'role', 'model_id', 'revision', *DIGESTS}
@@ -90,8 +91,10 @@ def reassessment_plan(registry, current, prior, *, as_of, scope='synthetic'):
         _utc(record['evaluated_at'])
     results = {}
     for role, policy in roles.items():
-        policy_hash = _hash(policy)
-        state = {'status': 'hold_no_candidate_evidence', 'binding_sha256': None, 'role_policy_sha256': policy_hash}
+        metric = ROLE_METRICS[role]
+        policy_hash = _hash({'role': role, 'policy': policy, 'quality_metric': metric})
+        state = {'status': 'hold_no_candidate_evidence', 'binding_sha256': None,
+                 'role_policy_sha256': policy_hash, 'quality_metric': metric}
         if role in current:
             pair = current[role]
             if not _shape(pair, ('candidate', 'expected')):

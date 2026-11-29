@@ -112,6 +112,47 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(report['roles'][role]['candidates'], [])
         self.assertNotIn('org/model', json.dumps(report))
 
+    def test_legacy_backfilled_dates_remain_unknown(self):
+        for seconds in ('04', '05'):
+            for modified in ('2021-05-18T17:50:20.000Z', '2025-01-06T08:58:31.000Z'):
+                with self.subTest(seconds=seconds, modified=modified):
+                    item = row()
+                    item['createdAt'] = f'2022-03-02T23:29:{seconds}.000Z'
+                    item['lastModified'] = modified
+                    report = catalogue(lambda query, order: json.dumps([item]).encode())
+                    self.assertEqual(report['schema_version'], 2)
+                    self.assertTrue(report['all_queries_observed'])
+                    candidate = report['roles']['nli']['candidates'][0]
+                    self.assertIsNone(candidate['created_at'])
+                    self.assertEqual(candidate['reported_created_at'], f'2022-03-02T23:29:{seconds}+00:00')
+                    self.assertEqual(candidate['creation_date_status'], 'legacy_backfill_possible')
+                    self.assertEqual(candidate['status'], 'unqualified')
+                    self.assertFalse(report['inference_authorized'])
+
+    def test_normal_creation_date_preserved(self):
+        candidate = parse_page(json.dumps([row()]).encode())[0]
+        self.assertEqual(candidate['created_at'], '2026-11-01T00:00:00+00:00')
+        self.assertEqual(candidate['created_at'], candidate['reported_created_at'])
+        self.assertEqual(candidate['creation_date_status'], 'provider_reported')
+
+    def test_other_inverted_dates_hold_with_safe_reason(self):
+        for created in ('2022-03-02T23:29:06Z', '2026-11-02T00:00:00Z'):
+            item = row()
+            item['createdAt'] = created
+            item['lastModified'] = '2021-05-18T17:50:20Z'
+            report = catalogue(lambda query, order: json.dumps([item]).encode())
+            self.assertFalse(report['all_queries_observed'])
+            role = report['roles']['nli']
+            self.assertEqual(role['failure_reasons']['trendingScore'], 'invalid_chronology')
+            self.assertEqual(role['candidates'], [])
+
+    def test_diagnostic_does_not_echo_untrusted_exception(self):
+        def fetch(query, order):
+            raise ValueError('raw provider content')
+        report = catalogue(fetch)
+        self.assertEqual(report['roles']['nli']['failure_reasons']['createdAt'], 'unclassified_failure')
+        self.assertNotIn('raw provider content', json.dumps(report))
+
     def test_untrusted_metadata_not_reflected(self):
         item = row()
         item['tags'] += ['license:bad\n::error::injected', 'arbitrary text']

@@ -70,3 +70,32 @@ runtime and exact-head CI. Exact locally tested blobs:
 5. Use protected reviewed promotion PRs, independent shadow/canary evidence,
    versioned rollback and monitoring; no model self-approval. Do not claim
    deployment or best-model status from this slice.
+
+## Receiving-main reconciliation with #212 and #214
+
+#212 merged at 7d1bc663f62fc53b8da4232c9a1fb9df70ef703f. The paired evaluator
+is canonical for fourteen role/primary quality metric identifiers. Two new
+local regression methods reproduced taxonomy disagreement (privacy_ner versus
+privacy_detection) and a missed evaluator metric change. The admission planner
+now imports ROLE_METRICS from the paired evaluator, the registry uses
+privacy_detection, and each role policy hash binds role, policy and canonical
+quality metric. Plans expose the corresponding metric name; evaluator metric
+drift requires a new review, even when other supplied digests are unchanged.
+No second taxonomy or evaluator is introduced. Planning labels in the registry
+remain supplemental; actual role oracles and thresholds are unqualified.
+
+#214 merged at 3ff5b08145c9e43a2b9f764ca53eb1c7e95e9c62; only the catalogue compatibility files and #212's
+review contract changed on receiving main since the original branch base.
+The role admission scope remains four files; the source/test dependencies are
+the actual merged paired-maintenance evaluator (blob
+439044bfb1be025ecc52f6c8178a07388385ecfa) and paired candidate review (blob
+dc2efee50d958fc2dc1ea76168bb9e6ac20fb114). Local Python 3.13.5: both added
+regression methods failed before correction; all 13 focused methods and
+compileall passed after correction. Exact tested corrected blobs:
+- script: a30c787f221e25a74487ec4b0fdf16c38c951181
+- tests: 4518a0108eee28be4c24702495223f79e3986604
+- registry: 20440eba27f982d6620eb6414f1c435e4986e111
+
+Original check/review receipts are historical. Require fresh exact-head
+checks, independent review, and receiving-main verification. No live inference,
+admission, benchmark or promotion authorization. #196/#202 holds unchanged.

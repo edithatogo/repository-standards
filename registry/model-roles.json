@@ -14,7 +14,7 @@
     "vision": {"champion": null, "review_days": 30, "baseline": "native_render_and_accessibility", "metrics": ["defect_recall", "false_findings", "platform_acceptance"]},
     "verification": {"champion": null, "review_days": 30, "baseline": "independent_native_oracles", "metrics": ["harmful_acceptance", "missed_findings", "counterexample_recall"]},
     "ci_diagnosis": {"champion": null, "review_days": 30, "baseline": "structured_failure_rules", "metrics": ["incorrect_retry", "failure_recall", "diagnostic_precision"]},
-    "privacy_ner": {"champion": null, "review_days": 30, "baseline": "pattern_checksum_recognizers", "metrics": ["span_recall", "span_precision", "missed_sensitive_entities"]},
+    "privacy_detection": {"champion": null, "review_days": 30, "baseline": "pattern_checksum_recognizers", "metrics": ["span_recall", "span_precision", "missed_sensitive_entities"]},
     "security_review": {"champion": null, "review_days": 30, "baseline": "native_security_scanners", "metrics": ["missed_harmful_changes", "false_findings", "counterexample_recall"]}
   }
 }

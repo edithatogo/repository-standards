@@ -2,7 +2,9 @@ import copy
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from model_candidate_review import ROLE_METRICS
 from model_role_admission import ROLES, review_candidate, reassessment_plan, validate_registry
 
 
@@ -26,6 +28,21 @@ class RoleAdmissionTests(unittest.TestCase):
         self.assertEqual(set(validate_registry(self.registry)), set(ROLES))
         self.assertEqual(len(ROLES), 14)
         self.assertTrue(all(x['champion'] is None for x in self.registry['roles'].values()))
+
+    def test_registry_and_plan_use_canonical_evaluator_roles_and_metrics(self):
+        self.assertEqual(set(ROLES), set(ROLE_METRICS))
+        self.assertEqual(set(validate_registry(self.registry)), set(ROLE_METRICS))
+        result = reassessment_plan(self.registry, {}, {}, as_of=NOW)
+        self.assertEqual({role: state['quality_metric'] for role, state in result['roles'].items()}, ROLE_METRICS)
+
+    def test_evaluator_metric_drift_requires_review(self):
+        c = candidate()
+        current = {'coding': {'candidate': c, 'expected': c}}
+        state = reassessment_plan(self.registry, current, {}, as_of=NOW)['roles']['coding']
+        prior = {'coding': {'binding_sha256': state['binding_sha256'], 'role_policy_sha256': state['role_policy_sha256'],
+                            'evaluation_receipt_sha256': '8' * 64, 'evaluated_at': '2026-11-28T00:00:00Z'}}
+        with patch.dict(ROLE_METRICS, {'coding': 'new_repair_metric_ppm'}):
+            self.assertEqual(reassessment_plan(self.registry, current, prior, as_of=NOW)['roles']['coding']['status'], 'due_role_policy_changed')
 
     def test_registry_rejects_missing_role_or_unqualified_champion(self):
         for kind in ('missing', 'champion', 'cadence'):
