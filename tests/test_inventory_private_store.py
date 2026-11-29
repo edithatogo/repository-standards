@@ -4,6 +4,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 
 from inventory_private_store import (
     APPLICATION_ID, BACKUP_NAME, DATABASE_NAME, MAX_BYTES, SCHEMA_VERSION,
@@ -163,7 +164,7 @@ class InventoryPrivateStoreTests(unittest.TestCase):
             with open_store(directory):
                 pass
             target = directory / DATABASE_NAME
-            with sqlite3.connect(target) as db:
+            with closing(sqlite3.connect(target)) as db, db:
                 db.execute(change)
             original = target.read_bytes()
             with self.subTest(change=change), self.assertRaises(StoreError):
@@ -174,7 +175,7 @@ class InventoryPrivateStoreTests(unittest.TestCase):
     def test_unknown_backup_even_with_matching_hash_is_refused(self):
         backups = self.directory('backups')
         backup = backups / BACKUP_NAME
-        with sqlite3.connect(backup) as db:
+        with closing(sqlite3.connect(backup)) as db, db:
             db.execute('CREATE TABLE unexpected (value TEXT)')
         backup.chmod(0o600)
         restored = self.directory('restored')
