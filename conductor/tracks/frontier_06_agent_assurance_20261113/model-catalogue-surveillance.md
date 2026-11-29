@@ -202,3 +202,23 @@ receiving-main canary and verified artifact. Weekly recurrence, durable
 signed retention, full candidate admission, benchmark scheduling, actual
 role oracles and model replacement remain open. Preserve #196/#202 and
 operator prerequisites; no new inference experiment or writer activation.
+
+### Additional adverse qualification
+
+Before integration, added controls for contradictory same-revision licence
+metadata across roles and missing exact sources within otherwise observed
+roles. Both reproduced defects on the original #216 head: one assertion
+failure and one missing-field error. Metadata comparisons now span all roles
+and exact sources; distinct same-revision metadata_conflict is separated from
+revision_conflict and access_conflict. Every role exposes its fixed seed
+source dispositions and all_sources_observed; global source completeness
+still fails for any unresolved observation. No failed query is recast as
+healthy. All 24 focused tests and compileall passed locally (Python 3.13.5).
+Corrected exact tested blobs:
+
+- script: cb843cd671fb9ae2d82497c5ca2da8156fc6f861
+- tests: 272cbc87b5264ea4a948c8addad1afcf5d35cce5
+
+Original exact-head CI and no-finding independent review are historical.
+Fresh hosted and independent current-head qualification plus native API
+readback remain necessary. No new authority.

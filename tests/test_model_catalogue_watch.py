@@ -230,6 +230,34 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(report['roles'][role]['status'], 'revision_conflict')
             self.assertEqual(report['roles'][role]['candidates'], [])
 
+    def test_cross_role_same_revision_rights_disagreement_holds(self):
+        def fetch(query, order):
+            if query not in ('coder', 'instruct'):
+                return b'[]'
+            item = row()
+            if query == 'instruct':
+                item['tags'] = ['license:cc-by-nc-4.0']
+            return json.dumps([item]).encode()
+        report = catalogue(fetch)
+        self.assertFalse(report['all_queries_observed'])
+        for role in ('coding', 'language'):
+            self.assertEqual(report['roles'][role]['status'], 'metadata_conflict')
+            self.assertEqual(report['roles'][role]['candidates'], [])
+
+    def test_role_coverage_explicitly_accounts_for_exact_sources(self):
+        from model_catalogue_watch import SEEDS
+        target = SEEDS['nli_experimental'][0]
+        def exact(model_id):
+            if model_id == target:
+                raise OSError('unavailable')
+            return json.dumps(row(model_id)).encode()
+        report = catalogue(lambda *_: b'[]', fetch_exact=exact)
+        self.assertTrue(report['all_queries_observed'])
+        self.assertFalse(report['all_sources_observed'])
+        self.assertFalse(report['roles']['nli']['all_sources_observed'])
+        self.assertEqual(report['roles']['nli']['seed_sources']['nli_experimental'], 'unavailable')
+        self.assertTrue(report['roles']['graph']['all_sources_observed'])
+
     def test_untrusted_metadata_not_reflected(self):
         item = row()
         item['tags'] += ['license:bad\n::error::injected', 'arbitrary text']

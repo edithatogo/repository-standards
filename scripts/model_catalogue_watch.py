@@ -150,7 +150,7 @@ def catalogue(fetch, *, fetch_exact=None):
     roles, seeds = {}, {}
     access_states, affected_roles, revisions = {}, {}, {}
     local_candidates = {role: {} for role in QUERIES}
-    metadata_conflicts = set()
+    metadata_conflicts, seen_metadata = set(), {}
 
     def record(role, observations):
         for key, access, item in observations:
@@ -159,10 +159,10 @@ def catalogue(fetch, *, fetch_exact=None):
             if item is None:
                 continue
             revisions.setdefault(key, set()).add(item['revision'])
-            candidates = local_candidates[role]
-            if key in candidates and candidates[key] != item:
+            if key in seen_metadata and seen_metadata[key] != item:
                 metadata_conflicts.add(key)
-            candidates[key] = item
+            seen_metadata[key] = item
+            local_candidates[role][key] = item
 
     for role, query in QUERIES.items():
         modes, failures = {}, {}
@@ -205,7 +205,7 @@ def catalogue(fetch, *, fetch_exact=None):
                          observed_revision=revision)
 
     # Reconcile identities across roles and exact observations, not just one search.
-    conflicts = {key: 'revision_conflict' for key in metadata_conflicts}
+    conflicts = {key: 'metadata_conflict' for key in metadata_conflicts}
     conflicts.update({key: 'revision_conflict' for key, values in revisions.items() if len(values) > 1})
     conflicts.update({key: 'access_conflict' for key, values in access_states.items() if len(values) > 1})
     for key, reason in conflicts.items():
@@ -216,12 +216,17 @@ def catalogue(fetch, *, fetch_exact=None):
             if model_id.casefold() == key:
                 seeds[label]['status'] = reason
                 seeds[label].pop('observed_revision', None)
+    complete_seed_states = ('observed', 'same_revision', 'revision_changed', 'access_excluded')
     for role, result in roles.items():
+        result['seed_sources'] = {label: seeds[label]['status'] for label, (_, seed_roles, _) in SEEDS.items()
+                                  if role in seed_roles}
+        result['all_sources_observed'] = (result['status'] == 'observed'
+                                          and all(state in complete_seed_states
+                                                  for state in result['seed_sources'].values()))
         result['candidates'] = ([] if result['status'].endswith('_conflict')
                                 else sorted(local_candidates[role].values(), key=lambda i: i['id']))
     searches_complete = all(r['status'] == 'observed' for r in roles.values())
-    seeds_complete = all(r['status'] in ('observed', 'same_revision', 'revision_changed', 'access_excluded')
-                         for r in seeds.values())
+    seeds_complete = all(r['status'] in complete_seed_states for r in seeds.values())
     return {'schema_version': 3, 'observed_at': datetime.now(timezone.utc).isoformat(),
             'all_queries_observed': searches_complete, 'all_seed_observations_complete': seeds_complete,
             'all_sources_observed': searches_complete and seeds_complete,
