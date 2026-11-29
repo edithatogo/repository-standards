@@ -50,7 +50,7 @@ completion of all GUI operations.
 
 | Group | Full merge | Shared dependency / generated source | Keep separate | Retire only duplicate |
 | --- | --- | --- | --- | --- |
-| Julia | A source monorepo is useful; immediate registry-repository archival breaks the present route | Preferred development source plus deterministic registry-facing projection after parity | Keep delivery route and direct-Git compatibility while required | NwauCore maintenance notice first |
+| Julia | A source monorepo is useful; immediate archival freezes registry-facing release work before the handoff is qualified | Preferred development source plus deterministic registry-facing projection after parity | Keep delivery route and direct-Git compatibility while required | NwauCore maintenance notice first |
 | Conductor | A single product source is useful, but fork topology and upstream provenance must survive | Product may consume qualified upstream pins | Retain canonical upstream/reference role and pinned consumers | Stop parallel feature development after the 23 divergent paths are reconciled |
 | Hermes | Possible later if labs no longer need independent distribution | Preferred first step: one source-only helper package for two real consumers | Keep distinct model configs, training/evaluation and pack/model delivery | Replace six duplicate helpers with thin entrypoints |
 | Authentext | Source already converged; another merge adds little | Existing builder generates portable/host packages | Keep old delivery URLs while installed consumers require them | Retire only redundant delivery after host acceptance |
@@ -58,6 +58,10 @@ completion of all GUI operations.
 | Source/Search | Couples citation, legal, editorial and review products unnecessarily | Existing `evidence-search-core` and existing CiteWeft dependency | Preserve CSL/sidecar, review/PRISMA and extraction consumers | Remove one legacy provider only after real consumer dual-run and rollback |
 | DNZ | GPL fork versus MIT replacement and colliding package/import names prevent a casual merge | Existing independently implemented facade, qualified contract | Preserve GPL reference/history and old consumers until parity | Replace only consumer paths whose package/API behavior is proven |
 | OSF | Go/Python merge couples distinct APIs without removing implementation cost | Reuse provider semantics/fixtures where useful, not a speculative cross-language runtime | Preserve unique Python registration/wiki-content/cache/download/write consumers | Remove a duplicate tool only after that consumer accepts Go behavior |
+
+GitHub [repository archival](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories)
+makes code, tags and releases read-only. For Julia, the concern is the unqualified
+handoff of future releases and source ownership; archival itself is not source deletion.
 
 ### What already moved; what remains uncertain
 
@@ -79,8 +83,8 @@ completion of all GUI operations.
   names, root/cwd semantics and explicit immutable source installation. It adds
   lazy native imports for configuration-only use and a current-interpreter fix.
   Root source licensing remains unresolved; no new licence assertion or dataset/
-  weight movement is made. Native training and clean installed-wheel acceptance
-  remain open. Existing hub gitlinks are not silently promoted to candidates.
+  weight movement is made. Native training and accepted-consumer promotion remain open;
+  clean wheel and isolated installed-entrypoint checks have passed. Existing hub gitlinks are not silently promoted to candidates.
 - **Authentext:** source PR #325 and distribution PR #1 already converged
   generation. Observed release evidence is v3.2.0; source metadata 3.3.0 is not a
   release. Existing installation URLs and historical receipts do not reveal all
