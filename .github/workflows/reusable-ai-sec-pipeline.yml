@@ -102,12 +102,27 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
           QUALIFY_ARCHIVE: ${{ inputs.qualify_archive }}
           CANDIDATE_IMAGE: ${{ steps.candidate.outputs.image }}
+          VERIFIED_POLICY_SHA: ${{ steps.candidate.outputs.policy_sha }}
         run: |
           set -euo pipefail
           archive_mount=()
+          policy_mount="$GITHUB_WORKSPACE/policy"
           if [[ "$QUALIFY_ARCHIVE" = true ]]; then
             [[ "$CANDIDATE_IMAGE" =~ ^localhost/offline-ai-security@sha256:[0-9a-f]{64}$ ]]
             test -f "$RUNNER_TEMP/aegis-search/manifest.json"
+            [[ "$VERIFIED_POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]
+            test "$(git --no-replace-objects -C policy rev-parse HEAD)" = "$VERIFIED_POLICY_SHA"
+            policy_mount="$RUNNER_TEMP/archive-policy-snapshot"
+            python -I - "$GITHUB_WORKSPACE/policy" "$VERIFIED_POLICY_SHA" "$policy_mount" <<'PY'
+          from pathlib import Path
+          import shutil
+          import sys
+          source, commit, destination = sys.argv[1:]
+          sys.path.insert(0, str(Path(source) / "security/offline-ai/docker"))
+          from qualify_image import policy_snapshot
+          with policy_snapshot(commit) as snapshot:
+              shutil.copytree(snapshot, destination)
+          PY
             image="$CANDIDATE_IMAGE"
             archive_mount=(--mount "type=bind,src=$RUNNER_TEMP/aegis-search,dst=/opt/aegis-search,readonly" -e QUALIFY_ARCHIVE)
           else
@@ -118,7 +133,7 @@ jobs:
             --pids-limit 256 --memory 8g --cpus 4 --user 65534:65534 \
             --tmpfs /tmp:rw,nosuid,size=2g,mode=1777 \
             --mount type=bind,src="$GITHUB_WORKSPACE/consumer",dst=/work,readonly \
-            --mount type=bind,src="$GITHUB_WORKSPACE/policy",dst=/policy,readonly \
+            --mount "type=bind,src=$policy_mount,dst=/policy,readonly" \
             -e ENFORCE_AI -e EVENT_NAME -e BASE_SHA -e HOME=/tmp \
             -e SECURITY_ASSET_MANIFEST=/opt/offline-ai/manifest.json -e GLINER_MODEL_DIR=/opt/models/gliner-pii \
             -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 \
