@@ -1,4 +1,12 @@
+import copy
+import io
+import json
 import unittest
+from contextlib import redirect_stdout
+from datetime import timedelta
+from unittest.mock import patch
+
+import inventory_coverage as coverage
 
 from inventory_coverage import CoverageError, collect
 
@@ -128,3 +136,242 @@ class InventoryCoverageTests(unittest.TestCase):
             with self.subTest(start=start, end=end), self.assertRaises(CoverageError):
                 collect(api([], {}), repository=REPO, repository_id=RID,
                         workflow_id=WID, start=start, end=end)
+
+
+def other_runs(count=650, *, start=START, end=END):
+    begin, finish = coverage._time(start), coverage._time(end)
+    seconds = int((finish - begin).total_seconds())
+    return [run(i + 1, (begin + timedelta(seconds=seconds * i // max(1, count - 1)))
+                .strftime('%Y-%m-%dT%H:%M:%SZ'),
+                workflow_id=99, path='.github/workflows/other.yml') for i in range(count)]
+
+
+class WindowAPI:
+    """Finite synthetic provider; no network or production data."""
+
+    def __init__(self, rows, change=None):
+        self.rows = rows
+        self.change = change
+        self.calls = []
+
+    def __call__(self, path, query):
+        self.calls.append((path, dict(query)))
+        if path != f'repos/{REPO}/actions/runs':
+            raise AssertionError('unexpected artifact request')
+        start, end = query['created'].split('..')
+        selected = [row for row in self.rows if start <= row['created_at'] <= end]
+        offset = (query['page'] - 1) * 100
+        result = {'total_count': len(selected),
+                  'workflow_runs': copy.deepcopy(selected[offset:offset + 100])}
+        if self.change:
+            self.change(query, result, len(self.calls))
+        return result
+
+
+class InventoryWindowTests(unittest.TestCase):
+    def collect(self, provider, *, start=START, end=END):
+        return collect(provider, repository=REPO, repository_id=RID,
+                       workflow_id=WID, start=start, end=end)
+
+    def test_exactly_500_uses_original_window_only(self):
+        provider = WindowAPI(other_runs(500))
+        result = self.collect(provider)
+        self.assertEqual(result['provider_runs'], 500)
+        self.assertEqual(len(provider.calls), 5)
+        self.assertEqual({q['created'] for _, q in provider.calls}, {f'{START}..{END}'})
+        self.assertEqual(result['run_listing']['rows_received'], 500)
+        self.assertEqual(len(result['run_listing']['windows']), 1)
+
+    def test_650_and_inclusive_boundary_seconds_are_complete_once(self):
+        rows = other_runs()
+        rows[324]['created_at'] = '2026-11-27T00:00:00Z'
+        rows[325]['created_at'] = '2026-11-27T00:00:01Z'
+        provider = WindowAPI(rows)
+        result = self.collect(provider)
+        self.assertEqual(result['provider_runs'], 650)
+        self.assertEqual(result['target_runs'], 0)
+        self.assertTrue(result['run_listing_complete'])
+        self.assertFalse(result['write_authorized'])
+        ledger = result['run_listing']
+        self.assertEqual(ledger['requests'], 10)
+        self.assertEqual(ledger['rows_received'], 850)
+        self.assertEqual([(w['start'], w['end'], w['total_count']) for w in ledger['windows']], [
+            (START, END, 650),
+            (START, '2026-11-27T00:00:00Z', 325),
+            ('2026-11-27T00:00:01Z', END, 325)])
+        self.assertEqual([w['status'] for w in ledger['windows']],
+                         ['partitioned_complete', 'complete', 'complete'])
+        self.assertNotIn('head_sha', repr(ledger))
+        self.assertNotIn('workflow_runs', repr(ledger))
+
+    def test_nested_650_distribution_stays_within_global_limits(self):
+        rows = []
+        counts = (1, 1, 1, 0, 1, 26, 180, 440)
+        begin = coverage._time(START)
+        for index, count in enumerate(counts):
+            at = (begin + timedelta(hours=6 * index, seconds=1)).strftime('%Y-%m-%dT%H:%M:%SZ')
+            offset = len(rows)
+            rows.extend(run(offset + i + 1, at, workflow_id=99,
+                            path='.github/workflows/other.yml') for i in range(count))
+        provider = WindowAPI(rows)
+        result = self.collect(provider)
+        self.assertEqual(result['provider_runs'], 650)
+        self.assertEqual(result['run_listing']['requests'], 15)
+        self.assertEqual(result['run_listing']['rows_received'], 1250)
+        self.assertEqual(len(result['run_listing']['windows']), 7)
+
+    def test_malformed_over_cap_signal_does_not_partition(self):
+        for kind in ('short', 'duplicate', 'wrong_time', 'wrong_repository'):
+            def change(query, result, call):
+                if kind == 'short':
+                    result['workflow_runs'].pop()
+                elif kind == 'duplicate':
+                    result['workflow_runs'][1] = result['workflow_runs'][0]
+                elif kind == 'wrong_time':
+                    result['workflow_runs'][0]['created_at'] = '2026-11-25T23:59:59Z'
+                else:
+                    result['workflow_runs'][0]['repository']['id'] = 9
+            provider = WindowAPI(other_runs(), change)
+            with self.subTest(kind=kind), self.assertRaises(CoverageError):
+                self.collect(provider)
+            self.assertEqual(len(provider.calls), 1)
+
+    def test_invalid_counts_do_not_partition(self):
+        for value in (True, -1, 650.0, '650', None):
+            def change(query, result, call):
+                result['total_count'] = value
+            provider = WindowAPI(other_runs(), change)
+            with self.subTest(value=value), self.assertRaises(CoverageError):
+                self.collect(provider)
+            self.assertEqual(len(provider.calls), 1)
+
+    def test_later_over_cap_count_is_drift_not_overflow(self):
+        def change(query, result, call):
+            if query['page'] == 2:
+                result['total_count'] = 650
+        provider = WindowAPI(other_runs(200), change)
+        with self.assertRaisesRegex(CoverageError, '^run_listing_changed$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 2)
+        self.assertEqual({q['created'] for _, q in provider.calls}, {f'{START}..{END}'})
+
+    def test_changing_child_count_is_rejected_without_retry(self):
+        def change(query, result, call):
+            if query['created'] != f'{START}..{END}' and query['page'] == 2:
+                result['total_count'] += 1
+        provider = WindowAPI(other_runs(), change)
+        with self.assertRaisesRegex(CoverageError, '^run_listing_changed$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 3)
+
+    def test_child_counts_must_sum_to_parent(self):
+        for difference in (-1, 1):
+            def change(query, result, call):
+                if query['created'] == f'{START}..{END}':
+                    result['total_count'] += difference
+            provider = WindowAPI(other_runs(), change)
+            with self.subTest(difference=difference), self.assertRaisesRegex(
+                    CoverageError, '^run_listing_changed$'):
+                self.collect(provider)
+
+    def test_parent_sample_membership_and_metadata_must_survive(self):
+        for field, value in (('id', 9999), ('run_attempt', 2),
+                             ('updated_at', '2026-11-26T00:00:01Z'),
+                             ('created_at', '2026-11-26T00:00:01Z'),
+                             ('status', 'in_progress'), ('conclusion', 'failure')):
+            def change(query, result, call):
+                if query['created'] != f'{START}..{END}':
+                    for row in result['workflow_runs']:
+                        if row['id'] == 1:
+                            row[field] = value
+            provider = WindowAPI(other_runs(), change)
+            with self.subTest(field=field), self.assertRaisesRegex(
+                    CoverageError, '^run_listing_changed$'):
+                self.collect(provider)
+
+    def test_parent_count_and_metadata_rechecked_after_children(self):
+        for field in ('total_count', 'run_attempt'):
+            def change(query, result, call):
+                if query['created'] == f'{START}..{END}' and call > 1:
+                    if field == 'total_count':
+                        result[field] += 1
+                    else:
+                        result['workflow_runs'][0][field] += 1
+            provider = WindowAPI(other_runs(), change)
+            with self.subTest(field=field), self.assertRaisesRegex(
+                    CoverageError, '^run_listing_changed$'):
+                self.collect(provider)
+            self.assertEqual(len(provider.calls), 10)
+
+    def test_duplicate_ids_between_pages_and_leaves_are_rejected(self):
+        for duplicate_at in (100, 500):
+            rows = other_runs()
+            rows[duplicate_at]['id'] = rows[0]['id']
+            provider = WindowAPI(rows)
+            with self.subTest(duplicate_at=duplicate_at), self.assertRaisesRegex(
+                    CoverageError, '^invalid_or_duplicate_identity$'):
+                self.collect(provider)
+
+    def test_child_row_must_belong_to_its_own_window(self):
+        def change(query, result, call):
+            if call == 2:
+                result['workflow_runs'][0]['created_at'] = END
+        provider = WindowAPI(other_runs(), change)
+        with self.assertRaisesRegex(CoverageError, '^invalid_run_identity$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 2)
+
+    def test_single_second_overflow_is_explicitly_incomplete(self):
+        start, end = START, '2026-11-26T00:00:01Z'
+        rows = other_runs(501, start=start, end=start)
+        provider = WindowAPI(rows)
+        with self.assertRaisesRegex(CoverageError, '^unsplittable_run_window$'):
+            self.collect(provider, start=start, end=end)
+        self.assertEqual(len(provider.calls), 2)
+
+    def test_request_budget_is_global_and_stops_before_extra_call(self):
+        provider = WindowAPI(other_runs())
+        with patch.object(coverage, 'MAX_RUN_REQUESTS', 2), self.assertRaisesRegex(
+                CoverageError, '^run_request_budget$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 2)
+
+    def test_row_budget_includes_discarded_probes(self):
+        provider = WindowAPI(other_runs())
+        with patch.object(coverage, 'MAX_RUN_ROWS', 800), self.assertRaisesRegex(
+                CoverageError, '^run_row_budget$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 8)
+
+    def test_window_budget_is_global_and_stops_before_extra_call(self):
+        provider = WindowAPI(other_runs())
+        with patch.object(coverage, 'MAX_RUN_WINDOWS', 2), self.assertRaisesRegex(
+                CoverageError, '^run_window_budget$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 5)
+
+    def test_reported_count_beyond_global_row_cap_stops_early(self):
+        def change(query, result, call):
+            result['total_count'] = coverage.MAX_RUN_ROWS + 1
+        provider = WindowAPI(other_runs(), change)
+        with self.assertRaisesRegex(CoverageError, '^run_row_budget$'):
+            self.collect(provider)
+        self.assertEqual(len(provider.calls), 1)
+
+    def test_cli_reports_incomplete_ledger_and_no_partial_success(self):
+        provider = WindowAPI(other_runs())
+        output = io.StringIO()
+        with patch.object(coverage, 'gh_get', provider), patch.object(
+                coverage, 'MAX_RUN_REQUESTS', 2), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--start', START, '--end', END])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 2)
+        self.assertFalse(result['run_listing_complete'])
+        self.assertFalse(result['write_authorized'])
+        self.assertEqual(result['reason'], 'run_request_budget')
+        self.assertEqual(result['run_listing']['requests'], 2)
+        self.assertFalse(result['run_listing']['complete'])
+        self.assertEqual(result['run_listing']['windows'][0]['status'], 'incomplete')
+        self.assertNotIn('provider_runs', result)
+        self.assertNotIn('head_sha', output.getvalue())
