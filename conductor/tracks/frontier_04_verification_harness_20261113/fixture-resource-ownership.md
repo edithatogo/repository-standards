@@ -38,3 +38,9 @@ CPython 3.15.2, with 38 existing optional-capability skips and no resource
 warnings in the captured run. Hosted exact-head checks and
 independent automated review remain merge gates; receiving-main checks
 remain separate. No model, production-storage or write gate is changed.
+
+After #219 merged to main at
+`599951003b9cc66028be6807bdfe7e29b6fec87d`, merge that observed base
+without rewriting the fixture branch. The integrated full policy suite
+passes 599 tests in 7.026 seconds on the same qualified environment,
+with 38 existing capability skips and no resource warnings.

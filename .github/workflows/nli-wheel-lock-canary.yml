@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/nli-wheel-lock-canary.yml'
       - 'scripts/nli_wheel_lock_candidate.py'
+      - 'scripts/nli_runtime_import_probe.py'
+      - 'tests/test_nli_runtime_import_probe.py'
       - 'tests/test_nli_wheel_lock_candidate.py'
       - 'tooling/nli-runtime-pins.txt'
       - 'tooling/nli-runtime-candidate.lock'
@@ -13,6 +15,8 @@ on:
     paths:
       - '.github/workflows/nli-wheel-lock-canary.yml'
       - 'scripts/nli_wheel_lock_candidate.py'
+      - 'scripts/nli_runtime_import_probe.py'
+      - 'tests/test_nli_runtime_import_probe.py'
       - 'tests/test_nli_wheel_lock_candidate.py'
       - 'tooling/nli-runtime-pins.txt'
       - 'tooling/nli-runtime-candidate.lock'
@@ -31,7 +35,7 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
       || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 16
     env:
       IMAGE: docker.io/library/python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
     steps:
@@ -42,7 +46,9 @@ jobs:
         with:
           python-version: '3.15.2'
       - name: Run focused lock checks
-        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_wheel_lock_candidate.py -v
+        run: |
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_wheel_lock_candidate.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_runtime_import_probe.py -v
       - name: Acquire exact CPU image and public binary wheels
         run: |
           set -euo pipefail
@@ -93,6 +99,58 @@ jobs:
           test -z "$(docker ps -aq --filter "name=^/$name$")"
           python -I scripts/nli_wheel_lock_candidate.py verify --pins tooling/nli-runtime-pins.txt \
             --root "$RUNNER_TEMP/nli-input" --receipt "$RUNNER_TEMP/nli-evidence/resolution-verification.json"
+      - name: Install locked wheels offline into an isolated temporary tree
+        run: |
+          set -euo pipefail
+          umask 022
+          install_dir="$RUNNER_TEMP/nli-installed"
+          mkdir -m 755 "$install_dir"
+          name="nli-install-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          timeout --kill-after=5 120 docker run --rm --name "$name" --pull=never --platform linux/amd64 \
+            --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --user "$(id -u):$(id -g)" --pids-limit=64 --memory=1g --memory-swap=1g --cpus=1 --ipc=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777 \
+            --env HOME=/tmp --env PIP_CONFIG_FILE=/dev/null --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
+            --mount "type=bind,src=$RUNNER_TEMP/nli-input,dst=/input,readonly" \
+            --mount "type=bind,src=$install_dir,dst=/installed" \
+            --entrypoint python "$IMAGE" -I -m pip --isolated install --ignore-installed --no-compile \
+            --no-cache-dir --require-hashes --no-index --only-binary=:all: --find-links /input/wheels \
+            --target /installed -r /input/requirements.lock
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          python -I scripts/nli_runtime_import_probe.py inventory --root "$install_dir" \
+            --lock tooling/nli-runtime-candidate.lock > "$RUNNER_TEMP/nli-tree-before.json"
+          chmod -R a+rX "$install_dir"
+      - name: Verify native imports in a separate read-only offline container
+        run: |
+          set -euo pipefail
+          umask 077
+          name="nli-import-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          if ! (ulimit -f 128; timeout --kill-after=5 90 docker run --rm --name "$name" --pull=never --platform linux/amd64 \
+            --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --user=65534:65534 --pids-limit=64 --memory=1g --memory-swap=1g --cpus=1 --ipc=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777 \
+            --env HOME=/tmp --env HF_HUB_OFFLINE=1 --env TRANSFORMERS_OFFLINE=1 --env HF_HUB_DISABLE_TELEMETRY=1 \
+            --env OPENBLAS_NUM_THREADS=1 --env OMP_NUM_THREADS=1 --env MKL_NUM_THREADS=1 \
+            --mount "type=bind,src=$RUNNER_TEMP/nli-installed,dst=/installed,readonly" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/tooling/nli-runtime-candidate.lock,dst=/candidate.lock,readonly" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/scripts/nli_runtime_import_probe.py,dst=/probe.py,readonly" \
+            --entrypoint python "$IMAGE" -I -S -B /probe.py probe --root /installed --lock /candidate.lock \
+            > "$RUNNER_TEMP/nli-import-raw.json" 2> "$RUNNER_TEMP/nli-import-stderr.txt"); then
+            printf '%s\n' '{"qualification":"held","model_executed":false,"production_runtime_qualified":false,"write_authorized":false}' \
+              > "$RUNNER_TEMP/nli-evidence/import-qualification.json"
+            exit 2
+          fi
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          python -I scripts/nli_runtime_import_probe.py inventory --root "$RUNNER_TEMP/nli-installed" \
+            --lock tooling/nli-runtime-candidate.lock > "$RUNNER_TEMP/nli-tree-after.json"
+          cmp "$RUNNER_TEMP/nli-tree-before.json" "$RUNNER_TEMP/nli-tree-after.json"
+          python -I scripts/nli_runtime_import_probe.py verify --root "$RUNNER_TEMP/nli-installed" \
+            --lock tooling/nli-runtime-candidate.lock --report "$RUNNER_TEMP/nli-import-raw.json" \
+            > "$RUNNER_TEMP/nli-evidence/import-qualification.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
