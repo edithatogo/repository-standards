@@ -243,9 +243,38 @@ class OSPackageTests(unittest.TestCase):
         catalog = MODULE.read_catalog(directory / MODULE.CATALOG)
         bases = json.loads((directory / "base-images.json").read_text())
         self.assertEqual(catalog["base_image"], bases["python"]["reference"])
-        self.assertIn("slim-bookworm", bases["python"]["source"])
+        self.assertIn("slim-trixie", bases["python"]["source"])
         names = {p["name"] for p in catalog["packages"]}
-        self.assertFalse(any("imagemagick" in n or n.endswith("-dev") for n in names))
+        self.assertEqual(names, {"git", "libatomic1", "libgomp1"})
+        self.assertFalse(any(n.startswith("libcurl") for n in catalog["required_base"]))
+        self.assertIn("git_executable", catalog)
+
+    def test_local_git_copies_only_hash_verified_executable_and_notice(self):
+        binary_content, notice_content = b"git fixture", b"upstream notice"
+        binary = self.root / "installed/bin/git"
+        notice = self.root / "installed/doc/copyright"
+        def extract(arguments):
+            self.assertEqual(arguments[:2], ["dpkg-deb", "--extract"])
+            root = arguments[-1]
+            for path, content in (("usr/bin/git", binary_content),
+                                  ("usr/share/doc/git/copyright", notice_content),
+                                  ("usr/lib/git-core/git-remote-http", b"unused")):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
+        record = {"sha256": hashlib.sha256(binary_content).hexdigest(),
+                  "copyright_sha256": hashlib.sha256(notice_content).hexdigest()}
+        with (patch.object(MODULE, "GIT_PATH", binary), patch.object(MODULE, "GIT_NOTICE", notice),
+              patch.object(MODULE, "command", side_effect=extract)):
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-executable-integrity"):
+                MODULE.local_git(self.debs / "git_1.0-1_amd64.deb", record | {"sha256": "a" * 64})
+            self.assertFalse(binary.exists())
+            MODULE.local_git(self.debs / "git_1.0-1_amd64.deb", record)
+        self.assertEqual(binary.read_bytes(), binary_content)
+        self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
+        self.assertEqual(notice.read_bytes(), notice_content)
+        self.assertEqual({p.name for p in binary.parent.iterdir()}, {"git", "git-upload-pack"})
+        self.assertEqual((binary.parent / "git-upload-pack").resolve(), binary.resolve())
 
 
 if __name__ == "__main__":

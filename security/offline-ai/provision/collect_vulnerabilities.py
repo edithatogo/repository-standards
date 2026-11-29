@@ -80,17 +80,48 @@ def save_json(path, contents):
     return data
 
 
-def collect(image, evidence, work):
+def collect(image, evidence, work, os_packages=None):
     # This standalone collector and its scanner subprocess share a private
     # creation mask; restore it for callers such as the source-only test suite.
     previous_mask = os.umask(0o077)
     try:
-        return _collect(image, evidence, work)
+        return _collect(image, evidence, work, os_packages)
     finally:
         os.umask(previous_mask)
 
 
-def _collect(image, evidence, work):
+def audit_local_git(image, evidence, arguments, environment, os_packages):
+    os_record = json.loads(os_packages.read_bytes())
+    git = os_record["local_git"]
+    version, sha = git["version"], git["sha256"]
+    if (os_record["status"] != "prepared" or git["architecture"] != "amd64"
+            or not re.fullmatch(r"[0-9][A-Za-z0-9.+:~\-]*", version)
+            or not re.fullmatch(r"[0-9a-f]{64}", sha)):
+        raise EvidenceError(FAILURE)
+    binary = "/usr/local/bin/git"
+    actual = command(["docker", "run", "--rm", "--pull=never", "--network=none",
+                      "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
+                      "--user=65534:65534", "--entrypoint=sha256sum", image, binary],
+                     environment).decode("ascii").strip()
+    if actual != f"{sha}  {binary}":
+        raise EvidenceError(FAILURE)
+    package = ("pkg:deb/debian/git@" + urllib.parse.quote(version, safe="") +
+               "?arch=amd64&distro=debian-13")
+    # The image has no Git dpkg record. Scan the declared package with the same
+    # database and policy after confirming the image contains its exact binary.
+    report = save_json(evidence / "git.grype.json", command(
+        arguments + [package, "--distro", "debian:13", "--output", "json"],
+        {**environment, "GRYPE_DB_AUTO_UPDATE": "false"}, timeout=120))
+    if (report.get("source") != {"type": "purl", "target": package}
+            or not isinstance(report.get("matches"), list)
+            or not isinstance(report.get("ignoredMatches", []), list)):
+        raise EvidenceError(FAILURE)
+    return {"binary_sha256": sha, "package": package,
+            "matches": len(report["matches"]), "ignored_matches": len(report.get("ignoredMatches", [])),
+            "os_packages_receipt_sha256": digest(os_packages)}
+
+
+def _collect(image, evidence, work, os_packages):
     evidence = evidence / "vulnerability"
     evidence.mkdir(mode=0o700, parents=True, exist_ok=False)
     receipt = {
@@ -153,6 +184,11 @@ def _collect(image, evidence, work):
                 or report.get("descriptor", {}).get("name") != "grype"
                 or report["descriptor"].get("version", "").removeprefix("v") != VERSION):
             raise EvidenceError(FAILURE)
+        names = ["grype.json", "grype-version.json", "grype-db-status.json", "grype.yaml"]
+        if os_packages is not None:
+            receipt["last_stage"] = "local-git"
+            receipt["local_git"] = audit_local_git(image, evidence, arguments, environment, os_packages)
+            names.append("git.grype.json")
         receipt["last_stage"] = "database-provenance"
         database = save_json(evidence / "grype-db-status.json", command(
             arguments + ["db", "status", "--output", "json"], environment))
@@ -164,10 +200,7 @@ def _collect(image, evidence, work):
         if not database_path.is_relative_to(work / "db"):
             raise EvidenceError(FAILURE)
         receipt["database_sha256"] = digest(database_path)
-        receipt["evidence_sha256"] = {
-            name: digest(evidence / name) for name in (
-                "grype.json", "grype-version.json", "grype-db-status.json", "grype.yaml")
-        }
+        receipt["evidence_sha256"] = {name: digest(evidence / name) for name in names}
         receipt["matches"] = len(report["matches"])
         receipt["ignored_matches"] = len(report.get("ignoredMatches", []))
         receipt["collected_at"] = datetime.now(timezone.utc).isoformat()
@@ -186,9 +219,10 @@ def _collect(image, evidence, work):
 def main(argv=None):
     try:
         arguments = sys.argv[1:] if argv is None else argv
-        if len(arguments) != 3:
+        if len(arguments) not in (3, 4):
             raise EvidenceError(FAILURE)
-        collect(arguments[0], Path(arguments[1]), Path(arguments[2]))
+        collect(arguments[0], Path(arguments[1]), Path(arguments[2]),
+                Path(arguments[3]) if len(arguments) == 4 else None)
     except Exception:
         print(FAILURE, file=sys.stderr)
         return 2

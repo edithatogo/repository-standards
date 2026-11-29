@@ -12,15 +12,19 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 
 HERE = Path(__file__).resolve().parent
 CATALOG = "os-packages.json"
 BASE_STATUS = Path("/var/lib/dpkg/status")
+GIT_PATH = Path("/usr/local/bin/git")
+GIT_NOTICE = Path("/usr/local/share/doc/git/copyright")
 ERROR = "Offline OS package preparation failed"
 HASH = re.compile(r"[0-9a-f]{64}\Z")
 NAME = re.compile(r"[a-z0-9][a-z0-9+.-]*\Z")
@@ -52,7 +56,8 @@ def digest(path):
 def read_catalog(path):
     digest(path)
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
-    if (data.get("schema_version") != 1 or data.get("distribution") != "bookworm"
+    schema = data.get("schema_version")
+    if ((schema, data.get("distribution")) not in ((1, "bookworm"), (2, "trixie"))
             or data.get("architecture") != "amd64"
             or not re.fullmatch(r"docker.io/library/python@sha256:[0-9a-f]{64}",
                                 data.get("base_image", ""))
@@ -89,6 +94,16 @@ def read_catalog(path):
         total += package["size_bytes"]
     if total > 64 * 1024 * 1024 or not ROOTS <= names | set(baseline):
         raise PreparationError("catalog")
+    if schema == 1 and "git_executable" in data:
+        raise PreparationError("git-executable")
+    if schema == 2:
+        extracted = data.get("git_executable")
+        if (not isinstance(extracted, dict) or set(extracted) != {"sha256", "copyright_sha256"}
+                or not all(isinstance(value, str) and HASH.fullmatch(value)
+                           for value in extracted.values())
+                or "git" not in names or any(name == "curl" or name.startswith("libcurl")
+                                             for name in names | set(baseline))):
+            raise PreparationError("git-executable")
     return data
 
 
@@ -157,7 +172,8 @@ def verify_packages(directory, catalog):
 
 def installed_versions(catalog):
     expected = dict(catalog["required_base"])
-    expected.update({p["name"]: p["version"] for p in catalog["packages"]})
+    expected.update({p["name"]: p["version"] for p in catalog["packages"]
+                     if not (p["name"] == "git" and "git_executable" in catalog)})
     raw = command(["dpkg-query", "--show", "--showformat=" + QUERY, *sorted(expected)],
                   capture=True)
     actual = {}
@@ -169,6 +185,29 @@ def installed_versions(catalog):
     if actual != expected or command(["dpkg", "--audit"], capture=True):
         raise PreparationError("installed-versions")
     return actual
+
+
+def local_git(package_path, record):
+    """Install only the verified local Git executable and its upstream notice."""
+    upload_pack = GIT_PATH.with_name("git-upload-pack")
+    if any(path.exists() or path.is_symlink() for path in (GIT_PATH, GIT_NOTICE, upload_pack)):
+        raise PreparationError("git-destination")
+    with tempfile.TemporaryDirectory(prefix="offline-local-git-") as directory:
+        root = Path(directory).resolve(strict=True)
+        command(["dpkg-deb", "--extract", package_path, root])
+        binary = root / "usr/bin/git"
+        copyright_notice = root / "usr/share/doc/git/copyright"
+        for path, key in ((binary, "sha256"), (copyright_notice, "copyright_sha256")):
+            if not path.resolve(strict=True).is_relative_to(root) or digest(path) != record[key]:
+                raise PreparationError("git-executable-integrity")
+        for source, target, mode in ((binary, GIT_PATH, 0o755),
+                                     (copyright_notice, GIT_NOTICE, 0o644)):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with source.open("rb") as incoming, target.open("xb") as output:
+                shutil.copyfileobj(incoming, output)
+                os.fchmod(output.fileno(), mode)
+        # Local file:// clones use this builtin, without Git's HTTP helpers.
+        upload_pack.symlink_to(GIT_PATH.name)
 
 
 def write_receipt(path, record):
@@ -204,6 +243,13 @@ def main(argv=None):
                        "catalog_sha256": digest(directory / CATALOG),
                        "preparer_sha256": digest(HERE / "prepare_os_packages.py"),
                        "package_count": len(catalog["packages"])})
+        local_git_package = None
+        if "git_executable" in catalog:
+            local_git_package = next(p for p in catalog["packages"] if p["name"] == "git")
+            record["local_git"] = {"version": local_git_package["version"],
+                                   "architecture": local_git_package["architecture"],
+                                   "package_sha256": local_git_package["sha256"],
+                                   **catalog["git_executable"]}
         if args.destination is not None:
             record["last_stage"] = "preparation"
             images = json.loads((HERE / "base-images.json").read_text(encoding="utf-8"),
@@ -230,6 +276,10 @@ def main(argv=None):
             record["last_stage"] = "package-verification"
             paths = verify_packages(directory, catalog)
             record["last_stage"] = "offline-install"
+            if local_git_package is not None:
+                git_path = directory / "debs" / local_git_package["filename"]
+                paths.remove(git_path)
+                local_git(git_path, catalog["git_executable"])
             command(["dpkg", "--install", *paths])
             record["last_stage"] = "installed-versions"
             record["installed_versions"] = installed_versions(catalog)

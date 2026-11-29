@@ -47,9 +47,17 @@ if [[ "$ai" == true ]]; then
   cd /policy/security/offline-ai
   # Mock corpus verifies runner wiring, not application prompt safety.
   quiet promptfoo-mock promptfoo eval -c promptfooconfig.yaml --no-cache --no-progress-bar
-  if [[ -f /work/security/agent_security_adapter.py ]]; then
+  adapter=/work/security/agent_security_adapter.py
+  if [[ "${QUALIFY_ARCHIVE:-false}" = true ]]; then
+    adapter=/work/modules/aegisarchive/security/agent_security_adapter.py
+    test "${ENFORCE_AI:-false}" = true
+    test -r /opt/aegis-search/manifest.json
+    export AEGIS_SECURITY_AGENT_MANIFEST=/opt/aegis-search/manifest.json
+    quiet archive-adapter python -I -B "$adapter"
+  fi
+  if [[ -f "$adapter" ]]; then
     export SECURITY_AGENT_WORKSPACE=/work
-    export SECURITY_AGENT_ADAPTER=/work/security/agent_security_adapter.py
+    export SECURITY_AGENT_ADAPTER="$adapter"
     quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
   elif [[ "${ENFORCE_AI:-false}" == true ]]; then
     echo 'Real local agent adapter required for enforced AI security profile' >&2
