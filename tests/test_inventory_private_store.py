@@ -19,6 +19,9 @@ class InventoryPrivateStoreTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
+        # Exact replay must reuse bytes: ZIP's default timestamp changes when
+        # the fsynced capacity fixture spans a wall-clock timestamp boundary.
+        self.snapshot_fixture = fixture()
 
     def directory(self, name):
         directory = self.root / name
@@ -26,7 +29,7 @@ class InventoryPrivateStoreTests(unittest.TestCase):
         return directory
 
     def populate(self, db):
-        _, run, artifact, raw = fixture()
+        _, run, artifact, raw = self.snapshot_fixture
         return record_snapshot(db, raw, **context(run, artifact))
 
     def test_file_backed_reopen_idempotence_and_private_modes(self):

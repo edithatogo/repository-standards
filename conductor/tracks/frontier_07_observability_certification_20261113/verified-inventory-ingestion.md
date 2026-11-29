@@ -128,6 +128,14 @@ finding was reproduced. Its ancestor-namespace caveat is documented above.
 This supplementary agent review is not a submitted GitHub approval and does
 not satisfy either held candidate's separate requirement.
 
+Initial hosted Python 3.15.2 [policy job 141255609262](https://github.com/edithatogo/repository-standards/actions/runs/46233926680/job/141255609262)
+on candidate `f0e07b27cce5a89942b71adf93bc173f829f6e48` discovered 461 tests,
+with one capacity-test error and 38 capability skips. The test regenerated its
+ZIP after 1,000 fsynced insertions; a changed ZIP timestamp produced different
+bytes, which the ledger correctly rejected as a conflicting snapshot. The test
+now retains its original exact archive fixture for replay. No production check
+was weakened. The corrected head requires fresh hosted qualification.
+
 The receiving-main native GitHub canary, full hosted policy suite, applicable
 checks and independent exact-head automated review remain required. Record
 their exact commit, jobs, test totals, artifact digest and actual report before
