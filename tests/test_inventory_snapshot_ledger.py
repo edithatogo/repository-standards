@@ -4,6 +4,7 @@ import json
 import sqlite3
 import unittest
 import zipfile
+from contextlib import closing
 
 from inventory_snapshot_ledger import SnapshotError, inspect_snapshot, record_snapshot, snapshot_history
 
@@ -111,7 +112,7 @@ class InventorySnapshotTests(unittest.TestCase):
 
     def test_durable_idempotence_and_conflicting_replay(self):
         payload, run, artifact, raw = fixture()
-        with sqlite3.connect(':memory:') as db:
+        with closing(sqlite3.connect(':memory:')) as db, db:
             self.assertTrue(record_snapshot(db, raw, **context(run, artifact))['inserted'])
             self.assertFalse(record_snapshot(db, raw, **context(run, artifact))['inserted'])
             changed = archive(dict(payload, pull_requests=[]))
@@ -125,7 +126,7 @@ class InventorySnapshotTests(unittest.TestCase):
 
     def test_distinct_snapshots_are_time_series_not_cumulative_pr_counts(self):
         payload, run, artifact, raw = fixture()
-        with sqlite3.connect(':memory:') as db:
+        with closing(sqlite3.connect(':memory:')) as db, db:
             record_snapshot(db, raw, **context(run, artifact))
             changed = archive(dict(payload, observed_at='2026-11-26T08:41:17Z', pull_requests=[]))
             later_run = dict(run, id=12)
@@ -137,7 +138,7 @@ class InventorySnapshotTests(unittest.TestCase):
 
     def test_same_archive_relabelled_as_another_run_is_refused(self):
         _, run, artifact, raw = fixture()
-        with sqlite3.connect(':memory:') as db:
+        with closing(sqlite3.connect(':memory:')) as db, db:
             record_snapshot(db, raw, **context(run, artifact))
             changed = dict(artifact, id=43, name='pr-integration-plan-12-1',
                            workflow_run=dict(artifact['workflow_run'], id=12))
@@ -151,7 +152,7 @@ class InventorySnapshotTests(unittest.TestCase):
         with zipfile.ZipFile(stream, 'w', zipfile.ZIP_STORED) as out:
             out.writestr('pr-integration-plan.json', json.dumps(payload))
         changed = stream.getvalue()
-        with sqlite3.connect(':memory:') as db:
+        with closing(sqlite3.connect(':memory:')) as db, db:
             record_snapshot(db, raw, **context(run, artifact))
             new_artifact = dict(rebind(changed, artifact), id=43, name='pr-integration-plan-12-1',
                                 workflow_run=dict(artifact['workflow_run'], id=12))
@@ -172,5 +173,5 @@ class InventorySnapshotTests(unittest.TestCase):
                 self.assertFalse(db.in_transaction)
             finally:
                 db.close()
-            with sqlite3.connect(path) as reader:
+            with closing(sqlite3.connect(path)) as reader, reader:
                 self.assertEqual(snapshot_history(reader, repository_id=7)[0]['pr_count'], 2)
