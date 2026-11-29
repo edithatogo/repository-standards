@@ -28,7 +28,7 @@ class InventoryTransportTests(unittest.TestCase):
             output, errors = io.StringIO(), io.StringIO()
             try:
                 with patch.dict(os.environ, {'PATH': directory + os.pathsep + os.environ.get('PATH', '')}), \
-                     patch('inventory_coverage.subprocess.Popen', side_effect=start), \
+                     patch('bounded_process.subprocess.Popen', side_effect=start), \
                      contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
                     if json_response:
                         return gh_get('repos/example/project/actions/runs', {'page': 1})

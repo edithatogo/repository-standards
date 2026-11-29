@@ -5,10 +5,9 @@ import argparse
 import json
 import os
 import re
-import selectors
-import subprocess
-import time
 from datetime import UTC, datetime, timedelta
+
+from bounded_process import ProcessError, run_bounded
 
 
 WORKFLOW = '.github/workflows/pr-integration-plan.yml'
@@ -170,36 +169,10 @@ def gh_read(path, query, limit, *, timeout=30):
         args.extend(['-f', f'{key}={value}'])
     env = dict(os.environ, GH_PROMPT_DISABLED='1', GH_NO_UPDATE_NOTIFIER='1',
                GH_NO_EXTENSION_UPDATE_NOTIFIER='1')
-    deadline = time.monotonic() + timeout
-    process = None
     try:
-        process = subprocess.Popen(args, env=env, stdin=subprocess.DEVNULL,
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        content = bytearray()
-        with selectors.DefaultSelector() as ready:
-            ready.register(process.stdout, selectors.EVENT_READ)
-            while True:
-                remaining = deadline - time.monotonic()
-                if remaining <= 0 or not ready.select(remaining):
-                    raise CoverageError('provider_unavailable')
-                chunk = os.read(process.stdout.fileno(), min(65536, limit + 1 - len(content)))
-                if not chunk:
-                    break
-                content.extend(chunk)
-                if len(content) > limit:
-                    raise CoverageError('provider_unavailable')
-        remaining = deadline - time.monotonic()
-        if remaining <= 0 or process.wait(timeout=remaining) != 0:
-            raise CoverageError('provider_unavailable')
-        return bytes(content)
-    except (OSError, ValueError, subprocess.SubprocessError):
+        return run_bounded(args, env=env, limit=limit, timeout=timeout)
+    except ProcessError:
         raise CoverageError('provider_unavailable') from None
-    finally:
-        if process is not None:
-            if process.poll() is None:
-                process.kill()
-            process.wait()
-            process.stdout.close()
 
 
 def gh_get(path, query):
