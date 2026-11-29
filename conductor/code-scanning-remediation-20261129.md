@@ -33,7 +33,7 @@ A commit or a green job alone is not a claim that GitHub closed an alert.
 | #12 | Data installation expression | Explicit trusted Bash input in a contents-read job; separate OIDC report uploader |
 | #13 | Data test expression | Same execution boundary; shell quoting and compound commands retained |
 | #23 | Node test expression | Explicit trusted Bash input in a contents-read job; separate OIDC report uploader |
-| #58 | Inventory workflow_run trigger | Source review finds a guarded data-only consumer; evidence for a narrow false-positive disposition below |
+| #58 | Inventory workflow_run trigger | Dismissed as Mitigated in GitHub after independent source review; existing compensating controls and reopening condition recorded |
 | #4 | Scorecard Fuzzing | Actual repository-local coverage-guided campaign being qualified in a separate bounded increment |
 | #7 | Scorecard Code-Review | Open diagnostic under the explicit solo-maintainer policy; no fabricated or self-submitted human approval |
 | #9 | Scorecard CII-Best-Practices | Open: actual programme registration and evidence-backed questionnaire remain outstanding |
@@ -65,7 +65,7 @@ fails through the existing auditor; no default-token fallback was added.
 Apply mode still fails before any credential use, and only the aggregate
 remediation summary is uploaded.
 
-## Alert #58: source assessment
+## Alert #58: mitigated disposition
 
 The existing inventory consumer executes trusted default-branch verifier code,
 not the producer's head revision or a pull-request checkout. Its effective
@@ -85,7 +85,10 @@ the entire producer run has completed. The generic trigger finding does not
 demonstrate a surviving exploit through this already enforced boundary.
 Independent read-only review found no such path. Preserve the boundary tests;
 reopen the disposition if checkout source, permissions, artifact handling or
-identity verification changes. No blanket scanner suppression is added.
+identity verification changes. GitHub now records this alert as Dismissed / Mitigated, with the reviewed source
+revisions, compensating controls and a condition to reopen if the boundaries
+change. The live alert page was reread to verify the saved decision. No workflow
+source or blanket scanner suppression was changed.
 
 ## Verification receipts and limits
 
@@ -149,6 +152,22 @@ explicitly outstanding.
 For #4, a source configuration alone is insufficient. Require a packaged
 known-valid seed, negative oracle controls, actual coverage-guided execution,
 retained tool/runtime identities, protected integration and a receiving scan.
+
+## Independent review and source limits
+
+An independent reviewer examined all nine executable/test changes through
+[a7b78c091cdd3e14f564555f2cbda868c66233dc](https://github.com/edithatogo/repository-standards/commit/a7b78c091cdd3e14f564555f2cbda868c66233dc)
+and the relevant upstream artifact/Codecov implementations. No introduced
+reportable security or compatibility issue was found in that scope. Subsequent
+changes add this documentation and incorporate main's packaging26.4 hash lock;
+the reviewed workflow and test blobs remain identical. This source review is
+not executed acceptance or a GitHub human approval.
+
+Two existing limits remain explicit: Rust's Cargo job still inherits OIDC
+permission, outside the three repaired command-input workflows; and the pinned
+Codecov wrapper downloads its CLI using its pre-existing latest-version setting.
+No estate-wide or completely immutable toolchain claim is made. The separate
+Rust authority boundary is a recorded follow-up, not a regression introduced here.
 
 ## Coordination and remaining gates
 
