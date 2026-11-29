@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Measure repository-estate conformance and reconcile a bounded central issue."""
 
-from __future__ import annotations
-
 import argparse
 import base64
 import json
@@ -12,12 +10,13 @@ import sys
 import time
 import urllib.error
 import urllib.parse
-import urllib.request
+from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
 from threading import Lock
 from typing import Any
+
 
 API = "https://api.github.com"
 START = "<!-- estate-conformance:start -->"
@@ -25,6 +24,7 @@ END = "<!-- estate-conformance:end -->"
 ACTION_REF = re.compile(r"(?m)^\s*uses:\s*([^#\s]+)")
 FULL_SHA = re.compile(r"@[0-9a-f]{40}$", re.I)
 SCHEDULE = re.compile(r"(?m)^\s*schedule\s*:")
+WORKFLOW_PATH = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$", re.I)
 
 
 class GitHub:
@@ -40,20 +40,23 @@ class GitHub:
         self._metrics_lock = Lock()
         self.metrics = {"requests": 0, "retries": 0, "tolerated_errors": 0}
 
-    def _execute_request(self, request: urllib.request.Request) -> Any:
+    def _execute_request(self, request: Request) -> Any:
         with self._metrics_lock:
             self.metrics["requests"] += 1
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urlopen(request, timeout=60) as response:
             content = response.read()
             return json.loads(content) if content else None
 
     def _handle_http_error(
-        self, error: urllib.error.HTTPError, attempt: int, tolerated: set[int]
+        self, error: urllib.error.HTTPError, attempt: int,
+        tolerated: set[int], fail_fast: set[int] | None,
     ) -> bool:
         if error.code in tolerated:
             with self._metrics_lock:
                 self.metrics["tolerated_errors"] += 1
             return True
+        if error.code in (fail_fast or set()):
+            raise error
         if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
             raise error
         retry_after = error.headers.get("Retry-After")
@@ -72,9 +75,10 @@ class GitHub:
         payload: dict[str, Any] | None = None,
         *,
         tolerated: set[int] | None = None,
+        fail_fast: set[int] | None = None,
     ) -> Any:
         data = None if payload is None else json.dumps(payload).encode()
-        request = urllib.request.Request(
+        request = Request(
             f"{API}{path}",
             data=data,
             method=method,
@@ -85,7 +89,7 @@ class GitHub:
             try:
                 return self._execute_request(request)
             except urllib.error.HTTPError as error:
-                if self._handle_http_error(error, attempt, tolerated):
+                if self._handle_http_error(error, attempt, tolerated, fail_fast):
                     return None
             except (TimeoutError, urllib.error.URLError):
                 if attempt == 3:
@@ -95,8 +99,11 @@ class GitHub:
                 time.sleep(2**attempt)
         raise RuntimeError("unreachable retry state")
 
-    def get(self, path: str, *, tolerated: set[int] | None = None) -> Any:
-        return self.request("GET", path, tolerated=tolerated)
+    def get(
+        self, path: str, *, tolerated: set[int] | None = None,
+        fail_fast: set[int] | None = None,
+    ) -> Any:
+        return self.request("GET", path, tolerated=tolerated, fail_fast=fail_fast)
 
     def tree(self, repository: str, branch: str) -> list[dict[str, Any]]:
         result = self.get(
@@ -146,7 +153,8 @@ def inherited_profile(name: str, profiles: dict[str, Any]) -> dict[str, Any]:
 def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
     lowered = {path.casefold() for path in paths}
     return any(
-        candidate in lowered or any(path.endswith(candidate) for path in lowered)
+        candidate in lowered
+        or any(path.endswith(candidate) for path in lowered)
         for candidate in patterns
     )
 
@@ -182,9 +190,18 @@ def exception_dates(entry: dict[str, Any]) -> tuple[list[str], list[str]]:
     return sorted(set(expired)), sorted(set(upcoming))
 
 
-def protection_state(rulesets: Any, branch_protection: Any) -> str:
+def protection_state(
+    rulesets: Any,
+    branch_protection: Any,
+    *,
+    rulesets_accessible: bool = True,
+    branch_protection_accessible: bool = True,
+) -> str:
+    """Separate proven absence from a permission-denied or incomplete read."""
     if rulesets or branch_protection:
         return "present"
+    if not rulesets_accessible or not branch_protection_accessible:
+        return "unknown"
     return "unknown" if rulesets is None else "absent"
 
 
@@ -198,12 +215,10 @@ def audit_one(
     branch = entry["default_branch"]
     tree = client.tree(repository, branch)
     paths = {item["path"] for item in tree if item.get("type") == "blob"}
-    workflow_paths = sorted(
-        path
-        for path in paths
-        if re.match(r"^\.github/workflows/[^/]+\.ya?ml$", path, re.I)
-    )
-    workflow_texts = [client.text(repository, path, branch) for path in workflow_paths]
+    workflow_paths = sorted(path for path in paths if WORKFLOW_PATH.match(path))
+    workflow_texts = [
+        client.text(repository, path, branch) for path in workflow_paths
+    ]
     workflow = "\n".join(workflow_texts)
     action_refs = [
         match.group(1)
@@ -234,23 +249,42 @@ def audit_one(
             and last_schedule.get("created_at")
             and (
                 datetime.now(UTC)
-                - datetime.fromisoformat(
-                    last_schedule["created_at"].replace("Z", "+00:00")
-                )
-            ).days
-            <= 8
+                - datetime.fromisoformat(last_schedule["created_at"].replace("Z", "+00:00"))
+            ).days <= 8
         )
     )
     expired_exceptions, upcoming_exceptions = exception_dates(entry)
-    rulesets = client.get(
-        f"/repos/{repository}/rulesets?includes_parents=false",
-        tolerated={403, 404},
+    # A forbidden read is not proof that protection is absent.
+    rulesets_accessible = True
+    try:
+        rulesets = client.get(
+            f"/repos/{repository}/rulesets?includes_parents=false",
+            tolerated={404},
+            fail_fast={403},
+        )
+    except urllib.error.HTTPError as error:
+        if error.code != 403:
+            raise
+        rulesets_accessible = False
+        rulesets = None
+    branch_protection_accessible = True
+    try:
+        branch_protection = client.get(
+            f"/repos/{repository}/branches/{urllib.parse.quote(branch, safe='')}/protection",
+            tolerated={404},
+            fail_fast={403},
+        )
+    except urllib.error.HTTPError as error:
+        if error.code != 403:
+            raise
+        branch_protection_accessible = False
+        branch_protection = None
+    ruleset_state = protection_state(
+        rulesets,
+        branch_protection,
+        rulesets_accessible=rulesets_accessible and rulesets is not None,
+        branch_protection_accessible=branch_protection_accessible,
     )
-    branch_protection = client.get(
-        f"/repos/{repository}/branches/{urllib.parse.quote(branch, safe='')}/protection",
-        tolerated={403, 404},
-    )
-    ruleset_state = protection_state(rulesets, branch_protection)
 
     profile_name = entry["profile"]
     profile = inherited_profile(profile_name, profiles_document["profiles"])
@@ -258,9 +292,10 @@ def audit_one(
     supply_chain_profile = entry.get(
         "supply_chain_profile", profile.get("supply_chain", "baseline")
     )
-    scorecard_applicable = entry.get(
-        "visibility", ""
-    ).casefold() == "public" and supply_chain_profile in {"published", "high_risk"}
+    scorecard_applicable = (
+        entry.get("visibility", "").casefold() == "public"
+        and supply_chain_profile in {"published", "high_risk"}
+    )
     managed = {
         item["path"]: item["path"] in paths
         for item in managed_document["files"]
@@ -268,10 +303,7 @@ def audit_one(
         if not (item["path"] == "security-insights.yml" and not scorecard_applicable)
         if not (
             item["path"] == ".github/workflows/slsa-verification.yml"
-            and "provenance"
-            not in profiles_document["supply_chain_profiles"].get(
-                supply_chain_profile, []
-            )
+            and "provenance" not in profiles_document["supply_chain_profiles"].get(supply_chain_profile, [])
         )
         if item["path"] != ".github/workflows/scorecard.yml" or scorecard_applicable
     }
@@ -284,9 +316,7 @@ def audit_one(
         ),
         "job_timeouts": "timeout-minutes:" in workflow,
         "immutable_action_pins": bool(action_refs) and not unpinned,
-        "resolvable_action_pins": bool(action_refs)
-        and not unpinned
-        and not invalid_pins,
+        "resolvable_action_pins": bool(action_refs) and not unpinned and not invalid_pins,
         "ruleset": ruleset_state == "present",
         "harness": present(
             paths,
@@ -313,11 +343,8 @@ def audit_one(
         or "github/codeql-action" in workflow,
         "dependency_review": "actions/dependency-review-action" in workflow,
         "scorecard": "ossf/scorecard-action" in workflow,
-        "security_insights": any(
-            path.casefold().endswith("security-insights.yml") for path in paths
-        ),
-        "slsa_verification": "slsa-verifier" in workflow
-        or "slsa-framework/slsa-verifier" in workflow,
+        "security_insights": any(path.casefold().endswith("security-insights.yml") for path in paths),
+        "slsa_verification": "slsa-verifier" in workflow or "slsa-framework/slsa-verifier" in workflow,
         "sbom": bool(re.search(r"\b(sbom|syft|cyclonedx|spdx)\b", workflow, re.I))
         or present(paths, ("sbom.json", "sbom.spdx.json", "bom.json")),
         "provenance": "attest-build-provenance" in workflow
@@ -341,8 +368,7 @@ def audit_one(
         ),
         "rollback": any("rollback" in path.casefold() for path in paths),
         "schedule_success": bool(
-            not scheduled
-            or (last_schedule and last_schedule.get("conclusion") == "success")
+            not scheduled or (last_schedule and last_schedule.get("conclusion") == "success")
         ),
         "schedule_freshness": schedule_fresh,
         "exceptions_current": not expired_exceptions,
@@ -400,9 +426,9 @@ def audit_one(
         required.append("data_governance")
     if profile.get("schedule_health") == "required" or scheduled:
         required.extend(["schedule_success", "schedule_freshness"])
-    supply_chain = list(
-        profiles_document["supply_chain_profiles"][supply_chain_profile]
-    )
+    supply_chain = list(profiles_document["supply_chain_profiles"][
+        supply_chain_profile
+    ])
     if entry.get("visibility", "").casefold() != "public":
         supply_chain = [control for control in supply_chain if control != "scorecard"]
     if scorecard_applicable:
@@ -413,7 +439,8 @@ def audit_one(
         {
             control
             for control in required
-            if not controls.get(control, False) and not active_exception(entry, control)
+            if not controls.get(control, False)
+            and not active_exception(entry, control)
         }
     )
     return {
@@ -424,6 +451,13 @@ def audit_one(
         "unpinned_actions": unpinned,
         "invalid_action_pins": invalid_pins,
         "ruleset": ruleset_state,
+        "protection_evidence": {
+            "state": ruleset_state,
+            "rulesets_readable": rulesets_accessible and rulesets is not None,
+            "branch_protection_readable": branch_protection_accessible,
+            "assurance": "configuration_observed_not_enforcement_tested"
+            if ruleset_state == "present" else "not_verified",
+        },
         "scheduled": scheduled,
         "last_scheduled_run": (
             None
@@ -464,6 +498,12 @@ def audit_safely(
             "unpinned_actions": [],
             "invalid_action_pins": [],
             "ruleset": "unknown",
+            "protection_evidence": {
+                "state": "unknown",
+                "rulesets_readable": False,
+                "branch_protection_readable": False,
+                "assurance": "not_verified",
+            },
             "scheduled": None,
             "last_scheduled_run": None,
             "controls": {},
@@ -501,7 +541,9 @@ def summary_markdown(rows: list[dict[str, Any]], scope: str) -> str:
         f"| Job timeouts | {missing('job_timeouts')} |",
         f"| Immutable action pins | {missing('immutable_action_pins')} ({unpinned} with detected floating refs) |",
         f"| Resolvable immutable pins | {missing('resolvable_action_pins')} ({invalid_pins} with invalid pins) |",
-        f"| Ruleset/protection profile | {missing('ruleset')} |",
+        f"| Ruleset/protection profile | {missing('ruleset')} "
+        f"({sum(row.get('ruleset') == 'unknown' for row in rows)} unknown; "
+        f"{sum(row.get('ruleset') == 'absent' for row in rows)} observed absent) |",
         f"| One-command harness | {missing('harness')} |",
         f"| Machine-readable verification receipt | {missing('verification_receipt')} |",
         f"| Repository AGENTS.md | {missing('agents')} |",
@@ -515,12 +557,8 @@ def summary_markdown(rows: list[dict[str, Any]], scope: str) -> str:
         "Highest-gap repositories:",
         "",
     ]
-    for row in sorted(
-        rows, key=lambda item: (-len(item["violations"]), item["repository"])
-    )[:20]:
-        lines.append(
-            f"- `{row['repository']}` ({row['profile']}): {len(row['violations'])}"
-        )
+    for row in sorted(rows, key=lambda item: (-len(item["violations"]), item["repository"]))[:20]:
+        lines.append(f"- `{row['repository']}` ({row['profile']}): {len(row['violations'])}")
     lines.extend(
         [
             "",
@@ -569,7 +607,9 @@ def main() -> int:
     parser.add_argument("--issue-number", type=int)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    audit_token = os.environ.get("ESTATE_AUDIT_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    estate_token = os.environ.pop("ESTATE_AUDIT_TOKEN", None)
+    github_token = os.environ.pop("GITHUB_TOKEN", None)
+    audit_token = estate_token or github_token
     if not audit_token:
         print("ESTATE_AUDIT_TOKEN or GITHUB_TOKEN is required", file=sys.stderr)
         return 2
@@ -593,6 +633,11 @@ def main() -> int:
         "generated_at": datetime.now(UTC).isoformat(),
         "scope": scope,
         "repository_count": len(rows),
+        "assurance_semantics": {
+            "control_presence": "configuration evidence only; not proof of execution or merge enforcement",
+            "unknown_status": "not passed, not proven absent",
+            "protection_unknown_count": sum(row.get("ruleset") == "unknown" for row in rows),
+        },
         "repositories": rows,
         "telemetry": client.metrics,
     }
@@ -606,13 +651,8 @@ def main() -> int:
     )
     issue_url = None
     scan_failures = sum(bool(row.get("scan_error")) for row in rows)
-    issue_token = os.environ.get("ISSUE_TOKEN")
-    if (
-        not scan_failures
-        and args.issue_repository
-        and args.issue_number
-        and issue_token
-    ):
+    issue_token = os.environ.pop("ISSUE_TOKEN", None)
+    if not scan_failures and args.issue_repository and args.issue_number and issue_token:
         issue_url = reconcile_issue(
             GitHub(issue_token),
             args.issue_repository,

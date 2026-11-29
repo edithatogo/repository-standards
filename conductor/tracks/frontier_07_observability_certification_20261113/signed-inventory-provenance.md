@@ -1,0 +1,246 @@
+# Signed inventory provenance — 29 November 2026
+
+Refs #19, #69 and #192. This F04/F07 increment follows receiving main
+`9c6a646dc5e69c7289b069d6831974d14ffda9ef`, the qualified merge of
+[#206](https://github.com/edithatogo/repository-standards/pull/206). It adds
+producer attestation to the [verified inventory ingestion](verified-inventory-ingestion.md)
+path. Qualification of the new signed path requires fresh exact-source hosted
+evidence; the preceding unsigned canary cannot satisfy that requirement.
+
+## Receiving evidence and current scope
+
+The #206 closeout records corrected head
+`daef1041ca6d8414f7deb9ff7f981fa0a5a2ecd6` and receiving tree
+`c511a58bf07beb46c3c5d5fa7fd8929741c7f2b6`. Its complete policy suite discovered
+461 tests: 423 passed, 38 existing capability skips, zero failures. The
+[receiving canary](https://github.com/edithatogo/repository-standards/actions/runs/46234198905/job/141256456334)
+used Python 3.15.2, acquired four actual inventory archives, verified and recorded
+all four, and passed close/reopen, backup and restore checks. Its downloaded
+aggregate report archive had SHA-256
+`9d7a969acc6755bff09a2c4d89bebc4411836dca436cf9b0b79c60c0a031ee55`.
+`attestation_verified` was false. Those observations close the earlier note's
+pending acquisition/recovery qualification only; they are historical evidence
+for the preceding bytes.
+
+This new increment changes the inventory producer and consumer workflows, the
+F04 attestation adapter, shared bounded CLI transport, ingestion source-pin
+handling, focused regression tests and this note. It preserves the v1 inventory
+payload and SQLite schema. The shared track registry and held candidates #196
+and #202 remain under their existing ownership and gates.
+
+The narrow publication capability introduced here is explicit: the main-branch
+producer may publish provenance for its uploaded inventory archive. The F04
+plan's earlier prohibition on live publication described its first bounded
+offline slice. This subsequent increment authorizes only the scoped signing
+job below. It grants no remediation App branch/PR writer, F03 apply mode, model
+execution, repair replay, automatic promotion or estate rollout.
+
+## Exact signed subject and separated permissions
+
+The existing `plan` job uploads `pr-integration-plan.json` through the pinned
+upload-artifact action. Its `artifact-digest` output is the SHA-256 of the
+uploaded ZIP. The separate `attest` job receives that digest as a job output
+and signs that exact ZIP subject. The subject name includes the producer run
+and attempt:
+
+```text
+pr-integration-plan-<run-id>-<run-attempt>.zip
+```
+
+The signer uses
+[`actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373`](https://github.com/actions/attest-build-provenance/blob/0f67c3f4856b2e3261c31976d6725780e5e4c373/action.yml)
+with `subject-digest`, `subject-name` and `create-storage-record: false`.
+This pinned action supports a digest subject and delegates to its pinned
+attestation action. There is no new package dependency or custom cryptography.
+
+| Job | Token permissions | Execution boundary |
+|---|---|---|
+| Producer `plan` | Contents, pull requests, checks and statuses read | Existing main-only collection, validation and upload |
+| Producer `attest` | Contents read; OIDC token and attestations write | Main-only, depends on successful `plan`; pinned attestation action only, with no checkout or arbitrary command step |
+| Consumer `snapshot-canary` | Contents, Actions and attestations read | Trusted default-branch verifier code; no signing token or App token |
+
+The producer's existing schedule, manual dispatch and relevant main-push
+triggers remain. A consumer inside the producer run could not truthfully
+require that entire run to have completed. The consumer therefore replaces
+its independent push trigger with `workflow_run` completion for `Pull request
+integration plan` on main, plus manual dispatch with a required explicit
+`run-id`. The job refuses an unsuccessful producer completion. It never checks
+out the event's producer revision or PR code to execute the verifier. Event
+values cross through environment variables and quoted command arguments.
+
+This automatically exercises an ephemeral qualification after producer
+completion. It does not create a scheduled persistent ingestion service.
+
+## Admission contract for one selected run
+
+`inventory_signed_ingestion.py` selects one explicitly identified run. It uses
+fixed GitHub API paths and independently retrieves provider metadata. Before
+downloading, the run must have the expected numeric repository, workflow and
+run identities, same-repository main source, an allowed producer event, a valid
+revision and attempt, and successful completion. The bounded complete artifact
+listing must identify the expected attempt's available archive.
+
+The consumer checks the reviewed workflow, producer script and producer-test
+Git blob identities at that run's exact source revision. The authoritative
+values remain in `inventory_ingestion.py`; the signed consumer accepts only
+the signed workflow pin. A regression compares that pin with the actual Git
+blob of the producer YAML. Pin changes require review and fresh qualification.
+These three component identities are not a complete execution dependency
+closure.
+
+The existing metadata-only ingestion path accepts its reviewed legacy and new
+workflow pins so its observations remain usable across the transition. Its
+report still has `attestation_verified: false`. It does not retroactively
+upgrade an unsigned snapshot or use signature absence as permission to fall
+back from the signed path.
+
+The signed consumer downloads the exact artifact-ID endpoint with the existing
+256 KiB archive limit. It validates the provider digest, archive size and layout,
+v1 payload, repository, revision, attempt and observation timestamps before
+requesting signature verification. Provider-supplied download URLs and payload
+claims cannot replace those independently retrieved identities.
+
+The F04 adapter invokes the installed trusted
+[`gh attestation verify`](https://cli.github.com/manual/gh_attestation_verify)
+with exact source and signer revisions, expected main workflow, GitHub OIDC
+issuer, SLSA v1 predicate, SHA-256 and GitHub-hosted runner requirements. The
+new paired `expected_run_id` and `expected_run_attempt` arguments additionally
+require this value from the verified certificate:
+
+```text
+verificationResult.signature.certificate.runInvocationURI
+https://github.com/<repository>/actions/runs/<run-id>/attempts/<run-attempt>
+```
+
+The certificate invocation and matching SHA-256 subject must occur within the
+same verified result. The field and URL form follow the
+[Sigstore verification result](https://github.com/sigstore/sigstore-go/blob/main/docs/verification.md).
+The adapter does not trust a workflow-controlled predicate's invocation claim
+or combine an identity from one result with a digest from another. Run-bound
+verification accepts at most ten results, rejects malformed or duplicate-key
+JSON, caps native stdout at 256 KiB and enforces a 120-second deadline per call.
+The shared transport kills and reaps failed or over-budget processes and never
+prints raw native output or credential-bearing arguments.
+
+## Native controls before recording
+
+The canary makes four bounded verification calls before admitting its selected
+snapshot:
+
+| Control | Required observation |
+|---|---|
+| Original ZIP and exact producer context | Signature, subject and certificate run/attempt binding pass |
+| Original signed ZIP, deliberately wrong expected attempt | Verified output is rejected specifically as `attestation_run_mismatch` |
+| Altered ZIP with a recomputed supplied digest | Native verification does not succeed; its failure cause remains unclassified |
+| Original ZIP and exact context again | Positive verification still passes after both negative probes |
+
+Recomputing the changed bytes' supplied digest ensures the altered-byte probe
+reaches the native verifier instead of merely failing the adapter's local hash
+check. A generic native outage is not accepted as the wrong-attempt control.
+The altered-byte failure is bracketed by successful positive calls. That does
+not exclude a transient outage confined to the altered lookup, so the report
+sets `altered_bytes_not_verified: true` and
+`altered_bytes_failure_classified: false`. It does not count that unknown cause
+as proven cryptographic rejection. The certificate's wrong-attempt rejection
+is the qualified native negative control. Acceptance of altered bytes or a
+failed positive recheck prevents insertion. Missing signatures and unavailable
+positive verification remain failures.
+
+After all four calls, the consumer rereads run and artifact metadata. Any
+changed attempt, status, revision, digest, size, expiry or other bound metadata
+prevents recording. The refreshed metadata must also pass the snapshot
+validator. Only then may the ledger insert an aggregate snapshot or recognize
+an exact repeat. Conflicting logical identities remain errors.
+
+The single-run report may claim successful attestation and run binding only
+for that admitted snapshot. `all_target_snapshots_recorded` refers to this one
+selected run; it does not establish complete repository history or coverage of
+missing producer attempts. The existing ledger schema records aggregate
+snapshot identities and counts, without adding durable per-row attestation
+evidence. Its standalone metadata validator retains its unsigned contract.
+
+## Private recovery and reproduction
+
+The consumer reuses #206's private temporary store lifecycle: private directories,
+bounded SQLite admission, close/reopen, consistent backup, checksum verification,
+restore into a fresh directory and aggregate history comparison. All private
+temporary data is then removed. The consumer uploads only its aggregate JSON
+report with 30-day retention. It does not reupload the producer archive, per-PR
+payload, provider metadata, database or backup.
+
+With independently selected `PRODUCER_RUN_ID` and a read-only trusted GitHub CLI
+context, run the signed canary from the repository root:
+
+```sh
+python scripts/inventory_signed_ingestion.py \
+  --repository edithatogo/repository-standards \
+  --repository-id 1318044577 \
+  --workflow-id 431362678 \
+  --run-id "$PRODUCER_RUN_ID"
+```
+
+Exit zero requires the signed selected snapshot and successful local recovery.
+The report keeps `production_persistence_verified`,
+`historical_attempts_complete` and `write_authorized` false. Recovery remains
+scoped to `ephemeral_runner`.
+
+The installed CLI, its configuration and the hosted runner are trusted
+dependencies. A valid producer certificate binds an identity and exact subject;
+it does not independently prove the truth of inventory contents, repair
+outcomes, scientific validity, complete dependencies or deployment authority.
+
+## Qualification and gates still open
+
+Initial missing-API/module and missing-workflow RED receipts were preserved for
+the run-binding adapter, signed consumer and workflow permission/ordering
+boundaries. Local Python 3.13.5 evidence is supplementary; the required runtime
+is Python 3.15.2. Local `gh` 2.46.0 lacks the attestation command, so local mocked
+verifier results are not evidence of actual signature verification.
+
+The complete local policy suite initially discovered 491 tests: 453 passed, 38 existing
+capability skips, zero failures, on Python 3.13.5 with the existing hash-verified
+dependencies. It includes 74 inventory tests and 16 attestation adapter tests.
+These results include the finalized signed workflow blob
+`d0bdf2318a9baa85ed1a957b20569aac11edafb4`. The failing RED receipts and full
+local log are retained for this working session; the exact submitted source
+identity and hosted results belong in the durable PR receipt.
+
+Independent review then identified an ambiguous negative-control flag: an
+altered lookup's generic native failure was labelled as rejection. A regression
+now injects an outage confined to that lookup and requires an explicitly
+unclassified failure cause. The corrected source requires fresh full-suite and
+hosted qualification; the earlier 491-test result is not relabelled as current.
+The corrected full local run discovered 492 tests: 454 passed, 38 existing
+capability skips, zero failures, including 75 inventory tests and 16 adapter
+tests. Independent automated reviews covered the adapter, caller, transport,
+workflow permissions and source-pin transition. Hosted qualification remains
+pending and these supplementary reviews are not submitted GitHub approvals.
+
+The exact final candidate still requires hosted checks on Python 3.15.2, protected
+integration, a completed signed producer run and native consumer verification.
+Record source commits, actual CLI version, job URLs,
+test totals and skips, producer run/attempt, and independently downloaded
+aggregate artifact digest in the PR qualification receipt. Requalify changed
+source bytes; a previous head's green checks are historical.
+
+```sh
+PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
+```
+
+Operational and unrelated activation gates remain separate:
+
+1. An approved private persistent destination, retention that preserves replay
+   identities, capacity monitoring, off-host backups and operational recovery
+   must be provisioned and observed. This runner canary supplies none of those
+   deployment receipts.
+2. The estate collector still needs its dedicated available read credential;
+   repository-local ephemeral signing identity does not satisfy F01 estate
+   collection or acceptance.
+3. #196 retains its separate security-review hold. #202 retains its submitted
+   exact-head approval hold. A supplementary agent review for this increment
+   satisfies neither candidate's specific missing evidence.
+4. Outcome-event acquisition, delayed follow-up, missing-data semantics and
+   independent correctness/safety labels remain necessary for maintenance
+   impact estimates. Signed inventory counts do not establish those outcomes.
+5. F01/F02/F03/F04/F06/F07 activation and frontier certification remain bounded
+   by their own observed acceptance evidence. No unknown is recorded as passed.
