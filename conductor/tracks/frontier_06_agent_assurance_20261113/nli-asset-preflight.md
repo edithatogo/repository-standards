@@ -73,8 +73,11 @@ scanner capability skips). Corrected source/test blobs are respectively
 `f1ea9bb2d8653bd073814013ab92ef7bcc70ad10`.
 An earlier full-suite attempt exposed an unrelated unclosed SQLite fixture
 connection whose delayed ResourceWarning contaminated a privacy assertion.
-That failure is retained and is being repaired separately; require the
-integrated suite after that fix. Direct local bounded Hub transport returned
+That failure is retained. The fixture correction merged separately in #221
+at `68ed76c24364c495bc3f3708935b6586fbbc0d50`; the combined source passed
+608 tests with 38 explicit capability skips and no resource warnings on
+Python 3.15.2. Current-head hosted checks and independent review remain
+required. Direct local bounded Hub transport returned
 `provider_unavailable` for both candidates with all authority flags false;
 the receiving-main native canary remains the transport gate.
 
