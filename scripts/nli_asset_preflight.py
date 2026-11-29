@@ -118,7 +118,8 @@ def inspect_candidate(expected, metadata, tree, card, config):
                 and pointer['size'] == size), 'asset_pointer_mismatch')
     small = {name: _verify_small(raw, expected['files'][name])
              for name, raw in (('README.md', card), ('config.json', config))}
-    sections = card.split(b'---\n', 2)
+    # Interpret line endings only after the original bytes match the pinned Git blob.
+    sections = card.replace(b'\r\n', b'\n').split(b'---\n', 2)
     require(len(sections) == 3 and not sections[0] and [line for line in sections[1].splitlines()
             if line.startswith(b'license:')] == [b'license: apache-2.0'], 'card_licence_mismatch')
     info = decode(config)

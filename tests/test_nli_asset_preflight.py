@@ -118,6 +118,17 @@ class AssetPreflightTests(unittest.TestCase):
         self.assertTrue(all(url.startswith('https://huggingface.co/') and limit <= 512 * 1024 for url, limit in calls))
         self.assertTrue(all(not url.endswith('.onnx') and not url.endswith('tokenizer.json') for url, _ in calls))
 
+    def test_crlf_card_preserves_raw_byte_identity(self):
+        self.card = self.card.replace(b'\n', b'\r\n')
+        self.expected['files']['README.md'] = (len(self.card), git_blob(self.card), None)
+        self.tree[0].update(size=len(self.card), oid=git_blob(self.card))
+        result = self.inspect()
+        self.assertTrue(result['metadata_verified'])
+        self.assertEqual(result['small_file_sha256']['README.md'], hashlib.sha256(self.card).hexdigest())
+        self.card = self.card.replace(b'\r\n', b'\n')
+        with self.assertRaises(AssetError):
+            self.inspect()
+
     def test_curated_weights_within_fixed_budget(self):
         self.assertEqual(len(CANDIDATES), 2)
         for item in CANDIDATES.values():

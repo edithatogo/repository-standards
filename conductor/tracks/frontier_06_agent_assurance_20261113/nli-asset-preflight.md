@@ -50,11 +50,39 @@ fixed bounded endpoint inventory, and absence of execution/admission
 authority. Actual Hub transport and raw byte identity require the native
 receiving-main canary; local fixtures do not establish these.
 
+## Raw-byte verification and CRLF correction — 29 November 2026
+
+The four exact-revision README/config files were independently read through
+the Hub connector, without truncation, and their original UTF-8 bytes matched
+the pinned Git blob identities and sizes. MiniLM's 993-byte config SHA-256
+also matches the historical #196 manifest, resolving that comparison.
+
+The real MiniLM README uses CRLF line endings. The original parser rejected
+its valid licence front matter even after its byte identity passed. A new
+synthetic CRLF regression first reproduced `card_licence_mismatch`; the parser
+now interprets CRLF only after verifying the original bytes. It still rejects
+line-ending changes against an unchanged pin and reports hashes of the
+original bytes. Both actual cards/configs passed the corrected semantic check;
+tree and access inputs for this local check were synthetic pinned values,
+so it does not replace native provider transport acceptance.
+
+On the hash-verified Python 3.15.2 policy environment, nine focused tests,
+compileall and the full suite passed (600 discovered, 38 explicit optional
+scanner capability skips). Corrected source/test blobs are respectively
+`3e164c3a4d6d1b33f7945fcd696c91ebe0bdc748` and
+`f1ea9bb2d8653bd073814013ab92ef7bcc70ad10`.
+An earlier full-suite attempt exposed an unrelated unclosed SQLite fixture
+connection whose delayed ResourceWarning contaminated a privacy assertion.
+That failure is retained and is being repaired separately; require the
+integrated suite after that fix. Direct local bounded Hub transport returned
+`provider_unavailable` for both candidates with all authority flags false;
+the receiving-main native canary remains the transport gate.
+
 ## Next gates
 
-Independent review, hosted policy and receiving-main canary first.
-Reconcile historical MiniLM config hash with #196; review actual licence
-terms and base-model provenance and determine applicability. Independently
+Fresh exact-head independent review, hosted policy and receiving-main canary
+first. Review actual licence terms and base-model provenance and determine
+applicability. Independently
 qualify model and tokenizer byte acquisition, exact digests, architecture
 and runtime/resource behavior only after the existing security gate permits.
 No inference before #196 clearance; no self-approval of #202, no privileged
