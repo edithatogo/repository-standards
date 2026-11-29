@@ -32,7 +32,7 @@ class OSPackageTests(unittest.TestCase):
         self.base_status = self.root / "base-status"
         self.base_status.write_bytes(b"fixture dpkg status\n")
         self.payloads = {name: ("fixture-" + name).encode()
-                         for name in ("git", "libatomic1", "libgomp1")}
+                         for name in ("zlib1g", "libatomic1", "libgomp1")}
         packages = []
         for name, payload in self.payloads.items():
             filename = name + "_1.0-1_amd64.deb"
@@ -93,7 +93,7 @@ class OSPackageTests(unittest.TestCase):
             versions = dict(self.catalog["required_base"])
             versions.update({p["name"]: p["version"] for p in self.catalog["packages"]})
             if self.installed_error:
-                versions["git"] = "9.9-1"
+                versions["zlib1g"] = "9.9-1"
             return "".join(f"{name}\t{version}\tamd64\tii \n"
                            for name, version in sorted(versions.items())).encode()
         if args == ["dpkg", "--audit"]:
@@ -135,7 +135,7 @@ class OSPackageTests(unittest.TestCase):
     def test_install_verifies_baseline_and_records_real_package_versions(self):
         status, receipt = self.invoke(install=True)
         self.assertEqual((status, receipt["status"]), (0, "installed"))
-        self.assertEqual(receipt["installed_versions"]["git"], "1.0-1")
+        self.assertEqual(receipt["installed_versions"]["zlib1g"], "1.0-1")
         self.assertEqual(receipt["installed_versions"]["libgcc-s1"], "1.0-1")
         self.assertFalse(any("apt" in c[0] or "--force-depends" in c for c in self.calls))
 
@@ -192,7 +192,7 @@ class OSPackageTests(unittest.TestCase):
 
     def test_catalog_rejects_traversal_duplicate_packages_and_unpinned_sources(self):
         original = copy.deepcopy(self.catalog)
-        changes = [("filename", "../git.deb"), ("sha256", "latest"),
+        changes = [("filename", "../zlib1g.deb"), ("sha256", "latest"),
                    ("url", "http://deb.debian.org/debian/pool/main/g/git/git_1.0-1_amd64.deb")]
         for field, value in changes:
             with self.subTest(field=field):
@@ -207,20 +207,72 @@ class OSPackageTests(unittest.TestCase):
         with self.assertRaises(MODULE.PreparationError):
             MODULE.read_catalog(self.source / MODULE.CATALOG)
 
+    def test_snapshot_source_preserves_package_and_receipt_verification(self):
+        package = self.catalog["packages"][0]
+        package["version"] = "1.0-1+security1"
+        package["filename"] = "zlib1g_1.0-1+security1_amd64.deb"
+        package["url"] = ("https://snapshot.debian.org/file/" + "a" * 40
+                          + "/zlib1g_1.0-1%2Bsecurity1_amd64.deb")
+        self.write_catalog()
+        status, receipt = self.invoke()
+        self.assertEqual((status, receipt["status"]), (0, "prepared"))
+        prepared = self.root / "prepared" / "debs" / package["filename"]
+        self.assertEqual(prepared.read_bytes(), self.payloads["zlib1g"])
+        self.assertEqual(MODULE.digest(prepared), package["sha256"])
+        self.assertTrue(any(c[:2] == ["dpkg-deb", "--field"]
+                            and Path(c[2]).name == package["filename"] for c in self.calls))
+        self.assertFalse(any(c[:2] == ["dpkg", "--install"] for c in self.calls))
+
+    def test_snapshot_catalog_rejects_mutable_ambiguous_and_untrusted_urls(self):
+        package = self.catalog["packages"][0]
+        package["version"] = "1.0-1+security1"
+        package["filename"] = "zlib1g_1.0-1+security1_amd64.deb"
+        good = ("https://snapshot.debian.org/file/" + "a" * 40
+                + "/zlib1g_1.0-1%2Bsecurity1_amd64.deb")
+        invalid = [
+            good.replace("https://", "http://"),
+            good.replace("snapshot.debian.org", "snapshot.debian.org.example.invalid"),
+            good.replace("snapshot.debian.org", "user@snapshot.debian.org"),
+            good.replace("snapshot.debian.org", "snapshot.debian.org:443"),
+            good.replace("/file/" + "a" * 40, "/archive/debian/latest"),
+            good.replace("/file/" + "a" * 40, "/archive/debian/20261121T000000Z"),
+            good.replace("a" * 40, "a" * 39),
+            good.replace("a" * 40, "g" * 40),
+            good.replace("a" * 40, "latest"),
+            good.replace("/file/", "/file//"),
+            good.replace("%2B", "+"),
+            good.replace("%2B", "%252B"),
+            good.replace("zlib1g_", "libatomic1_"),
+            good.replace("zlib1g_", "../zlib1g_"),
+            good.replace("zlib1g_", "%2E%2E%2Fzlib1g_"),
+            good + "?download=1",
+            good + "#fragment",
+        ]
+        for url in invalid:
+            with self.subTest(url=url):
+                package["url"] = url
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
+
     def test_download_size_hash_and_https_redirect_fail_closed(self):
         package = self.catalog["packages"][0]
         good = self.payloads[package["name"]]
-        for payload, url in ((good[:-1], package["url"]), (good + b"x", package["url"]),
-                             (b"x" * len(good), package["url"]),
-                             (good, "http://example.invalid/file")):
-            with self.subTest(payload=payload, url=url):
-                response = io.BytesIO(payload)
-                response.geturl = lambda: url
-                target = self.root / "download.deb"
-                with patch.object(MODULE.urllib.request, "urlopen", return_value=response):
-                    with self.assertRaises(MODULE.PreparationError):
-                        MODULE.download(package, target)
-                self.assertFalse(target.exists())
+        sources = [package["url"], "https://snapshot.debian.org/file/" + "a" * 40
+                   + "/" + package["filename"]]
+        for source in sources:
+            package["url"] = source
+            for payload, url in ((good[:-1], source), (good + b"x", source),
+                                 (b"x" * len(good), source),
+                                 (good, "http://example.invalid/file")):
+                with self.subTest(source=source, payload=payload, url=url):
+                    response = io.BytesIO(payload)
+                    response.geturl = lambda: url
+                    target = self.root / "download.deb"
+                    with patch.object(MODULE.urllib.request, "urlopen", return_value=response):
+                        with self.assertRaises(MODULE.PreparationError):
+                            MODULE.download(package, target)
+                    self.assertFalse(target.exists())
 
     def test_existing_destination_is_never_removed_by_download_failure(self):
         target = self.root / "existing.deb"
@@ -248,6 +300,54 @@ class OSPackageTests(unittest.TestCase):
         self.assertIn("trixie-slim", bases["node"]["source"])
         names = {p["name"] for p in catalog["packages"]}
         self.assertFalse(any("imagemagick" in n or n.endswith("-dev") for n in names))
+
+    def test_compiler_catalog_cannot_supply_the_runtime(self):
+        directory = ROOT / "security/offline-ai/provision"
+        catalog_path = directory / MODULE.CATALOGS["git-compiler"]
+        compiler = MODULE.read_catalog(catalog_path, "git-compiler")
+        self.assertEqual(compiler["base_status_sha256"], MODULE.read_catalog(
+            directory / MODULE.CATALOG)["base_status_sha256"])
+        with self.assertRaises(MODULE.PreparationError):
+            MODULE.read_catalog(catalog_path)
+
+    def test_openssl_compiler_catalog_extends_only_the_pinned_compiler(self):
+        directory = ROOT / "security/offline-ai/provision"
+        catalog_path = directory / MODULE.CATALOGS["openssl-compiler"]
+        catalog = MODULE.read_catalog(catalog_path, "openssl-compiler")
+        compiler_path = directory / MODULE.CATALOGS["git-compiler"]
+        compiler = MODULE.read_catalog(compiler_path, "git-compiler")
+        self.assertEqual(catalog["base_image"], compiler["base_image"])
+        self.assertEqual(catalog["base_catalog_sha256"], MODULE.digest(compiler_path))
+        self.assertNotEqual(catalog["base_status_sha256"], compiler["base_status_sha256"])
+        installed = compiler["required_base"] | {
+            package["name"]: package["version"] for package in compiler["packages"]
+        }
+        self.assertEqual(catalog["required_base"], {
+            name: installed[name] for name in catalog["required_base"]
+        })
+        self.assertTrue(installed.keys().isdisjoint(
+            package["name"] for package in catalog["packages"]
+        ))
+        with self.assertRaises(MODULE.PreparationError):
+            MODULE.read_catalog(catalog_path)
+
+    def test_catalog_rejects_reintroducing_libcurl_at_runtime(self):
+        self.catalog["required_base"]["libcurl3t64-gnutls"] = "1.0-1"
+        self.write_catalog()
+        with self.assertRaises(MODULE.PreparationError):
+            MODULE.read_catalog(self.source / MODULE.CATALOG)
+
+    def test_git_build_refuses_a_substituted_archive(self):
+        recipe = ROOT / "security/offline-ai/provision/prepare_git.sh"
+        (self.source / "git.tar.gz").write_bytes(b"unexpected source")
+        output = self.root / "git.deb"
+        child = subprocess.run(
+            ["bash", str(recipe), "--build", str(self.source), str(output)],
+            capture_output=True, check=False,
+        )
+        self.assertEqual(child.returncode, 2)
+        self.assertIn(b"Git source archive size or type does not match the lock", child.stderr)
+        self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

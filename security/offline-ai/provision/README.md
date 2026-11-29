@@ -10,15 +10,23 @@ control plane.
 `base-images.json` fixes the Linux amd64 Docker Official Images by digest. Its
 source URLs record the metadata used to select those immutable manifests.
 `Base.Dockerfile` combines the Python 3.15.2 slim image and Node 24 from
-Debian 13 (trixie) with the reviewed Git and native runtime dependencies.
-The 33 additional packages bind Debian-signed indexes, exact URLs, versions,
-sizes and SHA-256 values in
-`os-packages.json`. The offline base build mounts those verified packages
-read-only, checks the exact base dpkg database, installs without apt or network
-access, and verifies installed versions and `dpkg --audit`. Debian's installed
-package database and notices are preserved; downloaded package archives are not
-baked into an image layer. Global npm/npx are omitted because the scanner uses
-the separate reviewed Promptfoo installation.
+Debian 13 (trixie) with the reviewed native runtime dependencies.
+`os-packages.json` and `git-compiler-packages.json` bind separate package
+closures to Debian-signed indexes, exact URLs, versions, sizes and SHA-256
+values. Each install uses read-only package mounts, the exact base dpkg
+database, a network-disabled build step and an installed-version audit.
+The runtime retains the Debian database and notices and uses the separate
+reviewed Promptfoo installation.
+
+`prepare_git.sh` pins Git 2.56.1 to the signed upstream tag's commit and
+the matching source archive. An unprivileged build stage packages Git
+with local history support, its templates, licence and source receipt.
+That package is installed through dpkg, which exposes the Git identity
+in the image inventory. Its package version retains Debian's Git epoch
+for comparison with distribution advisories. The source receipt is installed in
+`/usr/share/offline-ai/git-source.json`. Git links to libc and zlib.
+The compiler and source stay in the build stage, and package archives
+are mounted for installation.
 
 The scanner/model preparer separately verifies source hashes, committed
 dependency locks and their complete supplied-asset inventory. The new image must
@@ -124,6 +132,89 @@ rebuilt bytes, and none of these steps registers or approves a runner.
 host network isolation, vulnerability review and applicable application/language
 qualification remain separate gates before the consumer pin is changed and its
 PR is merged.
+
+## OpenSSL 3.5 backport candidate
+
+The [candidate patch](openssl35-dane-guard.patch) adapts the certificate
+availability check from [OpenSSL PR #33634](https://github.com/openssl/openssl/pull/33634)
+to OpenSSL 3.5. It leaves the existing trust fallback and the behavior for
+present certificates in place.
+
+Use OpenSSL tree `e110612e5fa0451e9d70746bc28ba873070bcf81` from the vendor's
+`openssl-3.5` branch. The uncompressed archive produced by
+`git archive --format=tar --prefix=openssl/ e110612e5fa0451e9d70746bc28ba873070bcf81`
+has SHA-256 `a578782cdf05135b5fbee788be505de6b1d9066c1a46fc5b6096b5acd44ad3ed`.
+In a disposable extraction, check the preimage and patched file:
+
+```sh
+cd openssl
+printf '%s\n' 'b0d127f71a439bf83935fdbcdda3fdd5e38fa8cf66edfe493aa359d8820c087e  crypto/x509/x509_vfy.c' | sha256sum -c -
+git apply /absolute/path/to/openssl35-dane-guard.patch
+printf '%s\n' '3c638f6c64c431a88b2e94c9f3ed12fb9b431778d818e8d1fe0e633c5b98aa1a  crypto/x509/x509_vfy.c' | sha256sum -c -
+```
+
+In a Linux x64 builder with loopback-only networking, run the candidate build
+and its five upstream verification and TLS test suites as a non-root user:
+
+```sh
+bash security/offline-ai/provision/test_openssl35_backport.sh \
+  /absolute/openssl-source.tar /absolute/new/candidate-build
+```
+
+The package build uses Debian trixie's OpenSSL `3.5.9-1~deb13u1` source.
+The signed Stable InRelease used for the source lock has SHA-256
+`bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870`.
+Its amd64 builder inputs and source archives have separate locks. The signed
+`main/source/Sources.xz` has SHA-256
+`b449439c113900c8607c1005f7a1ec0704d0f3b7376ba312b2150c79e4e4e06c`. See the
+[Debian release metadata](https://deb.debian.org/debian/dists/trixie/InRelease),
+[compiler package lock](openssl-compiler-packages.json), and
+[source lock](openssl-debian-sources.lock).
+
+The build retains the Debian patch series and append-only changelog, then
+applies the DANE guard and six OpenSSL fixes from these vendor commits.
+The [ordered patch lock](openssl-debian-patches/series.lock) binds their
+production-source hunks.
+
+- CVE-2026-88823. [OpenSSL commit](https://github.com/openssl/openssl/commit/159e1de0c448d7b9f09ad768c8e141def4aa1eb4)
+- CVE-2026-107496. [OpenSSL commit](https://github.com/openssl/openssl/commit/a0051cfe699bf5a047bc1c4faef65f80f7987366)
+- CVE-2026-95692. [OpenSSL commit](https://github.com/openssl/openssl/commit/257a3427aa0ef8d9dd2ef5b3e2d1c021a221b116)
+- CVE-2026-95691. [OpenSSL commit](https://github.com/openssl/openssl/commit/f6244675833e097c2429a40d1b206d95385bd42f)
+- CVE-2026-107493. [OpenSSL commit](https://github.com/openssl/openssl/commit/c8f6d04f8e6d40b1bf83334e4a2ec9daf5943a3d)
+- CVE-2026-124709. [OpenSSL commit](https://github.com/openssl/openssl/commit/f3acb0a3328046741479482c51cec815839e1b05)
+
+`dpkg-buildpackage` runs Debian's standard native OpenSSL tests in the
+network-disabled builder. The scanner runtime installs the three amd64
+packages through dpkg with version `3.5.9-1~deb13u1+offline1` and checks their
+identities, providers and Python TLS integration. The image evidence retains the
+source lock, package hashes, test counts and build log digest. Review the
+resulting scanner's own eight controls, SPDX inventory and complete all-layer
+vulnerability results before approving it. Include retained base-layer records
+and findings outside these seven patches in that review.
+
+## Recovery of a pinned compiler package — 29 November 2026
+
+The [receiving-head image run](https://github.com/edithatogo/repository-standards/actions/runs/46267234409)
+prepared the five runtime packages, then failed while downloading the separate
+Git compiler closure. Its retained receipt records the `downloads` stage.
+The pinned `libc6-dev_2.41-12+deb13u4_amd64.deb` URL now returns HTTP 404 from
+the Debian mirror. The other 38 compiler URLs returned HTTP 200 during the
+bounded availability check; that check did not reverify their payload hashes.
+
+The catalog now selects the [same package from Debian Snapshot](https://snapshot.debian.org/file/f3859a3c0528bb85c746a18270793b295d2c80dc/libc6-dev_2.41-12%2Bdeb13u4_amd64.deb).
+The downloaded file retains the locked size of 1,994,660 bytes and SHA-256
+`1fda734dabcd80b77266a09ab62b0f1e3e16d8091db62899890b2200745632a2`.
+`dpkg-deb` independently reported package `libc6-dev`, version
+`2.41-12+deb13u4` and architecture `amd64`. No package version, byte hash,
+compiler dependency or installed base requirement changed.
+
+Only the official Snapshot host's content-addressed `/file/<40-hex-key>/`
+form with the exact encoded package filename is admitted. The SHA-1 path is a
+retrieval key; the existing SHA-256, size and package-identity checks remain the
+integrity gates. Mutable archive selectors, extra URL fields and alternate hosts
+are rejected. The OpenSSL compiler catalog retains its explicit binding to the
+updated Git compiler catalog. Fresh source and image checks remain required;
+historical image passes do not qualify this repaired acquisition path.
 
 ## Source acquisition and lock review
 
