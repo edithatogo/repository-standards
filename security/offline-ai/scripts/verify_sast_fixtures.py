@@ -27,6 +27,7 @@ def verify() -> None:
             str(RULES),
             str(FIXTURES),
         ],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         timeout=120,

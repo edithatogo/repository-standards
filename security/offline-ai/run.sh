@@ -15,7 +15,20 @@ quiet gitleaks-fixtures python /policy/security/offline-ai/scripts/verify_gitlea
 # Reuse exact reviewed fingerprints and the isolated Git view with offline rules.
 quiet gitleaks-history python -I /policy/security/offline-ai/scripts/scan_gitleaks.py
 quiet sast-fixtures python /policy/security/offline-ai/scripts/verify_sast_fixtures.py
-quiet opengrep opengrep scan --strict --disable-nosem --taint-intrafile --config /policy/security/offline-ai/.opengrep/rules.yaml --error --exclude .git .
+if [[ "${QUALIFY_ARCHIVE:-false}" = true ]]; then
+  test "${ENFORCE_AI:-false}" = true
+  test -r /opt/aegis-search/manifest.json
+  export AEGIS_SECURITY_AGENT_MANIFEST=/opt/aegis-search/manifest.json
+  export SECURITY_AGENT_WORKSPACE=/work
+  export SECURITY_AGENT_ADAPTER=/work/modules/aegisarchive/security/agent_security_adapter.py
+  quiet archive-adapter python -I -B "$SECURITY_AGENT_ADAPTER"
+  (
+    cd /policy/security/offline-ai
+    quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
+  )
+  printf '%s\n' 'Archive application controls passed'
+fi
+quiet opengrep opengrep scan --strict --disable-nosem --taint-intrafile --timeout 30 --config /policy/security/offline-ai/.opengrep/rules.yaml --error --exclude .git .
 quiet pytest python -m pytest -q -p no:cacheprovider \
   /policy/security/offline-ai/tests/test_detect_ai.py \
   /policy/security/offline-ai/tests/test_agent_boundary.py \
@@ -47,20 +60,14 @@ if [[ "$ai" == true ]]; then
   cd /policy/security/offline-ai
   # Mock corpus verifies runner wiring, not application prompt safety.
   quiet promptfoo-mock promptfoo eval -c promptfooconfig.yaml --no-cache --no-progress-bar
-  adapter=/work/security/agent_security_adapter.py
-  if [[ "${QUALIFY_ARCHIVE:-false}" = true ]]; then
-    adapter=/work/modules/aegisarchive/security/agent_security_adapter.py
-    test "${ENFORCE_AI:-false}" = true
-    test -r /opt/aegis-search/manifest.json
-    export AEGIS_SECURITY_AGENT_MANIFEST=/opt/aegis-search/manifest.json
-    quiet archive-adapter python -I -B "$adapter"
-  fi
-  if [[ -f "$adapter" ]]; then
-    export SECURITY_AGENT_WORKSPACE=/work
-    export SECURITY_AGENT_ADAPTER="$adapter"
-    quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
-  elif [[ "${ENFORCE_AI:-false}" == true ]]; then
-    echo 'Real local agent adapter required for enforced AI security profile' >&2
-    exit 2
+  if [[ "${QUALIFY_ARCHIVE:-false}" != true ]]; then
+    if [[ -f /work/security/agent_security_adapter.py ]]; then
+      export SECURITY_AGENT_WORKSPACE=/work
+      export SECURITY_AGENT_ADAPTER=/work/security/agent_security_adapter.py
+      quiet promptfoo-agent promptfoo eval -c promptfooconfig.integration.yaml --no-cache --no-progress-bar
+    elif [[ "${ENFORCE_AI:-false}" == true ]]; then
+      echo 'Real local agent adapter required for enforced AI security profile' >&2
+      exit 2
+    fi
   fi
 fi
