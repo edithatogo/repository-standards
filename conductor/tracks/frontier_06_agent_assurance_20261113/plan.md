@@ -174,3 +174,45 @@ prerequisites and all writer/rollout gates. The
 retires only #202's special submitted-approval exception; normal exact-head
 automated review, current-base checks, protected integration and receiving-main
 verification remain required. #196's distinct security gate is unchanged.
+
+### 29 November 2026 — trigger isolation prepared for separate review
+
+The next review-branch increment retains the timeout correction and reconciles
+source with actual #202 receiving main
+[`b99a2cdc74a0159e95b379563db99e2cae9e3f5a`](https://github.com/edithatogo/repository-standards/commit/b99a2cdc74a0159e95b379563db99e2cae9e3f5a),
+including #225's public synthetic preservation cohort. The earlier reconciliation
+and trigger warning above describe the historical preparation; active #196
+remains at `224fe9ed2a25c649adc906366239759689ad44f9` during this work. This is a
+separate candidate for review, not an update to the active PR or authorization
+to run its model experiment.
+
+The candidate's `cpu-benchmark` job has the literal `if: ${{ false }}` with no
+event-dependent exception, dispatch input or enabling environment setting.
+Its corrected timeout, asset pins and dormant benchmark steps are retained.
+The sole active job uses a pinned checkout without persisted credentials,
+read-only repository permissions and the existing hash-verified policy
+toolchain. It runs only the synthetic benchmark, native timeout and hold-contract
+test modules. The benchmark tests use scoring stubs and temporary invalid
+assets; the timeout tests use harmless native child processes and bounded
+cleanup. No model main, loader, acquisition or reusable model workflow is called.
+The PR path filters include these tests and their existing policy-toolchain
+inputs. No new lock, inference environment or receipt artifact is introduced.
+
+The hold test first failed against the previous event-dependent guard. Its
+negative controls reject missing, true and event-dependent guards, enabling
+inputs or environment settings, active acquisition/model/loader commands,
+reusable workflow calls, write permissions, persisted checkout credentials,
+unhashed installation, broadened execution and omitted test filters. Every
+negative control first validates the actual unmodified candidate. These are
+structural checks of the configured workflow and its established policy setup;
+they are not native PR/refresh/dispatch receipts, protection against arbitrary
+changes to trusted test or toolchain code, or a general execution sandbox.
+Qualification results are recorded separately against the exact candidate tree.
+
+No assets, model execution, dependency installation or hosted workflow dispatch
+are part of this local preparation. Existing canaries are unchanged; their
+runtime and isolation controls have not been wired into the dormant #196 job.
+The distinct security-review, asset rights, runtime qualification, model
+admission, operator, F01/private-store and writer/rollout holds remain open.
+The owner decision retiring only #202's special approval exception remains in
+force; normal automated review and protected integration still apply.
