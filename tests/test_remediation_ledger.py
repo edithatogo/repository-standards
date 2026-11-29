@@ -2,6 +2,7 @@ import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -82,7 +83,7 @@ class LedgerTests(unittest.TestCase):
 
     def test_locked_ledger_fails_closed(self):
         self.reserve()
-        with sqlite3.connect(self.database) as connection:
+        with closing(sqlite3.connect(self.database)) as connection, connection:
             connection.execute('BEGIN IMMEDIATE')
             with self.assertRaisesRegex(contract.PlanError, 'ledger_unavailable'):
                 self.reserve(candidate(paths=('docs/other.md',)))
