@@ -26,6 +26,8 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 16
+    outputs:
+      archive-digest: ${{ steps.catalogue_archive.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,9 +42,26 @@ jobs:
           set -euo pipefail
           python scripts/model_catalogue_watch.py > "$RUNNER_TEMP/model-catalogue.json"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: catalogue_archive
         if: always()
         with:
           name: model-catalogue-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/model-catalogue.json
           retention-days: 30
           if-no-files-found: error
+
+  attest:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: catalogue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
+        with:
+          subject-digest: sha256:${{ needs.catalogue.outputs.archive-digest }}
+          subject-name: model-catalogue-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          create-storage-record: false
