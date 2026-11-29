@@ -16,8 +16,10 @@ authority. The oracle does not reuse the verifier's validation helpers.
 
 The 35 deterministic seeds include valid pass/fail/partial receipts, duplicate
 keys and checks, missing checks, malformed UTF-8/JSON, nonfinite numbers,
-timestamp boundaries, and harmless artifact-path text. Size and fixed-original-
-digest substitution controls run separately. Every packaged fuzzer first
+timestamp boundaries, and harmless artifact-path text. Separate controls require
+a valid receipt padded to exactly 1 MiB to pass, the same receipt plus one byte
+to fail specifically with receipt_size, and fixed-original-digest substitution
+to fail specifically with digest_mismatch. Every packaged fuzzer first
 replays known-valid and invalid controls: a missing schema or reject-all target
 cannot count as a successful campaign.
 
@@ -34,8 +36,8 @@ PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 ~~~
 
 The focused tests deliberately substitute broken target results to prove that
-reject-all bundles, granted authority, false aggregates and duplicate-key
-acceptance are caught. Corpus ZIP timestamps and entry order are deterministic.
+reject-all bundles, granted authority, false aggregates, duplicate-key acceptance
+and a raised target size limit are caught. Corpus ZIP timestamps and entry order are deterministic.
 
 ## Native coverage-guided campaign
 
@@ -52,13 +54,20 @@ reported separately.
 
 The builder image is pinned by digest. The official ClusterFuzzLite wrappers
 are pinned to the verified v1 commit, but their transitive build/run images use
-mutable v1 tags. Pre-run Docker manifest/configuration identities and surviving
-post-run image identities are retained. This records the actual observed
-runtime; it does not make upstream mutable tags immutable.
+mutable v1 tags. Locally observed image identities before and after the actions
+are retained; the executed container identity is not independently attested.
+This records the local Docker image inventory without making upstream mutable
+tags immutable.
 
 No additional corpus repository, personal token, external account or write
 permission is used. Only synthetic seeds and crash inputs are retained.
-Crashes and unexpected failures fail the job; dry-run mode is disabled.
+The campaign preserves normal failure propagation and disables dry-run mode.
+REPORT_TIMEOUTS is explicitly true because the official runner otherwise filters
+libFuzzer timeout inputs. Actual timeout handling remains a qualification gate:
+a separately scoped deliberate input hang must produce a failing action and a
+retained timeout testcase with its diagnostic summary. An outer process watchdog
+timeout is a different upstream path; a job without completed fuzz execution is
+not evidence of a successful campaign.
 
 ## Reproduction
 

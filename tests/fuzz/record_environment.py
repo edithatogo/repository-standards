@@ -1,4 +1,4 @@
-"""Record public source and Docker identities without environment or token dumps."""
+"""Record public source and local image identities without token dumps."""
 
 import argparse
 import json
@@ -63,6 +63,7 @@ def main(argv=None):
         "images": images,
         "other_oss_fuzz_images": observed,
         "transitive_action_images_use_mutable_tags": True,
+        "executed_container_identity_attested": False,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n",

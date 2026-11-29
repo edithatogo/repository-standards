@@ -79,7 +79,7 @@ jobs:
         with:
           path: _receipt-source
           persist-credentials: false
-      - name: Resolve official images and record their actual identities
+      - name: Pull official images and record local image identities
         run: |
           docker pull gcr.io/oss-fuzz-base/base-builder-python@sha256:21f6fab17ace4dc76e1c56de91ee95d3d03da021df94b41056ba036f6c6f55e9
           docker pull gcr.io/oss-fuzz-base/clusterfuzzlite-build-fuzzers:v1
@@ -98,6 +98,8 @@ jobs:
           keep-unaffected-fuzz-targets: true
       - name: Execute a bounded coverage-guided campaign
         id: run
+        env:
+          REPORT_TIMEOUTS: 'true'
         uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
         with:
           language: python
@@ -108,7 +110,7 @@ jobs:
           dry-run: false
           parallel-fuzzing: false
           report-unreproducible-crashes: true
-      - name: Record remaining runtime image identities
+      - name: Record local image identities after the actions
         if: always()
         run: python3 -I _receipt-source/tests/fuzz/record_environment.py --phase after --source _receipt-source --output fuzz-evidence/images-after.json
       - name: Retain build, runtime and crash evidence

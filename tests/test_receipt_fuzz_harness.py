@@ -4,6 +4,7 @@ import io
 import runpy
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -69,6 +70,11 @@ class ReceiptFuzzHarnessTests(unittest.TestCase):
         result = self_test()
         self.assertEqual(result["digest_substitution"], "passed")
         self.assertEqual(result["size_boundary"], "passed")
+
+    def test_missing_size_limit_is_detected_by_valid_over_limit_receipt(self):
+        with patch.object(target, "MAX_BYTES", HARNESS["MAX_RECEIPT_BYTES"] + 1):
+            with self.assertRaisesRegex(AssertionError, "size_limit_bypassed"):
+                self_test()
 
     def test_corpus_is_deterministic_and_contains_exact_reviewed_seeds(self):
         with tempfile.TemporaryDirectory() as directory:

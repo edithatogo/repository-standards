@@ -17,6 +17,8 @@ REVISION = "a" * 40
 CUTOFF = datetime(2026, 11, 29, 12, tzinfo=UTC)
 NOW = datetime(2026, 11, 29, 13, tzinfo=UTC)
 REQUIRED = ("tests", "security")
+# Independent contract constant: a target limit mutation must not move the oracle.
+MAX_RECEIPT_BYTES = 1024 * 1024
 TIMESTAMP = re.compile(
     r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
     r"(?:\.([0-9]{1,6}))?(Z|[+-][0-9]{2}:[0-9]{2})"
@@ -202,9 +204,16 @@ def self_test(*, inspect=None):
         actual = exercise(raw, inspect=inspect)
         require(actual == expected, "seed_outcome:" + name)
         counts[actual] += 1
-    oversized = b" " * (target.MAX_BYTES + 1)
-    require(exercise(oversized, inspect=inspect) == "invalid", "size_limit_bypassed")
     original = encode(document())
+    at_limit = original + b" " * (MAX_RECEIPT_BYTES - len(original))
+    require(exercise(at_limit, inspect=inspect) == "pass", "valid_at_size_limit_rejected")
+    oversized = at_limit + b" "
+    try:
+        inspect(oversized, **context(oversized))
+    except target.ReceiptError as error:
+        require(str(error) == "receipt_size", "wrong_size_rejection")
+    else:
+        raise AssertionError("size_limit_bypassed")
     substituted = original + b" "
     require(exercise(substituted, inspect=inspect) == "pass",
             "legitimate_json_whitespace_rejected")
