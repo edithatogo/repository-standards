@@ -1,0 +1,124 @@
+name: Receipt boundary fuzzing
+
+on:
+  pull_request:
+    paths:
+      - scripts/verify_receipt.py
+      - schemas/verification-receipt.schema.json
+      - tooling/estate-evidence-requirements.txt
+      - tests/fuzz/**
+      - tests/test_receipt_fuzz_harness.py
+      - .clusterfuzzlite/**
+      - .github/workflows/receipt-boundary-fuzz.yml
+      - conductor/receipt-fuzz-qualification-20261129.md
+  push:
+    branches: [main]
+    paths:
+      - scripts/verify_receipt.py
+      - schemas/verification-receipt.schema.json
+      - tooling/estate-evidence-requirements.txt
+      - tests/fuzz/**
+      - tests/test_receipt_fuzz_harness.py
+      - .clusterfuzzlite/**
+      - .github/workflows/receipt-boundary-fuzz.yml
+      - conductor/receipt-fuzz-qualification-20261129.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: receipt-boundary-fuzz-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  corpus:
+    name: Receipt corpus and oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.15.2"
+      - name: Install existing hash-verified receipt dependency
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
+      - name: Replay synthetic corpus and challenge the oracle
+        run: |
+          mkdir -p fuzz-evidence
+          python --version | tee fuzz-evidence/python.txt
+          git rev-parse HEAD | tee fuzz-evidence/source-commit.txt
+          python -m compileall -q tests/fuzz tests/test_receipt_fuzz_harness.py
+          PYTHONPATH=. python tests/fuzz/receipt_boundary.py --write-corpus-zip fuzz-evidence/receipt_boundary_seed_corpus.zip | tee fuzz-evidence/corpus-replay.json
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_receipt_fuzz_harness.py -v 2>&1 | tee fuzz-evidence/oracle-tests.txt
+      - name: Retain deterministic replay evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: receipt-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+          path: fuzz-evidence/
+          retention-days: 14
+
+  fuzz:
+    name: Receipt coverage-guided campaign
+    needs: corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: _receipt-source
+          persist-credentials: false
+      - name: Resolve official images and record their actual identities
+        run: |
+          docker pull gcr.io/oss-fuzz-base/base-builder-python@sha256:21f6fab17ace4dc76e1c56de91ee95d3d03da021df94b41056ba036f6c6f55e9
+          docker pull gcr.io/oss-fuzz-base/clusterfuzzlite-build-fuzzers:v1
+          docker pull gcr.io/oss-fuzz-base/clusterfuzzlite-run-fuzzers:v1
+          python3 -I _receipt-source/tests/fuzz/record_environment.py --phase before --source _receipt-source --output fuzz-evidence/images-before.json
+      - name: Build and self-test the packaged Python fuzzer
+        id: build
+        uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: python
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          sanitizer: address
+          dry-run: false
+          bad-build-check: true
+          allowed-broken-targets-percentage: 0
+          keep-unaffected-fuzz-targets: true
+      - name: Execute a bounded coverage-guided campaign
+        id: run
+        uses: google/clusterfuzzlite/actions/run_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1
+        with:
+          language: python
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          sanitizer: address
+          fuzz-seconds: 90
+          mode: ${{ github.event_name == 'pull_request' && 'code-change' || 'batch' }}
+          dry-run: false
+          parallel-fuzzing: false
+          report-unreproducible-crashes: true
+      - name: Record remaining runtime image identities
+        if: always()
+        run: python3 -I _receipt-source/tests/fuzz/record_environment.py --phase after --source _receipt-source --output fuzz-evidence/images-after.json
+      - name: Retain build, runtime and crash evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: receipt-fuzz-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            fuzz-evidence/
+            build-out/receipt-fuzz-toolchain.json
+            build-out/receipt-fuzz-self-test.json
+            build-out/receipt_boundary_seed_corpus.zip
+            out/artifacts/
+          retention-days: 14

@@ -1,0 +1,82 @@
+# Receipt fuzz qualification — 29 November 2026
+
+## Scope and ownership
+
+This is the bounded implementation for
+[code-scanning alert #4](https://github.com/edithatogo/repository-standards/security/code-scanning/4),
+Scorecard FuzzingID. It follows the preceding workflow-alert remediation in
+[PR #233](https://github.com/edithatogo/repository-standards/pull/233), while
+remaining an independent draft until its own execution evidence is available.
+
+Starting main: c37032841ad1a1ccc91b501ded6ca84e272492ab.
+Owned paths are .clusterfuzzlite/, tests/fuzz/,
+tests/test_receipt_fuzz_harness.py,
+.github/workflows/receipt-boundary-fuzz.yml and this record.
+The production verifier, evidence schema, PR #233 paths, shared Conductor
+registry and independently owned [consumer ledger #155](https://github.com/edithatogo/repository-standards/pull/155)
+are unchanged.
+
+## Acceptance contract
+
+- Exercise the existing offline receipt verifier with synthetic bytes.
+- Preserve legitimate pass, failed-check and partial/skip behaviour.
+- Prove the oracle catches a reject-all bundle, invented authority, false
+  aggregates, duplicate keys and unexpected exceptions.
+- Keep digest substitution, size, identity, freshness and required-check
+  controls independent of the corpus generator.
+- Package the real verifier and schema; a packaged known-good receipt must
+  pass before fuzzing begins.
+- Run a bounded real coverage-guided Atheris campaign and retain the actual
+  source/tool/image identities, corpus and any crash.
+- Require the complete policy suite, applicable hosted checks, independent
+  automated review, sequential integration and receiving-main verification.
+- Observe the subsequent Scorecard result and alert state before reporting
+  the alert closed.
+
+No model inference, consumer data, credentials beyond the read-only workflow
+token, repository writer, additional service account or external corpus store
+is introduced. No human-approval or second-maintainer requirement is added.
+
+## Source and tool choices
+
+The official ClusterFuzzLite v1 annotated tag dereferences to
+[884713a6c30a92e5e8544c39945cd7cb630abcd1](https://github.com/google/clusterfuzzlite/commit/884713a6c30a92e5e8544c39945cd7cb630abcd1);
+both wrapper actions use this immutable commit. Their action definitions still
+refer to mutable build/run image tags. The workflow captures the actual Docker
+identities before execution and remaining images afterwards; this is an
+explicit reproducibility limit, not a claim of a fully immutable toolchain.
+
+Builder candidate:
+gcr.io/oss-fuzz-base/base-builder-python@sha256:21f6fab17ace4dc76e1c56de91ee95d3d03da021df94b41056ba036f6c6f55e9.
+It was observed in the public
+[DocsGPT build integration](https://github.com/arc53/DocsGPT/blob/main/.clusterfuzzlite/Dockerfile).
+Availability and actual runtime remain hosted qualification gates until a real
+pull/build succeeds. The existing hash-locked fastjsonschema 2.21.2 dependency is
+reused. No product dependency is changed.
+
+The [official Python integration guidance](https://google.github.io/clusterfuzzlite/build-integration/python-lang/)
+uses Atheris and PyInstaller. The pure-Python wrapper deliberately omits native
+sanitizer LD_PRELOAD. Source blob receipts and runtime versions distinguish
+Python 3.15.2 corpus/policy execution from the image's native fuzz runtime.
+
+## Current evidence and open gates
+
+Implementation was prepared through GitHub file/Git-tree APIs after the local
+executor became unavailable. **No local Python test, Docker build, native
+fuzzer or coverage-guided campaign has been executed for these bytes.**
+Source inspection and deterministic seed specification are not execution
+evidence. This PR must remain draft until the following are actually observed:
+
+1. Focused corpus/oracle controls and the full required policy suite pass.
+2. The pinned builder image is pulled and the actual image identities retained.
+3. The real packaged verifier finds its schema and passes the known-good,
+   failed/partial and adversarial self-tests.
+4. The bounded Atheris campaign completes with actual execution/coverage
+   output; no crash is suppressed and no missing capability is counted as pass.
+5. Required CodeQL/policy checks and independent review qualify the exact head.
+6. Current-main integration and receiving-main checks pass.
+7. Scorecard rescans the receiving branch and the alert's new state is verified.
+
+Hosted run URLs, exact tested heads and observed outcomes belong in the PR
+qualification receipt. A queued, skipped or cancelled job remains unqualified.
+Changes to source or runtime invalidate earlier execution receipts.
