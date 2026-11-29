@@ -168,5 +168,9 @@ The historical asset/checksum/fixture pins and advisory output remain intact.
 The top-level-only dependency installation and network-namespace isolation in
 this held workflow still need the later #219 hash-lock/container controls before
 an untrusted repair lane. The successful #219/#220 receipts are separate and do
-not authorize this candidate. Preserve #195's failed receipt, #202's submitted
-approval hold, F01/private-storage prerequisites and all writer/rollout gates.
+not authorize this candidate. Preserve #195's failed receipt, F01/private-storage
+prerequisites and all writer/rollout gates. The
+[owner decision](https://github.com/edithatogo/repository-standards/pull/202#issuecomment-7255064839)
+retires only #202's special submitted-approval exception; normal exact-head
+automated review, current-base checks, protected integration and receiving-main
+verification remain required. #196's distinct security gate is unchanged.
