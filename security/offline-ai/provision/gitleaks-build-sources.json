@@ -92,6 +92,18 @@
       "after": "v0.50.0",
       "requested": false,
       "reason": "Selected by golang.org/x/crypto v0.59.0."
+    },
+    {
+      "path": "github.com/nwaples/rardecode/v2",
+      "before": "v2.1.0",
+      "after": "v2.2.1",
+      "requested": true,
+      "sum": "h1:DgHK/O/fkTQEKBJxBMC5d9IU8IgauifbpG78+rZJMnI=",
+      "go_mod_sum": "h1:7uz379lSxPe6j9nvzxUZ+n7mnJNgjsRNb6IbvGVHRmw=",
+      "reason": "Descendant of the v2.2.0 security fix; restores io.WriterTo for mholt/archives v0.1.2.",
+      "source_commit": "f7e277c6af6687be8060df536663de270f30070d",
+      "provenance_url": "https://github.com/nwaples/rardecode/commit/f7e277c6af6687be8060df536663de270f30070d",
+      "resolution_url": "https://github.com/edithatogo/repository-standards/actions/runs/46422312726/job/141860331151"
     }
   ],
   "build": {
