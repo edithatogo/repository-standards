@@ -251,7 +251,8 @@ def compile_git(directory, source, destination):
             bundle.extractall(temporary, filter="data")
         checkout = Path(temporary) / f"git-{source['version']}"
         subprocess.run(
-            ["make", "-s", "-j4", "NO_CURL=YesPlease", "NO_OPENSSL=YesPlease",
+            ["make", "-s", "-j4", "prefix=/usr/local", "sysconfdir=/etc",
+             "NO_CURL=YesPlease", "NO_OPENSSL=YesPlease",
              "NO_RUST=YesPlease", "USE_LIBPCRE=YesPlease",
              "CFLAGS=-O2 -g0 -fstack-protector-strong -D_FORTIFY_SOURCE=2",
              "LDFLAGS=-Wl,-z,relro,-z,now", "git"],

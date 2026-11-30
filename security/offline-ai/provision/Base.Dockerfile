@@ -22,6 +22,8 @@ RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     && python -I -c 'import sys; assert sys.version_info[:3] == (3, 15, 2)' \
     && node -e 'if (Number(process.versions.node.split(".")[0]) !== 24) process.exit(2)' \
     && git --version \
+    && test "$(git --exec-path)" = /usr/local/libexec/git-core \
+    && test "$(git var GIT_CONFIG_SYSTEM)" = /etc/gitconfig \
     && ! ldd /usr/local/bin/git | grep -E 'libcurl|not found' \
     && test ! -e /usr/local/bin/npm \
     && test ! -e /usr/local/bin/npx \

@@ -20,7 +20,9 @@ The Git archive was verified with the release maintainer's signing subkey
 `E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB`. `os-packages.json` pins the signed
 archive bytes, detached signature hash and upstream tag commit. The pinned
 Linux amd64 builder compiles Git with networking disabled and excludes Git's
-HTTP helpers. The final image carries the resulting binary, GPL notice and
+HTTP helpers. The build sets the installed prefix to `/usr/local` and the
+system configuration directory to `/etc` for the unprivileged scanner.
+The final image carries the resulting binary, GPL notice and
 local upload-pack entry point. Installation verifies the version and hashes
 against the build receipt. The hosted job compares its preparation and
 installation receipts. [Signed source archive](https://www.kernel.org/pub/software/scm/git/) ·
