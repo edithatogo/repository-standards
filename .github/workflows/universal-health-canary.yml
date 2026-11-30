@@ -1,0 +1,56 @@
+name: Universal health canary
+on:
+  pull_request:
+    paths:
+      - '.github/actions/universal-health/**'
+      - '.github/workflows/universal-health-canary.yml'
+      - 'tests/test_universal_health.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: universal-health-canary-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  synthetic-health:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare tracked synthetic source
+        shell: bash
+        run: |
+          fixture="$RUNNER_TEMP/universal-health-fixture"
+          mkdir -p "$fixture/.github/workflows"
+          git -C "$fixture" init -q
+          printf '# Health fixture\n\nSee [guide](guide.md).\n' > "$fixture/README.md"
+          printf '# Guide\n\nA simple guide.\n' > "$fixture/guide.md"
+          printf '#!/usr/bin/env bash\nprintf "%%s\\n" "ok"\n' > "$fixture/verify.sh"
+          cat > "$fixture/.github/workflows/ci.yml" <<'YAML'
+          name: Fixture
+          on: push
+          permissions:
+            contents: read
+          jobs:
+            check:
+              runs-on: ubuntu-latest
+              steps:
+                - run: echo ok
+          YAML
+          printf 'throw new Error("Repository configuration must not execute");\n' > "$fixture/.markdownlint-cli2.cjs"
+          git -C "$fixture" add .
+      - uses: ./.github/actions/universal-health
+        with:
+          working-directory: ${{ runner.temp }}/universal-health-fixture
+      - name: Reject a known shell lint failure
+        shell: bash
+        run: |
+          fixture="$RUNNER_TEMP/universal-health-fixture"
+          printf '#!/usr/bin/env bash\nprintf "%%s\\n" $value\n' > "$fixture/verify.sh"
+          cd "$fixture"
+          if bash "$GITHUB_WORKSPACE/.github/actions/universal-health/check.sh"; then
+            echo 'invalid shell unexpectedly passed' >&2
+            exit 1
+          fi
