@@ -94,6 +94,30 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
               'max_windows': MAX_RUN_WINDOWS, 'max_rows_per_window': MAX_PAGES * PAGE_SIZE}
     seen = set()
 
+    def check_sample(sample, by_id, phase):
+        # Aggregate fixed categories only: never retain provider IDs or values.
+        counts = {'phase': phase, 'sample_size': len(sample), 'missing': 0,
+                  'state_changed': 0, 'updated_at_changed': 0, 'other_metadata_changed': 0}
+        missing = object()
+        state_fields = ('status', 'conclusion')
+        classified_fields = {*state_fields, 'updated_at'}
+        for original in sample:
+            current = by_id.get(original['id'])
+            if current is None:
+                counts['missing'] += 1
+            elif original != current:
+                counts['state_changed'] += int(any(original.get(k, missing) != current.get(k, missing)
+                                                   for k in state_fields))
+                counts['updated_at_changed'] += int(original.get('updated_at', missing)
+                                                     != current.get('updated_at', missing))
+                counts['other_metadata_changed'] += int(
+                    {k: v for k, v in original.items() if k not in classified_fields}
+                    != {k: v for k, v in current.items() if k not in classified_fields})
+        if any(counts[key] for key in ('missing', 'state_changed', 'updated_at_changed',
+                                       'other_metadata_changed')):
+            ledger['sample_diagnostic'] = counts
+            raise CoverageError('run_listing_changed')
+
     def page(start, end, number, expected=None):
         if ledger['requests'] >= MAX_RUN_REQUESTS:
             raise CoverageError('run_request_budget')
@@ -144,12 +168,10 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
             if len(rows) != total:
                 raise CoverageError('run_listing_changed')
             by_id = {row['id']: row for row in rows}
-            if any(by_id.get(row['id']) != row for row in first):
-                raise CoverageError('run_listing_changed')
+            check_sample(first, by_id, 'initial')
             # A bounded final parent observation detects changes during subdivision.
             _, last = page(start, end, 1, total)
-            if any(by_id.get(row['id']) != row for row in last):
-                raise CoverageError('run_listing_changed')
+            check_sample(last, by_id, 'final')
             entry['status'] = 'partitioned_complete'
             return rows
         rows, batch = [], first

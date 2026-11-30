@@ -289,6 +289,75 @@ class InventoryWindowTests(unittest.TestCase):
                     CoverageError, '^run_listing_changed$'):
                 self.collect(provider)
 
+    def test_sample_diagnostics_distinguish_missing_and_changed_without_details(self):
+        for case in ('missing', 'state', 'updated_at', 'other'):
+            def change(query, result, call):
+                if query['created'] != f'{START}..{END}':
+                    for row in result['workflow_runs']:
+                        if row['id'] == 1:
+                            if case == 'missing':
+                                row['id'] = 9999
+                            elif case == 'state':
+                                row['status'] = 'in_progress'
+                            elif case == 'updated_at':
+                                row['updated_at'] = '2026-11-26T00:00:01Z'
+                            else:
+                                row['private_marker'] = 'DO_NOT_EXPOSE'
+
+            with self.subTest(case=case):
+                provider = WindowAPI(other_runs(), change)
+                with self.assertRaisesRegex(CoverageError, '^run_listing_changed$') as caught:
+                    self.collect(provider)
+                diagnostic = caught.exception.run_listing['sample_diagnostic']
+                self.assertEqual(diagnostic, {
+                    'phase': 'initial',
+                    'sample_size': 100,
+                    'missing': int(case == 'missing'),
+                    'state_changed': int(case == 'state'),
+                    'updated_at_changed': int(case == 'updated_at'),
+                    'other_metadata_changed': int(case == 'other'),
+                })
+                self.assertNotIn('DO_NOT_EXPOSE', repr(caught.exception.run_listing))
+                self.assertNotIn('private_marker', repr(caught.exception.run_listing))
+                self.assertFalse(caught.exception.run_listing['complete'])
+
+    def test_final_parent_recheck_has_a_distinct_diagnostic_phase(self):
+        def change(query, result, call):
+            if query['created'] == f'{START}..{END}' and call > 1:
+                result['workflow_runs'][0]['conclusion'] = 'failure'
+
+        provider = WindowAPI(other_runs(), change)
+        with self.assertRaisesRegex(CoverageError, '^run_listing_changed$') as caught:
+            self.collect(provider)
+        diagnostic = caught.exception.run_listing['sample_diagnostic']
+        self.assertEqual(diagnostic['phase'], 'final')
+        self.assertEqual(diagnostic['state_changed'], 1)
+        self.assertFalse(caught.exception.run_listing['complete'])
+
+    def test_cli_retains_only_aggregate_sample_diagnostics(self):
+        def change(query, result, call):
+            if query['created'] != f'{START}..{END}':
+                for row in result['workflow_runs']:
+                    if row['id'] == 1:
+                        row['status'] = 'in_progress'
+                        row['private_marker'] = 'DO_NOT_EXPOSE'
+
+        provider = WindowAPI(other_runs(), change)
+        output = io.StringIO()
+        with patch.object(coverage, 'gh_get', provider), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--start', START, '--end', END])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 2)
+        self.assertFalse(result['run_listing_complete'])
+        self.assertFalse(result['write_authorized'])
+        self.assertEqual(result['reason'], 'run_listing_changed')
+        diagnostic = result['run_listing']['sample_diagnostic']
+        self.assertEqual(diagnostic['state_changed'], 1)
+        self.assertEqual(diagnostic['other_metadata_changed'], 1)
+        self.assertNotIn('DO_NOT_EXPOSE', output.getvalue())
+        self.assertNotIn('private_marker', output.getvalue())
+
     def test_parent_count_and_metadata_rechecked_after_children(self):
         for field in ('total_count', 'run_attempt'):
             def change(query, result, call):

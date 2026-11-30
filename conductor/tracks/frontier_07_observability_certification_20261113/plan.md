@@ -26,3 +26,15 @@ API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerge
 The #202 synthetic aggregate contract is received. Current provider metadata collection failed with exit 2 after 29 focused passes, artifact 15383030340 retained. Recover the receipt, classify the failure, and independently qualify live coverage. Snapshot canary and catalogue schedule/attestation/readiness passed in observed runs. Approved private storage, off-host recovery and measured outcomes remain open.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## Coverage failure diagnosis — issue #69
+
+Artifact 15383030340 from [run 46426817661](https://github.com/edithatogo/repository-standards/actions/runs/46426817661)
+has verified ZIP SHA-256 `483a071fa79dc29c22681b4b884f1688534b29cd364a3e422799cb5ef318000e`.
+It records `run_listing_changed` after 15 requests and 1,363 rows, with completed
+child counts but an incomplete parent. It does not identify the changed fields.
+The reporter now records only aggregate initial/final sample mismatch counts:
+missing identities, changed status/conclusion, changed `updated_at`, and other
+metadata changes. Counts can overlap; no IDs or field values are included. The
+existing incomplete result, request budgets and comparison remain unchanged.
+A future successful live observation and the other F07 gates are still required.
