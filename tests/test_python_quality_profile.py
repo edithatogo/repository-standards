@@ -29,6 +29,9 @@ class PythonQualityProfileTests(unittest.TestCase):
         audit = DOCUMENT['jobs']['dependency-audit']
         self.assertIn('inputs.audit-public-dependencies', audit['if'])
         self.assertIn("visibility == 'public'", audit['if'])
+        quality_python = DOCUMENT['jobs']['quality']['steps'][1]['with']['python-version']
+        self.assertEqual(audit['steps'][1]['with']['python-version'], quality_python)
+        self.assertEqual(quality_python, '${{ inputs.python-version }}')
         options = audit['steps'][-1]['with']
         self.assertEqual(options['inputs'], 'requirements-audit.txt')
         self.assertEqual(options['no-deps'], 'true')

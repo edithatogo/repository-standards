@@ -35,3 +35,10 @@ contract tests do not substitute for those hosted consumer results.
 
 Ruff asset: [upstream release](https://github.com/astral-sh/ruff/releases/tag/0.14.10).
 Audit action: [pinned implementation](https://github.com/pypa/gh-action-pip-audit/tree/1220774d901786e6f652ae159f7b6bc8fea6d266).
+
+## Review correction
+
+Both quality and audit jobs now use the same caller-selected Python runtime;
+this prevents marker-based omissions due to a hard-coded 3.13 audit runtime.
+A focused source-contract assertion verifies equality. Actual pip-audit tool
+installation under each admitted runtime remains a hosted consumer gate.
