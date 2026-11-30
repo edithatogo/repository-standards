@@ -54,7 +54,7 @@ unreviewed, does not alter the trusted local-flow receipt, and cannot turn a
 scope change into acceptance. Raw source, finding messages and scanner
 diagnostics are not uploaded.
 
-Local checks in the current Python 3.13 environment cover syntax compilation,
+Local checks in the current Python 3.12.14 environment cover syntax compilation,
 YAML structure, exact transformation metadata agreement and rejection of
 unqualified diagnostics. They are not native scanner or Python 3.15.2
 qualification. The hosted policy gate runs the complete documented test target.
@@ -83,3 +83,27 @@ requires YAML filenames, and native PartialParsing uses a tagged JSON variant
 with a location payload. The controls now use the recognized file extension
 and validate the exact error tag, code and two expected paths. Production
 parser, diagnostics, rules and completeness criteria were not weakened.
+
+## Metadata-only advisory triage follow-up
+
+PR #248 was independently reviewed and received through merge
+`7189eee3c8197dfada5f13c9e3975806ec3f4b16`, whose tree exactly matches the
+qualified head. Its complete Workbench receipt contains 107 advisory matches:
+94 Python and 13 JavaScript-family. Complete scanning does not adjudicate them.
+
+The follow-up canary keeps the same frozen Workbench source, engine identities,
+original rules, strict validation and before/after controls. An explicit
+diagnostic reuses profile staging, diagnostic checks, exact target/rule receipt
+validation and the existing clean-source binding before retaining only finding
+IDs, paths, severity, checked start/end coordinates and input hashes. Raw source,
+messages, metavariables, traces and raw scanner reports are not uploaded. Two
+local tests prove field allowlisting and rejection of unusable coordinates.
+The diagnostic cannot produce acceptance: its status is `unreviewed-advisories`.
+
+The initial frozen source supplies triage evidence only. Receiver repairs and
+other accepted PRs must be present before the final source is frozen and scanned
+again. The offline source/rules/targets review remains a separate exact receipt;
+only the existing normalized offline caller SHA may differ. The diagnostic
+changes neither production scanner gates nor trusted review entries. Receiving
+changes, revised flow reasons, final native execution and independent review
+remain with the integrating owners.
