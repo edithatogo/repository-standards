@@ -107,3 +107,16 @@ only the existing normalized offline caller SHA may differ. The diagnostic
 changes neither production scanner gates nor trusted review entries. Receiving
 changes, revised flow reasons, final native execution and independent review
 remain with the integrating owners.
+
+## Interim integration diagnostic
+
+The next diagnostic pins the combined Workbench integration source
+`14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7`, tree
+`8c2af88b6064ea233fbb375e13f6d43a3c4f2083`. Independent enumeration of that
+complete Git tree gives 155 Python, 53 JavaScript-family and nine Swift files:
+217 total, with the same 187 applicable rules. The canary checkout and strict
+receiver assertion move together to that immutable source; engine, rule,
+diagnostic and coverage controls are unchanged. This interim run obtains
+updated Qodana advisory metadata and the separate exact 2.0 offline receipt.
+Neither source is a final freeze or an adjudication. Any identified source
+repairs require a further integrated-source run and independent flow review.

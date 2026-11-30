@@ -20,7 +20,7 @@ else:
 
 shared = profiles.shared
 ROOT = Path(__file__).resolve().parents[1]
-RECEIVER = "cfd77db8cf097a7f7f2e2d85ca6783b3e0e7c14f"
+RECEIVER = "14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7"
 ENGINES = {
     "2.0.0": (161274624, "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0"),
     "2.1.0": (161695104, "d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974"),
@@ -159,7 +159,7 @@ def qualify(engine, previous, receiver, workspace, env):
     check(result.returncode == 0, "Unchanged Workbench strict full-source qualification failed")
     receipt = json.loads(result.stdout)
     check((receipt["tracked_files"], receipt["scanned_files"], receipt["rules_loaded"], receipt["analysis_errors"])
-          == (214, 214, 187, 0), "Unexpected Workbench source or rule inventory")
+          == (217, 217, 187, 0), "Unexpected Workbench source or rule inventory")
     print(json.dumps({"control": "workbench-full-source", "source_commit": RECEIVER, **receipt}, sort_keys=True))
 
 

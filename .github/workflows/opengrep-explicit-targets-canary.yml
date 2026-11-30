@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/aegisworkbench
-          ref: cfd77db8cf097a7f7f2e2d85ca6783b3e0e7c14f
+          ref: 14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7
           path: receiver
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
