@@ -1,88 +1,280 @@
-name: Offline image qualification
+name: Recover exact offline image evidence
 
 on:
-  pull_request:
-    paths:
-      - .github/workflows/offline-image-qualification.yml
-      - .github/workflows/reusable-ai-sec-pipeline.yml
-      - security/offline-ai/**
-      - privacy/**
-      - scripts/build_privacy_wheels.py
   workflow_dispatch:
 
 permissions:
-  contents: read
-
-concurrency:
-  group: offline-image-qualification-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  actions: read
 
 jobs:
-  image-controls:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+  read-known-artifact:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/audit/offline-image-receipts-20261130'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    env:
-      PYTHONDONTWRITEBYTECODE: "1"
-      UV_NO_CACHE: "1"
-      HF_HUB_DISABLE_TELEMETRY: "1"
-      PROMPTFOO_DISABLE_TELEMETRY: "1"
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: "3.15.2"
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: "24.22.1"
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
-        with:
-          version: "0.13.8"
-          enable-cache: false
-      - name: Select the immutable runtime policy
-        id: policy
-        run: |
-          python -I "$GITHUB_WORKSPACE/security/offline-ai/provision/select_policy.py" \
-            "$GITHUB_WORKSPACE" "$RUNNER_TEMP" "$GITHUB_OUTPUT"
-      - name: Prepare verified assets and execute offline controls
-        id: qualify
+      - name: Verify and summarize the exact public qualification artifact
+        shell: bash
         env:
-          POLICY_ROOT: ${{ steps.policy.outputs.path }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          bash -n "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh"
-          bash "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh" \
-            "$POLICY_ROOT" "$RUNNER_TEMP/offline-runtime"
-      - name: Inventory the tested image
-        env:
-          POLICY_ROOT: ${{ steps.policy.outputs.path }}
-          QUALIFIED_IMAGE: ${{ steps.qualify.outputs.image }}
-        run: |
-          python -I "$POLICY_ROOT/security/offline-ai/provision/collect_sbom.py" \
-            "$QUALIFIED_IMAGE" "$RUNNER_TEMP/offline-runtime/evidence" \
-            "$RUNNER_TEMP/offline-syft"
-      - name: Collect image vulnerability evidence for review
-        env:
-          POLICY_ROOT: ${{ steps.policy.outputs.path }}
-          QUALIFIED_IMAGE: ${{ steps.qualify.outputs.image }}
-        run: |
-          python -I "$POLICY_ROOT/security/offline-ai/provision/collect_vulnerabilities.py" \
-            "$QUALIFIED_IMAGE" "$RUNNER_TEMP/offline-runtime/evidence" \
-            "$RUNNER_TEMP/offline-grype" "$RUNNER_TEMP/offline-runtime/evidence/os-packages.json"
-      - name: Retain qualification evidence
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: offline-image-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/offline-runtime/evidence/*.json
-            ${{ runner.temp }}/offline-runtime/evidence/*.txt
-            ${{ runner.temp }}/offline-runtime/evidence/requirements.lock
-            ${{ runner.temp }}/offline-runtime/evidence/sbom/
-            ${{ runner.temp }}/offline-runtime/evidence/vulnerability/
-          if-no-files-found: warn
-          compression-level: 0
-          retention-days: 14
+          python3 -I - <<'PY'
+          import collections
+          import hashlib
+          import io
+          import json
+          import os
+          import re
+          import resource
+          import stat
+          import subprocess
+          import sys
+          import tempfile
+          import zipfile
+          
+          ARTIFACT = 15393736955
+          RUN = 46447790467
+          HEAD = "455b4e76c690785d450ecb45b1fd00b9378af51c"
+          POLICY = "828dd48d40510893376e3231fe5449c21c3901ba"
+          ZIP_BYTES = 16655240
+          ZIP_SHA = "9bc3017d1b03fd7b4ba1acdc173e38493e06e74359ca68c4d0eafc30f013a956"
+          IMAGE = "localhost/offline-ai-security@sha256:62e35d39bde16f46e69cafd41d91dec4027d20dacf53198b5652831dd3e84c57"
+          ENDPOINT = "repos/edithatogo/repository-standards/actions/artifacts/15393736955"
+          STAGES = ["runtime", "network-preflight", "manifest-binding", "asset-preflight",
+                    "gitleaks-fixtures", "sast-fixtures", "dlp-model", "promptfoo-mock"]
+          SEVERITIES = ["Critical", "High", "Medium", "Low", "Negligible", "Unknown"]
+          MAX_MEMBER = 32 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          stage = "preflight"
+          
+          
+          def require(condition):
+              if not condition:
+                  raise ValueError("invalid evidence")
+          
+          
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result)
+                  result[key] = value
+              return result
+          
+          
+          def reject_constant(value):
+              raise ValueError("invalid JSON constant")
+          
+          
+          def parse(raw):
+              return json.loads(raw, object_pairs_hook=unique_object, parse_constant=reject_constant)
+          
+          
+          def digest(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          
+          def safe(value, pattern=r"[A-Za-z0-9][A-Za-z0-9_.:+~*-]{0,127}"):
+              require(isinstance(value, str) and re.fullmatch(pattern, value) is not None)
+              return value
+          
+          
+          def sha(value):
+              return safe(value, r"[0-9a-f]{64}")
+          
+          
+          def api_bytes(suffix, maximum, config):
+              # Fixed API routes only. gh follows the download redirect without logging it.
+              environment = {key: os.environ[key] for key in ("PATH", "GH_TOKEN")}
+              environment.update(GH_HOST="github.com", GH_CONFIG_DIR=config, GH_PROMPT_DISABLED="1")
+              def limit_output():
+                  resource.setrlimit(resource.RLIMIT_FSIZE, (maximum, maximum))
+              with tempfile.TemporaryFile() as output:
+                  subprocess.run(
+                      ["gh", "api", "--hostname", "github.com", "--method", "GET", ENDPOINT + suffix],
+                      env=environment, stdin=subprocess.DEVNULL, stdout=output,
+                      stderr=subprocess.DEVNULL, check=True, timeout=120, preexec_fn=limit_output)
+                  require(output.tell() <= maximum)
+                  output.seek(0)
+                  result = output.read(maximum + 1)
+                  require(len(result) <= maximum)
+                  return result
+          
+          
+          def receipt(bundle, name, kind, status):
+              value = parse(bundle.read(name))
+              require(value["schema_version"] == 1 and value["kind"] == kind and value["status"] == status)
+              return value
+          
+          
+          def verify_hashes(bundle, receipt_value, prefix, names):
+              hashes = receipt_value["evidence_sha256"]
+              require(isinstance(hashes, dict) and set(hashes) == set(names))
+              for name in names:
+                  require(digest(bundle.read(prefix + name)) == sha(hashes[name]))
+              return {name: hashes[name] for name in names}
+          
+          
+          def summaries(report):
+              active = report["matches"]
+              ignored = report.get("ignoredMatches", [])
+              require(isinstance(active, list) and isinstance(ignored, list))
+              require(len(active) + len(ignored) <= 50000)
+              result = {}
+              for label, matches in (("active", active), ("ignored", ignored)):
+                  severity_counts = collections.Counter()
+                  type_counts = collections.Counter()
+                  groups = collections.Counter()
+                  for match in matches:
+                      vulnerability, package = match["vulnerability"], match["artifact"]
+                      severity = vulnerability["severity"]
+                      require(severity in SEVERITIES)
+                      identifier = safe(vulnerability["id"])
+                      name = safe(package["name"], r"[A-Za-z0-9_@][A-Za-z0-9_.+@/-]{0,159}")
+                      version = safe(package["version"])
+                      package_type = safe(package["type"], r"[a-z0-9-]{1,40}")
+                      fix = vulnerability.get("fix", {})
+                      state = fix.get("state", "unknown")
+                      require(state in ("fixed", "not-fixed", "wont-fix", "unknown"))
+                      versions = fix.get("versions", [])
+                      require(isinstance(versions, list) and len(versions) <= 100)
+                      fixes = tuple(sorted({safe(item) for item in versions}))
+                      severity_counts[severity] += 1
+                      type_counts[package_type] += 1
+                      groups[(severity, identifier, package_type, name, version, state, fixes)] += 1
+                  rows = []
+                  ordered = sorted(groups, key=lambda key: (SEVERITIES.index(key[0]), key[2], key[3], key[1], key[4:]))
+                  for key in ordered[:300]:
+                      severity, identifier, package_type, name, version, state, fixes = key
+                      rows.append(dict(severity=severity, advisory=identifier, package_type=package_type,
+                                       package=name, version=version, fix_state=state,
+                                       fix_versions=list(fixes[:8]), omitted_fix_versions=max(0, len(fixes) - 8),
+                                       occurrences=groups[key]))
+                  result[label] = dict(matches=len(matches), unique_findings=len(groups),
+                                       by_severity=dict(sorted(severity_counts.items())),
+                                       by_package_type=dict(sorted(type_counts.items())),
+                                       findings=rows, omitted_unique_findings=max(0, len(groups) - len(rows)))
+              return result
+          
+          
+          def main():
+              global stage
+              os.umask(0o077)
+              with tempfile.TemporaryDirectory(prefix="image-evidence-recovery-") as config:
+                  stage = "artifact-metadata"
+                  metadata = parse(api_bytes("", 65536, config))
+                  require(metadata["id"] == ARTIFACT and metadata["size_in_bytes"] == ZIP_BYTES
+                          and metadata["digest"] == "sha256:" + ZIP_SHA and metadata["expired"] is False
+                          and metadata["name"] == "offline-image-evidence-46447790467-1")
+                  run = metadata["workflow_run"]
+                  require(run["id"] == RUN and run["head_sha"] == HEAD
+                          and run["repository_id"] == 1318044577 and run["head_repository_id"] == 1318044577)
+                  stage = "artifact-download"
+                  raw = api_bytes("/zip", ZIP_BYTES, config)
+              require(len(raw) == ZIP_BYTES and digest(raw) == ZIP_SHA)
+              resource.setrlimit(resource.RLIMIT_AS, (1024 * 1024 * 1024, 1024 * 1024 * 1024))
+              stage = "archive-bounds"
+              with zipfile.ZipFile(io.BytesIO(raw)) as bundle:
+                  members = bundle.infolist()
+                  require(1 <= len(members) <= 32 and len({item.filename for item in members}) == len(members))
+                  require(sum(item.file_size for item in members) <= MAX_TOTAL)
+                  for item in members:
+                      name = item.filename
+                      require(re.fullmatch(r"[A-Za-z0-9_.\-/]{1,200}", name) is not None
+                              and not name.startswith("/") and all(part not in ("", ".", "..") for part in name.rstrip("/").split("/"))
+                              and not item.flag_bits & 1 and not stat.S_ISLNK(item.external_attr >> 16)
+                              and item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+                              and 0 <= item.file_size <= MAX_MEMBER and 0 <= item.compress_size <= ZIP_BYTES)
+                  stage = "qualification-receipts"
+                  qualification = receipt(bundle, "qualification.json", "offline-image-qualification", "passed")
+                  hosted = receipt(bundle, "hosted-execution.json", "offline-image-hosted-execution", "passed")
+                  require(qualification["image"] == IMAGE and qualification["policy_commit"] == POLICY
+                          and hosted["policy_commit"] == POLICY
+                          and qualification["stages"] == [{"name": name, "status": "passed"} for name in STAGES]
+                          and qualification["cleanup_status"] in ("not-needed", "passed"))
+                  require(sha(qualification["asset_manifest_sha256"]) == digest(bundle.read("asset-manifest.json")))
+                  for flag in ("application_adapters_qualified", "runner_registration_qualified"):
+                      require(qualification[flag] is False and hosted[flag] is False)
+                  for flag in ("scanner_network_access", "image_exported", "image_redistribution_qualified", "release_qualified"):
+                      require(hosted[flag] is False)
+                  require(hosted["preparation_network_access"] is True)
+                  stage = "sbom-receipt"
+                  sbom = receipt(bundle, "sbom/receipt.json", "offline-image-sbom-evidence", "collected")
+                  require(sbom["scope"] == "squashed" and sbom["last_stage"] == "complete"
+                          and sbom["image"] == IMAGE and sbom["image_digest"] == IMAGE.split("@")[1]
+                          and sbom["release_qualified"] is False
+                          and sbom["scanner"]["name"] == "syft" and sbom["scanner"]["version"] == "1.57.1")
+                  safe(sbom["image_id"], r"sha256:[0-9a-f]{64}")
+                  sbom_hashes = verify_hashes(bundle, sbom, "sbom/", ["sbom.spdx.json", "syft-version.json", "syft.yaml"])
+                  require(type(sbom["package_count"]) is int and 0 <= sbom["package_count"] <= 100000)
+                  stage = "vulnerability-receipt"
+                  vulnerability = receipt(bundle, "vulnerability/receipt.json", "offline-image-vulnerability-evidence", "review_pending")
+                  require(vulnerability["scope"] == "all-layers" and vulnerability["last_stage"] == "complete"
+                          and vulnerability["image"] == IMAGE and vulnerability["image_id"] == sbom["image_id"]
+                          and vulnerability["review_pending"] is True and vulnerability["vulnerability_review_qualified"] is False
+                          and vulnerability["release_qualified"] is False
+                          and vulnerability["scanner"]["name"] == "grype" and vulnerability["scanner"]["version"] == "0.121.3")
+                  vulnerability_hashes = verify_hashes(bundle, vulnerability, "vulnerability/",
+                      ["grype.json", "grype-version.json", "grype-db-status.json", "grype.yaml",
+                       "git.grype.json", "git-osv-baseline.json", "git-osv-candidate.json"])
+                  report = parse(bundle.read("vulnerability/grype.json"))
+                  require(report["source"]["type"] == "image" and report["source"]["target"]["imageID"] == sbom["image_id"]
+                          and report["descriptor"]["name"] == "grype"
+                          and report["descriptor"]["version"].removeprefix("v") == "0.121.3")
+                  findings = summaries(report)
+                  require(type(vulnerability["matches"]) is int and vulnerability["matches"] == findings["active"]["matches"]
+                          and type(vulnerability["ignored_matches"]) is int
+                          and vulnerability["ignored_matches"] == findings["ignored"]["matches"])
+                  stage = "local-git-receipt"
+                  git = vulnerability["local_git"]
+                  require(git["origin"] == "upstream")
+                  safe(git["package"], r"cpe:2\.3:a:git:git:[0-9]+\.[0-9]+\.[0-9]+:\*:\*:\*:\*:\*:\*:\*")
+                  git_report = parse(bundle.read("vulnerability/git.grype.json"))
+                  require(git_report["source"] == {"type": "cpe", "target": git["package"]})
+                  git_findings = summaries(git_report)
+                  require(git["matches"] == git_findings["active"]["matches"]
+                          and git["ignored_matches"] == git_findings["ignored"]["matches"])
+                  confirmed = git["osv_confirmed_fixes"]
+                  candidate = git["osv_candidate_advisories"]
+                  require(isinstance(confirmed, list) and isinstance(candidate, list)
+                          and len(confirmed) <= 100 and len(candidate) <= 100)
+                  confirmed = sorted(safe(item) for item in confirmed)
+                  candidate = sorted(safe(item) for item in candidate)
+                  output = {
+                      "kind": "offline-image-evidence-recovery", "artifact_id": ARTIFACT, "run_id": RUN,
+                      "head": HEAD, "policy_commit": POLICY, "zip_bytes": ZIP_BYTES, "zip_sha256_verified": ZIP_SHA,
+                      "zip_members": len(members), "zip_uncompressed_bytes": sum(item.file_size for item in members),
+                      "image": IMAGE, "image_id": sbom["image_id"],
+                      "qualification": {"status": "passed", "controls": STAGES,
+                                        "asset_manifest_sha256": qualification["asset_manifest_sha256"],
+                                        "application_adapters_qualified": False, "runner_registration_qualified": False},
+                      "hosted": {"status": "passed", "preparation_network_access": True, "scanner_network_access": False,
+                                 "image_exported": False, "image_redistribution_qualified": False, "release_qualified": False},
+                      "sbom": {"status": "collected", "scope": "squashed", "scanner": "syft-1.57.1",
+                               "package_count": sbom["package_count"], "release_qualified": False, "evidence_sha256": sbom_hashes},
+                      "vulnerability": {"status": "review_pending", "scope": "all-layers", "scanner": "grype-0.121.3",
+                          "review_pending": True, "vulnerability_review_qualified": False, "release_qualified": False,
+                          "database_sha256": sha(vulnerability["database_sha256"]), "evidence_sha256": vulnerability_hashes,
+                          **findings},
+                      "local_git": {"version": git["package"].split(":")[5], "binary_sha256": sha(git["binary_sha256"]),
+                                    "tag_commit": safe(git["tag_commit"], r"[0-9a-f]{40}"), "source_sha256": sha(git["source_sha256"]),
+                                    "osv_confirmed_fixes": confirmed, "osv_candidate_advisories": candidate, **git_findings},
+                      "interpretation": "Evidence recovery only; vulnerability review and release remain unqualified."
+                  }
+              stage = "bounded-output"
+              # Counts include all matches. Detail rows are explicitly truncated, never silently omitted.
+              sections = [output["vulnerability"]["active"], output["vulnerability"]["ignored"],
+                          output["local_git"]["active"], output["local_git"]["ignored"]]
+              while len(json.dumps(output, sort_keys=True, separators=(",", ":"))) > 48000:
+                  candidates = [section for section in sections if section["findings"]]
+                  require(candidates)
+                  section = max(candidates, key=lambda item: len(item["findings"]))
+                  section["findings"].pop()
+                  section["omitted_unique_findings"] += 1
+              print("RECOVERED_IMAGE_EVIDENCE " + json.dumps(output, sort_keys=True, separators=(",", ":")))
+          
+          
+          try:
+              main()
+          except Exception:
+              print("Image evidence recovery failed at " + stage, file=sys.stderr)
+              raise SystemExit(2) from None
+          PY
