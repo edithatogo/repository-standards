@@ -1,0 +1,106 @@
+name: Gitleaks dependency resolution candidate
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/gitleaks-244-resolution-canary.yml
+
+permissions:
+  contents: read
+
+jobs:
+  resolve-rardecode:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.15.2'
+      - name: Resolve public module metadata, without promotion
+        run: |
+          umask 077
+          python -I - <<'PY'
+          import importlib.util
+          import json
+          from pathlib import Path
+          import tempfile
+
+          root = Path.cwd()
+          spec = importlib.util.spec_from_file_location(
+              "candidate", root / "security/offline-ai/provision/gitleaks_candidate.py")
+          candidate = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(candidate)
+          catalog, catalog_hash = candidate.load_catalog()
+          with tempfile.TemporaryDirectory(prefix="gitleaks-resolve-") as temporary:
+              work = Path(temporary)
+              (work / "tmp").mkdir()
+              env = candidate.environment(work)
+              source, toolchain = work / "source", work / "toolchain"
+              for key, output in (("source", source), ("toolchain", toolchain)):
+                  archive = work / (key + ".tar.gz")
+                  candidate.download(catalog[key], archive)
+                  receipt = candidate.unpack(archive, output, catalog[key]["prefix"],
+                                             catalog[key].get("omitted_symlinks", ()))
+                  archive.unlink()
+                  if key == "source":
+                      candidate.require(receipt["regular_files"] == catalog["source"]["regular_files"], "archives")
+              original = candidate.regular(source / "go.mod")
+              candidate.require(
+                  candidate.git_blob(original) == catalog["source"]["original_go_mod_blob_sha1"]
+                  and candidate.git_blob(candidate.regular(source / "go.sum"))
+                  == catalog["source"]["original_go_sum_blob_sha1"], "inputs")
+              go = str(toolchain / "bin/go")
+              candidate.require(candidate.run([go, "version"], cwd=source, env=env,
+                                stage="toolchain", timeout=30).decode().strip()
+                                == "go version go1.27.4 linux/amd64", "toolchain")
+              requested = [item["path"] + "@" + item["after"]
+                           for item in catalog["updates"] if item["requested"]]
+              requested += ["github.com/mholt/archives@v0.1.5",
+                            "github.com/nwaples/rardecode/v2@v2.2.0"]
+              candidate.run([go, "get", *requested], cwd=source, env=env, stage="resolution")
+              selected = candidate.objects(candidate.run(
+                  [go, "list", "-mod=readonly", "-m", "-json", "all"],
+                  cwd=source, env=env, stage="closure"))
+              downloads = candidate.objects(candidate.run(
+                  [go, "mod", "download", "-json", "all"],
+                  cwd=source, env=env, stage="closure"))
+              candidate.run([go, "mod", "verify"], cwd=source, env=env, stage="closure")
+              versions = {item["Path"]: item.get("Version") for item in selected}
+              for item in catalog["updates"]:
+                  candidate.require(versions.get(item["path"]) == item["after"], "closure")
+              candidate.require(versions.get("github.com/mholt/archives") == "v0.1.5"
+                                and versions.get("github.com/nwaples/rardecode/v2") == "v2.2.0",
+                                "closure")
+              download_map = {item["Path"]: item for item in downloads}
+              candidate.require(len(download_map) == len(downloads)
+                                and all(not item.get("Error") and not item.get("Replace")
+                                        for item in selected + downloads), "closure")
+              # This is discovery metadata, NOT a reviewed lock, compiled scanner,
+              # runtime image or change to the existing qualification gate.
+              result = {"reviewed": False, "catalog_sha256": catalog_hash,
+                        "source_commit": catalog["source"]["commit"],
+                        "toolchain": catalog["toolchain"]["version"],
+                        "selected_module_entries": len(selected),
+                        "go_mod": candidate.regular(source / "go.mod").decode(),
+                        "go_mod_record": candidate.file_record(candidate.regular(source / "go.mod")),
+                        "go_sum_record": candidate.file_record(candidate.regular(source / "go.sum")),
+                        "modules": [
+                            {"path": path, "version": item["Version"],
+                             "sum": item["Sum"], "go_mod_sum": item["GoModSum"]}
+                            for path, item in sorted(download_map.items())
+                        ]}
+              # Bounded metadata of public Go dependencies only. No source tree,
+              # scanner, credential or image output is retained or uploaded.
+              encoded = json.dumps(result, sort_keys=True, separators=(",", ":"))
+              candidate.require(len(encoded) < 262144, "metadata")
+              for index in range(0, len(encoded), 2048):
+                  print("RARDECODE_RESOLUTION " + json.dumps(
+                      {"index": index // 2048, "data": encoded[index:index + 2048]}))
+          PY
