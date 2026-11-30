@@ -10,6 +10,7 @@ fetch() {
 }
 install_binary() {
     local url="$1" digest="$2" member="$3" name="$4"
+    printf "Installing checksum-pinned %s\n" "$name"
     fetch "$url" "$root/archive.tar.gz"
     printf '%s  %s\n' "$digest" "$root/archive.tar.gz" | sha256sum --check --status
     # Resolve exactly one regular binary member after checksum verification.

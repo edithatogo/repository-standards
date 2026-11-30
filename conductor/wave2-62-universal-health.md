@@ -44,3 +44,10 @@ relaxed. Zizmor flagged the version comment for the already pinned setup-node
 SHA; correct it to v7.0.0 as observed in the upstream pin diagnostic. The
 existing inventory-snapshot workflow_run observation is outside this lane.
 Requalify all checks on the corrected head.
+
+At `99cdf96b61791c4993c66f5c4566915fb492307d`, [the next hosted canary](https://github.com/edithatogo/repository-standards/actions/runs/46511793904/job/142176783212)
+failed with HTTP 618 during release retrieval, before actual linting. This is
+not a tool pass or evidence that the extraction repair was exercised. Add
+fixed tool labels to the install log to identify the precise retrieval
+boundary; retain the checksums and fail-closed behavior. Do not weaken
+checks, suppress downloads or claim runtime qualification from static tests.
