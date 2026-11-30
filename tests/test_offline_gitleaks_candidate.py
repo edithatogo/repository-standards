@@ -44,6 +44,15 @@ class GitleaksCandidateTests(unittest.TestCase):
         with self.assertRaises(CANDIDATE.CandidateError):
             CANDIDATE.locked_inputs(catalog_hash, expected_mod + b"\n")
 
+    def test_rardecode_patch_preserves_compatible_archive_consumer(self):
+        catalog, _ = CANDIDATE.load_catalog()
+        updates = {entry["path"]: entry for entry in catalog["updates"]}
+        rar = updates["github.com/nwaples/rardecode/v2"]
+        self.assertEqual((rar["before"], rar["after"], rar["requested"]),
+                         ("v2.1.0", "v2.2.1", True))
+        self.assertNotIn("github.com/mholt/archives", updates)
+        self.assertEqual(catalog["selected_module_entries"], 203)
+
     def test_reviewed_output_binds_all_metadata_and_compiled_bytes(self):
         payloads = {name: name.encode() for name in CANDIDATE.OUTPUTS[1:]}
         lock = {"files": {name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()},
