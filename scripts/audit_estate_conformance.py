@@ -82,9 +82,12 @@ class GitHub:
             f"{API}{path}",
             data=data,
             method=method,
-            headers=self.headers,
+            headers={
+                **self.headers,
+                **({"Content-Type": "application/json"} if payload is not None else {}),
+            },
         )
-        tolerated = tolerated or {404, 409, 422}
+        tolerated = {404, 409, 422} if tolerated is None else tolerated
         for attempt in range(4):
             try:
                 return self._execute_request(request)
@@ -120,6 +123,68 @@ class GitHub:
         if not result or result.get("encoding") != "base64":
             return ""
         return base64.b64decode(result["content"]).decode("utf-8", errors="replace")
+
+    def graphql(self, query: str, variables: dict[str, Any] | None = None) -> Any:
+        payload: dict[str, Any] = {"query": query}
+        if variables is not None:
+            payload["variables"] = variables
+        result = self.request("POST", "/graphql", payload, tolerated=set())
+        if (
+            not isinstance(result, dict)
+            or "errors" in result
+            or not isinstance(result.get("data"), dict)
+        ):
+            # Error messages may contain private repository names or file data.
+            raise RuntimeError("GitHub GraphQL response unavailable")
+        return result["data"]
+
+
+    def texts(self, repository: str, paths: list[str], branch: str) -> list[str]:
+        if not paths:
+            return []
+        owner, name = repository.split("/", 1)
+        results = []
+        for i in range(0, len(paths), 40):
+            batch = paths[i : i + 40]
+            query_parts = []
+            variable_definitions = ["$owner: String!", "$name: String!"]
+            variables = {"owner": owner, "name": name}
+            for j, path in enumerate(batch):
+                variable = f"expression{j}"
+                variable_definitions.append(f"${variable}: String!")
+                variables[variable] = f"{branch}:{path}"
+                query_parts.append(
+                    f"file{j}: object(expression: ${variable}) "
+                    "{ ... on Blob { text isTruncated } }"
+                )
+            query = f"""
+            query({', '.join(variable_definitions)}) {{
+              repository(owner: $owner, name: $name) {{
+                {" ".join(query_parts)}
+              }}
+            }}
+            """
+            data = self.graphql(query, variables)
+            repo_data = data.get("repository")
+            if not isinstance(repo_data, dict):
+                raise RuntimeError("GitHub GraphQL response unavailable")
+            for j in range(len(batch)):
+                alias = f"file{j}"
+                if alias not in repo_data:
+                    raise RuntimeError("GitHub GraphQL response unavailable")
+                obj = repo_data[alias]
+                if obj is None:
+                    results.append("")
+                elif (
+                    not isinstance(obj, dict)
+                    or not isinstance(obj.get("text"), str)
+                    or obj.get("isTruncated") is not False
+                ):
+                    raise RuntimeError("GitHub GraphQL response unavailable")
+                else:
+                    results.append(obj["text"])
+        return results
+
 
     def action_ref_resolves(self, ref: str) -> bool:
         """Verify an immutable marketplace action SHA exists in its source repo."""
@@ -222,9 +287,7 @@ def audit_one(
     tree = client.tree(repository, branch)
     paths = {item["path"] for item in tree if item.get("type") == "blob"}
     workflow_paths = sorted(path for path in paths if WORKFLOW_PATH.match(path))
-    workflow_texts = [
-        client.text(repository, path, branch) for path in workflow_paths
-    ]
+    workflow_texts = client.texts(repository, workflow_paths, branch)
     workflow = "\n".join(workflow_texts)
     action_refs = [
         match.group(1)
