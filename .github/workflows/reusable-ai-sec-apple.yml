@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GITHUB_REPOSITORY" in
-            edithatogo/CallTrack|edithatogo/paignia) ;;
+            edithatogo/CallTrack|edithatogo/fyi-archive|edithatogo/paignia) ;;
             *) exit 2 ;;
           esac
           test "$RUNNER_ENVIRONMENT" = self-hosted
