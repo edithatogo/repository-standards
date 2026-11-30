@@ -274,9 +274,7 @@ def stage_profile(bundle: Path, destination: Path, rules: list[dict],
 def profile_command(engine: Path, bundle: Path, config: Path, targets: list[str]) -> list[str]:
     command = shared.scan_command(engine, bundle, targets, config_directory=config)
     boundary = command.index("--")
-    return command[:boundary] + [
-        "--no-git-ignore", "--x-ignore-semgrepignore-files", "--jobs", "1",
-    ] + command[boundary:]
+    return command[:boundary] + ["--jobs", "1"] + command[boundary:]
 
 
 def qualify_profile(data: dict, *, name: str, rules: list[dict], targets: list[str],

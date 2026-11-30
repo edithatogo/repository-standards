@@ -286,6 +286,27 @@ class ReceiptTests(unittest.TestCase):
 
 
 class TargetTests(unittest.TestCase):
+    def test_explicit_tracked_targets_are_not_filtered_by_ignore_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "tools").mkdir()
+            (root / "tests").mkdir()
+            (root / ".gitignore").write_text("tests/\n")
+            (root / ".semgrepignore").write_text("tests/\n")
+            (root / "tools/example.py").write_text("value = 1\n")
+            (root / "tests/example.py").write_text("value = 2\n")
+            (root / "tests/untracked.py").write_text("value = 3\n")
+            subprocess.run(["git", "-C", str(root), "add", "tools/example.py"], check=True)
+            subprocess.run(["git", "-C", str(root), "add", "-f", "tests/example.py"], check=True)
+            targets = qodana.tracked_targets(root, ".")
+            self.assertEqual(targets, ["tests/example.py", "tools/example.py"])
+            command = qodana.scan_command(Path("/verified/opengrep"), root, targets)
+            boundary = command.index("--")
+            self.assertEqual(command[boundary + 1:], targets)
+            for flag in ("--no-git-ignore", "--x-ignore-semgrepignore-files"):
+                self.assertEqual(command[:boundary].count(flag), 1)
+
     def test_directory_with_git_glob_characters_is_literal(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

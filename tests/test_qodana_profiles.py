@@ -313,17 +313,19 @@ class ProfileReceiptTests(unittest.TestCase):
                         exit_code=0, engine_version="1.33.1",
                     )
 
-    def test_explicit_target_flags_are_confined_to_the_new_command(self):
-        command = profiles.profile_command(Path("/verified/opengrep"), BUNDLE, Path("/temporary/rules"), ["safe.js"])
-        self.assertIn("--no-git-ignore", command)
-        self.assertIn("--x-ignore-semgrepignore-files", command)
+    def test_shared_flags_are_present_once_in_both_commands(self):
+        engine, bundle, config = Path("/verified/opengrep"), BUNDLE, Path("/temporary/rules")
+        command = profiles.profile_command(engine, bundle, config, ["safe.js"])
+        legacy = profiles.shared.scan_command(engine, bundle, ["safe.py"])
+        for flags in (command, legacy):
+            for flag in ("--no-git-ignore", "--x-ignore-semgrepignore-files"):
+                self.assertEqual(flags[:flags.index("--")].count(flag), 1)
+        self.assertEqual(command[command.index("--jobs") + 1], "1")
+        self.assertNotIn("--jobs", legacy)
         self.assertEqual(command[command.index("--config") + 1], "/temporary/rules")
         self.assertEqual(command[-2:], ["--", "safe.js"])
         for prohibited in ("--error", "--severity", "--exclude-rule", "--scan-unknown-extensions"):
             self.assertNotIn(prohibited, command)
-        legacy = profiles.shared.scan_command(Path("/verified/opengrep"), BUNDLE, ["safe.py"])
-        self.assertNotIn("--x-ignore-semgrepignore-files", legacy)
-        self.assertNotIn("--no-git-ignore", legacy)
 
     def test_second_profile_failure_has_no_partial_receipt_or_retained_raw_reports(self):
         with tempfile.TemporaryDirectory() as temporary:

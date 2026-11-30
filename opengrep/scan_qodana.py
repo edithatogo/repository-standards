@@ -237,6 +237,7 @@ def scan_command(engine: Path, bundle: Path, targets: list[str],
     return [str(engine), "scan", "--json", "--strict", "--time", "--verbose",
             "--disable-version-check", "--no-rewrite-rule-ids",
             "--config", str(bundle / "python" if config_directory is None else config_directory),
+            "--no-git-ignore", "--x-ignore-semgrepignore-files",
             "--", *targets]
 
 
