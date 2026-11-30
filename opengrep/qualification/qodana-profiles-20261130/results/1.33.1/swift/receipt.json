@@ -1,0 +1,68 @@
+{
+  "language": "swift",
+  "version": "1.33.1",
+  "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+  "revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+  "original_rule_files": 5,
+  "expected_ids": [
+    "rules_lgpl_swift_other_rule-ios-biometric-acl",
+    "rules_lgpl_swift_other_rule-ios-dtls1-used",
+    "rules_lgpl_swift_other_rule-ios-file-no-special",
+    "rules_lgpl_swift_other_rule-ios-keychain-weak-accessibility-value",
+    "rules_lgpl_swift_other_rule-ios-tls3-not-used"
+  ],
+  "loaded_ids": [
+    "rules_lgpl_swift_other_rule-ios-biometric-acl",
+    "rules_lgpl_swift_other_rule-ios-dtls1-used",
+    "rules_lgpl_swift_other_rule-ios-file-no-special",
+    "rules_lgpl_swift_other_rule-ios-keychain-weak-accessibility-value",
+    "rules_lgpl_swift_other_rule-ios-tls3-not-used"
+  ],
+  "missing_ids": [],
+  "unexpected_ids": [],
+  "duplicate_loaded_ids": 0,
+  "targets": [
+    "targets/swift/Sample.swift"
+  ],
+  "targets_sha256": {
+    "targets/swift/Sample.swift": "8c0c0427d9fd4be9e05e0034160e699e3a21f0853b143f80846b56d8a7fba6d7"
+  },
+  "scanned": [
+    "targets/swift/Sample.swift"
+  ],
+  "skipped_targets": [],
+  "skipped_rules": [],
+  "errors": [],
+  "advisory_findings": 0,
+  "exit_code": 0,
+  "reported_engine_version": "1.33.1",
+  "elapsed_seconds": 2.073139578998962,
+  "complete": true,
+  "report_sha256": "0a7deae22dbb43c008ce66fa56d559d8b8e254893d49dbf75ac99dbca9a850fc",
+  "diagnostics_sha256": "f37d5ed9f1b07068236aa39fcb7f50fc569257dbde2c78485568b95952aa7d32",
+  "command": [
+    "/workspace/scratch/abb87169b50a/opengrep-1.33.1",
+    "scan",
+    "--json",
+    "--strict",
+    "--time",
+    "--verbose",
+    "--disable-version-check",
+    "--no-rewrite-rule-ids",
+    "--jobs",
+    "1",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/rules/lgpl/swift/other/rule-ios_biometric_acl.yml",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/rules/lgpl/swift/other/rule-ios_dtls1_used.yml",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/rules/lgpl/swift/other/rule-ios_file_no_special.yml",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/rules/lgpl/swift/other/rule-ios_keychain_weak_accessibility_value.yml",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/rules/lgpl/swift/other/rule-ios_tls3_not_used.yml",
+    "--",
+    "targets/swift/Sample.swift"
+  ],
+  "scope": "ordinary benign scratch files; no application or exploit fixtures"
+}

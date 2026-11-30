@@ -1,0 +1,154 @@
+rules:
+  - id: javascript-code-injection
+    metadata:
+      shortDescription: "User input reaches code execution calls"
+      category: security
+      cwe:
+        - "CWE-94: Improper Control of Generation of Code ('Code Injection')"
+      owasp:
+        - "A01:2017 - Injection"
+        - "A03:2021 - Injection"
+        - "A05:2025 - Injection"
+    message: >-
+      User-controlled input from the HTTP request reaches code execution calls,
+      resulting in Code Injection vulnerabilities
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+
+    pattern-sources:
+      - pattern-either:
+          - pattern: $REQ.body
+          - pattern: $REQ.body.$KEY
+          - pattern: $REQ.body[$KEY]
+          - pattern: $REQ.query
+          - pattern: $REQ.query.$KEY
+          - pattern: $REQ.query[$KEY]
+          - pattern: $REQ.params
+          - pattern: $REQ.params.$KEY
+          - pattern: $REQ.params[$KEY]
+          - pattern: $REQ.param(...)
+          - pattern: document.location.href
+          - pattern: document.location.search
+          - pattern: document.location.hash
+          - pattern: location.search
+          - pattern: location.hash
+          - pattern: github.context.payload.commits[$IDX].message
+      - patterns:
+          - pattern-either:
+              - pattern: $WS.on("message", function ($VALUE) { ... })
+              - pattern: $WS.on('message', function ($VALUE) { ... })
+              - pattern: $WS.on("message", ($VALUE) => { ... })
+              - pattern: $WS.on('message', ($VALUE) => { ... })
+              - pattern: export function $FN($VALUE) { ... }
+              - pattern: export function $FN($OBJ, $VALUE) { ... }
+              - pattern: export async function $FN($VALUE) { ... }
+              - pattern: export async function $FN($OBJ, $VALUE) { ... }
+              - pattern: global.$FIELD = function ($VALUE) { ... }
+              - pattern: $RESPONSE.on("data", $VALUE => { ... })
+              - pattern: $RESPONSE.on('data', $VALUE => { ... })
+          - focus-metavariable: $VALUE
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($VALUE)
+              - pattern: Function(..., $VALUE, ...)
+              - pattern: new Function(..., $VALUE, ...)
+              - pattern: WebAssembly.compile($VALUE, ...)
+              - pattern: WebAssembly.compileStreaming($VALUE, ...)
+              # https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
+              - pattern: setTimeout($VALUE, ...)
+              - pattern: require("vm").runInThisContext($VALUE, ...)
+              - pattern: require('vm').runInThisContext($VALUE, ...)
+              - pattern: $VM.runInThisContext($VALUE, ...)
+              - pattern: $VM.runInNewContext($VALUE, ...)
+              - pattern: $VM.runInContext($VALUE, ...)
+              - pattern: $VM.compileFunction($VALUE, ...)
+              - pattern: new $VM.Script($VALUE, ...)
+              - pattern: new $VM.SourceTextModule($VALUE, ...)
+              - pattern: |
+                  $RUN_C = require('vm').runInNewContext
+                  ...
+                  $RUN_C($VALUE)
+              - pattern: $MODULE._compile($VALUE, ...)
+              - pattern: |
+                  $PTY = require('node-pty')
+                  ...
+                  $SHELL = $PTY.spawn(...)
+                  ...
+                  $SHELL.write($VALUE, ...)
+              - pattern: "$CP.execFileSync('node', ['-e', $VALUE], ...)"
+              - pattern: '$CP.execFileSync("node", ["-e", $VALUE], ...)'
+              - patterns:
+                  - pattern-either:
+                      - pattern: $scope.$apply($VALUE)
+                      - pattern: $scope.$apply($VALUE, ...)
+                      - pattern: $scope.$applyAsync($VALUE, ...)
+                      - pattern: $scope.$eval($VALUE, ...)
+                      - pattern: $scope.$evalAsync($VALUE, ...)
+                      - pattern: $scope.$watch($VALUE, ...)
+                      - pattern: $scope.$watchCollection($VALUE, ...)
+                      - pattern: $scope.$watchGroup($VALUE, ...)
+                      - pattern: $filter('orderBy')($ARRAY, $VALUE, ...)
+                      - pattern: $filter("orderBy")($ARRAY, $VALUE, ...)
+                      - pattern: $interpolate($VALUE)
+                      - pattern: $parse($VALUE)
+                      - pattern: $compile($VALUE)
+                      - pattern: |
+                          $SCOPE = $scope
+                          ...
+                          $SCOPE.$apply($VALUE)
+                      - pattern: |
+                          $COMPILE = $compile
+                          ...
+                          $COMPILE($VALUE)
+                  - pattern-inside: |
+                      angular.module(..., ...).controller(...)
+                      ...
+              - patterns:
+                  - pattern: '{ $where: $VALUE, ... }'
+                  - pattern-inside: |
+                      $DB = require("mongodb")
+                      ...
+                      $CLIENT = $DB.MongoClient
+                      ...
+                      $CLIENT.connect(...,  (...) => {
+                        ...
+                      })
+              - pattern: $($EL).attr("onclick", $VALUE, ...)
+              - pattern: $($EL).attr('onclick', $VALUE, ...)
+              - pattern: pug.compile($VALUE, ...)
+              - pattern: pug.render($VALUE, ...)
+              - pattern: jade.compile($VALUE, ...)
+              - pattern: jade.render($VALUE, ...)
+              - pattern: dot.template($VALUE, ...)
+              - pattern: dot.compile($VALUE, ...)
+              - pattern: ejs.render($VALUE, ...)
+              - pattern: nunjucks.renderString($VALUE, ...)
+              - pattern: lodash.template($VALUE, ...)
+              - pattern: handlebars.compile($VALUE, ...)
+              - pattern: mustache.render($VALUE, ...)
+              - pattern: Hogan.compile($VALUE, ...)
+              - pattern: Eta.render($VALUE, ...)
+              - pattern: Sqrl.render($VALUE, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $WEBIX.exec($VALUE, ...)
+                      - pattern: '$WEBIX.ui({ template: $VALUE, ... })'
+                      - pattern: '$WEBIX.ui({ template: function(...) { ... $VALUE }, ... })'
+                  - pattern-inside: |
+                      import * as $WEBIX from 'webix'
+                      ...
+              - pattern: $WEBVIEW.injectJavaScript($VALUE, ...)
+              - pattern: '<WebView ... injectedJavaScript={$VALUE} ... />'
+              - pattern: '<script ...>{$VALUE}</script>'
+          - focus-metavariable: $VALUE
+
+    pattern-sanitizers:
+      - patterns:
+          - pattern: JSON.stringify($VALUE)
+          - focus-metavariable: $VALUE
+        by-side-effect: true

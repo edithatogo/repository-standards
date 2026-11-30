@@ -1,0 +1,80 @@
+{
+  "repository": "edithatogo/paignia",
+  "source_commit": "4aa9eca7583a937e4c4ed5e5a090d7a6854fb2b7",
+  "runner_sha256": "c174ed28d8a7513a0de2bc4aa8cfb381040ad799107ef557e89d1e9d8d616ef8",
+  "legacy_helper_sha256": "556c4255c109fbf63558bfc3c0e72da66d91c894b2d6ff8cc2c541408f0e12b1",
+  "aggregate_sha256": "e23b284db54fcbfd82561611cc5150c7414f101b7958feaea1597d2e5801b4f7",
+  "execution": "local; all applicable tracked source, source_path=., profiles=auto",
+  "aggregate": {
+    "advisory_findings": 3,
+    "analysis_errors": 0,
+    "bundled_rules": 393,
+    "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+    "engine_version": "1.33.1",
+    "historical_registry_parity": "unavailable",
+    "manifest_sha256": "507d3ec800c1adf3a127c4a174242643c3c0a0a13e28505d2a4a64cf11d21a9f",
+    "mode": "supplemental-advisory",
+    "not_applicable_no_targets": [
+      "csharp",
+      "go",
+      "java",
+      "scala",
+      "swift"
+    ],
+    "profiles": {
+      "c-cpp": {
+        "advisory_findings": 0,
+        "analysis_errors": 0,
+        "compatibility_transforms": [],
+        "declared_rule_language_counts": {
+          "c": 62,
+          "cpp": 62
+        },
+        "rules_loaded": 62,
+        "scanned_files": 1,
+        "status": "completed",
+        "target_extension_counts": {
+          ".cc": 1
+        },
+        "tracked_files": 1
+      },
+      "javascript-typescript": {
+        "advisory_findings": 0,
+        "analysis_errors": 0,
+        "compatibility_transforms": [],
+        "declared_rule_language_counts": {
+          "javascript": 114,
+          "typescript": 40
+        },
+        "rules_loaded": 114,
+        "scanned_files": 3,
+        "status": "completed",
+        "target_extension_counts": {
+          ".mjs": 2,
+          ".ts": 1
+        },
+        "tracked_files": 3
+      },
+      "python": {
+        "advisory_findings": 3,
+        "analysis_errors": 0,
+        "compatibility_transforms": [],
+        "declared_rule_language_counts": {
+          "python": 68
+        },
+        "rules_loaded": 68,
+        "scanned_files": 29,
+        "status": "completed",
+        "target_extension_counts": {
+          ".py": 29
+        },
+        "tracked_files": 29
+      }
+    },
+    "rules_loaded": 244,
+    "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+    "scanned_files": 33,
+    "semantic_detection_coverage": "not_established",
+    "tracked_files": 33
+  }
+}

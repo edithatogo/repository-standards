@@ -80,7 +80,7 @@ def verify_bundle(root: Path = BUNDLE) -> dict:
         raise QualificationError("Invalid or unreadable rule manifest") from exc
 
 
-def tracked_targets(root: Path, source: str) -> list[str]:
+def tracked_targets(root: Path, source: str, extensions: tuple[str, ...] = (".py", ".pyi")) -> list[str]:
     requested = PurePosixPath(source)
     if (not source or source.startswith("-") or requested.is_absolute()
             or ".." in requested.parts or str(requested) != source):
@@ -102,7 +102,7 @@ def tracked_targets(root: Path, source: str) -> list[str]:
         path = raw.decode("utf-8")
         if PurePosixPath(path).parts[:len(requested.parts)] != requested.parts:
             raise QualificationError("Tracked inventory escaped the selected source directory")
-        if PurePosixPath(path).suffix not in (".py", ".pyi"):
+        if PurePosixPath(path).suffix not in extensions:
             continue
         regular_file(root, path)
         targets.append(path)
@@ -111,10 +111,12 @@ def tracked_targets(root: Path, source: str) -> list[str]:
     return sorted(targets)
 
 
-def scan_command(engine: Path, bundle: Path, targets: list[str]) -> list[str]:
+def scan_command(engine: Path, bundle: Path, targets: list[str],
+                 config_directory: Path | None = None) -> list[str]:
     return [str(engine), "scan", "--json", "--strict", "--time", "--verbose",
             "--disable-version-check", "--no-rewrite-rule-ids",
-            "--config", str(bundle / "python"), "--", *targets]
+            "--config", str(bundle / "python" if config_directory is None else config_directory),
+            "--", *targets]
 
 
 def qualify_report(data: dict, *, exit_code: int, targets: list[str],
