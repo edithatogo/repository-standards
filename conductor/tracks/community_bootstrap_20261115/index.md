@@ -1,6 +1,6 @@
 # Community and repository bootstrap
 
-Status: **source locally qualified; hosted qualification and integration in progress**.
+Status: **central, shared defaults and seven starter source PRs merged; effective inheritance and estate adoption remain open**.
 Created: 2026-11-15 (Australia/Brisbane).
 
 - [Specification](spec.md)
@@ -24,3 +24,7 @@ suite: **274 selected, 240 passed, 34 pre-existing scanner capability skips**.
 All 50 new behavioral and 8 contract tests executed; four separate
 schema/pipeline acceptance tests passed. Central and shared-default snapshot
 audits passed. Current-head hosted checks still gate integration.
+
+## 30 November 2026 — receiving checkpoint
+
+All nine bounded publication PRs are merged, with successful observed PR-head checks. See the updated [publication record](publication-20261115.md#30-november-2026--receiving-checkpoint) and [programme reconciliation](../../merge-reconciliation-20261130.md). Deployment counters refer to published source, not proof of effective inheritance in the entire estate. Keep #10/#18/#40 open.

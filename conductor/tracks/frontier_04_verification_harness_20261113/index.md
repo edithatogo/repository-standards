@@ -1,6 +1,6 @@
 # Archetype-based verification and scientific reproducibility
 
-Status: **in progress / offline receipt consistency candidate** · Priority: **P1** · Created: 2026-11-13
+Status: **Receipt consistency, attestation and advisory validation source received; consumers unqualified** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-11-30
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -11,3 +11,9 @@ Status: **in progress / offline receipt consistency candidate** · Priority: **P
 Dependencies: `frontier_01_evidence_inventory_20261113`, `bounded_execution_merkle_lineage_20261110`.
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
+
+## Current receiving checkpoint — 30 November 2026
+
+#199/#201/#202/#243 merged. Require actual profile-specific verification and independent artifact/consumer acceptance, not just receipt consistency.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

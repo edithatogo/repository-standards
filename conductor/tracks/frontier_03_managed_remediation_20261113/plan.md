@@ -117,3 +117,9 @@ changing its executable files or the intervening registry change. The original
 checks and reviews are historical evidence; the new head requires fresh hosted
 checks and review before any ordinary protected integration. Keep B, D and E
 open; C remains experimental, not admission or authorization.
+
+## 30 November 2026 — receiving checkpoint
+
+A remains accepted; #200/#201/#223 and #202 received, but the real remote App writer and rollback canary are open. #196 received its benchmark without the prepared hold/timeout correction. #195 is closed superseded. No live writer or apply activation.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

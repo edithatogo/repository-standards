@@ -1,6 +1,6 @@
 # OpenGrep SAST: shared qualified Python pilot
 
-Status: **Python Qodana supplement implemented; exact-head hosted and receiving acceptance pending**.
+Status: **Qodana source received; benign explicit-target canary passed; consumer/parser and enforcement acceptance open**.
 
 - [x] Define pinned binary, strict scan, no-upload and supported-language boundaries.
 - [x] Implement reusable read-only GitHub Actions job and offline contract tests.
@@ -20,7 +20,7 @@ This work is independent of P0 enforcement, F01 estate audit and existing owners
 - [x] Verify rule parsing and aggregate receipts on ordinary benign Python source with the pinned 1.33.1 engine.
 - [x] Independently review source integrity, failure handling, target selection and action callback paths.
 - [x] Reconcile against current main `90695c673d4f81e3091b0013ad30887106009fa1` without changing the offline/T4 owners' files.
-- [ ] Obtain exact-head hosted checks for the integrated supplementary step.
+- [x] Obtain hosted central source checks and benign explicit-target receipt for the integrated supplementary step; consumer qualification separate.
 - [ ] Qualify rcagent's immutable caller update and receiving-main status before calling the addition accepted.
 - [ ] Address other existing OpenGrep consumers one at a time, with each engine/source contract and owner preserved.
 
@@ -36,3 +36,7 @@ The [30 November profile candidate](profiles-20261130.md) incorporates the other
 original language and licence groups through a separate action. It retains
 the Python pilot's interface and immutable consumer pins, records actual engine
 incompatibilities and continues adoption one repository at a time.
+
+## 30 November 2026 — receiving checkpoint
+
+#154 merged at 10b7d90677979485052575051b05bb958197e27e. [Explicit-target canary](https://github.com/edithatogo/repository-standards/actions/runs/46417124880/job/141842546737) ran both entry points with 68 rules and complete 2/2 tracked benign targets. Keep the parser completeness, historical registry parity, independent receiving consumer and enforcement gates open. rcagent #200 is still open; its OpenGrep check succeeded, separate offline security checks queued. [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

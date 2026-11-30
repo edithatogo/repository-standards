@@ -79,3 +79,9 @@ microsecond boundaries remain supported. Three red subcases became green;
 all ten focused tests pass locally at the corrected bytes. The prior hosted
 checks/review are historical; rerun the full policy suite and independent review
 on the new head. Do not merge until current qualification is complete.
+
+## 30 November 2026 — receiving checkpoint
+
+#199 and #201 are merged; #202 synthetic lineage/metrics and #243 advisory validation efficiency are received. Prior pending-source descriptions above are historical. Actual consumer/profile and artifact qualification remain open.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

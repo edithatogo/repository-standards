@@ -58,3 +58,7 @@ track plans for scope and gates. No new track, rollout or activation is implied.
 ## 29 November 2026 — estate-wide autonomous engineering extension
 
 The [estate-wide autonomous engineering execution specification](estate-autonomous-engineering-20261129.md) maps observed estate problems to F01–F07 capability owners, a shared work/evidence lifecycle, model roles, independent monitoring, drift and gated delivery. It reuses the merged #203–#207 telemetry and provenance increments, preserves #196's distinct security hold and issue #192 scope, and records #202's accepted bounded integration under the owner-approved normal automated gates, and introduces no parallel control plane or activation. The [dated source and execution reconciliation](estate-autonomous-engineering-20261129.md#10-current-source-and-execution-reconciliation--29-november-2026) distinguishes merged/qualified increments from held operational exits. Checklist exits remain open until their track owners record actual acceptance.
+
+## 30 November 2026 — after central PR integration
+
+[Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) supersedes dated pending-PR statements, maps all 55 open issues and records the actual remaining gates. F06's received benchmark lacks its prepared containment hold; F01 live collection and F07 telemetry acquisition failed after #231. Address those first, then evidence-qualified runner/consumer and App canaries. No track-wide closure or activation follows from source integration.

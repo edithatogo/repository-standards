@@ -1,6 +1,6 @@
 # Offline AI security estate rollout — 2026-11-11
 
-Status: **implementation staged / execution not qualified**. Central draft PR #126.
+Status: **central source received; bounded hosted image controls passed; residual vulnerability, isolated runner and consumer qualification open**.
 
 ## Estate discovery and rollout receipts
 
@@ -387,3 +387,7 @@ rebound to the committed repair and fresh hosted checks must pass. Central #126
 remains held from main, and its consumers remain held pending their existing
 image, vulnerability, runner, application and release requirements. No consumer
 pin changed.
+
+## 30 November 2026 — receiving checkpoint
+
+#126/#246 received source; #152/#159 received historical dispositions rather than older runtime overlays. #244's image controls, SBOM and all-layer scan completed in [run 46423294515](https://github.com/edithatogo/repository-standards/actions/runs/46423294515). See the [Debian reconciliation](debian13-reconciliation-20261130.md) and [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md). Do not infer vulnerability acceptance or runner registration.

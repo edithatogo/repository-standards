@@ -4,7 +4,7 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-11-27",
+  "updated_at": "2026-11-30",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "bounded_execution_merkle_lineage_20261110"
@@ -16,5 +16,5 @@
   "first_increment": "Offline v1 receipt consistency, trusted identity/digest and required-check verification",
   "first_increment_local_test_count": 10,
   "first_increment_local_runtime": "Python 3.13.5; fastjsonschema 2.21.2",
-  "first_increment_hosted_validation_passed": false
+  "first_increment_hosted_validation_passed": true
 }
