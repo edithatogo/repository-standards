@@ -52,7 +52,7 @@
       "manifest": "opengrep/qodana/manifest.json",
       "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
       "mode": "advisory-findings-strict-execution",
-      "action_commit": "4bd03c9223dcfc57d862ab60e2bd9a6b90284817",
+      "action_commit": "d96a4678761f7170560a323cab8185a17e3c199c",
       "historical_registry_parity": "unavailable"
     }
   ]
