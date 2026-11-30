@@ -127,7 +127,7 @@ class DiagnosticTests(unittest.TestCase):
                         self.assertEqual(qodana.qualify_diagnostics(framing, version), 1)
             self.assertEqual(qodana.qualify_diagnostics("\n".join(sorted(notices)), version), len(notices))
         for version, notice in (("1.33.1", qodana.UNSUPPORTED_VERSION_NOTICE),
-                                ("2.1.0", qodana.EXPERIMENTAL_OPTION_NOTICE)):
+                                ("9.9.9", qodana.EXPERIMENTAL_OPTION_NOTICE)):
             with self.subTest(version=version), self.assertRaises(qodana.QualificationError):
                 qodana.qualify_diagnostics(notice, version)
 
@@ -241,6 +241,8 @@ class ReceiptTests(unittest.TestCase):
             ("1.33.1", "", 0, 0),
             ("1.33.1", "[00.09]" + qodana.EXPERIMENTAL_OPTION_NOTICE, 0, 1),
             ("2.0.0", qodana.EXPERIMENTAL_OPTION_NOTICE + "\n" + qodana.UNSUPPORTED_VERSION_NOTICE, 0, 2),
+            ("2.1.0", qodana.EXPERIMENTAL_OPTION_NOTICE + "\n" + qodana.UNSUPPORTED_VERSION_NOTICE, 0, 2),
+            ("2.1.0", "[WARNING]: Skipping unknown field 'PRIVATE_SENTINEL'", 2, None),
             ("1.33.1", qodana.UNSUPPORTED_VERSION_NOTICE, 2, None),
             ("2.0.0", "[00.09][WARNING]: Skipping unknown field 'PRIVATE_SENTINEL'", 2, None),
             ("2.0.0", qodana.EXPERIMENTAL_OPTION_NOTICE + " PRIVATE_SENTINEL", 2, None),
