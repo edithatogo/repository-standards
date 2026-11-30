@@ -1,0 +1,832 @@
+{
+  "schema_version": 1,
+  "repository": "qodana/opengrep-sast-rules",
+  "revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+  "git_tree": "0ab2c1ac3db09fdee9204fc9f0d5b57e0bda57a0",
+  "scope": "python",
+  "mode": "supplemental-advisory",
+  "historical_registry_parity": "unavailable",
+  "license": {
+    "path": "LICENSE",
+    "git_blob_sha1": "e703dbc3471ddd772ccf6fafd25094762e72f17a",
+    "sha256": "33acf42afdd03163d75fe856cb431e70710e0b5deede3362e6d1c4697cfe1c6a"
+  },
+  "rules": [
+    {
+      "path": "python/assert/rule-assert-used.yml",
+      "id": "python_assert_rule-assert-used",
+      "git_blob_sha1": "52b46ee48c9d7868ff6f7494f6d2cf6a8196dfdc",
+      "sha256": "4d7b043d9f28520757eab4e6070b1532bd79c3d6ff15b90d749300dd80cb2a20",
+      "languages": [
+        "python"
+      ],
+      "severity": "INFO",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/bind_all_interfaces/rule-general-bindall-interfaces.yml",
+      "id": "python_bind-all-interfaces_rule-general-bindall-interfaces",
+      "git_blob_sha1": "881b456d5e6f1552936178bb9e4662bc7bfc5e30",
+      "sha256": "fd40ee06b75312fae7d43bcd8abba2a9cb889a19253e7bfdccdee1dcb2ae2003",
+      "languages": [
+        "python"
+      ],
+      "severity": "INFO",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-cipher-modes.yml",
+      "id": "python_crypto_rule-cipher-modes",
+      "git_blob_sha1": "20ba2362f666a49ac173763884766bc73550bace",
+      "sha256": "164dccbb66a5f0eec27844257a8646e15691e2fa296112dd48f9e43bd1ca91dd",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-cipher-blowfish.yml",
+      "id": "python_crypto_rule-crypto-cipher-blowfish",
+      "git_blob_sha1": "323d35e80853bd0df4800e7cfd4830257e31476d",
+      "sha256": "1f993787f4a8c81d8631fc339da075d857cd25169ec6c5ed94209490c5d9487e",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-cipher-des.yml",
+      "id": "python_crypto_rule-crypto-cipher-des",
+      "git_blob_sha1": "dc3dc919abff5b99abf63b81562f72675234e00f",
+      "sha256": "4f85a30603ba573528c0178993f3ad495a98379856648062f9fa955b06890d92",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-cipher-rc2.yml",
+      "id": "python_crypto_rule-crypto-cipher-rc2",
+      "git_blob_sha1": "05a2d1963201492ab49e1ef851003cc0826ec90b",
+      "sha256": "f6ffca001574ef517ba04eb7580b33553f394a8d6d4c9df93decf447b2d3c3ce",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-cipher-rc4.yml",
+      "id": "python_crypto_rule-crypto-cipher-rc4",
+      "git_blob_sha1": "4daa60f2c4024ed0bb75ac947462bca0bebfb492",
+      "sha256": "063c348e3894f944c20a43358476c4e517567b5efa478b5aa387f5e3d901a96b",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-cipher-xor.yml",
+      "id": "python_crypto_rule-crypto-cipher-xor",
+      "git_blob_sha1": "87e1f21dc4c8a7b997a1890c8cabbc1a59f5c57e",
+      "sha256": "3903db1000bb01bea0021bad6256b611ba40949a42cee1df7af72d9ecd262587",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-encrypt-dsa-rsa.yml",
+      "id": "python_crypto_rule-crypto-encrypt-dsa-rsa",
+      "git_blob_sha1": "bd90d3c90ad1b9f0a636901c0b7addfab63a803a",
+      "sha256": "c7890e23eac6e47b9f074e64f85f97784dec77b47f90dabd23b9c6ec181afc33",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-encrypt-ec.yml",
+      "id": "python_crypto_rule-crypto-encrypt-ec",
+      "git_blob_sha1": "3ff0f91804690f50747d942ba0ddafc5fff85863",
+      "sha256": "aed9f70f0070c1f87834674e946f3a88f23649d7bb39bc6697e4dda6b32d4e56",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hash-md5.yml",
+      "id": "python_crypto_rule-crypto-hash-md5",
+      "git_blob_sha1": "e38cb6fd9fc3ee2fead7a6e2a0ed482e105ee1ba",
+      "sha256": "977567a4c29fd8a43f8e01bbc78f1ab2c6f33748729ce169939a37f8b84a7fef",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hash-sha1.yml",
+      "id": "python_crypto_rule-crypto-hash-sha1",
+      "git_blob_sha1": "73cd1127f4c0d70cb9bd3706a4a188da716fc26c",
+      "sha256": "682562ddd44ff38a6045ee3f34e7881b30a43a74f8d0bfff5e4b730cb226648a",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hazmat-cipher-arc4.yml",
+      "id": "python_crypto_rule-crypto-hazmat-cipher-arc4",
+      "git_blob_sha1": "df16537a7b35ec4f8e3c65220068958c2f904487",
+      "sha256": "6dbf9eef490c16a7d53e9a0181c2bef3dd172a930e93110ced84599b42643680",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hazmat-cipher-blowfish.yml",
+      "id": "python_crypto_rule-crypto-hazmat-cipher-blowfish",
+      "git_blob_sha1": "4495caf11dbdc83e933df30d6647ed56a275f410",
+      "sha256": "63d5fbc5e3aae9f87541b46815768d0662b4cca3531c3690fca3513aaa00b293",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hazmat-cipher-idea.yml",
+      "id": "python_crypto_rule-crypto-hazmat-cipher-idea",
+      "git_blob_sha1": "78602332ea27641ac0612dc6fdcca1a3ff82634d",
+      "sha256": "b89c53d4d9ac70596ea02950d2237828e60952100286443ed5f8d43055753823",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hazmat-hash-md5.yml",
+      "id": "python_crypto_rule-crypto.hazmat-hash-md5",
+      "git_blob_sha1": "925cedb428cd7c7449479bea565b218da85d1321",
+      "sha256": "3502030c9bf0f390e2b960999665227b632ba5b63a1b1f0dbec0c6d2abdc6568",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-crypto-hazmat-hash-sha1.yml",
+      "id": "python_crypto_rule-crypto.hazmat-hash-sha1",
+      "git_blob_sha1": "188abf70623f490835820d2345da7f011bdd62bc",
+      "sha256": "f16217a6ccc57421b42f3354ee50cab40c7bed487de0098b9fcabd470d2c1188",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-hash-md2.yml",
+      "id": "python_crypto_rule-hash-md2",
+      "git_blob_sha1": "2ecddfacba6c0020cb5c67ea388c9a6af2f47dbd",
+      "sha256": "9b2ed185a84dfdaa8c3b7515422b0324fc81b806cdd82427b0ec2f3a59649878",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-hash-md4.yml",
+      "id": "python_crypto_rule-hash-md4",
+      "git_blob_sha1": "c8c59c4711cf95b85ad1a53119fe51d7691408d4",
+      "sha256": "27ca479f8892398e1dacc2ebca9e69e3ac76332532618269f0db38d3cbaeb2b6",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-hash-md5.yml",
+      "id": "python_crypto_rule-hash-md5",
+      "git_blob_sha1": "930d84bc0f42137a072ac24c9e0e280d58b19946",
+      "sha256": "79bd8dce94fc902de49496e65dda6b4ce97584c3e8bb5aaee7e0fe0fb2acba2c",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-hash-sha1.yml",
+      "id": "python_crypto_rule-hash-sha1",
+      "git_blob_sha1": "0e5d79c8b5026ab9ddb56e81684eea320dd81310",
+      "sha256": "1246a33fb7039696b04596f1fcaf0c7c19f0fcbbea7b5ed50248017d10ea6123",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-hashlib-new-insecure-functions.yml",
+      "id": "python_crypto_rule-hashlib-new-insecure-functions",
+      "git_blob_sha1": "24815f0e2204d9a4fdc6f0bbdb2afd3cbe394d77",
+      "sha256": "2203be07b2d3c82d9bafb93f7f23c8808c079a34f2e4d4a93d89918294ea0ae8",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/crypto/rule-import-pycrypto.yml",
+      "id": "python_crypto_rule-import-pycrypto",
+      "git_blob_sha1": "de3738d7535fbc7ef1cb4355b730eef345bca04a",
+      "sha256": "d2db2652ede1bb4aecd6b8572181b63b7facb44cb62c790c4ee35682d1308e13",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/deserialization/rule-cpickle.yml",
+      "id": "python_deserialization_rule-cpickle",
+      "git_blob_sha1": "1e92e36aef545d8f130b19512fc44fd44f870b36",
+      "sha256": "b9c0ad5ae34edcf6ca8cbb0738d646508c4b16c1c1b32663886442dc1af26bd4",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/deserialization/rule-dill.yml",
+      "id": "python_deserialization_rule-dill",
+      "git_blob_sha1": "e9f6ca63aa87a08bdab814a4efa91c4a119f1229",
+      "sha256": "181fe162be60214cbe23e4ccd427af4080bb5d208857b472611797b96094c24c",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/deserialization/rule-marshal.yml",
+      "id": "python_deserialization_rule-marshal",
+      "git_blob_sha1": "16ed6a5f61b914d4f0344fab2c3573f56ccea966",
+      "sha256": "ade1cb93e43a028c77c556d224b057c460a72d49f39ab9f4b17ffcd6ae93be7d",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/deserialization/rule-pickle.yml",
+      "id": "python_deserialization_rule-pickle",
+      "git_blob_sha1": "688196070849dca8f048e2c9bc2bc70cca106026",
+      "sha256": "4555ebcbde63605e9956a6c52a9bfec28a180dfb425d273b2f8052a864399563",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/deserialization/rule-shelve.yml",
+      "id": "python_deserialization_rule-shelve",
+      "git_blob_sha1": "fe44fc29ac65f8ee6602724c32962a6913839d3e",
+      "sha256": "4652118ca146579c2ae2e5460975a40f51dcf5fb3637fbc665ed7bb1a06f2795",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/deserialization/rule-yaml-load.yml",
+      "id": "python_deserialization_rule-yaml-load",
+      "git_blob_sha1": "9e5acf3ca47cac7bb9bab238cd4c13d1a31b1e9b",
+      "sha256": "4567842495c2d2f0cdb337bf588452e1451d540818a89fbab1467f7c7d8657d6",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/django/rule-django-extra-used.yml",
+      "id": "python_django_rule-django-extra-used",
+      "git_blob_sha1": "fdefa0ccbbf9bd4632562380bdbb3fabd45f3d51",
+      "sha256": "7df73bad8c21e958f611d2817c72a2fa16fb25e8be2f0b49a795741a7a33a7d0",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/escaping/rule-jinja2-autoescape-false.yml",
+      "id": "python_escaping_rule-jinja2-autoescape-false",
+      "git_blob_sha1": "72063607baba0b00a8c188f8254f6364e6f6ff7a",
+      "sha256": "f87f8b4a57190880014312fcf90885ad01759fb4b4821143fc2565c5d238c477",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/escaping/rule-use-of-mako-templates.yml",
+      "id": "python_escaping_rule-use-of-mako-templates",
+      "git_blob_sha1": "728eba1fbd102390506c9ed96183c4215598e68e",
+      "sha256": "f551c0dc00c68791c1d2224adbe2c12845e9a593acfad684a014fa14c3f26ff7",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/eval/rule-eval.yml",
+      "id": "python_eval_rule-eval",
+      "git_blob_sha1": "a76b60b591999de5a7f90879e9adb2a4c44625d4",
+      "sha256": "4d636bb84001a6e1acc7715452b33cca01427871270e0558376c00fe60675244",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-exec-used.yml",
+      "id": "python_exec_rule-exec-used",
+      "git_blob_sha1": "2f7aa33ac859939511598f2671bb77a0c06a11dc",
+      "sha256": "17563d5a49636da7b1273790f3bd46e128469bba93525d1815d9f269c0072b92",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-linux-command-wildcard-injection.yml",
+      "id": "python_exec_rule-linux-command-wildcard-injection",
+      "git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+      "sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-os-path.yml",
+      "id": "python_exec_rule-os-path",
+      "git_blob_sha1": "92d27f06a10f12494a5b333bc9027b2710a1da34",
+      "sha256": "5a9303039bb16092d3cc830621fd4d0a25198d6266f6ad01f03b011e4809101f",
+      "languages": [
+        "python"
+      ],
+      "severity": "INFO",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-os-popen2.yml",
+      "id": "python_exec_rule-os-popen2",
+      "git_blob_sha1": "926283b63d3b5064ffe1c8113f06273f09ab392a",
+      "sha256": "0aebb9609761104a6e9547fc18912d471764a18f51c606472d3a0df7e8a26b7f",
+      "languages": [
+        "python"
+      ],
+      "severity": "INFO",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-start-process-with-no-shell.yml",
+      "id": "python_exec_rule-start-process-with-no-shell",
+      "git_blob_sha1": "7bdd0db514e8f43f7456d0ca802c2f221ee16089",
+      "sha256": "3ce2596b877fc5bccd7602f68fb44a31f206dbcbac59edc8affc4db907133e4c",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-subprocess-call.yml",
+      "id": "python_exec_rule-subprocess-call",
+      "git_blob_sha1": "1863b2f859d583ab7871ce8dc42f95b1c6645a50",
+      "sha256": "6f857256a3b9643096d7c977b28843621f9ca54f38a58882c723820523f2c2ef",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-subprocess-popen-shell-true.yml",
+      "id": "python_exec_rule-subprocess-popen-shell-true",
+      "git_blob_sha1": "4be0466ae5782e0771afdd28b17eea7066fea3ed",
+      "sha256": "a99107fcdb39d93cee9deb23c7181c1934dba994a350e1b1f6c8408f2d181573",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/exec/rule-subprocess-shell-TRUE.yml",
+      "id": "python_exec_rule-subprocess-shell-TRUE",
+      "git_blob_sha1": "c5662726e9c885af45cf61082305195e05d397a6",
+      "sha256": "d47b51e9ff4a3b8aafbd91ce483bd23269ebcf03acaa703aff1a0ddf50ddeba8",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/file_permissions/rule-general-bad-permission.yml",
+      "id": "python_file-permissions_rule-general-bad-permission",
+      "git_blob_sha1": "e554b4c6ba62f1a5aef8ae9cc28c7490127ba373",
+      "sha256": "d7796aecf3f152178c3c542b19f2448ea2e131dbaf37ce917decae829bb977df",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/files/rule-tarfile-unsafe-members.yml",
+      "id": "python_files_rule-tarfile-unsafe-members",
+      "git_blob_sha1": "ba9a21c795ab5fa0b08a357d02a5e50616111f8a",
+      "sha256": "1ac23e28eae9462e98b0382e4cbda23ad58ad8001c7e42d75cc2fcf863768dbf",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/flask/rule-app-debug.yml",
+      "id": "python_flask_rule-app-debug",
+      "git_blob_sha1": "33fd9abedfb7dbfc68202729d92fd25c47f50c1e",
+      "sha256": "4122ca443253641ce92b4f5189c92c259e996bfb746c577659736b0212ccfa2c",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/ftp/rule-ftplib.yml",
+      "id": "python_ftp_rule-ftplib",
+      "git_blob_sha1": "48cabbf949a4d5dbef68010c44949b16f727677b",
+      "sha256": "3eeee6fe9597055fe0da1eef577bcea398f376f75e2b92bc4dcbffc935f4ee65",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/log/rule-logging-config-insecure-listen.yml",
+      "id": "python_log_rule-logging-config-insecure-listen",
+      "git_blob_sha1": "728e9ef803f9db81938e80635a3e377164846c06",
+      "sha256": "2a4409a93ac8f245a7fd7e5a293cd28bddd634fa5c855aeda5d88a88a27c1281",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/random/rule-random.yml",
+      "id": "python_random_rule-random",
+      "git_blob_sha1": "99404ff2ac518cff380f23500b38166115c586ff",
+      "sha256": "78dcbe7cd99fb3025169772ad5a61c89b221d51c27705ad548a432892c7e5279",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/requests/rule-request-without-timeout.yml",
+      "id": "python_requests_rule-request-without-timeout",
+      "git_blob_sha1": "6c633e3e7ec2f10dcce1ce25d25fad3ecc058e71",
+      "sha256": "fd3940d67788d0695a019c6e4d4678ebce74428a65919dfefea445ee4a840ef7",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/snmp/rule-insecure-snmp-version.yml",
+      "id": "python_snmp_rule-insecure-snmp-version",
+      "git_blob_sha1": "2ff78fc22f366f2d6df264d8d6155651b3146b19",
+      "sha256": "efb7b8521ab3631f88323b91eb3fc8a9ec6a629bf4898e6b89961a47050a5708",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/snmp/rule-snmp-weak-cryptography.yml",
+      "id": "python_snmp_rule-snmp-weak-cryptography",
+      "git_blob_sha1": "f62952db36296312b13a3f1b4da4639acb69dec4",
+      "sha256": "14b9c9529932ddf32f3a72950ea79d2312ae42829f139377c1962a5f773f7804",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/sql/rule-hardcoded-sql-expression.yml",
+      "id": "python_sql_rule-hardcoded-sql-expression",
+      "git_blob_sha1": "0f41ad9d68634d0991382d7963eed948d75e3e76",
+      "sha256": "7c2c3ef1121ec1f53287d81a19ed6c3072881d28515f2fd2a601f3684afb078d",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/ssh/rule-ssh-nohost-key-verification.yml",
+      "id": "python_ssh_rule-ssh-nohost-key-verification",
+      "git_blob_sha1": "7e54d292ff00a874747b7da9be36e1f121512f18",
+      "sha256": "882f2f75d4013d314007ef24904b0f2c44bf758b2bbc97136caf82e26232e1ea",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/ssl/rule-req-no-certvalid.yml",
+      "id": "python_ssl_rule-req-no-certvalid",
+      "git_blob_sha1": "f69b0a86093c02603cf181e4aa2b1347c249d0ee",
+      "sha256": "583e9402e51350d063be98756a7bdb7ee62fbe7ae2b4e566d4b90c7a775d2f6c",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/ssl/rule-ssl-no-version.yml",
+      "id": "python_ssl_rule-ssl-no-version",
+      "git_blob_sha1": "49940e1d560dc14e2bfa79387a64710a43e1169d",
+      "sha256": "3a91d2d3abaceed5b7518ae7996dae475c606c6826eed06bb30e606ef8b11153",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/ssl/rule-ssl-with-bad-version.yml",
+      "id": "python_ssl_rule-ssl-with-bad-version",
+      "git_blob_sha1": "1452dd190faf73070197dce6117196cfd3b868b7",
+      "sha256": "8f31cd67d3105be11945b1064e0ec1f9f924cad2bdb05c529971eb691c76f2f2",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/ssl/rule-unverified-context.yml",
+      "id": "python_ssl_rule-unverified-context",
+      "git_blob_sha1": "c4e5da25f50b58dffa97cb0d20265a3a8d376222",
+      "sha256": "9d3cc65db85551731ed560383335f1d3b837244752945c7db1b54f143d3cafdc",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/telnet/rule-import-telnib.yml",
+      "id": "python_telnet_rule-import-telnib",
+      "git_blob_sha1": "f3573fe96f945a38e74a86b2f704e662a704119e",
+      "sha256": "c663e00de1ec3518675a0d68e798a17feaae7018b6f8b8600dc72ba2b82e4a83",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/tmpdir/rule-hardcodedtmp.yml",
+      "id": "python_tmpdir_rule-hardcodedtmp",
+      "git_blob_sha1": "ffaa00ef7406d8e63f581f1b2e24d1b534a77ef1",
+      "sha256": "5d18691b6757df52a8b5b86d10b9f6848fa2ff7db540932e422a3ced246119d2",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/tmpdir/rule-mktemp-q.yml",
+      "id": "python_tmpdir_rule-mktemp-q",
+      "git_blob_sha1": "c3762831a763d861d7e2130117130100216e3514",
+      "sha256": "bcf8978b761363da104f83e16a54a2e694225647db3613d90dbd8132b65762ff",
+      "languages": [
+        "python"
+      ],
+      "severity": "ERROR",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/urlopen/rule-urllib-urlopen.yml",
+      "id": "python_urlopen_rule-urllib-urlopen",
+      "git_blob_sha1": "06c53fd44c369ad54a4411e79b90622f116ad9e9",
+      "sha256": "f2020f995245c9cb9b11dc9cab99ea58ced28aeab2f8d7f729e8d5ba596807ea",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-celement.yml",
+      "id": "python_xml_rule-celement",
+      "git_blob_sha1": "7f98a4af1f7580d1c310b7282e84b5b05aabcc7e",
+      "sha256": "1139087dff3bb98280e075fb982243d011120712f9eb310dab9922d2a91bc240",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-element.yml",
+      "id": "python_xml_rule-element",
+      "git_blob_sha1": "66d86a6905db183a8eb0299d0c65f137b3e0641e",
+      "sha256": "978b13b4e1a51584eda075930f821d4617d2e6f23e36006ac566f759485bb6c8",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-etree.yml",
+      "id": "python_xml_rule-etree",
+      "git_blob_sha1": "a02e56149494259b62e670dc9440955b0f77ea28",
+      "sha256": "392cba931136bb4fc96f0780e251e03a9a7fa44456fcc5b9782319be61ddc118",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-expatbuilder.yml",
+      "id": "python_xml_rule-expatbuilder",
+      "git_blob_sha1": "827dfa43b05613eecbc03c6924ecab708193ab6d",
+      "sha256": "86bb88b478b12f702db7dc5031b83f4841a4a3e69c9090cd955feac070cf7f16",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-expatreader.yml",
+      "id": "python_xml_rule-expatreader",
+      "git_blob_sha1": "14ad00b1e0fd1e8b5dbbf661bc8c68d902cc9937",
+      "sha256": "bf7941e71cdabeae6b1ae103568b9ded441dd6ff784fae46eb6bc9d52c968866",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-minidom.yml",
+      "id": "python_xml_rule-minidom",
+      "git_blob_sha1": "5fdeb5900205929364ae59b56dd0ccc04a549e5b",
+      "sha256": "8fb76cc526044a34862b7d3d5e45b19c45170d0b738e1af004f4d4fa52bca47b",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-pulldom.yml",
+      "id": "python_xml_rule-pulldom",
+      "git_blob_sha1": "30e153cbb80c1234b2243dcfecf3478717109b83",
+      "sha256": "33e6d962d64538be3ff4a327eeea5e9de93dff443e62b3ec3deb0be48215f167",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    },
+    {
+      "path": "python/xml/rule-sax.yml",
+      "id": "python_xml_rule-sax",
+      "git_blob_sha1": "df228ebef2b08b70cdbd49afd5be45c591edf130",
+      "sha256": "8b20ad57933000929570daa04501adc8b8802e055731e09919b8c15fcdd7286f",
+      "languages": [
+        "python"
+      ],
+      "severity": "WARNING",
+      "license": "MIT",
+      "copyright": "GitLab Inc."
+    }
+  ]
+}

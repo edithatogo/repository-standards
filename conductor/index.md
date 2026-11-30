@@ -5,8 +5,10 @@
 - [Workflow](workflow.md)
 - [Frontier roadmap (2026-11-13)](frontier-roadmap-20261113.md)
 - [Sequential PR reconciliation (2026-11-14)](merge-reconciliation-20261114.md)
+- [Sequential PR reconciliation, second batch (2026-11-14)](merge-reconciliation-20261114-batch2.md)
 - [Tracks registry](tracks.md)
 - [Tracks directory](tracks/)
 
 - [Community and repository bootstrap](tracks/community_bootstrap_20261115/index.md)
 - [Grype dependency and release scanning](tracks/grype_rollout_20261120/index.md)
+- [Repository consolidation delivery map and GUI/CLI acceptance](repository-consolidation-20261129.md)

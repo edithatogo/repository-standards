@@ -1,0 +1,71 @@
+name: Inventory snapshot canary
+
+on:
+  workflow_run:
+    workflows: [Pull request integration plan]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: Completed signed inventory producer run ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  attestations: read
+
+concurrency:
+  group: inventory-snapshot-canary
+  cancel-in-progress: false
+
+jobs:
+  snapshot-canary:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Install hash-verified policy tooling
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Run inventory boundary and recovery tests
+        run: |
+          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_inventory*.py' -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_attested_evidence.py -v
+      - name: Verify signed archive and ephemeral private recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run-id }}
+          VERIFY_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python --version
+          gh --version
+          printf 'Verifier revision: %s\n' "$VERIFY_REVISION"
+          python scripts/inventory_signed_ingestion.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --repository-id "$REPOSITORY_ID" \
+            --workflow-id 431362678 \
+            --run-id "$RUN_ID" \
+            > "$RUNNER_TEMP/inventory-ingestion.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: inventory-ingestion-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inventory-ingestion.json
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,16 @@
+{
+  "after": "    patterns:\n      - pattern-either:\n          - patterns:\n              - pattern: |-\n                  os.$X(\"$CMD\", ...)\n              - metavariable-regex:\n                  metavariable: $X\n                  regex: \"(system|popen|popen2|popen3|popen4)\"\n          - pattern: |-\n              subprocess.Popen(\"$CMD\", shell=True, ...)\n      - metavariable-regex:\n          metavariable: $CMD\n          regex: '(.*?)(\\*|\\?)'\n      - pattern-not-inside: |-\n          os.spawnvp(...)\n",
+  "before": "    patterns:\n      - pattern-either:\n          - pattern: |-\n              os.$X(\"$CMD\", ...)\n          - pattern: |-\n              subprocess.Popen(\"$CMD\", shell=True, ...)\n      - metavariable-regex:\n          metavariable: $CMD\n          regex: '(.*?)(\\*|\\?)'\n      - pattern-not-inside: |-\n          os.spawnvp(...)\n    metavariable-regex:\n      X: \"(system|popen|popen2|popen3|popen4)\"\n",
+  "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+  "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+  "name": "python-wildcard-call-selector",
+  "occurrences": 1,
+  "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+  "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+  "path": "python/exec/rule-linux-command-wildcard-injection.yml",
+  "rule_id": "python_exec_rule-linux-command-wildcard-injection",
+  "tested_engines": [
+    "1.33.1",
+    "2.0.0"
+  ]
+}

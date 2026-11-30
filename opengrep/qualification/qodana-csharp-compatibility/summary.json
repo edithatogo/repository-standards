@@ -1,0 +1,208 @@
+{
+  "result": "one-byte syntax derivation supported for native parsing on both verified engines",
+  "transformation": {
+    "upstream_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+    "rule_id": "csharp_crypto_rule-CertificateValidationDisabled",
+    "original_path": "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/csharp/crypto/rule-CertificateValidationDisabled.yml",
+    "derived_path": "/workspace/scratch/abb87169b50a/qodana-csharp-compatibility/rules/rule-CertificateValidationDisabled.yml",
+    "original": {
+      "sha256": "d16c9c9b2eaa13d8f5117281583fcabaa59d10d75b25d2bf43a5ebeff0894db3",
+      "git_blob_sha1": "9c1395916a63f81a598913a08188bedb5b573b33",
+      "bytes": 1617
+    },
+    "derived": {
+      "sha256": "d5410e6ed8706a1e841b2ba74faefa293621b878229dbaa1c1dbaa7485a57502",
+      "git_blob_sha1": "a00bafa792890739933887c97ba73bbfca69d575",
+      "bytes": 1616
+    },
+    "patch": "--- original/csharp/crypto/rule-CertificateValidationDisabled.yml\n+++ derived/csharp/crypto/rule-CertificateValidationDisabled.yml\n@@ -16,7 +16,7 @@\n       patterns:\n       - pattern-either:\n         - pattern: \"$RETURNTYPE $FUNC(...) { return true; }\"\n-        - pattern: \"(...) => true;\"\n+        - pattern: \"(...) => true\"\n   message: |\n     The `ServicePointManager.ServerCertificateValidationCallback` event has been set\n     to always return `true`, which effectively disables the validation of server\n",
+    "semantic_delta_path": [
+      "rules",
+      0,
+      "patterns",
+      2,
+      "metavariable-pattern",
+      "patterns",
+      0,
+      "pattern-either",
+      1,
+      "pattern"
+    ],
+    "before": "(...) => true;",
+    "after": "(...) => true",
+    "unchanged_alternative": "$RETURNTYPE $FUNC(...) { return true; }",
+    "fixture_path": "targets/OrdinaryPredicates.cs",
+    "fixture_sha256": "b2b52665152a5f4ee903d7e8a6b9eeb3c4ca20c680f2b1a6d3884d38ef94e226",
+    "fixture_scope": "Ordinary in-memory predicates only; no System.Net imports or certificate callback operations."
+  },
+  "shape_diagnostic": {
+    "rule_path": "rules/benign-predicate-shape.yml",
+    "sha256": "76d1ae664001067b33852a3d17fa7884dbbc8d6b121303d10b268a7dc1a4a78e",
+    "expected_match_lines": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      13
+    ],
+    "negative_predicate_lines": [
+      11,
+      12,
+      14
+    ],
+    "purpose": "Pattern-shape compatibility only; no certificate/network operations or vulnerability reproduction"
+  },
+  "results": [
+    {
+      "engine": "1.33.1",
+      "mode": "full-profile",
+      "expected_ids": 30,
+      "loaded_ids": 30,
+      "targets_scanned": 1,
+      "exit_code": 0,
+      "errors": [],
+      "skipped_rules": [],
+      "skipped_targets": [],
+      "findings": [],
+      "complete": true,
+      "receipt_path": "results/1.33.1/full-profile/receipt.json",
+      "receipt_sha256": "10395c12d312611a68302325bf28d82dbae3bcdbf3c51b3ce2e7ad8756b5c807",
+      "report_sha256": "cea8f02eeb2c8d0b203f9ba2aa751b50254f7acc6967253bcabea2a6c9b1365f",
+      "diagnostics_sha256": "132ac4bf5eb5c533609743ea36148a5c46ef289fb4a511ad7b9d941e59ab12f7"
+    },
+    {
+      "engine": "1.33.1",
+      "mode": "benign-shape",
+      "expected_ids": 1,
+      "loaded_ids": 1,
+      "targets_scanned": 1,
+      "exit_code": 0,
+      "errors": [],
+      "skipped_rules": [],
+      "skipped_targets": [],
+      "findings": [
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 6,
+          "end": 6
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 8,
+          "end": 8
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 9,
+          "end": 9
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 10,
+          "end": 10
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "complete": true,
+      "receipt_path": "results/1.33.1/benign-shape/receipt.json",
+      "receipt_sha256": "e28f72527260b269226e51ea28adb469e8df60c392ca77569d92130c78d584e7",
+      "report_sha256": "8f7c720c20ef29bb2bd7f05fcce206521528f3a052b805e71cd86e91f0b7ec6d",
+      "diagnostics_sha256": "60bdde12be9f4f1287d5ad937372215a2f1490cb1c5b8e579f05e8c10bc7aadd"
+    },
+    {
+      "engine": "2.0.0",
+      "mode": "full-profile",
+      "expected_ids": 30,
+      "loaded_ids": 30,
+      "targets_scanned": 1,
+      "exit_code": 0,
+      "errors": [],
+      "skipped_rules": [],
+      "skipped_targets": [],
+      "findings": [],
+      "complete": true,
+      "receipt_path": "results/2.0.0/full-profile/receipt.json",
+      "receipt_sha256": "62910aede9359f96ef12e51a7cb41f58ef91cf36f32d65cac265c75af4823363",
+      "report_sha256": "c34799acd241cffb43890fd0f8b99db8b2635b8bbc899e62e177a23afae8fe36",
+      "diagnostics_sha256": "70bd7bc7d1718acd84dcb7db8511edd69dbdd7c3da431b61a32f7ae5cd7a3305"
+    },
+    {
+      "engine": "2.0.0",
+      "mode": "benign-shape",
+      "expected_ids": 1,
+      "loaded_ids": 1,
+      "targets_scanned": 1,
+      "exit_code": 0,
+      "errors": [],
+      "skipped_rules": [],
+      "skipped_targets": [],
+      "findings": [
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 6,
+          "end": 6
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 7,
+          "end": 7
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 8,
+          "end": 8
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 9,
+          "end": 9
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 10,
+          "end": 10
+        },
+        {
+          "id": "compatibility_csharp_predicate_shape",
+          "path": "targets/OrdinaryPredicates.cs",
+          "start": 13,
+          "end": 13
+        }
+      ],
+      "complete": true,
+      "receipt_path": "results/2.0.0/benign-shape/receipt.json",
+      "receipt_sha256": "9d23f1c87f5026c26f91c9710ed65ae5990cc63e445ccd9e944bc0983e92c06e",
+      "report_sha256": "6adb4170e61cf8128050523d0b90612204ece47f7e0d2502711f122195e93c76",
+      "diagnostics_sha256": "7c0ffa5abc9648cae45fae20d4db1a2e62dfd7d3d57b498bc013ccf55cd882b1"
+    }
+  ],
+  "limitations": [
+    "Original upstream rule is unparseable on both tested engines; executable detection equivalence to it cannot be demonstrated.",
+    "The full certificate rule was not exercised on a certificate callback or application source.",
+    "Benign shape results demonstrate both retained alternatives remain matchable, not full security-rule efficacy.",
+    "Compatibility derivative has different byte identity; keep original file immutable and record both hashes."
+  ],
+  "repository_mutations": false,
+  "additional_hypotheses_tested": 0
+}

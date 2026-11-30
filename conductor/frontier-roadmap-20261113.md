@@ -1,7 +1,7 @@
 # Frontier control-plane programme — 13 November 2026
 
 ## Decision and scope
-Objective: turn `edithatogo/repository-standards` from an advanced policy catalogue into a demonstrably enforced, evidence-backed, continuously improving control plane for a one-maintainer GitHub estate. The programme is **planned, not implemented**. This roadmap does not assert that branch protection can be administered via the current integration, that queued jobs passed, or that a generated SBOM implies verified provenance.
+Objective: turn `edithatogo/repository-standards` from an advanced policy catalogue into a demonstrably enforced, evidence-backed, continuously improving control plane for a one-maintainer GitHub estate. The programme was planned at inception; substantial source increments and bounded canaries are now integrated. See the [current execution reconciliation](estate-autonomous-engineering-20261129.md#10-current-source-and-execution-reconciliation--29-november-2026) for verified scope and remaining gates. Estate-wide operational acceptance remains open. This roadmap does not assert that branch protection can be administered via the current integration, that queued jobs passed, or that a generated SBOM implies verified provenance.
 
 ## Evidence baseline and limitations
 - Historical committed audit (2026-07-31): 163 measured in its narrower scope, with 156 ruleset/protection gaps, 138 pinning gaps and 84 missing verification receipts; stale and not comparable directly to later totals.
@@ -54,3 +54,7 @@ the first operational target is the existing repository-standards PR backlog, th
 disposable write canaries and opt-in standards_check. Model weights must come from
 Hugging Face and run locally, with no proprietary model APIs. See the respective
 track plans for scope and gates. No new track, rollout or activation is implied.
+
+## 29 November 2026 — estate-wide autonomous engineering extension
+
+The [estate-wide autonomous engineering execution specification](estate-autonomous-engineering-20261129.md) maps observed estate problems to F01–F07 capability owners, a shared work/evidence lifecycle, model roles, independent monitoring, drift and gated delivery. It reuses the merged #203–#207 telemetry and provenance increments, preserves #196's distinct security hold and issue #192 scope, and records #202's accepted bounded integration under the owner-approved normal automated gates, and introduces no parallel control plane or activation. The [dated source and execution reconciliation](estate-autonomous-engineering-20261129.md#10-current-source-and-execution-reconciliation--29-november-2026) distinguishes merged/qualified increments from held operational exits. Checklist exits remain open until their track owners record actual acceptance.

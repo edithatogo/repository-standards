@@ -1618,6 +1618,18 @@
         "https://github.com/edithatogo/CallTrack/blob/52fa7e4152257a5fca9fe6b5216591af8918b970/conductor/tracks/calendar_slice_20261020/evidence.json#L98",
         "https://github.com/edithatogo/CallTrack/blob/52fa7e4152257a5fca9fe6b5216591af8918b970/scripts/qualify_slice_device.py#L35"
       ]
+    },
+    {
+      "commit": "6ddc31f6adb73b1fb6ed182ac9d0210cd5455bb4",
+      "path": "scripts/integration_model_benchmark.py",
+      "rule_id": "generic-api-key",
+      "line": 19,
+      "value_sha256": "043ae0112c4a141417b8e6696246aa4b5ec57d2a07b4f4ab6ecbcabb43ce6c1c",
+      "reason": "SHA-256 checksum of tokenizer.json from the immutable public cross-encoder/nli-MiniLM2-L6-H768 model revision. The publisher's tokenizer bytes reproduce the checksum that the benchmark validates before use.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/6ddc31f6adb73b1fb6ed182ac9d0210cd5455bb4/scripts/integration_model_benchmark.py#L12-L19",
+        "https://github.com/edithatogo/repository-standards/blob/6ddc31f6adb73b1fb6ed182ac9d0210cd5455bb4/scripts/integration_model_benchmark.py#L36-L44"
+      ]
     }
   ]
 }
