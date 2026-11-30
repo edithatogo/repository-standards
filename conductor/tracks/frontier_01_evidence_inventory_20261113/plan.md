@@ -49,3 +49,12 @@ API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerge
 Latest live collection on #231 receiving main failed with estate_credential_unavailable ([job 141876221931](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931)). Source validation passed; aggregate publication skipped. Existing acceptance checklist remains authoritative.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## Duplicate parent reporting candidate — issue #76
+
+`scripts/duplicate_issue_report.py` provides a read-only report over a caller's
+explicitly classified, counted issue snapshot; see the
+[contract](../../../docs/duplicate-tracker-report.md). It does not independently
+verify the snapshot, prevent issue creation, close trackers or enable the F03
+writer. Keep the live duplicate guard, owner disposition and credential-dependent
+inventory gates open until separately evidenced.
