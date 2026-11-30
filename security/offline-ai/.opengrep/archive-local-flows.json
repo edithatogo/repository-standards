@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "source_sha256": "da2e4d234729b4c484738f4b35f20d07e8d19791de580ab5f5a8da69bd899375",
+  "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
+  "targets_sha256": "e2f54b46c933d447d46d78515a0034f05751d32ab7a840bc4d800e3df6d023e4",
+  "reviewed": [
+    {
+      "path": "modules/aegis-forge/forge.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 593,
+      "start_col": 9,
+      "end_line": 593,
+      "end_col": 44,
+      "reason": "Explicit Forge CLI plan, review or receipt returned as JSON on the invoking terminal."
+    },
+    {
+      "path": "modules/aegis-knowledge/knowledge.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1019,
+      "start_col": 9,
+      "end_line": 1019,
+      "end_col": 81,
+      "reason": "Explicit Knowledge CLI operation returns the selected collection result as JSON on the invoking terminal."
+    },
+    {
+      "path": "modules/aegis-motion/motion.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 740,
+      "start_col": 13,
+      "end_line": 740,
+      "end_col": 97,
+      "reason": "Explicit local Motion recording returns its session receipt after writing the selected local revision."
+    },
+    {
+      "path": "modules/aegis-motion/motion.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 779,
+      "start_col": 9,
+      "end_line": 779,
+      "end_col": 133,
+      "reason": "Explicit Motion analysis returns the local output directory and artifact digests."
+    },
+    {
+      "path": "modules/aegisarchive/portable/document_search.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 381,
+      "start_col": 5,
+      "end_line": 381,
+      "end_col": 30,
+      "reason": "Explicit Archive CLI search returns policy-eligible results on the invoking terminal from the read-only saved catalogue."
+    },
+    {
+      "path": "modules/aegisarchive/web/lib/native_capture.js",
+      "rule_id": "offline-ts-raw-to-egress",
+      "start_line": 8,
+      "start_col": 12,
+      "end_line": 8,
+      "end_col": 112,
+      "reason": "Validated station operation uses a fixed relative capture route on the HTTP loopback origin with same-origin enforcement and redirects rejected."
+    },
+    {
+      "path": "modules/aegisarchive/web/replay/app.js",
+      "rule_id": "offline-ts-raw-to-egress",
+      "start_line": 72,
+      "start_col": 12,
+      "end_line": 72,
+      "end_col": 111,
+      "reason": "Replay restricts catalogue and document requests to its generated per-session HTTP .localhost origin with same-origin enforcement and redirects rejected."
+    },
+    {
+      "path": "workbench.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 438,
+      "start_col": 14,
+      "end_line": 438,
+      "end_col": 87,
+      "reason": "Explicit model generation passes the acknowledged non-sensitive prompt to a manifest-verified local runner invoked in offline mode."
+    },
+    {
+      "path": "workbench.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 764,
+      "start_col": 9,
+      "end_line": 764,
+      "end_col": 78,
+      "reason": "Explicit local Workbench command returns its console action, evaluation or report as JSON on the invoking terminal."
+    },
+    {
+      "path": "workbench.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 782,
+      "start_col": 9,
+      "end_line": 782,
+      "end_col": 78,
+      "reason": "Explicit local Workbench model, search or indexing command returns its result as JSON on the invoking terminal after the workspace integrity check."
+    }
+  ]
+}
