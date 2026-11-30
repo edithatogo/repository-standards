@@ -245,9 +245,39 @@ class OSPackageTests(unittest.TestCase):
         self.assertEqual(catalog["base_image"], bases["python"]["reference"])
         self.assertIn("slim-trixie", bases["python"]["source"])
         names = {p["name"] for p in catalog["packages"]}
-        self.assertEqual(names, {"git", "libatomic1", "libgomp1"})
+        self.assertEqual(names, {"libatomic1", "libgomp1"})
         self.assertFalse(any(n.startswith("libcurl") for n in catalog["required_base"]))
-        self.assertIn("git_executable", catalog)
+        self.assertEqual(catalog["git_source"]["version"], "2.56.1")
+        self.assertIn("3.15.2-trixie", bases["git_builder"]["source"])
+
+    def test_upstream_git_rejects_wrong_archive_before_compilation(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        source = catalog["git_source"]
+        (self.root / source["filename"]).write_bytes(b"wrong archive")
+        with patch.object(MODULE.subprocess, "run") as compiler:
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-source-integrity"):
+                MODULE.compile_git(self.root, source, self.root)
+        compiler.assert_not_called()
+
+    def test_upstream_git_install_binds_copied_executable_to_builder_receipt(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        source = catalog["git_source"]
+        binary, notice, receipt = (self.root / name for name in ("git", "copyright", "build.json"))
+        binary.write_bytes(b"compiled fixture")
+        notice.write_bytes(b"upstream notice")
+        identity = MODULE.git_identity(source, binary, notice)
+        receipt.write_text(json.dumps({"status": "compiled", "local_git": identity}))
+        with (patch.object(MODULE, "GIT_PATH", binary),
+              patch.object(MODULE, "GIT_NOTICE", notice),
+              patch.object(MODULE, "GIT_BUILD_RECEIPT", receipt),
+              patch.object(MODULE, "command", return_value=b"git version 2.56.1\n") as run):
+            binary.write_bytes(b"replacement")
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-build-identity"):
+                MODULE.installed_git(source)
+            run.assert_not_called()
+            binary.write_bytes(b"compiled fixture")
+            self.assertEqual(MODULE.installed_git(source), identity)
+        self.assertEqual((self.root / "git-upload-pack").resolve(), binary.resolve())
 
     def test_local_git_copies_only_hash_verified_executable_and_notice(self):
         binary_content, notice_content = b"git fixture", b"upstream notice"

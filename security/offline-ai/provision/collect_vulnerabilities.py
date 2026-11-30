@@ -27,6 +27,10 @@ ARCHIVE_SHA256 = "e9da18cc1429e786722e32161288103600efffd8e483c90761f90485bd1bec
 CONFIG = Path(__file__).with_name("grype.yaml")
 IMAGE = re.compile(r"localhost/offline-ai-security@sha256:[0-9a-f]{64}")
 FAILURE = "Image vulnerability evidence collection failed"
+OSV_QUERY = "https://api.osv.dev/v1/query"
+GIT_VULNERABLE_TAG = "a018953688f1b10bddf91bff8747068f5f4746a4"  # Git v2.56.0
+GIT_HIGH_ADVISORIES = {"CVE-2026-105437", "CVE-2026-111760"}
+OSV_EVIDENCE = ("git-osv-baseline.json", "git-osv-candidate.json")
 
 
 class EvidenceError(RuntimeError):
@@ -90,14 +94,59 @@ def collect(image, evidence, work, os_packages=None):
         os.umask(previous_mask)
 
 
+def osv_git_advisories(commit, path):
+    request = urllib.request.Request(
+        OSV_QUERY, data=json.dumps({"commit": commit}).encode("ascii"),
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    limit = 2 * 1024 * 1024
+    with urllib.request.urlopen(request, timeout=45) as response:
+        body = response.read(limit + 1)
+        if response.geturl() != OSV_QUERY or len(body) > limit:
+            raise EvidenceError(FAILURE)
+    report = save_json(path, body)
+    if not isinstance(report, dict) or report.keys() - {"vulns"}:
+        raise EvidenceError(FAILURE)
+    advisories = report.get("vulns", [])
+    if not isinstance(advisories, list):
+        raise EvidenceError(FAILURE)
+    ids = set()
+    for advisory in advisories:
+        if not isinstance(advisory, dict) or not isinstance(advisory.get("id"), str):
+            raise EvidenceError(FAILURE)
+        aliases = advisory.get("aliases", [])
+        if not isinstance(aliases, list) or not all(isinstance(item, str) for item in aliases):
+            raise EvidenceError(FAILURE)
+        ids.add(advisory["id"])
+        ids.update(aliases)
+    return ids
+
+
 def audit_local_git(image, evidence, arguments, environment, os_packages):
     os_record = json.loads(os_packages.read_bytes())
     git = os_record["local_git"]
     version, sha = git["version"], git["sha256"]
-    if (os_record["status"] != "prepared" or git["architecture"] != "amd64"
-            or not re.fullmatch(r"[0-9][A-Za-z0-9.+:~\-]*", version)
-            or not re.fullmatch(r"[0-9a-f]{64}", sha)):
+    if git["architecture"] != "amd64" or not re.fullmatch(r"[0-9a-f]{64}", sha):
         raise EvidenceError(FAILURE)
+    upstream = git.get("origin") == "upstream"
+    if upstream:
+        source = os_record["git_source"]
+        commit = git["tag_commit"]
+        if (os_record["status"] != "installed" or version != source["version"]
+                or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+                or not re.fullmatch(r"[0-9a-f]{40}", commit) or commit != source["tag_commit"]
+                or not re.fullmatch(r"[0-9a-f]{64}", git["source_sha256"])
+                or git["source_sha256"] != source["sha256"]):
+            raise EvidenceError(FAILURE)
+        package = f"cpe:2.3:a:git:git:{version}:*:*:*:*:*:*:*"
+        target, arguments = "cpe", arguments + [package]
+    else:
+        if (os_record["status"] != "prepared" or "origin" in git
+                or not re.fullmatch(r"[0-9][A-Za-z0-9.+:~\-]*", version)):
+            raise EvidenceError(FAILURE)
+        package = ("pkg:deb/debian/git@" + urllib.parse.quote(version, safe="") +
+                   "?arch=amd64&distro=debian-13")
+        target, arguments = "purl", arguments + [package, "--distro", "debian:13"]
     binary = "/usr/local/bin/git"
     actual = command(["docker", "run", "--rm", "--pull=never", "--network=none",
                       "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
@@ -105,20 +154,30 @@ def audit_local_git(image, evidence, arguments, environment, os_packages):
                      environment).decode("ascii").strip()
     if actual != f"{sha}  {binary}":
         raise EvidenceError(FAILURE)
-    package = ("pkg:deb/debian/git@" + urllib.parse.quote(version, safe="") +
-               "?arch=amd64&distro=debian-13")
-    # The image has no Git dpkg record. Scan the declared package with the same
+    # The image has no Git dpkg record. Scan its declared identity with the same
     # database and policy after confirming the image contains its exact binary.
     report = save_json(evidence / "git.grype.json", command(
-        arguments + [package, "--distro", "debian:13", "--output", "json"],
+        arguments + ["--output", "json"],
         {**environment, "GRYPE_DB_AUTO_UPDATE": "false"}, timeout=120))
-    if (report.get("source") != {"type": "purl", "target": package}
+    if (report.get("source") != {"type": target, "target": package}
             or not isinstance(report.get("matches"), list)
             or not isinstance(report.get("ignoredMatches", []), list)):
         raise EvidenceError(FAILURE)
-    return {"binary_sha256": sha, "package": package,
-            "matches": len(report["matches"]), "ignored_matches": len(report.get("ignoredMatches", [])),
-            "os_packages_receipt_sha256": digest(os_packages)}
+    receipt = {"binary_sha256": sha, "package": package,
+               "matches": len(report["matches"]), "ignored_matches": len(report.get("ignoredMatches", [])),
+               "os_packages_receipt_sha256": digest(os_packages)}
+    if upstream:
+        # A missing NVD CPE entry can yield no matches. Check the affected
+        # and built source tags against upstream Git ranges in OSV as well.
+        baseline = osv_git_advisories(GIT_VULNERABLE_TAG, evidence / OSV_EVIDENCE[0])
+        candidate = osv_git_advisories(commit, evidence / OSV_EVIDENCE[1])
+        if not GIT_HIGH_ADVISORIES <= baseline or GIT_HIGH_ADVISORIES & candidate:
+            raise EvidenceError(FAILURE)
+        receipt.update({"origin": "upstream", "tag_commit": commit, "source_sha256": git["source_sha256"],
+                        "osv_baseline_commit": GIT_VULNERABLE_TAG,
+                        "osv_confirmed_fixes": sorted(GIT_HIGH_ADVISORIES),
+                        "osv_candidate_advisories": sorted(candidate)})
+    return receipt
 
 
 def _collect(image, evidence, work, os_packages):
@@ -189,6 +248,8 @@ def _collect(image, evidence, work, os_packages):
             receipt["last_stage"] = "local-git"
             receipt["local_git"] = audit_local_git(image, evidence, arguments, environment, os_packages)
             names.append("git.grype.json")
+            if receipt["local_git"].get("origin") == "upstream":
+                names.extend(OSV_EVIDENCE)
         receipt["last_stage"] = "database-provenance"
         database = save_json(evidence / "grype-db-status.json", command(
             arguments + ["db", "status", "--output", "json"], environment))

@@ -12,6 +12,11 @@
     "source": "https://hub.docker.com/v2/repositories/library/node/tags/24-bookworm-slim",
     "expected_major": 24
   },
+  "git_builder": {
+    "reference": "docker.io/library/python@sha256:b0324797f49f7818b9e40434ef74815bd82a2e16d5fa13e2bd7bfa69dc0e0f58",
+    "source": "https://hub.docker.com/v2/repositories/library/python/tags/3.15.2-trixie",
+    "expected_version": "3.15.2"
+  },
   "registry": {
     "reference": "docker.io/library/registry@sha256:52b489ad8e6f40d1a676702e3ce398ec796ce38f08fbb786e1f324baa12d84b8",
     "source": "https://hub.docker.com/v2/repositories/library/registry/tags/3"

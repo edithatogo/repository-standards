@@ -1,12 +1,12 @@
 {
-  "schema_version": 2,
-  "recorded_on": "2026-11-29",
+  "schema_version": 3,
+  "recorded_on": "2026-11-30",
   "distribution": "trixie",
   "architecture": "amd64",
   "base_image": "docker.io/library/python@sha256:3c5426211a36454d7a58b31e306cfefaac2c63b016e9f1a067b652ec602a4d15",
   "base_status_sha256": "dfcc1c5faaa4d626bc84d5f041383562092d27ab12b8aff069aca76b7ba6af31",
   "base_installed_package_count": 88,
-  "dependency_policy": "Install locked Debian runtime libraries. Extract the verified Git executable and its copyright notice.",
+  "dependency_policy": "Install locked Debian runtime libraries and build local Git offline from pinned upstream source.",
   "runtime_roots": {
     "git": "Local repository and history scans",
     "libatomic1": "Node runtime",
@@ -132,17 +132,6 @@
   },
   "packages": [
     {
-      "name": "git",
-      "version": "1:2.47.3-0+deb13u1",
-      "architecture": "amd64",
-      "filename": "git_2.47.3-0+deb13u1_amd64.deb",
-      "url": "https://deb.debian.org/debian/pool/main/g/git/git_2.47.3-0+deb13u1_amd64.deb",
-      "size_bytes": 8861572,
-      "sha256": "3e35662fd5c46add561703e54031a1d8ad9df45811927689f0a51122b13be722",
-      "source_index": "trixie",
-      "provenance_url": "https://packages.debian.org/trixie/amd64/git/download"
-    },
-    {
       "name": "libatomic1",
       "version": "14.2.0-19",
       "architecture": "amd64",
@@ -165,8 +154,14 @@
       "provenance_url": "https://packages.debian.org/trixie/amd64/libgomp1/download"
     }
   ],
-  "git_executable": {
-    "sha256": "356db14e102d68a1a37d8a1ac577dfd678d45d46e92f468bef8b7154e7bfdc60",
-    "copyright_sha256": "263a2b847e1809cb78c2379802f090117888995d3f7773e030d2a7ebd80db3ec"
+  "git_source": {
+    "version": "2.56.1",
+    "filename": "git-2.56.1.tar.xz",
+    "url": "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz",
+    "size_bytes": 8494608,
+    "sha256": "f0b0bf89264b9bd2e1c640363e7529643989da76281600473c50745cd34a607f",
+    "tag_commit": "03b41523c576f26ad34085378717a0c1b287470f",
+    "signer_fingerprint": "E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB",
+    "signature_sha256": "b5aeebc4779030742cfb2f599572fc7adb38041a20b6048df4f6b0272be58ab0"
   }
 }
