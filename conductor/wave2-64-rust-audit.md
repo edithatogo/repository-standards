@@ -35,3 +35,13 @@ Cargo.lock, so a deliberate library-resolution decision is needed.
 No estate-wide deployment is implied.
 
 Upstream: [cargo-audit release](https://github.com/rustsec/rustsec/releases/tag/cargo-audit/v0.22.0).
+
+## Review correction
+
+The pinned cargo-audit source loads current-project .cargo/audit.toml and
+CARGO_HOME/audit.toml, which can filter or suppress advisories. After normal
+workspace resolution, copy and compare the actual lock in a newly created
+scratch directory with a fresh CARGO_HOME; run the audit there, not in the
+caller checkout. Do not inherit caller ignore or database overrides. A benign
+mock-executable boundary test checks both config locations and the copied lock;
+actual cargo-audit runtime and database retrieval remain separate gates.

@@ -70,7 +70,17 @@ jobs:
           fi
           rustc --version
           cargo --version
-          cargo audit --version
           cargo metadata --locked --format-version 1 > /dev/null
           sha256sum Cargo.lock
-          cargo audit --file Cargo.lock
+          # cargo-audit automatically loads cwd/.cargo/audit.toml and
+          # CARGO_HOME/audit.toml. Neither caller configuration is admitted.
+          audit_root="$(mktemp -d "$RUNNER_TEMP/rustsec.XXXXXXXX")"
+          mkdir "$audit_root/cargo-home"
+          cp -- Cargo.lock "$audit_root/Cargo.lock"
+          cmp -- Cargo.lock "$audit_root/Cargo.lock"
+          (
+            cd "$audit_root"
+            export CARGO_HOME="$audit_root/cargo-home"
+            cargo audit --version
+            cargo audit --file Cargo.lock
+          )

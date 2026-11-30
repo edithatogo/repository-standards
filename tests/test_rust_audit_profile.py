@@ -47,3 +47,47 @@ class RustAuditProfileTests(unittest.TestCase):
                                          'AUDIT_DIRECTORY': '..', 'ALLOW_LIBRARY_LOCK': 'true'},
                                     capture_output=True, timeout=10)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_audit_ignores_caller_project_and_home_configuration(self):
+        import os
+        script = DOCUMENT['jobs']['advisory-audit']['steps'][-1]['run']
+        with TemporaryDirectory() as root:
+            base = Path(root)
+            checkout = base / 'checkout'
+            checkout.mkdir()
+            (checkout / '.cargo').mkdir()
+            home = base / 'caller-home'
+            home.mkdir()
+            for config in (checkout / '.cargo/audit.toml', home / 'audit.toml'):
+                config.write_text('[advisories]\nignore = ["RUSTSEC-EXAMPLE"]\n')
+            (checkout / 'Cargo.toml').write_text('[package]\nname = "fixture"\nversion = "0.1.0"\n')
+            (checkout / 'Cargo.lock').write_text('version = 4\n')
+            subprocess.run(['git', 'init', '-q', str(checkout)], check=True)
+            subprocess.run(['git', '-C', str(checkout), 'add', 'Cargo.lock'], check=True)
+            tools = base / 'bin'
+            tools.mkdir()
+            cargo = tools / 'cargo'
+            cargo.write_text("""#!/bin/bash
+set -eu
+case "$1" in
+  locate-project) printf '%s/Cargo.toml\\n' "$PWD" ;;
+  metadata|--version) ;;
+  audit)
+    [[ ! -e .cargo/audit.toml && ! -e "$CARGO_HOME/audit.toml" ]]
+    [[ "$CARGO_HOME" == "$PWD/cargo-home" ]]
+    [[ -f Cargo.lock ]]
+    ;;
+  *) exit 8 ;;
+esac
+""")
+            cargo.chmod(0o755)
+            rustc = tools / 'rustc'
+            rustc.write_text('#!/bin/sh\nexit 0\n')
+            rustc.chmod(0o755)
+            result = subprocess.run(['bash', '-euo', 'pipefail', '-c', script],
+                                    env={**os.environ, 'PATH': str(tools) + os.pathsep + os.environ['PATH'],
+                                         'RUNNER_TEMP': root, 'CARGO_HOME': str(home),
+                                         'GITHUB_WORKSPACE': str(checkout),
+                                         'AUDIT_DIRECTORY': '.', 'ALLOW_LIBRARY_LOCK': 'false'},
+                                    capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr.decode())
