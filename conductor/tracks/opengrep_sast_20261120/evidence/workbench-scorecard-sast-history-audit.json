@@ -1,0 +1,750 @@
+{
+  "snapshot_main": "573107dbc793c0fa426bebe899e20f85697147f2",
+  "scorecard_run": 46440841827,
+  "scorecard_version": "5.7.0",
+  "upstream_checks_limit": 30,
+  "upstream_sources": [
+    "https://github.com/ossf/scorecard/blob/v5.7.0/clients/githubrepo/graphql.go",
+    "https://github.com/ossf/scorecard/blob/v5.7.0/clients/githubrepo/checkruns.go"
+  ],
+  "sample_commits": [
+    {
+      "sha": "573107dbc793c0fa426bebe899e20f85697147f2",
+      "message": "Merge pull request #123 from edithatogo/test/workbench-first-run-20261129"
+    },
+    {
+      "sha": "fd4fcbed8125fb5bf627c8e60b05ba961ba9a635",
+      "message": "Merge branch 'main' into test/workbench-first-run-20261129"
+    },
+    {
+      "sha": "d3f42fcc4bed264e72b340294e0cb6bbd3986726",
+      "message": "Merge pull request #130 from edithatogo/security/qodana-rules-20261130"
+    },
+    {
+      "sha": "984fb413fa548f87c3352b2424c120a12c332512",
+      "message": "Merge pull request #122 from edithatogo/codex/aegis-workbench-t4-20261129"
+    },
+    {
+      "sha": "31719f005fb4ec19cd874d0151de08d2ffbde9db",
+      "message": "Reconcile first-run test and validate per-request graph timestamps"
+    },
+    {
+      "sha": "b5d00b7d5bd2441adab80e5a50f7814113011e62",
+      "message": "Merge pull request #131 from edithatogo/chore/GHA-301029-stepsecurity-remediation"
+    },
+    {
+      "sha": "278aac422aaf602f8543177ddb5dda9b65b9487e",
+      "message": "Merge pull request #132 from edithatogo/test/beta-readiness-journeys-20261130"
+    },
+    {
+      "sha": "785048f9fa74e4c5a022d0f48d7790aed7c31fff",
+      "message": "Define first beta acceptance scope and exercise offline intake lifecycle"
+    },
+    {
+      "sha": "aa6c506661947c6256349d4ddf15f0f74bdb2783",
+      "message": "[StepSecurity] Apply security best practices"
+    },
+    {
+      "sha": "25facad50573e390813888a208b917bb10639b8e",
+      "message": "ci: add full-source Qodana OpenGrep supplement"
+    },
+    {
+      "sha": "83e67f96c9c5c735455e21ba7a1645060f5411ec",
+      "message": "Merge pull request #129 from edithatogo/codex/aegis-intranet-receiving-20261130"
+    },
+    {
+      "sha": "d404204d9dcdd98aa31e7edce9e19acadd2eda42",
+      "message": "Record the hosted Windows browser qualification"
+    },
+    {
+      "sha": "220eaafb9b0141d157869d92c0c3297431548671",
+      "message": "Grant the hosted standard user access to the sealed kit"
+    },
+    {
+      "sha": "0bee769444817f71109522d712be474ec52c5421",
+      "message": "Capture diagnostics from the Windows bundle launcher"
+    },
+    {
+      "sha": "35807db532a96915b129962dfa3735534c960606",
+      "message": "Qualify the Forge browser kit on hosted Windows"
+    },
+    {
+      "sha": "73799f207d0062b385f6c9950e8ac60b45390deb",
+      "message": "Open attended intranet search from the Workbench console"
+    },
+    {
+      "sha": "f798106ebd27a4dcac01357ada21160038505739",
+      "message": "Import attended portal downloads into Knowledge"
+    },
+    {
+      "sha": "a0b3b55cb37c828353a991b6f10996496edca035",
+      "message": "Assemble and verify a portable Windows browser bundle"
+    },
+    {
+      "sha": "3e706561c3d64671ca9fc9102661b30057821707",
+      "message": "ci(security): verify Git with the installed runtime paths"
+    },
+    {
+      "sha": "e6d22a8e20e786c1c4934851223e93a046eb1532",
+      "message": "ci(security): qualify the pinned Git 2.56.1 scanner"
+    },
+    {
+      "sha": "10337303e2b1d453e2eb27d8f7aa0c75d80fcb14",
+      "message": "Add a local-first browser model profile for Forge"
+    },
+    {
+      "sha": "1c2b5a4b44c9adcc25344e9f5238d2f3395c66e8",
+      "message": "ci(security): verify the sandbox-compatible T4 tests"
+    },
+    {
+      "sha": "b53c39bcb78279cdc060ff5770e101cf0833a82d",
+      "message": "Support installed Chrome and Edge for rendered capture"
+    },
+    {
+      "sha": "7bfdc9f2819e44c4bbb99476ab36d27e2f02bfa3",
+      "message": "ci(security): verify the isolated replay and test diagnostics"
+    },
+    {
+      "sha": "6de97cf4b4279432e8823693f429a41c06ab4a7d",
+      "message": "fix(replay): allow the isolated session localhost origin"
+    },
+    {
+      "sha": "53194825b6f95aea90e5d6a2cb37b75c8944188a",
+      "message": "ci(security): pin the corrected OpenGrep qualification"
+    },
+    {
+      "sha": "e857a879ffeab6a36bb6688f4729b34a7b2b8c0a",
+      "message": "chore(conductor): record OpenGrep source qualification (T4, AC3)"
+    },
+    {
+      "sha": "6b432101ef65ed3d7a9a9a01ef5d331a8fd71425",
+      "message": "Merge the Archive diagnostics and local transport repair into T4"
+    },
+    {
+      "sha": "7d05d70359377282c3c7de3c4f55ca44317e690b",
+      "message": "fix(archive): restrict diagnostics and local capture transport"
+    },
+    {
+      "sha": "c960d9a3509a703dc3d75f4b6e26b3234cae44e8",
+      "message": "chore(conductor): record T4 qualification blockers (T4, AC3) [workflow_reconciliation_20261127]"
+    }
+  ],
+  "associations": [
+    {
+      "sha": "573107dbc793c0fa426bebe899e20f85697147f2",
+      "prs": [
+        {
+          "number": 123,
+          "state": "closed",
+          "merged": "2026-11-30T14:36:25Z",
+          "head": "fd4fcbed8125fb5bf627c8e60b05ba961ba9a635"
+        }
+      ]
+    },
+    {
+      "sha": "fd4fcbed8125fb5bf627c8e60b05ba961ba9a635",
+      "prs": [
+        {
+          "number": 123,
+          "state": "closed",
+          "merged": "2026-11-30T14:36:25Z",
+          "head": "fd4fcbed8125fb5bf627c8e60b05ba961ba9a635"
+        }
+      ]
+    },
+    {
+      "sha": "d3f42fcc4bed264e72b340294e0cb6bbd3986726",
+      "prs": [
+        {
+          "number": 130,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:30Z",
+          "head": "25facad50573e390813888a208b917bb10639b8e"
+        }
+      ]
+    },
+    {
+      "sha": "984fb413fa548f87c3352b2424c120a12c332512",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "31719f005fb4ec19cd874d0151de08d2ffbde9db",
+      "prs": [
+        {
+          "number": 123,
+          "state": "closed",
+          "merged": "2026-11-30T14:36:25Z",
+          "head": "fd4fcbed8125fb5bf627c8e60b05ba961ba9a635"
+        }
+      ]
+    },
+    {
+      "sha": "b5d00b7d5bd2441adab80e5a50f7814113011e62",
+      "prs": [
+        {
+          "number": 131,
+          "state": "closed",
+          "merged": "2026-11-30T13:38:11Z",
+          "head": "aa6c506661947c6256349d4ddf15f0f74bdb2783"
+        }
+      ]
+    },
+    {
+      "sha": "278aac422aaf602f8543177ddb5dda9b65b9487e",
+      "prs": [
+        {
+          "number": 132,
+          "state": "closed",
+          "merged": "2026-11-30T13:37:16Z",
+          "head": "785048f9fa74e4c5a022d0f48d7790aed7c31fff"
+        }
+      ]
+    },
+    {
+      "sha": "785048f9fa74e4c5a022d0f48d7790aed7c31fff",
+      "prs": [
+        {
+          "number": 132,
+          "state": "closed",
+          "merged": "2026-11-30T13:37:16Z",
+          "head": "785048f9fa74e4c5a022d0f48d7790aed7c31fff"
+        }
+      ]
+    },
+    {
+      "sha": "aa6c506661947c6256349d4ddf15f0f74bdb2783",
+      "prs": [
+        {
+          "number": 131,
+          "state": "closed",
+          "merged": "2026-11-30T13:38:11Z",
+          "head": "aa6c506661947c6256349d4ddf15f0f74bdb2783"
+        }
+      ]
+    },
+    {
+      "sha": "25facad50573e390813888a208b917bb10639b8e",
+      "prs": [
+        {
+          "number": 130,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:30Z",
+          "head": "25facad50573e390813888a208b917bb10639b8e"
+        }
+      ]
+    },
+    {
+      "sha": "83e67f96c9c5c735455e21ba7a1645060f5411ec",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "d404204d9dcdd98aa31e7edce9e19acadd2eda42",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "220eaafb9b0141d157869d92c0c3297431548671",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "0bee769444817f71109522d712be474ec52c5421",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "35807db532a96915b129962dfa3735534c960606",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "73799f207d0062b385f6c9950e8ac60b45390deb",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "f798106ebd27a4dcac01357ada21160038505739",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "a0b3b55cb37c828353a991b6f10996496edca035",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "3e706561c3d64671ca9fc9102661b30057821707",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "e6d22a8e20e786c1c4934851223e93a046eb1532",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "10337303e2b1d453e2eb27d8f7aa0c75d80fcb14",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "1c2b5a4b44c9adcc25344e9f5238d2f3395c66e8",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "b53c39bcb78279cdc060ff5770e101cf0833a82d",
+      "prs": [
+        {
+          "number": 129,
+          "state": "closed",
+          "merged": "2026-11-30T04:18:04Z",
+          "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42"
+        }
+      ]
+    },
+    {
+      "sha": "7bfdc9f2819e44c4bbb99476ab36d27e2f02bfa3",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "6de97cf4b4279432e8823693f429a41c06ab4a7d",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "53194825b6f95aea90e5d6a2cb37b75c8944188a",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "e857a879ffeab6a36bb6688f4729b34a7b2b8c0a",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "6b432101ef65ed3d7a9a9a01ef5d331a8fd71425",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "7d05d70359377282c3c7de3c4f55ca44317e690b",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    },
+    {
+      "sha": "c960d9a3509a703dc3d75f4b6e26b3234cae44e8",
+      "prs": [
+        {
+          "number": 122,
+          "state": "closed",
+          "merged": "2026-11-30T13:49:10Z",
+          "head": "3e706561c3d64671ca9fc9102661b30057821707"
+        }
+      ]
+    }
+  ],
+  "pr_evidence": [
+    {
+      "number": 123,
+      "state": "closed",
+      "merged": "2026-11-30T14:36:25Z",
+      "head": "fd4fcbed8125fb5bf627c8e60b05ba961ba9a635",
+      "suites_count": 31,
+      "security_suites": [
+        {
+          "position": 31,
+          "id": 125591104175,
+          "app": "github-advanced-security",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "codeql_runs": [
+        {
+          "id": 141897969667,
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T13:54:23Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/runs/141897969667",
+          "app": "github-advanced-security"
+        },
+        {
+          "id": 141896888840,
+          "name": "CodeQL (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T13:54:40Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46432851691/job/141896888840",
+          "app": "github-actions"
+        },
+        {
+          "id": 141896888762,
+          "name": "CodeQL (javascript-typescript)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T13:54:30Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46432851691/job/141896888762",
+          "app": "github-actions"
+        }
+      ],
+      "check_runs_total": 34
+    },
+    {
+      "number": 130,
+      "state": "closed",
+      "merged": "2026-11-30T13:49:30Z",
+      "head": "25facad50573e390813888a208b917bb10639b8e",
+      "suites_count": 32,
+      "security_suites": [
+        {
+          "position": 32,
+          "id": 125431510085,
+          "app": "github-advanced-security",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "codeql_runs": [
+        {
+          "id": 141693654774,
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T07:20:05Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/runs/141693654774",
+          "app": "github-advanced-security"
+        },
+        {
+          "id": 141693281488,
+          "name": "CodeQL (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T07:20:13Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46372787114/job/141693281488",
+          "app": "github-actions"
+        },
+        {
+          "id": 141693281413,
+          "name": "CodeQL (javascript-typescript)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T07:20:14Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46372787114/job/141693281413",
+          "app": "github-actions"
+        }
+      ],
+      "check_runs_total": 36
+    },
+    {
+      "number": 122,
+      "state": "closed",
+      "merged": "2026-11-30T13:49:10Z",
+      "head": "3e706561c3d64671ca9fc9102661b30057821707",
+      "suites_count": 32,
+      "security_suites": [
+        {
+          "position": 32,
+          "id": 125348692745,
+          "app": "github-advanced-security",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "codeql_runs": [
+        {
+          "id": 141591670358,
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T02:25:32Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/runs/141591670358",
+          "app": "github-advanced-security"
+        },
+        {
+          "id": 141591329728,
+          "name": "CodeQL (javascript-typescript)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T02:25:42Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46340675630/job/141591329728",
+          "app": "github-actions"
+        },
+        {
+          "id": 141591329632,
+          "name": "CodeQL (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T02:25:40Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46340675630/job/141591329632",
+          "app": "github-actions"
+        }
+      ],
+      "check_runs_total": 39
+    },
+    {
+      "number": 131,
+      "state": "closed",
+      "merged": "2026-11-30T13:38:11Z",
+      "head": "aa6c506661947c6256349d4ddf15f0f74bdb2783",
+      "suites_count": 31,
+      "security_suites": [
+        {
+          "position": 31,
+          "id": 125504372674,
+          "app": "github-advanced-security",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "codeql_runs": [
+        {
+          "id": 141785986975,
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T10:30:41Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/runs/141785986975",
+          "app": "github-advanced-security"
+        },
+        {
+          "id": 141785478923,
+          "name": "CodeQL (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T10:30:50Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46400513243/job/141785478923",
+          "app": "github-actions"
+        },
+        {
+          "id": 141785478699,
+          "name": "CodeQL (javascript-typescript)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T10:30:48Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46400513243/job/141785478699",
+          "app": "github-actions"
+        }
+      ],
+      "check_runs_total": 35
+    },
+    {
+      "number": 132,
+      "state": "closed",
+      "merged": "2026-11-30T13:37:16Z",
+      "head": "785048f9fa74e4c5a022d0f48d7790aed7c31fff",
+      "suites_count": 31,
+      "security_suites": [
+        {
+          "position": 31,
+          "id": 125575966779,
+          "app": "github-advanced-security",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "codeql_runs": [
+        {
+          "id": 141877887248,
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T13:20:38Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/runs/141877887248",
+          "app": "github-advanced-security"
+        },
+        {
+          "id": 141877314942,
+          "name": "CodeQL (javascript-typescript)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T13:20:54Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46427257061/job/141877314942",
+          "app": "github-actions"
+        },
+        {
+          "id": 141877314615,
+          "name": "CodeQL (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T13:20:46Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46427257061/job/141877314615",
+          "app": "github-actions"
+        }
+      ],
+      "check_runs_total": 35
+    },
+    {
+      "number": 129,
+      "state": "closed",
+      "merged": "2026-11-30T04:18:04Z",
+      "head": "d404204d9dcdd98aa31e7edce9e19acadd2eda42",
+      "suites_count": 31,
+      "security_suites": [
+        {
+          "position": 31,
+          "id": 125376870251,
+          "app": "github-advanced-security",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "codeql_runs": [
+        {
+          "id": 141626915692,
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T04:13:10Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/runs/141626915692",
+          "app": "github-advanced-security"
+        },
+        {
+          "id": 141626554002,
+          "name": "CodeQL (javascript-typescript)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T04:13:18Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46351720010/job/141626554002",
+          "app": "github-actions"
+        },
+        {
+          "id": 141626553896,
+          "name": "CodeQL (python)",
+          "status": "completed",
+          "conclusion": "success",
+          "completed": "2026-11-30T04:13:24Z",
+          "url": "https://github.com/edithatogo/aegisworkbench/actions/runs/46351720010/job/141626553896",
+          "app": "github-actions"
+        }
+      ],
+      "check_runs_total": 35
+    }
+  ],
+  "result": {
+    "commits_sampled": 30,
+    "unique_merged_prs": 6,
+    "completed_security_suites_within_first30": 0,
+    "completed_security_suites_all_pages": 6,
+    "both_codeql_language_jobs_success_before_merge": 6
+  },
+  "disposition": "Confirmed SAST history detection false positive caused by unpaginated first-30 check-suite query. No scanner or security check is suppressed or modified."
+}
