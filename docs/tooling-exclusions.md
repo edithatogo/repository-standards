@@ -49,6 +49,28 @@ replacement path. Record the decision before relying on the paid feature.
 An exception does not add a mandatory human PR review or a paid dependency to
 universal starters. The existence of this process does not approve spending.
 
-Issue [#70](https://github.com/edithatogo/repository-standards/issues/70) remains
-open until the applicable starter configurations and any existing exceptions
-are checked against current evidence.
+## Admission and review procedure
+
+For any new or materially changed mandatory tool, record the exact feature,
+version or provider plan, applicable repository visibility, durable free
+entitlement or open-source licence, evidence URL and observation date, coverage
+benefit, maintenance risk, and next review date. For a reusable workflow or
+starter, inspect its direct dependencies, pinned callers/actions, installation
+commands and inherited configuration; record unresolved nested dependencies
+and external settings separately. A paid or trial-only feature is rejected for
+the universal baseline even if a repository-specific exception exists. Unknown
+or stale evidence is a hold, not a free entitlement. A successful upload or a
+public repository alone does not prove an account's billing plan.
+
+Review repository-specific exceptions against the same policy before use; an
+expired, unapproved or unscoped exception cannot authorize adoption. Record
+rejection, hold, or approved repository-specific use with a review date. Do
+not remove an existing required security, coverage or CI check to make a cost
+assessment pass: coordinate a qualified replacement with its control owner.
+This is an evidence-review procedure, not an automated enforcement claim.
+
+The [Wave 1 evidence and dispositions](../conductor/wave1-tooling-scorecard-20261201.md)
+record the current starter and registry observations for
+[#70](https://github.com/edithatogo/repository-standards/issues/70). Provider
+entitlements, nested third-party behavior and future changes remain distinct
+from the bounded source audit.
