@@ -23,6 +23,11 @@ class UniversalHealthTests(unittest.TestCase):
         self.assertIn('yamllint --strict', script)
         self.assertIn('set -euo pipefail', script)
         self.assertIn('git ls-files -z', script)
+        self.assertIn('cd "$scratch/markdown" && markdownlint-cli2 --no-globs', script)
+        self.assertIn('cp -- "$path" "$scratch/markdown/$path"', script)
+        canary = (ROOT / '.github/workflows/universal-health-canary.yml').read_text()
+        self.assertIn('.markdownlint-cli2.cjs', canary)
+        self.assertIn('Repository configuration must not execute', canary)
 
     def test_installation_pins_and_read_only_canary(self):
         install = (ACTION / 'install.sh').read_text()

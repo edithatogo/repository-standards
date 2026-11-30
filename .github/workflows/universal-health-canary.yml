@@ -39,6 +39,7 @@ jobs:
               steps:
                 - run: echo ok
           YAML
+          printf 'throw new Error("Repository configuration must not execute");\n' > "$fixture/.markdownlint-cli2.cjs"
           git -C "$fixture" add .
       - uses: ./.github/actions/universal-health
         with:

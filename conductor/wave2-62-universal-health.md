@@ -51,3 +51,16 @@ not a tool pass or evidence that the extraction repair was exercised. Add
 fixed tool labels to the install log to identify the precise retrieval
 boundary; retain the checksums and fail-closed behavior. Do not weaken
 checks, suppress downloads or claim runtime qualification from static tests.
+
+## Review correction
+
+The first clean/negative synthetic canary passed at `0bffb295248d839fdbb9ddb2590296bcb85e7a78`
+([job](https://github.com/edithatogo/repository-standards/actions/runs/46512063520/job/142177734016)).
+Automated review correctly identified Markdown CLI's executable per-directory
+configuration. Run Markdown lint only on copies of tracked Markdown in a fresh
+scratch directory, with literal file arguments. Reject tracked paths resolving
+outside the checkout. The synthetic fixture now includes a JavaScript config
+that throws if executed; it must remain inert. Central default Markdown rules
+apply; repository-specific config is not silently executed. Consumer-specific
+exceptions still need a separately validated data-only policy. Requalify the
+changed head, including the actual positive/negative canary.
