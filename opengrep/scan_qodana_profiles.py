@@ -35,6 +35,7 @@ APPROVED_TRANSFORM = {
     "derived_sha256": "d5410e6ed8706a1e841b2ba74faefa293621b878229dbaa1c1dbaa7485a57502",
     "tested_engines": ["1.33.1", "2.0.0"],
 }
+APPROVED_TRANSFORMS = [APPROVED_TRANSFORM, shared.PYTHON_TRANSFORM]
 # This contract belongs to the qualified, immutable source revision above.
 PROFILE_CONTRACTS = {
     "python": (68, {"python"}, {".py", ".pyi"}),
@@ -103,15 +104,11 @@ def _expected_license(path: str) -> str:
 
 
 def _verify_transforms(transforms: object, rules: list[dict]) -> None:
-    if (transforms != [APPROVED_TRANSFORM]
-            or type(transforms[0]["occurrences"]) is not int):
+    if (transforms != APPROVED_TRANSFORMS
+            or any(type(transform["occurrences"]) is not int for transform in transforms)):
         raise QualificationError("Missing or unqualified compatibility transformation")
-    original = next((rule for rule in rules if rule["id"] == APPROVED_TRANSFORM["rule_id"]), None)
-    if (original is None or original["path"] != APPROVED_TRANSFORM["path"]
-            or original["git_blob_sha1"] != APPROVED_TRANSFORM["original_git_blob_sha1"]
-            or original["sha256"] != APPROVED_TRANSFORM["original_sha256"]
-            or original["languages"] != ["csharp"]):
-        raise QualificationError("Compatibility transformation is not bound to its original rule")
+    for transform in transforms:
+        shared.verify_transform_binding(transform, rules)
 
 
 def verify_bundle(root: Path = BUNDLE) -> dict:
@@ -190,7 +187,8 @@ def verify_bundle(root: Path = BUNDLE) -> dict:
             ids = _unique_strings(profile["rule_ids"])
             blocked = _unique_strings(profile["blocked_rule_ids"], empty=True)
             expected = {rule["id"] for rule in rules if set(rule["languages"]) <= languages}
-            expected_transforms = {APPROVED_TRANSFORM["name"]} if name == "csharp" else set()
+            expected_transforms = {transform["name"] for transform in APPROVED_TRANSFORMS
+                                   if transform["rule_id"] in ids}
             if (len(ids) != count or ids != expected or assigned & ids
                     or _unique_strings(profile["languages"]) != languages
                     or _unique_strings(profile["extensions"]) != extensions
@@ -262,36 +260,15 @@ def select_profiles(manifest: dict, targets: list[str],
 
 def stage_profile(bundle: Path, destination: Path, rules: list[dict],
                   transforms: list[dict] | None = None) -> list[dict]:
-    """Verify originals before applying the single approved temporary derivative."""
-    selected_transform = any(rule["id"] == APPROVED_TRANSFORM["rule_id"] for rule in rules)
-    if transforms is not None and transforms != [APPROVED_TRANSFORM]:
+    """Verify originals before applying only the selected approved derivatives."""
+    identifiers = {rule["id"] for rule in rules}
+    selected_transforms = [transform for transform in APPROVED_TRANSFORMS if transform["rule_id"] in identifiers]
+    if transforms is not None and (transforms != APPROVED_TRANSFORMS
+                                   or any(type(transform["occurrences"]) is not int for transform in transforms)):
         raise QualificationError("Unqualified staging transformation")
-    if selected_transform:
-        _verify_transforms(transforms, rules)
-    applied = []
-    destination.mkdir(mode=0o700, parents=True)
-    for rule in rules:
-        content = shared.regular_file(bundle, rule["path"]).read_bytes()
-        target = destination.joinpath(*PurePosixPath(rule["path"]).parts)
-        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        target.write_bytes(content)
-        _verify_record(destination, rule)
-        if rule["id"] == APPROVED_TRANSFORM["rule_id"]:
-            before = APPROVED_TRANSFORM["before"].encode("utf-8")
-            after = APPROVED_TRANSFORM["after"].encode("utf-8")
-            if content.count(before) != 1:
-                raise QualificationError("Compatibility transformation requires exactly one original line")
-            target.write_bytes(content.replace(before, after, 1))
-            _verify_record(destination, {
-                "path": rule["path"],
-                "git_blob_sha1": APPROVED_TRANSFORM["derived_git_blob_sha1"],
-                "sha256": APPROVED_TRANSFORM["derived_sha256"],
-            })
-            applied.append({key: APPROVED_TRANSFORM[key] for key in (
-                "name", "rule_id", "original_git_blob_sha1", "original_sha256",
-                "derived_git_blob_sha1", "derived_sha256",
-            )})
-    return applied
+    if selected_transforms and transforms is None:
+        raise QualificationError("Missing compatibility transformation for the selected profile")
+    return shared.stage_rules(bundle, destination, rules, selected_transforms)
 
 
 def profile_command(engine: Path, bundle: Path, config: Path, targets: list[str]) -> list[str]:
@@ -346,6 +323,10 @@ def run_profiles(*, bundle: Path, manifest: dict, root: Path, selected: dict[str
                     profile_command(engine, bundle, config, targets), cwd=root, env=env,
                     stdout=report, stderr=diagnostics, timeout=600,
                 )
+            try:
+                notices = shared.read_diagnostics(diagnostic_path, engine_version)
+            except QualificationError as exc:
+                raise QualificationError(f"Profile {name} failed diagnostics: {exc}") from exc
             if report_path.stat().st_size > 64 * 1024 * 1024:
                 raise QualificationError("Scanner report exceeds the bounded receipt budget")
             data = json.loads(report_path.read_text(encoding="utf-8"))
@@ -354,6 +335,7 @@ def run_profiles(*, bundle: Path, manifest: dict, root: Path, selected: dict[str
                 exit_code=scan.returncode, engine_version=engine_version,
             )
             receipts[name]["compatibility_transforms"] = applied
+            receipts[name]["accepted_option_notices"] = notices
     return receipts
 
 
@@ -393,12 +375,14 @@ def main(argv: list[str] | None = None) -> int:
                    OPENGREP_ENABLE_VERSION_CHECK="0", SEMGREP_ENABLE_VERSION_CHECK="0")
         for key in ("SEMGREP_APP_TOKEN", "OPENGREP_APP_TOKEN"):
             env.pop(key, None)
-        version = subprocess.run(
+        version_result = subprocess.run(
             [str(args.engine), "--version"], env=env, check=True,
             capture_output=True, text=True, timeout=30,
-        ).stdout.strip()
+        )
+        version = version_result.stdout.strip()
         if version != args.engine_version:
             raise QualificationError("Engine version differs from the caller's qualified pin")
+        version_notices = shared.qualify_diagnostics(version_result.stderr or "", version)
         receipts = run_profiles(
             bundle=BUNDLE, manifest=manifest, root=root, selected=selected,
             engine=args.engine, engine_version=version, env=env,
@@ -412,6 +396,9 @@ def main(argv: list[str] | None = None) -> int:
             "scanned_files": sum(item["scanned_files"] for item in receipts.values()),
             "rules_loaded": sum(item["rules_loaded"] for item in receipts.values()),
             "advisory_findings": sum(item["advisory_findings"] for item in receipts.values()),
+            "accepted_option_notices": version_notices + sum(
+                item["accepted_option_notices"] for item in receipts.values()
+            ),
             "analysis_errors": 0, "historical_registry_parity": "unavailable",
             "semantic_detection_coverage": "not_established",
         }, sort_keys=True))

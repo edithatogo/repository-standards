@@ -1,0 +1,635 @@
+{
+  "frozen_transform_json_sha256": "4195654fa600f47443717ab34681e85416d7ffcd4beafc280d5384623b537c2a",
+  "harness_schema_correction": "The initial harness checked each actual process exit code, engine/rule/target identities and diagnostics, then raised KeyError on the native finding's absent CLI-only severity field. The native report was preserved; final receipt qualification read those unchanged reports without running the scanners again. The native engine_kind is checked and severity remains bound to the unchanged YAML.",
+  "input_manifest_sha256": "94a8e79d75d265e43695025463641f4f52e6aedee9fc0bd49ffd0cb031093d06",
+  "inputs": [
+    {
+      "description": "Listed os method system with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-system-star.py",
+      "sha256": "01fe3576bb045152f636b07cae39ad78ba64d92900416dc31f10afd47def8dfc",
+      "source": "import os\nos.system(\"*\")\n"
+    },
+    {
+      "description": "Listed os method system with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-system-question.py",
+      "sha256": "fbd3afb3b4e2e2841a552b8e78c34c5ffc4f406f133495b5de3f50747c344eeb",
+      "source": "import os\nos.system(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen-star.py",
+      "sha256": "0758cfef28bf39188cfbe8c98a9d2778cd7c6d340b2df2976572703ff8dd1f5e",
+      "source": "import os\nos.popen(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen-question.py",
+      "sha256": "3fdefe54a7ab6bec64153f0359f59169e564fb904bbb58e1890a86f2cfc79c1f",
+      "source": "import os\nos.popen(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen2 with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen2-star.py",
+      "sha256": "35e632c3a299d2d542aded9333936f4e13f54af91b273b2b5c0f143a31d6cb5f",
+      "source": "import os\nos.popen2(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen2 with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen2-question.py",
+      "sha256": "fa34988091aa16e31991a4a7225a42277e7f2a3c744bbfe0b6d6ce464af28f0c",
+      "source": "import os\nos.popen2(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen3 with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen3-star.py",
+      "sha256": "1094a7ba47cfd8cd5411a1e470c5eacb78ba31c4b465c85d4b945ac61938e3ae",
+      "source": "import os\nos.popen3(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen3 with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen3-question.py",
+      "sha256": "c913bee97db19c74140d8a20dea49a40dca7f938e85cb2473847376ee0894371",
+      "source": "import os\nos.popen3(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen4 with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen4-star.py",
+      "sha256": "9099688923df5fff9025bd50e7bd2c2c75e1970a403b1e44e0973cc151866a9b",
+      "source": "import os\nos.popen4(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen4 with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen4-question.py",
+      "sha256": "173e1da3afeac1bd2c98901dd3e6d96cc2554ceedaa722c8c7efa80013ade965",
+      "source": "import os\nos.popen4(\"?\")\n"
+    },
+    {
+      "description": "Popen shell=True with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-popen-star.py",
+      "sha256": "fd0cb11cc7cf106809e8200606fc00468d4305926dadfd3f30e3747d3616b173",
+      "source": "import subprocess\nsubprocess.Popen(\"*\", shell=True)\n"
+    },
+    {
+      "description": "Popen shell=True with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-popen-question.py",
+      "sha256": "79128e4f0d4c9299d50ec948c0c2bdb1f729d99fd20a35c662e9cb00e6dcc1d7",
+      "source": "import subprocess\nsubprocess.Popen(\"?\", shell=True)\n"
+    },
+    {
+      "description": "Unselected os method with wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-os-unselected.py",
+      "sha256": "0c0f5d80864c9fddfe86a5eaadd5a21ea019744056ba82ea5a069d00781b4b90",
+      "source": "import os\nos.stat(\"*\")\n"
+    },
+    {
+      "description": "Selected os method without wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-os-no-wildcard.py",
+      "sha256": "4e534e5a74b0518838d3ae26593707f40d20e025f6ed3fa1d6b4df7941ee211e",
+      "source": "import os\nos.system(\"ordinary\")\n"
+    },
+    {
+      "description": "Popen shell=False with wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-popen-shell-false.py",
+      "sha256": "dd0f1f7133575403ceb9a3dc15c560584f935baa2186d6290438725cf9183a6c",
+      "source": "import subprocess\nsubprocess.Popen(\"*\", shell=False)\n"
+    },
+    {
+      "description": "Popen without wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-popen-no-wildcard.py",
+      "sha256": "680fad5867af9f9b8981b24a58746cebc7d48b44f1efada3582819ba95f09ae7",
+      "source": "import subprocess\nsubprocess.Popen(\"ordinary\", shell=True)\n"
+    },
+    {
+      "description": "Original unanchored regex prefix behavior",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-regex-prefix.py",
+      "sha256": "d44cda4cc53d48b3fad55426df246c894d553ebd7204552b76886bd5429e3ab2",
+      "source": "import os\nos.systematic(\"*\")\n"
+    },
+    {
+      "description": "Selected inner call inside original excluded os.spawnvp context",
+      "expected_matches": 0,
+      "path": "fixtures/negative-os-spawnvp-context.py",
+      "sha256": "8000b5edc625b36bdbaacbb1f3aa16826496f92d1ff0ea20144fc17676dff2a7",
+      "source": "import os\nos.spawnvp(0, \"ordinary\", [os.system(\"*\")])\n"
+    }
+  ],
+  "limitations": [
+    "This establishes only the enumerated literal match outcomes, not full vulnerability sensitivity or specificity.",
+    "The standalone 1.33.1 wrapper does not emit the original ignored-field warning; source/derivative integrity remains necessary in addition to stderr qualification."
+  ],
+  "original_rule_diagnostic_controls": [
+    {
+      "engine": "1.33.1",
+      "ignored_rule_field_warning": false,
+      "report_sha256": "d565ac1b8035e23ff88f4a91e6ba40a3f577cffbbafc692ebe266557c4aa3c3a",
+      "reported_errors": [],
+      "skipped_rules": [],
+      "stderr_sha256": "8e53601265e5a893bb4644def0ec21a6c70b2198ba40538a03126bb1c8d85035"
+    },
+    {
+      "engine": "2.0.0",
+      "ignored_rule_field_warning": true,
+      "report_sha256": "911d72841cd4ef392ff914e825dde664a45d9410ab3d07bd5991b0e4b291f9af",
+      "reported_errors": [],
+      "skipped_rules": [],
+      "stderr_sha256": "177fdaeff7581cbd424f13f629a156b44fe5549af1a5055afd733119cad2548f"
+    },
+    {
+      "engine": "native-1.33.1",
+      "ignored_rule_field_warning": true,
+      "report_sha256": "9169dae8d8725d1ee658090d2926e0a5aec7fed2b79cdc9578d7e90e3298b433",
+      "reported_errors": [],
+      "skipped_rules": [],
+      "stderr_sha256": "a218b978cac303d2efe546aca8d7e28e281f7c45b9673f5040621b2ef2fbf410"
+    }
+  ],
+  "parsed_yaml_equivalence": {
+    "only_change": "Move the original X selector into valid $X schema inside the os alternative; preserve every other parsed field and pattern.",
+    "passed": true
+  },
+  "qualification_runtime": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "recorded_at_utc": "2026-11-30T06:30:05.653137+00:00",
+  "runs": [
+    {
+      "analysis_errors": 0,
+      "command": [
+        "/workspace/scratch/abb87169b50a/opengrep-1.33.1",
+        "scan",
+        "--json",
+        "--strict",
+        "--time",
+        "--verbose",
+        "--disable-version-check",
+        "--no-rewrite-rule-ids",
+        "--config",
+        "/workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/derived.yml",
+        "--no-git-ignore",
+        "--x-ignore-semgrepignore-files",
+        "--jobs",
+        "1",
+        "--",
+        "fixtures/positive-os-system-star.py",
+        "fixtures/positive-os-system-question.py",
+        "fixtures/positive-os-popen-star.py",
+        "fixtures/positive-os-popen-question.py",
+        "fixtures/positive-os-popen2-star.py",
+        "fixtures/positive-os-popen2-question.py",
+        "fixtures/positive-os-popen3-star.py",
+        "fixtures/positive-os-popen3-question.py",
+        "fixtures/positive-os-popen4-star.py",
+        "fixtures/positive-os-popen4-question.py",
+        "fixtures/positive-popen-star.py",
+        "fixtures/positive-popen-question.py",
+        "fixtures/negative-os-unselected.py",
+        "fixtures/negative-os-no-wildcard.py",
+        "fixtures/negative-popen-shell-false.py",
+        "fixtures/negative-popen-no-wildcard.py",
+        "fixtures/positive-os-regex-prefix.py",
+        "fixtures/negative-os-spawnvp-context.py"
+      ],
+      "engine": "standalone-1.33.1",
+      "engine_path": "/workspace/scratch/abb87169b50a/opengrep-1.33.1",
+      "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+      "engine_version": "1.33.1",
+      "exact_target_set_verified": true,
+      "exit_code": 0,
+      "finding_severity_source": "finding JSON and original/derived YAML",
+      "ignored_rule_field_warning": false,
+      "intended_files": 18,
+      "native_skipped_path_field_present": null,
+      "negative_cases": 5,
+      "option_only_notices": [
+        "!!! You're using one or more options starting with '--x-'. These options are not part of the opengrep API. They will change or will be removed without notice !!!"
+      ],
+      "outcomes": [
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-system-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-system-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen2-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen2-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen3-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen3-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen4-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen4-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-popen-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-popen-question.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-unselected.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-no-wildcard.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-popen-shell-false.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-popen-no-wildcard.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-regex-prefix.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-spawnvp-context.py"
+        }
+      ],
+      "positive_cases": 13,
+      "report_path": "results/standalone-1.33.1/report.json",
+      "report_sha256": "bf87634036cb2ddca48b7efd3d75ed735e28d877b9b6e3eaa921f7f5217e29ac",
+      "rule_ids": [
+        "python_exec_rule-linux-command-wildcard-injection"
+      ],
+      "rules_loaded": 1,
+      "scanned_files": 18,
+      "skipped_rules": [],
+      "stderr_path": "results/standalone-1.33.1/stderr.txt",
+      "stderr_sha256": "cdbc1fe3647d39ed2d1498ae003139b866466ba62dc95b2788a08548cd0aa9b6",
+      "total_matches": 13
+    },
+    {
+      "analysis_errors": 0,
+      "command": [
+        "/workspace/scratch/abb87169b50a/opengrep-2.0.0",
+        "scan",
+        "--json",
+        "--strict",
+        "--time",
+        "--verbose",
+        "--disable-version-check",
+        "--no-rewrite-rule-ids",
+        "--config",
+        "/workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/derived.yml",
+        "--no-git-ignore",
+        "--x-ignore-semgrepignore-files",
+        "--jobs",
+        "1",
+        "--",
+        "fixtures/positive-os-system-star.py",
+        "fixtures/positive-os-system-question.py",
+        "fixtures/positive-os-popen-star.py",
+        "fixtures/positive-os-popen-question.py",
+        "fixtures/positive-os-popen2-star.py",
+        "fixtures/positive-os-popen2-question.py",
+        "fixtures/positive-os-popen3-star.py",
+        "fixtures/positive-os-popen3-question.py",
+        "fixtures/positive-os-popen4-star.py",
+        "fixtures/positive-os-popen4-question.py",
+        "fixtures/positive-popen-star.py",
+        "fixtures/positive-popen-question.py",
+        "fixtures/negative-os-unselected.py",
+        "fixtures/negative-os-no-wildcard.py",
+        "fixtures/negative-popen-shell-false.py",
+        "fixtures/negative-popen-no-wildcard.py",
+        "fixtures/positive-os-regex-prefix.py",
+        "fixtures/negative-os-spawnvp-context.py"
+      ],
+      "engine": "standalone-2.0.0",
+      "engine_path": "/workspace/scratch/abb87169b50a/opengrep-2.0.0",
+      "engine_sha256": "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0",
+      "engine_version": "2.0.0",
+      "exact_target_set_verified": true,
+      "exit_code": 0,
+      "finding_severity_source": "finding JSON and original/derived YAML",
+      "ignored_rule_field_warning": false,
+      "intended_files": 18,
+      "native_skipped_path_field_present": null,
+      "negative_cases": 5,
+      "option_only_notices": [
+        "!!! You're using one or more options starting with '--x-'. These options are not part of the opengrep API. They will change or will be removed without notice !!!",
+        "--disable-version-check is not supported by opengrep and has no effect"
+      ],
+      "outcomes": [
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-system-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-system-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen2-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen2-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen3-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen3-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen4-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen4-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-popen-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-popen-question.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-unselected.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-no-wildcard.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-popen-shell-false.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-popen-no-wildcard.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-regex-prefix.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-spawnvp-context.py"
+        }
+      ],
+      "positive_cases": 13,
+      "report_path": "results/standalone-2.0.0/report.json",
+      "report_sha256": "110b8fec52e22825e24a6805e61c8269a2106a36e84fbbb172fceb081d3d756b",
+      "rule_ids": [
+        "python_exec_rule-linux-command-wildcard-injection"
+      ],
+      "rules_loaded": 1,
+      "scanned_files": 18,
+      "skipped_rules": [],
+      "stderr_path": "results/standalone-2.0.0/stderr.txt",
+      "stderr_sha256": "50e80b733a2942ab5b2a9d56124661df9f3c50a3d3a816767868171436861e4f",
+      "total_matches": 13
+    },
+    {
+      "analysis_errors": 0,
+      "command": [
+        "/workspace/scratch/abb87169b50a/qualified-native-opengrep/opengrep-core",
+        "-rules",
+        "/workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/derived.yml",
+        "-targets",
+        "/workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/results/native-1.33.1/targets.json",
+        "-json_nodots",
+        "-strict",
+        "-fast",
+        "-j",
+        "1"
+      ],
+      "engine": "native-1.33.1",
+      "engine_path": "/workspace/scratch/abb87169b50a/qualified-native-opengrep/opengrep-core",
+      "engine_sha256": "76aedaf02c5757fea4e6a0b257cb8e79cd9d04589b2b8fb9c808b2a77ad046bf",
+      "engine_version": "1.33.1",
+      "exact_target_set_verified": true,
+      "exit_code": 0,
+      "finding_severity_source": "original and derived YAML (native JSON omits severity)",
+      "ignored_rule_field_warning": false,
+      "intended_files": 18,
+      "native_skipped_path_field_present": false,
+      "negative_cases": 5,
+      "option_only_notices": [],
+      "outcomes": [
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-system-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-system-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen2-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen2-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen3-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen3-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen4-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-popen4-question.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-popen-star.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-popen-question.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-unselected.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-no-wildcard.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-popen-shell-false.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-popen-no-wildcard.py"
+        },
+        {
+          "expected_matches": 1,
+          "observed_matches": 1,
+          "path": "fixtures/positive-os-regex-prefix.py"
+        },
+        {
+          "expected_matches": 0,
+          "observed_matches": 0,
+          "path": "fixtures/negative-os-spawnvp-context.py"
+        }
+      ],
+      "positive_cases": 13,
+      "report_path": "results/native-1.33.1/report.json",
+      "report_sha256": "a3f5770afda22f32f08d6d37fbe4b563684c5943e701eca81ab03694744b80ff",
+      "rule_ids": [
+        "python_exec_rule-linux-command-wildcard-injection"
+      ],
+      "rules_loaded": 1,
+      "scanned_files": 18,
+      "skipped_rules": [],
+      "stderr_path": "results/native-1.33.1/stderr.txt",
+      "stderr_sha256": "cc27b836c067d0dce3d97d3d4d2d6f78d32a9e50588b923857ebe64067f58424",
+      "total_matches": 13
+    }
+  ],
+  "schema_version": 1,
+  "scope": "One derived rule on 18 literal Python scanner inputs. No input was imported or executed. No application source was scanned.",
+  "status": "passed",
+  "transform": {
+    "after": "    patterns:\n      - pattern-either:\n          - patterns:\n              - pattern: |-\n                  os.$X(\"$CMD\", ...)\n              - metavariable-regex:\n                  metavariable: $X\n                  regex: \"(system|popen|popen2|popen3|popen4)\"\n          - pattern: |-\n              subprocess.Popen(\"$CMD\", shell=True, ...)\n      - metavariable-regex:\n          metavariable: $CMD\n          regex: '(.*?)(\\*|\\?)'\n      - pattern-not-inside: |-\n          os.spawnvp(...)\n",
+    "before": "    patterns:\n      - pattern-either:\n          - pattern: |-\n              os.$X(\"$CMD\", ...)\n          - pattern: |-\n              subprocess.Popen(\"$CMD\", shell=True, ...)\n      - metavariable-regex:\n          metavariable: $CMD\n          regex: '(.*?)(\\*|\\?)'\n      - pattern-not-inside: |-\n          os.spawnvp(...)\n    metavariable-regex:\n      X: \"(system|popen|popen2|popen3|popen4)\"\n",
+    "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+    "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+    "name": "python-wildcard-call-selector",
+    "occurrences": 1,
+    "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+    "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+    "path": "python/exec/rule-linux-command-wildcard-injection.yml",
+    "rule_id": "python_exec_rule-linux-command-wildcard-injection",
+    "tested_engines": [
+      "1.33.1",
+      "2.0.0"
+    ]
+  },
+  "yaml_parser_version": "6.0.3"
+}

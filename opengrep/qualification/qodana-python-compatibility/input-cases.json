@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "description": "Listed os method system with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-system-star.py",
+      "sha256": "01fe3576bb045152f636b07cae39ad78ba64d92900416dc31f10afd47def8dfc",
+      "source": "import os\nos.system(\"*\")\n"
+    },
+    {
+      "description": "Listed os method system with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-system-question.py",
+      "sha256": "fbd3afb3b4e2e2841a552b8e78c34c5ffc4f406f133495b5de3f50747c344eeb",
+      "source": "import os\nos.system(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen-star.py",
+      "sha256": "0758cfef28bf39188cfbe8c98a9d2778cd7c6d340b2df2976572703ff8dd1f5e",
+      "source": "import os\nos.popen(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen-question.py",
+      "sha256": "3fdefe54a7ab6bec64153f0359f59169e564fb904bbb58e1890a86f2cfc79c1f",
+      "source": "import os\nos.popen(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen2 with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen2-star.py",
+      "sha256": "35e632c3a299d2d542aded9333936f4e13f54af91b273b2b5c0f143a31d6cb5f",
+      "source": "import os\nos.popen2(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen2 with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen2-question.py",
+      "sha256": "fa34988091aa16e31991a4a7225a42277e7f2a3c744bbfe0b6d6ce464af28f0c",
+      "source": "import os\nos.popen2(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen3 with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen3-star.py",
+      "sha256": "1094a7ba47cfd8cd5411a1e470c5eacb78ba31c4b465c85d4b945ac61938e3ae",
+      "source": "import os\nos.popen3(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen3 with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen3-question.py",
+      "sha256": "c913bee97db19c74140d8a20dea49a40dca7f938e85cb2473847376ee0894371",
+      "source": "import os\nos.popen3(\"?\")\n"
+    },
+    {
+      "description": "Listed os method popen4 with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen4-star.py",
+      "sha256": "9099688923df5fff9025bd50e7bd2c2c75e1970a403b1e44e0973cc151866a9b",
+      "source": "import os\nos.popen4(\"*\")\n"
+    },
+    {
+      "description": "Listed os method popen4 with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-popen4-question.py",
+      "sha256": "173e1da3afeac1bd2c98901dd3e6d96cc2554ceedaa722c8c7efa80013ade965",
+      "source": "import os\nos.popen4(\"?\")\n"
+    },
+    {
+      "description": "Popen shell=True with literal *",
+      "expected_matches": 1,
+      "path": "fixtures/positive-popen-star.py",
+      "sha256": "fd0cb11cc7cf106809e8200606fc00468d4305926dadfd3f30e3747d3616b173",
+      "source": "import subprocess\nsubprocess.Popen(\"*\", shell=True)\n"
+    },
+    {
+      "description": "Popen shell=True with literal ?",
+      "expected_matches": 1,
+      "path": "fixtures/positive-popen-question.py",
+      "sha256": "79128e4f0d4c9299d50ec948c0c2bdb1f729d99fd20a35c662e9cb00e6dcc1d7",
+      "source": "import subprocess\nsubprocess.Popen(\"?\", shell=True)\n"
+    },
+    {
+      "description": "Unselected os method with wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-os-unselected.py",
+      "sha256": "0c0f5d80864c9fddfe86a5eaadd5a21ea019744056ba82ea5a069d00781b4b90",
+      "source": "import os\nos.stat(\"*\")\n"
+    },
+    {
+      "description": "Selected os method without wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-os-no-wildcard.py",
+      "sha256": "4e534e5a74b0518838d3ae26593707f40d20e025f6ed3fa1d6b4df7941ee211e",
+      "source": "import os\nos.system(\"ordinary\")\n"
+    },
+    {
+      "description": "Popen shell=False with wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-popen-shell-false.py",
+      "sha256": "dd0f1f7133575403ceb9a3dc15c560584f935baa2186d6290438725cf9183a6c",
+      "source": "import subprocess\nsubprocess.Popen(\"*\", shell=False)\n"
+    },
+    {
+      "description": "Popen without wildcard",
+      "expected_matches": 0,
+      "path": "fixtures/negative-popen-no-wildcard.py",
+      "sha256": "680fad5867af9f9b8981b24a58746cebc7d48b44f1efada3582819ba95f09ae7",
+      "source": "import subprocess\nsubprocess.Popen(\"ordinary\", shell=True)\n"
+    },
+    {
+      "description": "Original unanchored regex prefix behavior",
+      "expected_matches": 1,
+      "path": "fixtures/positive-os-regex-prefix.py",
+      "sha256": "d44cda4cc53d48b3fad55426df246c894d553ebd7204552b76886bd5429e3ab2",
+      "source": "import os\nos.systematic(\"*\")\n"
+    },
+    {
+      "description": "Selected inner call inside original excluded os.spawnvp context",
+      "expected_matches": 0,
+      "path": "fixtures/negative-os-spawnvp-context.py",
+      "sha256": "8000b5edc625b36bdbaacbb1f3aa16826496f92d1ff0ea20144fc17676dff2a7",
+      "source": "import os\nos.spawnvp(0, \"ordinary\", [os.system(\"*\")])\n"
+    }
+  ],
+  "expected_negative_cases": 5,
+  "expected_positive_cases": 13,
+  "schema_version": 1,
+  "scope": "Literal source files for static scanning only; never imported or executed"
+}

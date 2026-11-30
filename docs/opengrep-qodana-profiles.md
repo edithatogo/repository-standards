@@ -18,7 +18,7 @@ The repository's own licence does not replace any of those grants or conditions.
 
 | Profile | Unique original rules | Initial compatibility result |
 | --- | --- | --- |
-| `python` | 68 | Exact Python inventory previously qualified on 1.33.1 and receiving source |
+| `python` | 68 | Requires the recorded temporary wildcard-selector correction; original files remain intact |
 | `javascript-typescript` | 114 | Complete on ordinary JS, JSX, TS, TSX, MJS and CJS samples with 1.33.1 |
 | `c-cpp` | 62 | Complete on tested C/C++ source and headers with 1.33.1; the `.h++` gap is recorded below |
 | `csharp` | 30 | Complete on both engines with the recorded one-byte temporary compatibility transform |
@@ -52,13 +52,16 @@ For every selected qualified profile the runner:
 2. Builds its source inventory from literal Git-tracked paths, checks regular
    files and rejects source-directory escapes or symlinks.
 3. Stages only the profile's rule files in a temporary configuration tree.
-   Original bytes and IDs are retained, except for the explicitly recorded
-   one-byte C# expression correction with verified original and derived hashes.
+   Original IDs are retained. The explicitly recorded C# expression and Python
+   wildcard-selector corrections apply only to temporary copies with verified
+   original and derived hashes.
 4. Scans explicit targets with strict JSON/time/verbose receipts. The new runner
    disables Git and Semgrep ignore filtering for these explicit tracked paths;
    this does not discover untracked files or change any incumbent scanner.
 5. Requires exact version, loaded IDs, expected target coverage, finding
-   identities/severities, and empty error and skipped inventories.
+   identities/severities, empty error and skipped inventories, and qualified
+   scanner diagnostics. A warning about an ignored rule field fails even when
+   the JSON reports zero errors.
 
 The pinned engines expose `--x-ignore-semgrepignore-files` as an internal flag.
 Its use is bounded by exact executable hashes, actual compatibility execution
@@ -96,10 +99,47 @@ The measured exceptions are:
   extension, so a receiving scope containing it fails coverage instead of
   quietly losing the file.
 
-OpenGrep 2.0.0 warns that `--disable-version-check` has no effect. This known
-option warning is not classified as an analysis failure; the environment
-controls and structured report checks remain in force. No blanket stderr
-warning suppression or incomplete-analysis exception is added.
+The pinned CLIs emit an exact option notice for the internal `--x-` flag;
+2.0.0 also emits an exact notice that `--disable-version-check` has no effect.
+Only these version-bound, exact notice texts are permitted and counted. Other
+warnings, errors, ignored rule fields and fixpoint timeouts fail. The environment
+controls and structured report checks remain in force. This is not a blanket
+warning exemption.
+
+### Python wildcard-selector compatibility
+
+Native-core qualification in NeoCam exposed an ignored field in
+`python_exec_rule-linux-command-wildcard-injection`. Its original SHA-256 is
+`c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045`
+and Git blob is `aa774d89ce7d7419d8970148fc6b1c47eecbc215`.
+The original places a function-name selector in a top-level
+`metavariable-regex` mapping. OpenGrep documents that unknown top-level fields
+are warned about and ignored; a valid regex constraint belongs inside a
+`patterns` conjunction and identifies its metavariable explicitly.
+See the official [rule syntax](https://www.opengrep.dev/docs/rule-syntax.html),
+[regex condition](https://www.opengrep.dev/docs/rule-syntax/metavariable-regex.html)
+and [conjunction](https://www.opengrep.dev/docs/rule-syntax/patterns.html) references.
+
+The temporary derivative places the original function-name regex on `$X` inside
+the `os.$X` alternative. It preserves the separate `subprocess.Popen` alternative,
+the shared `$CMD` wildcard constraint, the negative `os.spawnvp` context and all
+other rule metadata. The regex text is retained literally, including its prefix
+matching behavior. Placing `$X` on the outer conjunction would risk losing the
+`Popen` branch, which does not bind that metavariable.
+
+This correction implements the selector intent inferred from the original rule;
+it is not behavioral equivalence to an engine that ignored that selector. The
+original file remains byte-identical. The exact derivative and bounded,
+nonexecuted scanner-input controls are recorded in
+[the compatibility receipt](../opengrep/qualification/qodana-python-compatibility/README.md).
+They do not establish detection sensitivity for all contexts or all 68 rules.
+
+Earlier provider receipts checked JSON and exit status but did not inspect the
+captured stderr. Actual 2.0.0 reproduction returned all expected IDs and targets,
+zero JSON errors and a passing exit status while warning that this selector was
+ignored. Those historical receipts retain their recorded scope; they are not
+evidence that every rule field was interpreted. Updated consumers require the
+corrected provider and fresh execution evidence.
 
 ### C# expression compatibility
 

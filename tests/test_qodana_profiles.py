@@ -69,6 +69,16 @@ class ProfileBundleTests(unittest.TestCase):
                 manifest["compatibility_transforms"][0]["occurrences"] = True
             elif mutation == "missing-profile-transform":
                 manifest["profiles"]["csharp"]["compatibility_transform_names"] = []
+            elif mutation == "missing-python-transform":
+                manifest["compatibility_transforms"].pop()
+            elif mutation == "tampered-python-transform":
+                manifest["compatibility_transforms"][1]["after"] = "patterns: []\n"
+            elif mutation == "python-derived-digest":
+                manifest["compatibility_transforms"][1]["derived_sha256"] = "0" * 64
+            elif mutation == "missing-python-profile-transform":
+                manifest["profiles"]["python"]["compatibility_transform_names"] = []
+            elif mutation == "python-boolean-occurrences":
+                manifest["compatibility_transforms"][1]["occurrences"] = True
             elif mutation == "omitted-target-extension":
                 manifest["profiles"]["javascript-typescript"]["extensions"].remove(".mts")
             elif mutation == "wrong-language":
@@ -79,6 +89,8 @@ class ProfileBundleTests(unittest.TestCase):
             "wrong-licence", "duplicate-licence", "nonboolean-qualified", "missing-transform",
             "tampered-transform", "derived-digest", "original-digest", "boolean-occurrences",
             "missing-profile-transform",
+            "missing-python-transform", "tampered-python-transform", "python-derived-digest",
+            "missing-python-profile-transform", "python-boolean-occurrences",
             "omitted-target-extension", "wrong-language",
         )
         with tempfile.TemporaryDirectory() as temporary:
@@ -161,6 +173,33 @@ class ProfileBundleTests(unittest.TestCase):
             self.assertEqual((BUNDLE / transform["path"]).read_bytes(), original)
         with tempfile.TemporaryDirectory() as temporary, self.assertRaises(profiles.QualificationError):
             profiles.stage_profile(BUNDLE, Path(temporary) / "rules", rules)
+
+
+    def test_python_profile_uses_the_shared_exact_derivative(self):
+        ids = set(self.manifest["profiles"]["python"]["rule_ids"])
+        rules = [rule for rule in self.manifest["rules"] if rule["id"] in ids]
+        transform = profiles.shared.PYTHON_TRANSFORM
+        original = (BUNDLE / transform["path"]).read_bytes()
+        self.assertEqual(self.manifest["compatibility_transforms"][1], transform)
+        self.assertEqual(self.manifest["profiles"]["python"]["compatibility_transform_names"], [transform["name"]])
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / "rules"
+            applied = profiles.stage_profile(BUNDLE, destination, rules, self.manifest["compatibility_transforms"])
+            self.assertEqual(len(applied), 1)
+            self.assertEqual(applied[0]["name"], transform["name"])
+            self.assertEqual(applied[0]["derived_sha256"], transform["derived_sha256"])
+            self.assertEqual(len(list(destination.rglob("*.yml"))), 68)
+            for rule in rules:
+                raw = (BUNDLE / rule["path"]).read_bytes()
+                staged = (destination / rule["path"]).read_bytes()
+                expected = (raw.replace(transform["before"].encode(), transform["after"].encode(), 1)
+                            if rule["id"] == transform["rule_id"] else raw)
+                self.assertEqual(staged, expected)
+        self.assertEqual((BUNDLE / transform["path"]).read_bytes(), original)
+        for alteration in (None, [], [profiles.APPROVED_TRANSFORM]):
+            with self.subTest(alteration=alteration), tempfile.TemporaryDirectory() as temporary:
+                with self.assertRaises(profiles.QualificationError):
+                    profiles.stage_profile(BUNDLE, Path(temporary) / "rules", rules, alteration)
 
 
 class SelectionTests(unittest.TestCase):
@@ -261,15 +300,18 @@ class ProfileReceiptTests(unittest.TestCase):
                     targets=targets, exit_code=0, engine_version="1.33.1",
                 )
 
-    def test_csharp_cannot_pass_with_only_29_rules(self):
-        targets = ["ordinary.cs"]
-        report = self.report("csharp", targets)
-        report["time"]["rules"].remove(profiles.APPROVED_TRANSFORM["rule_id"])
-        with self.assertRaises(profiles.QualificationError):
-            profiles.qualify_profile(
-                report, name="csharp", rules=self.rules("csharp"), targets=targets,
-                exit_code=0, engine_version="1.33.1",
-            )
+    def test_profiles_cannot_pass_after_dropping_the_compatibility_rule(self):
+        for name, target, transform in (("csharp", "ordinary.cs", profiles.APPROVED_TRANSFORM),
+                                         ("python", "ordinary.py", profiles.shared.PYTHON_TRANSFORM)):
+            with self.subTest(profile=name):
+                targets = [target]
+                report = self.report(name, targets)
+                report["time"]["rules"].remove(transform["rule_id"])
+                with self.assertRaises(profiles.QualificationError):
+                    profiles.qualify_profile(
+                        report, name=name, rules=self.rules(name), targets=targets,
+                        exit_code=0, engine_version="1.33.1",
+                    )
 
     def test_explicit_target_flags_are_confined_to_the_new_command(self):
         command = profiles.profile_command(Path("/verified/opengrep"), BUNDLE, Path("/temporary/rules"), ["safe.js"])
@@ -317,6 +359,55 @@ class ProfileReceiptTests(unittest.TestCase):
             self.assertNotIn("PRIVATE_SENTINEL", stderr.getvalue())
             self.assertEqual(len(directories), 2)
             self.assertTrue(all(not directory.exists() for directory in directories))
+
+
+    def test_valid_profile_json_cannot_conceal_failed_diagnostics(self):
+        cases = (
+            ("1.33.1", "[00.09]" + profiles.shared.EXPERIMENTAL_OPTION_NOTICE, 0, 1),
+            ("2.0.0", profiles.shared.EXPERIMENTAL_OPTION_NOTICE + "\n" + profiles.shared.UNSUPPORTED_VERSION_NOTICE, 0, 2),
+            ("1.33.1", profiles.shared.UNSUPPORTED_VERSION_NOTICE, 2, None),
+            ("2.0.0", "[00.09][WARNING]: Skipping unknown field 'PRIVATE_SENTINEL'", 2, None),
+            ("2.0.0", profiles.shared.EXPERIMENTAL_OPTION_NOTICE + "\nERROR: PRIVATE_SENTINEL", 2, None),
+        )
+        for version, diagnostic, expected_status, notices in cases:
+            with self.subTest(version=version, diagnostic=diagnostic), tempfile.TemporaryDirectory() as temporary:
+                engine = Path(temporary) / "engine"
+                engine.write_bytes(b"mocked executable identity")
+                directories = []
+
+                def run(command, **kwargs):
+                    if command[-1] == "--version":
+                        return subprocess.CompletedProcess(command, 0, stdout=version + "\n", stderr="")
+                    config = Path(command[command.index("--config") + 1])
+                    directories.append(config.parent)
+                    targets = command[command.index("--") + 1:]
+                    report = self.report("python", targets)
+                    report["version"] = version
+                    kwargs["stdout"].write(json.dumps(report).encode())
+                    kwargs["stderr"].write(diagnostic.encode())
+                    return subprocess.CompletedProcess(command, 0)
+
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with (mock.patch.object(profiles, "BUNDLE", BUNDLE),
+                      mock.patch.object(profiles.shared, "tracked_targets", return_value=["safe.py"]),
+                      mock.patch.object(profiles.subprocess, "run", side_effect=run),
+                      redirect_stdout(stdout), redirect_stderr(stderr)):
+                    status = profiles.main(["--engine", str(engine), "--engine-version", version,
+                                            "--engine-sha256", hashlib.sha256(engine.read_bytes()).hexdigest()])
+                self.assertEqual(status, expected_status)
+                if status == 0:
+                    receipt = json.loads(stdout.getvalue())
+                    self.assertEqual(receipt["rules_loaded"], 68)
+                    self.assertEqual(receipt["accepted_option_notices"], notices)
+                    self.assertEqual(receipt["profiles"]["python"]["accepted_option_notices"], notices)
+                    self.assertEqual(receipt["profiles"]["python"]["compatibility_transforms"][0]["name"],
+                                     profiles.shared.PYTHON_TRANSFORM["name"])
+                else:
+                    self.assertEqual(stdout.getvalue(), "")
+                    self.assertIn("incomplete", stderr.getvalue())
+                self.assertNotIn("PRIVATE_SENTINEL", stderr.getvalue())
+                self.assertEqual(len(directories), 1)
+                self.assertTrue(all(not directory.exists() for directory in directories))
 
 
 if __name__ == "__main__":

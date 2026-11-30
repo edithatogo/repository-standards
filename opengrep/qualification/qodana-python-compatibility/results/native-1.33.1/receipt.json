@@ -1,0 +1,131 @@
+{
+  "analysis_errors": 0,
+  "command": [
+    "/workspace/scratch/abb87169b50a/qualified-native-opengrep/opengrep-core",
+    "-rules",
+    "/workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/derived.yml",
+    "-targets",
+    "/workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/results/native-1.33.1/targets.json",
+    "-json_nodots",
+    "-strict",
+    "-fast",
+    "-j",
+    "1"
+  ],
+  "engine": "native-1.33.1",
+  "engine_path": "/workspace/scratch/abb87169b50a/qualified-native-opengrep/opengrep-core",
+  "engine_sha256": "76aedaf02c5757fea4e6a0b257cb8e79cd9d04589b2b8fb9c808b2a77ad046bf",
+  "engine_version": "1.33.1",
+  "exact_target_set_verified": true,
+  "exit_code": 0,
+  "finding_severity_source": "original and derived YAML (native JSON omits severity)",
+  "ignored_rule_field_warning": false,
+  "intended_files": 18,
+  "native_skipped_path_field_present": false,
+  "negative_cases": 5,
+  "option_only_notices": [],
+  "outcomes": [
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-system-star.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-system-question.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen-star.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen-question.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen2-star.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen2-question.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen3-star.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen3-question.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen4-star.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-popen4-question.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-popen-star.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-popen-question.py"
+    },
+    {
+      "expected_matches": 0,
+      "observed_matches": 0,
+      "path": "fixtures/negative-os-unselected.py"
+    },
+    {
+      "expected_matches": 0,
+      "observed_matches": 0,
+      "path": "fixtures/negative-os-no-wildcard.py"
+    },
+    {
+      "expected_matches": 0,
+      "observed_matches": 0,
+      "path": "fixtures/negative-popen-shell-false.py"
+    },
+    {
+      "expected_matches": 0,
+      "observed_matches": 0,
+      "path": "fixtures/negative-popen-no-wildcard.py"
+    },
+    {
+      "expected_matches": 1,
+      "observed_matches": 1,
+      "path": "fixtures/positive-os-regex-prefix.py"
+    },
+    {
+      "expected_matches": 0,
+      "observed_matches": 0,
+      "path": "fixtures/negative-os-spawnvp-context.py"
+    }
+  ],
+  "positive_cases": 13,
+  "report_path": "results/native-1.33.1/report.json",
+  "report_sha256": "a3f5770afda22f32f08d6d37fbe4b563684c5943e701eca81ab03694744b80ff",
+  "rule_ids": [
+    "python_exec_rule-linux-command-wildcard-injection"
+  ],
+  "rules_loaded": 1,
+  "scanned_files": 18,
+  "skipped_rules": [],
+  "stderr_path": "results/native-1.33.1/stderr.txt",
+  "stderr_sha256": "cc27b836c067d0dce3d97d3d4d2d6f78d32a9e50588b923857ebe64067f58424",
+  "total_matches": 13
+}
