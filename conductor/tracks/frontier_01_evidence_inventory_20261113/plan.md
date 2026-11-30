@@ -43,3 +43,9 @@ the credential boundary before scanning; synthetic tests cannot replace it.
 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
+
+## 30 November 2026 — receiving checkpoint
+
+Latest live collection on #231 receiving main failed with estate_credential_unavailable ([job 141876221931](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931)). Source validation passed; aggregate publication skipped. Existing acceptance checklist remains authoritative.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

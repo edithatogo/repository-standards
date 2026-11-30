@@ -30,3 +30,7 @@ is included. Keep this track open until actual consumer integration is observed.
 
 - [30 November 2026 — current revisions, checks, review and owner handoffs](reconciliation-20261130.md)
 - [30 November morning follow-up — retained inventory, completed checks and remaining owner gates](reconciliation-20261130.md#morning-follow-up--30-november-2026)
+
+## 30 November 2026 — receiving checkpoint
+
+#236 coordination received; #231 action dependency changes received. Consumer release execution and independent residual findings remain open. [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

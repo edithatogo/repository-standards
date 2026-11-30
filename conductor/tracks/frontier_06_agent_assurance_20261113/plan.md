@@ -133,3 +133,9 @@ current-head review and checks. No additional model experiment until this
 integration gate is resolved. Future conflict and repair fixtures are synthetic
 only under the owner's 27 November scope; no historical live PR replay, App
 writes, automatic merges, or estate rollout.
+
+## 30 November 2026 — receiving checkpoint
+
+The replacement benchmark #196 merged at 33849dab733aa5826ec64d0e52ef13e300c1d866, and #195 closed superseded. The original plain timeout and enabled acquisition/inference job are still present; the canonical held correction 2572c7b22b9fbd02a5c758e0bf90e59b5ce217c9 was not received. Restore the validation-only hold and native timeout/cleanup under the existing owner; no new inference or promotion before separate security/runtime/rights gates.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

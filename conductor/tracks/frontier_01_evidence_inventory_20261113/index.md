@@ -1,7 +1,7 @@
 # Fresh inventory and evidence-grade conformance
 
-Status: **source implemented and qualified; live acceptance blocked**.
-Priority: **P0**. Created: 2026-11-13. Updated: 2026-11-14.
+Status: **F01 source accepted; live credential gate still blocked**.
+Priority: **P0**. Created: 2026-11-13. Updated: 2026-11-30.
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -20,3 +20,9 @@ collection; no fresh inventory, attestation or public publication is claimed.
 The track remains in progress and is not archived. Configure the credential
 securely in Actions, execute the workflow and verify its actual receipts before
 closing the full specification's acceptance gates.
+
+## Current receiving checkpoint — 30 November 2026
+
+Run [46426817332](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931) failed with estate_credential_unavailable; aggregate publication skipped. Secure read-only credential and verify actual scoped inventory/attestation.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

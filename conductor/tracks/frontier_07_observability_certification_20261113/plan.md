@@ -20,3 +20,9 @@ Frontier designation is evidence-backed and dated, never permanent; all P0 hard 
 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
+
+## 30 November 2026 — receiving checkpoint
+
+The #202 synthetic aggregate contract is received. Current provider metadata collection failed with exit 2 after 29 focused passes, artifact 15383030340 retained. Recover the receipt, classify the failure, and independently qualify live coverage. Snapshot canary and catalogue schedule/attestation/readiness passed in observed runs. Approved private storage, off-host recovery and measured outcomes remain open.
+
+[Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).

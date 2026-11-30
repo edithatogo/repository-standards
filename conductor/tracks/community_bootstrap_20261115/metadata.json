@@ -4,12 +4,12 @@
   "priority": "P1",
   "status": "in_progress",
   "created_at": "2026-11-15",
-  "updated_at": "2026-11-15",
+  "updated_at": "2026-11-30",
   "dependencies": [],
   "source_implementation_complete": true,
-  "source_hosted_validation_passed": false,
-  "shared_defaults_deployed": false,
-  "starter_repositories_deployed": 1,
+  "source_hosted_validation_passed": true,
+  "shared_defaults_deployed": true,
+  "starter_repositories_deployed": 7,
   "starter_repositories_expected": 7,
   "estate_rollout_verified": false,
   "frontier_certified": false,
@@ -21,7 +21,9 @@
   "shared_defaults_candidate": {
     "pull_request": "https://github.com/edithatogo/.github/pull/9",
     "head_sha": "52987aa2a6d9904a15e62226a02e02b72bca4cbd",
-    "draft": true
+    "draft": false,
+    "merged": true,
+    "merge_sha": "078000775f7fa5349e315cd56e3521ca0615313f"
   },
   "source_recovery": {
     "local_executor_available": true,
@@ -32,20 +34,23 @@
     "hosted_qualification_required": true
   },
   "remaining_gates": [
-    "Final source hosted checks and independent review",
-    "Scoped PR integration and bounded deployment receipts",
+    "Verify effective inheritance, current receiving consumer behavior and adoption beyond the published starter sources",
     "Separate whole-estate F01/F03 acceptance"
   ],
   "candidate_pull_requests": [
     {
       "repository": "edithatogo/repository-standards",
       "url": "https://github.com/edithatogo/repository-standards/pull/144",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "1c6689640bd6c2af1f2adf4b24e7b05a9ab613a3"
     },
     {
       "repository": "edithatogo/.github",
       "url": "https://github.com/edithatogo/.github/pull/9",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "078000775f7fa5349e315cd56e3521ca0615313f"
     },
     {
       "repository": "edithatogo/template-solo-python",
@@ -57,32 +62,44 @@
     {
       "repository": "edithatogo/template-solo-rust",
       "url": "https://github.com/edithatogo/template-solo-rust/pull/7",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "a36ae1dd7e13c63d21b0b6cc7c573d6f5a363e0e"
     },
     {
       "repository": "edithatogo/template-solo-node",
       "url": "https://github.com/edithatogo/template-solo-node/pull/9",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "d5b2cdb89aed95169f7481b0d821e828349d6f13"
     },
     {
       "repository": "edithatogo/template-solo-data",
       "url": "https://github.com/edithatogo/template-solo-data/pull/9",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "3820364f8a503bdf9d38eacc20ed0d7a18415935"
     },
     {
       "repository": "edithatogo/template-solo-docs",
       "url": "https://github.com/edithatogo/template-solo-docs/pull/6",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "45862152b3b93013b192368c6cf876288aadf4ca"
     },
     {
       "repository": "edithatogo/template-solo-latex",
       "url": "https://github.com/edithatogo/template-solo-latex/pull/7",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "32473ee06c1d3477bec2fc78e66780b589a098f8"
     },
     {
       "repository": "edithatogo/template-solo-typst",
       "url": "https://github.com/edithatogo/template-solo-typst/pull/8",
-      "draft": true
+      "draft": false,
+      "merged": true,
+      "merge_sha": "2fd112eaa31dbabf11521a6568f9ae0d660c34d6"
     }
   ],
   "publication_record": "publication-20261115.md",
