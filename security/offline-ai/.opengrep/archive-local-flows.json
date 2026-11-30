@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "0bacf0de71d37cc2b8587647cb8120e1d103b57f843097367561dd71b9711954",
+  "source_sha256": "da2e4d234729b4c484738f4b35f20d07e8d19791de580ab5f5a8da69bd899375",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
   "targets_sha256": "e2f54b46c933d447d46d78515a0034f05751d32ab7a840bc4d800e3df6d023e4",
   "reviewed": [
@@ -65,7 +65,7 @@
       "start_col": 12,
       "end_line": 72,
       "end_col": 111,
-      "reason": "Replay restricts requests to the local catalogue and document routes on the HTTP loopback origin with same-origin enforcement and redirects rejected."
+      "reason": "Replay restricts catalogue and document requests to its generated per-session HTTP .localhost origin with same-origin enforcement and redirects rejected."
     },
     {
       "path": "workbench.py",
