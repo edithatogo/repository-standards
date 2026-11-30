@@ -13,6 +13,9 @@ from bounded_process import ProcessError, run_bounded
 WORKFLOW = '.github/workflows/pr-integration-plan.yml'
 PAGE_SIZE = 100
 MAX_PAGES = 5
+MAX_RUN_REQUESTS = 20
+MAX_RUN_ROWS = 2000
+MAX_RUN_WINDOWS = 15
 MAX_TARGET_RUNS = 50
 MAX_RESPONSE = 16 * 1024 * 1024
 INTERVAL = 6 * 3600
@@ -84,6 +87,97 @@ def _target(row, repository, repository_id, workflow_id, start, end):
     return True
 
 
+def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, finish):
+    """Partition verified run overflow only; all probes share one finite budget."""
+    ledger = {'complete': False, 'requests': 0, 'rows_received': 0, 'windows': [],
+              'max_requests': MAX_RUN_REQUESTS, 'max_rows': MAX_RUN_ROWS,
+              'max_windows': MAX_RUN_WINDOWS, 'max_rows_per_window': MAX_PAGES * PAGE_SIZE}
+    seen = set()
+
+    def page(start, end, number, expected=None):
+        if ledger['requests'] >= MAX_RUN_REQUESTS:
+            raise CoverageError('run_request_budget')
+        # Reserve a full page before issuing a request, including probes/rechecks.
+        if ledger['rows_received'] + PAGE_SIZE > MAX_RUN_ROWS:
+            raise CoverageError('run_row_budget')
+        ledger['requests'] += 1
+        response = get(f'{prefix}/runs', {'created': f'{start}..{end}',
+                                        'per_page': PAGE_SIZE, 'page': number})
+        if not isinstance(response, dict):
+            raise CoverageError('invalid_listing')
+        total, batch = response.get('total_count'), response.get('workflow_runs')
+        if not isinstance(batch, list) or len(batch) > PAGE_SIZE:
+            raise CoverageError('incomplete_listing')
+        ledger['rows_received'] += len(batch)
+        if type(total) is not int or total < 0:
+            raise CoverageError('invalid_listing_count')
+        if expected is not None and total != expected:
+            raise CoverageError('run_listing_changed')
+        if len(batch) != min(PAGE_SIZE, max(0, total - (number - 1) * PAGE_SIZE)):
+            raise CoverageError('incomplete_listing')
+        identities = set()
+        lower, upper = _time(start), _time(end)
+        for row in batch:
+            if not isinstance(row, dict) or not _id(row.get('id')) or row['id'] in identities:
+                raise CoverageError('invalid_or_duplicate_identity')
+            identities.add(row['id'])
+            _target(row, repository, repository_id, workflow_id, lower, upper)
+        return total, batch
+
+    def window(lower, upper):
+        if len(ledger['windows']) >= MAX_RUN_WINDOWS:
+            raise CoverageError('run_window_budget')
+        start, end = (value.strftime('%Y-%m-%dT%H:%M:%SZ') for value in (lower, upper))
+        entry = {'start': start, 'end': end, 'status': 'pending'}
+        ledger['windows'].append(entry)
+        total, first = page(start, end, 1)
+        entry['total_count'] = total
+        if total > MAX_RUN_ROWS:
+            raise CoverageError('run_row_budget')
+        if total > MAX_PAGES * PAGE_SIZE:
+            if lower == upper:
+                raise CoverageError('unsplittable_run_window')
+            entry['status'] = 'partitioned'
+            seconds = int((upper - lower).total_seconds())
+            middle = lower + timedelta(seconds=seconds // 2)
+            rows = window(lower, middle) + window(middle + timedelta(seconds=1), upper)
+            if len(rows) != total:
+                raise CoverageError('run_listing_changed')
+            by_id = {row['id']: row for row in rows}
+            if any(by_id.get(row['id']) != row for row in first):
+                raise CoverageError('run_listing_changed')
+            # A bounded final parent observation detects changes during subdivision.
+            _, last = page(start, end, 1, total)
+            if any(by_id.get(row['id']) != row for row in last):
+                raise CoverageError('run_listing_changed')
+            entry['status'] = 'partitioned_complete'
+            return rows
+        rows, batch = [], first
+        for number in range(1, MAX_PAGES + 1):
+            if number > 1:
+                _, batch = page(start, end, number, total)
+            for row in batch:
+                if row['id'] in seen:
+                    raise CoverageError('invalid_or_duplicate_identity')
+                seen.add(row['id'])
+            rows.extend(batch)
+            if len(rows) == total:
+                entry['status'] = 'complete'
+                return rows
+        raise CoverageError('listing_budget')
+
+    try:
+        rows = window(begin, finish)
+    except CoverageError as error:
+        for entry in ledger['windows']:
+            if entry['status'] in ('pending', 'partitioned'):
+                entry['status'] = 'incomplete'
+        error.run_listing = ledger
+        raise
+    ledger['complete'] = True
+    return rows, ledger
+
+
 def _artifact_observation(get, prefix, row, repository_id):
     status, conclusion = row.get('status'), row.get('conclusion')
     if status != 'completed':
@@ -125,7 +219,7 @@ def observe(get, *, repository, repository_id, workflow_id, start, end):
     if not timedelta(0) < finish - begin <= timedelta(days=7):
         raise CoverageError('invalid_window')
     prefix = f'repos/{repository}/actions'
-    rows = _pages(get, f'{prefix}/runs', 'workflow_runs', {'created': f'{start}..{end}'}, MAX_PAGES)
+    rows, listing = _run_listing(get, prefix, repository, repository_id, workflow_id, begin, finish)
     target = [row for row in rows if _target(row, repository, repository_id, workflow_id, begin, finish)]
     if len(target) > MAX_TARGET_RUNS:
         raise CoverageError('target_run_budget')
@@ -144,7 +238,8 @@ def observe(get, *, repository, repository_id, workflow_id, start, end):
     gaps = [int((b - a).total_seconds()) for a, b in zip(scheduled, scheduled[1:])]
     report = {'schema_version': 1, 'window_start': start, 'window_end': end,
             'provider_runs': len(rows), 'target_runs': len(target), 'scheduled_runs': len(scheduled),
-            'run_listing_complete': True, 'artifact_listing_complete': not states['artifact_unavailable'],
+            'run_listing_complete': True, 'run_listing': listing,
+            'artifact_listing_complete': not states['artifact_unavailable'],
             'states': states, 'all_target_runs_have_available_artifact': bool(target) and len(available) == len(target),
             'latest_available_run_age_seconds': int((finish - max(available)).total_seconds()) if available else None,
             'schedule_gaps': {'nominal_interval_seconds': INTERVAL, 'intervals': len(gaps),
@@ -202,8 +297,11 @@ def main(argv=None):
         report = collect(gh_get, repository=args.repository, repository_id=args.repository_id,
                          workflow_id=args.workflow_id, start=start, end=end)
     except CoverageError as error:
-        print(json.dumps({'schema_version': 1, 'run_listing_complete': False,
-                          'reason': str(error), 'write_authorized': False}))
+        report = {'schema_version': 1, 'run_listing_complete': False,
+                  'reason': str(error), 'write_authorized': False}
+        if hasattr(error, 'run_listing'):
+            report['run_listing'] = error.run_listing
+        print(json.dumps(report))
         return 2
     print(json.dumps(report, sort_keys=True, indent=2))
     return 0 if report['artifact_listing_complete'] else 2
