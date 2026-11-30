@@ -84,7 +84,7 @@ def qualify(engine, previous, receiver, workspace, env):
     config.mkdir()
     syntax_rule = {"id": "conditional_decimal_control", "languages": ["javascript", "typescript"],
                    "pattern": "$C ? $T : $E", "message": "Static parser control", "severity": "INFO"}
-    (config / "rule.json").write_text(json.dumps({"rules": [syntax_rule]}), encoding="utf-8")
+    (config / "rule.yaml").write_text(json.dumps({"rules": [syntax_rule]}), encoding="utf-8")
     old = run(profiles.profile_command(previous, profiles.BUNDLE, config, list(syntax)), cwd=source, env=env)
     old_report = json.loads(old.stdout)
     old_errors = old_report.get("errors", [])
@@ -127,7 +127,7 @@ def qualify(engine, previous, receiver, workspace, env):
                 {"pattern": "$RETURNTYPE $FUNC(...) { return true; }"}, {"pattern": "(...) => true"}]}
     config = workspace / "csharp-rules"
     config.mkdir()
-    (config / "rule.json").write_text(json.dumps({"rules": [rule]}), encoding="utf-8")
+    (config / "rule.yaml").write_text(json.dumps({"rules": [rule]}), encoding="utf-8")
     report, _ = scan(engine, "2.1.0", source, config, list(csharp), [rule], env)
     check(Counter((finding["path"], finding["start"]["line"]) for finding in report["results"])
           == Counter({("Predicates.cs", 3): 1, ("Predicates.cs", 5): 1}), "C# expression shape regression")
