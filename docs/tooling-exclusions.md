@@ -24,6 +24,10 @@ review this list by **1 March 2027**, or earlier when terms change.
   private-repository plans. Some users may qualify for a separate free offer;
   do not assume that a public entitlement covers private consumers. The public
   canary is [#67](https://github.com/edithatogo/repository-standards/issues/67).
+- **Codecov paid Team, Pro and Enterprise plans.** [Codecov pricing](https://about.codecov.io/pricing/)
+  distinguishes free open-source and limited private use from paid plans. The
+  existing coverage workflows do not establish a particular account's free
+  entitlement; verify actual provider access and ingestion under [#3](https://github.com/edithatogo/repository-standards/issues/3).
 - **Semgrep paid Teams and Enterprise plans.** [Semgrep pricing](https://semgrep.dev/pricing/)
   lists a free edition alongside paid plans; [usage terms](https://semgrep.dev/docs/usage-limits/)
   describe how exceeding a free limit can start a trial. A trial or paid feature
