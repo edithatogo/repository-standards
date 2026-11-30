@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "accepted": true,
+      "case": "original-standalone-1.33.1",
+      "diagnostic_path": "original-control/1.33.1/stderr.txt",
+      "diagnostic_sha256": "8e53601265e5a893bb4644def0ec21a6c70b2198ba40538a03126bb1c8d85035",
+      "engine_version": "1.33.1",
+      "option_only_notice_count": 1
+    },
+    {
+      "accepted": false,
+      "case": "original-standalone-2.0.0",
+      "diagnostic_path": "original-control/2.0.0/stderr.txt",
+      "diagnostic_sha256": "177fdaeff7581cbd424f13f629a156b44fe5549af1a5055afd733119cad2548f",
+      "engine_version": "2.0.0",
+      "exception": "QualificationError",
+      "message": "Scanner diagnostics report incomplete analysis"
+    },
+    {
+      "accepted": false,
+      "case": "original-native-1.33.1",
+      "diagnostic_path": "original-control/native-1.33.1/stderr.txt",
+      "diagnostic_sha256": "a218b978cac303d2efe546aca8d7e28e281f7c45b9673f5040621b2ef2fbf410",
+      "engine_version": "1.33.1",
+      "exception": "QualificationError",
+      "message": "Scanner diagnostics report incomplete analysis"
+    },
+    {
+      "accepted": true,
+      "case": "derived-standalone-1.33.1",
+      "diagnostic_path": "results/standalone-1.33.1/stderr.txt",
+      "diagnostic_sha256": "cdbc1fe3647d39ed2d1498ae003139b866466ba62dc95b2788a08548cd0aa9b6",
+      "engine_version": "1.33.1",
+      "option_only_notice_count": 1
+    },
+    {
+      "accepted": true,
+      "case": "derived-standalone-2.0.0",
+      "diagnostic_path": "results/standalone-2.0.0/stderr.txt",
+      "diagnostic_sha256": "50e80b733a2942ab5b2a9d56124661df9f3c50a3d3a816767868171436861e4f",
+      "engine_version": "2.0.0",
+      "option_only_notice_count": 2
+    },
+    {
+      "accepted": true,
+      "case": "derived-native-1.33.1",
+      "diagnostic_path": "results/native-1.33.1/stderr.txt",
+      "diagnostic_sha256": "cc27b836c067d0dce3d97d3d4d2d6f78d32a9e50588b923857ebe64067f58424",
+      "engine_version": "1.33.1",
+      "option_only_notice_count": 0
+    }
+  ],
+  "qualification_note": "The standalone 1.33.1 original control has no ignored-field warning; its accepted stderr does not make the original source rule valid.",
+  "schema_version": 1,
+  "scope": "Existing stderr files passed to the actual new bounded read_diagnostics function; no scanner execution",
+  "source_helper": "/workspace/scratch/abb87169b50a/repository-standards/opengrep/scan_qodana.py",
+  "source_helper_sha256": "5253ef6e512df6776d2b45e9978d98be45d84a08dc7aa4e0cc3986ebc0a02271",
+  "status": "passed"
+}

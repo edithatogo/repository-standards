@@ -1,0 +1,33 @@
+name: Pinned Qodana Python supplement
+description: Verify and run all 68 pinned Python rules with advisory findings and strict execution receipts
+inputs:
+  engine_path:
+    description: Absolute path to the caller's already qualified OpenGrep standalone CLI
+    required: true
+  engine_version:
+    description: Exact expected CLI version
+    required: true
+  engine_sha256:
+    description: Expected SHA-256 of that CLI
+    required: true
+  source_path:
+    description: Existing repository-relative Python source directory
+    default: .
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Verify rule bytes and run the supplementary Python check
+      shell: bash
+      env:
+        QODANA_ACTION_PATH: ${{ github.action_path }}
+        QODANA_ENGINE: ${{ inputs.engine_path }}
+        QODANA_ENGINE_VERSION: ${{ inputs.engine_version }}
+        QODANA_ENGINE_SHA256: ${{ inputs.engine_sha256 }}
+        QODANA_SOURCE: ${{ inputs.source_path }}
+      run: |
+        python3 "$QODANA_ACTION_PATH/../../../opengrep/scan_qodana.py" \
+          --engine "$QODANA_ENGINE" \
+          --engine-version "$QODANA_ENGINE_VERSION" \
+          --engine-sha256 "$QODANA_ENGINE_SHA256" \
+          --source "$QODANA_SOURCE"

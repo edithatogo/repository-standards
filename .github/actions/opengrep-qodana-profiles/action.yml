@@ -1,0 +1,39 @@
+name: Pinned Qodana language profiles
+description: Verify the complete original Qodana snapshot and run applicable profiles with advisory findings and strict execution receipts
+inputs:
+  engine_path:
+    description: Absolute path to the caller's digest-verified OpenGrep standalone CLI
+    required: true
+  engine_version:
+    description: Exact expected CLI version
+    required: true
+  engine_sha256:
+    description: Expected SHA-256 of that CLI
+    required: true
+  source_path:
+    description: Existing repository-relative directory containing tracked source
+    default: .
+    required: false
+  profiles:
+    description: Comma-separated profile names or auto for all detected source families; unqualified profiles fail explicitly
+    default: auto
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Verify the snapshot and scan selected language profiles
+      shell: bash
+      env:
+        QODANA_ACTION_PATH: ${{ github.action_path }}
+        QODANA_ENGINE: ${{ inputs.engine_path }}
+        QODANA_ENGINE_VERSION: ${{ inputs.engine_version }}
+        QODANA_ENGINE_SHA256: ${{ inputs.engine_sha256 }}
+        QODANA_SOURCE: ${{ inputs.source_path }}
+        QODANA_PROFILES: ${{ inputs.profiles }}
+      run: |
+        python3 "$QODANA_ACTION_PATH/../../../opengrep/scan_qodana_profiles.py" \
+          --engine "$QODANA_ENGINE" \
+          --engine-version "$QODANA_ENGINE_VERSION" \
+          --engine-sha256 "$QODANA_ENGINE_SHA256" \
+          --source "$QODANA_SOURCE" \
+          --profiles "$QODANA_PROFILES"

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "stage": "pilot",
+  "scanner": {
+    "name": "OpenGrep",
+    "version": "1.33.1",
+    "platform": "linux-x86_64",
+    "asset_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808"
+  },
+  "rule_source": {
+    "reference": "p/python",
+    "immutable": false,
+    "semgrep_parity_verified": false
+  },
+  "scope": {
+    "language": "python",
+    "full_scan": true,
+    "nonempty_scan_required": true,
+    "strict": true,
+    "block_warning": true,
+    "upload_results": false,
+    "upload_source": false
+  },
+  "supported_profiles": [
+    "python"
+  ],
+  "not_yet_qualified": [
+    "rust",
+    "javascript",
+    "typescript",
+    "go",
+    "c_cpp",
+    "yaml"
+  ],
+  "acceptance": [
+    "synthetic_negative_and_positive",
+    "full_source_inventory",
+    "zero_parsing_errors",
+    "exact_head_hosted_checks",
+    "reviewed_finding_disposition",
+    "rule_set_provenance",
+    "required_check_readback"
+  ],
+  "supplemental_rule_sources": [
+    {
+      "repository": "qodana/opengrep-sast-rules",
+      "revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+      "scope": "python",
+      "rule_count": 68,
+      "immutable": true,
+      "license": "MIT",
+      "manifest": "opengrep/qodana/manifest.json",
+      "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "mode": "advisory-findings-strict-execution",
+      "action_commit": "d96a4678761f7170560a323cab8185a17e3c199c",
+      "historical_registry_parity": "unavailable"
+    }
+  ]
+}
