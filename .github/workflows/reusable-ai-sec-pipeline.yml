@@ -6,16 +6,35 @@ on:
         type: boolean
         required: false
         default: false
+      qualify_archive:
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 jobs:
   offline-security:
-    runs-on: [self-hosted, linux, x64, ai-security-offline]
-    timeout-minutes: 45
+    runs-on: ${{ fromJSON(inputs.qualify_archive && '"ubuntu-24.04"' || '["self-hosted","linux","x64","ai-security-offline"]') }}
+    timeout-minutes: ${{ inputs.qualify_archive && 90 || 45 }}
     steps:
+      - name: Confirm trusted Archive qualification
+        if: inputs.qualify_archive
+        env:
+          ENFORCE_AI: ${{ inputs.enforce_ai }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" = edithatogo/aegisworkbench && "$ENFORCE_AI" = true ]]
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) [[ "$HEAD_REPOSITORY" = "$GITHUB_REPOSITORY" ]] ;;
+            workflow_dispatch) ;;
+            push) [[ "$GITHUB_REF" = refs/heads/main ]] ;;
+            *) exit 2 ;;
+          esac
       - name: Checkout consumer without credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ inputs.qualify_archive && (github.event.pull_request.head.sha || github.sha) || '' }}
           fetch-depth: 0
           persist-credentials: false
           submodules: false
@@ -25,11 +44,49 @@ jobs:
         with:
           repository: edithatogo/repository-standards
           # Immutable snapshot containing the offline scanner rules and replay controls.
-          ref: ebaf4d7a68748a7b9800218d34afd62f6b116a07
+          ref: 1922ef282f92613cc3aef5de29158ff7755def77
           persist-credentials: false
           submodules: false
           path: policy
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        if: inputs.qualify_archive
+        with:
+          python-version: "3.15.2"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        if: inputs.qualify_archive
+        with:
+          node-version: "24.22.3"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        if: inputs.qualify_archive
+        with:
+          version: "0.13.8"
+          enable-cache: false
+      - name: Build and qualify the isolated scanner
+        if: inputs.qualify_archive
+        id: candidate
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          UV_NO_CACHE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+        run: |
+          set -euo pipefail
+          bash policy/security/offline-ai/provision/qualify_hosted.sh "$GITHUB_WORKSPACE/policy" "$RUNNER_TEMP/offline-runtime"
+      - name: Scan the exact candidate and stage Archive's verified model
+        if: inputs.qualify_archive
+        env:
+          CANDIDATE_IMAGE: ${{ steps.candidate.outputs.image }}
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/offline-runtime/evidence"
+          python -I policy/security/offline-ai/provision/collect_sbom.py \
+            "$CANDIDATE_IMAGE" "$evidence" "$RUNNER_TEMP/offline-syft"
+          python -I policy/security/offline-ai/provision/collect_vulnerabilities.py \
+            "$CANDIDATE_IMAGE" "$evidence" "$RUNNER_TEMP/offline-grype" "$evidence/os-packages.json"
+          bash policy/security/offline-ai/provision/prepare_archive_search.sh \
+            "$GITHUB_WORKSPACE/consumer/modules/aegisarchive" "$RUNNER_TEMP/aegis-search"
       - name: Verify isolated execution preconditions
+        if: "!inputs.qualify_archive"
         shell: bash
         run: |
           set -euo pipefail
@@ -43,13 +100,40 @@ jobs:
           ENFORCE_AI: ${{ inputs.enforce_ai }}
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          QUALIFY_ARCHIVE: ${{ inputs.qualify_archive }}
+          CANDIDATE_IMAGE: ${{ steps.candidate.outputs.image }}
+          VERIFIED_POLICY_SHA: ${{ steps.candidate.outputs.policy_sha }}
         run: |
           set -euo pipefail
+          archive_mount=()
+          policy_mount="$GITHUB_WORKSPACE/policy"
+          if [[ "$QUALIFY_ARCHIVE" = true ]]; then
+            [[ "$CANDIDATE_IMAGE" =~ ^localhost/offline-ai-security@sha256:[0-9a-f]{64}$ ]]
+            test -f "$RUNNER_TEMP/aegis-search/manifest.json"
+            [[ "$VERIFIED_POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]
+            test "$(git --no-replace-objects -C policy rev-parse HEAD)" = "$VERIFIED_POLICY_SHA"
+            policy_mount="$RUNNER_TEMP/archive-policy-snapshot"
+            python -I - "$GITHUB_WORKSPACE/policy" "$VERIFIED_POLICY_SHA" "$policy_mount" <<'PY'
+          from pathlib import Path
+          import shutil
+          import sys
+          source, commit, destination = sys.argv[1:]
+          sys.path.insert(0, str(Path(source) / "security/offline-ai/docker"))
+          from qualify_image import policy_snapshot
+          with policy_snapshot(commit) as snapshot:
+              shutil.copytree(snapshot, destination)
+          PY
+            image="$CANDIDATE_IMAGE"
+            archive_mount=(--mount "type=bind,src=$RUNNER_TEMP/aegis-search,dst=/opt/aegis-search,readonly" -e QUALIFY_ARCHIVE)
+          else
+            image="localhost/offline-ai-security@${SECURITY_IMAGE_DIGEST}"
+          fi
+          docker image inspect "$image" >/dev/null
           docker run --rm --pull=never --entrypoint=bash --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             --pids-limit 256 --memory 8g --cpus 4 --user 65534:65534 \
             --tmpfs /tmp:rw,nosuid,size=2g,mode=1777 \
             --mount type=bind,src="$GITHUB_WORKSPACE/consumer",dst=/work,readonly \
-            --mount type=bind,src="$GITHUB_WORKSPACE/policy",dst=/policy,readonly \
+            --mount "type=bind,src=$policy_mount,dst=/policy,readonly" \
             -e ENFORCE_AI -e EVENT_NAME -e BASE_SHA -e HOME=/tmp \
             -e SECURITY_ASSET_MANIFEST=/opt/offline-ai/manifest.json -e GLINER_MODEL_DIR=/opt/models/gliner-pii \
             -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 \
@@ -60,5 +144,28 @@ jobs:
             -e PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION=true \
             -e PROMPTFOO_DISABLE_SHARING=1 -e PROMPTFOO_SELF_HOSTED=1 \
             -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONSAFEPATH=1 -e PYTEST_ADDOPTS=-p\ no:cacheprovider \
-            "localhost/offline-ai-security@${SECURITY_IMAGE_DIGEST}" \
+            "${archive_mount[@]}" "$image" \
             /policy/security/offline-ai/run.sh
+          if [[ "$QUALIFY_ARCHIVE" = true ]]; then
+            python -I - "$RUNNER_TEMP/offline-runtime/evidence/archive-caller.json" "$image" \
+              "$(git -C consumer rev-parse HEAD)" "$(git -C policy rev-parse HEAD)" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          destination, image, consumer, policy = sys.argv[1:]
+          with Path(destination).open("x", encoding="utf-8") as stream:
+              json.dump({"status": "passed", "image": image, "consumer_commit": consumer,
+                         "policy_commit": policy, "network": "none", "enforce_ai": True,
+                         "runner": "github-hosted-linux-x64", "release_qualified": False}, stream)
+          PY
+          fi
+      - name: Retain Archive qualification evidence
+        if: always() && inputs.qualify_archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: archive-offline-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/offline-runtime/evidence/
+            ${{ runner.temp }}/aegis-search/manifest.json
+          if-no-files-found: warn
+          retention-days: 14

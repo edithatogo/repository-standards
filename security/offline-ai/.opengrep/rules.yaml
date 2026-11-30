@@ -47,11 +47,14 @@ rules:
           - pattern: $REQ.query
           - pattern: $FS.readFileSync(...)
           - pattern: $DB.query(...)
-          - pattern: $R.json()
+      # The parsed result is tainted. The request that created the response is a separate operation.
+      - pattern: $R.json()
+        exact: true
     # No TypeScript sanitizer is whitelisted until its implementation is qualified.
     pattern-sinks:
       - pattern-either:
           - pattern: fetch(...)
+          - pattern: globalThis.fetch(...)
           - pattern: axios.post(...)
           - pattern: $CLIENT.post(...)
           - pattern: $AGENT.invoke(...)

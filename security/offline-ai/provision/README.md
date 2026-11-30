@@ -9,15 +9,24 @@ control plane.
 
 `base-images.json` fixes the Linux amd64 Docker Official Images by digest. Its
 source URLs record the metadata used to select those immutable manifests.
-`Base.Dockerfile` combines the Python 3.15.2 slim image with Node 24 and the
-reviewed Git/native runtime closure. Online preparation downloads only the
-24 Debian packages pinned by exact URL, version, size and SHA256 in
-`os-packages.json`. The offline base build mounts those verified packages
-read-only, checks the exact base dpkg database, installs without apt or network
-access, and verifies installed versions and `dpkg --audit`. Debian's installed
-package database and notices are preserved; downloaded package archives are not
-baked into an image layer. Global npm/npx are omitted because the scanner uses
-the separate reviewed Promptfoo installation.
+`Base.Dockerfile` combines the Python 3.15.2 slim image with Node 24, upstream
+Git 2.56.1 and two pinned Debian runtime libraries. The base checks the exact
+dpkg database, installs the libraries from a read-only mount with no network
+access, and verifies their installed versions and `dpkg --audit`. The final
+image carries the Debian package records and notices. The scanner uses the
+separate reviewed Promptfoo installation.
+
+The Git archive was verified with the release maintainer's signing subkey
+`E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB`. `os-packages.json` pins the signed
+archive bytes, detached signature hash and upstream tag commit. The pinned
+Linux amd64 builder compiles Git with networking disabled and excludes Git's
+HTTP helpers. The build sets the installed prefix to `/usr/local` and the
+system configuration directory to `/etc` for the unprivileged scanner.
+The final image carries the resulting binary, GPL notice and
+local upload-pack entry point. Installation verifies the version and hashes
+against the build receipt. The hosted job compares its preparation and
+installation receipts. [Signed source archive](https://www.kernel.org/pub/software/scm/git/) ·
+[Upstream release notes](https://github.com/git/git/blob/v2.56.1/Documentation/RelNotes/2.56.1.adoc)
 
 The scanner/model preparer separately verifies source hashes, committed
 dependency locks and their complete supplied-asset inventory. The new image must
@@ -47,6 +56,13 @@ The GitHub-hosted workflow uses a separate worktree for the immutable runtime
 policy pin. It rejects a pin missing current source changes, and requires the
 calling workflow to match that source byte for byte apart from the single policy
 SHA. A generated candidate-lock artifact is preparation evidence only.
+
+The Workbench application qualification scans the full source tree with strict
+OpenGrep. The review in `../.opengrep/archive-local-flows.json` records intended
+local command output and loopback calls for the exact tracked source, rule and
+scan target list. Only the caller's central workflow SHA may change without
+changing that source identity. New findings or a change in scope fail the
+qualification. The workflow logs counts without source snippets or matched data.
 
 A squash merge creates a new receiving source commit. Follow it with a pin-only
 PR targeting that commit, which must be an ancestor of the pin change. The
@@ -87,6 +103,12 @@ including packages removed from later layers. It retains unfixed findings and
 internal matcher suppressions without adding severity cutoffs or ignore rules.
 Package recognition and advisory coverage remain limited by the scanner and its
 database; a zero-match report does not prove the image is vulnerability-free.
+
+The Git audit verifies the binary hash in the same image and scans the actual
+upstream CPE with Grype. The online evidence collector also queries OSV for the
+Git 2.56.0 and 2.56.1 source commits. The 2.56.0 test must report both High
+Git advisories from the prior Debian audit, and neither may affect the new
+commit. The raw CPE and OSV reports are retained with the image evidence.
 
 The `vulnerability/` evidence directory contains the full JSON report, scanner
 version, configuration and database status. Its receipt binds their hashes, the

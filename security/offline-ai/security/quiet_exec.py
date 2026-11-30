@@ -7,6 +7,8 @@ _ALLOWED = frozenset({
     "gitleaks-history", "gitleaks-diff", "opengrep", "pytest", "node-tests",
     "promptfoo-mock", "promptfoo-agent", "asset-preflight",
     "network-preflight", "container-preflight", "sast-fixtures", "gitleaks-fixtures",
+    "archive-adapter",
+    "offline-policy-tests", "offline-dlp-tests", "offline-model-qualification",
 })
 
 def run(label: str, command: list[str]) -> int:
