@@ -12,7 +12,12 @@ install_binary() {
     local url="$1" digest="$2" member="$3" name="$4"
     fetch "$url" "$root/archive.tar.gz"
     printf '%s  %s\n' "$digest" "$root/archive.tar.gz" | sha256sum --check --status
-    tar -xzOf "$root/archive.tar.gz" "$member" > "$root/bin/$name"
+    # Resolve exactly one regular binary member after checksum verification.
+    tar -tzf "$root/archive.tar.gz" > "$root/members"
+    mapfile -t candidates < <(grep -E "(^|/)$name$" "$root/members")
+    [[ ${#candidates[@]} -eq 1 ]]
+    [[ "${candidates[0]}" == "$member" || "${candidates[0]##*/}" == "$name" ]]
+    tar -xzOf "$root/archive.tar.gz" -- "${candidates[0]}" > "$root/bin/$name"
     chmod 0755 "$root/bin/$name"
 }
 install_binary \

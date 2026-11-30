@@ -33,3 +33,14 @@ Source provenance: [actionlint](https://github.com/rhysd/actionlint/releases/tag
 Full hosted policy and actual canary checks are required before source
 acceptance. Consumer-specific false positives, exceptions and execution
 remain to be recorded in their own lanes; no universal rollout is asserted.
+
+## First hosted repair
+
+At `fc211932a250edf8d1f6254fc664535c8c4df536`, [synthetic-health](https://github.com/edithatogo/repository-standards/actions/runs/46511228179/job/142174766955)
+failed after the checksum-verified typos archive download because its member
+was not named exactly typos. Resolve a unique basename from the verified
+archive listing and extract only that member. No digest or failure gate is
+relaxed. Zizmor flagged the version comment for the already pinned setup-node
+SHA; correct it to v7.0.0 as observed in the upstream pin diagnostic. The
+existing inventory-snapshot workflow_run observation is outside this lane.
+Requalify all checks on the corrected head.
