@@ -9,3 +9,5 @@
 - Pin actions to immutable commits and update them with Renovate.
 - Use a fast pull-request lane plus scheduled deep testing.
 - Use Codecov OIDC for executable projects; coverage is not applicable to documentation-only, configuration-only, or empty repositories.
+- Keep paid and trial-only dependencies out of the universal baseline; see the
+  [plan-level exclusions and exception record](tooling-exclusions.md).
