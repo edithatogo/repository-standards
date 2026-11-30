@@ -32,7 +32,7 @@ class OSPackageTests(unittest.TestCase):
         self.base_status = self.root / "base-status"
         self.base_status.write_bytes(b"fixture dpkg status\n")
         self.payloads = {name: ("fixture-" + name).encode()
-                         for name in ("zlib1g", "libatomic1", "libgomp1")}
+                         for name in ("git", "libatomic1", "libgomp1")}
         packages = []
         for name, payload in self.payloads.items():
             filename = name + "_1.0-1_amd64.deb"
@@ -42,7 +42,7 @@ class OSPackageTests(unittest.TestCase):
                              "size_bytes": len(payload),
                              "sha256": hashlib.sha256(payload).hexdigest()})
         self.catalog = {
-            "schema_version": 1, "distribution": "trixie", "architecture": "amd64",
+            "schema_version": 1, "distribution": "bookworm", "architecture": "amd64",
             "base_image": "docker.io/library/python@sha256:" + "a" * 64,
             "base_status_sha256": hashlib.sha256(self.base_status.read_bytes()).hexdigest(),
             "required_base": {"libstdc++6": "1.0-1", "libgcc-s1": "1.0-1"},
@@ -93,7 +93,7 @@ class OSPackageTests(unittest.TestCase):
             versions = dict(self.catalog["required_base"])
             versions.update({p["name"]: p["version"] for p in self.catalog["packages"]})
             if self.installed_error:
-                versions["zlib1g"] = "9.9-1"
+                versions["git"] = "9.9-1"
             return "".join(f"{name}\t{version}\tamd64\tii \n"
                            for name, version in sorted(versions.items())).encode()
         if args == ["dpkg", "--audit"]:
@@ -135,7 +135,7 @@ class OSPackageTests(unittest.TestCase):
     def test_install_verifies_baseline_and_records_real_package_versions(self):
         status, receipt = self.invoke(install=True)
         self.assertEqual((status, receipt["status"]), (0, "installed"))
-        self.assertEqual(receipt["installed_versions"]["zlib1g"], "1.0-1")
+        self.assertEqual(receipt["installed_versions"]["git"], "1.0-1")
         self.assertEqual(receipt["installed_versions"]["libgcc-s1"], "1.0-1")
         self.assertFalse(any("apt" in c[0] or "--force-depends" in c for c in self.calls))
 
@@ -192,7 +192,7 @@ class OSPackageTests(unittest.TestCase):
 
     def test_catalog_rejects_traversal_duplicate_packages_and_unpinned_sources(self):
         original = copy.deepcopy(self.catalog)
-        changes = [("filename", "../zlib1g.deb"), ("sha256", "latest"),
+        changes = [("filename", "../git.deb"), ("sha256", "latest"),
                    ("url", "http://deb.debian.org/debian/pool/main/g/git/git_1.0-1_amd64.deb")]
         for field, value in changes:
             with self.subTest(field=field):
@@ -207,72 +207,20 @@ class OSPackageTests(unittest.TestCase):
         with self.assertRaises(MODULE.PreparationError):
             MODULE.read_catalog(self.source / MODULE.CATALOG)
 
-    def test_snapshot_source_preserves_package_and_receipt_verification(self):
-        package = self.catalog["packages"][0]
-        package["version"] = "1.0-1+security1"
-        package["filename"] = "zlib1g_1.0-1+security1_amd64.deb"
-        package["url"] = ("https://snapshot.debian.org/file/" + "a" * 40
-                          + "/zlib1g_1.0-1%2Bsecurity1_amd64.deb")
-        self.write_catalog()
-        status, receipt = self.invoke()
-        self.assertEqual((status, receipt["status"]), (0, "prepared"))
-        prepared = self.root / "prepared" / "debs" / package["filename"]
-        self.assertEqual(prepared.read_bytes(), self.payloads["zlib1g"])
-        self.assertEqual(MODULE.digest(prepared), package["sha256"])
-        self.assertTrue(any(c[:2] == ["dpkg-deb", "--field"]
-                            and Path(c[2]).name == package["filename"] for c in self.calls))
-        self.assertFalse(any(c[:2] == ["dpkg", "--install"] for c in self.calls))
-
-    def test_snapshot_catalog_rejects_mutable_ambiguous_and_untrusted_urls(self):
-        package = self.catalog["packages"][0]
-        package["version"] = "1.0-1+security1"
-        package["filename"] = "zlib1g_1.0-1+security1_amd64.deb"
-        good = ("https://snapshot.debian.org/file/" + "a" * 40
-                + "/zlib1g_1.0-1%2Bsecurity1_amd64.deb")
-        invalid = [
-            good.replace("https://", "http://"),
-            good.replace("snapshot.debian.org", "snapshot.debian.org.example.invalid"),
-            good.replace("snapshot.debian.org", "user@snapshot.debian.org"),
-            good.replace("snapshot.debian.org", "snapshot.debian.org:443"),
-            good.replace("/file/" + "a" * 40, "/archive/debian/latest"),
-            good.replace("/file/" + "a" * 40, "/archive/debian/20261121T000000Z"),
-            good.replace("a" * 40, "a" * 39),
-            good.replace("a" * 40, "g" * 40),
-            good.replace("a" * 40, "latest"),
-            good.replace("/file/", "/file//"),
-            good.replace("%2B", "+"),
-            good.replace("%2B", "%252B"),
-            good.replace("zlib1g_", "libatomic1_"),
-            good.replace("zlib1g_", "../zlib1g_"),
-            good.replace("zlib1g_", "%2E%2E%2Fzlib1g_"),
-            good + "?download=1",
-            good + "#fragment",
-        ]
-        for url in invalid:
-            with self.subTest(url=url):
-                package["url"] = url
-                self.write_catalog()
-                with self.assertRaises(MODULE.PreparationError):
-                    MODULE.read_catalog(self.source / MODULE.CATALOG)
-
     def test_download_size_hash_and_https_redirect_fail_closed(self):
         package = self.catalog["packages"][0]
         good = self.payloads[package["name"]]
-        sources = [package["url"], "https://snapshot.debian.org/file/" + "a" * 40
-                   + "/" + package["filename"]]
-        for source in sources:
-            package["url"] = source
-            for payload, url in ((good[:-1], source), (good + b"x", source),
-                                 (b"x" * len(good), source),
-                                 (good, "http://example.invalid/file")):
-                with self.subTest(source=source, payload=payload, url=url):
-                    response = io.BytesIO(payload)
-                    response.geturl = lambda: url
-                    target = self.root / "download.deb"
-                    with patch.object(MODULE.urllib.request, "urlopen", return_value=response):
-                        with self.assertRaises(MODULE.PreparationError):
-                            MODULE.download(package, target)
-                    self.assertFalse(target.exists())
+        for payload, url in ((good[:-1], package["url"]), (good + b"x", package["url"]),
+                             (b"x" * len(good), package["url"]),
+                             (good, "http://example.invalid/file")):
+            with self.subTest(payload=payload, url=url):
+                response = io.BytesIO(payload)
+                response.geturl = lambda: url
+                target = self.root / "download.deb"
+                with patch.object(MODULE.urllib.request, "urlopen", return_value=response):
+                    with self.assertRaises(MODULE.PreparationError):
+                        MODULE.download(package, target)
+                self.assertFalse(target.exists())
 
     def test_existing_destination_is_never_removed_by_download_failure(self):
         target = self.root / "existing.deb"
@@ -295,59 +243,68 @@ class OSPackageTests(unittest.TestCase):
         catalog = MODULE.read_catalog(directory / MODULE.CATALOG)
         bases = json.loads((directory / "base-images.json").read_text())
         self.assertEqual(catalog["base_image"], bases["python"]["reference"])
-        self.assertEqual(catalog["distribution"], "trixie")
         self.assertIn("slim-trixie", bases["python"]["source"])
-        self.assertIn("trixie-slim", bases["node"]["source"])
         names = {p["name"] for p in catalog["packages"]}
-        self.assertFalse(any("imagemagick" in n or n.endswith("-dev") for n in names))
+        self.assertEqual(names, {"libatomic1", "libgomp1"})
+        self.assertFalse(any(n.startswith("libcurl") for n in catalog["required_base"]))
+        self.assertEqual(catalog["git_source"]["version"], "2.56.1")
+        self.assertIn("3.15.2-trixie", bases["git_builder"]["source"])
 
-    def test_compiler_catalog_cannot_supply_the_runtime(self):
-        directory = ROOT / "security/offline-ai/provision"
-        catalog_path = directory / MODULE.CATALOGS["git-compiler"]
-        compiler = MODULE.read_catalog(catalog_path, "git-compiler")
-        self.assertEqual(compiler["base_status_sha256"], MODULE.read_catalog(
-            directory / MODULE.CATALOG)["base_status_sha256"])
-        with self.assertRaises(MODULE.PreparationError):
-            MODULE.read_catalog(catalog_path)
+    def test_upstream_git_rejects_wrong_archive_before_compilation(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        source = catalog["git_source"]
+        (self.root / source["filename"]).write_bytes(b"wrong archive")
+        with patch.object(MODULE.subprocess, "run") as compiler:
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-source-integrity"):
+                MODULE.compile_git(self.root, source, self.root)
+        compiler.assert_not_called()
 
-    def test_openssl_compiler_catalog_extends_only_the_pinned_compiler(self):
-        directory = ROOT / "security/offline-ai/provision"
-        catalog_path = directory / MODULE.CATALOGS["openssl-compiler"]
-        catalog = MODULE.read_catalog(catalog_path, "openssl-compiler")
-        compiler_path = directory / MODULE.CATALOGS["git-compiler"]
-        compiler = MODULE.read_catalog(compiler_path, "git-compiler")
-        self.assertEqual(catalog["base_image"], compiler["base_image"])
-        self.assertEqual(catalog["base_catalog_sha256"], MODULE.digest(compiler_path))
-        self.assertNotEqual(catalog["base_status_sha256"], compiler["base_status_sha256"])
-        installed = compiler["required_base"] | {
-            package["name"]: package["version"] for package in compiler["packages"]
-        }
-        self.assertEqual(catalog["required_base"], {
-            name: installed[name] for name in catalog["required_base"]
-        })
-        self.assertTrue(installed.keys().isdisjoint(
-            package["name"] for package in catalog["packages"]
-        ))
-        with self.assertRaises(MODULE.PreparationError):
-            MODULE.read_catalog(catalog_path)
+    def test_upstream_git_install_binds_copied_executable_to_builder_receipt(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        source = catalog["git_source"]
+        binary, notice, receipt = (self.root / name for name in ("git", "copyright", "build.json"))
+        binary.write_bytes(b"compiled fixture")
+        notice.write_bytes(b"upstream notice")
+        identity = MODULE.git_identity(source, binary, notice)
+        receipt.write_text(json.dumps({"status": "compiled", "local_git": identity}))
+        with (patch.object(MODULE, "GIT_PATH", binary),
+              patch.object(MODULE, "GIT_NOTICE", notice),
+              patch.object(MODULE, "GIT_BUILD_RECEIPT", receipt),
+              patch.object(MODULE, "command", return_value=b"git version 2.56.1\n") as run):
+            binary.write_bytes(b"replacement")
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-build-identity"):
+                MODULE.installed_git(source)
+            run.assert_not_called()
+            binary.write_bytes(b"compiled fixture")
+            self.assertEqual(MODULE.installed_git(source), identity)
+        self.assertEqual((self.root / "git-upload-pack").resolve(), binary.resolve())
 
-    def test_catalog_rejects_reintroducing_libcurl_at_runtime(self):
-        self.catalog["required_base"]["libcurl3t64-gnutls"] = "1.0-1"
-        self.write_catalog()
-        with self.assertRaises(MODULE.PreparationError):
-            MODULE.read_catalog(self.source / MODULE.CATALOG)
-
-    def test_git_build_refuses_a_substituted_archive(self):
-        recipe = ROOT / "security/offline-ai/provision/prepare_git.sh"
-        (self.source / "git.tar.gz").write_bytes(b"unexpected source")
-        output = self.root / "git.deb"
-        child = subprocess.run(
-            ["bash", str(recipe), "--build", str(self.source), str(output)],
-            capture_output=True, check=False,
-        )
-        self.assertEqual(child.returncode, 2)
-        self.assertIn(b"Git source archive size or type does not match the lock", child.stderr)
-        self.assertFalse(output.exists())
+    def test_local_git_copies_only_hash_verified_executable_and_notice(self):
+        binary_content, notice_content = b"git fixture", b"upstream notice"
+        binary = self.root / "installed/bin/git"
+        notice = self.root / "installed/doc/copyright"
+        def extract(arguments):
+            self.assertEqual(arguments[:2], ["dpkg-deb", "--extract"])
+            root = arguments[-1]
+            for path, content in (("usr/bin/git", binary_content),
+                                  ("usr/share/doc/git/copyright", notice_content),
+                                  ("usr/lib/git-core/git-remote-http", b"unused")):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
+        record = {"sha256": hashlib.sha256(binary_content).hexdigest(),
+                  "copyright_sha256": hashlib.sha256(notice_content).hexdigest()}
+        with (patch.object(MODULE, "GIT_PATH", binary), patch.object(MODULE, "GIT_NOTICE", notice),
+              patch.object(MODULE, "command", side_effect=extract)):
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-executable-integrity"):
+                MODULE.local_git(self.debs / "git_1.0-1_amd64.deb", record | {"sha256": "a" * 64})
+            self.assertFalse(binary.exists())
+            MODULE.local_git(self.debs / "git_1.0-1_amd64.deb", record)
+        self.assertEqual(binary.read_bytes(), binary_content)
+        self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
+        self.assertEqual(notice.read_bytes(), notice_content)
+        self.assertEqual({p.name for p in binary.parent.iterdir()}, {"git", "git-upload-pack"})
+        self.assertEqual((binary.parent / "git-upload-pack").resolve(), binary.resolve())
 
 
 if __name__ == "__main__":

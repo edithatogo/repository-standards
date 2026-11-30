@@ -362,3 +362,28 @@ its remaining socket and HTTP issues stay explicit. Any rebuilt Gitleaks module
 candidate must be fully reviewed before use. The approved isolated host must
 qualify and review its own actual image and manifest. Central #126 and consumer
 #9 remain draft; no runner was registered and no consumer pin changed.
+
+## Python dictionary key repair — 30 November 2026
+
+The [open dictionary-key review](https://github.com/edithatogo/repository-standards/pull/126#discussion_r4634643635)
+was reproduced on receiving source `e2027bca8516d6b58632fa0dd8b9b635ecaedba6`.
+The in-process sanitizer copied non-string keys without inspecting their
+contents; synthetic tuple and arbitrary-object keys reached guarded callbacks
+and escaped guarded results without a model.
+
+Dictionary keys now accept only exact built-in strings, booleans, integers,
+floats and `None`. Other key types fail closed before value inspection. String
+keys still require redaction, and redacted-key collisions remain rejected.
+Tuple values retain their recursive contract. Eight standard-library policy
+tests exercise the actual sanitizer and boundary functions, including rejected
+keys in nested containers, blocked ingress and output, scalar compatibility,
+redaction, collision and missing-model controls. The regressions failed before
+the repair. The Python 3.15.2 policy suite completed 466 tests: 427 passed and
+39 retained capability skips (26 isolated Presidio, 13 verified-Gitleaks).
+
+These source checks do not qualify model recall, the scanner image, real
+application interception or a release. The immutable policy source must be
+rebound to the committed repair and fresh hosted checks must pass. Central #126
+remains held from main, and its consumers remain held pending their existing
+image, vulnerability, runner, application and release requirements. No consumer
+pin changed.

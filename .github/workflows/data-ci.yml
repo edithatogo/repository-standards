@@ -6,27 +6,93 @@ on:
         type: string
         default: "3.15.2"
       install-command:
+        description: Trusted caller-maintained Bash code; never interpolate untrusted event data
         type: string
         default: 'python -m pip install -e ".[test]"'
       test-command:
+        description: Trusted caller-maintained Bash code; never interpolate untrusted event data
         type: string
         default: "python -m pytest --cov --cov-report=xml"
+      coverage-file:
+        description: Single coverage report produced by the test command
+        type: string
+        default: "coverage.xml"
+      coverage-artifact-name:
+        description: Unique name if this reusable workflow is called more than once per run
+        type: string
+        default: "data-coverage"
 permissions:
   contents: read
-  id-token: write
 jobs:
   test:
+    permissions:
+      contents: read
+    outputs:
+      coverage-artifact-id: ${{ steps.coverage-report.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
           cache: pip
-      - run: ${{ inputs.install-command }}
-      - run: ${{ inputs.test-command }}
-      - uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+      - name: Run trusted caller installation
+        shell: bash
+        env:
+          CI_COMMAND: ${{ inputs.install-command }}
+        run: bash --noprofile --norc -eo pipefail -c "$CI_COMMAND"
+      - name: Run trusted caller tests
+        shell: bash
+        env:
+          CI_COMMAND: ${{ inputs.test-command }}
+        run: bash --noprofile --norc -eo pipefail -c "$CI_COMMAND"
+      - name: Stage declared coverage report
+        shell: bash
+        env:
+          CI_COVERAGE_FILE: ${{ inputs.coverage-file }}
+        run: |
+          test -f "$CI_COVERAGE_FILE"
+          cp -- "$CI_COVERAGE_FILE" "$RUNNER_TEMP/coverage.xml"
+      - name: Upload coverage report data
+        id: coverage-report
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ inputs.coverage-artifact-name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage.xml
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          # An absent producer ID must fail, never fall back to all artifacts.
+          artifact-ids: ${{ needs.test.outputs.coverage-artifact-id || '0' }}
+          path: ${{ runner.temp }}/ci-coverage
+          digest-mismatch: error
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           use_oidc: true
+          files: ${{ runner.temp }}/ci-coverage/coverage.xml
+          disable_search: true
+          disable_file_fixes: true
+          plugins: noop
           fail_ci_if_error: true

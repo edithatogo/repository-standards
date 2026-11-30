@@ -1,0 +1,53 @@
+name: Inventory telemetry coverage
+
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inventory-telemetry-coverage.yml'
+      - 'scripts/inventory_coverage.py'
+      - 'tests/test_inventory_coverage.py'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: inventory-telemetry-coverage
+  cancel-in-progress: false
+
+jobs:
+  coverage:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Run focused checks
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_inventory_coverage.py -v
+      - name: Observe provider metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+        run: |
+          set -euo pipefail
+          python scripts/inventory_coverage.py \
+            --repository "$GITHUB_REPOSITORY" \
+            --repository-id "$REPOSITORY_ID" \
+            --workflow-id 431362678 \
+            > "$RUNNER_TEMP/inventory-coverage.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: inventory-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inventory-coverage.json
+          retention-days: 30
+          if-no-files-found: error

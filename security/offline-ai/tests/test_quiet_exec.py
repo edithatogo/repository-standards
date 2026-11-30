@@ -3,6 +3,7 @@ from security.quiet_exec import run
 
 def test_success_is_silent(capsys):
     assert run("pytest", [sys.executable, "-c", 'print("CANARY-SECRET123")']) == 0
+    assert run("archive-adapter", [sys.executable, "-c", 'print("public fixture")']) == 0
     output = capsys.readouterr()
     assert not (output.out or output.err)
 

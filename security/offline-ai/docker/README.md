@@ -117,6 +117,19 @@ false even after success. The Promptfoo mock is not actual application defense.
 
 ## Remaining runner activation
 
+The Debian 13 base installs the locked C/C++ libraries through dpkg and
+extracts the verified Git executable and notice from the pinned Debian
+archive. The scanner image audit verifies that executable in the exact image
+and records a separate Grype result for its Debian package identity.
+
+For AegisWorkbench only, `qualify_archive` runs the full build and image
+controls on a disposable GitHub-hosted Linux x64 runner. It stages the
+checksum-verified Scout assets, mounts them read-only and runs the consumer
+in the same job against the tested image digest. The endpoint accepts
+same-repository pull requests, dispatches and pushes to main. It retains
+qualification and vulnerability evidence without exporting image or model
+bytes. Production image review and adoption follow the release gates below.
+
 Before enabling a consumer, an approved Linux x64 host must have the qualified
 image available as `localhost/offline-ai-security@sha256:...`, the matching
 `SECURITY_IMAGE_DIGEST` configured, and an eligible ephemeral runner labelled

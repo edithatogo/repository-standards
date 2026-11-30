@@ -1,0 +1,86 @@
+rules:
+  - id: csharp-sql-injection
+    metadata:
+      shortDescription: "User input reaches SQL command construction"
+      category: security
+      cwe:
+        - "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+      owasp:
+        - "A01:2017 - Injection"
+        - "A03:2021 - Injection"
+        - "A05:2025 - Injection"
+    languages: [ csharp ]
+    severity: ERROR
+    message: >-
+      User-controlled input reaches SQL command construction, 
+      resulting in a SQL injection vulnerability
+    mode: taint
+
+    pattern-sources:
+      - pattern-either:
+          - patterns:
+              - pattern: $BOX.Text
+              - metavariable-type:
+                  metavariable: $BOX
+                  types:
+                    - TextBox
+                    - System.Windows.Forms.TextBox
+          - patterns:
+              - pattern: $CMD.ExecuteReader()
+              - pattern-either:
+                  - pattern-inside: |
+                      SqlCommand $CMD = new SqlCommand(...);
+                      ...
+                  - pattern-inside: |
+                      var $CMD = new SqlCommand(...);
+                      ...
+          - pattern: Console.ReadLine()
+          - pattern: new FileStream(...)
+          - patterns:
+              - pattern: $E<$T> $METHOD([FromRoute] string $VALUE, ...) { ... }
+              - focus-metavariable: $VALUE
+          - patterns:
+              - pattern-either:
+                  - pattern: $BOX.Text
+              - pattern-either:
+                  - pattern-inside: |
+                      class $PAGE : Page { ... }
+                  - pattern-inside: |
+                      class $PAGE : System.Web.UI.Page { ... }
+          - pattern: Request.Cookies[$KEY].Value
+          - pattern: $EXPR.Request.Cookies[$KEY].Value
+          - pattern: Request[$KEY]
+          - pattern: $EXPR.Request[$KEY]
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.SqlQuery<$TYPE>($QUERY, ...)
+              - pattern: $DB.Query<$TYPE>($QUERY, ...)
+              - pattern: $DB.QueryAsync<$TYPE>($QUERY, ...)
+              - pattern: $DB.QueryFirstAsync($QUERY, ...)
+              - pattern: $DB.ExecuteAsync($QUERY, ...)
+              - pattern: $DB.ExecuteScalar($QUERY, ...)
+              - pattern: $DB.ExecuteReader($QUERY, ...)
+              - pattern: $DB.ExecuteSqlCommand($QUERY, ...)
+              - pattern: new SqlCommand($QUERY)
+              - pattern: new SqlCommand($QUERY, ...)
+              - pattern: new SqlDataAdapter($QUERY)
+              - pattern: new SqlDataAdapter($QUERY, ...)
+              - pattern: new SQLiteCommand($QUERY)
+              - pattern: new SQLiteCommand($QUERY, ...)
+              - pattern: new SQLiteDataAdapter($QUERY)
+              - pattern: new SQLiteDataAdapter($QUERY, ...)
+              - pattern: new MySqlDataAdapter($QUERY)
+              - pattern: new MySqlDataAdapter($QUERY, ...)
+              - pattern: new MySqlDataAdapter(..., $QUERY, ...)
+              - pattern: new SqlDataAdapter(..., $QUERY, ...)
+              - pattern: new SqliteDataAdapter(..., $QUERY, ...)
+              - pattern: new SqliteCommand(..., $QUERY, ...)
+              - pattern: new MySqlCommand($QUERY)
+              - pattern: new MySqlCommand($QUERY, ...)
+              - pattern: new MySqlCommand(..., $QUERY, ...)
+          - focus-metavariable: $QUERY
+
+    pattern-sanitizers:
+      - pattern: System.Convert.ToBase64String(...)

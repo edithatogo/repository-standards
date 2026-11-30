@@ -1,0 +1,56 @@
+{
+  "language": "java",
+  "version": "1.33.1",
+  "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+  "revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+  "original_rule_files": 2,
+  "expected_ids": [
+    "scala_cors_rule-PermissiveCORSInjection",
+    "scala_xml_rule-XsltTransform"
+  ],
+  "loaded_ids": [
+    "scala_cors_rule-PermissiveCORSInjection",
+    "scala_xml_rule-XsltTransform"
+  ],
+  "missing_ids": [],
+  "unexpected_ids": [],
+  "duplicate_loaded_ids": 0,
+  "targets": [
+    "targets/java/Sample.java"
+  ],
+  "targets_sha256": {
+    "targets/java/Sample.java": "b43f33e2b6ffe3f9fa4266d0e5390ae1876d47adc09672cbc89f69d3c67dca78"
+  },
+  "scanned": [
+    "targets/java/Sample.java"
+  ],
+  "skipped_targets": [],
+  "skipped_rules": [],
+  "errors": [],
+  "advisory_findings": 0,
+  "exit_code": 0,
+  "reported_engine_version": "1.33.1",
+  "elapsed_seconds": 1.7192179820012825,
+  "complete": true,
+  "report_sha256": "c9d2b945ef1ceb4872f97867e8add0e1f5fadea903fe0824afab023dd882c511",
+  "diagnostics_sha256": "c72fe1a8cc91dfe094afa48cab3eb2cadca41b858d9fd64aa37c922e42032d84",
+  "command": [
+    "/workspace/scratch/abb87169b50a/opengrep-1.33.1",
+    "scan",
+    "--json",
+    "--strict",
+    "--time",
+    "--verbose",
+    "--disable-version-check",
+    "--no-rewrite-rule-ids",
+    "--jobs",
+    "1",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/scala/cors/rule-PermissiveCORSInjection.yml",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/scala/xml/rule-XsltTransform.yml",
+    "--",
+    "targets/java/Sample.java"
+  ],
+  "scope": "ordinary benign scratch files; no application or exploit fixtures"
+}

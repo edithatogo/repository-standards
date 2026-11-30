@@ -65,27 +65,10 @@ unset DOCKER_CONTEXT
 [[ "$(docker info --format '{{.OSType}}')" = linux ]] || exit 2
 docker version --format '{{json .}}' > "$evidence/docker-version.json"
 
-# Acquire the separate, reviewed Debian runtime and compiler closures.
+# Stage the pinned Debian libraries and upstream Git source before the offline build.
 stage=os-package-preparation
 python -I "$policy_root/security/offline-ai/provision/prepare_os_packages.py" \
-  --destination "$destination/base-context/os" --receipt "$evidence/os-packages.json"
-python -I "$policy_root/security/offline-ai/provision/prepare_os_packages.py" \
-  --profile git-compiler --destination "$destination/base-context/git-os" \
-  --receipt "$evidence/git-compiler-packages.json"
-
-stage=git-source-preparation
-bash "$policy_root/security/offline-ai/provision/prepare_git.sh" \
-  --prepare "$destination/base-context/git-source"
-cp "$destination/base-context/git-source/git-source.json" "$evidence/git-source.json"
-
-stage=openssl-source-preparation
-python -I "$policy_root/security/offline-ai/provision/prepare_os_packages.py" \
-  --profile openssl-compiler --destination "$destination/base-context/openssl-os" \
-  --receipt "$evidence/openssl-compiler-packages.json"
-bash "$policy_root/security/offline-ai/provision/prepare_openssl.sh" \
-  --prepare "$destination/base-context/openssl-source"
-cp "$destination/base-context/openssl-source/openssl-debian-sources.lock" "$evidence/openssl-source-lock.txt"
-cp "$destination/base-context/openssl-source/openssl-debian-patches/series.lock" "$evidence/openssl-patch-lock.txt"
+  --destination "$destination/base-context/os" --receipt "$evidence/os-packages-prepared.json"
 
 stage=upstream-preparation
 # Missing committed locks fail here; candidate-lock generation is a separate job.
@@ -104,18 +87,19 @@ with open(sys.argv[1], encoding="utf-8") as stream:
     data = json.load(stream)
 if data.get("schema_version") != 1 or data.get("architecture") != "linux/amd64":
     raise SystemExit(2)
-for name in ("python", "node", "registry"):
+for name, image in (("python", "python"), ("node", "node"), ("registry", "registry"), ("git_builder", "python")):
     ref = data[name]["reference"]
-    if not re.fullmatch("docker.io/library/" + name + r"@sha256:[0-9a-f]{64}", ref):
+    if not re.fullmatch("docker.io/library/" + image + r"@sha256:[0-9a-f]{64}", ref):
         raise SystemExit(2)
     print(ref)
 PY
 )
-[[ "${#images[@]}" = 3 ]] || exit 2
+[[ "${#images[@]}" = 4 ]] || exit 2
 python_image="${images[0]}"
 node_image="${images[1]}"
 registry_image="${images[2]}"
-for image in "$python_image" "$node_image" "$registry_image"; do
+git_builder_image="${images[3]}"
+for image in "${images[@]}"; do
   docker pull --platform linux/amd64 "$image"
   [[ "$(docker image inspect "$image" --format '{{.Os}}/{{.Architecture}}')" = linux/amd64 ]] || exit 2
 done
@@ -131,7 +115,7 @@ docker run --detach --rm --name "$registry_name" \
   --env REGISTRY_HTTP_ADDR=0.0.0.0:5000 "$registry_image" >/dev/null
 registry_created=true
 ready=false
-for attempt in $(seq 1 30); do
+for _ in $(seq 1 30); do
   if curl --fail --silent --output /dev/null http://127.0.0.1/v2/; then ready=true; break; fi
   sleep 1
 done
@@ -140,17 +124,13 @@ done
 stage=offline-base-build
 docker build --network none --pull=false \
   --build-arg "PYTHON_IMAGE=$python_image" --build-arg "NODE_IMAGE=$node_image" \
+  --build-arg "GIT_BUILDER_IMAGE=$git_builder_image" \
   --file "$policy_root/security/offline-ai/provision/Base.Dockerfile" \
   --tag localhost/offline-ai-base:candidate "$destination/base-context"
 docker push localhost/offline-ai-base:candidate
 base_image="$(docker image inspect localhost/offline-ai-base:candidate --format '{{index .RepoDigests 0}}')"
 [[ "$base_image" =~ ^localhost/offline-ai-base@sha256:[0-9a-f]{64}$ ]] || exit 2
 printf '%s\n' "$base_image" > "$evidence/base-image.txt"
-docker run --rm --pull=never --network none --read-only --cap-drop ALL \
-  --security-opt no-new-privileges --user 65534:65534 --entrypoint cat "$base_image" \
-  /usr/local/share/offline-ai/openssl-tests.txt \
-  /usr/local/share/offline-ai/openssl-build-log.sha256 \
-  /usr/local/share/offline-ai/openssl-packages.sha256 > "$evidence/openssl-build.txt"
 
 stage=offline-image-build
 git --no-replace-objects -C "$policy_root" archive "$policy_sha" security/offline-ai \
@@ -163,6 +143,17 @@ docker push localhost/offline-ai-security:candidate
 image="$(docker image inspect localhost/offline-ai-security:candidate --format '{{index .RepoDigests 0}}')"
 [[ "$image" =~ ^localhost/offline-ai-security@sha256:[0-9a-f]{64}$ ]] || exit 2
 printf '%s\n' "$image" > "$evidence/scanner-image.txt"
+stage=installed-package-receipt
+docker run --rm --pull=never --network=none --read-only --cap-drop ALL \
+  --security-opt no-new-privileges --user 65534:65534 --entrypoint cat "$image" \
+  /usr/local/share/offline-ai/os-packages.json > "$evidence/os-packages.json"
+python -I - "$evidence/os-packages-prepared.json" "$evidence/os-packages.json" <<'PY'
+import json, pathlib, sys
+prepared, installed = [json.loads(pathlib.Path(path).read_bytes()) for path in sys.argv[1:]]
+assert prepared["status"] == "prepared" and installed["status"] == "installed"
+for key in ("base_image", "base_status_sha256", "catalog_sha256", "preparer_sha256", "git_source"):
+    assert prepared[key] == installed[key]
+PY
 manifest_sha="$(sha256sum "$evidence/asset-manifest.json" | cut -d ' ' -f 1)"
 
 stage=actual-image-controls

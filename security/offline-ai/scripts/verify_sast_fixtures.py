@@ -19,8 +19,6 @@ def verify() -> None:
         [
             "opengrep",
             "scan",
-            # The trusted fixtures live outside the consumer Git checkout.
-            "--no-git-ignore",
             "--taint-intrafile",
             "--strict",
             "--disable-nosem",
@@ -29,6 +27,7 @@ def verify() -> None:
             str(RULES),
             str(FIXTURES),
         ],
+        cwd=ROOT,
         capture_output=True,
         text=True,
         timeout=120,
@@ -52,6 +51,8 @@ def verify() -> None:
         "rust_direct_env_bad.rs",
         "rust_indirect_env_bad.rs",
         "typescript_bad.ts",
+        "typescript_response_bad.ts",
+        "typescript_global_fetch_bad.ts",
         "typescript_spoofed_sanitizer_bad.ts",
     }
     clean = {
@@ -59,6 +60,7 @@ def verify() -> None:
         "rust_good.rs",
         "rust_macro_literals_good.rs",
         "typescript_good.ts",
+        "typescript_response_good.ts",
     }
     if not (required | clean).issubset(scanned):
         raise RuntimeError("Opengrep did not scan every required control")
