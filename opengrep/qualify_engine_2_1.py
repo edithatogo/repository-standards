@@ -29,6 +29,11 @@ def check(condition, message):
         raise ValueError(message)
 
 
+def error_type(error):
+    kind = error.get("type")
+    return kind[0] if isinstance(kind, list) and kind and isinstance(kind[0], str) else kind
+
+
 def run(command, *, cwd, env):
     return subprocess.run(command, cwd=cwd, env=env, check=False, capture_output=True,
                           text=True, timeout=600, stdin=subprocess.DEVNULL)
@@ -82,8 +87,13 @@ def qualify(engine, previous, receiver, workspace, env):
     (config / "rule.json").write_text(json.dumps({"rules": [syntax_rule]}), encoding="utf-8")
     old = run(profiles.profile_command(previous, profiles.BUNDLE, config, list(syntax)), cwd=source, env=env)
     old_report = json.loads(old.stdout)
-    check(old.returncode != 0 and old_report.get("version") == "2.0.0"
-          and any(error.get("type") == "PartialParsing" for error in old_report.get("errors", [])),
+    old_errors = old_report.get("errors", [])
+    print(json.dumps({"control": "old-parser-diagnostic", "exit_code": old.returncode,
+                      "engine_version": old_report.get("version"),
+                      "error_types": dict(Counter(error_type(error) for error in old_errors))}))
+    check(old.returncode == 3 and old_report.get("version") == "2.0.0" and old_errors
+          and all(error_type(error) == "PartialParsing" and error.get("code") == 3 for error in old_errors)
+          and {error.get("path") for error in old_errors} == set(syntax),
           "The old engine did not reproduce the decimal-conditional parser failure")
     report, _ = scan(engine, "2.1.0", source, config, list(syntax), [syntax_rule], env)
     check(Counter((finding["path"], finding["start"]["line"]) for finding in report["results"])
@@ -167,7 +177,7 @@ def offline_receipt(previous, receiver, destination, env):
                "engine_version": report["version"], "engine_sha256": ENGINES["2.0.0"][1], "exit_code": result.returncode,
                "rules_sha256": module.sha256(rules.read_bytes()), "targets_sha256": module.target_digest(paths),
                "scanned_paths": paths, "findings": findings,
-               "error_types": dict(Counter(str(item.get("type")) for item in report.get("errors", []))),
+               "error_types": dict(Counter(error_type(item) for item in report.get("errors", []))),
                "files_sha256": {name: module.sha256(shared.regular_file(receiver, name).read_bytes()) for name in paths}}
     destination.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": receipt["status"], "files_scanned": len(paths), "findings": len(findings),
