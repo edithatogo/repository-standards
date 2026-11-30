@@ -159,8 +159,10 @@ def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
     )
 
 
-def active_exception(entry: dict[str, Any], control: str) -> bool:
-    today = date.today()
+def active_exception(
+    entry: dict[str, Any], control: str, *, as_of: date | None = None,
+) -> bool:
+    today = date.today() if as_of is None else as_of
     for exception in entry.get("exceptions", []):
         if exception.get("control") != control:
             continue
@@ -171,9 +173,11 @@ def active_exception(entry: dict[str, Any], control: str) -> bool:
     return False
 
 
-def exception_dates(entry: dict[str, Any]) -> tuple[list[str], list[str]]:
+def exception_dates(
+    entry: dict[str, Any], *, as_of: date | None = None,
+) -> tuple[list[str], list[str]]:
     """Return expired and soon-to-expire exception control names."""
-    today = date.today()
+    today = date.today() if as_of is None else as_of
     expired: list[str] = []
     upcoming: list[str] = []
     for exception in entry.get("exceptions", []):
@@ -211,6 +215,8 @@ def audit_one(
     profiles_document: dict[str, Any],
     managed_document: dict[str, Any],
 ) -> dict[str, Any]:
+    # Share one date within this audit, while refreshing it on every invocation.
+    today = date.today()
     repository = entry["repository"]
     branch = entry["default_branch"]
     tree = client.tree(repository, branch)
@@ -253,7 +259,7 @@ def audit_one(
             ).days <= 8
         )
     )
-    expired_exceptions, upcoming_exceptions = exception_dates(entry)
+    expired_exceptions, upcoming_exceptions = exception_dates(entry, as_of=today)
     # A forbidden read is not proof that protection is absent.
     rulesets_accessible = True
     try:
@@ -440,7 +446,7 @@ def audit_one(
             control
             for control in required
             if not controls.get(control, False)
-            and not active_exception(entry, control)
+            and not active_exception(entry, control, as_of=today)
         }
     )
     return {
