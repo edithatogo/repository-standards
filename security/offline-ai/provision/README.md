@@ -48,6 +48,13 @@ policy pin. It rejects a pin missing current source changes, and requires the
 calling workflow to match that source byte for byte apart from the single policy
 SHA. A generated candidate-lock artifact is preparation evidence only.
 
+The Workbench application qualification scans the full source tree with strict
+OpenGrep. The review in `../.opengrep/archive-local-flows.json` records intended
+local command output and loopback calls for the exact tracked source, rule and
+scan target list. Only the caller's central workflow SHA may change without
+changing that source identity. New findings or a change in scope fail the
+qualification. The workflow logs counts without source snippets or matched data.
+
 A squash merge creates a new receiving source commit. Follow it with a pin-only
 PR targeting that commit, which must be an ancestor of the pin change. The
 pin-only PR reruns source selection and actual image qualification; do not relax

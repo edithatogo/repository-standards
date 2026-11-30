@@ -30,7 +30,11 @@ if [[ "${QUALIFY_ARCHIVE:-false}" = true ]]; then
   printf '%s\n' 'Archive application controls passed'
 fi
 quiet sast-fixtures python /policy/security/offline-ai/scripts/verify_sast_fixtures.py
-quiet opengrep opengrep scan --strict --disable-nosem --taint-intrafile --timeout 30 --config /policy/security/offline-ai/.opengrep/rules.yaml --error --exclude .git .
+if [[ "${QUALIFY_ARCHIVE:-false}" == true ]]; then
+  python -I /policy/security/offline-ai/scripts/scan_archive_sast.py
+else
+  quiet opengrep opengrep scan --strict --disable-nosem --taint-intrafile --timeout 30 --config /policy/security/offline-ai/.opengrep/rules.yaml --error --exclude .git .
+fi
 quiet pytest python -m pytest -q -p no:cacheprovider \
   /policy/security/offline-ai/tests/test_detect_ai.py \
   /policy/security/offline-ai/tests/test_agent_boundary.py \
