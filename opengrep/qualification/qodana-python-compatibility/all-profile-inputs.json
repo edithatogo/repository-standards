@@ -1,0 +1,38 @@
+{
+  "c/sample.c": {
+    "sha256": "695dd3c245467b5e79e42b4c8966e738c59fc815180fac6b41751e08d439efaf",
+    "text": "int add(int left, int right) { return left + right; }\n"
+  },
+  "cpp/sample.cpp": {
+    "sha256": "4dd4bfcb5f8eb8947e38588a320fab2500c49f7aa5478ab5081a75cb233811fd",
+    "text": "namespace sample { int add(int left, int right) { return left + right; } }\n"
+  },
+  "csharp/Sample.cs": {
+    "sha256": "158449bd151c7de65ac862da7f5109aca4119a9988f8d653d31785448b6961a3",
+    "text": "namespace ProfileSmoke { public static class Sample { public static int Add(int left, int right) { return left + right; } } }\n"
+  },
+  "javascript/sample.js": {
+    "sha256": "c3ca7d77c21373a80b1c37a23d5b3fa73c96aa41baaa1e2cbd65f3f65b02f1f6",
+    "text": "export function add(left, right) { return left + right; }\n"
+  },
+  "go/sample.go": {
+    "sha256": "c0ced3f6a3afe8876c9a9e35e446612f7ab9b63898b7b9e82fd3107d4ab9469a",
+    "text": "package sample\nfunc Add(left int, right int) int { return left + right }\n"
+  },
+  "java/Sample.java": {
+    "sha256": "b43f33e2b6ffe3f9fa4266d0e5390ae1876d47adc09672cbc89f69d3c67dca78",
+    "text": "final class Sample { static int add(int left, int right) { return left + right; } }\n"
+  },
+  "scala/Sample.scala": {
+    "sha256": "3038524c3bee153d0a6e8b3cfefb5f82c0def0cf144017a4169ce717e6928bdd",
+    "text": "object Sample { def add(left: Int, right: Int): Int = left + right }\n"
+  },
+  "swift/Sample.swift": {
+    "sha256": "8c0c0427d9fd4be9e05e0034160e699e3a21f0853b143f80846b56d8a7fba6d7",
+    "text": "func add(_ left: Int, _ right: Int) -> Int { return left + right }\n"
+  },
+  "python/sample.py": {
+    "sha256": "0049214146c09e015865e54237ecc4d15c9e043886cb20d1d9c68659bf744bc9",
+    "text": "def add(left: int, right: int) -> int:\n    return left + right\n"
+  }
+}

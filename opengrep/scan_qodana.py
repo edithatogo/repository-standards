@@ -16,6 +16,57 @@ REVISION = "ef50bd41b9200455901676fa816c9597e5b3b3a0"
 TREE = "0ab2c1ac3db09fdee9204fc9f0d5b57e0bda57a0"
 RULE_COUNT = 68
 BUNDLE = Path(__file__).resolve().parent / "qodana"
+PYTHON_TRANSFORM = {
+    "name": "python-wildcard-call-selector",
+    "rule_id": "python_exec_rule-linux-command-wildcard-injection",
+    "path": "python/exec/rule-linux-command-wildcard-injection.yml",
+    "original_git_blob_sha1": "aa774d89ce7d7419d8970148fc6b1c47eecbc215",
+    "original_sha256": "c78b58400f82dfb4b16f6d84549d0a587fc7ee00323159fdbee87e7991deb045",
+    "before": r'''    patterns:
+      - pattern-either:
+          - pattern: |-
+              os.$X("$CMD", ...)
+          - pattern: |-
+              subprocess.Popen("$CMD", shell=True, ...)
+      - metavariable-regex:
+          metavariable: $CMD
+          regex: '(.*?)(\*|\?)'
+      - pattern-not-inside: |-
+          os.spawnvp(...)
+    metavariable-regex:
+      X: "(system|popen|popen2|popen3|popen4)"
+''',
+    "after": r'''    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: |-
+                  os.$X("$CMD", ...)
+              - metavariable-regex:
+                  metavariable: $X
+                  regex: "(system|popen|popen2|popen3|popen4)"
+          - pattern: |-
+              subprocess.Popen("$CMD", shell=True, ...)
+      - metavariable-regex:
+          metavariable: $CMD
+          regex: '(.*?)(\*|\?)'
+      - pattern-not-inside: |-
+          os.spawnvp(...)
+''',
+    "occurrences": 1,
+    "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
+    "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
+    "tested_engines": ["1.33.1", "2.0.0"],
+}
+MAX_DIAGNOSTIC_BYTES = 4 * 1024 * 1024
+EXPERIMENTAL_OPTION_NOTICE = (
+    "[WARNING]: !!! You're using one or more options starting with '--x-'. These options are not part "
+    "of the opengrep API. They will change or will be removed without notice !!!"
+)
+UNSUPPORTED_VERSION_NOTICE = "[WARNING]: --disable-version-check is not supported by opengrep and has no effect"
+OPTION_NOTICES = {
+    "1.33.1": {EXPERIMENTAL_OPTION_NOTICE},
+    "2.0.0": {EXPERIMENTAL_OPTION_NOTICE, UNSUPPORTED_VERSION_NOTICE},
+}
 
 
 class QualificationError(ValueError):
@@ -39,6 +90,75 @@ def verify_record(root: Path, record: dict) -> None:
     git_blob = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
     if hashlib.sha256(content).hexdigest() != record["sha256"] or git_blob != record["git_blob_sha1"]:
         raise QualificationError("Pinned source digest mismatch")
+
+
+def verify_transform_binding(transform: dict, rules: list[dict]) -> None:
+    original = next((rule for rule in rules if rule["id"] == transform["rule_id"]), None)
+    if (type(transform["occurrences"]) is not int or transform["occurrences"] != 1
+            or original is None or original["path"] != transform["path"]
+            or original["git_blob_sha1"] != transform["original_git_blob_sha1"]
+            or original["sha256"] != transform["original_sha256"]
+            or original["languages"] != [PurePosixPath(transform["path"]).parts[0]]):
+        raise QualificationError("Compatibility transformation is not bound to its original rule")
+
+
+def stage_rules(bundle: Path, destination: Path, rules: list[dict], transforms: list[dict]) -> list[dict]:
+    """Stage verified originals and caller-approved, hash-bound temporary derivatives."""
+    by_rule = {transform["rule_id"]: transform for transform in transforms}
+    if len(by_rule) != len(transforms):
+        raise QualificationError("Duplicate staging transformation")
+    for transform in transforms:
+        verify_transform_binding(transform, rules)
+    applied = []
+    destination.mkdir(mode=0o700, parents=True)
+    for rule in rules:
+        content = regular_file(bundle, rule["path"]).read_bytes()
+        target = destination.joinpath(*PurePosixPath(rule["path"]).parts)
+        target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target.write_bytes(content)
+        verify_record(destination, rule)
+        transform = by_rule.get(rule["id"])
+        if transform is None:
+            continue
+        before, after = transform["before"].encode("utf-8"), transform["after"].encode("utf-8")
+        if content.count(before) != transform["occurrences"]:
+            raise QualificationError("Compatibility transformation requires exactly one original block")
+        target.write_bytes(content.replace(before, after, 1))
+        verify_record(destination, {
+            "path": rule["path"], "git_blob_sha1": transform["derived_git_blob_sha1"],
+            "sha256": transform["derived_sha256"],
+        })
+        applied.append({key: transform[key] for key in (
+            "name", "rule_id", "original_git_blob_sha1", "original_sha256",
+            "derived_git_blob_sha1", "derived_sha256",
+        )})
+    return applied
+
+
+def qualify_diagnostics(diagnostics: str, engine_version: str) -> int:
+    """Reject incomplete analysis; count only exact version-bound option notices."""
+    if not isinstance(diagnostics, str) or len(diagnostics.encode("utf-8")) > MAX_DIAGNOSTIC_BYTES:
+        raise QualificationError("Scanner diagnostics exceed the bounded receipt budget")
+    cleaned = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", diagnostics)
+    accepted = 0
+    for line in cleaned.splitlines():
+        message = line.strip()
+        message = re.sub(r"^\[\d+(?:\.\d+)?\]\s*(?=\[(?:WARNING|ERROR)\]|(?:WARNING|ERROR):)",
+                         "", message, flags=re.IGNORECASE)
+        if message in OPTION_NOTICES.get(engine_version, set()):
+            accepted += 1
+            continue
+        if (re.match(r"^(?:\[(?:WARNING|ERROR)\](?=[:\s]|$)|(?:WARNING|ERROR):)", message, re.IGNORECASE)
+                or re.search(r"\b(?:skipped|skipping|ignored|ignoring)\s+(?:an?\s+)?"
+                             r"(?:unknown\s+)?field\b|\bfixpoint\s+timeout\b", message, re.IGNORECASE)):
+            raise QualificationError("Scanner diagnostics report incomplete analysis")
+    return accepted
+
+
+def read_diagnostics(path: Path, engine_version: str) -> int:
+    if path.stat().st_size > MAX_DIAGNOSTIC_BYTES:
+        raise QualificationError("Scanner diagnostics exceed the bounded receipt budget")
+    return qualify_diagnostics(path.read_text(encoding="utf-8"), engine_version)
 
 
 def verify_bundle(root: Path = BUNDLE) -> dict:
@@ -75,6 +195,7 @@ def verify_bundle(root: Path = BUNDLE) -> dict:
         if manifest["license"]["path"] != "LICENSE":
             raise QualificationError("Missing upstream licence identity")
         verify_record(root, manifest["license"])
+        verify_transform_binding(PYTHON_TRANSFORM, rules)
         return manifest
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise QualificationError("Invalid or unreadable rule manifest") from exc
@@ -176,22 +297,31 @@ def main(argv: list[str] | None = None) -> int:
             raise QualificationError("Engine digest does not match the caller's qualified pin")
         env = dict(os.environ, SEMGREP_SEND_METRICS="off", OPENGREP_SEND_METRICS="off",
                    OPENGREP_ENABLE_VERSION_CHECK="0", SEMGREP_ENABLE_VERSION_CHECK="0")
-        version = subprocess.run([str(args.engine), "--version"], env=env, check=True,
-                                 capture_output=True, text=True, timeout=30).stdout.strip()
+        version_result = subprocess.run([str(args.engine), "--version"], env=env, check=True,
+                                        capture_output=True, text=True, timeout=30)
+        version = version_result.stdout.strip()
         if version != args.engine_version:
             raise QualificationError("Engine version differs from the caller's qualified pin")
+        if version not in PYTHON_TRANSFORM["tested_engines"]:
+            raise QualificationError("Python compatibility transformation is unqualified for this engine")
+        version_notices = qualify_diagnostics(version_result.stderr or "", version)
         root = Path.cwd().resolve()
         targets = tracked_targets(root, args.source)
         with tempfile.TemporaryDirectory(prefix="qodana-opengrep-") as tmp:
+            config = Path(tmp) / "rules"
+            applied = stage_rules(BUNDLE, config, manifest["rules"], [PYTHON_TRANSFORM])
             report_path, diagnostic_path = Path(tmp) / "report.json", Path(tmp) / "diagnostics.txt"
             with report_path.open("wb") as report, diagnostic_path.open("wb") as diagnostics:
-                scan = subprocess.run(scan_command(args.engine, BUNDLE, targets), cwd=root,
+                scan = subprocess.run(scan_command(args.engine, BUNDLE, targets, config_directory=config), cwd=root,
                                       env=env, stdout=report, stderr=diagnostics, timeout=600)
+            scan_notices = read_diagnostics(diagnostic_path, version)
             if report_path.stat().st_size > 64 * 1024 * 1024:
                 raise QualificationError("Scanner report exceeds the bounded receipt budget")
             data = json.loads(report_path.read_text(encoding="utf-8"))
             receipt = qualify_report(data, exit_code=scan.returncode, targets=targets,
                                      manifest=manifest, engine_version=version)
+            receipt["compatibility_transforms"] = applied
+            receipt["accepted_option_notices"] = version_notices + scan_notices
         receipt["engine_sha256"] = args.engine_sha256
         receipt["manifest_sha256"] = hashlib.sha256((BUNDLE / "manifest.json").read_bytes()).hexdigest()
         print(json.dumps(receipt, sort_keys=True))

@@ -104,7 +104,7 @@ jobs:
               raise SystemExit("OpenGrep blocking findings or analysis errors; inspect locally")
           PY
       - name: Run pinned Qodana Python supplement (advisory findings)
-        uses: edithatogo/repository-standards/.github/actions/opengrep-qodana@1a07bac74f4d7bfbc3933eff1f127ff445363a2c
+        uses: edithatogo/repository-standards/.github/actions/opengrep-qodana@4bd03c9223dcfc57d862ab60e2bd9a6b90284817
         with:
           engine_path: ${{ runner.temp }}/opengrep-sast/opengrep
           engine_version: '1.33.1'
