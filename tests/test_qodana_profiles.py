@@ -367,6 +367,8 @@ class ProfileReceiptTests(unittest.TestCase):
         cases = (
             ("1.33.1", "[00.09]" + profiles.shared.EXPERIMENTAL_OPTION_NOTICE, 0, 1),
             ("2.0.0", profiles.shared.EXPERIMENTAL_OPTION_NOTICE + "\n" + profiles.shared.UNSUPPORTED_VERSION_NOTICE, 0, 2),
+            ("2.1.0", profiles.shared.EXPERIMENTAL_OPTION_NOTICE + "\n" + profiles.shared.UNSUPPORTED_VERSION_NOTICE, 0, 2),
+            ("2.1.0", "[WARNING]: Skipping unknown field 'PRIVATE_SENTINEL'", 2, None),
             ("1.33.1", profiles.shared.UNSUPPORTED_VERSION_NOTICE, 2, None),
             ("2.0.0", "[00.09][WARNING]: Skipping unknown field 'PRIVATE_SENTINEL'", 2, None),
             ("2.0.0", profiles.shared.EXPERIMENTAL_OPTION_NOTICE + "\nERROR: PRIVATE_SENTINEL", 2, None),

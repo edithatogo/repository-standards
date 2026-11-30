@@ -55,7 +55,7 @@ PYTHON_TRANSFORM = {
     "occurrences": 1,
     "derived_git_blob_sha1": "2b44d5e6a9d1db67b7613e726966ad8b9a0dbc05",
     "derived_sha256": "1af468e26295af00a2d736207de6550d972f9c031471832772e67cc713f71b5e",
-    "tested_engines": ["1.33.1", "2.0.0"],
+    "tested_engines": ["1.33.1", "2.0.0", "2.1.0"],
 }
 MAX_DIAGNOSTIC_BYTES = 4 * 1024 * 1024
 EXPERIMENTAL_OPTION_NOTICE = (
@@ -66,6 +66,7 @@ UNSUPPORTED_VERSION_NOTICE = "[WARNING]: --disable-version-check is not supporte
 OPTION_NOTICES = {
     "1.33.1": {EXPERIMENTAL_OPTION_NOTICE},
     "2.0.0": {EXPERIMENTAL_OPTION_NOTICE, UNSUPPORTED_VERSION_NOTICE},
+    "2.1.0": {EXPERIMENTAL_OPTION_NOTICE, UNSUPPORTED_VERSION_NOTICE},
 }
 
 

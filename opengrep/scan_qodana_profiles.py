@@ -33,7 +33,7 @@ APPROVED_TRANSFORM = {
     "occurrences": 1,
     "derived_git_blob_sha1": "a00bafa792890739933887c97ba73bbfca69d575",
     "derived_sha256": "d5410e6ed8706a1e841b2ba74faefa293621b878229dbaa1c1dbaa7485a57502",
-    "tested_engines": ["1.33.1", "2.0.0"],
+    "tested_engines": ["1.33.1", "2.0.0", "2.1.0"],
 }
 APPROVED_TRANSFORMS = [APPROVED_TRANSFORM, shared.PYTHON_TRANSFORM]
 # This contract belongs to the qualified, immutable source revision above.
@@ -364,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
         targets = shared.tracked_targets(root, args.source, extensions=extensions)
         selected, absent = select_profiles(manifest, targets, requested)
         if (args.engine is None or not args.engine.is_absolute() or args.engine.is_symlink()
-                or not args.engine.is_file() or args.engine_version not in ("1.33.1", "2.0.0")
+                or not args.engine.is_file() or args.engine_version not in ("1.33.1", "2.0.0", "2.1.0")
                 or not re.fullmatch(r"[0-9a-f]{64}", args.engine_sha256 or "")):
             raise QualificationError("An absolute, digest-pinned qualified CLI and version are required")
         if hashlib.sha256(args.engine.read_bytes()).hexdigest() != args.engine_sha256:
