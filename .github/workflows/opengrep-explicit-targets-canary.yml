@@ -1,0 +1,114 @@
+name: OpenGrep explicit target qualification
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/opengrep-explicit-targets-canary.yml
+      - opengrep/scan_qodana.py
+      - opengrep/scan_qodana_profiles.py
+      - opengrep/qodana/**
+
+permissions:
+  contents: read
+
+jobs:
+  explicit-targets:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ENGINE_SHA256: 46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808
+      ENGINE_VERSION: '1.33.1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.15.2'
+      - name: Acquire verified standalone binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/opengrep-explicit-targets"
+          engine="$RUNNER_TEMP/opengrep-explicit-targets/opengrep"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --proto-redir '=https' --tlsv1.2 --retry 2 --max-time 120 \
+            --max-filesize 67108864 \
+            'https://github.com/opengrep/opengrep/releases/download/v1.33.1/opengrep_manylinux_x86' \
+            --output "$engine"
+          printf '%s  %s\n' "$ENGINE_SHA256" "$engine" | sha256sum --check --status
+          chmod 0500 "$engine"
+      - name: Qualify both entry points on benign tracked Python only
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          repo = Path(os.environ['GITHUB_WORKSPACE']).resolve()
+          engine = Path(os.environ['RUNNER_TEMP']) / 'opengrep-explicit-targets/opengrep'
+          version, digest = os.environ['ENGINE_VERSION'], os.environ['ENGINE_SHA256']
+          if hashlib.sha256(engine.read_bytes()).hexdigest() != digest:
+              raise SystemExit('Engine identity mismatch')
+          policy = json.loads((repo / 'profiles/opengrep-sast-pilot.json').read_text())
+          if (policy['scanner']['version'], policy['scanner']['asset_sha256']) != (version, digest):
+              raise SystemExit('Engine policy mismatch')
+          with tempfile.TemporaryDirectory(prefix='opengrep-benign-') as temporary:
+              workspace = Path(temporary)
+              source, home, scratch = (workspace / name for name in ('source', 'home', 'scratch'))
+              for directory in (source, home, scratch):
+                  directory.mkdir(mode=0o700)
+              env = {'PATH': os.environ['PATH'], 'HOME': str(home), 'TMPDIR': str(scratch),
+                     'XDG_CACHE_HOME': str(home / 'cache'), 'LANG': 'C.UTF-8',
+                     'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null',
+                     'SEMGREP_SEND_METRICS': 'off', 'OPENGREP_SEND_METRICS': 'off',
+                     'SEMGREP_ENABLE_VERSION_CHECK': '0', 'OPENGREP_ENABLE_VERSION_CHECK': '0'}
+              def git(*args):
+                  return subprocess.run(['git', *args], cwd=source, env=env,
+                                        check=True, capture_output=True, timeout=20).stdout
+              git('init', '-q')
+              (source / 'tests').mkdir()
+              (source / 'src').mkdir()
+              (source / '.gitignore').write_text('tests/\n', encoding='utf-8')
+              (source / '.semgrepignore').write_text('tests/\n', encoding='utf-8')
+              (source / 'tests/example.py').write_text('value = 1\n', encoding='utf-8')
+              (source / 'src/example.py').write_text('value = 2\n', encoding='utf-8')
+              (source / 'untracked.py').write_text('value = 3\n', encoding='utf-8')
+              git('add', '.gitignore', '.semgrepignore', 'src/example.py')
+              git('add', '-f', 'tests/example.py')
+              tracked = set(git('ls-files', '-z').decode().split('\0')) - {''}
+              if tracked != {'.gitignore', '.semgrepignore', 'src/example.py', 'tests/example.py'}:
+                  raise SystemExit('Fixture inventory mismatch')
+              for helper, extra, tracked_key, scanned_key, manifest in (
+                  ('scan_qodana.py', [], 'tracked_python_files', 'scanned_python_files', 'manifest.json'),
+                  ('scan_qodana_profiles.py', ['--profiles', 'python'], 'tracked_files', 'scanned_files', 'all-manifest.json'),
+              ):
+                  result = subprocess.run(
+                      [sys.executable, '-B', '-E', '-s', str(repo / 'opengrep' / helper),
+                       '--engine', str(engine), '--engine-version', version,
+                       '--engine-sha256', digest, '--source', '.', *extra],
+                      cwd=source, env=env, capture_output=True, text=True, timeout=180,
+                  )
+                  if result.returncode != 0:
+                      raise SystemExit(f'{helper}: strict execution failed ({result.returncode})')
+                  receipt = json.loads(result.stdout)
+                  manifest_digest = hashlib.sha256((repo / 'opengrep/qodana' / manifest).read_bytes()).hexdigest()
+                  expected = {tracked_key: 2, scanned_key: 2, 'rules_loaded': 68,
+                              'advisory_findings': 0, 'analysis_errors': 0,
+                              'engine_version': version, 'engine_sha256': digest,
+                              'manifest_sha256': manifest_digest}
+                  if any(receipt.get(key) != value for key, value in expected.items()):
+                      raise SystemExit(f'{helper}: incomplete or inconsistent aggregate receipt')
+                  print(json.dumps({'entry_point': helper, 'scope': 'benign-tracked-only',
+                                    **expected}, sort_keys=True))
+          PY
