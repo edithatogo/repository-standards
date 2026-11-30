@@ -1,0 +1,49 @@
+rules:
+  - id: javascript-response-dom-xss
+    metadata:
+      shortDescription: "Response data reaches a dangerous DOM HTML"
+      category: security
+      cwe:
+        - "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+      owasp:
+        - "A07:2017 - Cross-Site Scripting (XSS)"
+        - "A03:2021 - Injection"
+        - "A05:2025 - Injection"
+    message: >-
+      Response data reaches a dangerous DOM HTML sink
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+
+    pattern-sources:
+      - pattern-either:
+          - pattern: fetch(...)
+          - pattern: this.#http.get(...)
+          - pattern: this.#http.get<Response>(...)
+          - pattern: $HTTP.get(...)
+          - pattern: useFragment(...)
+          - pattern: useLazyLoadQuery(...)
+          - pattern: usePreloadedQuery(...)
+          - pattern: useClientQuery(...)
+          - pattern: readFragment(...)
+      - patterns:
+          - pattern-either:
+              - pattern: axios.interceptors.response.use(($RESPONSE) => { ... }, ...)
+              - pattern: axios.interceptors.response.use(function ($RESPONSE) { ... }, ...)
+          - focus-metavariable: $RESPONSE
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $EL.innerHTML = $VALUE
+              - pattern: |
+                  <div
+                    ...
+                    dangerouslySetInnerHTML={{
+                      __html: $VALUE,
+                    }}
+                    ...
+                  />
+          - focus-metavariable: $VALUE

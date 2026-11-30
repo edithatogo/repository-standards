@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "lock_status": "reviewed",
+  "verified_on": "2026-11-14",
+  "target": {
+    "os": "linux",
+    "architecture": "x86_64",
+    "python": "3.15.2"
+  },
+  "downloads": {
+    "opengrep": {
+      "version": "2.0.0",
+      "url": "https://github.com/opengrep/opengrep/releases/download/v2.0.0/opengrep_linux_x86",
+      "sha256": "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0",
+      "size_bytes": 161274624,
+      "maximum_bytes": 201326592,
+      "provenance_url": "https://api.github.com/repos/opengrep/opengrep/releases/tags/v2.0.0"
+    },
+    "torch": {
+      "version": "2.15.0+cpu",
+      "url": "https://download-r2.pytorch.org/whl/cpu/torch-2.15.0%2Bcpu-cp315-cp315-manylinux_2_28_x86_64.whl",
+      "sha256": "3552930ba3d358d3ff0b6fee19cb296e199767443c0c86be2a715471036d9233",
+      "size_bytes": 209534469,
+      "maximum_bytes": 268435456,
+      "provenance_url": "https://download.pytorch.org/whl/cpu/torch/",
+      "metadata_sha256": "8bbf94c86c3be6cf586385861d476b78cb66d19b67fef49ece4f7d68ca428cc3"
+    }
+  },
+  "promptfoo": {
+    "version": "0.125.1",
+    "integrity": "sha512-nogBhixdp69icwkg1EI0syZ4zAmAjJyWeLcqxAkTldbHi0qirOslwHvkUQhQmg65lQLrIKyMOMLXlBlSc6LRrg==",
+    "provenance_url": "https://registry.npmjs.org/promptfoo/0.125.1",
+    "source_commit": "8569e72ed6cf7737082a6042be8d925e40f9739d",
+    "source_url": "https://github.com/promptfoo/promptfoo/tree/8569e72ed6cf7737082a6042be8d925e40f9739d"
+  },
+  "python_roots": {
+    "gliner": {
+      "version": "0.2.30",
+      "sha256": "ab5d43a8f1c69e76ed296ee6ad5e4c438060ef1c4484fd9c26b21598fbae4865",
+      "provenance_url": "https://pypi.org/pypi/gliner/0.2.30/json"
+    },
+    "pytest": {
+      "version": "9.2.0",
+      "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+      "provenance_url": "https://pypi.org/pypi/pytest/9.2.0/json"
+    }
+  },
+  "policy_inputs": {
+    "privacy/requirements.lock": "7c40a1210834013a3cfabf36ddf355671313f6a5a3da59afc8d6755947a0d3f4",
+    "privacy/build-requirements.lock": "ce050323fbcce580de7c1bf25e4ac88833aaec79789cbeeb8460ee037d523cef",
+    "scripts/build_privacy_wheels.py": "150e7a72bbcd00215a0b26e5a5fa5020f467e72e98b0819fa836b4401426987c",
+    "security/offline-ai/provision/promptfoo/package.json": "57619aa529d4e5d3d2bb8589b21f74558fad323c469384dfb6714ebd6141365e",
+    "security/offline-ai/provision/requirements.extra.lock": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
+    "security/offline-ai/provision/promptfoo/package-lock.json": "28794c2307783f00db6d389b1a89824f0f1f4ca38f70e4a27a4c9aa24132447b",
+    "security/offline-ai/provision/dependency-review.json": "b78adc58c61f5aa2eb56ddeb1dd62688e69800f7959f3f828420c1cef02a3197",
+    "security/offline-ai/provision/gitleaks_candidate.py": "4de9ebf349ddce82039ad23b46eec6543ced63854fd75779667f1ca9ae84be62",
+    "security/offline-ai/provision/gitleaks-build-sources.json": "9fec15d6f4934455a66c59d6ef69fb4ebb0441e8038dba520c17486a47ce5500",
+    "security/offline-ai/provision/gitleaks-reviewed/build.json": "48e418668d328cfe20c8391a71fb035721dd1b0357707fb1a15d138a78c67535",
+    "security/offline-ai/provision/gitleaks-reviewed/go.mod": "2a2e2776e3ff378cd9e28d639a6a8af49619463067acf9807aba2784257fae5e",
+    "security/offline-ai/provision/gitleaks-reviewed/go.sum": "9f6e25ad1e377a73f5650e53673d89440d81dfd223a94ececcaa4864f60606d6",
+    "security/offline-ai/scripts/verify_gitleaks.py": "a56ff972490afb863cfb5422f7c43873f54d944ae222ca2743deeb9194f07e15",
+    "security/offline-ai/.gitleaks.toml": "c78b89dc0da5e5fb49bc36330452eab50bd7f267137982bdf51565f7ee1b5a58",
+    "security/offline-ai/scanner-notices/gitleaks-LICENSE.txt": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6"
+  },
+  "qualification": {
+    "image": false,
+    "model": false,
+    "runner": false
+  }
+}

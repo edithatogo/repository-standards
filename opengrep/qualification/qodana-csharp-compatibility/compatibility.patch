@@ -1,0 +1,11 @@
+--- original/csharp/crypto/rule-CertificateValidationDisabled.yml
++++ derived/csharp/crypto/rule-CertificateValidationDisabled.yml
+@@ -16,7 +16,7 @@
+       patterns:
+       - pattern-either:
+         - pattern: "$RETURNTYPE $FUNC(...) { return true; }"
+-        - pattern: "(...) => true;"
++        - pattern: "(...) => true"
+   message: |
+     The `ServicePointManager.ServerCertificateValidationCallback` event has been set
+     to always return `true`, which effectively disables the validation of server

@@ -1,0 +1,115 @@
+{
+  "mode": "benign-shape",
+  "version": "1.33.1",
+  "engine_sha256": "46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808",
+  "rule_derivation": {
+    "upstream_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+    "rule_id": "csharp_crypto_rule-CertificateValidationDisabled",
+    "original_path": "/workspace/scratch/abb87169b50a/qodana-language-qualification/rules/csharp/crypto/rule-CertificateValidationDisabled.yml",
+    "derived_path": "/workspace/scratch/abb87169b50a/qodana-csharp-compatibility/rules/rule-CertificateValidationDisabled.yml",
+    "original": {
+      "sha256": "d16c9c9b2eaa13d8f5117281583fcabaa59d10d75b25d2bf43a5ebeff0894db3",
+      "git_blob_sha1": "9c1395916a63f81a598913a08188bedb5b573b33",
+      "bytes": 1617
+    },
+    "derived": {
+      "sha256": "d5410e6ed8706a1e841b2ba74faefa293621b878229dbaa1c1dbaa7485a57502",
+      "git_blob_sha1": "a00bafa792890739933887c97ba73bbfca69d575",
+      "bytes": 1616
+    },
+    "patch": "--- original/csharp/crypto/rule-CertificateValidationDisabled.yml\n+++ derived/csharp/crypto/rule-CertificateValidationDisabled.yml\n@@ -16,7 +16,7 @@\n       patterns:\n       - pattern-either:\n         - pattern: \"$RETURNTYPE $FUNC(...) { return true; }\"\n-        - pattern: \"(...) => true;\"\n+        - pattern: \"(...) => true\"\n   message: |\n     The `ServicePointManager.ServerCertificateValidationCallback` event has been set\n     to always return `true`, which effectively disables the validation of server\n",
+    "semantic_delta_path": [
+      "rules",
+      0,
+      "patterns",
+      2,
+      "metavariable-pattern",
+      "patterns",
+      0,
+      "pattern-either",
+      1,
+      "pattern"
+    ],
+    "before": "(...) => true;",
+    "after": "(...) => true",
+    "unchanged_alternative": "$RETURNTYPE $FUNC(...) { return true; }",
+    "fixture_path": "targets/OrdinaryPredicates.cs",
+    "fixture_sha256": "b2b52665152a5f4ee903d7e8a6b9eeb3c4ca20c680f2b1a6d3884d38ef94e226",
+    "fixture_scope": "Ordinary in-memory predicates only; no System.Net imports or certificate callback operations."
+  },
+  "expected_ids": [
+    "compatibility_csharp_predicate_shape"
+  ],
+  "loaded_ids": [
+    "compatibility_csharp_predicate_shape"
+  ],
+  "missing_ids": [],
+  "unexpected_ids": [],
+  "targets": [
+    "targets/OrdinaryPredicates.cs"
+  ],
+  "scanned": [
+    "targets/OrdinaryPredicates.cs"
+  ],
+  "skipped_targets": [],
+  "skipped_rules": [],
+  "errors": [],
+  "exit_code": 0,
+  "findings": [
+    {
+      "id": "compatibility_csharp_predicate_shape",
+      "path": "targets/OrdinaryPredicates.cs",
+      "start": 6,
+      "end": 6
+    },
+    {
+      "id": "compatibility_csharp_predicate_shape",
+      "path": "targets/OrdinaryPredicates.cs",
+      "start": 7,
+      "end": 7
+    },
+    {
+      "id": "compatibility_csharp_predicate_shape",
+      "path": "targets/OrdinaryPredicates.cs",
+      "start": 8,
+      "end": 8
+    },
+    {
+      "id": "compatibility_csharp_predicate_shape",
+      "path": "targets/OrdinaryPredicates.cs",
+      "start": 9,
+      "end": 9
+    },
+    {
+      "id": "compatibility_csharp_predicate_shape",
+      "path": "targets/OrdinaryPredicates.cs",
+      "start": 10,
+      "end": 10
+    },
+    {
+      "id": "compatibility_csharp_predicate_shape",
+      "path": "targets/OrdinaryPredicates.cs",
+      "start": 13,
+      "end": 13
+    }
+  ],
+  "complete": true,
+  "command": [
+    "/workspace/scratch/abb87169b50a/opengrep-1.33.1",
+    "scan",
+    "--json",
+    "--strict",
+    "--time",
+    "--verbose",
+    "--disable-version-check",
+    "--no-rewrite-rule-ids",
+    "--jobs",
+    "1",
+    "--config",
+    "/workspace/scratch/abb87169b50a/qodana-csharp-compatibility/rules/benign-predicate-shape.yml",
+    "--",
+    "targets/OrdinaryPredicates.cs"
+  ],
+  "report_sha256": "8f7c720c20ef29bb2bd7f05fcce206521528f3a052b805e71cd86e91f0b7ec6d",
+  "diagnostics_sha256": "60bdde12be9f4f1287d5ad937372215a2f1490cb1c5b8e579f05e8c10bc7aadd"
+}

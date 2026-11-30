@@ -1,0 +1,76 @@
+rules:
+  - id: javascript-zip-slip
+    metadata:
+      shortDescription: "Archive entry path reaches a filesystem write"
+      category: security
+      cwe:
+        - "CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"
+      owasp:
+        - "A05:2017 - Broken Access Control"
+        - "A01:2021 - Broken Access Control"
+        - "A01:2025 - Broken Access Control"
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: >-
+      Archive entry path reaches a filesystem write
+    mode: taint
+
+    pattern-sources:
+      - pattern-either:
+          - pattern: $ENTRY.path
+          - pattern: $ENTRY.entryName
+          - pattern: $HEADER.name
+          - pattern: $HEADER.linkname
+          - patterns:
+              - pattern-either:
+                  - pattern: |
+                      for (const $NAME in $ZIP.files) {
+                        ...
+                      }
+                  - pattern: |
+                      for (let $NAME in $ZIP.files) {
+                        ...
+                      }
+                  - pattern: |
+                      for (var $NAME in $ZIP.files) {
+                        ...
+                      }
+              - focus-metavariable: $NAME
+          - patterns:
+              - pattern-either:
+                  - pattern: $ZIP.forEach(($NAME, $FILE) => ...)
+                  - pattern: $ZIP.forEach(function ($NAME, $FILE) { ... })
+              - focus-metavariable: $NAME
+
+    pattern-sanitizers:
+      - pattern-either:
+          - patterns:
+              - pattern: |
+                  const $PATH_MOD = require('path');
+                  ...
+                  $PATH_MOD.basename($PATH)
+              - focus-metavariable: $PATH
+          - patterns:
+              - pattern: |
+                  if ($PATH.indexOf('..') == -1) {
+                    ...
+                  }
+              - focus-metavariable: $PATH
+
+    pattern-sinks:
+      - pattern-either:
+          - pattern: $FS.createWriteStream(...)
+          - pattern: $FS.linkSync(...)
+          - pattern: $FS.writeFileSync(...)
+          - pattern: |
+              Writer({path: ...})
+          - pattern: |
+              $FSTREAM.Writer({path: ...})
+          - pattern: |
+              require('fstream').Writer({path: ...})
+          - pattern: |
+              require("fstream").Writer({path: ...})
+          - pattern: $FS.openSync(..., "w", ...)
+          - pattern: $FS.openSync(..., "w")

@@ -1,0 +1,4 @@
+[00.12][[34mINFO[0m]: Executed as: /workspace/scratch/abb87169b50a/qualified-native-opengrep/opengrep-core -rules /workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/derived.yml -targets /workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/results/native-1.33.1/targets.json -json_nodots -strict -fast -j 1
+[00.12][[34mINFO[0m]: Version: 1.33.1
+[00.12][[34mINFO[0m]: Parsing rules in /workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/derived.yml
+[00.12][[34mINFO[0m]: scan: processing 18 files (skipping 0), with 1 rules (skipping 0 )

@@ -31,23 +31,22 @@ jobs:
         run: |
           echo "::error::Write mode remains fail-closed until canary PR creation and rollback are verified."
           exit 2
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        id: app-token
-        with:
-          app-id: ${{ vars.ESTATE_AUTOMATION_APP_ID }}
-          private-key: ${{ secrets.ESTATE_AUTOMATION_APP_PRIVATE_KEY }}
-          owner: edithatogo
-          permission-contents: read
-          permission-actions: read
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.15.2"
       - name: Audit current estate
         env:
-          ESTATE_AUDIT_TOKEN: ${{ steps.app-token.outputs.token }}
+          # Reuse F01's explicitly provisioned read credential. Plan-only work
+          # must not mint a token with every installation permission/repository.
+          ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
         run: |
           python scripts/audit_estate_conformance.py \
             --registry registry/repositories.json \
