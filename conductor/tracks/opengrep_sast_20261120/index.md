@@ -29,3 +29,10 @@ pack and remains open. Historical rule parity is unavailable. The new MIT
 snapshot is supplementary; it does not reconstruct that pack. Binary signing
 and build/parser linkage remain unverified. Existing offline-security owner
 holds and separate T4/Archive/Aegis lanes remain outside this change.
+
+## Separate full-snapshot profiles
+
+The [30 November profile candidate](profiles-20261130.md) incorporates the other
+original language and licence groups through a separate action. It retains
+the Python pilot's interface and immutable consumer pins, records actual engine
+incompatibilities and continues adoption one repository at a time.
