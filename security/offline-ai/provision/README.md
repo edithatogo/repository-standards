@@ -7,19 +7,26 @@ control plane.
 
 ## Inputs and trust
 
-`base-images.json` pins the Linux amd64 Wolfi, Node, Git builder and registry
-manifests. Its Wolfi entry also records the signed multi-architecture index
-and the verified publishing workflow. Online preparation checks the public
-package bytes against `wolfi-packages.sha256`. During the offline build, apk
-authenticates the vendor's signed index and verifies packages from the mounted
-local repository. The complete installed package inventory must match
-`wolfi-inventory.txt`. A separate virtual environment uses Python 3.15.2
-and the verified wheel inventory.
+`base-images.json` fixes the Linux amd64 Docker Official Images by digest. Its
+source URLs record the metadata used to select those immutable manifests.
+`Base.Dockerfile` combines the Python 3.15.2 slim image with Node 24, upstream
+Git 2.56.1 and two pinned Debian runtime libraries. The base checks the exact
+dpkg database, installs the libraries from a read-only mount with no network
+access, and verifies their installed versions and `dpkg --audit`. The final
+image carries the Debian package records and notices. The scanner uses the
+separate reviewed Promptfoo installation.
 
-The build verifies the pinned Git release archive and compiles it offline
-without HTTP transport. It preserves package metadata and licences in a fresh
-runtime layer. Node 24 runs the separate reviewed Promptfoo installation.
-The Debian catalog and its tests retain the earlier Trixie qualification.
+The Git archive was verified with the release maintainer's signing subkey
+`E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB`. `os-packages.json` pins the signed
+archive bytes, detached signature hash and upstream tag commit. The pinned
+Linux amd64 builder compiles Git with networking disabled and excludes Git's
+HTTP helpers. The build sets the installed prefix to `/usr/local` and the
+system configuration directory to `/etc` for the unprivileged scanner.
+The final image carries the resulting binary, GPL notice and
+local upload-pack entry point. Installation verifies the version and hashes
+against the build receipt. The hosted job compares its preparation and
+installation receipts. [Signed source archive](https://www.kernel.org/pub/software/scm/git/) ·
+[Upstream release notes](https://github.com/git/git/blob/v2.56.1/Documentation/RelNotes/2.56.1.adoc)
 
 The scanner/model preparer separately verifies source hashes, committed
 dependency locks and their complete supplied-asset inventory. The new image must
@@ -35,7 +42,7 @@ the committed approved locks and rejects missing or changed input bytes.
 ## Execute
 
 Use a clean checkout of the exact policy commit on an isolated Linux x64 host
-with Docker, Python 3.15.2, Node 24.22.1, uv 0.13.8 and sufficient
+with Docker, Python 3.15.2, Node 24.22.1, uv 0.13.8, `dpkg-deb` and sufficient
 disk space.
 The local Docker daemon must enforce cgroup v2 memory, process and CPU limits.
 Port 80 on host loopback must be available for the temporary local registry.
@@ -49,6 +56,13 @@ The GitHub-hosted workflow uses a separate worktree for the immutable runtime
 policy pin. It rejects a pin missing current source changes, and requires the
 calling workflow to match that source byte for byte apart from the single policy
 SHA. A generated candidate-lock artifact is preparation evidence only.
+
+The Workbench application qualification scans the full source tree with strict
+OpenGrep. The review in `../.opengrep/archive-local-flows.json` records intended
+local command output and loopback calls for the exact tracked source, rule and
+scan target list. Only the caller's central workflow SHA may change without
+changing that source identity. New findings or a change in scope fail the
+qualification. The workflow logs counts without source snippets or matched data.
 
 A squash merge creates a new receiving source commit. Follow it with a pin-only
 PR targeting that commit, which must be an ancestor of the pin change. The
@@ -90,6 +104,12 @@ internal matcher suppressions without adding severity cutoffs or ignore rules.
 Package recognition and advisory coverage remain limited by the scanner and its
 database; a zero-match report does not prove the image is vulnerability-free.
 
+The Git audit verifies the binary hash in the same image and scans the actual
+upstream CPE with Grype. The online evidence collector also queries OSV for the
+Git 2.56.0 and 2.56.1 source commits. The 2.56.0 test must report both High
+Git advisories from the prior Debian audit, and neither may affect the new
+commit. The raw CPE and OSV reports are retained with the image evidence.
+
 The `vulnerability/` evidence directory contains the full JSON report, scanner
 version, configuration and database status. Its receipt binds their hashes, the
 database bytes and Docker image ID. Download, integrity, image, scanner and
@@ -99,26 +119,6 @@ pass its update, age and integrity checks. Successful collection records
 `release_qualified: false`; vulnerability disposition remains a separate gate.
 The hosted scan requires network access for the pinned tool and current advisory
 database, and does not change the network-denied scanner control execution.
-
-Innovate can select the GitHub-hosted Ubuntu path of
-`reusable-ai-sec-pipeline.yml` with `github_hosted: true`. It uses the immutable
-policy, verified scanner inputs, and a fresh image. Both SAST engines and the
-existing controls execute with the consumer and policy mounted read-only and
-container networking disabled. The job inventories the actual scanner image
-and records its dispositions in `wolfi-image-disposition.json`. The gate fails
-on unresolved, unreviewed or ignored findings. The complete Grype report
-remains in the evidence artifact. The [review catalog](wolfi-image-review.json)
-records the eight findings in the qualification run and scopes the conclusions
-to the observed package versions.
-
-The [CPython catalog](cpython-backports.json) pins two fixes already present in
-Wolfi's 3.15.2 build and four official standard-library patches. The offline
-image build verifies each patch, original file and resulting file by hash.
-The image review checks the packaged executable and fixed files again in the
-exact scanner image. Verified findings remain visible in the Grype evidence.
-The [glibc catalog](glibc-backports.json) traces the release-branch fixes to the
-source revision named by the APK build recipe and embedded SBOM. The review
-checks the installed library and SBOM bytes on every hosted run.
 
 The registry listens on loopback only and is removed after the run. To provision
 the eventual runner, execute the preparation/build/qualification command above
@@ -170,15 +170,13 @@ committed Python and npm lock bytes, original resolver inputs and
 Those observations are historical evidence; this patch does not relabel them as
 3.15.2 execution results or resolve new dependency versions.
 
-The shared privacy wheel builder requires Python 3.15.2 and verifies the actual
-interpreter before rebuilding the same checksum-pinned sources. Offline
-preparation invokes it with an isolated environment created from that interpreter.
+The shared privacy wheel builder requires Python 3.15.2. Offline preparation
+uses the verified interpreter and rebuilds the same checksum-pinned sources.
 Both Presidio wheels use the distinct local version `2.2.366+python315.2` and
 `Requires-Python: ==3.15.2`; their scanner code and pinned dependency adjustments
-are unchanged. The upstream MIT notice is verified in each built wheel. PyYAML
-is rebuilt under the selected interpreter. The source catalog binds the builder,
-notice and lock bytes, and the new vendor lock and manifest record the resulting
-wheel hashes. The model source catalog remains unchanged.
+are unchanged. PyYAML is rebuilt under the selected interpreter. The source
+catalog binds the changed builder bytes, and the new vendor lock and manifest
+record the resulting wheel hashes. The model source catalog remains unchanged.
 
 The existing CPython 3.15 wheel tags permit the same ABI target, but successful
 installation, `uv pip check` and actual model/Promptfoo execution on the newly
@@ -210,7 +208,7 @@ python security/offline-ai/provision/prepare_vendor.py \
   --receipt /existing/evidence/preparation.json
 ```
 
-Both output paths must be new. Keep the vendor tree outside the clean policy checkout. The script verifies the committed source catalog, review evidence and policy input hashes, downloads checksum-bound Gitleaks/Opengrep/CPU Torch assets, builds the three existing source-pinned privacy wheels, downloads the exact hash-locked remaining wheel closure, and verifies that closure in an isolated environment. It installs Promptfoo with `npm ci --ignore-scripts --include=optional` against the reviewed lock. Published optional packages supply the libsql SQLite binding and esbuild binary. A silent, bounded check exercises an in-memory database query and TypeScript transform before model preparation, without invoking install scripts or downloading replacement native binaries. Model preparation is delegated to the adjacent `prepare_model.py`, which has its own pinned model sources and receipt.
+Both output paths must be new. Keep the vendor tree outside the clean policy checkout. The script verifies the committed source catalog, review evidence and policy input hashes, builds Gitleaks from its locked source and module closure, downloads checksum-bound Opengrep and CPU Torch assets, builds the three existing source-pinned privacy wheels, downloads the exact hash-locked remaining wheel closure, and verifies that closure in an isolated environment. It installs Promptfoo with `npm ci --ignore-scripts --include=optional` against the reviewed lock. Published optional packages supply the libsql SQLite binding and esbuild binary. A silent, bounded check exercises an in-memory database query and TypeScript transform before model preparation, without invoking install scripts or downloading replacement native binaries. Model preparation is delegated to the adjacent `prepare_model.py`, which has its own pinned model sources and receipt.
 
 Only after those stages pass does preparation generate and verify the complete schema-v2 vendor manifest. A private receipt binds source records, policy inputs, model provenance and the resulting manifest. A failed run records the failed stage and unexecuted stages and does not mark the image or runner qualified. Raw third-party process output is suppressed during preparation; the candidate resolver uses only public dependency metadata.
 
@@ -225,13 +223,11 @@ Continue with the existing offline Docker build and `docker/qualify_image.py`. S
 
 The existing upstream candidate workflow has a separate bounded Gitleaks job.
 It starts from the exact upstream 8.30.1 source and a checksum-pinned Go 1.27.4
-toolchain. The catalog binds the report-permissions patch for CVE-2026-124039
-and both versions of the patched Go file. The builder verifies the complete
-module closure and disables dependency lookup during compilation. It runs the
-existing clean and secret detection fixtures and checks that both new and
-pre-existing reports have owner-only permissions. The detection rules are unchanged.
+toolchain. It resolves the smallest allowed dependency update, verifies the
+complete module closure, disables dependency lookup for the read-only build,
+and runs the existing clean/canary fixture. Scanner code and rules are unchanged.
 
-The output contains the fixed public metadata files `go.mod`, `go.sum`,
+The output contains only the fixed public metadata paths: `go.mod`, `go.sum`,
 `modules.json`, `module-closure.json`, `gitleaks-LICENSE.txt` and
 `candidate-receipt.json`. The built binary stays temporary. Bounded
 `OFFLINE_GITLEAKS_CANDIDATE` JSON envelopes provide indexed, hash-bound recovery
@@ -242,20 +238,5 @@ identities and commit the exact lock bytes before connecting a strict reviewed
 build to vendor preparation. No candidate output is automatically promoted, and
 all image, release and runner qualification flags remain false.
 
-The Innovate hosted canary can explicitly select
-`--gitleaks-candidate-evidence-only`. Before staging the local binary, it
-requires the scan and report fixtures to pass and the catalog, module-closure
-metadata and binary bytes to match `gitleaks-image-candidate.json`. The dependency
-artifact records the unchanged module closure. The binary hash binds the
-patched cross-build. The canary keeps the binary in its
-temporary vendor tree and locally built image; it uploads only the existing
-value-free receipts and inventories. The normal preparation path still uses the
-pinned upstream release. This evidence-only option does not approve the
-candidate, authorize its distribution, or establish a passing image or SAST
-scan.
 
-The hosted Innovate job selects `--gitleaks-reviewed-build`. The
-[review record](gitleaks-hosted-review.json) binds the existing candidate lock,
-source, binary, and observed execution and permission fixtures. Preparation
-still rebuilds the exact binary and runs all staging checks. The reviewed
-binary stays on the job host.
+Vendor preparation rebuilds the scanner against the checked-in `gitleaks-reviewed/go.mod` and `go.sum`. The source archive, toolchain, projected upstream changes, full downloaded module closure, clean/canary result, and final binary digest must match the Linux x64 build from [run 44642688040](https://github.com/edithatogo/repository-standards/actions/runs/44642688040). The vendor path performs no dependency updates. The reviewed digest covers this binary only. The image and isolated runner retain their qualification controls.

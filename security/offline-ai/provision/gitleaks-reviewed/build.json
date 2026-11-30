@@ -1,0 +1,15 @@
+{
+  "binary_sha256": "7fb3a293eab82f0885e46a2949da9a430850dcc0e5c817262bed42956b1a651d",
+  "binary_size_bytes": 22818940,
+  "catalog_sha256": "3b662317aec4a699c002800883aea4ed368234d885b9e064a47b60f029237ba0",
+  "files": {
+    "gitleaks-LICENSE.txt": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+    "go.mod": "36e5e1b658a4ca22a75ef1e0ad67e54cde3a13b8a86bb3f63504f6317f29c145",
+    "go.sum": "e648d4662283354914bff50092fcf819a5cc0d6c25eb7f39eeb99e6ce189aa79",
+    "module-closure.json": "9089609efcca8541b7b04fd53071c1db7c2c8173eb0c8d05b4660397f841543f",
+    "modules.json": "6896432fdb9003b0d5abeb6a702f7a457ca663752808aa6abfab0cccdb9dca62"
+  },
+  "schema_version": 1,
+  "scope": "scanner build inputs and resulting Linux amd64 binary",
+  "source_commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e"
+}

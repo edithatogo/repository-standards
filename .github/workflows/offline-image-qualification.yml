@@ -55,7 +55,7 @@ jobs:
         run: |
           bash -n "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh"
           bash "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh" \
-            "$POLICY_ROOT" "$RUNNER_TEMP/offline-runtime" --gitleaks-candidate-evidence-only
+            "$POLICY_ROOT" "$RUNNER_TEMP/offline-runtime"
       - name: Inventory the tested image
         env:
           POLICY_ROOT: ${{ steps.policy.outputs.path }}
@@ -71,7 +71,7 @@ jobs:
         run: |
           python -I "$POLICY_ROOT/security/offline-ai/provision/collect_vulnerabilities.py" \
             "$QUALIFIED_IMAGE" "$RUNNER_TEMP/offline-runtime/evidence" \
-            "$RUNNER_TEMP/offline-grype"
+            "$RUNNER_TEMP/offline-grype" "$RUNNER_TEMP/offline-runtime/evidence/os-packages.json"
       - name: Retain qualification evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

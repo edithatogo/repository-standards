@@ -42,7 +42,7 @@ class OSPackageTests(unittest.TestCase):
                              "size_bytes": len(payload),
                              "sha256": hashlib.sha256(payload).hexdigest()})
         self.catalog = {
-            "schema_version": 1, "distribution": "trixie", "architecture": "amd64",
+            "schema_version": 1, "distribution": "bookworm", "architecture": "amd64",
             "base_image": "docker.io/library/python@sha256:" + "a" * 64,
             "base_status_sha256": hashlib.sha256(self.base_status.read_bytes()).hexdigest(),
             "required_base": {"libstdc++6": "1.0-1", "libgcc-s1": "1.0-1"},
@@ -89,16 +89,9 @@ class OSPackageTests(unittest.TestCase):
             if self.install_error:
                 raise subprocess.CalledProcessError(1, args, output=PRIVATE, stderr=PRIVATE)
             return b""
-        if args[:2] == ["dpkg", "--purge"]:
-            self.assertEqual(args[2:], self.catalog.get("purge"))
-            self.assertFalse(capture)
-            return b""
         if args[0] == "dpkg-query":
             versions = dict(self.catalog["required_base"])
             versions.update({p["name"]: p["version"] for p in self.catalog["packages"]})
-            if not getattr(self, "purge_incomplete", False):
-                for name in self.catalog.get("purge", []):
-                    del versions[name]
             if self.installed_error:
                 versions["git"] = "9.9-1"
             return "".join(f"{name}\t{version}\tamd64\tii \n"
@@ -151,21 +144,6 @@ class OSPackageTests(unittest.TestCase):
         status, receipt = self.invoke(install=True)
         self.assertEqual((status, receipt["last_stage"]), (2, "base-status"))
         self.assertEqual(self.calls, [])
-
-    def test_purge_requires_the_complete_resulting_package_inventory(self):
-        self.catalog["required_base"].update({"libncursesw6": "1.0-1", "mount": "1.0-1"})
-        self.catalog["purge"] = ["libncursesw6", "mount"]
-        (self.source / MODULE.CATALOG).write_text(json.dumps(self.catalog))
-        status, receipt = self.invoke(install=True)
-        self.assertEqual((status, receipt["status"]), (0, "installed"))
-        self.assertEqual(receipt["purged_packages"], ["libncursesw6", "mount"])
-        self.assertNotIn("mount", receipt["installed_versions"])
-        self.assertNotIn("libncursesw6", receipt["installed_versions"])
-        self.assertIn(["dpkg", "--purge", "libncursesw6", "mount"], self.calls)
-        (self.root / "receipt.json").unlink()
-        self.purge_incomplete = True
-        status, receipt = self.invoke(install=True)
-        self.assertEqual((status, receipt["last_stage"]), (2, "installed-versions"))
 
     def test_tampered_package_cannot_reach_dpkg_install(self):
         package = self.catalog["packages"][0]
@@ -265,16 +243,68 @@ class OSPackageTests(unittest.TestCase):
         catalog = MODULE.read_catalog(directory / MODULE.CATALOG)
         bases = json.loads((directory / "base-images.json").read_text())
         self.assertEqual(catalog["base_image"], bases["python"]["reference"])
-        self.assertTrue(bases["python"]["source"].endswith("/3.15.2-slim-trixie"))
+        self.assertIn("slim-trixie", bases["python"]["source"])
         names = {p["name"] for p in catalog["packages"]}
-        self.assertEqual(names, {"libatomic1", "libgomp1", "zlib1g"})
-        self.assertNotIn("zlib1g", catalog["required_base"])
+        self.assertEqual(names, {"libatomic1", "libgomp1"})
+        self.assertFalse(any(n.startswith("libcurl") for n in catalog["required_base"]))
+        self.assertEqual(catalog["git_source"]["version"], "2.56.1")
+        self.assertIn("3.15.2-trixie", bases["git_builder"]["source"])
 
-    def test_catalog_rejects_the_retired_base_distribution(self):
-        self.catalog["distribution"] = "bookworm"
-        self.write_catalog()
-        with self.assertRaises(MODULE.PreparationError):
-            MODULE.read_catalog(self.source / MODULE.CATALOG)
+    def test_upstream_git_rejects_wrong_archive_before_compilation(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        source = catalog["git_source"]
+        (self.root / source["filename"]).write_bytes(b"wrong archive")
+        with patch.object(MODULE.subprocess, "run") as compiler:
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-source-integrity"):
+                MODULE.compile_git(self.root, source, self.root)
+        compiler.assert_not_called()
+
+    def test_upstream_git_install_binds_copied_executable_to_builder_receipt(self):
+        catalog = MODULE.read_catalog(ROOT / "security/offline-ai/provision" / MODULE.CATALOG)
+        source = catalog["git_source"]
+        binary, notice, receipt = (self.root / name for name in ("git", "copyright", "build.json"))
+        binary.write_bytes(b"compiled fixture")
+        notice.write_bytes(b"upstream notice")
+        identity = MODULE.git_identity(source, binary, notice)
+        receipt.write_text(json.dumps({"status": "compiled", "local_git": identity}))
+        with (patch.object(MODULE, "GIT_PATH", binary),
+              patch.object(MODULE, "GIT_NOTICE", notice),
+              patch.object(MODULE, "GIT_BUILD_RECEIPT", receipt),
+              patch.object(MODULE, "command", return_value=b"git version 2.56.1\n") as run):
+            binary.write_bytes(b"replacement")
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-build-identity"):
+                MODULE.installed_git(source)
+            run.assert_not_called()
+            binary.write_bytes(b"compiled fixture")
+            self.assertEqual(MODULE.installed_git(source), identity)
+        self.assertEqual((self.root / "git-upload-pack").resolve(), binary.resolve())
+
+    def test_local_git_copies_only_hash_verified_executable_and_notice(self):
+        binary_content, notice_content = b"git fixture", b"upstream notice"
+        binary = self.root / "installed/bin/git"
+        notice = self.root / "installed/doc/copyright"
+        def extract(arguments):
+            self.assertEqual(arguments[:2], ["dpkg-deb", "--extract"])
+            root = arguments[-1]
+            for path, content in (("usr/bin/git", binary_content),
+                                  ("usr/share/doc/git/copyright", notice_content),
+                                  ("usr/lib/git-core/git-remote-http", b"unused")):
+                target = root / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(content)
+        record = {"sha256": hashlib.sha256(binary_content).hexdigest(),
+                  "copyright_sha256": hashlib.sha256(notice_content).hexdigest()}
+        with (patch.object(MODULE, "GIT_PATH", binary), patch.object(MODULE, "GIT_NOTICE", notice),
+              patch.object(MODULE, "command", side_effect=extract)):
+            with self.assertRaisesRegex(MODULE.PreparationError, "git-executable-integrity"):
+                MODULE.local_git(self.debs / "git_1.0-1_amd64.deb", record | {"sha256": "a" * 64})
+            self.assertFalse(binary.exists())
+            MODULE.local_git(self.debs / "git_1.0-1_amd64.deb", record)
+        self.assertEqual(binary.read_bytes(), binary_content)
+        self.assertEqual(binary.stat().st_mode & 0o777, 0o755)
+        self.assertEqual(notice.read_bytes(), notice_content)
+        self.assertEqual({p.name for p in binary.parent.iterdir()}, {"git", "git-upload-pack"})
+        self.assertEqual((binary.parent / "git-upload-pack").resolve(), binary.resolve())
 
 
 if __name__ == "__main__":

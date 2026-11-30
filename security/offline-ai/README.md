@@ -29,6 +29,11 @@ This profile has no runtime network access. Model weights must be pre-provisione
 - `scripts/verify_sast_fixtures.py` uses the installed Opengrep CLI, including `--taint-intrafile`, and checks Python/TypeScript/Rust positive controls, benign controls, and spoofed-sanitizer bypasses.
 - `security/identifiers.py` adds checksum-based recognition for AU Medicare and both NZ NHI identifier formats. NHI implementation source: HISO 10046:2024 and Health NZ NHI Implementation Guide; Medicare implementation source: ADHA Use of Healthcare Identifiers in Health Software Systems, Appendix E. This is one identifier family, not comprehensive de-identification.
 - `security/agent_boundary.py` offers explicit `guarded_invoke` and `guarded_transform` APIs with input/output sanitization and normalized exceptions. They are not automatic interception.
+- In-process Python dictionary keys must be exact built-in strings, booleans,
+  integers, floats or `None`. String keys require redaction and redacted-key
+  collisions fail closed. Tuple, frozenset, custom object and scalar-subclass
+  keys are rejected before invoking a guarded sink or transform; tuple values
+  retain their existing recursive sanitization contract.
 - `security/target_provider.py` runs an explicitly named in-repository Python adapter; the only accepted implementation is inside the approved checkout. Add `security/agent_security_adapter.py` with `respond(prompt: str, vars: dict) -> str` in each application where agent-level evaluation is required. That adapter is executed inside the isolated container; never load a provider outside it. When `enforce_ai: true`, missing adapter fails rather than falling back to the mock.
 - `promptfooconfig.integration.yaml` provides real-agent synthetic injection/exfiltration probes; existing `promptfooconfig.yaml` remains a **mock-only** harness test.
 

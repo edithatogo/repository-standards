@@ -33,10 +33,6 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-If the scanner reports the same complete identity more than once on a line,
-none of those occurrences is admitted: a line-level review cannot distinguish
-their contexts. They remain blocking until represented by a more precise review.
-
 The registry is limited to 128 KiB. This permits the individually recorded
 identities in the current audit while retaining a fixed fail-closed size limit.
 
@@ -70,24 +66,13 @@ separate identity and evidence entry; an unreviewed value on the same line still
 blocks. Registry publication and a consumer pin update require their own current
 source, security and hosted checks.
 
-## Innovate historical documentation digests — 17 November 2026
+## CallTrack qualification fixtures
 
-Fifteen exact generic API-key matches are SHA-256 digests of public source files
-and one test log in documentation evidence records. Each digest was recomputed
-from the referenced file at the same immutable commit; the registry binds every review
-to that commit, evidence path, rule, line and matched-value digest. Nearby or
-changed values remain blocking. No raw scanner report is published here.
-
-The wrapper checks that Git can produce the selected history without missing
-objects or diagnostic errors before invoking Gitleaks. It refuses shallow
-history and does not fetch missing objects. Staged scans also fail closed when
-Git reports a binary diff or a custom diff driver, including text hidden by a
-local diff attribute: the staged Gitleaks mode cannot disable text conversion
-or force those diffs to text. These conditions need a complete, scannable
-checkout; they are not clean scan results. The checkout, refs and index must not
-change concurrently with a scan: the safety checks and scanner are separate
-processes. Scanner diagnostics are retained only in private temporary files and
-cause an error, even if Gitleaks otherwise returns a clean exit code.
+The CallTrack full-history audit matched 25 UUID4 fixture identifiers in
+historical Android qualification receipts. Each entry points to the exact
+JSON line and the fixture generator at the same Git revision. The generator
+creates the identifier for a synthetic instrumentation session. The registry
+stores the matched-value digest and exact finding coordinates.
 
 ## Change process
 

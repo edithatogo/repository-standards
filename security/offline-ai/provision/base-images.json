@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "retrieved_on": "2026-11-18",
+  "retrieved_on": "2026-11-29",
   "architecture": "linux/amd64",
   "python": {
-    "reference": "docker.io/library/python@sha256:fd2aef5e0d8438208de9fe154ab5b331a2428fc0c9838d41611e611fd7a80d85",
+    "reference": "docker.io/library/python@sha256:3c5426211a36454d7a58b31e306cfefaac2c63b016e9f1a067b652ec602a4d15",
     "source": "https://hub.docker.com/v2/repositories/library/python/tags/3.15.2-slim-trixie",
     "expected_version": "3.15.2"
   },
@@ -12,19 +12,13 @@
     "source": "https://hub.docker.com/v2/repositories/library/node/tags/24-bookworm-slim",
     "expected_major": 24
   },
+  "git_builder": {
+    "reference": "docker.io/library/python@sha256:b0324797f49f7818b9e40434ef74815bd82a2e16d5fa13e2bd7bfa69dc0e0f58",
+    "source": "https://hub.docker.com/v2/repositories/library/python/tags/3.15.2-trixie",
+    "expected_version": "3.15.2"
+  },
   "registry": {
     "reference": "docker.io/library/registry@sha256:52b489ad8e6f40d1a676702e3ce398ec796ce38f08fbb786e1f324baa12d84b8",
     "source": "https://hub.docker.com/v2/repositories/library/registry/tags/3"
-  },
-  "git_builder": {
-    "reference": "docker.io/library/rust@sha256:ebc54bef33ec8f9a5cd05799366010f35efbb73b354fb4f2cb086ec6b9460ef5",
-    "source": "https://hub.docker.com/v2/repositories/library/rust/tags/1.100.0-trixie"
-  },
-  "wolfi": {
-    "reference": "cgr.dev/chainguard/wolfi-base@sha256:2d06fb2935825a63888248d29e28b944d12690d8ea320373f15f22cf5ac969d4",
-    "signed_index": "cgr.dev/chainguard/wolfi-base@sha256:71f52fd289650f1d021d60ba11235550b1b5ce124f3797bd254ca70c4cef39f9",
-    "signer": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main",
-    "source": "https://images.chainguard.dev/directory/image/wolfi-base/provenance",
-    "expected_version": "3.15.2"
   }
 }

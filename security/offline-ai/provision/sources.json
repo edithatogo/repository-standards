@@ -8,14 +8,6 @@
     "python": "3.15.2"
   },
   "downloads": {
-    "gitleaks": {
-      "version": "8.30.1",
-      "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz",
-      "sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
-      "size_bytes": 8230402,
-      "maximum_bytes": 16777216,
-      "provenance_url": "https://api.github.com/repos/gitleaks/gitleaks/releases/tags/v8.30.1"
-    },
     "opengrep": {
       "version": "2.0.0",
       "url": "https://github.com/opengrep/opengrep/releases/download/v2.0.0/opengrep_linux_x86",
@@ -57,12 +49,18 @@
     "privacy/requirements.lock": "7c40a1210834013a3cfabf36ddf355671313f6a5a3da59afc8d6755947a0d3f4",
     "privacy/build-requirements.lock": "ce050323fbcce580de7c1bf25e4ac88833aaec79789cbeeb8460ee037d523cef",
     "scripts/build_privacy_wheels.py": "150e7a72bbcd00215a0b26e5a5fa5020f467e72e98b0819fa836b4401426987c",
-    "scripts/install_gitleaks.py": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
     "security/offline-ai/provision/promptfoo/package.json": "57619aa529d4e5d3d2bb8589b21f74558fad323c469384dfb6714ebd6141365e",
     "security/offline-ai/provision/requirements.extra.lock": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
     "security/offline-ai/provision/promptfoo/package-lock.json": "28794c2307783f00db6d389b1a89824f0f1f4ca38f70e4a27a4c9aa24132447b",
     "security/offline-ai/provision/dependency-review.json": "b78adc58c61f5aa2eb56ddeb1dd62688e69800f7959f3f828420c1cef02a3197",
-    "privacy/licenses/presidio-MIT.txt": "f3e86ee59a49bcfb0d9a9547484d55224ea7b2d04f95b1947b4d18d17f6de535"
+    "security/offline-ai/provision/gitleaks_candidate.py": "2ae3d6f6e4218b04330e463c2b3beaba821dee53970f4134718324343a1a795e",
+    "security/offline-ai/provision/gitleaks-build-sources.json": "3b662317aec4a699c002800883aea4ed368234d885b9e064a47b60f029237ba0",
+    "security/offline-ai/provision/gitleaks-reviewed/build.json": "ada6a0dbc1b66839565163086bad9e3abdb7d1514ea3d23a852d4b7c4019c4f0",
+    "security/offline-ai/provision/gitleaks-reviewed/go.mod": "36e5e1b658a4ca22a75ef1e0ad67e54cde3a13b8a86bb3f63504f6317f29c145",
+    "security/offline-ai/provision/gitleaks-reviewed/go.sum": "e648d4662283354914bff50092fcf819a5cc0d6c25eb7f39eeb99e6ce189aa79",
+    "security/offline-ai/scripts/verify_gitleaks.py": "a56ff972490afb863cfb5422f7c43873f54d944ae222ca2743deeb9194f07e15",
+    "security/offline-ai/.gitleaks.toml": "c78b89dc0da5e5fb49bc36330452eab50bd7f267137982bdf51565f7ee1b5a58",
+    "security/offline-ai/scanner-notices/gitleaks-LICENSE.txt": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6"
   },
   "qualification": {
     "image": false,

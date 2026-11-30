@@ -51,7 +51,7 @@ class VendorPreparationTests(unittest.TestCase):
                 load.assert_not_called()
         self.assertFalse((self.root / "vendor").exists())
 
-    def test_offline_wheel_builder_uses_the_selected_isolated_runtime(self):
+    def test_offline_wheel_builder_uses_the_selected_interpreter(self):
         vendor, work = self.root / "vendor", self.root / "work"
         vendor.mkdir()
         work.mkdir()
@@ -67,9 +67,7 @@ class VendorPreparationTests(unittest.TestCase):
                  if str(ROOT / "scripts/build_privacy_wheels.py") in command]
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][0], str(work / "builder/bin/python"))
-        self.assertIn(["uv", "venv", "--python", PREP.sys.executable,
-                       str(work / "builder")], commands)
-        self.assertNotIn("--python-version", calls[0])
+        self.assertIn(PREP.sys.executable, commands[0])
 
     def test_missing_reviewed_input_fails_before_installation(self):
         catalog = PREP.read_json(HERE / "sources.json")

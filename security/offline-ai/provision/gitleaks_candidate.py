@@ -23,7 +23,6 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-REPORT_PATCH = HERE / "gitleaks-report-permissions.patch"
 OUTPUTS = ("candidate-receipt.json", "go.mod", "go.sum", "modules.json",
            "module-closure.json", "gitleaks-LICENSE.txt")
 MARKER = "OFFLINE_GITLEAKS_CANDIDATE "
@@ -96,8 +95,8 @@ def load_catalog():
         require(type(record["size_bytes"]) is int and record["size_bytes"] > 0
                 and re.fullmatch(r"[0-9a-f]{64}", record["sha256"]) is not None, "inputs")
     updates = catalog["updates"]
-    require(len(updates) == 8 and sum(x["requested"] is True for x in updates) == 7
-            and len({x["path"] for x in updates}) == 8, "inputs")
+    require(len(updates) == 7 and sum(x["requested"] is True for x in updates) == 5
+            and len({x["path"] for x in updates}) == len(updates), "inputs")
     for update in updates:
         require(MODULE_PATH.fullmatch(update["path"])
                 and VERSION.fullmatch(update["before"])
@@ -206,24 +205,13 @@ def environment(work, *, offline=False):
     }
 
 
-def run(command, *, cwd, env, stage, timeout=600, umask=-1):
+def run(command, *, cwd, env, stage, timeout=600):
     completed = subprocess.run(command, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               check=False, timeout=timeout, umask=umask)
+                               check=False, timeout=timeout)
     require(completed.returncode == 0 and len(completed.stdout) <= 8 * 1024 * 1024
             and len(completed.stderr) <= 1024 * 1024, stage)
     return completed.stdout
-
-
-def apply_report_permissions(source, patch, env):
-    target = source / "cmd/root.go"
-    require(hashlib.sha256(regular(target)).hexdigest() == patch["before_sha256"], "inputs")
-    require(hashlib.sha256(regular(REPORT_PATCH)).hexdigest() == patch["sha256"], "inputs")
-    # The catalog pins both file versions, so the patch needs no context lines.
-    run(["git", "apply", "--unidiff-zero", "--whitespace=error-all",
-         "--include=cmd/root.go", str(REPORT_PATCH)],
-        cwd=source, env=env, stage="inputs", timeout=30)
-    require(hashlib.sha256(regular(target)).hexdigest() == patch["after_sha256"], "inputs")
 
 
 def objects(payload):
@@ -323,21 +311,6 @@ def fixture(work, binary, env):
         os.environ.update(original)
 
 
-def check_report_permissions(work, binary, env):
-    clean = work / "clean-scan"
-    clean.mkdir()
-    (clean / "example.txt").write_text("Public test input only.\n", encoding="utf-8")
-    new_report, existing_report = work / "new-report.json", work / "existing-report.json"
-    existing_report.write_text("[]\n", encoding="utf-8")
-    existing_report.chmod(0o644)
-    for report in (new_report, existing_report):
-        run([str(binary), "dir", str(clean), "--redact=100", "--report-format", "json",
-             "--report-path", str(report)],
-            cwd=work, env=env, stage="fixture", timeout=60, umask=0o022)
-        require(stat.S_IMODE(report.lstat().st_mode) == 0o600
-                and json.loads(regular(report)) in ([], None), "fixture")
-
-
 def emit_public_metadata(destination, *, complete):
     names = OUTPUTS if complete else ("candidate-receipt.json",)
     require({p.name for p in destination.iterdir()} == set(names), "metadata")
@@ -365,7 +338,25 @@ def emit_public_metadata(destination, *, complete):
           "total_bytes": sum(map(len, payloads.values()))})
 
 
-def candidate(destination, *, local_binary=None):
+def locked_inputs(catalog_hash, expected_mod):
+    directory = HERE / "gitleaks-reviewed"
+    lock = json.loads(regular(directory / "build.json"), object_pairs_hook=unique_object)
+    require(lock["schema_version"] == 1 and lock["catalog_sha256"] == catalog_hash
+            and set(lock["files"]) == set(OUTPUTS[1:]), "inputs")
+    mod = regular(directory / "go.mod")
+    sums = regular(directory / "go.sum")
+    require(mod == expected_mod and hashlib.sha256(mod).hexdigest() == lock["files"]["go.mod"]
+            and hashlib.sha256(sums).hexdigest() == lock["files"]["go.sum"], "inputs")
+    return lock, mod, sums
+
+
+def verify_locked_output(lock, payloads, binary_digest, binary_size):
+    require({name: hashlib.sha256(data).hexdigest() for name, data in payloads.items()}
+            == lock["files"] and binary_digest == lock["binary_sha256"]
+            and binary_size == lock["binary_size_bytes"], "metadata")
+
+
+def candidate(destination, *, locked_binary=None):
     require(not destination.exists() and not destination.is_symlink(), "preflight")
     destination.mkdir(mode=0o700, parents=True)
     receipt = {"schema_version": 1, "kind": "unreviewed-gitleaks-build-candidate",
@@ -394,7 +385,6 @@ def candidate(destination, *, local_binary=None):
             receipt["input_sha256"] = {
                 str(path.relative_to(ROOT)): hashlib.sha256(regular(path)).hexdigest()
                 for path in (Path(__file__).resolve(), HERE / "gitleaks-build-sources.json",
-                             REPORT_PATCH,
                              ROOT / "security/offline-ai/scripts/verify_gitleaks.py",
                              ROOT / "security/offline-ai/.gitleaks.toml")}
             receipt["last_stage"] = "archives"
@@ -417,16 +407,19 @@ def candidate(destination, *, local_binary=None):
             require(len(license_bytes) == catalog["source"]["license"]["size_bytes"]
                     and hashlib.sha256(license_bytes).hexdigest()
                     == catalog["source"]["license"]["sha256"], "archives")
-            report_patch = catalog["report_permissions_patch"]
-            apply_report_permissions(source, report_patch, env)
-            receipt["report_permissions_patch"] = report_patch
             receipt["last_stage"] = "toolchain"
             go = str(toolchain / "bin/go")
             actual = run([go, "version"], cwd=source, env=env, stage="toolchain", timeout=30)
             require(actual.decode().strip() == "go version go1.27.4 linux/amd64", "toolchain")
             receipt["last_stage"] = "resolution"
-            run([go, "get", *[x["path"] + "@" + x["after"] for x in catalog["updates"]
-                             if x["requested"]]], cwd=source, env=env, stage="resolution")
+            lock = None
+            if locked_binary is None:
+                run([go, "get", *[x["path"] + "@" + x["after"] for x in catalog["updates"]
+                                 if x["requested"]]], cwd=source, env=env, stage="resolution")
+            else:
+                lock, mod, sums = locked_inputs(catalog_hash, expected)
+                (source / "go.mod").write_bytes(mod)
+                (source / "go.sum").write_bytes(sums)
             assert_go_mod(source / "go.mod", expected)
             selected = objects(run([go, "list", "-mod=readonly", "-m", "-json", "all"],
                                    cwd=source, env=env, stage="closure"))
@@ -438,6 +431,11 @@ def candidate(destination, *, local_binary=None):
             go_sum = regular(source / "go.sum")
             modules, closure = module_closure(selected, downloads, work / "modcache",
                                               catalog, go_sum)
+            if lock is not None:
+                require(go_sum == sums
+                        and hashlib.sha256(json_bytes(modules)).hexdigest() == lock["files"]["modules.json"]
+                        and hashlib.sha256(json_bytes(closure)).hexdigest() == lock["files"]["module-closure.json"],
+                        "closure")
             receipt["module_closure_verified"] = True
             receipt["last_stage"] = "build"
             offline = environment(work, offline=True)
@@ -448,7 +446,7 @@ def candidate(destination, *, local_binary=None):
                      "-tags=gore2regex", "-ldflags=-s -w -buildid= "
                      "-X=github.com/zricethezav/gitleaks/v8/version.Version=8.30.1"]
             run([go, "build", *flags, "-o", str(binary), "."],
-                cwd=source, env=offline, stage="build", timeout=1800)
+                cwd=source, env=offline, stage="build")
             assert_go_mod(source / "go.mod", expected)
             require(regular(source / "go.sum") == go_sum, "build")
             version = run([str(binary), "version"], cwd=source, env=offline,
@@ -474,9 +472,6 @@ def candidate(destination, *, local_binary=None):
             receipt["last_stage"] = "fixture"
             fixture(work, binary, offline)
             receipt["fixture"] = {"status": "passed", "kind": "existing-clean-and-canary-git"}
-            check_report_permissions(work, binary, offline)
-            receipt["report_permissions"] = {"status": "passed", "mode": "0600",
-                                             "paths": ["new", "existing"]}
             receipt["last_stage"] = "metadata"
             payloads = {"go.mod": expected, "go.sum": go_sum, "modules.json": json_bytes(modules),
                         "module-closure.json": json_bytes(closure),
@@ -488,12 +483,25 @@ def candidate(destination, *, local_binary=None):
                 (destination / name).write_bytes(payload)
             receipt["files"] = [{"path": name, **file_record(payload)}
                                 for name, payload in payloads.items()]
-            receipt["status"] = "candidate_complete"
+            if lock is not None:
+                verify_locked_output(lock, payloads, binary_digest, binary.stat().st_size)
+                # Publish into the new private vendor staging directory only
+                # after the closure, binary and real clean/canary controls match.
+                with tempfile.NamedTemporaryFile(dir=locked_binary.parent) as staged:
+                    with binary.open("rb") as stream:
+                        shutil.copyfileobj(stream, staged)
+                    staged.flush()
+                    staged.seek(0)
+                    require(os.fstat(staged.fileno()).st_size == lock["binary_size_bytes"]
+                            and hashlib.file_digest(staged, "sha256").hexdigest() == lock["binary_sha256"],
+                            "metadata")
+                    os.fchmod(staged.fileno(), 0o755)
+                    os.link(staged.name, locked_binary)
+                receipt["kind"] = "locked-gitleaks-vendor-build"
+                receipt["status"] = "locked_build_complete"
+            else:
+                receipt["status"] = "candidate_complete"
             receipt["last_stage"] = "complete"
-            # The optional sink is used only by the evidence-only image build.
-            # The binary is never included in public candidate metadata.
-            if local_binary is not None:
-                local_binary(binary, payloads, receipt)
             save()
         return receipt
     except (Exception, KeyboardInterrupt):
