@@ -34,6 +34,17 @@ class OpenGrepStandardContractTests(unittest.TestCase):
         self.assertFalse(policy["rule_source"]["semgrep_parity_verified"])
         self.assertIn("rust", policy["not_yet_qualified"])
 
+    def test_supplement_is_pinned_and_preserves_the_original_gate(self):
+        policy = json.loads((ROOT / "profiles/opengrep-sast-pilot.json").read_text())
+        source = policy["supplemental_rule_sources"][0]
+        workflow = (ROOT / ".github/workflows/reusable-opengrep-sast.yml").read_text()
+        self.assertEqual(source["mode"], "advisory-findings-strict-execution")
+        self.assertEqual(source["rule_count"], 68)
+        self.assertTrue(source["immutable"])
+        self.assertIn("@" + source["action_commit"], workflow)
+        self.assertIn("--config p/python --severity WARNING", workflow)
+        self.assertIn('source_path: ${{ inputs.source_path }}', workflow)
+
 
 if __name__ == "__main__":
     unittest.main()

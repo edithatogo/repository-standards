@@ -103,3 +103,10 @@ jobs:
           if errors or int(os.environ["SCANNER_EXIT"]) != 0:
               raise SystemExit("OpenGrep blocking findings or analysis errors; inspect locally")
           PY
+      - name: Run pinned Qodana Python supplement (advisory findings)
+        uses: edithatogo/repository-standards/.github/actions/opengrep-qodana@1a07bac74f4d7bfbc3933eff1f127ff445363a2c
+        with:
+          engine_path: ${{ runner.temp }}/opengrep-sast/opengrep
+          engine_version: '1.33.1'
+          engine_sha256: 46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808
+          source_path: ${{ inputs.source_path }}

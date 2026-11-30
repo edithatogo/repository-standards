@@ -40,5 +40,20 @@
     "reviewed_finding_disposition",
     "rule_set_provenance",
     "required_check_readback"
+  ],
+  "supplemental_rule_sources": [
+    {
+      "repository": "qodana/opengrep-sast-rules",
+      "revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+      "scope": "python",
+      "rule_count": 68,
+      "immutable": true,
+      "license": "MIT",
+      "manifest": "opengrep/qodana/manifest.json",
+      "manifest_sha256": "a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b",
+      "mode": "advisory-findings-strict-execution",
+      "action_commit": "1a07bac74f4d7bfbc3933eff1f127ff445363a2c",
+      "historical_registry_parity": "unavailable"
+    }
   ]
 }

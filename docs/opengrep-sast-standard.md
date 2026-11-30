@@ -1,5 +1,48 @@
 # OpenGrep SAST pilot standard (20 November 2026)
 
+## 30 November 2026: pinned Qodana Python supplement
+
+The current candidate adds the 68 Python rules from Qodana commit
+`ef50bd41b9200455901676fa816c9597e5b3b3a0` as a separate supplementary check.
+The original `p/python --severity WARNING` gate below is unchanged. Qodana
+findings at INFO, WARNING and ERROR are advisory during qualification; missing
+rule bytes, engine/configuration/parser failures, skipped rules and incomplete
+tracked-file coverage fail the supplementary step.
+
+The exact rule sources, original IDs, languages, severities, Git blob identities
+and SHA-256 digests are in [the manifest](../opengrep/qodana/manifest.json).
+Its SHA-256 is `a004b78f0f7cbe4594fdfeed85e6238e5fb3b405a9d7df4b71e42f2db0ea532b`.
+All 68 selected rule files declare MIT/GitLab attribution. They retain their
+original headers and [licence](../opengrep/qodana/LICENSE), with the selection
+explained in [NOTICE](../opengrep/qodana/NOTICE.md). Other upstream directories
+have different licences and are not implicitly included.
+
+The reusable workflow pins the [supplementary action](../.github/actions/opengrep-qodana/action.yml)
+to `1a07bac74f4d7bfbc3933eff1f127ff445363a2c`. The action uses the caller's
+existing digest-verified CLI and source directory, selects tracked regular
+`.py`/`.pyi` files using literal Git paths, and verifies the complete loaded-rule
+and scanned-file inventories. Source and rule symlinks are rejected. It fetches
+no registry pack and prints only aggregate results; temporary raw reports and
+diagnostics are deleted. It runs after the original gate, so a failing original
+gate prevents the supplementary step from running.
+
+Qualification used the existing OpenGrep 1.33.1 Linux binary, the selected rule
+bytes and an ordinary Python file containing `value = 1`. The engine reported
+all 68 original rule IDs, one of one files scanned, no findings, no analysis
+errors and no skipped rules or paths. This proves parsing and bounded runner
+compatibility, not each rule's sensitivity or equivalence with the historical
+registry pack. Independent automated correctness/security and integration
+reviews found no remaining blocking implementation defect after a literal
+pathspec regression was corrected. Hosted candidate and receiving acceptance
+remain separate.
+
+The candidate incorporates main `90695c673d4f81e3091b0013ad30887106009fa1`
+with the existing pilot. Engine signature/build linkage, historical registry
+parity and rcagent's independently owned offline-security checks remain held.
+The prior reconciliation below is historical evidence; its restrictions on
+copying unidentified registry content do not describe this separately requested,
+identified MIT snapshot. No required check or other scanner gate is changed.
+
 This is a **provisional reusable GitHub Actions workflow**, not a universal mandatory check. It supports Python only at present. The tested standalone OpenGrep v1.33.1 Linux binary is pinned by upstream published SHA-256. The workflow checks that the scan directory is inside the checkout, runs synthetic positive and safe controls, and scans the complete selected tracked source directory using `--strict --error --config p/python --severity WARNING`.
 
 ## Usage
