@@ -127,7 +127,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/aegisworkbench
-          ref: cfd77db8cf097a7f7f2e2d85ca6783b3e0e7c14f
+          ref: 14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7
           path: receiver
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -179,6 +179,16 @@ jobs:
             --previous "$RUNNER_TEMP/opengrep-2.1/opengrep-2.0.0" \
             --receiver "$GITHUB_WORKSPACE/receiver" \
             --offline-receipt "$RUNNER_TEMP/opengrep-2.1/offline-source-diagnostic.json"
+      - name: Retain strict unreviewed Qodana advisory coordinates
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B opengrep/qualify_engine_2_1.py \
+            --engine "$RUNNER_TEMP/opengrep-2.1/opengrep-2.1.0" \
+            --previous "$RUNNER_TEMP/opengrep-2.1/opengrep-2.0.0" \
+            --receiver "$GITHUB_WORKSPACE/receiver" \
+            --qodana-receipt "$RUNNER_TEMP/opengrep-2.1/qodana-advisory-diagnostic.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -186,3 +196,11 @@ jobs:
           path: ${{ runner.temp }}/opengrep-2.1/offline-source-diagnostic.json
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: unreviewed-qodana-advisory-diagnostic
+          path: ${{ runner.temp }}/opengrep-2.1/qodana-advisory-diagnostic.json
+          if-no-files-found: error
+          retention-days: 7
+

@@ -13,11 +13,14 @@ import subprocess
 import sys
 import tempfile
 
-import scan_qodana_profiles as profiles
+if __package__:
+    from . import scan_qodana_profiles as profiles
+else:
+    import scan_qodana_profiles as profiles
 
 shared = profiles.shared
 ROOT = Path(__file__).resolve().parents[1]
-RECEIVER = "cfd77db8cf097a7f7f2e2d85ca6783b3e0e7c14f"
+RECEIVER = "14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7"
 ENGINES = {
     "2.0.0": (161274624, "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0"),
     "2.1.0": (161695104, "d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974"),
@@ -156,14 +159,77 @@ def qualify(engine, previous, receiver, workspace, env):
     check(result.returncode == 0, "Unchanged Workbench strict full-source qualification failed")
     receipt = json.loads(result.stdout)
     check((receipt["tracked_files"], receipt["scanned_files"], receipt["rules_loaded"], receipt["analysis_errors"])
-          == (214, 214, 187, 0), "Unexpected Workbench source or rule inventory")
+          == (217, 217, 187, 0), "Unexpected Workbench source or rule inventory")
     print(json.dumps({"control": "workbench-full-source", "source_commit": RECEIVER, **receipt}, sort_keys=True))
 
 
-def offline_receipt(previous, receiver, destination, env):
+def archive_policy():
     spec = importlib.util.spec_from_file_location("archive_sast", ROOT / "security/offline-ai/scripts/scan_archive_sast.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def finding_coordinates(finding, profile):
+    """Copy only identifiers and checked coordinates after strict report validation."""
+    positions = []
+    for name in ("start", "end"):
+        point = finding.get(name)
+        check(isinstance(point, dict), "Missing finding coordinates")
+        for key in ("line", "col"):
+            check(type(point.get(key)) is int and point[key] > 0, "Invalid finding coordinate")
+        positions.append((point["line"], point["col"]))
+    check(positions[0] <= positions[1], "Reversed finding coordinates")
+    return {"profile": profile, "path": finding["path"], "rule_id": finding["check_id"],
+            "severity": finding["extra"]["severity"], "start_line": positions[0][0],
+            "start_col": positions[0][1], "end_line": positions[1][0], "end_col": positions[1][1]}
+
+
+def qodana_receipt(engine, receiver, destination, env):
+    """Retain complete, explicitly unreviewed advisory metadata without raw reports."""
+    check(not destination.is_symlink() and not destination.resolve().is_relative_to(receiver),
+          "Diagnostic destination must be outside the receiver")
+    module = archive_policy()
+    source_sha = module.checked_source(receiver)
+    manifest = profiles.verify_bundle()
+    extensions = tuple(sorted(set().union(*(spec[2] for spec in profiles.PROFILE_CONTRACTS.values()))))
+    targets = shared.tracked_targets(receiver, ".", extensions)
+    selected, absent = profiles.select_profiles(manifest, targets, None)
+    by_id = {rule["id"]: rule for rule in manifest["rules"]}
+    receipts, findings, selected_rules = {}, [], {}
+    with tempfile.TemporaryDirectory(prefix="qodana-advisories-") as temporary:
+        for name, paths in selected.items():
+            rules = [by_id[identifier] for identifier in manifest["profiles"][name]["rule_ids"]]
+            config = Path(temporary) / name / "rules"
+            transforms = profiles.stage_profile(profiles.BUNDLE, config, rules, manifest["compatibility_transforms"])
+            data, _ = scan(engine, "2.1.0", receiver, config, paths, rules, env)
+            receipts[name] = profiles.qualify_profile(data, name=name, rules=rules, targets=paths,
+                                                     exit_code=0, engine_version="2.1.0")
+            receipts[name]["compatibility_transforms"] = transforms
+            findings.extend(finding_coordinates(finding, name) for finding in data["results"])
+            selected_rules.update({rule["id"]: {key: rule[key] for key in
+                                   ("path", "sha256", "git_blob_sha1", "severity")} for rule in rules})
+    check(module.checked_source(receiver) == source_sha, "Receiver changed during advisory diagnostic")
+    receipt = {"status": "unreviewed-advisories", "source_commit": RECEIVER, "source_sha256": source_sha,
+               "engine_version": "2.1.0", "engine_sha256": ENGINES["2.1.0"][1], "exit_code": 0,
+               "collector_sha256": module.sha256(Path(__file__).read_bytes()),
+               "rules_revision": shared.REVISION,
+               "manifest_sha256": module.sha256((profiles.BUNDLE / profiles.MANIFEST).read_bytes()),
+               "targets_sha256": module.target_digest(targets), "scanned_paths": sorted(targets),
+               "profiles": receipts, "not_applicable_no_targets": absent, "analysis_errors": 0,
+               "rules": selected_rules,
+               "findings": sorted(findings, key=lambda item: tuple(item[key] for key in
+                           ("profile", "path", "rule_id", "start_line", "start_col", "end_line", "end_col"))),
+               "files_sha256": {name: module.sha256(shared.regular_file(receiver, name).read_bytes()) for name in targets}}
+    check(module.checked_source(receiver) == source_sha, "Receiver changed while hashing advisory inputs")
+    with destination.open("x", encoding="utf-8") as output:
+        output.write(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+    print(json.dumps({"status": receipt["status"], "source_commit": RECEIVER, "source_sha256": source_sha,
+                      "files_scanned": len(targets), "findings": len(findings), "profiles": receipts}, sort_keys=True))
+
+
+def offline_receipt(previous, receiver, destination, env):
+    module = archive_policy()
     source_sha = module.checked_source(receiver)
     rules = ROOT / "security/offline-ai/.opengrep/rules.yaml"
     result = run([str(previous), "scan", "--strict", "--disable-nosem", "--taint-intrafile", "--timeout", "30",
@@ -179,6 +245,7 @@ def offline_receipt(previous, receiver, destination, env):
                "scanned_paths": paths, "findings": findings,
                "error_types": dict(Counter(error_type(item) for item in report.get("errors", []))),
                "files_sha256": {name: module.sha256(shared.regular_file(receiver, name).read_bytes()) for name in paths}}
+    check(module.checked_source(receiver) == source_sha, "Receiver changed while hashing offline inputs")
     destination.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": receipt["status"], "files_scanned": len(paths), "findings": len(findings),
                       "errors": receipt["error_types"], "exit_code": result.returncode, "source_sha256": source_sha}))
@@ -191,7 +258,9 @@ def main():
     parser.add_argument("--engine", type=Path, required=True)
     parser.add_argument("--previous", type=Path, required=True)
     parser.add_argument("--receiver", type=Path, required=True)
-    parser.add_argument("--offline-receipt", type=Path)
+    diagnostic = parser.add_mutually_exclusive_group()
+    diagnostic.add_argument("--offline-receipt", type=Path)
+    diagnostic.add_argument("--qodana-receipt", type=Path)
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="opengrep-2.1-") as temporary:
         workspace = Path(temporary)
@@ -209,6 +278,8 @@ def main():
         engine_identity(args.previous, "2.0.0", env)
         if args.offline_receipt:
             offline_receipt(args.previous, receiver, args.offline_receipt, env)
+        elif args.qodana_receipt:
+            qodana_receipt(args.engine, receiver, args.qodana_receipt, env)
         else:
             qualify(args.engine, args.previous, receiver, workspace, env)
 

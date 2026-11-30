@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "status": "reviewed_context_false_positives",
+  "source_commit": "14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7",
+  "source_sha256": "30f95ae301eef30fd671888de56e90b7cae72170f4aeb2582f2d702891bc3a43",
+  "targets_sha256": "a90d71da45b63c426cc8a7e6313e2646acc49e99457328fb94b6caa60e0ccb34",
+  "native_run": "https://github.com/edithatogo/repository-standards/actions/runs/46444864102",
+  "native_report_sha256": "67b39a2f2fd4953861e5a6707562dcd14daa076bc0df67f4d99e6a51dce01a82",
+  "engine_version": "2.1.0",
+  "engine_sha256": "d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974",
+  "rules_revision": "ef50bd41b9200455901676fa816c9597e5b3b3a0",
+  "manifest_sha256": "a2df473da70cd80279d9c6080ef680ed7957b85f946d9c7d4a7d029e47b5e8ed",
+  "collector_sha256": "9000485824fd029ec846498fc611f49b8c429bb9c5256fc64c77faebead54f70",
+  "profile": {
+    "advisory_findings": 18,
+    "analysis_errors": 0,
+    "compatibility_transforms": [],
+    "declared_rule_language_counts": {
+      "javascript": 114,
+      "typescript": 40
+    },
+    "rules_loaded": 114,
+    "scanned_files": 53,
+    "status": "completed",
+    "target_extension_counts": {
+      ".cjs": 1,
+      ".js": 51,
+      ".mjs": 1
+    },
+    "tracked_files": 53
+  },
+  "finding_count": 18,
+  "findings": [
+    {
+      "end_col": 179,
+      "end_line": 31,
+      "path": "modules/aegisarchive/tests/browser/crawl_controls.spec.js",
+      "profile": "javascript-typescript",
+      "rule_id": "rules_lgpl_javascript_headers_rule-generic-header-injection",
+      "severity": "ERROR",
+      "start_col": 5,
+      "start_line": 31,
+      "reason": "The request URL selects among three fixed Content-Type literals. Content-Length is the byte length of a fixed fixture body. No request bytes are copied into a header.",
+      "controls": [
+        "crawl_controls.spec.js:20-34; server binds only 127.0.0.1",
+        "MIME values are application/xml, application/pdf or text/html"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "6ac4384d72d7af6a31e33cd1fa6e9062a2ba0041fe4eb5a814c0930eb2017fda",
+      "rule_sha256": "e6a11c4ee232d3c7752572fdb367c6592c387f8294374d4c0609672ccb047f6c"
+    },
+    {
+      "end_col": 49,
+      "end_line": 174,
+      "path": "modules/aegisarchive/tests/browser/mirroring_acceptance.spec.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-reflected-xss",
+      "severity": "ERROR",
+      "start_col": 20,
+      "start_line": 174,
+      "reason": "The request pathname selects a body from a fixed, committed JSON fixture. The response is the fixture body or the constant Not captured; request text is never interpolated into HTML.",
+      "controls": [
+        "mirroring_acceptance.spec.js:141,162-174",
+        "fixtures/mirroring-site.json at cfd77db and 14be4b9 has identical blob de1e9c91b79b833629d14e1635f5b7bca277ffe4"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "28f0883b8047a9de028a276c6acbc745647b87a3eff8a8cd154c7eecb5b335f0",
+      "rule_sha256": "39f6d6947f1c6f32d4f7306dbb6a5615f1bd944c0f1156259b8cc1d0a62ed4fe"
+    },
+    {
+      "end_col": 78,
+      "end_line": 8,
+      "path": "modules/aegisarchive/tests/js/fuzz_props.test.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript_require_rule-non-literal-require",
+      "severity": "WARNING",
+      "start_col": 31,
+      "start_line": 8,
+      "reason": "The required module path consists exclusively of the script directory and fixed path components/basename. No environment, network, CLI or generated fuzz input influences module selection.",
+      "controls": [
+        "fuzz_props.test.js:7-11",
+        "FUZZ_RUNS and FUZZ_SEED are read only after the four fixed imports"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "25b2211a6361b4332913d08622e8fc7c2385336e5a97b55d6a3e4e4777eb0595",
+      "rule_sha256": "31e11835d8f49089dcfda51b4b877457788c75b7abaa893237f117136dc4d296"
+    },
+    {
+      "end_col": 66,
+      "end_line": 9,
+      "path": "modules/aegisarchive/tests/js/fuzz_props.test.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript_require_rule-non-literal-require",
+      "severity": "WARNING",
+      "start_col": 25,
+      "start_line": 9,
+      "reason": "The required module path consists exclusively of the script directory and fixed path components/basename. No environment, network, CLI or generated fuzz input influences module selection.",
+      "controls": [
+        "fuzz_props.test.js:7-11",
+        "FUZZ_RUNS and FUZZ_SEED are read only after the four fixed imports"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "25b2211a6361b4332913d08622e8fc7c2385336e5a97b55d6a3e4e4777eb0595",
+      "rule_sha256": "31e11835d8f49089dcfda51b4b877457788c75b7abaa893237f117136dc4d296"
+    },
+    {
+      "end_col": 63,
+      "end_line": 10,
+      "path": "modules/aegisarchive/tests/js/fuzz_props.test.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript_require_rule-non-literal-require",
+      "severity": "WARNING",
+      "start_col": 21,
+      "start_line": 10,
+      "reason": "The required module path consists exclusively of the script directory and fixed path components/basename. No environment, network, CLI or generated fuzz input influences module selection.",
+      "controls": [
+        "fuzz_props.test.js:7-11",
+        "FUZZ_RUNS and FUZZ_SEED are read only after the four fixed imports"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "25b2211a6361b4332913d08622e8fc7c2385336e5a97b55d6a3e4e4777eb0595",
+      "rule_sha256": "31e11835d8f49089dcfda51b4b877457788c75b7abaa893237f117136dc4d296"
+    },
+    {
+      "end_col": 61,
+      "end_line": 11,
+      "path": "modules/aegisarchive/tests/js/fuzz_props.test.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript_require_rule-non-literal-require",
+      "severity": "WARNING",
+      "start_col": 20,
+      "start_line": 11,
+      "reason": "The required module path consists exclusively of the script directory and fixed path components/basename. No environment, network, CLI or generated fuzz input influences module selection.",
+      "controls": [
+        "fuzz_props.test.js:7-11",
+        "FUZZ_RUNS and FUZZ_SEED are read only after the four fixed imports"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "25b2211a6361b4332913d08622e8fc7c2385336e5a97b55d6a3e4e4777eb0595",
+      "rule_sha256": "31e11835d8f49089dcfda51b4b877457788c75b7abaa893237f117136dc4d296"
+    },
+    {
+      "end_col": 9327,
+      "end_line": 7,
+      "path": "modules/aegisarchive/web/lib/minisearch.min.js",
+      "profile": "javascript-typescript",
+      "rule_id": "rules_lgpl_javascript_eval_rule-eval-nodejs",
+      "severity": "ERROR",
+      "start_col": 9025,
+      "start_line": 7,
+      "reason": "The matched MiniSearch vacuum loop uses setTimeout with a Promise resolver function as the callback. The options.batchWait value is the delay argument; no string is evaluated as code.",
+      "controls": [
+        "minisearch.min.js:7:9025-9327",
+        "Actual vendored-library vacuum probe: three setTimeout calls, all callbacks functions; code-looking batchWait did not execute; search result remained correct"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "ed6adfc3de0782b1407c124386f350d58ff3283d02e971b7eef4b7a4a745cff0",
+      "rule_sha256": "7bc1793b28d930785a4042923400fa100e1685f7ee44c7eed6636ed2a2144390"
+    },
+    {
+      "end_col": 28,
+      "end_line": 68,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-tainted-path",
+      "severity": "ERROR",
+      "start_col": 17,
+      "start_line": 68,
+      "reason": "The sink is browser window.open, not a filesystem operation. The URL comes from an operator-supplied portal setting validated server-side as http(s), without credentials or control characters. URLSearchParams encodes the typed query without changing the configured origin/path; noopener,noreferrer is explicit.",
+      "controls": [
+        "ui/app.js:53-69 configurePortalSearch; URLSearchParams at67 and noopener,noreferrer at68",
+        "extensions.py:make_server validates portal_search_url via Knowledge before status delivery; loopback Host/Origin/token gates unchanged",
+        "knowledge.py:check_browser_source_url body byte-identical to the previous reviewed source"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "3329e38aae603411785dd7900edafd2939c7d82ad511df580efd844d156fd655"
+    },
+    {
+      "end_col": 35,
+      "end_line": 65,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 21,
+      "start_line": 65,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 28,
+      "end_line": 106,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 15,
+      "start_line": 106,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 138,
+      "end_line": 163,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 133,
+      "start_line": 163,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 123,
+      "end_line": 165,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 116,
+      "start_line": 165,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 104,
+      "end_line": 166,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 92,
+      "start_line": 166,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 132,
+      "end_line": 167,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 120,
+      "start_line": 167,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 163,
+      "end_line": 167,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 148,
+      "start_line": 167,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 190,
+      "end_line": 167,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 177,
+      "start_line": 167,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 238,
+      "end_line": 167,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 222,
+      "start_line": 167,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    },
+    {
+      "end_col": 70,
+      "end_line": 175,
+      "path": "ui/app.js",
+      "profile": "javascript-typescript",
+      "rule_id": "javascript-xss-through-dom",
+      "severity": "WARNING",
+      "start_col": 69,
+      "start_line": 175,
+      "reason": "The rule interprets calls to $ as jQuery HTML construction. This application defines $ as document.getElementById. IDs are literals, searchForm arguments supplied by three static call sites, or the fixed record-field list. Query values are API data, graph filters are string comparisons, and every renderer writes with textContent/createElement.",
+      "controls": [
+        "ui/app.js:2 defines $ as getElementById; line9 element helper assigns textContent",
+        "ui/app.js:163-164 searchForm receives only literal form/input/action values",
+        "ui/app.js:175 record IDs iterate only kind,actor,case,task,label",
+        "ui/app.js evidence/table/raw/graph/calendar/session/queue renderers create DOM elements and assign textContent"
+      ],
+      "disposition": "context_false_positive",
+      "source_file_sha256": "e0ccb41fb38399d585ad12eb0091c3e29b888991a8e9fe3cd83d62b8645fd3ed",
+      "rule_sha256": "988724967f6bd7f3f1591b89eefdea8a049e89e1b2284259a3626a634a038024"
+    }
+  ],
+  "supporting_context_sha256": {
+    "extensions.py": "ee5892a84574789414d6b7e162a2999912a0a6fb5873d91b95d27e42ee52c59a",
+    "modules/aegis-knowledge/knowledge.py": "44a1b913f0c908e3e0a53513c600ec2b314a196b629fb017760e6459b600efc1"
+  },
+  "scope": "All18 emitted JavaScript findings on this exact source. No unsafe source-to-sink path identified. Review does not approve future source or rule changes.",
+  "policy_changes": []
+}

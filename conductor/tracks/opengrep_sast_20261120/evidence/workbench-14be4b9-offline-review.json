@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "approved_for_exact_receipt_admission",
+  "reviewer_agent": "dependency_pins",
+  "source_commit": "14be4b96f8a0f1fec94d8d4d2cd0b12b9152e4b7",
+  "receipt_sha256": "5cfe0452587dd0316eada7cd64c7f4b7182068105c756e9a671e54750243830b",
+  "source_sha256": "30f95ae301eef30fd671888de56e90b7cae72170f4aeb2582f2d702891bc3a43",
+  "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
+  "targets_sha256": "5f18963d1c890825a77f486312110e482e9fb2bdefa75217b4b14a143f10d205",
+  "engine_version": "2.0.0",
+  "engine_sha256": "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0",
+  "scope_verification": "Independently rebuilt the Git record byte stream from all854 non-tree API entries plus the caller with only its one exact provider SHA normalized. The result matches native source_sha256. Exact105target and rule hashes also match.",
+  "source_file_sha256": {
+    "modules/aegis-forge/forge.py": "11dd52596cdb160c6a3f5bb021b00fa0d66e576355f9c7ef572b503c1fd7fef6",
+    "modules/aegis-knowledge/knowledge.py": "44a1b913f0c908e3e0a53513c600ec2b314a196b629fb017760e6459b600efc1",
+    "modules/aegis-motion/motion.py": "3ba46f65cf66cad748a440616441bdc155c69597d08752c58cc9f3a3ecb63eeb",
+    "modules/aegisarchive/portable/document_search.py": "be7e578ca502df4ca48ce3f8cb610ac1cdde224fdb89289ecf022161d457e416",
+    "modules/aegisarchive/web/lib/native_capture.js": "6dd786cc811a915a621f2e48b84826be63a406d094c18c8547df1d2819bc3f48",
+    "modules/aegisarchive/web/replay/app.js": "da00b7832b92f93a05ac1ee3474ca3425ec0105f9d67ce0c058cb5b07afbdc01",
+    "scripts/workbench_browser_acceptance.cjs": "c5752a2efe2e86d00a78f98294d512376c7b8243f998f7f84d99778c76de90cd",
+    "workbench.py": "458ec212baf3e3630cb662d11f5bccb57438fb291a11cc532336af55e524bc12"
+  },
+  "continuity": "Ten previous findings span seven source files. Six files are byte-identical; Knowledge changed only calendar metadata and shifted the same CLI JSON output18lines. Nine coordinates are unchanged; one moved from1166to1184. The eleventh finding is the new synthetic browser harness.",
+  "new_flow_review": "scripts/workbench_browser_acceptance.cjs179-182 emits fixed status/workflow labels, booleans and platform/architecture/browser-version metadata. Synthetic fixture records and private subprocess-pipe capability URL are absent. Child stderr is drained, failure reporting is restricted to fixed categories/counts/DOM booleans, service workers are blocked, and non-origin browser navigation is intercepted and aborted.",
+  "carried_scope_review": "Explicit CLI results go to the invoking terminal. Model prompt execution requires non-sensitive argv acknowledgement and a verified manifest/assets; the runner receives --offline. Native capture and replay use constrained loopback-relative endpoints, same-origin fetch and rejected redirects.",
+  "matcher_verification": {
+    "source": "rehydrated sanitized native diagnostic metadata through unchanged current provider matcher",
+    "status": "reviewed_local",
+    "files_scanned": 105,
+    "detected": 11,
+    "reviewed_local": 11,
+    "blocking": 0
+  },
+  "negative_controls": {
+    "changed_source": "scope_changed; all11blocking",
+    "duplicate_reported_finding": "blocked;1blocking"
+  },
+  "existing_focused_tests": {
+    "passed": 17,
+    "suite": "test_offline_archive_sast.py + test_offline_policy_source.py",
+    "runtime": "local Python; hosted provider admission gates remain required"
+  },
+  "admission_boundary": "Preserve source commit A and a child B changing only the internal policy ref to A. No scope broadening, rule change, suppression or receiver source edit is approved by this review."
+}
