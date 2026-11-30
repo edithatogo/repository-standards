@@ -1,0 +1,86 @@
+name: Rust advisory audit
+on:
+  workflow_call:
+    inputs:
+      workspace-directory:
+        description: Repository-relative directory of the Cargo workspace root
+        type: string
+        default: .
+      rust-version:
+        description: Qualified caller toolchain, preferably an exact version
+        type: string
+        default: stable
+      generate-library-lock:
+        description: Explicitly allow an ephemeral lock for a library without a committed lock
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  advisory-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: ${{ inputs.rust-version }}
+      - name: Install verified cargo-audit binary
+        shell: bash
+        run: |
+          root="$(mktemp -d "$RUNNER_TEMP/cargo-audit.XXXXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.22.0/cargo-audit-x86_64-unknown-linux-gnu-v0.22.0.tgz \
+            -o "$root/audit.tgz"
+          printf '%s  %s\n' \
+            210d47f963a3570bd47645c983893bdbcb562a0cbc440d8b0aafc250bfefe118 \
+            "$root/audit.tgz" | sha256sum --check --status
+          tar -tzf "$root/audit.tgz" > "$root/members"
+          mapfile -t candidates < <(grep -E '(^|/)cargo-audit$' "$root/members")
+          [[ ${#candidates[@]} -eq 1 ]]
+          tar -xzOf "$root/audit.tgz" -- "${candidates[0]}" > "$root/cargo-audit"
+          chmod 0755 "$root/cargo-audit"
+          echo "$root" >> "$GITHUB_PATH"
+      - name: Validate workspace and audit resolved lock
+        shell: bash
+        env:
+          AUDIT_DIRECTORY: ${{ inputs.workspace-directory }}
+          ALLOW_LIBRARY_LOCK: ${{ inputs.generate-library-lock }}
+        run: |
+          checkout="$(realpath -- "$GITHUB_WORKSPACE")"
+          workspace="$(realpath -- "$checkout/$AUDIT_DIRECTORY")"
+          [[ "$workspace" == "$checkout" || "$workspace" == "$checkout/"* ]]
+          cd -- "$workspace"
+          [[ -f Cargo.toml && ! -L Cargo.toml ]]
+          [[ "$(realpath -- "$(cargo locate-project --workspace --message-format plain)")" == "$workspace/Cargo.toml" ]]
+          if [[ -e Cargo.lock || -L Cargo.lock ]]; then
+            [[ -f Cargo.lock && ! -L Cargo.lock ]]
+            git ls-files --error-unmatch Cargo.lock >/dev/null
+            echo 'Audit scope: committed workspace lock'
+          elif [[ "$ALLOW_LIBRARY_LOCK" == true ]]; then
+            cargo generate-lockfile
+            [[ -f Cargo.lock && ! -L Cargo.lock ]]
+            echo 'Audit scope: ephemeral library resolution, not a reproducible committed lock'
+          else
+            echo 'Missing Cargo.lock: explicit library resolution or committed lock required' >&2
+            exit 2
+          fi
+          rustc --version
+          cargo --version
+          cargo metadata --locked --format-version 1 > /dev/null
+          sha256sum Cargo.lock
+          # cargo-audit automatically loads cwd/.cargo/audit.toml and
+          # CARGO_HOME/audit.toml. Neither caller configuration is admitted.
+          audit_root="$(mktemp -d "$RUNNER_TEMP/rustsec.XXXXXXXX")"
+          mkdir "$audit_root/cargo-home"
+          cp -- Cargo.lock "$audit_root/Cargo.lock"
+          cmp -- Cargo.lock "$audit_root/Cargo.lock"
+          (
+            cd "$audit_root"
+            export CARGO_HOME="$audit_root/cargo-home"
+            cargo audit --version
+            cargo audit --file Cargo.lock
+          )
