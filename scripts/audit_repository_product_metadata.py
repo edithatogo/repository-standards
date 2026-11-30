@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.error
 import urllib.parse
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -144,6 +145,94 @@ class GitHub:
         return base64.b64decode(result["content"]).decode("utf-8", errors="replace")
 
 
+    def graphql(
+        self, query: str, variables: dict[str, str] | None = None
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {"query": query}
+        if variables is not None:
+            payload["variables"] = variables
+        request = Request(
+            f"{API}/graphql",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={**self.headers, "Content-Type": "application/json"},
+            method="POST",
+        )
+        for attempt in range(4):
+            try:
+                with urlopen(request, timeout=60) as response:
+                    result = json.load(response)
+                if (
+                    not isinstance(result, dict)
+                    or "errors" in result
+                    or not isinstance(result.get("data"), dict)
+                ):
+                    # Keep private server diagnostics out of audit exceptions.
+                    raise RuntimeError("GitHub GraphQL response unavailable")
+                return result
+            except urllib.error.HTTPError as error:
+                if error.code not in {429, 500, 502, 503, 504} or attempt == 3:
+                    raise
+            except (TimeoutError, urllib.error.URLError):
+                if attempt == 3:
+                    raise
+            time.sleep(2**attempt)
+        raise RuntimeError("unreachable retry state")
+
+
+    def texts(self, repository: str, paths: list[str], branch: str) -> dict[str, str]:
+        valid_paths = [p for p in paths if p]
+        if not valid_paths:
+            return {}
+
+        owner, name = repository.split("/")
+
+        query_parts = []
+        aliases = []
+        variable_definitions = ["$owner: String!", "$name: String!"]
+        variables = {"owner": owner, "name": name}
+        for i, path in enumerate(valid_paths):
+            alias = f"f{i}"
+            aliases.append((alias, path))
+            variable = f"expression{i}"
+            variable_definitions.append(f"${variable}: String!")
+            variables[variable] = f"{branch}:{path}"
+            query_parts.append(
+                f"{alias}: object(expression: ${variable}) "
+                "{ ... on Blob { text isTruncated } }"
+            )
+
+        query = f"""
+        query ({', '.join(variable_definitions)}) {{
+          repository(owner: $owner, name: $name) {{
+            {' '.join(query_parts)}
+          }}
+        }}
+        """
+
+        result = self.graphql(query, variables)
+        repo_data = result["data"].get("repository")
+        if not isinstance(repo_data, dict):
+            raise RuntimeError("GitHub GraphQL response unavailable")
+
+        contents = {}
+        for alias, path in aliases:
+            if alias not in repo_data:
+                raise RuntimeError("GitHub GraphQL response unavailable")
+            file_data = repo_data[alias]
+            if file_data is None:
+                continue
+            if (
+                not isinstance(file_data, dict)
+                or not isinstance(file_data.get("text"), str)
+                or file_data.get("isTruncated") is not False
+            ):
+                raise RuntimeError("GitHub GraphQL response unavailable")
+            contents[path.casefold()] = file_data["text"]
+
+        return contents
+
+
+
 def archetype(paths: set[str], description: str) -> str:
     lowered = {path.casefold() for path in paths}
     if "typst.toml" in lowered or any(path.endswith(".typ") for path in lowered):
@@ -162,15 +251,75 @@ def archetype(paths: set[str], description: str) -> str:
     return "documentation"
 
 
+def _has_doi_reference(readme: str) -> bool:
+    candidates = re.finditer(
+        r"(?<![\w./:@-])(?:https?://[^\s<>()\[\]\"']+|"
+        r"(?:dx\.)?doi\.org/[^\s<>()\[\]\"']+)",
+        readme,
+        re.I,
+    )
+    for match in candidates:
+        candidate = match.group()
+        if "://" not in candidate:
+            candidate = "https://" + candidate
+        try:
+            url = urlsplit(candidate)
+            if (
+                url.scheme in {"http", "https"}
+                and url.hostname in {"doi.org", "dx.doi.org"}
+                and url.username is None
+                and url.password is None
+                and url.port in {None, 80, 443}
+            ):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 def badge_state(readme: str) -> dict[str, bool | int]:
     lowered = readme.casefold()
+    badge_count = 0
+    position = 0
+    alt_end = url_end = marker_position = -1
+    badge_marker = re.compile(r"badge|shields|actions", re.I)
+    # Cache the next delimiter and marker while moving forward. This preserves
+    # nested candidates without rescanning malformed remote Markdown.
+    while True:
+        start = readme.find("![", position)
+        if start < 0:
+            break
+        position = start + 2
+        if alt_end < position:
+            alt_end = readme.find("]", position)
+        if alt_end < 0:
+            break
+        if not readme.startswith("(", alt_end + 1):
+            continue
+        url_start = alt_end + 2
+        if url_end < url_start:
+            url_end = readme.find(")", url_start)
+        if url_end < 0:
+            break
+        if marker_position < url_start:
+            marker = badge_marker.search(readme, url_start)
+            if marker is None:
+                break
+            marker_position = marker.start()
+        if marker_position < url_end:
+            badge_count += 1
+            position = url_end + 1
     return {
-        "count": len(re.findall(r"!\[[^\]]*]\([^)]*(?:badge|shields|actions)[^)]*\)", readme, re.I)),
+        "count": badge_count,
         "ci": "actions/workflows" in lowered or "github/workflow/status" in lowered,
         "coverage": "codecov" in lowered or "coveralls" in lowered,
         "license": "license-" in lowered or "/license" in lowered,
-        "citation": "citation.cff" in lowered or "doi.org" in lowered or "zenodo" in lowered,
-        "version": "version-" in lowered or "/v/release" in lowered or "/v/tag" in lowered,
+        "citation": "citation.cff" in lowered
+        or _has_doi_reference(readme)
+        or "zenodo" in lowered,
+        "version": "version-" in lowered
+        or "/v/release" in lowered
+        or "/v/tag" in lowered,
     }
 
 
@@ -248,11 +397,7 @@ def audit_repository(client: GitHub, repository: dict[str, Any]) -> dict[str, An
         lowered_paths.get("package.json", ""),
         lowered_paths.get("typst.toml", ""),
     ]
-    files = {
-        path.casefold(): client.text(full_name, path, branch)
-        for path in candidate_names
-        if path
-    }
+    files = client.texts(full_name, candidate_names, branch)
     readme = files.get(readme_path.casefold(), "") if readme_path else ""
     badges = badge_state(readme)
     citation_files = sorted(

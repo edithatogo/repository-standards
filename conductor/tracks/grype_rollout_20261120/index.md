@@ -25,3 +25,8 @@ release execution, initial vulnerability baselines, private storage qualificatio
 and existing scientific/publication holds are not inferred from central tests.
 No release, deployment, branch-protection change or offline-security approval
 is included. Keep this track open until actual consumer integration is observed.
+
+## Dated reconciliation
+
+- [30 November 2026 — current revisions, checks, review and owner handoffs](reconciliation-20261130.md)
+- [30 November morning follow-up — retained inventory, completed checks and remaining owner gates](reconciliation-20261130.md#morning-follow-up--30-november-2026)
