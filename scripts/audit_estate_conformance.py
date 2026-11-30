@@ -82,9 +82,12 @@ class GitHub:
             f"{API}{path}",
             data=data,
             method=method,
-            headers=self.headers,
+            headers={
+                **self.headers,
+                **({"Content-Type": "application/json"} if payload is not None else {}),
+            },
         )
-        tolerated = tolerated or {404, 409, 422}
+        tolerated = {404, 409, 422} if tolerated is None else tolerated
         for attempt in range(4):
             try:
                 return self._execute_request(request)
@@ -121,6 +124,68 @@ class GitHub:
             return ""
         return base64.b64decode(result["content"]).decode("utf-8", errors="replace")
 
+    def graphql(self, query: str, variables: dict[str, Any] | None = None) -> Any:
+        payload: dict[str, Any] = {"query": query}
+        if variables is not None:
+            payload["variables"] = variables
+        result = self.request("POST", "/graphql", payload, tolerated=set())
+        if (
+            not isinstance(result, dict)
+            or "errors" in result
+            or not isinstance(result.get("data"), dict)
+        ):
+            # Error messages may contain private repository names or file data.
+            raise RuntimeError("GitHub GraphQL response unavailable")
+        return result["data"]
+
+
+    def texts(self, repository: str, paths: list[str], branch: str) -> list[str]:
+        if not paths:
+            return []
+        owner, name = repository.split("/", 1)
+        results = []
+        for i in range(0, len(paths), 40):
+            batch = paths[i : i + 40]
+            query_parts = []
+            variable_definitions = ["$owner: String!", "$name: String!"]
+            variables = {"owner": owner, "name": name}
+            for j, path in enumerate(batch):
+                variable = f"expression{j}"
+                variable_definitions.append(f"${variable}: String!")
+                variables[variable] = f"{branch}:{path}"
+                query_parts.append(
+                    f"file{j}: object(expression: ${variable}) "
+                    "{ ... on Blob { text isTruncated } }"
+                )
+            query = f"""
+            query({', '.join(variable_definitions)}) {{
+              repository(owner: $owner, name: $name) {{
+                {" ".join(query_parts)}
+              }}
+            }}
+            """
+            data = self.graphql(query, variables)
+            repo_data = data.get("repository")
+            if not isinstance(repo_data, dict):
+                raise RuntimeError("GitHub GraphQL response unavailable")
+            for j in range(len(batch)):
+                alias = f"file{j}"
+                if alias not in repo_data:
+                    raise RuntimeError("GitHub GraphQL response unavailable")
+                obj = repo_data[alias]
+                if obj is None:
+                    results.append("")
+                elif (
+                    not isinstance(obj, dict)
+                    or not isinstance(obj.get("text"), str)
+                    or obj.get("isTruncated") is not False
+                ):
+                    raise RuntimeError("GitHub GraphQL response unavailable")
+                else:
+                    results.append(obj["text"])
+        return results
+
+
     def action_ref_resolves(self, ref: str) -> bool:
         """Verify an immutable marketplace action SHA exists in its source repo."""
         if not FULL_SHA.search(ref):
@@ -152,15 +217,21 @@ def inherited_profile(name: str, profiles: dict[str, Any]) -> dict[str, Any]:
 
 def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
     lowered = {path.casefold() for path in paths}
-    return any(
-        candidate in lowered
-        or any(path.endswith(candidate) for path in lowered)
-        for candidate in patterns
-    )
+    for pattern in patterns:
+        candidate = pattern.casefold()
+        if candidate.endswith("/*"):
+            prefix = candidate[:-1]
+            if any(path.startswith(prefix) for path in lowered):
+                return True
+        elif candidate in lowered or any(path.endswith(candidate) for path in lowered):
+            return True
+    return False
 
 
-def active_exception(entry: dict[str, Any], control: str) -> bool:
-    today = date.today()
+def active_exception(
+    entry: dict[str, Any], control: str, *, as_of: date | None = None,
+) -> bool:
+    today = date.today() if as_of is None else as_of
     for exception in entry.get("exceptions", []):
         if exception.get("control") != control:
             continue
@@ -171,9 +242,11 @@ def active_exception(entry: dict[str, Any], control: str) -> bool:
     return False
 
 
-def exception_dates(entry: dict[str, Any]) -> tuple[list[str], list[str]]:
+def exception_dates(
+    entry: dict[str, Any], *, as_of: date | None = None,
+) -> tuple[list[str], list[str]]:
     """Return expired and soon-to-expire exception control names."""
-    today = date.today()
+    today = date.today() if as_of is None else as_of
     expired: list[str] = []
     upcoming: list[str] = []
     for exception in entry.get("exceptions", []):
@@ -211,14 +284,14 @@ def audit_one(
     profiles_document: dict[str, Any],
     managed_document: dict[str, Any],
 ) -> dict[str, Any]:
+    # Share one date within this audit, while refreshing it on every invocation.
+    today = date.today()
     repository = entry["repository"]
     branch = entry["default_branch"]
     tree = client.tree(repository, branch)
     paths = {item["path"] for item in tree if item.get("type") == "blob"}
     workflow_paths = sorted(path for path in paths if WORKFLOW_PATH.match(path))
-    workflow_texts = [
-        client.text(repository, path, branch) for path in workflow_paths
-    ]
+    workflow_texts = client.texts(repository, workflow_paths, branch)
     workflow = "\n".join(workflow_texts)
     action_refs = [
         match.group(1)
@@ -226,11 +299,16 @@ def audit_one(
         if not match.group(1).startswith(("./", "docker://"))
     ]
     unpinned = [ref for ref in action_refs if not FULL_SHA.search(ref)]
-    invalid_pins = [
-        ref
-        for ref in action_refs
-        if FULL_SHA.search(ref) and not client.action_ref_resolves(ref)
-    ]
+
+    pinned_refs = [ref for ref in action_refs if FULL_SHA.search(ref)]
+    if pinned_refs:
+        with ThreadPoolExecutor(max_workers=min(10, len(pinned_refs))) as executor:
+            resolutions = list(executor.map(client.action_ref_resolves, pinned_refs))
+        invalid_pins = [
+            ref for ref, resolves in zip(pinned_refs, resolutions) if not resolves
+        ]
+    else:
+        invalid_pins = []
     scheduled = bool(SCHEDULE.search(workflow))
     scheduled_run = None
     if scheduled:
@@ -253,7 +331,7 @@ def audit_one(
             ).days <= 8
         )
     )
-    expired_exceptions, upcoming_exceptions = exception_dates(entry)
+    expired_exceptions, upcoming_exceptions = exception_dates(entry, as_of=today)
     # A forbidden read is not proof that protection is absent.
     rulesets_accessible = True
     try:
@@ -440,7 +518,7 @@ def audit_one(
             control
             for control in required
             if not controls.get(control, False)
-            and not active_exception(entry, control)
+            and not active_exception(entry, control, as_of=today)
         }
     )
     return {
