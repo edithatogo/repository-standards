@@ -30,9 +30,10 @@ TRUSTED_CONFIG = Path(__file__).resolve().parents[1] / "privacy" / "gitleaks.tom
 TRUSTED_REVIEWED_FINDINGS = (
     Path(__file__).resolve().parents[1] / "privacy" / "reviewed-findings.json"
 )
-MAX_REVIEW_REGISTRY_BYTES = 64 * 1024
+MAX_REVIEW_REGISTRY_BYTES = 128 * 1024
 PRIVATE_MATCH_PROCESSING = os.name == "posix"
-FindingIdentity = tuple[str, str, str, int]
+OFFLINE_CONSUMER_MOUNT = Path("/work")
+FindingIdentity = tuple[str, str, str, int, str]
 
 
 class ScanError(Exception):
@@ -53,7 +54,7 @@ def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def load_reviewed_findings() -> dict[FindingIdentity, str]:
+def load_reviewed_findings() -> set[FindingIdentity]:
     """Read only the pinned tooling registry, afresh for every scan."""
     try:
         if TRUSTED_REVIEWED_FINDINGS.is_symlink():
@@ -75,7 +76,7 @@ def load_reviewed_findings() -> dict[FindingIdentity, str]:
         or not isinstance(registry["findings"], list)
     ):
         raise ScanError("invalid_reviewed_findings")
-    reviewed: dict[FindingIdentity, str] = {}
+    reviewed: set[FindingIdentity] = set()
     for entry in registry["findings"]:
         if not isinstance(entry, dict) or set(entry) != {
             "commit",
@@ -128,15 +129,15 @@ def load_reviewed_findings() -> dict[FindingIdentity, str]:
             )
         ):
             raise ScanError("invalid_reviewed_findings")
-        identity = (commit, path, rule, line)
+        identity = (commit, path, rule, line, digest)
         if identity in reviewed:
             raise ScanError("invalid_reviewed_findings")
-        reviewed[identity] = digest
+        reviewed.add(identity)
     return reviewed
 
 
 def is_reviewed_nonsecret(
-    finding: Any, reviewed: dict[FindingIdentity, str], *, enabled: bool
+    finding: Any, reviewed: set[FindingIdentity], *, enabled: bool
 ) -> bool:
     """Match raw scanner fields exactly; never normalize a finding into admission."""
     if not enabled or not isinstance(finding, dict):
@@ -154,16 +155,18 @@ def is_reviewed_nonsecret(
         or line < 1
     ):
         return False
-    expected = reviewed.get((commit, path, rule, line))
-    if expected is None:
-        return False
     try:
-        return hashlib.sha256(value.encode("utf-8")).hexdigest() == expected
+        digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
     except UnicodeError:
         return False
+    return (commit, path, rule, line, digest) in reviewed
 
 
-def clean_environment() -> dict[str, str]:
+def clean_environment(
+    *,
+    offline_container: bool = False,
+    private_view: Path | None = None,
+) -> dict[str, str]:
     env = dict(os.environ)
     for key in tuple(env):
         if key.startswith("GIT_CONFIG_") or key in {
@@ -190,16 +193,36 @@ def clean_environment() -> dict[str, str]:
         GIT_PAGER="cat",
         GIT_OPTIONAL_LOCKS="0",
     )
+    if offline_container:
+        env.update(
+            GIT_CONFIG_COUNT="3",
+            GIT_CONFIG_KEY_2="safe.directory",
+            GIT_CONFIG_VALUE_2=str(OFFLINE_CONSUMER_MOUNT),
+        )
+        if private_view is not None:
+            env.update(
+                GIT_CONFIG_COUNT="4",
+                GIT_CONFIG_KEY_3="safe.directory",
+                GIT_CONFIG_VALUE_3=str(private_view),
+            )
     return env
 
 
-def git_output(root: Path, *args: str) -> str:
+def git_output(
+    root: Path,
+    *args: str,
+    offline_container: bool = False,
+    private_view: Path | None = None,
+) -> str:
     try:
         result = subprocess.run(
             ["git", "-C", str(root), *args],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
-            env=clean_environment(),
+            env=clean_environment(
+                offline_container=offline_container,
+                private_view=private_view,
+            ),
             check=False,
             timeout=30,
         )
@@ -213,11 +236,22 @@ def git_output(root: Path, *args: str) -> str:
         raise ScanError("git_validation_failed") from error
 
 
-def resolve_revision(root: Path, revision: str, *, allow_head: bool = False) -> str:
+def resolve_revision(
+    root: Path,
+    revision: str,
+    *,
+    allow_head: bool = False,
+    offline_container: bool = False,
+) -> str:
     if not REVISION.fullmatch(revision) and not (allow_head and revision == "HEAD"):
         raise ScanError("invalid_revision")
     resolved = git_output(
-        root, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}"
+        root,
+        "rev-parse",
+        "--verify",
+        "--end-of-options",
+        revision + "^{commit}",
+        offline_container=offline_container,
     )
     if not REVISION.fullmatch(resolved):
         raise ScanError("invalid_revision")
@@ -281,6 +315,7 @@ def scan(
     full_history: bool = False,
     binary: str = "gitleaks",
     config_path: Path = TRUSTED_CONFIG,
+    offline_container: bool = False,
 ) -> tuple[int, dict[str, Any]]:
     if (staged and (base is not None or full_history)) or (
         base is not None and full_history
@@ -302,7 +337,17 @@ def scan(
     if extension.get("disabledRules") or extension.get("path"):
         raise ScanError("default_rules_required")
     reviewed = load_reviewed_findings()
-    if git_output(root, "rev-parse", "--is-inside-work-tree") != "true":
+    if offline_container and root != OFFLINE_CONSUMER_MOUNT:
+        raise ScanError("invalid_offline_mount")
+    if (
+        git_output(
+            root,
+            "rev-parse",
+            "--is-inside-work-tree",
+            offline_container=offline_container,
+        )
+        != "true"
+    ):
         raise ScanError("invalid_repository")
 
     mode = (
@@ -316,16 +361,32 @@ def scan(
         # Explicitly select staged diff mode rather than the working copy.
         scan_args = ["--pre-commit", "--staged"]
     elif full_history or base is None:
-        resolve_revision(root, head, allow_head=True)
-        if git_output(root, "rev-parse", "--is-shallow-repository") == "true":
+        resolve_revision(
+            root, head, allow_head=True, offline_container=offline_container
+        )
+        if (
+            git_output(
+                root,
+                "rev-parse",
+                "--is-shallow-repository",
+                offline_container=offline_container,
+            )
+            == "true"
+        ):
             raise ScanError("full_history_requires_complete_clone")
-        scan_args = ["--log-opts=--all --full-history --no-ext-diff --no-textconv"]
+        scan_args = [
+            "--log-opts=--all --full-history --diff-merges=first-parent "
+            "--no-ext-diff --no-textconv"
+        ]
     else:
-        tip = resolve_revision(root, head, allow_head=True)
-        start = resolve_revision(root, base)
+        tip = resolve_revision(
+            root, head, allow_head=True, offline_container=offline_container
+        )
+        start = resolve_revision(root, base, offline_container=offline_container)
         # A..B visits every submitted commit, including subsequently deleted leaks.
         scan_args = [
-            f"--log-opts=--full-history --no-ext-diff --no-textconv {start}..{tip}"
+            f"--log-opts=--full-history --diff-merges=first-parent "
+            f"--no-ext-diff --no-textconv {start}..{tip}"
         ]
 
     with tempfile.TemporaryDirectory(prefix="secrets-scan-") as directory:
@@ -334,14 +395,24 @@ def scan(
         # --gitleaks-ignore-path is provided. A private Git view reuses the exact
         # object database and index without copying or modifying the repository.
         # Neither the target's ignore file nor its inline allows can hide leaks.
-        git_dir = git_output(root, "rev-parse", "--absolute-git-dir")
+        git_dir = git_output(
+            root, "rev-parse", "--absolute-git-dir", offline_container=offline_container
+        )
         if "\n" in git_dir or "\r" in git_dir:
             raise ScanError("unsupported_git_directory")
         view = private_dir / "repository"
         view.mkdir(mode=0o700)
         (view / ".git").write_text(f"gitdir: {git_dir}\n", encoding="utf-8")
         if (
-            Path(git_output(view, "rev-parse", "--absolute-git-dir")).resolve()
+            Path(
+                git_output(
+                    view,
+                    "rev-parse",
+                    "--absolute-git-dir",
+                    offline_container=offline_container,
+                    private_view=view,
+                )
+            ).resolve()
             != Path(git_dir).resolve()
         ):
             raise ScanError("git_view_validation_failed")
@@ -378,7 +449,10 @@ def scan(
             result = subprocess.run(
                 command,
                 cwd=view,
-                env=clean_environment(),
+                env=clean_environment(
+                    offline_container=offline_container,
+                    private_view=view,
+                ),
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 check=False,

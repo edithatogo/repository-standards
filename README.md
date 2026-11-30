@@ -24,6 +24,10 @@ The [scientific/native profile](docs/scientific-native.md) coordinates ownership
 frontier dependency qualification and resource evidence without replacing local
 numerical gates. Delivery is tracked in [Conductor](conductor/index.md).
 
+## Optional FAIR research software assessment
+
+The [FAIR research software standard](docs/fair-research-software-standard.md) defines an **opt-in advisory** profile for active public scientific libraries and reusable research methods. The [policy](profiles/fair-research-software.json) and optional `fair_software.enabled` registry field preserve disabled-by-default semantics; an automated howfairis assessment is not a certification, release gate or substitute for separate ARDC and reproducibility evidence.
+
 ## Privacy and secret scanning
 
 The [privacy and secrets standard](docs/privacy-secrets-standard.md) defines a
@@ -37,6 +41,13 @@ The [rollout track](conductor/tracks/privacy_secrets_rollout_20261110/index.md)
 records implementation and aggregate deployment evidence. Its inventory includes
 active forks as well as owned projects; archived repositories remain separately
 accounted for. Private repository details are not published here.
+
+## Grype dependency and release scanning
+
+The [Grype rollout](docs/grype-rollout.md) supplies checksum-pinned vulnerability
+scanning for resolved SBOMs and immutable image candidates, with advisory PR
+findings, critical release gates and retained tool/database evidence. Consumer
+publication and existing qualification gates remain separate.
 
 ## Community and repository bootstrap
 
@@ -52,6 +63,12 @@ setup and working directories live in the seven `template-solo-*` repositories.
 This increment has a [separate delivery track](conductor/tracks/community_bootstrap_20261115/index.md).
 A valid file or successful snapshot audit does not establish a hosted run,
 active provider, enabled setting or estate-wide rollout.
+
+The [Community Standards file gate](docs/community-bootstrap-standard.md#continuous-community-file-gate)
+provides a small consumer CI check using the same auditor. It checks effective
+community file bodies and templates, plus a nonempty local licence file, through
+the [shared action](.github/actions/community-standards/action.yml). The full
+17-control bootstrap policy remains unchanged.
 
 ## Installation and development
 
