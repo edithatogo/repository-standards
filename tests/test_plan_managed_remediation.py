@@ -96,8 +96,9 @@ class ManagedPlannerTests(unittest.TestCase):
         steps = job['steps']
         self.assertEqual(job['if'], "github.ref == 'refs/heads/main'")
         refusal = next(i for i, s in enumerate(steps) if s.get('name') == 'Refuse unimplemented write mode')
-        token = next(i for i, s in enumerate(steps) if s.get('id') == 'app-token')
-        self.assertLess(refusal, token)
+        credential_use = next(i for i, s in enumerate(steps)
+                              if 'ESTATE_AUDIT_TOKEN' in s.get('env', {}))
+        self.assertLess(refusal, credential_use)
         self.assertEqual(steps[refusal]['if'], 'inputs.apply')
         self.assertIn('exit 2', steps[refusal]['run'])
         checkout = next(s for s in steps if s.get('uses', '').startswith('actions/checkout@'))

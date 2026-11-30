@@ -10,7 +10,7 @@ import sys
 import time
 import urllib.error
 from urllib.parse import quote
-import urllib.request
+from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -40,6 +40,34 @@ class GitHub:
         self._metrics_lock = Lock()
         self.metrics = {"requests": 0, "retries": 0, "tolerated_errors": 0}
 
+    def _execute_request(self, request: Request) -> Any:
+        with self._metrics_lock:
+            self.metrics["requests"] += 1
+        with urlopen(request, timeout=60) as response:
+            content = response.read()
+            return json.loads(content) if content else None
+
+    def _handle_http_error(
+        self, error: urllib.error.HTTPError, attempt: int,
+        tolerated: set[int], fail_fast: set[int] | None,
+    ) -> bool:
+        if error.code in tolerated:
+            with self._metrics_lock:
+                self.metrics["tolerated_errors"] += 1
+            return True
+        if error.code in (fail_fast or set()):
+            raise error
+        if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
+            raise error
+        retry_after = error.headers.get("Retry-After")
+        if retry_after and retry_after.isdigit():
+            time.sleep(min(int(retry_after), 60))
+        else:
+            with self._metrics_lock:
+                self.metrics["retries"] += 1
+            time.sleep(2**attempt)
+        return False
+
     def request(
         self,
         method: str,
@@ -50,7 +78,7 @@ class GitHub:
         fail_fast: set[int] | None = None,
     ) -> Any:
         data = None if payload is None else json.dumps(payload).encode()
-        request = urllib.request.Request(
+        request = Request(
             f"{API}{path}",
             data=data,
             method=method,
@@ -58,31 +86,17 @@ class GitHub:
         )
         tolerated = tolerated or {404, 409, 422}
         for attempt in range(4):
-            with self._metrics_lock:
-                self.metrics["requests"] += 1
             try:
-                with urllib.request.urlopen(request, timeout=60) as response:
-                    content = response.read()
-                    return json.loads(content) if content else None
+                return self._execute_request(request)
             except urllib.error.HTTPError as error:
-                if error.code in tolerated:
-                    with self._metrics_lock:
-                        self.metrics["tolerated_errors"] += 1
+                if self._handle_http_error(error, attempt, tolerated, fail_fast):
                     return None
-                if error.code in (fail_fast or set()):
-                    raise
-                if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
-                    raise
-                retry_after = error.headers.get("Retry-After")
-                if retry_after and retry_after.isdigit():
-                    time.sleep(min(int(retry_after), 60))
-                    continue
             except (TimeoutError, urllib.error.URLError):
                 if attempt == 3:
                     raise
-            with self._metrics_lock:
-                self.metrics["retries"] += 1
-            time.sleep(2**attempt)
+                with self._metrics_lock:
+                    self.metrics["retries"] += 1
+                time.sleep(2**attempt)
         raise RuntimeError("unreachable retry state")
 
     def get(
@@ -145,8 +159,10 @@ def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
     )
 
 
-def active_exception(entry: dict[str, Any], control: str) -> bool:
-    today = date.today()
+def active_exception(
+    entry: dict[str, Any], control: str, *, as_of: date | None = None,
+) -> bool:
+    today = date.today() if as_of is None else as_of
     for exception in entry.get("exceptions", []):
         if exception.get("control") != control:
             continue
@@ -157,9 +173,11 @@ def active_exception(entry: dict[str, Any], control: str) -> bool:
     return False
 
 
-def exception_dates(entry: dict[str, Any]) -> tuple[list[str], list[str]]:
+def exception_dates(
+    entry: dict[str, Any], *, as_of: date | None = None,
+) -> tuple[list[str], list[str]]:
     """Return expired and soon-to-expire exception control names."""
-    today = date.today()
+    today = date.today() if as_of is None else as_of
     expired: list[str] = []
     upcoming: list[str] = []
     for exception in entry.get("exceptions", []):
@@ -197,6 +215,8 @@ def audit_one(
     profiles_document: dict[str, Any],
     managed_document: dict[str, Any],
 ) -> dict[str, Any]:
+    # Share one date within this audit, while refreshing it on every invocation.
+    today = date.today()
     repository = entry["repository"]
     branch = entry["default_branch"]
     tree = client.tree(repository, branch)
@@ -239,7 +259,7 @@ def audit_one(
             ).days <= 8
         )
     )
-    expired_exceptions, upcoming_exceptions = exception_dates(entry)
+    expired_exceptions, upcoming_exceptions = exception_dates(entry, as_of=today)
     # A forbidden read is not proof that protection is absent.
     rulesets_accessible = True
     try:
@@ -426,7 +446,7 @@ def audit_one(
             control
             for control in required
             if not controls.get(control, False)
-            and not active_exception(entry, control)
+            and not active_exception(entry, control, as_of=today)
         }
     )
     return {
