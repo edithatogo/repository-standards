@@ -35,7 +35,7 @@ if [[ "${QUALIFY_ARCHIVE:-false}" == true ]]; then
 else
   quiet opengrep opengrep scan --strict --disable-nosem --taint-intrafile --timeout 30 --config /policy/security/offline-ai/.opengrep/rules.yaml --error --exclude .git .
 fi
-quiet pytest python -m pytest -q -p no:cacheprovider \
+quiet offline-policy-tests python -m pytest -q -p no:cacheprovider \
   /policy/security/offline-ai/tests/test_detect_ai.py \
   /policy/security/offline-ai/tests/test_agent_boundary.py \
   /policy/security/offline-ai/tests/test_verify_assets.py \
@@ -61,8 +61,8 @@ else
 fi
 if [[ "$ai" == true ]]; then
   test -f /opt/models/gliner-pii/gliner_config.json || { echo "Offline GLiNER model missing"; exit 2; }
-  quiet pytest python -m pytest -q -p no:cacheprovider /policy/security/offline-ai/tests/test_local_dlp.py
-  quiet pytest python /policy/security/offline-ai/scripts/qualify_model.py
+  quiet offline-dlp-tests python -m pytest -q -p no:cacheprovider /policy/security/offline-ai/tests/test_local_dlp.py
+  quiet offline-model-qualification python /policy/security/offline-ai/scripts/qualify_model.py
   cd /policy/security/offline-ai
   # Mock corpus verifies runner wiring, not application prompt safety.
   quiet promptfoo-mock promptfoo eval -c promptfooconfig.yaml --no-cache --no-progress-bar

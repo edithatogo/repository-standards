@@ -8,6 +8,7 @@ _ALLOWED = frozenset({
     "promptfoo-mock", "promptfoo-agent", "asset-preflight",
     "network-preflight", "container-preflight", "sast-fixtures", "gitleaks-fixtures",
     "archive-adapter",
+    "offline-policy-tests", "offline-dlp-tests", "offline-model-qualification",
 })
 
 def run(label: str, command: list[str]) -> int:
