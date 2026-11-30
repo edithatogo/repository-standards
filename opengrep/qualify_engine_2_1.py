@@ -156,7 +156,7 @@ def qualify(engine, previous, receiver, workspace, env):
     check(result.returncode == 0, "Unchanged Workbench strict full-source qualification failed")
     receipt = json.loads(result.stdout)
     check((receipt["tracked_files"], receipt["scanned_files"], receipt["rules_loaded"], receipt["analysis_errors"])
-          == (210, 210, 187, 0), "Unexpected Workbench source or rule inventory")
+          == (214, 214, 187, 0), "Unexpected Workbench source or rule inventory")
     print(json.dumps({"control": "workbench-full-source", "source_commit": RECEIVER, **receipt}, sort_keys=True))
 
 

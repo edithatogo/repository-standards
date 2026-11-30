@@ -43,7 +43,7 @@ release binaries and a temporary environment without application tokens.
   profiles and all 393 IDs, and run the legacy 68-rule Python entry point.
   Forced tracked Python files remain covered despite both ignore files.
 - Scan unchanged Workbench
-  `cfd77db8cf097a7f7f2e2d85ca6783b3e0e7c14f`; require all 210 targets,
+  `cfd77db8cf097a7f7f2e2d85ca6783b3e0e7c14f`; require all 214 targets,
   187 applicable rules, zero errors and complete strict receipts.
 
 A separate requested diagnostic runs the existing offline 2.0.0 command
@@ -64,3 +64,22 @@ then needs its own immutable caller update and receiving-main receipt.
 
 Rollback: revert this candidate and restore the previous version admission
 metadata. Existing consumer pins and original source/rules are untouched.
+
+## Intermediate native receipts
+
+Run [46440186739](https://github.com/edithatogo/repository-standards/actions/runs/46440186739)
+on `3716e13121c3f7dd5c5f58fc9bb03135ad811bd7` reproduced two 2.0.0
+PartialParsing errors and passed the 2.1.0 conditional/optional-chain checks,
+all 18 Python cases, C# predicate checks, all 393 IDs/nine source files and the
+legacy 68-ID entry point. The unchanged Workbench helper returned success,
+but the surrounding candidate asserted the historical 210-file count from
+the earlier receiving source. Independent Git-tree enumeration at the exact
+current Workbench commit establishes 153 Python, 52 JavaScript-family and
+nine Swift files: 214 total. The frozen assertion is corrected to that actual
+inventory; the final full aggregate must still pass on the new candidate.
+
+Earlier attempts remain failed history: synthetic directory rule discovery
+requires YAML filenames, and native PartialParsing uses a tagged JSON variant
+with a location payload. The controls now use the recognized file extension
+and validate the exact error tag, code and two expected paths. Production
+parser, diagnostics, rules and completeness criteria were not weakened.
