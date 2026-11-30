@@ -1,0 +1,111 @@
+name: Python quality
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.15.2"
+      type-checker:
+        description: none, mypy or pyright; installed by the repository test extra
+        type: string
+        default: none
+      audit-public-dependencies:
+        description: Explicit permission to query public package identifiers in the audited lock
+        type: boolean
+        required: true
+      generated-command:
+        description: Trusted Bash command writing only to the supplied OUTPUT_DIR; empty when not applicable
+        type: string
+        default: ""
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Install verified Ruff binary
+        shell: bash
+        run: |
+          root="$(mktemp -d "$RUNNER_TEMP/ruff.XXXXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/astral-sh/ruff/releases/download/0.14.10/ruff-x86_64-unknown-linux-gnu.tar.gz \
+            -o "$root/ruff.tar.gz"
+          printf '%s  %s\n' \
+            4695e6375b1fa2b9c5f839218d695d8e701cfccb15d3f622b6a6feedb086bffb \
+            "$root/ruff.tar.gz" | sha256sum --check --status
+          tar -xzOf "$root/ruff.tar.gz" ruff-x86_64-unknown-linux-gnu/ruff > "$root/ruff"
+          chmod 0755 "$root/ruff"
+          echo "$root" >> "$GITHUB_PATH"
+      - name: Ruff lint
+        run: ruff check .
+      - name: Profile-specific type checking
+        shell: bash
+        env:
+          TYPE_CHECKER: ${{ inputs.type-checker }}
+        run: |
+          case "$TYPE_CHECKER" in
+            none) echo 'Type checking: N/A by selected profile' ;;
+            mypy|pyright)
+              python -m pip install -e '.[test]'
+              python -m "$TYPE_CHECKER" .
+              ;;
+            *) echo 'Unsupported type-checker profile' >&2; exit 2 ;;
+          esac
+      - name: Repeat generated artifact command
+        shell: bash
+        env:
+          GENERATE: ${{ inputs.generated-command }}
+        run: |
+          if [[ -z "$GENERATE" ]]; then
+            echo 'Generated artifact repeat: N/A by selected profile'
+            exit 0
+          fi
+          root="$(mktemp -d "$RUNNER_TEMP/generated.XXXXXXXX")"
+          mkdir "$root/first" "$root/second"
+          export PYTHONHASHSEED=0 TZ=UTC LC_ALL=C.UTF-8
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          for output in "$root/first" "$root/second"; do
+            OUTPUT_DIR="$output" bash --noprofile --norc -eo pipefail -c "$GENERATE"
+            # Require nonempty output and regular files/directories only.
+            [[ -n "$(find "$output" -type f -print -quit)" ]]
+            [[ -z "$(find "$output" ! -type f ! -type d -print -quit)" ]]
+          done
+          diff -qr --no-dereference "$root/first" "$root/second"
+  dependency-audit:
+    # A private graph is not uploaded. A skipped audit is not a pass.
+    if: inputs.audit-public-dependencies && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Require a nonempty tracked dependency lock
+        shell: bash
+        run: |
+          git ls-files --error-unmatch requirements-audit.txt >/dev/null
+          [[ -f requirements-audit.txt && ! -L requirements-audit.txt ]]
+          grep -Eq '^[[:alnum:]_.-]+==[^[:space:]]+' requirements-audit.txt
+          # A public lock must not direct resolution at another index or file.
+          if grep -Eq '^[[:space:]]*(-r|-c|--requirement|--constraint|--index-url|--extra-index-url|--find-links|--trusted-host|-e|--editable)' requirements-audit.txt; then
+            echo 'External requirements directives are not supported' >&2
+            exit 2
+          fi
+      - uses: pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266 # v1.1.0
+        with:
+          inputs: requirements-audit.txt
+          no-deps: true
+          require-hashes: true
+          internal-be-careful-extra-flags: --strict
