@@ -79,6 +79,8 @@ def sanitize_context(value: Any) -> Any:
     if isinstance(value, dict):
         result = {}
         for k, v in value.items():
+            if type(k) not in (str, bool, int, float, type(None)):
+                raise DLPUnavailable("Unsupported dictionary key at DLP boundary")
             clean_k = redact_sensitive_data(k) if isinstance(k, str) else k
             if clean_k in result: raise DLPUnavailable("Redacted-key collision")
             result[clean_k] = sanitize_context(v)

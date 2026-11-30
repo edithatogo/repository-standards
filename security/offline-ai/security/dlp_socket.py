@@ -24,6 +24,9 @@ def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 class DLPRequestHandler(socketserver.StreamRequestHandler):
     """One JSON-line request per connection; fixed value-free failure response."""
+    # StreamRequestHandler applies this to both reads and writes in setup().
+    timeout = 2.0
+
     def handle(self) -> None:
         try:
             raw = self.rfile.readline(MAX_REQUEST_BYTES + 1)
