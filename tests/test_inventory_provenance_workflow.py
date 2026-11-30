@@ -13,7 +13,7 @@ import inventory_ingestion
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCER = '.github/workflows/pr-integration-plan.yml'
 CONSUMER = '.github/workflows/inventory-snapshot-canary.yml'
-ATTEST_ACTION = 'actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373'
+ATTEST_ACTION = 'actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8'
 MAIN_GUARDS = (
     "github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",
     "github.ref == 'refs/heads/main'",
