@@ -1,0 +1,130 @@
+rules:
+  - id: javascript-command-injection-dirname
+    message: >-
+      Detected the use of __dirname in a shell command. While __dirname
+      itself is safe, concatenating it with user input can lead to command injection 
+      if the path contains special shell characters. Use execFile/execFileSync with array
+      arguments instead of exec with string concatenation, or ensure proper escaping of paths.
+    metadata:
+      shortDescription: "Use of __dirname in a shell command"
+      cwe:
+        - "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"
+      owasp:
+        - "A01:2017 - Injection"
+        - "A03:2021 - Injection"
+        - "A05:2025 - Injection"
+      category: security
+      technology:
+        - javascript
+        - nodejs
+      references:
+        - https://owasp.org/www-community/attacks/Command_Injection
+      cwe2022-top25: true
+      cwe2021-top25: true
+      subcategory:
+        - vuln
+      likelihood: MEDIUM
+      impact: MEDIUM
+      confidence: LOW
+    languages:
+      - javascript
+      - typescript
+    severity: WARNING
+    mode: taint
+
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              # __dirname can be dangerous if directory name has spaces or special chars
+              - pattern: __dirname
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              # Only flag exec/execSync as these interpret the command as shell - only first argument (no options object)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CP.exec($CMD)
+                      - pattern: $CP.execSync($CMD)
+                      - pattern: exec($CMD)
+                      - pattern: execSync($CMD)
+                  - focus-metavariable: $CMD
+              # child_process.spawn and spawnSync - command argument
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CP.spawn($CMD, ...)
+                      - pattern: $CP.spawnSync($CMD, ...)
+                      - pattern: spawn($CMD, ...)
+                      - pattern: spawnSync($CMD, ...)
+                  - focus-metavariable: $CMD
+              # child_process.execFile and execFileSync - command argument
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CP.execFile($CMD, ...)
+                      - pattern: $CP.execFileSync($CMD, ...)
+                      - pattern: execFile($CMD, ...)
+                      - pattern: execFileSync($CMD, ...)
+                  - focus-metavariable: $CMD
+              # execa.shell variants
+              - patterns:
+                  - pattern-either:
+                      - pattern: $EXECA.shell($CMD, ...)
+                      - pattern: $EXECA.shellSync($CMD, ...)
+                  - focus-metavariable: $CMD
+          - pattern-either:
+              - pattern-inside: |
+                  $CP = require('child_process')
+                  ...
+              - pattern-inside: |
+                  import $CP from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import * as $CP from 'child_process'
+                  ...
+              - pattern-inside: |
+                  const { ..., exec, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  const { ..., execSync, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  const { ..., spawn, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  const { ..., spawnSync, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  const { ..., execFile, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  const { ..., execFileSync, ... } = require('child_process')
+                  ...
+              - pattern-inside: |
+                  import { ..., exec, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., execSync, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., spawn, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., spawnSync, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., execFile, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  import { ..., execFileSync, ... } from 'child_process'
+                  ...
+              - pattern-inside: |
+                  $EXECA = require('execa')
+                  ...
+              - pattern-inside: |
+                  import $EXECA from 'execa'
+                  ...
+
+    pattern-sanitizers:
+      - pattern: $TO = "\"" + $FROM + "\""
+        from: $FROM
+        to: $TO

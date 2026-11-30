@@ -81,7 +81,7 @@ class PolicyTests(unittest.TestCase):
         )
         self.addCleanup(error.close)
         client = audit.GitHub("not-used")
-        with patch.object(audit.urllib.request, "urlopen", side_effect=error) as urlopen:
+        with patch.object(audit, "urlopen", side_effect=error) as urlopen:
             with patch.object(audit.time, "sleep") as sleep:
                 with self.assertRaises(urllib.error.HTTPError):
                     client.get("/example", tolerated={404}, fail_fast={403})
@@ -127,6 +127,37 @@ class PolicyTests(unittest.TestCase):
         )
         self.assertEqual(row["violations"], ["scan_unavailable"])
         self.assertEqual(row["controls"], {})
+
+
+    def test_present_exact_match(self) -> None:
+        self.assertTrue(audit.present({"makefile"}, ("makefile",)))
+        self.assertFalse(audit.present({"makefile"}, ("justfile",)))
+
+    def test_present_prefix_wildcard_match(self) -> None:
+        self.assertTrue(audit.present({"docs/license"}, ("docs/*",)))
+        self.assertTrue(audit.present({"a/b.txt"}, ("a/*",)))
+        self.assertTrue(audit.present({"dir/a/b.txt"}, ("dir/*",)))
+        self.assertFalse(audit.present({"dir/a/b.txt"}, ("a/*",)))
+        self.assertFalse(audit.present({"directory/file.txt"}, ("dir/*",)))
+
+    def test_present_preserves_case_insensitive_matching(self) -> None:
+        for path in ("LICENSE", "LICENCE", "Makefile", "CHANGELOG.md"):
+            with self.subTest(path=path):
+                self.assertTrue(audit.present({path}, (path.lower(),)))
+        self.assertTrue(audit.present({"A/B.TXT"}, ("a/b.txt",)))
+        self.assertTrue(audit.present({"docs/guide.md"}, ("DOCS/*",)))
+        self.assertTrue(audit.present({"DOCS/GUIDE.MD"}, ("docs/*",)))
+
+    def test_present_preserves_suffix_matching(self) -> None:
+        self.assertTrue(audit.present({"a/b.txt"}, ("b.txt",)))
+        self.assertTrue(audit.present({"docs/LICENSE"}, ("license",)))
+
+    def test_present_empty_inputs(self) -> None:
+        self.assertFalse(audit.present(set(), ("makefile",)))
+        self.assertFalse(audit.present({"makefile"}, ()))
+
+    def test_present_no_match_returns_false(self) -> None:
+        self.assertFalse(audit.present({"a/b.txt"}, ("missing.txt",)))
 
 
 if __name__ == "__main__":

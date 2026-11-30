@@ -1,0 +1,61 @@
+rules:
+  - id: javascript-client-side-request-forgery
+    metadata:
+      shortDescription: "URL provided by the user triggers another HTTP call"
+      category: security
+      cwe:
+        - "CWE-918: Server-Side Request Forgery (SSRF)"
+      owasp:
+        - "A5:2017 - Broken Access Control"
+        - "A10:2021 - Server-Side Request Forgery"
+        - "A01:2025 - Broken Access Control"
+    message: >-
+      URL provided by the user triggers another HTTP call, 
+      leading to a Server-Side Request Forgery (SSRF) vulnerability
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    mode: taint
+
+    pattern-sources:
+      - pattern-either:
+          - pattern: window.location.search
+          - pattern: window.location.hash
+          - pattern: window.name
+          - pattern: document.URL
+          - pattern: document.documentURI
+
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: fetch($URL, ...)
+              - pattern: nodeFetch($URL, ...)
+              - pattern: request($URL, ...)
+              - pattern: request.get($URL, ...)
+              - pattern: requestPromise($URL, ...)
+              - pattern: new WebSocket($URL, ...)
+              - pattern: new ws($URL, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $HTTP.get($URL, ...)
+                      - pattern: $HTTP.request($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $HTTP
+                      regex: '^(http|https)$'
+              - pattern: |
+                  import { get } from 'https';
+                  ...
+                  get($URL, ...)
+              - pattern: |
+                  import { get } from 'http';
+                  ...
+                  get($URL, ...)
+              - pattern: |
+                  import got from 'got';
+                  ...
+                  got($URL, ...)
+          - metavariable-regex:
+              metavariable: $URL
+              regex: '^[^?]*(\+|$)'
+          - focus-metavariable: $URL

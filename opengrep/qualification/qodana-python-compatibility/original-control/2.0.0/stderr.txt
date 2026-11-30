@@ -1,0 +1,60 @@
+[00.09][WARNING]: !!! You're using one or more options starting with '--x-'. These options are not part of the opengrep API. They will change or will be removed without notice !!! 
+[00.09][WARNING]: --disable-version-check is not supported by opengrep and has no effect
+[00.09][INFO]: Opengrep version: 2.0.0
+[00.09][INFO]: Getting the rules
+[00.09][INFO]: loading local config from /workspace/scratch/abb87169b50a/qodana-ignored-field-diagnostic-20261130/rules/rule-linux-command-wildcard-injection.yml
+[00.09][WARNING]: Skipping unknown field 'metavariable-regex' in rule "python_exec_rule-linux-command-wildcard-injection"
+[00.09][INFO]: Done loading local config from /workspace/scratch/abb87169b50a/qodana-ignored-field-diagnostic-20261130/rules/rule-linux-command-wildcard-injection.yml
+[00.09][INFO]: Computing the targets
+[00.09][INFO]: running 1 rules from 1 config /workspace/scratch/abb87169b50a/qodana-ignored-field-diagnostic-20261130/rules
+Rules:
+- python_exec_rule-linux-command-wildcard-injection
+
+[00.09][INFO]: scan subcommand: 1 valid rules, 0 invalid rules, 1 targets
+[00.09][INFO]: running the opengrep engine
+1 file · 1 rule
+
+[00.09][INFO]: scan: processing 1 files (skipping 0), with 1 rules (skipping 0 )
+[00.09][INFO]: reporting matches if any
+[00.09][INFO]: 
+========================================
+Files skipped:
+========================================
+
+  Always skipped by Opengrep:
+
+   • <none>
+
+  Skipped by .gitignore:
+  (Disabled with --no-git-ignore)
+
+   • <none>
+
+  Skipped by .semgrepignore:
+  (See: https://semgrep.dev/docs/ignoring-files-folders-code/#understand-semgrep-defaults)
+
+   • <none>
+
+  Skipped by --include patterns:
+
+   • <none>
+
+  Skipped by --exclude patterns:
+
+   • <none>
+
+  Files skipped due to insufficient read permissions:
+
+   • <none>
+
+  Skipped by limiting to files smaller than 1000000 bytes:
+  (Adjust with the --max-target-bytes flag)
+
+   • <none>
+
+  Partially analyzed due to parsing or internal Opengrep errors
+
+   • <none>
+
+
+no findings

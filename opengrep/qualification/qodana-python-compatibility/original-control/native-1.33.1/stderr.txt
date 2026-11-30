@@ -1,0 +1,5 @@
+[00.12][[34mINFO[0m]: Executed as: /workspace/scratch/abb87169b50a/qualified-native-opengrep/opengrep-core -rules /workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/original-control/original.yml -targets /workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/original-control/native-1.33.1/targets.json -json_nodots -strict -fast -j 1
+[00.12][[34mINFO[0m]: Version: 1.33.1
+[00.12][[34mINFO[0m]: Parsing rules in /workspace/scratch/abb87169b50a/qodana-python-selector-qualification-20261130/original-control/original.yml
+[00.12][[33mWARNING[0m]: Skipping unknown field 'metavariable-regex' in rule "python_exec_rule-linux-command-wildcard-injection"
+[0m[00.12][[34mINFO[0m]: scan: processing 1 files (skipping 0), with 1 rules (skipping 0 )
