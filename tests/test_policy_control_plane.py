@@ -79,8 +79,9 @@ class PolicyTests(unittest.TestCase):
         error = urllib.error.HTTPError(
             "https://api.github.com/example", 403, "Forbidden", {}, None
         )
+        self.addCleanup(error.close)
         client = audit.GitHub("not-used")
-        with patch.object(audit.urllib.request, "urlopen", side_effect=error) as urlopen:
+        with patch.object(audit, "urlopen", side_effect=error) as urlopen:
             with patch.object(audit.time, "sleep") as sleep:
                 with self.assertRaises(urllib.error.HTTPError):
                     client.get("/example", tolerated={404}, fail_fast={403})

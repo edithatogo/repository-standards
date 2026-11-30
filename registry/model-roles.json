@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "scope": "synthetic",
+  "roles": {
+    "embedding": {"champion": null, "review_days": 30, "baseline": "lexical_symbol_search", "metrics": ["recall_at_k", "context_cost", "downstream_uplift"]},
+    "reranking": {"champion": null, "review_days": 30, "baseline": "lexical_ranking", "metrics": ["ndcg_at_k", "recall_at_k", "latency"]},
+    "decision": {"champion": null, "review_days": 30, "baseline": "typed_rules", "metrics": ["harmful_eligibility", "calibration", "abstention"]},
+    "nli": {"champion": null, "review_days": 30, "baseline": "exact_anchors", "metrics": ["false_preservation", "false_rejection", "abstention"]},
+    "coding": {"champion": null, "review_days": 30, "baseline": "native_repair", "metrics": ["independent_test_pass", "regression", "cost_per_durable_repair"]},
+    "language": {"champion": null, "review_days": 30, "baseline": "templates_and_native_docs", "metrics": ["unsupported_claims", "reference_integrity", "example_execution"]},
+    "reasoning": {"champion": null, "review_days": 30, "baseline": "dependency_rules", "metrics": ["plan_validity", "counterexample_recall", "abstention"]},
+    "graph": {"champion": null, "review_days": 30, "baseline": "explicit_dependency_graph", "metrics": ["edge_precision", "edge_recall", "temporal_transportability"]},
+    "world": {"champion": null, "review_days": 30, "baseline": "explicit_state_machine", "metrics": ["transition_accuracy", "calibration", "intervention_validity"]},
+    "vision": {"champion": null, "review_days": 30, "baseline": "native_render_and_accessibility", "metrics": ["defect_recall", "false_findings", "platform_acceptance"]},
+    "verification": {"champion": null, "review_days": 30, "baseline": "independent_native_oracles", "metrics": ["harmful_acceptance", "missed_findings", "counterexample_recall"]},
+    "ci_diagnosis": {"champion": null, "review_days": 30, "baseline": "structured_failure_rules", "metrics": ["incorrect_retry", "failure_recall", "diagnostic_precision"]},
+    "privacy_detection": {"champion": null, "review_days": 30, "baseline": "pattern_checksum_recognizers", "metrics": ["span_recall", "span_precision", "missed_sensitive_entities"]},
+    "security_review": {"champion": null, "review_days": 30, "baseline": "native_security_scanners", "metrics": ["missed_harmful_changes", "false_findings", "counterexample_recall"]}
+  }
+}
