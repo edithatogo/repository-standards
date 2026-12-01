@@ -45,8 +45,8 @@ class IntegrationModelHoldTests(unittest.TestCase):
 
     def _assert_hold(self, workflow):
         benchmark = workflow['jobs']['cpu-benchmark']
-        self.assertEqual(benchmark.get('if'), '${{ false }}',
-                         'model job must have the literal unconditional hold')
+        self.assertIs(benchmark.get('if'), False,
+                      'model job must have the literal unconditional hold')
         # PyYAML's YAML 1.1 loader decodes the unquoted Actions key "on" as True.
         event_key = 'on' if 'on' in workflow else True
         self.assertEqual(set(workflow),
@@ -63,6 +63,7 @@ class IntegrationModelHoldTests(unittest.TestCase):
 
         self.assertEqual(set(workflow['jobs']), {'cpu-benchmark', 'validation-only'})
         self.assertEqual(set(benchmark), {'if', 'runs-on', 'timeout-minutes', 'steps'})
+        self.assertEqual(benchmark['runs-on'], 'ubuntu-24.04')
 
         # The only executable job is the existing policy setup followed by these
         # three test modules. Exact step structure rejects added run/uses/env,
@@ -88,7 +89,7 @@ class IntegrationModelHoldTests(unittest.TestCase):
         self._assert_hold(self.workflow)
 
     def test_missing_true_and_event_dependent_guards_are_rejected(self):
-        for guard in (None, True, '${{ true }}',
+        for guard in (None, True, 0, '', '${{ true }}',
                       "github.event_name == 'workflow_dispatch'",
                       "${{ false || github.event_name == 'workflow_dispatch' }}",
                       '${{ inputs.enable_model }}'):
@@ -107,6 +108,12 @@ class IntegrationModelHoldTests(unittest.TestCase):
         workflow[event_key]['workflow_dispatch'] = {
             'inputs': {'enable_model': {'type': 'boolean', 'default': True}},
         }
+        with self.assertRaises(AssertionError):
+            self._assert_hold(workflow)
+
+    def test_changed_benchmark_runner_is_rejected(self):
+        workflow = self._mutation()
+        workflow['jobs']['cpu-benchmark']['runs-on'] = 'ubuntu-latest'
         with self.assertRaises(AssertionError):
             self._assert_hold(workflow)
 

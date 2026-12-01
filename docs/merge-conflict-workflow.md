@@ -15,6 +15,12 @@ repository protection remain the authority for accepting a change.
 | `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. | A synthetic local receipt; not a GitHub App/protection/remote-rollback canary. |
 | `local-integration-model-benchmark.yml` | Runs validation-only checks while the experimental inference job remains under a literal unconditional hold. | Historical NLI results do not admit a repair model or authorize new inference. |
 
+The model timeout contract requires GNU coreutils. The held invocation and native
+tests verify the provider; on systems offering both implementations they select
+`gnutimeout`. The production model runner remains `ubuntu-24.04`. A provider with
+different process-group termination behaviour cannot satisfy this contract merely
+by accepting the same command-line flags.
+
 The canonical inventory JSON stays at schema version 1. Its file inventory,
 attestation identity and disposition vocabulary are preserved for F07 consumers.
 The verifier's exact component pins must move with any changed scanner bytes.

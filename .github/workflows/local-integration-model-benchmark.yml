@@ -48,7 +48,7 @@ jobs:
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_integration_model_hold.py -v
 
   cpu-benchmark:
-    if: ${{ false }}
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -89,11 +89,18 @@ jobs:
       - name: Run inference without network or credentials
         run: |
           set -euo pipefail
+          timeout_bin="$(command -v gnutimeout || command -v timeout)"
+          timeout_version="$("$timeout_bin" --version)"
+          case "$timeout_version" in
+            "timeout (GNU coreutils) "*|"gnutimeout (GNU coreutils) "*) ;;
+            *) printf '%s\n' 'GNU timeout is required for process-group cleanup' >&2; exit 2 ;;
+          esac
+          printf '%s\n' "$timeout_version"
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
             env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" \
             HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
             PYTHONPATH="$GITHUB_WORKSPACE/reference/scripts" \
-            timeout --kill-after=5s 180s "$RUNNER_TEMP/model-venv/bin/python" \
+            "$timeout_bin" --kill-after=5s 180s "$RUNNER_TEMP/model-venv/bin/python" \
             "$GITHUB_WORKSPACE/scripts/integration_model_benchmark.py" \
             --assets "$RUNNER_TEMP/model-assets" --revision "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/model-evidence/receipt.json"

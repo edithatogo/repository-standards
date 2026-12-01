@@ -16,22 +16,82 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / '.github/workflows/local-integration-model-benchmark.yml'
-TIMEOUT = shutil.which('timeout')
+TIMEOUT = shutil.which('gnutimeout') or shutil.which('timeout')
+
+
+def qualified_timeout():
+    """Match the workflow's explicit GNU provider, independent of OS defaults."""
+    executable = shutil.which('gnutimeout') or shutil.which('timeout')
+    if not executable:
+        raise AssertionError('GNU timeout is required for process-group cleanup')
+    result = subprocess.run(
+        [executable, '--version'], capture_output=True, text=True, timeout=2,
+        env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},
+    )
+    if (result.returncode != 0 or not result.stdout.startswith(
+            ('timeout (GNU coreutils) ', 'gnutimeout (GNU coreutils) '))):
+        raise AssertionError('GNU timeout is required for process-group cleanup')
+    return executable, result.stdout.splitlines()[0]
+
+
+class TimeoutProviderTests(unittest.TestCase):
+    def test_prefers_the_verified_gnu_alternative(self):
+        with mock.patch.object(shutil, 'which', side_effect=lambda name: '/usr/bin/' + name), \
+                mock.patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess(
+                    [], 0, 'timeout (GNU coreutils) 9.7\n', '')) as probe:
+            self.assertEqual(qualified_timeout(),
+                             ('/usr/bin/gnutimeout', 'timeout (GNU coreutils) 9.7'))
+        self.assertEqual(probe.call_args.args[0], ['/usr/bin/gnutimeout', '--version'])
+
+    def test_verified_gnu_default_remains_supported(self):
+        with mock.patch.object(shutil, 'which', side_effect=lambda name:
+                               '/usr/bin/timeout' if name == 'timeout' else None), \
+                mock.patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess(
+                    [], 0, 'timeout (GNU coreutils) 9.4\n', '')):
+            self.assertEqual(qualified_timeout()[0], '/usr/bin/timeout')
+
+    def test_unknown_failed_or_missing_provider_is_refused(self):
+        for status, version in ((0, 'timeout (uutils coreutils) 0.10.0\n'),
+                                (0, 'unknown\n'), (1, 'timeout (GNU coreutils) 9.7\n')):
+            with self.subTest(status=status, version=version), \
+                    mock.patch.object(shutil, 'which', return_value='/usr/bin/timeout'), \
+                    mock.patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess(
+                        [], status, version, '')):
+                with self.assertRaisesRegex(AssertionError, 'GNU timeout is required'):
+                    qualified_timeout()
+        with mock.patch.object(shutil, 'which', return_value=None):
+            with self.assertRaisesRegex(AssertionError, 'GNU timeout is required'):
+                qualified_timeout()
+
+    def test_workflow_selects_and_verifies_the_same_provider(self):
+        workflow = yaml.safe_load(WORKFLOW.read_text(encoding='utf-8'))
+        script = next(step['run'] for step in workflow['jobs']['cpu-benchmark']['steps']
+                      if step.get('name') == 'Run inference without network or credentials')
+        self.assertIn('timeout_bin="$(command -v gnutimeout || command -v timeout)"', script)
+        self.assertIn('timeout_version="$("$timeout_bin" --version)"', script)
+        self.assertIn('"timeout (GNU coreutils) "*|"gnutimeout (GNU coreutils) "*) ;;', script)
+        self.assertIn("'GNU timeout is required for process-group cleanup' >&2; exit 2", script)
+        self.assertIn('"$timeout_bin" --kill-after=5s 180s', script)
 
 
 @unittest.skipUnless(os.name == 'posix' and TIMEOUT, 'native POSIX timeout required')
 class IntegrationModelTimeoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.timeout, version = qualified_timeout()
+        print(f'Qualified timeout provider: {cls.timeout}; {version}', flush=True)
+
     def _scaled_timeout_prefix(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding='utf-8'))
         steps = workflow['jobs']['cpu-benchmark']['steps']
         script = next(step['run'] for step in steps
                       if step.get('name') == 'Run inference without network or credentials')
         line = next(line for line in script.splitlines()
-                    if re.match(r'^\s*timeout\s+', line))
+                    if re.match(r'^\s*"\$timeout_bin"\s+', line))
         argv = shlex.split(line.rstrip().removesuffix('\\'))
         command = argv.index('$RUNNER_TEMP/model-venv/bin/python')
         prefix = argv[:command]
-        prefix[0] = TIMEOUT
+        prefix[0] = self.timeout
 
         def seconds(value):
             match = re.fullmatch(r'(\d+(?:\.\d+)?)([smhd]?)', value)
