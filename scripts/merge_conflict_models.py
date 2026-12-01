@@ -52,7 +52,6 @@ RECEIPTS = ('asset_manifest_sha256', 'rights_receipt_sha256',
             'runtime_receipt_sha256', 'resource_receipt_sha256')
 IDENTITY = ('profile_sha256', 'model_id', 'revision', 'role', 'runtime', 'artifact_sha256')
 MEASURES = ('peak_memory_bytes', 'latency_ms', 'context_tokens', 'output_tokens')
-EVIDENCE_KEYS = frozenset(IDENTITY + RECEIPTS + MEASURES + ('hardware_qualified',))
 VISUAL_IDENTITY = tuple(key for key in IDENTITY if key != 'artifact_sha256') + (
     'admission_role', 'weight_manifest_sha256', 'visual_input_sha256')
 VISUAL_RECEIPTS = RECEIPTS + ('processor_receipt_sha256', 'native_baseline_receipt_sha256')

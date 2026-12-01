@@ -57,17 +57,20 @@ the mismatch; source validation now rejects both single-image and aggregate
 hard-cap overflow, while a smaller caller budget still produces a hold. The
 regression's RED log SHA-256 is
 `46725335132f4d8827e0191cf930c4cbea7dbb3c38586431dee7bab9cd6b6ba5`.
+An automated PR review also identified the obsolete flat `EVIDENCE_KEYS`
+constant after validation moved to per-candidate required fields. It was removed;
+independent review confirmed that no references or behavior changes remain.
 The final tested planner/test blobs are
-`7b59dbde842cc2fa0958586ebedead0d8f0c70b6` and
+`e4daf167a7c0648cfbaa0327422a1e340e042509` and
 `767787fc93ffe3d6ff7249863f15f16a859f9831`.
 
-The final local canonical suite ran 1,147 tests in 21.751 seconds: 1,105 passed,
+The final local canonical suite ran 1,147 tests in 21.991 seconds: 1,105 passed,
 39 existing optional capability skips, two failures and one error. All three
 non-passing cases are the unchanged Unix-socket contract tests: this environment
 denies socket creation with `PermissionError`. The same three outcomes reproduced
 on the untouched source base. No socket behavior, skip rules or assertions were
 changed. Final full-log SHA-256:
-`11d548894eff363901a7f05ec55aa83e99d1c58bfaae558c519470d80cafd17c`.
+`bd4f3d01d1f5bffcef73d7146a42b054ba35b451b6a11799635fa04a94cff47a`.
 All four evidence/schema acceptance tests passed, as did Python compilation,
 whitespace validation and relative documentation file-link checks.
 
