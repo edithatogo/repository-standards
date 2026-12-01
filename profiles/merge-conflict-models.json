@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "policy_id": "merge_conflict_candidates_v1",
+  "schema_version": 2,
+  "policy_id": "merge_conflict_candidates_v2",
   "observed_on": "2026-12-01",
   "scope": "synthetic",
   "authority": {
@@ -253,6 +253,174 @@
         "https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct",
         "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/README.md"
       ]
+    },
+    {
+      "id": "granite_docling_v2_500m",
+      "model_id": "ibm-granite/granite-docling-v2-500m",
+      "revision": "54ee27705cf09546fe711a6641a30fc65db52bf9",
+      "kind": "document_parsing",
+      "roles": [
+        "document_parsing"
+      ],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "optional_document_parsing",
+      "priority": 10,
+      "intended_runtime": "transformers_local",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "First image-to-DocLang parsing experiment after native text or structure extraction is insufficient. Preserve page identity, reading order, tables and formulas; extracted text is context, never code repair or merge proof.",
+      "resource_note": "Observed BF16 weights are 1.153 GB including MTP heads. Requires a separately qualified Transformers >=5.23.0 processor/runtime and DocLang decoder preserving special tokens. The 2048-token output cap covers small synthetic cases; dense pages may need abstention, not truncation.",
+      "weight_files": [
+        {
+          "model_id": "ibm-granite/granite-docling-v2-500m",
+          "revision": "54ee27705cf09546fe711a6641a30fc65db52bf9",
+          "filename": "model.safetensors",
+          "bytes": 1153217716,
+          "sha256": "eb24074394103f012c7286c221bcc44bd90724b1d0ee7a592efb205cdeac8338",
+          "hash_origin": "provider_metadata",
+          "local_verification_performed_here": false,
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/54ee27705cf09546fe711a6641a30fc65db52bf9/model.safetensors"
+        }
+      ],
+      "requires_custom_code": false,
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/54ee27705cf09546fe711a6641a30fc65db52bf9/README.md",
+        "https://huggingface.co/ibm-granite/granite-docling-v2-500m/blob/54ee27705cf09546fe711a6641a30fc65db52bf9/config.json",
+        "https://huggingface.co/ibm-granite/granite-docling-v2-500m/tree/54ee27705cf09546fe711a6641a30fc65db52bf9"
+      ]
+    },
+    {
+      "id": "granite_docling_v2_2b",
+      "model_id": "ibm-granite/granite-docling-v2-2b",
+      "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+      "kind": "document_parsing",
+      "roles": [
+        "document_parsing"
+      ],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "hardware_gated_escalation",
+      "priority": 20,
+      "intended_runtime": "transformers_local",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "Explicit parsing escalation for a defined dense-page or structural failure class after the 500M baseline is insufficient. Generate bounded DocLang only; not a general question-answering, coding or acceptance model.",
+      "resource_note": "Observed BF16 weights are 5.367 GB: the 2B label covers about 2.2B core parameters, but the checkpoint includes the output head and MTP layers (2.68B stored). Requires Transformers >=5.23.0 and measured whole-process resources. Nightly vLLM serving remains unqualified.",
+      "weight_files": [
+        {
+          "model_id": "ibm-granite/granite-docling-v2-2b",
+          "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+          "filename": "model.safetensors",
+          "bytes": 5367138000,
+          "sha256": "c2b92b0eb8d8d94b839f186d4fc6a622dca4e512ca893b5b191439db56cb86a3",
+          "hash_origin": "provider_metadata",
+          "local_verification_performed_here": false,
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/model.safetensors"
+        }
+      ],
+      "requires_custom_code": false,
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/README.md",
+        "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/config.json",
+        "https://huggingface.co/ibm-granite/granite-docling-v2-2b/tree/1a542535d21bf6cc423f9b0fa96e94641b65217a"
+      ]
+    },
+    {
+      "id": "granite_vision_50_4b",
+      "model_id": "ibm-granite/granite-vision-5.0-4b",
+      "revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+      "kind": "vision",
+      "roles": [
+        "vision"
+      ],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "optional_vision",
+      "priority": 10,
+      "intended_runtime": "transformers_local",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "Extract structured facts from relevant charts, difficult tables, forms or UI images after native extraction is insufficient. Compare proposed facts with independent source/render oracles; pairwise visual regression and repository repair are not established capabilities.",
+      "resource_note": "Both BF16 weight shards total 7.995 GB before encoder, KV cache and runtime memory. Requires Transformers >=5.8.1 with pinned processor, rendering and left-padding configuration. Version5 table output is HTML or OTSL; do not assume the older tables_json adapter applies.",
+      "weight_files": [
+        {
+          "model_id": "ibm-granite/granite-vision-5.0-4b",
+          "revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+          "filename": "model-00001-of-00002.safetensors",
+          "bytes": 4960094856,
+          "sha256": "37c8c8ca3af065742d74ce6e6ed9897a8d084fd2a9ad05a06714249aab3f28ce",
+          "hash_origin": "provider_metadata",
+          "local_verification_performed_here": false,
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/model-00001-of-00002.safetensors"
+        },
+        {
+          "model_id": "ibm-granite/granite-vision-5.0-4b",
+          "revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+          "filename": "model-00002-of-00002.safetensors",
+          "bytes": 3034465472,
+          "sha256": "f58d962bc289dd82f5ebe437ac4b054c59b2cbe78ce7e536adca73dfbabc18b5",
+          "hash_origin": "provider_metadata",
+          "local_verification_performed_here": false,
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/model-00002-of-00002.safetensors"
+        }
+      ],
+      "requires_custom_code": false,
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/README.md",
+        "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/config.json",
+        "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/tree/3f336654d2c97e104c69039dbaa86aad50754069"
+      ]
+    },
+    {
+      "id": "granite_embedding_748m_vision_r2",
+      "model_id": "ibm-granite/granite-embedding-748m-vision-r2",
+      "revision": "7998c8b63ecc66aa266005eff1bba8b920c1b2d5",
+      "kind": "visual_embedding",
+      "roles": [
+        "visual_embedding"
+      ],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "optional_retrieval",
+      "priority": 10,
+      "intended_runtime": "transformers_local",
+      "context_tokens": 2048,
+      "output_tokens": 0,
+      "purpose": "Retrieve relevant document pages only when native text/lexical context selection is insufficient. Evaluate single-vector shortlist search and bounded late-interaction reranking; retrieval scores cannot prove preservation or authorize a merge.",
+      "resource_note": "Weights including the separate Dense projection total 1.497 GB. MultiVectorEncoder requires Sentence Transformers >=6.0 and Transformers >=5.4.0; the published loader uses custom remote code requiring exact reviewed code/runtime closure. Budget index storage separately: 768D single vectors and 128D token vectors; index compression is not weight quantization.",
+      "weight_files": [
+        {
+          "model_id": "ibm-granite/granite-embedding-748m-vision-r2",
+          "revision": "7998c8b63ecc66aa266005eff1bba8b920c1b2d5",
+          "filename": "model.safetensors",
+          "bytes": 1496441472,
+          "sha256": "a39160089adbbfa41bf464ad48974b6ce8bc8752cdab229a8a1fd0d7a70d8c8a",
+          "hash_origin": "provider_metadata",
+          "local_verification_performed_here": false,
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/model.safetensors"
+        },
+        {
+          "model_id": "ibm-granite/granite-embedding-748m-vision-r2",
+          "revision": "7998c8b63ecc66aa266005eff1bba8b920c1b2d5",
+          "filename": "2_Dense/model.safetensors",
+          "bytes": 393304,
+          "sha256": "9fa827d5613b60f27eac19f66c8cb6b0b529b321037d16a4bd6547930f78cb14",
+          "hash_origin": "provider_metadata",
+          "local_verification_performed_here": false,
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/2_Dense/model.safetensors"
+        }
+      ],
+      "requires_custom_code": true,
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/README.md",
+        "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config.json",
+        "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/tree/7998c8b63ecc66aa266005eff1bba8b920c1b2d5"
+      ]
     }
   ],
   "surveillance": [
@@ -265,6 +433,39 @@
       "sources": [
         "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/commit/b9d816ab510f9a28dca37cb182e9da8b0226e13c",
         "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/b9d816ab510f9a28dca37cb182e9da8b0226e13c/LICENSE"
+      ]
+    },
+    {
+      "model_id": "nomic-ai/CodeRankEmbed",
+      "revision": "3c4b60807d71f79b43f3c4363786d9493691f8b1",
+      "declared_license": "mit",
+      "status": "surveillance_only",
+      "reason": "137M code-specific retrieval challenger to lexical search and the existing Qwen embedding candidate. MIT is recorded without extending this shortlist's Apache-only admission policy. Query-prefix, custom-code, exact asset/runtime and paired code-retrieval evidence remain missing.",
+      "sources": [
+        "https://huggingface.co/nomic-ai/CodeRankEmbed/blob/3c4b60807d71f79b43f3c4363786d9493691f8b1/README.md",
+        "https://huggingface.co/nomic-ai/CodeRankEmbed/blob/3c4b60807d71f79b43f3c4363786d9493691f8b1/config.json"
+      ]
+    },
+    {
+      "model_id": "ibm-granite/granite-docling-v2-500m-mlx",
+      "revision": "e3039ddaed7428f7ce76cc17b6f55c116fd273fe",
+      "declared_license": "apache-2.0",
+      "status": "surveillance_only",
+      "reason": "Official Apple-silicon alternative. Config declares BF16, with no quantization fields; base weights are not complete optional MTP closure. Hardware, exact MLX runtime and model-equivalence evidence are unqualified.",
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-docling-v2-500m-mlx/blob/e3039ddaed7428f7ce76cc17b6f55c116fd273fe/README.md",
+        "https://huggingface.co/ibm-granite/granite-docling-v2-500m-mlx/blob/e3039ddaed7428f7ce76cc17b6f55c116fd273fe/config.json"
+      ]
+    },
+    {
+      "model_id": "ibm-granite/granite-docling-v2-2b-mlx",
+      "revision": "515519298eb1958b1e57518b653c60a8d898e4d8",
+      "declared_license": "apache-2.0",
+      "status": "surveillance_only",
+      "reason": "Official Apple-silicon alternative with affine 8-bit quantization and group size 64. This is a distinct artifact/runtime identity; the base weight size omits optional MTP closure. Hardware and independent fidelity qualification are missing.",
+      "sources": [
+        "https://huggingface.co/ibm-granite/granite-docling-v2-2b-mlx/blob/515519298eb1958b1e57518b653c60a8d898e4d8/README.md",
+        "https://huggingface.co/ibm-granite/granite-docling-v2-2b-mlx/blob/515519298eb1958b1e57518b653c60a8d898e4d8/config.json"
       ]
     }
   ]

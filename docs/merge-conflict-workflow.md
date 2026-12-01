@@ -5,6 +5,61 @@ The live inventory reports what needs attention. The offline candidate tool
 constructs proposals from exact Git objects. Independent verification and native
 repository protection remain the authority for accepting a change.
 
+## Scope and central installation
+
+One verified `repository-standards` checkout can provide the tooling for multiple
+explicitly selected repositories. Each invocation supplies its own repository
+objects, exact commits, allowed paths and output location. Consumer repositories
+do not need separate copies of the policy code or its tooling dependencies.
+
+| Surface | Current scope and adoption |
+| --- | --- |
+| GitHub automation | The integration scanner queries only `$GITHUB_REPOSITORY`, currently `edithatogo/repository-standards`. Its schedule does not scan other repositories or a local computer. |
+| Central local tooling | The existing commands can be invoked by absolute path from one verified installation. Candidate preparation uses a caller-provisioned isolated bare object store; it does not enroll repositories or modify their working clones. |
+| Consumer GitHub repositories | Adoption requires repository-specific configuration and qualification. The current [managed-file manifest](../managed-files/manifest.json) does not distribute this merge-conflict workflow, and [managed remediation](../.github/workflows/managed-remediation.yml) still refuses apply mode. |
+| Local Git hooks | A hook is a separate per-clone integration. No merge-conflict hook installer is supplied. Preserve existing hooks and `core.hooksPath`; installing central tooling alone does not register a hook. |
+
+### Recommended shared installation
+
+Keep the verified source checkout and qualified policy environment in one central
+directory outside consumer product environments. Invoke the existing commands
+from that directory by absolute path, as in the example below. Record the exact
+tooling revision used for each proposal so an installation update cannot silently
+relabel earlier evidence. Different qualified model runtimes may require separate
+environments within the central installation; sharing tooling does not require
+changing consumer dependencies or combining incompatible runtimes.
+
+When model assets have independently passed admission, a shared cache can avoid
+duplicating their immutable bytes. Key entries by exact revision and content
+digest, verify them before use, and expose the admitted assets read-only to an
+isolated run. Consumer content must not be able to replace cached weights,
+tokenizers, configuration or runtime code. Keep repository source, prompts,
+generated candidates and private receipts outside the shared asset cache.
+The current model planner does not create this cache, download assets or enable
+inference; model execution remains held.
+
+### Explicit repository adoption
+
+A coordinator using the central installation must receive an explicit repository
+allowlist. Each entry must bind the repository identity and absolute local path,
+allowed operations and conflict paths, verification requirements and resource
+budget. Repository registration, permission to read local objects, permission to
+prepare a proposal and permission to write a branch are distinct. An entry or a
+successful candidate does not grant a GitHub token or override native protection.
+
+Use separate candidate object stores and scratch output, with isolated verification
+processes for each repository and run. Preserve the consumer's working tree, local changes,
+agent instructions and stronger checks. Apply any accepted change only through
+the owning repository's qualified transaction and protection path; the existing
+candidate command produces an artifact rather than applying it to that repository.
+
+This is the deployment contract for reusing the existing commands. An automatic
+multi-repository runner, workstation discovery, enrollment service and hook
+installer are not implemented by this increment. The GitHub rollout sequence
+remains a disposable write canary, an opt-in `standards_check` pilot, then
+registry-directed consumer acceptance under the
+[remaining operational requirements](#remaining-operational-acceptance).
+
 ## Available commands and automation
 
 | Component | Behaviour | Evidence boundary |
@@ -51,7 +106,9 @@ and target commits. Acquisition is a separate, trusted step. Never execute the
 PR's build scripts or Git hooks while acquiring or inspecting objects.
 
 ```sh
-.venv/bin/python scripts/merge_conflict_candidate.py \
+STANDARDS_ROOT=/absolute/path/to/verified/repository-standards
+"$STANDARDS_ROOT/.venv/bin/python" \
+  "$STANDARDS_ROOT/scripts/merge_conflict_candidate.py" \
   --repo /path/to/isolated/objects.git \
   --head FULL_PR_HEAD_SHA \
   --base FULL_TARGET_HEAD_SHA \

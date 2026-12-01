@@ -132,3 +132,10 @@ extends this lane with an offline native/structured candidate command, synthetic
 transaction canary, stricter triage and role-specific model planning. The source
 candidate receives the prepared F06 hold/timeout correction. Remote write and
 model admission still depend on actual evidence, not these source changes.
+
+### Central installation and visual context refinement
+
+The [follow-up increment](multimodal-context-refinement-20261202.md) clarifies
+single-installation reuse with explicit repository scope and extends the existing
+model planner with bounded document/visual tasks. Source reception does not
+enroll consumers, create a coordinator or satisfy remote writer/model gates.
