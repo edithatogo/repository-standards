@@ -123,3 +123,12 @@ open; C remains experimental, not admission or authorization.
 A remains accepted; #200/#201/#223 and #202 received, but the real remote App writer and rollback canary are open. #196 received its benchmark without the prepared hold/timeout correction. #195 is closed superseded. No live writer or apply activation.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## 2 December 2026 — merge conflict workflow increment
+
+The owner requested completion, refinement and optimization of conflict handling
+and local model choices. [Implementation and acceptance record](merge-conflict-workflow-20261202.md)
+extends this lane with an offline native/structured candidate command, synthetic
+transaction canary, stricter triage and role-specific model planning. The source
+candidate receives the prepared F06 hold/timeout correction. Remote write and
+model admission still depend on actual evidence, not these source changes.

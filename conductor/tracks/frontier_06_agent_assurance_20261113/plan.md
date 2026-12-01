@@ -1,5 +1,18 @@
 # Execution plan — Agent harness, context and change safety
 
+## 2 December 2026 — current conflict-model implementation increment
+
+The [F03/F06 increment](../frontier_03_managed_remediation_20261113/merge-conflict-workflow-20261202.md)
+receives the original validation-only containment donor while preserving current
+policy tooling. The inference job has an unconditional hold; harmless timeout and
+mutation tests are independently exercised. The [merge-specific model policy](../../../profiles/merge-conflict-models.json)
+and [comparison guide](../../../docs/merge-conflict-models.md) pin local candidates
+by role and artifact, retain deterministic baselines, and require actual asset,
+rights, runtime and resource evidence. Planner readiness is advisory and does not
+authenticate receipts, execute models, promote a champion or authorize a writer.
+The historical statements below remain dated evidence; source reception is not
+the distinct runtime/security/admission or remote-canary acceptance.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.

@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "policy_id": "merge_conflict_candidates_v1",
+  "observed_on": "2026-12-01",
+  "scope": "synthetic",
+  "authority": {
+    "download_authorized": false,
+    "inference_authorized": false,
+    "admission_authorized": false,
+    "promotion_authorized": false,
+    "write_authorized": false,
+    "merge_authorized": false
+  },
+  "baselines": [
+    {
+      "id": "git_three_way",
+      "kind": "deterministic",
+      "purpose": "Inspect exact base and head identities and native three-way conflicts in a disposable repository; preserve unresolved conflicts.",
+      "sources": ["https://git-scm.com/docs/git-merge-tree"]
+    },
+    {
+      "id": "structured_json",
+      "kind": "deterministic",
+      "purpose": "Use the constrained structural JSON merger for supported disjoint object-key changes; abstain on duplicate keys, arrays, overlapping edits or unsupported formats.",
+      "sources": ["https://www.rfc-editor.org/rfc/rfc8259"]
+    },
+    {
+      "id": "lexical_symbol_search",
+      "kind": "deterministic",
+      "purpose": "Select bounded context using paths, conflict anchors, exact symbols and lexical search before evaluating learned retrieval.",
+      "sources": ["https://git-scm.com/docs/git-grep"]
+    }
+  ],
+  "candidates": [
+    {
+      "id": "minilm_nli",
+      "model_id": "cross-encoder/nli-MiniLM2-L6-H768",
+      "revision": "c847a3c0e1cad93a5343183ef183f3044e3fc7c2",
+      "kind": "text_nli",
+      "roles": ["nli"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "historical_diagnostic",
+      "priority": 10,
+      "intended_runtime": "onnxruntime_cpu",
+      "context_tokens": 512,
+      "output_tokens": 0,
+      "purpose": "Retain the exact historical synthetic NLI experiment identity for text-claim consistency only; containment and independent qualification remain open.",
+      "resource_note": "The 82.8 MB AVX2 ONNX weight is a storage size, not total process memory; tokenizer and runtime qualification are separate.",
+      "artifact": {
+        "model_id": "cross-encoder/nli-MiniLM2-L6-H768",
+        "revision": "c847a3c0e1cad93a5343183ef183f3044e3fc7c2",
+        "filename": "onnx/model_quint8_avx2.onnx",
+        "bytes": 82823063,
+        "sha256": "44391a5241a62e0083c1a8899a71e69a092b95aea5ba89e14062925468eceac7",
+        "hash_origin": "existing_repository_pin",
+        "local_verification_performed_here": false,
+        "source_url": "https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/blob/c847a3c0e1cad93a5343183ef183f3044e3fc7c2/onnx/model_quint8_avx2.onnx"
+      },
+      "sources": [
+        "https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/blob/c847a3c0e1cad93a5343183ef183f3044e3fc7c2/README.md",
+        "https://huggingface.co/cross-encoder/nli-MiniLM2-L6-H768/tree/c847a3c0e1cad93a5343183ef183f3044e3fc7c2"
+      ]
+    },
+    {
+      "id": "deberta_xsmall_nli",
+      "model_id": "cross-encoder/nli-deberta-v3-xsmall",
+      "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+      "kind": "text_nli",
+      "roles": ["nli"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "challenger",
+      "priority": 20,
+      "intended_runtime": "onnxruntime_cpu",
+      "context_tokens": 512,
+      "output_tokens": 0,
+      "purpose": "Compare a second compact text-entailment encoder against exact anchors and the held MiniLM diagnostic; never infer code equivalence or merge safety.",
+      "resource_note": "The 87.4 MB AVX2 ONNX weight and 8.7 MB tokenizer require a separately qualified runtime and measured memory envelope.",
+      "artifact": {
+        "model_id": "cross-encoder/nli-deberta-v3-xsmall",
+        "revision": "a150876415327c80daeff35ca6f68f5ed8cf5c24",
+        "filename": "onnx/model_quint8_avx2.onnx",
+        "bytes": 87377068,
+        "sha256": "21b14751a95520953bfcc607ceeb617de7cbeaeb6d60f4c8966716c743985337",
+        "hash_origin": "existing_repository_pin",
+        "local_verification_performed_here": false,
+        "source_url": "https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall/blob/a150876415327c80daeff35ca6f68f5ed8cf5c24/onnx/model_quint8_avx2.onnx"
+      },
+      "sources": [
+        "https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall/blob/a150876415327c80daeff35ca6f68f5ed8cf5c24/README.md",
+        "https://huggingface.co/cross-encoder/nli-deberta-v3-xsmall/tree/a150876415327c80daeff35ca6f68f5ed8cf5c24"
+      ]
+    },
+    {
+      "id": "qwen_embedding_06b",
+      "model_id": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "kind": "embedding",
+      "roles": ["embedding"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "optional_retrieval",
+      "priority": 10,
+      "intended_runtime": "transformers_local",
+      "context_tokens": 2048,
+      "output_tokens": 0,
+      "purpose": "Evaluate instruction-aware code-context retrieval only after bounded lexical and symbol retrieval misses required context.",
+      "resource_note": "595,776,512 parameters; an exact weight/tokenizer/config manifest and measured local memory/latency are still missing.",
+      "artifact": null,
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/blob/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md",
+        "https://huggingface.co/api/models/Qwen/Qwen3-Embedding-0.6B"
+      ]
+    },
+    {
+      "id": "qwen_reranker_06b",
+      "model_id": "Qwen/Qwen3-Reranker-0.6B",
+      "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "kind": "reranking",
+      "roles": ["reranking"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "optional_retrieval",
+      "priority": 20,
+      "intended_runtime": "transformers_local",
+      "context_tokens": 2048,
+      "output_tokens": 0,
+      "purpose": "Evaluate reranking a bounded context shortlist only where lexical retrieval is insufficient and downstream repair benefit exceeds added latency.",
+      "resource_note": "595,776,512 parameters; avoid loading a second retrieval model unless incremental benefit is measured; exact artifact manifest remains missing.",
+      "artifact": null,
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/blob/e61197ed45024b0ed8a2d74b80b4d909f1255473/README.md",
+        "https://huggingface.co/api/models/Qwen/Qwen3-Reranker-0.6B"
+      ]
+    },
+    {
+      "id": "qwen_coder_15b",
+      "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "kind": "code_generation",
+      "roles": ["coding"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "cheap_baseline",
+      "priority": 10,
+      "intended_runtime": "llama.cpp",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "Establish the cheap local code-generation baseline for bounded synthetic conflict patches after deterministic repair abstains.",
+      "resource_note": "First-party Q4_K_M weight is 1.12 GB; process memory also includes KV cache, tokenizer, buffers and runtime overhead.",
+      "artifact": {
+        "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF",
+        "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+        "filename": "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+        "bytes": 1117320768,
+        "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+        "hash_origin": "provider_metadata",
+        "local_verification_performed_here": false,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/blob/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
+      },
+      "sources": [
+        "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/commit/2e1fd397ee46e1388853d2af2c993145b0f1098a",
+        "https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/commit/f86cb2c1fa58255f8052cc32aeede1b7482d4361"
+      ]
+    },
+    {
+      "id": "qwen_coder_7b",
+      "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct",
+      "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+      "kind": "code_generation",
+      "roles": ["coding"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "default_benchmark_candidate",
+      "priority": 20,
+      "intended_runtime": "llama.cpp",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "Use as the principal medium-sized benchmark candidate against native repair and the 1.5B cheap baseline; no production default is enabled.",
+      "resource_note": "7,615,616,512 parameters; first-party Q4_K_M weight is 4.68 GB; measured whole-process memory must fit the declared runner.",
+      "artifact": {
+        "model_id": "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",
+        "revision": "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+        "filename": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+        "bytes": 4683073536,
+        "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+        "hash_origin": "provider_metadata",
+        "local_verification_performed_here": false,
+        "source_url": "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/blob/13fb94bfda8c8cf22497dc57b78f391a9acb426a/qwen2.5-coder-7b-instruct-q4_k_m.gguf"
+      },
+      "sources": [
+        "https://huggingface.co/api/models/Qwen/Qwen2.5-Coder-7B-Instruct",
+        "https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/commit/13fb94bfda8c8cf22497dc57b78f391a9acb426a"
+      ]
+    },
+    {
+      "id": "granite_42_3b",
+      "model_id": "ibm-granite/granite-4.2-3b",
+      "revision": "4e9c275e232f10211ec88644d106a1f6a1b60e06",
+      "kind": "code_generation",
+      "roles": ["coding"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "challenger",
+      "priority": 30,
+      "intended_runtime": "llama.cpp",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "Compare a newer compact general instruction model with the two Qwen baselines; repository-edit superiority is unestablished and must be measured.",
+      "resource_note": "3,659,737,600 total parameters despite the 3b name; first-party Q4_K_M weight is 2.24 GB. Pin engine compatibility and thinking/template settings separately.",
+      "artifact": {
+        "model_id": "ibm-granite/granite-4.2-3b-GGUF",
+        "revision": "c40945d71cd90f249a56985e8155551a9188dc30",
+        "filename": "granite-4.2-3b-Q4_K_M.gguf",
+        "bytes": 2244011552,
+        "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5",
+        "hash_origin": "provider_metadata",
+        "local_verification_performed_here": false,
+        "source_url": "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/blob/c40945d71cd90f249a56985e8155551a9188dc30/granite-4.2-3b-Q4_K_M.gguf"
+      },
+      "sources": [
+        "https://huggingface.co/api/models/ibm-granite/granite-4.2-3b",
+        "https://huggingface.co/ibm-granite/granite-4.2-3b/blob/4e9c275e232f10211ec88644d106a1f6a1b60e06/README.md",
+        "https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/commit/c40945d71cd90f249a56985e8155551a9188dc30"
+      ]
+    },
+    {
+      "id": "qwen3_coder_30b",
+      "model_id": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+      "kind": "code_generation",
+      "roles": ["coding"],
+      "declared_license": "apache-2.0",
+      "status": "candidate",
+      "admission_status": "not_admitted",
+      "tier": "hardware_gated_escalation",
+      "priority": 40,
+      "intended_runtime": "vllm_local",
+      "context_tokens": 8192,
+      "output_tokens": 2048,
+      "purpose": "Consider only after smaller candidates fail a defined synthetic case class and an exact artifact/runtime has qualified on explicitly budgeted hardware.",
+      "resource_note": "30,532,122,624 total parameters and about 3.3B active; active parameters do not determine storage or resident memory. BF16 weights alone are about 61 GB; no quantized artifact has been selected here.",
+      "artifact": null,
+      "sources": [
+        "https://huggingface.co/api/models/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+        "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/blob/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/README.md"
+      ]
+    }
+  ],
+  "surveillance": [
+    {
+      "model_id": "LiquidAI/LFM2.5-1.2B-Instruct",
+      "revision": "b9d816ab510f9a28dca37cb182e9da8b0226e13c",
+      "declared_license": "lfm1.0",
+      "status": "surveillance_only",
+      "reason": "The model card declares a custom lfm1.0 license, and typed routing rules remain the baseline. No distinct measured benefit justifies an additional decision runtime.",
+      "sources": [
+        "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/commit/b9d816ab510f9a28dca37cb182e9da8b0226e13c",
+        "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/b9d816ab510f9a28dca37cb182e9da8b0226e13c/LICENSE"
+      ]
+    }
+  ]
+}

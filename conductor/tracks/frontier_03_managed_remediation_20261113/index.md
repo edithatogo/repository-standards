@@ -7,6 +7,7 @@ Status: **Read-only inventory and synthetic plan/reservation/local Git transacti
 - [Track metadata](metadata.json)
 - [Offline additive plan contract](offline-additive-plan-contract.md)
 - [Persistent advisory reservation ledger](persistent-reservation-ledger.md)
+- [Merge conflict implementation increment (2 December 2026)](merge-conflict-workflow-20261202.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
 Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`.

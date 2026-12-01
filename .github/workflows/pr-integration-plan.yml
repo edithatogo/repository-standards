@@ -6,10 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/pr-integration-plan.yml'
-      - 'scripts/pr_integration_plan.py'
-      - 'tests/test_pr_integration_plan.py'
+    # Any base update can introduce conflicts, even when the scanner is unchanged.
 
 permissions:
   contents: read
@@ -44,9 +41,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 101 \
+          timeout --kill-after=5s 90s gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 101 \
             --json number,isDraft,isCrossRepository,baseRefName,baseRefOid,headRefOid,labels,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup \
-            > "$RUNNER_TEMP/pr-observations.json"
+            | head -c 4194305 > "$RUNNER_TEMP/pr-observations.json"
       - name: Produce advisory plan
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -57,7 +54,8 @@ jobs:
             --output "$RUNNER_TEMP/pr-integration-plan.json" \
             --repository "$GITHUB_REPOSITORY" \
             --default-branch "$DEFAULT_BRANCH" \
-            --revision "$(git rev-parse HEAD)"
+            --revision "$(git rev-parse HEAD)" \
+            --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: inventory_archive
         with:
