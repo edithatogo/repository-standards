@@ -162,9 +162,14 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
             if lower == upper:
                 raise CoverageError('unsplittable_run_window')
             entry['status'] = 'partitioned'
-            seconds = int((upper - lower).total_seconds())
-            middle = lower + timedelta(seconds=seconds // 2)
-            rows = window(lower, middle) + window(middle + timedelta(seconds=1), upper)
+            seconds = int((upper - lower).total_seconds()) + 1
+            # Counts requiring more than two leaves skip querying intermediate halves.
+            parts = min(4 if total > 2 * MAX_PAGES * PAGE_SIZE else 2, seconds)
+            offsets = [(seconds * i + parts - 1) // parts for i in range(parts + 1)]
+            rows = []
+            for first_second, after_last in zip(offsets, offsets[1:]):
+                rows.extend(window(lower + timedelta(seconds=first_second),
+                                   lower + timedelta(seconds=after_last - 1)))
             if len(rows) != total:
                 raise CoverageError('run_listing_changed')
             by_id = {row['id']: row for row in rows}
