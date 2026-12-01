@@ -9,6 +9,7 @@ Status: **Read-only inventory, offline conflict proposals and synthetic local tr
 - [Persistent advisory reservation ledger](persistent-reservation-ledger.md)
 - [Merge conflict implementation increment (2 December 2026)](merge-conflict-workflow-20261202.md)
 - [Central installation and multimodal context refinement](multimodal-context-refinement-20261202.md)
+- [Explicit central batch preparation](central-conflict-batches-20261202.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -16,18 +17,20 @@ Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcemen
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
 
-## Current receiving checkpoint — PR #260
+## Current receiving checkpoint — PR #263
 
-[PR #260](https://github.com/edithatogo/repository-standards/pull/260) merged at
-`5b80bd331764d1cdfee3830ab80caeb63f6ac69f`, with reviewed tree
-`53c1889a0b41fd6dc2e83d85391faa485cebf99c`. It received bounded offline conflict
-proposals, stronger read-only triage, model candidate planning and the F06
-validation-only containment correction. The earlier #200/#201/#223 plan,
-reservation and local transaction work remains received.
+[PR #263](https://github.com/edithatogo/repository-standards/pull/263) merged at
+`fb45941f5c52e5d3a867a26a16d1b005e50c559c`, with reviewed tree
+`29992631086eb70538d442e79df1c621c1258769`. It received central-installation
+guidance and bounded document/visual model planning while preserving the
+conflict proposal, triage and containment work received through #260. The
+earlier #200/#201/#223 plan, reservation and local transaction work remains
+received. The combined hosted suite reported 1,148 tests: 1,109 passed and
+39 existing capability skips; those skips are not executed scanner evidence.
 
-The receiving-main [inventory producer](https://github.com/edithatogo/repository-standards/actions/runs/46674574532)
-and [synthetic conflict canary](https://github.com/edithatogo/repository-standards/actions/runs/46674574640)
-succeeded. The [receiving inventory canary](https://github.com/edithatogo/repository-standards/actions/runs/46674648490)
+The receiving-main [inventory producer](https://github.com/edithatogo/repository-standards/actions/runs/46738936629)
+and [synthetic conflict canary](https://github.com/edithatogo/repository-standards/actions/runs/46738936726)
+succeeded. The [receiving inventory canary](https://github.com/edithatogo/repository-standards/actions/runs/46739014710)
 verified and inserted one attested snapshot, including ephemeral reopen and
 backup/restore checks. These receipts establish signed inventory ingestion and synthetic
 local behavior; they do not establish production persistence or a remote writer.

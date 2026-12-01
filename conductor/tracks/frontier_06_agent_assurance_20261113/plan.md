@@ -19,6 +19,14 @@ and complete listed-weight accounting. Version 1 model profiles remain supported
 the canonical fourteen-role admission registry is unchanged. Native baselines,
 independent task oracles and actual runtime/code closure remain required.
 
+The [central batch and local asset increment](../frontier_03_managed_remediation_20261113/central-conflict-batches-20261202.md)
+adds explicit multi-target proposal orchestration and tightens the existing
+three-file MiniLM snapshot verifier. Exact local inventory and stable streaming
+hash checks prepare reuse; they do not authenticate a model qualification
+producer or satisfy rights/runtime/admission requirements. Existing attestation
+components remain the route for future independently sourced receipt bytes;
+no second catalogue, inference service or admission shortcut is introduced.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.

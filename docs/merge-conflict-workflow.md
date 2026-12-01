@@ -8,14 +8,15 @@ repository protection remain the authority for accepting a change.
 ## Scope and central installation
 
 One verified `repository-standards` checkout can provide the tooling for multiple
-explicitly selected repositories. Each invocation supplies its own repository
-objects, exact commits, allowed paths and output location. Consumer repositories
-do not need separate copies of the policy code or its tooling dependencies.
+explicitly selected repositories. A single invocation can process up to four
+targets from an explicit manifest, with separate repository objects, exact
+commits, allowed conflict paths and private receipts. Consumer repositories do
+not need separate copies of the policy code or its tooling dependencies.
 
 | Surface | Current scope and adoption |
 | --- | --- |
 | GitHub automation | The integration scanner queries only `$GITHUB_REPOSITORY`, currently `edithatogo/repository-standards`. Its schedule does not scan other repositories or a local computer. |
-| Central local tooling | The existing commands can be invoked by absolute path from one verified installation. Candidate preparation uses a caller-provisioned isolated bare object store; it does not enroll repositories or modify their working clones. |
+| Central local tooling | Single-target and batch commands run by absolute path from one verified installation. Each target uses its own caller-provisioned isolated bare object store; the commands do not enroll repositories or modify working clones. |
 | Consumer GitHub repositories | Adoption requires repository-specific configuration and qualification. The current [managed-file manifest](../managed-files/manifest.json) does not distribute this merge-conflict workflow, and [managed remediation](../.github/workflows/managed-remediation.yml) still refuses apply mode. |
 | Local Git hooks | A hook is a separate per-clone integration. No merge-conflict hook installer is supplied. Preserve existing hooks and `core.hooksPath`; installing central tooling alone does not register a hook. |
 
@@ -53,10 +54,11 @@ agent instructions and stronger checks. Apply any accepted change only through
 the owning repository's qualified transaction and protection path; the existing
 candidate command produces an artifact rather than applying it to that repository.
 
-This is the deployment contract for reusing the existing commands. An automatic
-multi-repository runner, workstation discovery, enrollment service and hook
-installer are not implemented by this increment. The GitHub rollout sequence
-remains a disposable write canary, an opt-in `standards_check` pilot, then
+The [batch command](#central-batch-preparation) implements explicit local proposal
+orchestration. Its operation and resource limits are fixed by the reviewed tool;
+it does not schedule itself, discover a workstation, enroll repositories or
+install hooks. The GitHub rollout sequence remains a disposable write canary,
+an opt-in `standards_check` pilot, then
 registry-directed consumer acceptance under the
 [remaining operational requirements](#remaining-operational-acceptance).
 
@@ -66,6 +68,7 @@ registry-directed consumer acceptance under the
 | --- | --- | --- |
 | `pr-integration-plan.yml` | Scans up to 100 open PRs every six hours, on every `main` update, or by manual dispatch; publishes a fixed-text job summary and the existing signed JSON archive. | Metadata triage; no PR code checkout, retries, repairs or remote writes. |
 | `scripts/merge_conflict_candidate.py` | Previews exact head/base commits in an isolated bare object store; proposes bounded JSON repairs when native Git has content conflicts. | Local proposal artifact; all conflict paths must be allowed and independently verified. |
+| `scripts/merge_conflict_batch.py` | Runs the candidate command sequentially for up to four explicitly declared isolated stores and records every target outcome. | Local private proposals; any hold, error or unprocessed target makes the aggregate incomplete. |
 | `scripts/merge_conflict_models.py` | Plans role-specific local model candidates using immutable revisions, explicit resources and evidence bindings. | No download, inference or model promotion. |
 | `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. | A synthetic local receipt; not a GitHub App/protection/remote-rollback canary. |
 | `local-integration-model-benchmark.yml` | Runs validation-only checks while the experimental inference job remains under a literal unconditional hold. | Historical NLI results do not admit a repair model or authorize new inference. |
@@ -104,6 +107,10 @@ Use the qualified Python 3.15.2 environment from the root README. The caller mus
 provision an isolated bare object store containing the exact ancestor, PR head
 and target commits. Acquisition is a separate, trusted step. Never execute the
 PR's build scripts or Git hooks while acquiring or inspecting objects.
+The supplied directory must itself be the bare Git root. A `commondir` redirect,
+a `.git` redirect or Git discovery of a parent repository is refused. Native
+commands explicitly pin the Git directory and verify that Git's actual directory
+and common directory both equal the declared store before inspecting commits.
 
 ```sh
 STANDARDS_ROOT=/absolute/path/to/verified/repository-standards
@@ -136,6 +143,110 @@ nesting and file modes are bounded. CI, security, tests, evidence, policy,
 dependency manifests/locks and scientific contracts are protected from this
 generic repair path. An allowlist cannot override those protections. A developer
 can still make an ordinary reviewed change through the owning lane.
+
+## Central batch preparation
+
+Keep one verified checkout and policy environment. Provision the exact Git
+objects separately into exclusively owned bare stores, then write a private
+manifest. Replace the illustrative commit strings below with the actual full
+40-character head/base object IDs; branch names and abbreviated IDs are refused.
+The repository label is a local identifier, not authenticated remote provenance.
+
+```json
+{
+  "schema_version": 1,
+  "targets": [
+    {
+      "id": "alpha",
+      "repo": "/private/merge-inputs/alpha.git",
+      "head": "1111111111111111111111111111111111111111",
+      "base": "2222222222222222222222222222222222222222",
+      "allowed_paths": ["src/settings.json"]
+    },
+    {
+      "id": "beta",
+      "repo": "/private/merge-inputs/beta.git",
+      "head": "3333333333333333333333333333333333333333",
+      "base": "4444444444444444444444444444444444444444",
+      "allowed_paths": ["data/options.json"]
+    }
+  ]
+}
+```
+
+The output parent must already exist, belong to the invoking user and prohibit
+group/other writes. Use a new output directory for every run. All path components
+must be real directories, with no symbolic links. The command requires native
+POSIX descriptor-relative, non-following filesystem operations; unsupported
+platforms are refused. For example:
+
+```sh
+STANDARDS_ROOT=/absolute/path/to/verified/repository-standards
+umask 077
+mkdir -p /private/merge-runs
+"$STANDARDS_ROOT/.venv/bin/python" \
+  "$STANDARDS_ROOT/scripts/merge_conflict_batch.py" \
+  --manifest /private/merge-inputs/targets.json \
+  --output-dir /private/merge-runs/run-001
+```
+
+Run this from any working directory. The entire manifest and path separation
+are validated before output creation or candidate processing. Duplicate or
+nested stores, aliased directory identities, duplicate target IDs, unsafe Git
+metadata, unknown JSON fields and malformed values are refused. The output
+directory must be outside every store and the executed tooling checkout; it
+cannot replace or contain the input manifest. There is no repository discovery,
+object acquisition, model execution, checkout, hook invocation or ref update.
+Native Git may add temporary merge objects to the disposable stores.
+
+Each target reuses the existing native-first candidate contract. `allowed_paths`
+restricts the JSON conflict fallback; it does not limit every existing change in
+a clean native merge tree. A native tree still needs independent verification.
+An empty list is valid and allows native preview while holding every fallback
+repair. Protected conflict paths remain protected even when explicitly listed.
+
+### Results, limits and reuse
+
+The new output directory is owner-only (`0700`). It contains `summary.json` and
+one owner-only (`0600`) `<id>.candidate.json` file for each target whose candidate
+command produced a receipt. Keep the complete directory private: individual
+candidate receipts can contain repository source. The summary omits source and
+local paths, but its target labels and bindings can still identify private work.
+
+The aggregate binds the exact manifest bytes, the batch/candidate/repair/baseline
+source files, every target declaration and the bytes and SHA-256 of each
+validated receipt. An unreadable, oversized or invalid receipt is an error and
+can have no accepted byte binding; a partial or rejected file can remain in the
+private output directory and must be treated as untrusted. These are local
+integrity bindings, not authenticated receipt provenance or proof of loaded
+runtime code. Remote freshness, evidence authentication and all download, inference,
+admission, promotion, write and merge authority remain false.
+
+| Outcome | Interpretation |
+| --- | --- |
+| `candidate` | Native preview or structural fallback produced a proposal requiring independent verification. |
+| `hold` | The candidate command refused the requested case and produced a hold receipt. |
+| `error` | The coordinator could not establish a valid, bounded, matching target receipt. |
+| `not_run` | The batch launch or aggregate budget prevented this target from starting. |
+
+Every declared target is counted. `candidates_produced` and exit status `0`
+require all targets to produce candidates. Any hold, error or unprocessed target
+produces `incomplete` and exit status `2`; invalid input or unsafe output also
+exits `2`. Neither a zero exit status nor a candidate receipt accepts a merge.
+Independent targets continue after ordinary holds; a successful earlier target
+does not conceal a later failure. A repeated output location is refused without
+replacing earlier evidence. A retry uses a new directory and fresh exact inputs.
+
+The manifest is limited to 64 KiB, four targets and 64 exact conflict paths per
+target. Receipt readback and acceptance are capped at 4 MiB per target and
+16 MiB in aggregate; these are not filesystem quotas for rejected or partial files.
+Processing is sequential. The batch stops launching targets after 240 seconds;
+an already running candidate retains its own 60-second Git budget and
+10-second per-command deadline. This launch cutoff is not a whole-process kill
+deadline: the bounded object-store walk occurs before the candidate's Git timer.
+The existing object, tree, blob, conflict and proposal limits remain in force.
+Large target sets must be divided explicitly; no unbounded background queue is
+created.
 
 ## Model roles and selection
 
@@ -180,6 +291,9 @@ The canary first proves that native Git reports an actual textual conflict. It
 then proposes a repair and compares it with a separately specified, type-sensitive
 oracle before touching disposable refs. Its negative controls cover discarding
 the other branch and substituting JSON booleans/floats for intended integers.
+It also runs the batch command against two invented stores, independently
+checks both repaired documents, verifies a mixed candidate/hold result and
+refuses reuse of an existing output directory while preserving all refs.
 It exercises stale head/base refusal, repeat-apply refusal and compensating
 rollback without changing the synthetic target branch during application.
 The CLI checks that the executed source and oracle bytes match the declared

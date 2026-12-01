@@ -44,7 +44,8 @@ class _Git:
     def call(self, *args, data=None):
         if data is not None and (type(data) is not bytes or len(data) > MAX_CAPTURE):
             raise CandidateError('git_input_budget')
-        argv = ['git', '-C', str(self.repo), '-c', f'core.attributesFile={os.devnull}',
+        argv = ['git', '-C', str(self.repo), '--git-dir=' + str(self.repo),
+                '-c', f'core.attributesFile={os.devnull}',
                 '-c', f'core.hooksPath={os.devnull}', '-c', 'protocol.allow=never', *args]
         until = min(self.deadline, time.monotonic() + 10)
         output, total = bytearray(), 0
@@ -104,10 +105,16 @@ def _store(path):
     try:
         if not repo.is_dir() or repo.resolve(strict=True) != repo:
             raise CandidateError('unsafe_repository')
-        forbidden = ('objects/info/alternates', 'objects/info/http-alternates',
+        forbidden = ('.git', 'commondir', 'objects/info/alternates', 'objects/info/http-alternates',
                      'info/attributes', 'info/grafts', 'shallow')
-        if any((repo / name).exists() for name in forbidden):
+        if any((repo / name).exists() or (repo / name).is_symlink() for name in forbidden):
             raise CandidateError('unsupported_repository_metadata')
+        # Git's discovery can accept a child directory or gitfile pointing to a
+        # different bare store. Require the declared root to own its structure
+        # before any Git call; the batch reuses this guard for every target.
+        if (not (repo / 'HEAD').is_file(follow_symlinks=False)
+                or any(not (repo / name).is_dir(follow_symlinks=False) for name in ('objects', 'refs'))):
+            raise CandidateError('repository_layout_required')
         pending, count = [repo], 0
         while pending:
             with os.scandir(pending.pop()) as entries:
@@ -256,6 +263,9 @@ def _blob_limits(git, inventories):
 
 
 def _preflight(git, head, base):
+    identity = git.required('rev-parse', '--path-format=absolute', '--absolute-git-dir', '--git-common-dir')
+    if identity.splitlines() != [os.fsencode(git.repo), os.fsencode(git.repo)]:
+        raise CandidateError('repository_identity_mismatch')
     if git.required('rev-parse', '--is-bare-repository').strip() != b'true':
         raise CandidateError('bare_repository_required')
     code, config = git.call('config', '--local', '--no-includes', '--name-only', '--get-regexp',

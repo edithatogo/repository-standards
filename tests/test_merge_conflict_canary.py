@@ -1,6 +1,7 @@
 """Independent synthetic oracles for the composed Git/repair/rollback path."""
 
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -17,7 +18,10 @@ class MergeConflictCanaryTests(unittest.TestCase):
         for check in ('native_conflict_observed', 'both_intents_preserved',
                       'main_unchanged', 'candidate_parents_bound',
                       'repeat_apply_refused', 'rollback_restored_tree',
-                      'stale_compensation_refused', 'stale_base_refused'):
+                      'stale_compensation_refused', 'stale_base_refused',
+                      'batch_two_candidates', 'batch_both_intents_preserved',
+                      'batch_refs_unchanged', 'batch_mixed_hold_accounted',
+                      'batch_repeat_output_refused', 'batch_grants_no_authority'):
             with self.subTest(check=check):
                 self.assertIs(receipt['checks'][check], True)
         self.assertFalse(receipt['write_authorized'])
@@ -54,6 +58,24 @@ class MergeConflictCanaryTests(unittest.TestCase):
                 self.assertFalse(receipt['passed'])
                 self.assertFalse(receipt['checks']['both_intents_preserved'])
                 self.assertNotIn('transaction_applied', receipt['checks'])
+
+    def test_batch_oracle_rejects_a_candidate_that_discards_branch_intent(self):
+        def broken(**kwargs):
+            summary = canary.run_batch(**kwargs)
+            path = kwargs['output_dir'] / 'first.candidate.json'
+            receipt = json.loads(path.read_bytes())
+            candidate = receipt['candidate_files'][0]
+            candidate['content'] = '{"alpha":1,"beta":0}\n'
+            candidate['content_sha256'] = hashlib.sha256(candidate['content'].encode()).hexdigest()
+            raw = (json.dumps(receipt, sort_keys=True, indent=2) + '\n').encode()
+            path.write_bytes(raw)
+            summary['targets'][0].update(receipt_sha256=hashlib.sha256(raw).hexdigest(),
+                                         receipt_bytes=len(raw))
+            return summary
+        receipt = run_canary('a' * 40, batch=broken)
+        self.assertFalse(receipt['passed'])
+        self.assertEqual(receipt['failure'], 'batch_both_intents_preserved')
+        self.assertNotIn('transaction_applied', receipt['checks'])
 
     def test_revision_is_immutable_and_provider_errors_are_not_echoed(self):
         with self.assertRaises(ValueError):
