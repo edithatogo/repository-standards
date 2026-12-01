@@ -13,6 +13,12 @@ authenticate receipts, execute models, promote a champion or authorize a writer.
 The historical statements below remain dated evidence; source reception is not
 the distinct runtime/security/admission or remote-canary acceptance.
 
+The [central installation and multimodal refinement](../frontier_03_managed_remediation_20261113/multimodal-context-refinement-20261202.md)
+adds pinned document/visual candidates, task-specific input/resource contracts
+and complete listed-weight accounting. Version 1 model profiles remain supported;
+the canonical fourteen-role admission registry is unchanged. Native baselines,
+independent task oracles and actual runtime/code closure remain required.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.
