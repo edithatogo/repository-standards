@@ -4,9 +4,15 @@ on:
   pull_request:
     paths:
       - '.github/workflows/local-integration-model-benchmark.yml'
+      - '.github/workflows/policy-gate.yml'
       - 'scripts/integration_model_benchmark.py'
       - 'tests/test_integration_model_benchmark.py'
+      - 'tests/test_integration_model_timeout.py'
+      - 'tests/test_integration_model_hold.py'
       - 'tooling/integration-model.sha256'
+      - 'tooling/estate-evidence-requirements.txt'
+      - 'tooling/community-bootstrap-build-requirements.txt'
+      - 'tooling/community-bootstrap-requirements.txt'
   workflow_dispatch:
 
 permissions:
@@ -17,8 +23,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validation-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Install hash-verified policy tooling
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Validate held model workflow without assets or inference
+        run: |
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_integration_model_benchmark.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_integration_model_timeout.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_integration_model_hold.py -v
+
   cpu-benchmark:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -59,11 +89,18 @@ jobs:
       - name: Run inference without network or credentials
         run: |
           set -euo pipefail
+          timeout_bin="$(command -v gnutimeout || command -v timeout)"
+          timeout_version="$("$timeout_bin" --version)"
+          case "$timeout_version" in
+            "timeout (GNU coreutils) "*|"gnutimeout (GNU coreutils) "*) ;;
+            *) printf '%s\n' 'GNU timeout is required for process-group cleanup' >&2; exit 2 ;;
+          esac
+          printf '%s\n' "$timeout_version"
           sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" -- \
             env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" \
             HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 \
             PYTHONPATH="$GITHUB_WORKSPACE/reference/scripts" \
-            timeout 180 "$RUNNER_TEMP/model-venv/bin/python" \
+            "$timeout_bin" --kill-after=5s 180s "$RUNNER_TEMP/model-venv/bin/python" \
             "$GITHUB_WORKSPACE/scripts/integration_model_benchmark.py" \
             --assets "$RUNNER_TEMP/model-assets" --revision "$GITHUB_SHA" \
             --output "$RUNNER_TEMP/model-evidence/receipt.json"

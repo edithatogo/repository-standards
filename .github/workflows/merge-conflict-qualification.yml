@@ -1,0 +1,60 @@
+name: Merge conflict qualification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/merge-conflict-qualification.yml'
+      - 'scripts/merge_conflict_*.py'
+      - 'scripts/integration_baseline.py'
+      - 'tests/test_merge_conflict_*.py'
+      - 'tests/test_integration_baseline.py'
+      - 'profiles/merge-conflict-models.json'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/merge-conflict-qualification.yml'
+      - 'scripts/merge_conflict_*.py'
+      - 'scripts/integration_baseline.py'
+      - 'tests/test_merge_conflict_*.py'
+      - 'tests/test_integration_baseline.py'
+      - 'profiles/merge-conflict-models.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-conflict-qualification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-repair:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Run deterministic repair and model policy checks
+        run: |
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_repair.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_candidate.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_models.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_canary.py -v
+      - name: Exercise synthetic conflict repair and local rollback
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_canary.py \
+            --revision "$(git rev-parse HEAD)" \
+            --output "$RUNNER_TEMP/merge-conflict-canary.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: merge-conflict-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/merge-conflict-canary.json
+          if-no-files-found: error
+          retention-days: 30

@@ -15,11 +15,11 @@ from inventory_snapshot_ledger import MAX_ARCHIVE, SnapshotError, inspect_snapsh
 # Metadata-only ingestion supports both reviewed producer generations without
 # claiming signature verification. The signed consumer permits only the latter.
 LEGACY_WORKFLOW_SHA = '45ff955b20a525265859f8d83c2694c681aa7970'
-SIGNED_WORKFLOW_SHA = '5c4e4977a870293d6aadf20b19042b13b670d9f5'
+SIGNED_WORKFLOW_SHA = '055b592a37855995789daeb528558b1ba2732053'
 PRODUCER_PINS = {
     '.github/workflows/pr-integration-plan.yml': (LEGACY_WORKFLOW_SHA, SIGNED_WORKFLOW_SHA),
-    'scripts/pr_integration_plan.py': '54f77f214efe560bcaa9a653f77c7d86299fb827',
-    'tests/test_pr_integration_plan.py': '34e8d2a52491d09b907f4d35aff1c70490cea94c',
+    'scripts/pr_integration_plan.py': '27a07585bd9fcea7e7665154285a973b78ffa24e',
+    'tests/test_pr_integration_plan.py': 'e8fe87cdbfae7e1fdeeffbb76e0b677860b60124',
 }
 STATES = ('inserted', 'unchanged', 'download_unavailable', 'archive_rejected',
           'producer_unverified', 'metadata_changed', 'metadata_unavailable',

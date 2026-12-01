@@ -1,0 +1,206 @@
+"""Structural trigger-isolation checks, not native dispatch or sandbox evidence."""
+
+from copy import deepcopy
+from pathlib import Path
+import unittest
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW_PATH = '.github/workflows/local-integration-model-benchmark.yml'
+POLICY_PATH = '.github/workflows/policy-gate.yml'
+TEST_FILES = (
+    'test_integration_model_benchmark.py',
+    'test_integration_model_timeout.py',
+    'test_integration_model_hold.py',
+)
+REQUIRED_PATHS = {
+    WORKFLOW_PATH, POLICY_PATH,
+    'scripts/integration_model_benchmark.py',
+    *(f'tests/{name}' for name in TEST_FILES),
+    'tooling/integration-model.sha256',
+    'tooling/estate-evidence-requirements.txt',
+    'tooling/community-bootstrap-build-requirements.txt',
+    'tooling/community-bootstrap-requirements.txt',
+}
+TEST_COMMANDS = ''.join(
+    f'PYTHONPATH=scripts python -m unittest discover -s tests -p {name} -v\n'
+    for name in TEST_FILES
+)
+
+
+class IntegrationModelHoldTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow = yaml.safe_load((ROOT / WORKFLOW_PATH).read_text(encoding='utf-8'))
+        policy = yaml.safe_load((ROOT / POLICY_PATH).read_text(encoding='utf-8'))
+        # Reuse the reviewed policy toolchain as the authority; do not duplicate
+        # its runtime version, action pins, dependency versions or hash locks.
+        policy_steps = policy['jobs']['policy-gate']['steps']
+        validation_index = next(
+            index for index, step in enumerate(policy_steps)
+            if step.get('name') == 'Validate policy control plane'
+        )
+        self.policy_setup = policy_steps[:validation_index]
+
+    def _assert_hold(self, workflow):
+        benchmark = workflow['jobs']['cpu-benchmark']
+        self.assertIs(benchmark.get('if'), False,
+                      'model job must have the literal unconditional hold')
+        # PyYAML's YAML 1.1 loader decodes the unquoted Actions key "on" as True.
+        event_key = 'on' if 'on' in workflow else True
+        self.assertEqual(set(workflow),
+                         {'name', event_key, 'permissions', 'concurrency', 'jobs'})
+        events = workflow[event_key]
+        self.assertEqual(set(events), {'pull_request', 'workflow_dispatch'})
+        self.assertIsNone(events['workflow_dispatch'], 'dispatch has no enabling inputs')
+        self.assertEqual(set(events['pull_request']), {'paths'})
+        self.assertEqual(set(events['pull_request']['paths']), REQUIRED_PATHS)
+        self.assertEqual(workflow['permissions'], {'contents': 'read'})
+        self.assertEqual(workflow['concurrency'], {
+            'group': 'integration-model-${{ github.ref }}', 'cancel-in-progress': True,
+        })
+
+        self.assertEqual(set(workflow['jobs']), {'cpu-benchmark', 'validation-only'})
+        self.assertEqual(set(benchmark), {'if', 'runs-on', 'timeout-minutes', 'steps'})
+        self.assertEqual(benchmark['runs-on'], 'ubuntu-24.04')
+
+        # The only executable job is the existing policy setup followed by these
+        # three test modules. Exact step structure rejects added run/uses/env,
+        # alternative checkout credentials, a model CLI, or reusable workflows.
+        self.assertEqual(workflow['jobs']['validation-only'], {
+            'runs-on': 'ubuntu-24.04',
+            'timeout-minutes': 10,
+            'steps': self.policy_setup + [{
+                'name': 'Validate held model workflow without assets or inference',
+                'run': TEST_COMMANDS,
+            }],
+        })
+
+    def _mutation(self):
+        # Every negative control starts from a valid actual workflow, so an
+        # unrelated pre-existing failure cannot make the mutation appear caught.
+        self._assert_hold(self.workflow)
+        return deepcopy(self.workflow)
+
+    def test_constant_hold_covers_pull_requests_refreshes_and_dispatch(self):
+        # The same literal false guard applies to every event. No event is
+        # dispatched or emulated here; refreshing a PR cannot override it.
+        self._assert_hold(self.workflow)
+
+    def test_missing_true_and_event_dependent_guards_are_rejected(self):
+        for guard in (None, True, 0, '', '${{ true }}',
+                      "github.event_name == 'workflow_dispatch'",
+                      "${{ false || github.event_name == 'workflow_dispatch' }}",
+                      '${{ inputs.enable_model }}'):
+            with self.subTest(guard=guard):
+                workflow = self._mutation()
+                if guard is None:
+                    del workflow['jobs']['cpu-benchmark']['if']
+                else:
+                    workflow['jobs']['cpu-benchmark']['if'] = guard
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+    def test_enabling_dispatch_inputs_are_rejected(self):
+        workflow = self._mutation()
+        event_key = 'on' if 'on' in workflow else True
+        workflow[event_key]['workflow_dispatch'] = {
+            'inputs': {'enable_model': {'type': 'boolean', 'default': True}},
+        }
+        with self.assertRaises(AssertionError):
+            self._assert_hold(workflow)
+
+    def test_changed_benchmark_runner_is_rejected(self):
+        workflow = self._mutation()
+        workflow['jobs']['cpu-benchmark']['runs-on'] = 'ubuntu-latest'
+        with self.assertRaises(AssertionError):
+            self._assert_hold(workflow)
+
+    def test_enabling_environment_at_every_scope_is_rejected(self):
+        for scope in ('workflow', 'benchmark', 'validation', 'step'):
+            with self.subTest(scope=scope):
+                workflow = self._mutation()
+                targets = {
+                    'workflow': workflow,
+                    'benchmark': workflow['jobs']['cpu-benchmark'],
+                    'validation': workflow['jobs']['validation-only'],
+                    'step': workflow['jobs']['validation-only']['steps'][-1],
+                }
+                targets[scope]['env'] = {'ENABLE_MODEL': 'true'}
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+    def test_active_acquisition_loader_and_model_commands_are_rejected(self):
+        for command in (
+            'curl https://huggingface.co/example/model/resolve/main/model.onnx',
+            'python -m pip install onnxruntime tokenizers',
+            'python scripts/integration_model_benchmark.py --assets /tmp/model',
+            'python -c "from integration_model_benchmark import main; main()"',
+            'python -c "from semantic_benchmark import LocalNLI; LocalNLI()"',
+        ):
+            with self.subTest(command=command):
+                workflow = self._mutation()
+                workflow['jobs']['validation-only']['steps'].append({'run': command})
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+    def test_reusable_calls_and_additional_jobs_are_rejected(self):
+        for location in ('new-job', 'validation-job', 'step'):
+            with self.subTest(location=location):
+                workflow = self._mutation()
+                call = {'uses': './.github/workflows/model-runtime.yml'}
+                if location == 'new-job':
+                    workflow['jobs']['model-runtime'] = call
+                elif location == 'validation-job':
+                    workflow['jobs']['validation-only'] = call
+                else:
+                    workflow['jobs']['validation-only']['steps'].append(call)
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+    def test_write_permissions_and_persisted_credentials_are_rejected(self):
+        for target in ('permissions', 'credentials', 'checkout-repository'):
+            with self.subTest(target=target):
+                workflow = self._mutation()
+                checkout = next(
+                    step for step in workflow['jobs']['validation-only']['steps']
+                    if step.get('uses', '').startswith('actions/checkout@')
+                )
+                if target == 'permissions':
+                    workflow['permissions']['contents'] = 'write'
+                elif target == 'credentials':
+                    checkout['with']['persist-credentials'] = True
+                else:
+                    checkout['with']['repository'] = 'example/model-runtime'
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+    def test_unhashed_installation_and_broader_execution_are_rejected(self):
+        for target in ('hashes', 'test-selection', 'skip-tests'):
+            with self.subTest(target=target):
+                workflow = self._mutation()
+                steps = workflow['jobs']['validation-only']['steps']
+                if target == 'hashes':
+                    install = next(step for step in steps
+                                   if step.get('name') == 'Install hash-verified policy tooling')
+                    install['run'] = install['run'].replace('--require-hashes', '')
+                elif target == 'test-selection':
+                    steps[-1]['run'] = 'PYTHONPATH=scripts python -m unittest discover -s tests -v\n'
+                else:
+                    steps[-1]['if'] = '${{ false }}'
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+    def test_hold_and_timeout_test_changes_trigger_validation(self):
+        for test_file in ('test_integration_model_hold.py', 'test_integration_model_timeout.py'):
+            with self.subTest(test_file=test_file):
+                workflow = self._mutation()
+                event_key = 'on' if 'on' in workflow else True
+                workflow[event_key]['pull_request']['paths'].remove(f'tests/{test_file}')
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
+
+
+if __name__ == '__main__':
+    unittest.main()
