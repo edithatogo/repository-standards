@@ -146,6 +146,22 @@ def other_runs(count=650, *, start=START, end=END):
                 workflow_id=99, path='.github/workflows/other.yml') for i in range(count)]
 
 
+def budget_runs():
+    """Synthetic records with only the retained 1,271-run aggregate distribution."""
+    begin = coverage._time(START)
+    rows = []
+    for lower, upper, count in ((0, 43200, 55), (43201, 64800, 450),
+                                (64801, 86400, 156), (86401, 129600, 141),
+                                (129601, 172800, 469)):
+        start, end = ((begin + timedelta(seconds=value)).strftime('%Y-%m-%dT%H:%M:%SZ')
+                      for value in (lower, upper))
+        batch = other_runs(count, start=start, end=end)
+        for row in batch:
+            row['id'] += len(rows)
+        rows.extend(batch)
+    return rows
+
+
 class WindowAPI:
     """Finite synthetic provider; no network or production data."""
 
@@ -219,6 +235,105 @@ class InventoryWindowTests(unittest.TestCase):
         self.assertEqual(result['run_listing']['requests'], 15)
         self.assertEqual(result['run_listing']['rows_received'], 1250)
         self.assertEqual(len(result['run_listing']['windows']), 7)
+
+    def test_retained_1271_distribution_fits_unchanged_budgets(self):
+        provider = WindowAPI(budget_runs())
+        rows, ledger = coverage._run_listing(provider, f'repos/{REPO}/actions',
+            REPO, RID, WID, coverage._time(START), coverage._time(END))
+        self.assertEqual(len(rows), 1271)
+        self.assertEqual(len({row['id'] for row in rows}), 1271)
+        self.assertTrue(ledger['complete'])
+        self.assertEqual(ledger['requests'], 19)
+        self.assertEqual(ledger['rows_received'], 1671)
+        self.assertEqual((ledger['max_requests'], ledger['max_rows'], ledger['max_windows']),
+                         (20, 2000, 15))
+        self.assertEqual([w['total_count'] for w in ledger['windows']],
+                         [1271, 55, 606, 450, 156, 141, 469])
+        leaves = [w for w in ledger['windows'] if w['status'] == 'complete']
+        self.assertEqual([(w['start'], w['end']) for w in leaves], [
+            (START, '2026-11-26T12:00:00Z'),
+            ('2026-11-26T12:00:01Z', '2026-11-26T18:00:00Z'),
+            ('2026-11-26T18:00:01Z', '2026-11-27T00:00:00Z'),
+            ('2026-11-27T00:00:01Z', '2026-11-27T12:00:00Z'),
+            ('2026-11-27T12:00:01Z', END)])
+        for window in ledger['windows']:
+            if window['status'] == 'partitioned_complete':
+                queries = [q for _, q in provider.calls
+                           if q['created'] == f"{window['start']}..{window['end']}"]
+                self.assertEqual([q['page'] for q in queries], [1, 1])
+
+    def test_count_selects_two_or_four_windows_without_raising_caps(self):
+        for count, windows in ((1000, 3), (1001, 5), (1500, 5), (1501, 5)):
+            with self.subTest(count=count):
+                provider = WindowAPI(other_runs(count))
+                result = self.collect(provider)
+                self.assertEqual(result['provider_runs'], count)
+                self.assertEqual(len(result['run_listing']['windows']), windows)
+                self.assertLessEqual(len(provider.calls), 20)
+                self.assertLessEqual(result['run_listing']['rows_received'], 2000)
+
+    def test_four_way_boundaries_include_each_second_once(self):
+        end = '2026-11-26T00:00:04Z'
+        provider = WindowAPI(other_runs(1001, end=end))
+        result = self.collect(provider, end=end)
+        leaves = result['run_listing']['windows'][1:]
+        self.assertEqual([(w['start'], w['end']) for w in leaves], [
+            (START, '2026-11-26T00:00:01Z'),
+            ('2026-11-26T00:00:02Z', '2026-11-26T00:00:02Z'),
+            ('2026-11-26T00:00:03Z', '2026-11-26T00:00:03Z'),
+            (end, end)])
+        self.assertEqual(sum(w['total_count'] for w in leaves), 1001)
+        self.assertTrue(result['run_listing_complete'])
+        self.assertFalse(result['write_authorized'])
+
+    def test_large_count_in_short_window_still_rejects_unsplittable_second(self):
+        for end in ('2026-11-26T00:00:01Z', '2026-11-26T00:00:02Z'):
+            provider = WindowAPI(other_runs(1001, end=START))
+            with self.subTest(end=end), self.assertRaisesRegex(
+                    CoverageError, '^unsplittable_run_window$') as caught:
+                self.collect(provider, end=end)
+            self.assertEqual(len(provider.calls), 2)
+            self.assertFalse(caught.exception.run_listing['complete'])
+
+    def test_four_way_parent_conservation_and_final_diagnostics_still_fail_closed(self):
+        for case in ('conservation', 'final_count', 'final_sample'):
+            def change(query, result, call):
+                if query['created'] == f'{START}..{END}':
+                    if case == 'conservation' or case == 'final_count' and call > 1:
+                        result['total_count'] += 1
+                    elif case == 'final_sample' and call > 1:
+                        result['workflow_runs'][0]['status'] = 'in_progress'
+            provider = WindowAPI(budget_runs(), change)
+            with self.subTest(case=case), self.assertRaisesRegex(
+                    CoverageError, '^run_listing_changed$') as caught:
+                self.collect(provider)
+            self.assertFalse(caught.exception.run_listing['complete'])
+            self.assertLessEqual(len(provider.calls), 19)
+            if case == 'final_sample':
+                self.assertEqual(caught.exception.run_listing['sample_diagnostic'], {
+                    'phase': 'final', 'sample_size': 100, 'missing': 0,
+                    'state_changed': 1, 'updated_at_changed': 0, 'other_metadata_changed': 0})
+
+    def test_four_way_nonadjacent_duplicate_identity_is_rejected(self):
+        rows = budget_runs()
+        rows[-1]['id'] = rows[0]['id']
+        provider = WindowAPI(rows)
+        with self.assertRaisesRegex(CoverageError, '^invalid_or_duplicate_identity$'):
+            self.collect(provider)
+
+    def test_four_way_traversal_keeps_global_budget_failures_explicit(self):
+        for name, limit, reason in (('MAX_RUN_REQUESTS', 18, 'run_request_budget'),
+                                    ('MAX_RUN_ROWS', 1600, 'run_row_budget'),
+                                    ('MAX_RUN_WINDOWS', 6, 'run_window_budget')):
+            provider = WindowAPI(budget_runs())
+            with self.subTest(name=name), patch.object(coverage, name, limit), self.assertRaisesRegex(
+                    CoverageError, f'^{reason}$') as caught:
+                self.collect(provider)
+            ledger = caught.exception.run_listing
+            self.assertFalse(ledger['complete'])
+            self.assertLessEqual(ledger['requests'], ledger['max_requests'])
+            self.assertLessEqual(ledger['rows_received'], ledger['max_rows'])
+            self.assertLessEqual(len(ledger['windows']), ledger['max_windows'])
 
     def test_malformed_over_cap_signal_does_not_partition(self):
         for kind in ('short', 'duplicate', 'wrong_time', 'wrong_repository'):
