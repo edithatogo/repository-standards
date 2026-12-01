@@ -146,6 +146,35 @@ class CandidateCliTests(unittest.TestCase):
         second = self.generate(head, base, output=self.root / 'alternate.json')
         self.assertEqual(second['disposition'], 'hold')
 
+    def test_git_root_redirects_are_held_without_writing_shared_objects_or_refs(self):
+        _, head, base = self.branches()
+        for kind in ('commondir', 'parent_discovery', 'gitfile'):
+            with self.subTest(kind=kind):
+                alias = self.repo / 'nested' if kind == 'parent_discovery' else self.root / (kind + '.git')
+                alias.mkdir()
+                if kind == 'commondir':
+                    subprocess.check_output(['git', '-C', str(alias), 'init', '--bare',
+                                             '--initial-branch=main', '--template=', '--object-format=sha1'],
+                                            env=self.env, stderr=subprocess.DEVNULL, timeout=10)
+                    (alias / 'commondir').write_text(str(self.repo) + '\n')
+                elif kind == 'gitfile':
+                    (alias / '.git').write_text('gitdir: ' + str(self.repo) + '\n')
+                common = subprocess.check_output(
+                    ['git', '-C', str(alias), 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                    env=self.env, stderr=subprocess.DEVNULL, timeout=10).decode().strip()
+                self.assertEqual(common, str(self.repo))
+                before = {str(path.relative_to(self.repo)): path.read_bytes()
+                          for folder in ('objects', 'refs') for path in (self.repo / folder).rglob('*')
+                          if path.is_file()}
+                result = self.generate(head, base, repo=alias, output=self.root / (kind + '.json'))
+                self.assertEqual(result['disposition'], 'hold')
+                self.assertEqual(result['reason'], 'repository_layout_required' if kind == 'parent_discovery'
+                                 else 'unsupported_repository_metadata')
+                self.assertEqual(result['candidate_files'], [])
+                self.assertEqual(before, {str(path.relative_to(self.repo)): path.read_bytes()
+                                         for folder in ('objects', 'refs') for path in (self.repo / folder).rglob('*')
+                                         if path.is_file()})
+
     def test_merge_driver_cannot_run(self):
         _, head, base = self.branches()
         marker = self.root / 'must-not-exist'

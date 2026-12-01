@@ -133,6 +133,17 @@ and [Granite release](https://huggingface.co/ibm-granite/granite-4.2-3b-GGUF/com
 Provider-published hashes were inspected without acquiring these weights. A
 published checksum is not evidence that local bytes have been verified.
 
+The existing MiniLM benchmark's `verify_assets` function checks a supplied local
+snapshot against the authoritative [three-file checksum manifest](../tooling/integration-model.sha256).
+It requires exactly those regular, singly linked files, rejects additional files
+or directories and symbolic links in the root, ancestors or files, and streams
+bounded bytes through non-following opens while checking stable file identity.
+It does not write into the snapshot or import an inference engine. Reuse still
+requires an exclusively provisioned, read-only execution mount: verification
+does not make a mutable directory immutable. The benchmark's inference job
+remains unconditionally held. This narrow MiniLM integrity check neither creates
+a shared admitted model cache nor supplies the missing closure for other models.
+
 All twelve shortlisted cards declare Apache-2.0. That declaration is provenance,
 not a completed rights receipt. The embedding, reranker and 30B escalation have
 no selected exact weight artifact in this profile and consequently retain

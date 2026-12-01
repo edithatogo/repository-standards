@@ -24,6 +24,16 @@ The [scientific/native profile](docs/scientific-native.md) coordinates ownership
 frontier dependency qualification and resource evidence without replacing local
 numerical gates. Delivery is tracked in [Conductor](conductor/index.md).
 
+## Merge conflict preparation
+
+The [merge conflict workflow](docs/merge-conflict-workflow.md) provides native
+Git previews and bounded structural JSON proposals from one central tooling
+installation. Its [batch command](docs/merge-conflict-workflow.md#central-batch-preparation)
+processes up to four explicit isolated repositories per run, preserves separate
+private receipts and reports partial results as incomplete. Consumer clones do
+not need copies of the tooling. Candidate preparation does not activate a remote
+writer, enroll repositories or admit a model for inference.
+
 ## Optional FAIR research software assessment
 
 The [FAIR research software standard](docs/fair-research-software-standard.md) defines an **opt-in advisory** profile for active public scientific libraries and reusable research methods. The [policy](profiles/fair-research-software.json) and optional `fair_software.enabled` registry field preserve disabled-by-default semantics; an automated howfairis assessment is not a certification, release gate or substitute for separate ARDC and reproducibility evidence.

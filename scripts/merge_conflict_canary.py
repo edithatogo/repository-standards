@@ -7,11 +7,13 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 
 from integration_baseline import merge_preview
+from merge_conflict_batch import BatchError, run as run_batch
 from merge_conflict_repair import propose_repair, validate_candidate
 
 
@@ -21,7 +23,9 @@ FIXTURE = {
     'base': '{"alpha":0,"beta":2}\n',
 }
 SOURCE_PATHS = ('scripts/integration_baseline.py', 'scripts/merge_conflict_repair.py',
-                'scripts/merge_conflict_canary.py', 'tests/test_merge_conflict_canary.py')
+                'scripts/merge_conflict_candidate.py', 'scripts/merge_conflict_batch.py',
+                'scripts/merge_conflict_canary.py', 'tests/test_merge_conflict_canary.py',
+                'tests/test_merge_conflict_batch.py')
 
 
 class CanaryFailure(ValueError):
@@ -39,11 +43,67 @@ def _environment():
     return env
 
 
-def run_canary(revision, *, repair=propose_repair):
+def _batch_checks(directory, repo, head, base, check, batch):
+    """Exercise the central command only against the two invented local stores."""
+    second = Path(directory) / 'second.git'
+    shutil.copytree(repo, second)
+    targets = [{'id': name, 'repo': str(store), 'head': head, 'base': base,
+                'allowed_paths': ['state.json']}
+               for name, store in (('first', repo), ('second', second))]
+
+    def refs(store):
+        observed = subprocess.run(['git', '-C', str(store), 'show-ref'],
+                                  capture_output=True, timeout=15, env=_environment())
+        if observed.returncode:
+            raise CanaryFailure('batch_fixture_refs_unavailable')
+        return observed.stdout
+
+    original_refs = [refs(repo), refs(second)]
+    manifest = Path(directory) / 'batch.json'
+    manifest.write_text(json.dumps({'schema_version': 1, 'targets': targets}), encoding='utf-8')
+    output = Path(directory) / 'batch-results'
+    summary = batch(manifest_path=manifest, output_dir=output)
+    check('batch_two_candidates', summary['disposition'] == 'candidates_produced'
+          and summary['counts'] == {'candidate': 2, 'hold': 0, 'error': 0, 'not_run': 0})
+    receipts = [json.loads((output / f'{name}.candidate.json').read_bytes())
+                for name in ('first', 'second')]
+    documents = [json.loads(receipt['candidate_files'][0]['content']) for receipt in receipts]
+    check('batch_both_intents_preserved', all(
+        receipt['disposition'] == 'repair_candidate'
+        and type(document) is dict and set(document) == {'alpha', 'beta'}
+        and all(type(document[key]) is int for key in ('alpha', 'beta'))
+        and document == {'alpha': 1, 'beta': 2}
+        for receipt, document in zip(receipts, documents)))
+    check('batch_grants_no_authority', summary['evidence_authenticated'] is False
+          and summary['remote_freshness_verified'] is False
+          and set(summary['authority']) == {'download_authorized', 'inference_authorized',
+                                            'admission_authorized', 'promotion_authorized',
+                                            'write_authorized', 'merge_authorized'}
+          and all(value is False for value in summary['authority'].values()))
+    before = {path.name: path.read_bytes() for path in output.iterdir()}
+    refused = False
+    try:
+        batch(manifest_path=manifest, output_dir=output)
+    except BatchError:
+        refused = True
+    check('batch_repeat_output_refused', refused
+          and {path.name: path.read_bytes() for path in output.iterdir()} == before)
+    targets[1]['allowed_paths'] = []
+    manifest.write_text(json.dumps({'schema_version': 1, 'targets': targets}), encoding='utf-8')
+    mixed_output = Path(directory) / 'batch-mixed-results'
+    mixed = batch(manifest_path=manifest, output_dir=mixed_output)
+    held = json.loads((mixed_output / 'second.candidate.json').read_bytes())
+    check('batch_mixed_hold_accounted', mixed['disposition'] == 'incomplete'
+          and mixed['counts'] == {'candidate': 1, 'hold': 1, 'error': 0, 'not_run': 0}
+          and held['disposition'] == 'hold' and not held['candidate_files'])
+    check('batch_refs_unchanged', [refs(repo), refs(second)] == original_refs)
+
+
+def run_canary(revision, *, repair=propose_repair, batch=run_batch):
     """Compose the real local primitives; this is not a remote writer canary.
 
-    The repair callback exists for counterexample tests. Its output is validated
-    and compared with a separate explicit behavioral oracle before any local ref
+    The callbacks exist for counterexample tests. Their output is validated
+    and compared with separate explicit behavioral oracles before any local ref
     update. No input repository, arbitrary command, token or network is accepted.
     """
     if not isinstance(revision, str) or not re.fullmatch(r'[0-9a-f]{40}', revision):
@@ -113,6 +173,7 @@ def run_canary(revision, *, repair=propose_repair):
                   and observed == {'alpha': 1, 'beta': 2})
             check('proposal_grants_no_authority', validated['write_authorized'] is False
                   and validated['merge_authorized'] is False)
+            _batch_checks(directory, repo, head, base, check, batch)
             candidate = commit(content, head, base)
             check('candidate_parents_bound', git('rev-list', '--parents', '-n', '1', candidate)
                   .split()[1:] == [head, base])

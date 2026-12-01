@@ -139,3 +139,12 @@ The [follow-up increment](multimodal-context-refinement-20261202.md) clarifies
 single-installation reuse with explicit repository scope and extends the existing
 model planner with bounded document/visual tasks. Source reception does not
 enroll consumers, create a coordinator or satisfy remote writer/model gates.
+
+### Explicit central batch preparation
+
+The [next increment](central-conflict-batches-20261202.md) composes the existing
+offline candidate command across a bounded, explicit target manifest. It keeps
+one installation, separate isolated object stores, exact revisions, private
+per-target receipts and complete aggregate accounting. Native verification,
+remote App transactions and model admission retain their existing owners and
+requirements; this coordinator prepares local proposals only.

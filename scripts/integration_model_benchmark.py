@@ -4,8 +4,10 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import platform
 import re
+import stat
 import time
 from pathlib import Path
 
@@ -16,6 +18,8 @@ REFERENCE_REVISION = 'd88f787ffd4647117bca4ca400cbb68d95197d40'
 # Independently verified StandardFlow artifact 14925311073 (run 45405500543).
 ASSET_MANIFEST = Path(__file__).resolve().parents[1] / 'tooling/integration-model.sha256'
 ASSET_NAMES = {'config.json', 'model_quint8_avx2.onnx', 'tokenizer.json'}
+MAX_ASSET_BYTES = 100_000_000
+ASSET_ERROR = 'unverified model assets'
 THRESHOLD = 0.95  # Inherited experimental threshold, not calibrated for PRs.
 CASES = (
     ('exact', 'All required checks must pass.', 'All required checks must pass.', True),
@@ -49,14 +53,104 @@ def parse_manifest(text):
     return assets
 
 
+def _asset_identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def _open_asset_directory(directory):
+    # Walk from the filesystem root using descriptor-relative, no-follow opens.
+    # Checking each ancestor with lstat before an ordinary open leaves a race.
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NONBLOCK
+    descriptor = os.open(directory.anchor, flags)
+    try:
+        for component in directory.parts[1:]:
+            child = os.open(component, flags, dir_fd=descriptor)
+            os.close(descriptor)
+            descriptor = child
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def _asset_inventory(descriptor):
+    names = set()
+    with os.scandir(descriptor) as entries:
+        for entry in entries:
+            if entry.name not in ASSET_NAMES or entry.name in names:
+                raise ValueError(ASSET_ERROR)
+            names.add(entry.name)
+    if names != ASSET_NAMES:
+        raise ValueError(ASSET_ERROR)
+
+
+def _asset_stat(descriptor, name):
+    info = os.stat(name, dir_fd=descriptor, follow_symlinks=False)
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or not 0 < info.st_size <= MAX_ASSET_BYTES):
+        raise ValueError(ASSET_ERROR)
+    return info
+
+
+def _hash_asset(directory_fd, name, before):
+    descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                         dir_fd=directory_fd)
+    try:
+        if _asset_identity(os.fstat(descriptor)) != _asset_identity(before):
+            raise ValueError(ASSET_ERROR)
+        digest, total = hashlib.sha256(), 0
+        while chunk := os.read(descriptor, min(1024 * 1024, before.st_size - total + 1)):
+            total += len(chunk)
+            if total > before.st_size:
+                raise ValueError(ASSET_ERROR)
+            digest.update(chunk)
+        if (total != before.st_size
+                or _asset_identity(os.fstat(descriptor)) != _asset_identity(before)):
+            raise ValueError(ASSET_ERROR)
+        return digest.hexdigest()
+    finally:
+        os.close(descriptor)
+
+
 def verify_assets(directory):
-    assets = parse_manifest(ASSET_MANIFEST.read_text(encoding='utf-8'))
-    for name, digest in assets.items():
-        path = directory / name
-        if (not path.is_file() or path.is_symlink() or path.stat().st_size > 100_000_000
-                or hashlib.sha256(path.read_bytes()).hexdigest() != digest):
-            raise ValueError('unverified model asset: ' + name)
-    return assets
+    """Check the exact supplied snapshot; do not authenticate provenance or load it.
+
+    No-follow descriptor support is required. The caller must retain a trusted
+    read-only snapshot through subsequent loading: this check cannot prevent a
+    different process from changing files after verification has returned.
+    """
+    descriptor = None
+    try:
+        assets = parse_manifest(ASSET_MANIFEST.read_text(encoding='utf-8'))
+        directory = Path(directory).absolute()
+        if '..' in directory.parts:
+            raise ValueError(ASSET_ERROR)
+        descriptor = _open_asset_directory(directory)
+        root_before = _asset_identity(os.fstat(descriptor))
+        _asset_inventory(descriptor)
+        before = {name: _asset_stat(descriptor, name) for name in assets}
+        for name, digest in assets.items():
+            if _hash_asset(descriptor, name, before[name]) != digest:
+                raise ValueError(ASSET_ERROR)
+        _asset_inventory(descriptor)
+        for name, info in before.items():
+            if _asset_identity(_asset_stat(descriptor, name)) != _asset_identity(info):
+                raise ValueError(ASSET_ERROR)
+        if _asset_identity(os.fstat(descriptor)) != root_before:
+            raise ValueError(ASSET_ERROR)
+        current = _open_asset_directory(directory)
+        try:
+            if _asset_identity(os.fstat(current)) != root_before:
+                raise ValueError(ASSET_ERROR)
+        finally:
+            os.close(current)
+        return assets
+    except (OSError, ValueError, TypeError, AttributeError, NotImplementedError):
+        raise ValueError(ASSET_ERROR) from None
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
 
 
 def evaluate(score_pair):
