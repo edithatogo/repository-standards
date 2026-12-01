@@ -93,6 +93,29 @@ class CargoLockInventoryTests(unittest.TestCase):
         self.assertEqual(len({item["bom-ref"] for item in serdes}), 2)
         self.assertEqual(sum("purl" in item for item in serdes), 1)
 
+    def test_path_and_git_edges_identify_the_two_locked_components(self):
+        source = "git+https://example.org/local?rev=" + "b" * 40
+        pinned = source + "#" + "b" * 40
+        git_package = f'\n[[package]]\nname="local"\nversion="0.2.0"\nsource="{pinned}"\n'
+        lock = LOCK.replace('dependencies = ["dupe 2.0.0"]',
+                            f'dependencies = ["local 0.2.0 ({source})"]') + git_package
+        for edge in ("local", "local 0.2.0"):
+            with self.subTest(edge=edge):
+                result = self.generate(lock.replace('"local"]', f'"{edge}"]'))
+                graph = {row["ref"]: row["dependsOn"] for row in result["dependencies"]}
+                local_ref = sbom.reference(("local", "0.2.0", ""))
+                git_ref = sbom.reference(("local", "0.2.0", pinned))
+                app = graph[sbom.reference(("app", "0.1.0", ""))]
+                self.assertIn(local_ref, app)
+                self.assertNotIn(git_ref, app)
+                self.assertEqual(graph[sbom.reference(("serde", "1.0.228", sbom.CRATES_IO))], [git_ref])
+
+        for unresolved in (source.replace("?rev=", "?branch="), source + "#" + "c" * 40):
+            with self.subTest(source=unresolved), self.assertRaisesRegex(ValueError, "0 locked packages"):
+                self.generate(lock.replace(f"({source})", f"({unresolved})"))
+        with self.assertRaisesRegex(ValueError, "2 locked packages"):
+            self.generate(lock + git_package.replace("#" + "b" * 40, "#" + "c" * 40))
+
     def test_other_registry_identity_is_qualified(self):
         result = self.generate(LOCK.replace(sbom.CRATES_IO, "sparse+https://example.org/index"))
         serde = next(item for item in result["components"] if item["name"] == "serde")

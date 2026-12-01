@@ -93,8 +93,20 @@ def generate(lock_bytes: bytes, name: str, source_sha: str) -> dict:
             dep_name, dep_version, dep_source = parsed.groups()
             candidates = [candidate for candidate in indexed if
                           candidate[0] == dep_name and
-                          (dep_version is None or candidate[1] == dep_version) and
-                          (dep_source is None or candidate[2] == dep_source)]
+                          (dep_version is None or candidate[1] == dep_version)]
+            if len({candidate[1] for candidate in candidates}) == 1:
+                if dep_source is not None:
+                    # Cargo omits the precise Git commit on dependency edges.
+                    # Keep it on the component and keep the whole query when matching.
+                    candidates = [candidate for candidate in candidates if candidate[2] == dep_source
+                                  or (candidate[2].startswith("git+")
+                                      and candidate[2].partition("#")[0] == dep_source)]
+                elif len(candidates) > 1:
+                    # Cargo omits the source of a path dependency even when
+                    # another package has the same name and version.
+                    local = [candidate for candidate in candidates if not candidate[2]]
+                    if local:
+                        candidates = local
             if len(candidates) != 1:
                 raise ValueError(f"{package_name}: dependency {dep!r} resolves to {len(candidates)} locked packages")
             resolved.add(reference(candidates[0]))
