@@ -38,6 +38,16 @@ There are at most three passes per wakeup and two preparation attempts per exact
 pair. Unknown mergeability receives one refresh and remains deferred if unknown.
 An exhausted sweep leaves unprocessed work deferred for the next reconciliation.
 
+Each central sweep prepares at most four proposals across distinct repositories,
+with at most one actual preparation per repository. A large or otherwise
+ineligible repository therefore cannot consume every slot through several of
+its PRs. When fewer repositories are eligible, the sweep intentionally uses
+fewer than four slots; it does not perform a second round within a repository.
+Work deferred by either limit consumes no attempt. Unchanged completed results
+and hard refusals remain deduplicated, while all discovered PRs still receive
+metadata reconciliation. The per-repository callers retain their two-slot
+rotation described below.
+
 The central queue supplies cross-run public proposal deduplication. Each
 per-repository caller currently has an invocation-local ledger; it does not claim
 a durable private retry budget. No writer exists that could reset a mutation
