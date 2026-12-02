@@ -1,7 +1,9 @@
 # Debian security upgrades and image triage — 2 December 2026
 
-Status: **three vendor package updates implemented as a candidate; signed input
-verification and focused tests complete; a fresh image qualification is pending.**
+Status: **three vendor package updates implemented; signed input verification,
+focused tests and initial source-bound native image qualification complete.**
+The native result below applies to its exact source; later source revisions
+require their own qualification before merge.
 This record does not accept the remaining vulnerabilities or qualify a release,
 registered runner, application adapter, model execution or consumer deployment.
 
@@ -161,13 +163,65 @@ The independent signed-input review is
 The canonical suite and evidence-schema acceptance must run on the integrated
 final source, followed by actual image controls and new SPDX/Grype evidence.
 
+## Initial native image result
+
+[Run 46840063448, attempt 1](https://github.com/edithatogo/repository-standards/actions/runs/46840063448)
+completed successfully for policy source
+`3ca48b12ba935a0ed1990fb26f2382c6de4c7cb2` and pin-only head
+`bd7d9b605886ba76323fbe956f3584f404b4386b`. Its original artifact
+`15584918947`, `offline-image-evidence-46840063448-1`, is 16,651,670 bytes with
+SHA-256 `42eb5e21b69ae4ac9a7852880452bc581ecf7799aff93e836e3bcd60df390d76`.
+Both reviewers checked the provider metadata, original ZIP and bounded member
+inventory before interpreting its receipts. The image is
+`localhost/offline-ai-security@sha256:126b9cf8031e9230501b2b8f32175767a246aa1d529a05c8ae2ff1233b01a332`,
+with configuration ID
+`sha256:bb07ed81081f6de455d2950a690a9bf02292ce7820a5b696a3dcd50bdebdc56e`.
+
+All eight native controls passed. The 15 policy-input hashes, asset manifest,
+package catalog/preparer, local Git identity, complete 90-package installed map
+and raw SBOM/scan receipt hashes agree with that source and image. Only the
+three reviewed base package versions changed. Syft recorded 921 packages.
+The dedicated Git scan still has zero matches, and its OSV comparison retains
+the two previously confirmed fixes. This evidence is not a signed provenance
+attestation or authority for a different checkout.
+
+The receipt records a Grype database built at `2026-12-02T06:27:14Z`, with SHA-256
+`269359ef718c44aea7988720fb0b443dc68f30fe3f84e36e7b3377fac7bb2254`.
+The database bytes are not included in the archive. Its recorded identity
+differs from the baseline database. The updated result has **239 matches
+across 98 primary advisory IDs**: 0 Critical, 86 High, 79 Medium, 14 Low,
+56 Negligible and 4 Unknown, with zero ignored matches. All 239 matched
+name/version pairs remain present in the final squashed SPDX inventory, and
+all 231 Debian matches agree with the installed versions. None can be
+dismissed as a removed-layer-only record.
+
+Comparing advisory/package identities separately from version changes shows
+that the targeted `libzstd1` match for `CVE-2026-124851` and the two shadow
+matches for `CVE-2026-135901` disappeared. The scan using the newer database
+reports three additional records for
+`CVE-2026-120666` for `libssl3t64`, `openssl` and `openssl-provider-legacy`,
+all at `3.5.9-1~deb13u1`, labelled Unknown and not fixed in that scanner result.
+Those three new records offset the three removed records. The unchanged total
+does not mean the package updates failed, and it does not establish a clean
+image. The new advisory's applicability and remediation remain part of the
+separate vulnerability review.
+
+The independent review receipt has SHA-256
+`ae0eb067b8545b1c562b38af451f2272a996097f2991a7c0c21491629c9030d8`;
+its decoded job log has SHA-256
+`f696d7fcc7e973093ec9a681931ad2b25f43ca688325c5f0c18f924fb44c744f`.
+The second review's original-archive and package/finding comparison has SHA-256
+`fba8ed259a3c0745688f50580be80ec325888ccc1340af9ecb9be6d1b7189a79`.
+The later CI runtime correction requires a new source/pin pair and fresh native
+qualification; its observed run and original-artifact identities belong in
+[PR #269](https://github.com/edithatogo/repository-standards/pull/269).
+
 ## Remaining vendor paths and gates
 
-These three updates are expected to address only one Low and two Unknown
-matches from the reviewed inventory. They do not address its High findings.
-A fresh all-layer scan may still retain the original base-layer versions;
-review must distinguish those historical records from the new installed
-receipt and final squashed inventory. No reduced scan count is claimed here.
+These three updates address the one Low and two Unknown matches identified
+above. They do not address the High findings. Every future all-layer result
+must still be checked against its own installed receipt and final squashed
+inventory; no removed-layer-only exemption or reduced total is claimed here.
 
 The smallest researched same-series upstream candidate for the OpenSSL High
 findings is [OpenSSL 3.5.10](https://www.openssl-library.org/news/openssl-3.5-notes/),
