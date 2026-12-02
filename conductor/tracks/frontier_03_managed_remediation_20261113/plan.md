@@ -157,3 +157,29 @@ manifest, runtime identities and isolated dispatch before executing the existing
 commands. The existing canary qualifies the installed form with its independent
 synthetic oracles. Installation is explicit and local; source identity grants no
 repository enrollment, authenticated provenance, model or remote-write authority.
+
+## 3 December 2026 — candidate assembly and declared checks
+
+The [current increment](candidate-verification-20261203.md), based on
+`abac676bf3e884229cf8ff421227af28bef98108`, keeps the existing proposal and
+installation paths. Reject nondefault conflict-marker widths; permit oversized
+regular files only when exact path/mode/object identity is unchanged across all
+three inputs and the result. Preserve changed-content and complete-inventory
+bounds.
+
+Assemble the complete candidate tree using a private native index, binding the
+exact candidate receipt bytes and recomputed source/native tree identities.
+Expose assembly alone through the CLI and installed launcher. The separate API
+accepts only an explicitly supplied trusted Python callable with exact named
+boolean checks; it does not load consumer commands or modules. The caller must
+provide process isolation and a deadline. Declared check identity remains
+documentary, and passing checks grants no full-suite, sandbox, remote or writer
+acceptance.
+
+The increment record contains 155 passing focused tests, the installed-form
+canary, independent automated review and the full suite's reproduced local
+environment limitations. Record exact-commit hosted/receiving evidence before
+source acceptance; those outcomes remain pending. Qualifying
+the consumer-suite supervisor and then #24's existing remote writer remains the
+next operational work; do not introduce a second coordinator, admit models or
+activate managed-remediation apply mode in this increment.

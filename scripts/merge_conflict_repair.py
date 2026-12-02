@@ -30,7 +30,7 @@ _PROTECTED_NAMES = frozenset({
     'requirements.txt', 'requirements.in', 'setup.py', 'setup.cfg',
     'tox.ini', 'pytest.ini', 'makefile', 'dockerfile', 'jenkinsfile',
 })
-_MARKER = re.compile(r'(?m)^(?:<{7}|={7}|>{7}|\|{7})(?:\s|$)')
+_MARKER = re.compile(r'(?m)^(?:<{7,}|={7,}|>{7,}|\|{7,})(?:\s|$)')
 
 
 class RepairRefusal(ValueError):
