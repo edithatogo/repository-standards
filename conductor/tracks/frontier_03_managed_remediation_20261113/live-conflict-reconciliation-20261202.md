@@ -82,3 +82,38 @@ manufactured to close those gaps.
 
 See [operator guide](../../../docs/merge-conflict-automation.md) and
 [model/workflow reuse research](../../../docs/merge-conflict-model-reuse.md).
+
+## Receiving evidence and central fairness refinement — 3 December 2026
+
+PR #270 was received at `c60ad52aa77ab3d717a9352006dc015f9787fade`.
+The first [receiving estate run](https://github.com/edithatogo/repository-standards/actions/runs/46927502188)
+completed on that source and observed 206 public repositories and 1,355 open
+PRs, using 79 API requests and two adaptive page reductions. Its original ZIP
+SHA-256 is `d0fd8e028d5d030d84535215ff17d0e25daa187d2c3f2dc7b969cb825eecef37`.
+The public queue ref, commit, single-file tree and exact file bytes were read
+back independently: commit `2bc1422130e87343e197e2bf23615913b0532f8e`,
+queue blob `323a0f4d02d4aebf484352c9d076024d502d273f`. All 1,355 operation
+keys, policy identities, public-only flags and summary results matched.
+This proves receiving push execution and public metadata persistence. A natural
+scheduled event, unattended PR writer and model execution remain separate.
+
+All four preparations in that run were different PRs in one archive repository
+and ended in `tree_budget`. Its exact base has 5,699 recursive leaves, exceeding
+the existing 4,096-leaf preflight limit; it also has attributes and a gitlink.
+Changing those resource or eligibility guards is not part of this refinement.
+
+The central callback now allows one actual preparation per repository within
+the existing global four-slot limit. Fewer eligible repositories intentionally
+leave capacity unused. Both limits use the existing deferred result, without
+charging an unexecuted attempt. Prior completed holds stay deduplicated and the
+next sweep advances to later untouched PRs. Repository callers keep their
+existing two-slot rotation; ordering, source identity, recursion and privacy
+boundaries are unchanged.
+
+Eight behavior regressions reproduced five meaningful failures before the fix
+and passed after it. The provider/controller group passed 56 tests and the
+existing automation/native-tree guards passed 44 under Python 3.15.2. Root
+reviewed the production diff and the hold, attempt and source-change cases.
+The canonical full suite and exact hosted source qualification remain required
+for this new source; those results are recorded on its PR rather than predicted
+in this record. Existing consumer pins remain on qualified P8.

@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from merge_conflict_controller import ControllerError, empty_state, normalize, reconcile
+from merge_conflict_controller import ControllerError, empty_state, normalize, reconcile, validate_state
 from merge_conflict_github import (API, CENTRAL, MAX_RESPONSE, QueueStore, TransportError,
     _connection, canonical, decode, discover, main, observe)
 from test_merge_conflict_controller import POLICY, fixture
@@ -285,6 +285,151 @@ class RepositorySchedulingTests(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
         finally:
             os.umask(original)
+
+
+class CentralSchedulingTests(unittest.TestCase):
+    def repository(self, name, identity, numbers, *, drafts=(), unknown=()):
+        repo, pr = fixture()
+        repo = dict(repo, databaseId=identity, nameWithOwner='owner/' + name)
+        snapshots = []
+        for number in numbers:
+            item = dict(pr, number=number, isDraft=number in drafts,
+                        headRepository={'databaseId': identity})
+            if number in unknown:
+                item.update(mergeable='UNKNOWN', mergeStateStatus='UNKNOWN')
+            snapshots.append(normalize(repo, item))
+        return dict(repo, observations=snapshots)
+
+    def sweep(self, repositories, *, limit=4, state=None, observe_current=None):
+        state = empty_state() if state is None else state
+        prepared = []
+
+        def candidate(api, snapshot, output):
+            prepared.append((snapshot['repository'], snapshot['number']))
+            if snapshot['repository'] == 'owner/archive':
+                return {'disposition': 'hold', 'hold_category': 'hard', 'reason': 'tree_budget'}
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'e' * 40}
+
+        store = SimpleNamespace(load=lambda: state, save=lambda value: 'f' * 40)
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'report'
+            argv = ['--public-owner', 'owner', '--persist-public-queue',
+                    '--prepare-limit', str(limit), '--output', str(output)]
+            with patch('merge_conflict_github.API', return_value=SimpleNamespace(calls=0)), \
+                    patch('merge_conflict_github.QueueStore', return_value=store), \
+                    patch('merge_conflict_github.source_identity', return_value=POLICY), \
+                    patch('merge_conflict_github.discover', return_value=repositories), \
+                    patch('merge_conflict_github.observe',
+                          side_effect=observe_current or (lambda api, snapshot: snapshot)), \
+                    patch('merge_conflict_github.prepare', side_effect=candidate), \
+                    redirect_stdout(io.StringIO()):
+                code = main(argv)
+            report = json.loads((output / 'summary.json').read_text())
+        self.assertEqual(code, 0)
+        self.assertTrue(report['coverage_complete'])
+        self.assertTrue(all(report[field] is False for field in
+                            ('write_authorized', 'merge_authorized', 'model_execution',
+                             'private_estate_coverage')))
+        validate_state(state)
+        return prepared, report, state
+
+    def test_large_first_repository_cannot_spend_the_next_repository_slot(self):
+        repositories = [self.repository('archive', 12, range(1, 7)),
+                        self.repository('candidate', 13, [1])]
+        prepared, report, state = self.sweep(repositories)
+        self.assertEqual(prepared, [('owner/archive', 1), ('owner/candidate', 1)])
+        self.assertEqual(report['preparations'], 2)
+        self.assertEqual(len(report['results']), 7)
+        self.assertEqual(report['results'][0]['reason'], 'tree_budget')
+        self.assertEqual(report['results'][-1]['status'], 'candidate_ready')
+        deferred = [item for item in state['items'].values() if item['status'] == 'deferred']
+        self.assertEqual(len(deferred), 5)
+        self.assertTrue(all(item['attempts'] == 0 and
+                            item['reason'] == 'sweep_preparation_budget' for item in deferred))
+
+    def test_fewer_than_four_eligible_repositories_intentionally_underfill_the_sweep(self):
+        prepared, report, _ = self.sweep([self.repository('candidate', 12, [1, 2, 3, 4])])
+        self.assertEqual(prepared, [('owner/candidate', 1)])
+        self.assertEqual(report['preparations'], 1)
+        self.assertEqual([row['status'] for row in report['results']],
+                         ['candidate_ready', 'deferred', 'deferred', 'deferred'])
+
+    def test_global_four_budget_and_repository_priority_order_are_preserved(self):
+        repositories = [self.repository(name, identity, [1, 2])
+                        for identity, name in enumerate(('archive', 'b', 'c', 'd', 'e'), 12)]
+        prepared, report, state = self.sweep(repositories)
+        self.assertEqual(prepared, [('owner/' + name, 1) for name in ('archive', 'b', 'c', 'd')])
+        self.assertEqual(report['preparations'], 4)
+        self.assertEqual(len(report['results']), 10)
+        self.assertEqual(sum(item['attempts'] for item in state['items'].values()), 4)
+        self.assertEqual([row['repository'] for row in report['rollout']],
+                         [repo['nameWithOwner'] for repo in repositories])
+
+    def test_terminal_tree_holds_are_not_retried_and_do_not_spend_the_new_slot(self):
+        archive = self.repository('archive', 12, range(1, 6))
+        state = empty_state()
+        for snapshot in archive['observations'][:4]:
+            reconcile(snapshot, observe=lambda value: value,
+                      prepare=lambda value: {'disposition': 'hold', 'reason': 'tree_budget'},
+                      state=state, policy_digest=POLICY)
+        old_items = copy.deepcopy(state['items'])
+        prepared, report, state = self.sweep(
+            [archive, self.repository('candidate', 13, [1])], state=state)
+        self.assertEqual(prepared, [('owner/archive', 5), ('owner/candidate', 1)])
+        self.assertEqual(report['preparations'], 2)
+        self.assertTrue(all(state['items'][key] == item for key, item in old_items.items()))
+
+    def test_next_sweep_advances_without_charging_unexecuted_work(self):
+        repositories = [self.repository('archive', 12, [1, 2, 3]),
+                        self.repository('candidate', 13, [1, 2, 3])]
+        prepared, _, state = self.sweep(repositories)
+        self.assertEqual(prepared, [('owner/archive', 1), ('owner/candidate', 1)])
+        prepared, report, state = self.sweep(repositories, state=state)
+        self.assertEqual(prepared, [('owner/archive', 2), ('owner/candidate', 2)])
+        self.assertEqual(report['preparations'], 2)
+        untouched = [item for item in state['items'].values() if item['snapshot']['number'] == 3]
+        self.assertEqual(len(untouched), 2)
+        self.assertTrue(all(item['attempts'] == 0 for item in untouched))
+
+    def test_drafts_and_unknown_metadata_do_not_consume_the_repository_slot(self):
+        repositories = [self.repository('archive', 12, [1, 2, 3], drafts=(1,), unknown=(2,)),
+                        self.repository('candidate', 13, [1])]
+        prepared, report, _ = self.sweep(repositories)
+        self.assertEqual(prepared, [('owner/archive', 3), ('owner/candidate', 1)])
+        archive = {row['number']: row for row in report['results']
+                   if row['repository'] == 'owner/archive'}
+        self.assertEqual(archive[1]['reason'], 'draft')
+        self.assertEqual(archive[2]['reason'], 'mergeability_unknown')
+
+    def test_changed_head_recheck_keeps_the_new_pair_deferred_without_another_attempt(self):
+        repositories = [self.repository('archive', 12, [1]),
+                        self.repository('candidate', 13, [1])]
+
+        def refresh(api, snapshot):
+            if snapshot['repository'] == 'owner/archive':
+                return dict(snapshot, head_sha='d' * 40, head_ref_sha='d' * 40)
+            return snapshot
+
+        prepared, report, state = self.sweep(repositories, observe_current=refresh)
+        self.assertEqual(prepared, [('owner/archive', 1), ('owner/candidate', 1)])
+        self.assertEqual(report['preparations'], 2)
+        archive = {item['snapshot']['head_sha']: item for item in state['items'].values()
+                   if item['snapshot']['repository'] == 'owner/archive'}
+        self.assertEqual(archive['a' * 40]['status'], 'superseded')
+        self.assertEqual(archive['a' * 40]['attempts'], 1)
+        self.assertEqual(archive['d' * 40]['status'], 'deferred')
+        self.assertEqual(archive['d' * 40]['attempts'], 0)
+
+    def test_zero_or_one_global_budget_never_charges_an_unexecuted_attempt(self):
+        repositories = [self.repository('archive', 12, [1, 2]),
+                        self.repository('candidate', 13, [1, 2])]
+        for limit in (0, 1):
+            with self.subTest(limit=limit):
+                prepared, report, state = self.sweep(repositories, limit=limit)
+                self.assertEqual(len(prepared), limit)
+                self.assertEqual(report['preparations'], limit)
+                self.assertEqual(sum(item['attempts'] for item in state['items'].values()), limit)
+                self.assertEqual(len(report['results']), 4)
 
 
 class QueueTests(unittest.TestCase):

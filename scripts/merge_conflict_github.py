@@ -510,6 +510,9 @@ def _run(args):
         report['open_prs_observed'] = sum(len(repo['observations']) for repo in repositories)
         report['coverage_complete'] = True
         remaining = args.prepare_limit
+        # Central sweeps use at most one preparation per repository, even when
+        # that leaves capacity unused. Repository callers retain their rotation.
+        prepared_repositories = set()
         def refresh(current):
             # Retain room for the queue's bounded write/readback transaction.
             if api.calls >= MAX_REQUESTS - 8:
@@ -533,11 +536,13 @@ def _run(args):
             for snapshot in observations:
                 def candidate(current):
                     nonlocal remaining
-                    if remaining == 0:
-                        # An exhausted sweep must not permanently deduplicate an
-                        # unprocessed PR as a hard refusal in the durable queue.
+                    if remaining == 0 or (args.public_owner and
+                                          current['repository_id'] in prepared_repositories):
+                        # Either capacity limit leaves unprocessed work deferred
+                        # without consuming an attempt or recording a hard hold.
                         raise ControllerError('sweep_preparation_budget')
                     remaining -= 1
+                    prepared_repositories.add(current['repository_id'])
                     return prepare(api, current, args.output)
                 try:
                     outcome = reconcile(snapshot, observe=refresh,
