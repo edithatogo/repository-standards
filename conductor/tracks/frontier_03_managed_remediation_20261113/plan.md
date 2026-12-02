@@ -148,3 +148,12 @@ one installation, separate isolated object stores, exact revisions, private
 per-target receipts and complete aggregate accounting. Native verification,
 remote App transactions and model admission retain their existing owners and
 requirements; this coordinator prepares local proposals only.
+
+### Pinned central installation
+
+The [installation increment](central-conflict-installation-20261202.md) packages
+the fixed local tool closure into a new private directory and verifies its
+manifest, runtime identities and isolated dispatch before executing the existing
+commands. The existing canary qualifies the installed form with its independent
+synthetic oracles. Installation is explicit and local; source identity grants no
+repository enrollment, authenticated provenance, model or remote-write authority.

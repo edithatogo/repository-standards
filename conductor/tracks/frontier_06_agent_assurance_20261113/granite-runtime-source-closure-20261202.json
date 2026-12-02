@@ -1,0 +1,732 @@
+{
+  "format_version": 1,
+  "record_type": "granite_runtime_source_inventory",
+  "observed_on_utc": "2026-12-02",
+  "source_repository": "edithatogo/repository-standards",
+  "source_revision": "bbccb1be9b2347ca6791241730dfb099ce40cfa4",
+  "canonical_profile": "profiles/merge-conflict-models.json",
+  "scope": "Source observation only; this record is not a catalogue, acquisition allowlist, runtime lock, authenticated receipt, security clearance or model admission.",
+  "authority": {
+    "download_authorized": false,
+    "inference_authorized": false,
+    "admission_authorized": false,
+    "promotion_authorized": false,
+    "write_authorized": false,
+    "merge_authorized": false
+  },
+  "observation": {
+    "complete_metadata_files_read": 34,
+    "complete_metadata_bytes_read": 527528,
+    "model_weight_payloads_read": false,
+    "tokenizer_payloads_read": false,
+    "remote_model_code_executed": false,
+    "model_runtime_executed": false
+  },
+  "evidence_kinds": {
+    "complete_metadata_content_read_and_hashed": "Complete UTF-8 file text was read at the immutable revision, re-encoded without normalization, size checked and hashed with SHA-256 and Git blob SHA-1. This is source-content observation, not native model-asset acceptance or authenticated producer evidence.",
+    "hf_lfs_pointer_only": "Expected SHA-256 and payload size come from the exact-revision Hugging Face tree's LFS metadata. Payload bytes were not read or hashed. Git blob SHA-1 identifies the LFS pointer, not the payload.",
+    "publisher_unverified_signature_resource_only": "Expected SHA-256 comes from the decoded resource list in the exact-revision model.sig DSSE envelope. Signature and certificate chain were not authenticated. Payload bytes were not read or hashed; Git blob SHA-1 and size come from the exact-revision HF tree."
+  },
+  "existing_docling_500m_record": {
+    "candidate_id": "granite_docling_v2_500m",
+    "model_id": "ibm-granite/granite-docling-v2-500m",
+    "revision": "54ee27705cf09546fe711a6641a30fc65db52bf9",
+    "record_path": "conductor/tracks/frontier_06_agent_assurance_20261113/nli-model-source-review.md",
+    "runtime_file_count": 7,
+    "total_size_bytes": 1166725039,
+    "reobserved_in_this_increment": false
+  },
+  "models": [
+    {
+      "candidate_id": "granite_docling_v2_2b",
+      "model_id": "ibm-granite/granite-docling-v2-2b",
+      "revision": "1a542535d21bf6cc423f9b0fa96e94641b65217a",
+      "declared_license": "apache-2.0",
+      "model_type": "granite_docling",
+      "architecture": "GraniteDoclingForConditionalGeneration",
+      "processor": "GraniteDoclingProcessor",
+      "tree_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/tree/1a542535d21bf6cc423f9b0fa96e94641b65217a",
+      "tree_metadata_url": "https://huggingface.co/api/models/ibm-granite/granite-docling-v2-2b/tree/1a542535d21bf6cc423f9b0fa96e94641b65217a?recursive=true&expand=true",
+      "runtime_inventory": {
+        "scope": "Expected original-format local-repository loader inputs; completeness has not been tested by loading the model.",
+        "file_count": 7,
+        "total_size_bytes": 5380645444,
+        "native_complete_asset_acceptance": false
+      },
+      "runtime_requirements": {
+        "publisher_requirements": [
+          "transformers>=5.23.0",
+          "torch",
+          "torchvision",
+          "pillow",
+          "docling-core"
+        ],
+        "saved_runtime_versions": {
+          "transformers": "5.23.0.dev0"
+        },
+        "compatible_frozen_dependency_lock": null,
+        "native_runtime_qualified": false
+      },
+      "loader_constraints": [
+        "Use the seven explicit local files; no repository Python module or auto_map appears in the reviewed tree/configurations.",
+        "Freeze and qualify a compatible runtime separately; the existing ONNX MiniLM image is incompatible.",
+        "Bound image decoding, page/pixel/patch counts and generation output independently of the publisher defaults."
+      ],
+      "files": [
+        {
+          "path": "chat_template.jinja",
+          "usage": "runtime",
+          "size_bytes": 588,
+          "sha256": "a4b0bf4348b014acca131da664d05b61e39d5dc8af980f1913846a57ccc6d289",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "3b66e93d4b31ff6ba4fbea744407c43bad179212",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/chat_template.jinja",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/chat_template.jinja",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/raw/1a542535d21bf6cc423f9b0fa96e94641b65217a/chat_template.jinja"
+        },
+        {
+          "path": "config.json",
+          "usage": "runtime",
+          "size_bytes": 1798,
+          "sha256": "ad0c99844d84df604a80283fbeedead0f77c10d29694e5e462229f1aa1df208d",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "366827df21cd0803160004c68b1c664fc27bef16",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/raw/1a542535d21bf6cc423f9b0fa96e94641b65217a/config.json"
+        },
+        {
+          "path": "generation_config.json",
+          "usage": "runtime",
+          "size_bytes": 236,
+          "sha256": "5505d350f4d2e97546fa75b6e41f167eec6b68f72274af6e7456c6c5e583526a",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "d2eef8582b092e32232b48246e60736f23a1c6da",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/generation_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/generation_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/raw/1a542535d21bf6cc423f9b0fa96e94641b65217a/generation_config.json"
+        },
+        {
+          "path": "model.safetensors",
+          "usage": "runtime",
+          "size_bytes": 5367138000,
+          "sha256": "c2b92b0eb8d8d94b839f186d4fc6a622dca4e512ca893b5b191439db56cb86a3",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "9f7d6344acf8b4d7c963dd5dca87ec8c57154c6d",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/model.safetensors",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/model.safetensors"
+        },
+        {
+          "path": "processor_config.json",
+          "usage": "runtime",
+          "size_bytes": 789,
+          "sha256": "b3a681c77881e9281d68d3e88f525f48242f2eec4cb311b73a4686507c1a5437",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "a6d6b0d34fa0b7378c249ecf070194cdb561339b",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/processor_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/processor_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/raw/1a542535d21bf6cc423f9b0fa96e94641b65217a/processor_config.json"
+        },
+        {
+          "path": "README.md",
+          "usage": "supporting_source",
+          "size_bytes": 21967,
+          "sha256": "6cd27aeaaf792aacc1ec35f27db4f3a630fff69b28b3890810a10bbe2b559b8e",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "c5d4a364a981cf4e2ae7c9bfe6921f1c16c26405",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/README.md",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/README.md",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/raw/1a542535d21bf6cc423f9b0fa96e94641b65217a/README.md"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "usage": "runtime",
+          "size_bytes": 118519,
+          "sha256": "bd6d42822612120f084dfedaf9774a6ea66df8ad262e90ec3a0855c87cde56ca",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "db13eec63efd504c17940cb42e768e1cecd2b241",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/tokenizer_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/tokenizer_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/raw/1a542535d21bf6cc423f9b0fa96e94641b65217a/tokenizer_config.json"
+        },
+        {
+          "path": "tokenizer.json",
+          "usage": "runtime",
+          "size_bytes": 13385514,
+          "sha256": "15021f1dcf6a15acdd41da0894165be39af26e75ca96b0bcd9db9a444fa62461",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "75f9b9b2a613afa2f2c5d57eb36add363fb1edd0",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b/blob/1a542535d21bf6cc423f9b0fa96e94641b65217a/tokenizer.json",
+          "hf_uri": "hf://models/ibm-granite/granite-docling-v2-2b@1a542535d21bf6cc423f9b0fa96e94641b65217a/tokenizer.json"
+        }
+      ]
+    },
+    {
+      "candidate_id": "granite_vision_50_4b",
+      "model_id": "ibm-granite/granite-vision-5.0-4b",
+      "revision": "3f336654d2c97e104c69039dbaa86aad50754069",
+      "declared_license": "apache-2.0",
+      "model_type": "granite4_vision",
+      "architecture": "Granite4VisionForConditionalGeneration",
+      "processor": "Granite4VisionProcessor",
+      "tree_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/tree/3f336654d2c97e104c69039dbaa86aad50754069",
+      "tree_metadata_url": "https://huggingface.co/api/models/ibm-granite/granite-vision-5.0-4b/tree/3f336654d2c97e104c69039dbaa86aad50754069?recursive=true&expand=true",
+      "runtime_inventory": {
+        "scope": "Expected original-format local-repository loader inputs; completeness has not been tested by loading the model.",
+        "file_count": 9,
+        "total_size_bytes": 8001849489,
+        "native_complete_asset_acceptance": false
+      },
+      "runtime_requirements": {
+        "publisher_requirements": [
+          "transformers>=5.8.1",
+          "torch==2.10.0 (publisher CUDA example)",
+          "accelerate",
+          "tokenizers",
+          "pillow"
+        ],
+        "saved_runtime_versions": {
+          "transformers": "5.19.0"
+        },
+        "compatible_frozen_dependency_lock": null,
+        "native_runtime_qualified": false
+      },
+      "loader_constraints": [
+        "Load only the two explicitly indexed shards and the six complete small metadata files plus tokenizer.json.",
+        "Recognized task tags replace ordinary user text with canonical prompts; task adapter must preserve intended review constraints explicitly.",
+        "No repository Python module or auto_map appears in the reviewed tree/configurations; imported runtime and decoders remain unqualified.",
+        "The tokenizer SHA-256 is an unverified publisher model.sig claim, not a locally measured payload digest."
+      ],
+      "files": [
+        {
+          "path": "chat_template.jinja",
+          "usage": "runtime",
+          "size_bytes": 11814,
+          "sha256": "209af4c70ca67fa3111ad24c9671d771c359b37d181114b9cd9a8649e3f08cdf",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "3e4772f3a135373fc7a1ca3e327560b398c920ae",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/chat_template.jinja",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/chat_template.jinja",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/chat_template.jinja"
+        },
+        {
+          "path": "config.json",
+          "usage": "runtime",
+          "size_bytes": 3355,
+          "sha256": "f359b665851041fd2fbc53f14a2f92d3224d48b30028f184df7139f5d31ac469",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "42651939b7a8474bbcb15ba23d35bcf6974d18c5",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/config.json"
+        },
+        {
+          "path": "generation_config.json",
+          "usage": "runtime",
+          "size_bytes": 231,
+          "sha256": "6fd4778414c02f6af1b9b02648b2b904f7d441b33f7551a0f5a109e4464d5ba7",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "d7552ad24966f3579c4108b98c8e4157210bbb6e",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/generation_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/generation_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/generation_config.json"
+        },
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "usage": "runtime",
+          "size_bytes": 4960094856,
+          "sha256": "37c8c8ca3af065742d74ce6e6ed9897a8d084fd2a9ad05a06714249aab3f28ce",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "4c72d8cacf5a291692cb9215fe1aa80aeff925ca",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/model-00001-of-00002.safetensors",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/model-00001-of-00002.safetensors"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "usage": "runtime",
+          "size_bytes": 3034465472,
+          "sha256": "f58d962bc289dd82f5ebe437ac4b054c59b2cbe78ce7e536adca73dfbabc18b5",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "1fcb78624661dcc68e1c50827f3799cef31d5266",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/model-00002-of-00002.safetensors",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/model-00002-of-00002.safetensors"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "usage": "runtime",
+          "size_bytes": 117568,
+          "sha256": "211a35ff81f457cd52dadf0cd0eadac81fdf80433d082adc2053364f51420fcf",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "dae9176f5234bc9e60e80f133f1362edb9043087",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/model.safetensors.index.json",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/model.safetensors.index.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/model.safetensors.index.json"
+        },
+        {
+          "path": "model.sig",
+          "usage": "supporting_source",
+          "size_bytes": 12269,
+          "sha256": "9ca21fea43b51fd63951edb39876a8d74cea02d85b75e2ce4bf6cb0d11a28c07",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "1f713f05e57d40fa7f062530acd3d99cc0d7944d",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/model.sig",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/model.sig",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/model.sig"
+        },
+        {
+          "path": "processor_config.json",
+          "usage": "runtime",
+          "size_bytes": 1960,
+          "sha256": "cecab9374a23d281a078d16eaab43400911d2c39a260f4650f239aeb082102be",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "5b77357c6c47427c8ff5944926891cd8cb94cdfc",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/processor_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/processor_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/processor_config.json"
+        },
+        {
+          "path": "README.md",
+          "usage": "supporting_source",
+          "size_bytes": 28183,
+          "sha256": "ac18f45f32f66cb5c1edf7269cdbcd9d994dd21bd1ea919aa6a151c7592b8023",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "111e3303576ef0dd75ef80cad502410161a11d67",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/README.md",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/README.md",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/README.md"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "usage": "runtime",
+          "size_bytes": 441,
+          "sha256": "1ee79d59a4e837ce65d0089756e242969c111a034467b8f37479c2cb11ed9ef0",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "9e3bbc97daf4dbee8831fa8cf4248fc94a8a687a",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/tokenizer_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/tokenizer_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/raw/3f336654d2c97e104c69039dbaa86aad50754069/tokenizer_config.json"
+        },
+        {
+          "path": "tokenizer.json",
+          "usage": "runtime",
+          "size_bytes": 7153792,
+          "sha256": "edfbad9de41abe50fa7c47e088c53da440695a73cedc99b8c2b178871a3f229a",
+          "sha256_basis": "publisher_unverified_signature_resource_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "67d1c730a55031f1c853974e3b7355eee6f58b9a",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-vision-5.0-4b/blob/3f336654d2c97e104c69039dbaa86aad50754069/tokenizer.json",
+          "hf_uri": "hf://models/ibm-granite/granite-vision-5.0-4b@3f336654d2c97e104c69039dbaa86aad50754069/tokenizer.json"
+        }
+      ],
+      "publisher_envelope_observation": {
+        "path": "model.sig",
+        "signature_authenticated": false,
+        "certificate_chain_authenticated": false,
+        "transparency_log_entries": 0,
+        "payload_type": "application/vnd.in-toto+json",
+        "predicate_type": "https://model_signing/signature/v1.0",
+        "resource_count": 28,
+        "complete_read_resource_count": 7,
+        "complete_read_resource_hashes_match": true,
+        "scope": "DSSE decoding and resource-digest consistency only. Certificate presence and matching hashes do not authenticate a signer or producer."
+      },
+      "shard_index_observation": {
+        "metadata": {
+          "total_parameters": 3997203904,
+          "total_size": 7994407808
+        },
+        "mapped_tensors": 1083,
+        "shards": [
+          "model-00001-of-00002.safetensors",
+          "model-00002-of-00002.safetensors"
+        ]
+      }
+    },
+    {
+      "candidate_id": "granite_embedding_748m_vision_r2",
+      "model_id": "ibm-granite/granite-embedding-748m-vision-r2",
+      "revision": "7998c8b63ecc66aa266005eff1bba8b920c1b2d5",
+      "declared_license": "apache-2.0",
+      "model_type": "modernvbertr2_granite_naflex_qformer",
+      "architecture": "ModernVBertGraniteNaflexQformerModel",
+      "processor": "ModernVBertGraniteNaflexQformerProcessor",
+      "tree_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/tree/7998c8b63ecc66aa266005eff1bba8b920c1b2d5",
+      "tree_metadata_url": "https://huggingface.co/api/models/ibm-granite/granite-embedding-748m-vision-r2/tree/7998c8b63ecc66aa266005eff1bba8b920c1b2d5?recursive=true&expand=true",
+      "runtime_inventory": {
+        "scope": "Expected original-format local-repository loader inputs; completeness has not been tested by loading the model.",
+        "file_count": 19,
+        "total_size_bytes": 1530385378,
+        "native_complete_asset_acceptance": false
+      },
+      "runtime_requirements": {
+        "publisher_requirements": [
+          "sentence-transformers>=6",
+          "transformers>=5.4.0",
+          "pillow"
+        ],
+        "saved_runtime_versions": {
+          "pytorch": "2.10.0+cu128",
+          "sentence_transformers": "6.0.0",
+          "transformers": "5.15.1"
+        },
+        "compatible_frozen_dependency_lock": null,
+        "native_runtime_qualified": false
+      },
+      "loader_constraints": [
+        "Use MultiVectorEncoder and retain both pooling and token-projection heads; the Dense weight and all five module configurations are required by the declared module chain.",
+        "Review and freeze the five custom Python modules reached by config/module mappings; joint_encoder.py is an optional helper outside that chain.",
+        "Avoid default config construction, processor.from_config, build_tokenizer and from_pretrained_models helpers that can resolve unpinned base repositories.",
+        "Prove local-only loading of the exact nested configuration, processor, tokenizer and model files with native network denial; source inspection alone does not prove the loader path.",
+        "Do not call joint_encoder.as_mteb_model(head='single') during load-only qualification: it executes encode_single_vector(['probe']).",
+        "Pin attention and preprocessing device choices, thread/process limits and image budgets; native auto-selection has not been qualified."
+      ],
+      "files": [
+        {
+          "path": "1_Pooling/config.json",
+          "usage": "runtime",
+          "size_bytes": 90,
+          "sha256": "3910ba7e471975f201b741b286146c5dccf5c798cb4192207a7535dcdca5c491",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "e5322b0e0aee0a5be342ec9925565bfc6ecc5cf0",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/1_Pooling/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/1_Pooling/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/1_Pooling/config.json"
+        },
+        {
+          "path": "2_Dense/config.json",
+          "usage": "runtime",
+          "size_bytes": 224,
+          "sha256": "f5ef80565e7f60857ae6105ed2f50933d7e421bf823ad1f5ce5734b4072c24f0",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "af70ec18331c9115f5b9075ac7c51b8d2c0556a7",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/2_Dense/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/2_Dense/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/2_Dense/config.json"
+        },
+        {
+          "path": "2_Dense/model.safetensors",
+          "usage": "runtime",
+          "size_bytes": 393304,
+          "sha256": "9fa827d5613b60f27eac19f66c8cb6b0b529b321037d16a4bd6547930f78cb14",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "a7ce6eba0efececceabb90ea931d94a3fe36dff7",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/2_Dense/model.safetensors",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/2_Dense/model.safetensors"
+        },
+        {
+          "path": "3_MultiVectorMask/config.json",
+          "usage": "runtime",
+          "size_bytes": 111,
+          "sha256": "082bf71c2d0120bbecbc594396434f12286a9316de067167096a7e91f033f515",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "6ac2d82d81f051e736a4309995315aff5de7d1e7",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/3_MultiVectorMask/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/3_MultiVectorMask/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/3_MultiVectorMask/config.json"
+        },
+        {
+          "path": "4_Normalize/config.json",
+          "usage": "runtime",
+          "size_bytes": 93,
+          "sha256": "364b410cb57b16a9bd3468fbb43d7d7595000c8c6a8f8243beb8517ac87f035e",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "b58e770391e8a0ce15112707ee43f658aa34ad92",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/4_Normalize/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/4_Normalize/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/4_Normalize/config.json"
+        },
+        {
+          "path": "5_Normalize/config.json",
+          "usage": "runtime",
+          "size_bytes": 97,
+          "sha256": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "8babba92405167e8718211dc51f44fb117e423e4",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/5_Normalize/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/5_Normalize/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/5_Normalize/config.json"
+        },
+        {
+          "path": "config_sentence_transformers.json",
+          "usage": "runtime",
+          "size_bytes": 283,
+          "sha256": "f336228537ef70109e948b5665b2e701adc6d31848b4857d64d4b509a3e05029",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "0f743ea8492daf774c170e54cc6e39b07be0d62c",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config_sentence_transformers.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config_sentence_transformers.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config_sentence_transformers.json"
+        },
+        {
+          "path": "config.json",
+          "usage": "runtime",
+          "size_bytes": 4800,
+          "sha256": "0eec9deacafb029734895fab0544dab3e74c354b4603fe5978ff023b7eb73489",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "223b0b620803fab37f35d39567408bfe4c6412c5",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/config.json"
+        },
+        {
+          "path": "configuration_modernvbert_granite_naflex_qformer.py",
+          "usage": "runtime",
+          "size_bytes": 12916,
+          "sha256": "12e97ea02bb1e637480d7c6e3fcb0fb126391a878c5ed0d470d892f5a36645ee",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "3f1188ec561273acafa770de5b81647428eee1f7",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/configuration_modernvbert_granite_naflex_qformer.py",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/configuration_modernvbert_granite_naflex_qformer.py",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/configuration_modernvbert_granite_naflex_qformer.py"
+        },
+        {
+          "path": "joint_encoder.py",
+          "usage": "optional_helper",
+          "size_bytes": 5695,
+          "sha256": "5380b3227545a4b93b9d807eeed54871e919c01b3e4cc43249b5e9ad244c1ac3",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "5b381c59deb044df560fdd895decdd8d394cca65",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/joint_encoder.py",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/joint_encoder.py",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/joint_encoder.py"
+        },
+        {
+          "path": "LICENSE",
+          "usage": "supporting_source",
+          "size_bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/LICENSE",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/LICENSE",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/LICENSE"
+        },
+        {
+          "path": "model.safetensors",
+          "usage": "runtime",
+          "size_bytes": 1496441472,
+          "sha256": "a39160089adbbfa41bf464ad48974b6ce8bc8752cdab229a8a1fd0d7a70d8c8a",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "54071d5883d66170d4a53864b59c0d48be0b195d",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/model.safetensors",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/model.safetensors"
+        },
+        {
+          "path": "model.sig",
+          "usage": "supporting_source",
+          "size_bytes": 10621,
+          "sha256": "51ece5c8df49a6278e6e3bfa649fb38598818438fd3efcfbf399ac99ab5dff80",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "26b3ef43db8e2d1da0f10d771f3555eff487a3be",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/model.sig",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/model.sig",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/model.sig"
+        },
+        {
+          "path": "modeling_modernvbert_granite_naflex_qformer.py",
+          "usage": "runtime",
+          "size_bytes": 64739,
+          "sha256": "e89c51f0c0dd305d774b24326f3734732c87950b1db6ffd39813bff168e4093c",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "a71416412ce3ec4b1bed32f8c71bc6d49a94fb27",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/modeling_modernvbert_granite_naflex_qformer.py",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/modeling_modernvbert_granite_naflex_qformer.py",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/modeling_modernvbert_granite_naflex_qformer.py"
+        },
+        {
+          "path": "modules.json",
+          "usage": "runtime",
+          "size_bytes": 832,
+          "sha256": "799d5a715c91bd27fa0d7c93d2db54a4ac1c39ccae33a1f1a1998e2ae82da7cb",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "19e9148d6f9f305e7c887589e33fde5a8938fade",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/modules.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/modules.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/modules.json"
+        },
+        {
+          "path": "processing_modernvbert_granite_naflex_qformer.py",
+          "usage": "runtime",
+          "size_bytes": 37131,
+          "sha256": "0c90009edcba7c3630ff058a4d5162a6a72b8df1e8132cf35ddf4da869c40a2b",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "c5e8ef735a2a5e27f5754311e8ddbca8e8d19874",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/processing_modernvbert_granite_naflex_qformer.py",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/processing_modernvbert_granite_naflex_qformer.py",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/processing_modernvbert_granite_naflex_qformer.py"
+        },
+        {
+          "path": "processor_config.json",
+          "usage": "runtime",
+          "size_bytes": 1023,
+          "sha256": "16508ffd8503e85821b23c55ac2589f74379548a06f8ff412feb51cf016f52e9",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "379f86b035a0fcc93fbeade004e5c849fe52efad",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/processor_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/processor_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/processor_config.json"
+        },
+        {
+          "path": "query_preprocessing.py",
+          "usage": "runtime",
+          "size_bytes": 675,
+          "sha256": "f3fdfa955c5439f016c54449c4f39f23cf20ec0780ea3654f6260d12bc21d9ca",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "82ef2d915da7988f53028a2a0401dfac0b193f0c",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/query_preprocessing.py",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/query_preprocessing.py",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/query_preprocessing.py"
+        },
+        {
+          "path": "README.md",
+          "usage": "supporting_source",
+          "size_bytes": 23295,
+          "sha256": "556405a940be817153bd9f432ee80f30e30a62841f0310e2695d120e4411d2de",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "8e0712a65a4b8bfe86dd709943e7ddd1a1c93a02",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/README.md",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/README.md",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/README.md"
+        },
+        {
+          "path": "sentence_bert_config.json",
+          "usage": "runtime",
+          "size_bytes": 358,
+          "sha256": "da774231f148be7659affb607a4d5d16297be6dcc08c4c00c28363714e65189e",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "f7784d9048f7d158e03c436dc44aba43e5a2f240",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/sentence_bert_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/sentence_bert_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/sentence_bert_config.json"
+        },
+        {
+          "path": "siglip2_local.py",
+          "usage": "runtime",
+          "size_bytes": 31450,
+          "sha256": "716696f322394228db459c44740bbca31c474d9930c811cb781078889d1a8808",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "9d7d24cc44ad1ed842d718ba536ab4c4da80e95e",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/siglip2_local.py",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/siglip2_local.py",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/siglip2_local.py"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "usage": "runtime",
+          "size_bytes": 2019,
+          "sha256": "183ec76e115213be392f772bc4f27571723a9e505848fa0da88d8181fd8beb18",
+          "sha256_basis": "complete_metadata_content_read_and_hashed",
+          "payload_read_and_hashed": true,
+          "git_blob_sha1": "e5207079ae0d6856b73ab7b3ebf9c217972dc942",
+          "git_blob_kind": "file_content",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/tokenizer_config.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/tokenizer_config.json",
+          "raw_source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/raw/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/tokenizer_config.json"
+        },
+        {
+          "path": "tokenizer.json",
+          "usage": "runtime",
+          "size_bytes": 33393761,
+          "sha256": "0921fcd65531dc9990afc2d7d7b4ee2897ce04bf104afd4076f5e74c816daa88",
+          "sha256_basis": "hf_lfs_pointer_only",
+          "payload_read_and_hashed": false,
+          "git_blob_sha1": "b2b35e20b144be1a5508f05bcd094b61d9a99019",
+          "git_blob_kind": "lfs_pointer",
+          "source_url": "https://huggingface.co/ibm-granite/granite-embedding-748m-vision-r2/blob/7998c8b63ecc66aa266005eff1bba8b920c1b2d5/tokenizer.json",
+          "hf_uri": "hf://models/ibm-granite/granite-embedding-748m-vision-r2@7998c8b63ecc66aa266005eff1bba8b920c1b2d5/tokenizer.json"
+        }
+      ],
+      "publisher_envelope_observation": {
+        "path": "model.sig",
+        "signature_authenticated": false,
+        "certificate_chain_authenticated": false,
+        "transparency_log_entries": 0,
+        "payload_type": "application/vnd.in-toto+json",
+        "predicate_type": "https://model_signing/signature/v1.0",
+        "resource_count": 22,
+        "complete_read_resource_count": 19,
+        "complete_read_resource_hashes_match": true,
+        "scope": "DSSE decoding and resource-digest consistency only. Certificate presence and matching hashes do not authenticate a signer or producer."
+      }
+    }
+  ]
+}

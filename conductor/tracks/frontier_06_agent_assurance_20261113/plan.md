@@ -47,6 +47,22 @@ complete seven-file runtime bundle. This is technical loading evidence, not
 inference, task evaluation, model promotion or a replacement security-service
 receipt. The legacy inference hold and all six model-authority gates remain.
 
+PR #267's [receiving-main run](https://github.com/edithatogo/repository-standards/actions/runs/46825435945)
+subsequently passed acquisition, native CPU loading, resource/cleanup checks,
+signing and receipt authentication at `7e2fa540ac3fd41921967a1b696fc2f98dce70f9`.
+The [receiving checkpoint](index.md#subsequent-reception-and-scheduled-readiness)
+records exact artifact hashes and measured resources; this closes the technical
+MiniLM load-only gap without enabling inference or admission.
+
+The [Granite source inventory](granite-runtime-source-closure-20261202.md)
+enumerates the remaining Docling 2B, Vision 4B and Embedding R2 repository
+bundles and hashes their complete small metadata/custom-source files. It
+separates unread payload expectations and unauthenticated publisher manifests
+from measured source bytes. The Vision prompt transformation and Embedding
+fallback/inference helpers are explicit future adapter constraints. Compatible
+frozen package/image closures, native asset acceptance and model/task/security
+qualification remain outstanding; reuse the existing lane for those steps.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.

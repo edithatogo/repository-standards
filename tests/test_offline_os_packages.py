@@ -52,6 +52,13 @@ class OSPackageTests(unittest.TestCase):
         self.installed_error = False
         self.install_error = False
         self.audit_error = False
+        self.installed = False
+        self.baseline_inventory = None
+        self.final_inventory = None
+        self.baseline_status = "ii "
+        self.final_status = "ii "
+        self.final_audit_error = False
+        self.native_command = MODULE.command
         self.calls = []
         self.write_catalog()
         (self.source / "base-images.json").write_text(json.dumps(
@@ -65,8 +72,37 @@ class OSPackageTests(unittest.TestCase):
     def write_catalog(self):
         (self.source / MODULE.CATALOG).write_text(json.dumps(self.catalog))
 
+    def upgrade_fixture(self, *, target="1:1.0-1+deb13u1", old="1:1.0-1"):
+        self.catalog.update({"schema_version": 4, "distribution": "trixie",
+                             "base_upgrades": {"libzstd1": old}})
+        self.catalog["required_base"]["libzstd1"] = old
+        self.catalog["base_installed_package_count"] = len(self.catalog["required_base"])
+        self.catalog["packages"] = [p for p in self.catalog["packages"] if p["name"] != "git"]
+        (self.debs / "git_1.0-1_amd64.deb").unlink()
+        payload = b"fixture-upgraded-zstd"
+        self.payloads["libzstd1"] = payload
+        filename = f"libzstd1_{target.split(':', 1)[-1]}_amd64.deb"
+        self.catalog["packages"].append({
+            "name": "libzstd1", "version": target, "architecture": "amd64",
+            "filename": filename,
+            "url": "https://deb.debian.org/debian-security/pool/updates/main/libz/libzstd/" + filename,
+            "size_bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()})
+        (self.debs / filename).write_bytes(payload)
+        self.payloads["upstream-git"] = b"fixture Git archive"
+        self.catalog["git_source"] = {
+            "version": "2.56.1", "filename": "git-2.56.1.tar.xz",
+            "url": "https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.xz",
+            "size_bytes": len(self.payloads["upstream-git"]),
+            "sha256": hashlib.sha256(self.payloads["upstream-git"]).hexdigest(),
+            "signature_sha256": "a" * 64, "signer_fingerprint": "B" * 40,
+            "tag_commit": "c" * 40,
+        }
+        self.write_catalog()
+
     def fake_response(self, request, timeout):
         name = Path(request.full_url).name.split("_")[0]
+        if name == self.catalog.get("git_source", {}).get("filename"):
+            name = "upstream-git"
         response = io.BytesIO(self.payloads[name])
         response.geturl = lambda: request.full_url
         return response
@@ -82,22 +118,32 @@ class OSPackageTests(unittest.TestCase):
                     f"Architecture: {package['architecture']}\n").encode()
         if args == ["dpkg", "--print-architecture"]:
             return b"amd64\n"
+        if args[:2] == ["dpkg", "--compare-versions"]:
+            return self.native_command(args, capture=capture)
         if args[:2] == ["dpkg", "--install"]:
             self.assertFalse(capture)
             self.assertEqual({Path(p).name for p in args[2:]},
                              {p["filename"] for p in self.catalog["packages"]})
             if self.install_error:
                 raise subprocess.CalledProcessError(1, args, output=PRIVATE, stderr=PRIVATE)
+            self.installed = True
             return b""
         if args[0] == "dpkg-query":
             versions = dict(self.catalog["required_base"])
-            versions.update({p["name"]: p["version"] for p in self.catalog["packages"]})
+            baseline = self.catalog["schema_version"] == 4 and not self.installed
+            if not baseline:
+                versions.update({p["name"]: p["version"] for p in self.catalog["packages"]})
+            override = self.baseline_inventory if baseline else self.final_inventory
+            if override is not None:
+                versions = override
+            status = self.baseline_status if baseline else self.final_status
             if self.installed_error:
                 versions["git"] = "9.9-1"
-            return "".join(f"{name}\t{version}\tamd64\tii \n"
+            return "".join(f"{name}\t{version}\tamd64\t{status}\n"
                            for name, version in sorted(versions.items())).encode()
         if args == ["dpkg", "--audit"]:
-            return PRIVATE.encode() if self.audit_error else b""
+            failed = self.audit_error or (self.installed and self.final_audit_error)
+            return PRIVATE.encode() if failed else b""
         self.fail("unexpected command")
 
     def invoke(self, *, install=False):
@@ -238,6 +284,175 @@ class OSPackageTests(unittest.TestCase):
                                 + "', file=sys.stderr); sys.exit(1)"])
         self.assertEqual(output.getvalue() + error.getvalue(), "")
 
+    def test_schema4_preparation_binds_approved_base_upgrades(self):
+        self.upgrade_fixture()
+        status, receipt = self.invoke()
+        self.assertEqual((status, receipt["status"]), (0, "prepared"))
+        self.assertEqual(receipt["base_upgrades"], self.catalog["base_upgrades"])
+        self.assertFalse(self.installed)
+
+    def test_schema4_install_checks_complete_original_and_final_inventories(self):
+        self.upgrade_fixture()
+        with patch.object(MODULE, "installed_git", return_value={"version": "2.56.1"}):
+            status, receipt = self.invoke(install=True)
+        self.assertEqual((status, receipt["status"]), (0, "installed"))
+        self.assertEqual(receipt["base_upgrades"], self.catalog["base_upgrades"])
+        expected = self.catalog["required_base"] | {
+            p["name"]: p["version"] for p in self.catalog["packages"]}
+        self.assertEqual(receipt["installed_versions"], expected)
+        queries = [c for c in self.calls if c[0] == "dpkg-query"]
+        self.assertEqual(queries, [["dpkg-query", "--show", "--showformat=" + MODULE.QUERY]] * 2)
+        self.assertEqual(self.calls.count(["dpkg", "--audit"]), 2)
+        comparison = ["dpkg", "--compare-versions", "1:1.0-1+deb13u1", "gt", "1:1.0-1"]
+        install = next(c for c in self.calls if c[:2] == ["dpkg", "--install"])
+        self.assertLess(self.calls.index(comparison), self.calls.index(install))
+
+    def test_schema4_requires_exact_upgrade_map_and_count(self):
+        self.upgrade_fixture()
+        original = copy.deepcopy(self.catalog)
+        bad_maps = ({}, {"libgcc-s1": "1.0-1", "libzstd1": "1:1.0-1"},
+                    {"libzstd1": "1:0.9-1"}, {"libzstd1": True},
+                    {"libzstd1": 1}, [], None)
+        for value in bad_maps:
+            with self.subTest(base_upgrades=value):
+                self.catalog = copy.deepcopy(original)
+                self.catalog["base_upgrades"] = value
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
+        for field, value in (("schema_version", True), ("schema_version", 4.0),
+                             ("base_installed_package_count", True),
+                             ("base_installed_package_count", 3.0),
+                             ("base_installed_package_count", 2)):
+            with self.subTest(field=field, value=value):
+                self.catalog = copy.deepcopy(original)
+                self.catalog[field] = value
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
+        del original["base_upgrades"]
+        self.catalog = original
+        self.write_catalog()
+        with self.assertRaises(MODULE.PreparationError):
+            MODULE.read_catalog(self.source / MODULE.CATALOG)
+
+    def test_legacy_catalogs_do_not_gain_overlap_authority(self):
+        original = copy.deepcopy(self.catalog)
+        for schema in (1, 2, 3):
+            with self.subTest(schema=schema):
+                self.catalog = copy.deepcopy(original)
+                self.catalog["schema_version"] = schema
+                self.catalog["distribution"] = "bookworm" if schema == 1 else "trixie"
+                self.catalog["required_base"]["libatomic1"] = "0.9-1"
+                self.catalog["base_upgrades"] = {"libatomic1": "0.9-1"}
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
+
+    def test_legacy_catalogs_still_accept_their_disjoint_package_contracts(self):
+        legacy = copy.deepcopy(self.catalog)
+        legacy["schema_version"] = 2
+        legacy["distribution"] = "trixie"
+        legacy["git_executable"] = {"sha256": "a" * 64, "copyright_sha256": "b" * 64}
+        self.upgrade_fixture()
+        upstream = copy.deepcopy(self.catalog)
+        upstream["schema_version"] = 3
+        del upstream["base_upgrades"]
+        upstream["packages"] = [p for p in upstream["packages"] if p["name"] != "libzstd1"]
+        for catalog in (legacy, upstream):
+            with self.subTest(schema=catalog["schema_version"]):
+                self.catalog = catalog
+                self.write_catalog()
+                self.assertEqual(MODULE.read_catalog(self.source / MODULE.CATALOG), catalog)
+
+    def test_malformed_catalog_types_fail_as_preparation_errors(self):
+        self.upgrade_fixture()
+        original = copy.deepcopy(self.catalog)
+        mutations = [[], True, original | {"packages": [None]},
+                     original | {"base_image": 123},
+                     original | {"required_base": {"libgcc-s1": False}}]
+        for field, value in (("name", 1), ("version", True), ("url", []),
+                             ("sha256", 1), ("size_bytes", True), ("size_bytes", 1.0)):
+            catalog = copy.deepcopy(original)
+            catalog["packages"][0][field] = value
+            mutations.append(catalog)
+        for catalog in mutations:
+            with self.subTest(catalog=catalog):
+                self.catalog = catalog
+                self.write_catalog()
+                with self.assertRaises(MODULE.PreparationError):
+                    MODULE.read_catalog(self.source / MODULE.CATALOG)
+
+    def test_equal_and_debian_order_downgrades_fail_before_install(self):
+        self.upgrade_fixture()
+        original = copy.deepcopy(self.catalog)
+        for target in ("1:1.0-1", "2.0-1", "1:1.0-1~rc1"):
+            with self.subTest(target=target):
+                self.catalog = copy.deepcopy(original)
+                package = self.catalog["packages"][-1]
+                package["version"] = target
+                package["filename"] = f"libzstd1_{target.split(':', 1)[-1]}_amd64.deb"
+                package["url"] = package["url"].rsplit("/", 1)[0] + "/" + package["filename"]
+                self.write_catalog()
+                self.calls.clear()
+                status, receipt = self.invoke(install=True)
+                self.assertEqual((status, receipt["last_stage"]), (2, "base-upgrades"))
+                self.assertTrue(any(c[:2] == ["dpkg", "--compare-versions"] for c in self.calls))
+                self.assertFalse(self.installed)
+                (self.root / "receipt.json").unlink()
+
+    def test_schema4_rejects_original_inventory_drift_before_install(self):
+        self.upgrade_fixture()
+        expected = self.catalog["required_base"]
+        variants = (expected | {"unexpected": "1.0-1"},
+                    expected | {"libgcc-s1": "9.9-1"},
+                    {k: v for k, v in expected.items() if k != "libgcc-s1"})
+        for inventory in variants:
+            with self.subTest(inventory=inventory):
+                self.baseline_inventory = inventory
+                status, receipt = self.invoke(install=True)
+                self.assertEqual((status, receipt["last_stage"]), (2, "base-versions"))
+                self.assertFalse(self.installed)
+                (self.root / "receipt.json").unlink()
+
+    def test_schema4_rejects_extra_final_packages_and_unconfigured_statuses(self):
+        self.upgrade_fixture()
+        expected = self.catalog["required_base"] | {
+            p["name"]: p["version"] for p in self.catalog["packages"]}
+        for field, value, stage in (
+            ("final_inventory", expected | {"unexpected": "1.0-1"}, "installed-versions"),
+            ("baseline_status", "iU ", "base-versions"),
+            ("final_status", "iU ", "installed-versions"),
+            ("final_audit_error", True, "installed-versions"),
+        ):
+            with self.subTest(field=field):
+                previous = getattr(self, field)
+                setattr(self, field, value)
+                status, receipt = self.invoke(install=True)
+                self.assertEqual((status, receipt["last_stage"]), (2, stage))
+                (self.root / "receipt.json").unlink()
+                setattr(self, field, previous)
+                self.installed = False
+
+    def test_hosted_receipt_comparison_binds_upgrade_authority(self):
+        script = (ROOT / "security/offline-ai/provision/qualify_hosted.sh").read_text()
+        marker = ('python -I - "$evidence/os-packages-prepared.json" '
+                  '"$evidence/os-packages.json" <<\'PY\'\n')
+        body = script.split(marker, 1)[1].split("\nPY\n", 1)[0]
+        prepared = {"status": "prepared", "base_upgrades": {"libzstd1": "1.0-1"}}
+        for name in ("base_image", "base_status_sha256", "catalog_sha256", "preparer_sha256", "git_source"):
+            prepared[name] = "fixture-" + name
+        first, second = self.root / "prepared-receipt.json", self.root / "installed-receipt.json"
+        first.write_text(json.dumps(prepared))
+        for upgrades, expected_code in ((prepared["base_upgrades"], 0),
+                                         ({"libzstd1": "0.9-1"}, 1), ({}, 1)):
+            with self.subTest(upgrades=upgrades):
+                second.write_text(json.dumps(prepared | {"status": "installed", "base_upgrades": upgrades}))
+                result = subprocess.run([sys.executable, "-I", "-", str(first), str(second)],
+                                        input=body.encode(), stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, timeout=10, check=False)
+                self.assertEqual(result.returncode, expected_code)
+
     def test_committed_catalog_is_bound_to_the_slim_base(self):
         directory = ROOT / "security/offline-ai/provision"
         catalog = MODULE.read_catalog(directory / MODULE.CATALOG)
@@ -245,7 +460,10 @@ class OSPackageTests(unittest.TestCase):
         self.assertEqual(catalog["base_image"], bases["python"]["reference"])
         self.assertIn("slim-trixie", bases["python"]["source"])
         names = {p["name"] for p in catalog["packages"]}
-        self.assertEqual(names, {"libatomic1", "libgomp1"})
+        self.assertEqual(names, {"libatomic1", "libgomp1", "libzstd1", "login.defs", "passwd"})
+        self.assertEqual(catalog["schema_version"], 4)
+        self.assertEqual(catalog["base_upgrades"], {
+            "libzstd1": "1.5.7+dfsg-1", "login.defs": "1:4.17.4-2", "passwd": "1:4.17.4-2"})
         self.assertFalse(any(n.startswith("libcurl") for n in catalog["required_base"]))
         self.assertEqual(catalog["git_source"]["version"], "2.56.1")
         self.assertIn("3.15.2-trixie", bases["git_builder"]["source"])

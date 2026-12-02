@@ -6,8 +6,11 @@ on:
       - '.github/workflows/merge-conflict-qualification.yml'
       - 'scripts/merge_conflict_*.py'
       - 'scripts/integration_baseline.py'
+      - 'scripts/bounded_process.py'
+      - 'scripts/prepare_ci_python.py'
       - 'tests/test_merge_conflict_*.py'
       - 'tests/test_integration_baseline.py'
+      - 'tests/test_prepare_ci_python.py'
       - 'profiles/merge-conflict-models.json'
   push:
     branches: [main]
@@ -15,8 +18,11 @@ on:
       - '.github/workflows/merge-conflict-qualification.yml'
       - 'scripts/merge_conflict_*.py'
       - 'scripts/integration_baseline.py'
+      - 'scripts/bounded_process.py'
+      - 'scripts/prepare_ci_python.py'
       - 'tests/test_merge_conflict_*.py'
       - 'tests/test_integration_baseline.py'
+      - 'tests/test_prepare_ci_python.py'
       - 'profiles/merge-conflict-models.json'
   workflow_dispatch:
 
@@ -38,11 +44,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.2'
+      - name: Prepare a private copied test interpreter
+        run: python -I -S -B scripts/prepare_ci_python.py
       - name: Run deterministic repair and model policy checks
         run: |
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_prepare_ci_python.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_repair.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_candidate.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_batch.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_install.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_models.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_canary.py -v
       - name: Exercise synthetic conflict repair and local rollback
@@ -51,6 +61,7 @@ jobs:
           umask 077
           python scripts/merge_conflict_canary.py \
             --revision "$(git rev-parse HEAD)" \
+            --installed-form \
             --output "$RUNNER_TEMP/merge-conflict-canary.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

@@ -41,7 +41,17 @@ class IntegrationModelHoldTests(unittest.TestCase):
             index for index, step in enumerate(policy_steps)
             if step.get('name') == 'Validate policy control plane'
         )
-        self.policy_setup = policy_steps[:validation_index]
+        setup = policy_steps[:validation_index]
+        # Only full/installed-tool qualification needs the private copied
+        # interpreter. This held job runs the three model test modules below.
+        # Exclude exactly that reviewed preparation, retaining exact equality
+        # for every shared action, dependency command and other step.
+        private_runtime = {
+            'name': 'Prepare a private copied test interpreter',
+            'run': 'python -I -S -B scripts/prepare_ci_python.py --with-pip',
+        }
+        self.assertEqual(setup.count(private_runtime), 1)
+        self.policy_setup = [step for step in setup if step != private_runtime]
 
     def _assert_hold(self, workflow):
         benchmark = workflow['jobs']['cpu-benchmark']
