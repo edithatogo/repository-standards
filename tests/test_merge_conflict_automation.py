@@ -1,6 +1,6 @@
 """Credential and event boundaries of the live orchestration, not PR code tests."""
 
-import re
+from copy import deepcopy
 import unittest
 from pathlib import Path
 
@@ -17,9 +17,78 @@ class AutomationTests(unittest.TestCase):
     def load(self, name):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
+    def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40):
+        # These boundaries justify the two line-scoped risky-trigger exceptions.
+        self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
+        self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+        self.assertEqual(set(workflow['jobs']), {'reconcile'})
+        job = workflow['jobs']['reconcile']
+        self.assertEqual(set(job), {'if', 'uses', 'with'})
+        self.assertEqual(set(job['with']), {'standards_revision'})
+        if central:
+            self.assertEqual(job['uses'], './.github/workflows/reusable-merge-conflict-reconcile.yml')
+            self.assertEqual(job['with']['standards_revision'], '${{ github.sha }}')
+        else:
+            self.assertEqual(job['uses'], 'edithatogo/repository-standards/.github/workflows/'
+                             'reusable-merge-conflict-reconcile.yml@' + revision)
+            self.assertEqual(job['with']['standards_revision'], revision)
+        self.assertIn("github.event_name != 'workflow_run'", job['if'])
+        for name in ('Merge conflict reconciliation', 'Estate merge conflict reconciliation',
+                     'Reusable merge conflict reconciliation'):
+            self.assertIn("github.event.workflow_run.name != '" + name + "'", job['if'])
+
+    def assert_observer_reusable(self, workflow):
+        self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'jobs'})
+        self.assertEqual(set(workflow['on']), {'workflow_call'})
+        self.assertEqual(set(workflow['on']['workflow_call']), {'inputs'})
+        self.assertEqual(set(workflow['on']['workflow_call']['inputs']), {'standards_revision'})
+        self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+        self.assertEqual(set(workflow['jobs']), {'reconcile'})
+        job = workflow['jobs']['reconcile']
+        self.assertEqual(set(job), {'runs-on', 'timeout-minutes', 'steps'})
+        steps = job['steps']
+        self.assertEqual(len(steps), 5)
+        actions = [step for step in steps if 'uses' in step]
+        self.assertEqual([step['uses'].split('@')[0] for step in actions],
+                         ['actions/checkout', 'actions/setup-python', 'actions/upload-artifact'])
+        for step in actions:
+            self.assertRegex(step['uses'], r'@[0-9a-f]{40}$')
+        self.assertEqual(set(steps[1]), {'uses', 'with'})
+        self.assertEqual(steps[1]['with'], {
+            'repository': 'edithatogo/repository-standards',
+            'ref': '${{ inputs.standards_revision }}',
+            'persist-credentials': 'false', 'path': 'standards',
+        })
+        self.assertEqual(set(steps[2]), {'uses', 'with'})
+        self.assertEqual(set(steps[2]['with']), {'python-version'})
+        self.assertEqual(set(steps[4]), {'uses', 'if', 'with'})
+        for index in (0, 3):
+            self.assertEqual(set(steps[index]), {'name', 'env', 'run'})
+            self.assertNotIn('${{', steps[index]['run'])
+            self.assertNotIn('GITHUB_ENV', steps[index]['run'])
+        self.assertEqual(steps[0]['env'], {'STANDARDS_REVISION': '${{ inputs.standards_revision }}'})
+        self.assertEqual(steps[0]['run'].strip(),
+                         'python3 -I -S -c \'import os,re; assert re.fullmatch(r"[0-9a-f]{40}", '
+                         'os.environ["STANDARDS_REVISION"])\'')
+        self.assertEqual(steps[3]['env'], {
+            'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
+        })
+        # Keep event inputs out of shell programs and queue writes out of repository mode.
+        self.assertEqual(steps[3]['run'].splitlines(), [
+            'set -euo pipefail', 'umask 077',
+            'python standards/scripts/merge_conflict_github.py \\',
+            '  --repository "$TARGET_REPOSITORY" \\',
+            '  --prepare-limit 2 \\',
+            '  --output "$RUNNER_TEMP/conflict-reconciliation"',
+        ])
+
+    def test_actual_central_caller_has_only_the_reviewed_read_only_job(self):
+        self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)
+
     def test_consumer_pin_binds_workflow_and_source_without_secrets_or_pr_checkout(self):
         content = render('a' * 40, 'main')
         workflow = yaml.load(content, Loader=yaml.BaseLoader)
+        self.assert_observer_caller(workflow)
         job = workflow['jobs']['reconcile']
         self.assertTrue(job['uses'].endswith('@' + job['with']['standards_revision']))
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
@@ -38,6 +107,7 @@ class AutomationTests(unittest.TestCase):
 
     def test_reusable_source_checkout_is_central_and_token_is_read_only(self):
         workflow = self.load('reusable-merge-conflict-reconcile.yml')
+        self.assert_observer_reusable(workflow)
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         steps = workflow['jobs']['reconcile']['steps']
         checkouts = [step for step in steps if step.get('uses', '').startswith('actions/checkout@')]
@@ -51,6 +121,51 @@ class AutomationTests(unittest.TestCase):
             self.assertNotIn('github.event.pull_request.head', str(step))
             self.assertNotIn('${{', step.get('run', ''))
             self.assertNotIn('secrets.', str(step))
+
+    def test_caller_boundary_guard_rejects_privilege_or_source_mutations(self):
+        for central, source in ((True, self.load('merge-conflict-reconcile.yml')),
+                                (False, yaml.load(render('a' * 40, 'main'), Loader=yaml.BaseLoader))):
+            mutants = []
+            workflow = deepcopy(source)
+            workflow['jobs']['unreviewed'] = {'runs-on': 'ubuntu-24.04', 'steps': [{'run': 'true'}]}
+            mutants.append(workflow)
+            workflow = deepcopy(source)
+            workflow['permissions']['contents'] = 'write'
+            mutants.append(workflow)
+            workflow = deepcopy(source)
+            workflow['jobs']['reconcile']['secrets'] = 'inherit'
+            mutants.append(workflow)
+            workflow = deepcopy(source)
+            workflow['jobs']['reconcile']['permissions'] = {'contents': 'write'}
+            mutants.append(workflow)
+            workflow = deepcopy(source)
+            workflow['jobs']['reconcile']['with']['standards_revision'] = '${{ github.event.pull_request.head.sha }}'
+            mutants.append(workflow)
+            for index, mutant in enumerate(mutants):
+                with self.subTest(central=central, mutation=index), self.assertRaises(AssertionError):
+                    self.assert_observer_caller(mutant, central=central)
+
+    def test_reusable_boundary_guard_rejects_untrusted_execution_and_escalation(self):
+        source = self.load('reusable-merge-conflict-reconcile.yml')
+        mutants = []
+        workflow = deepcopy(source)
+        workflow['jobs']['reconcile']['steps'].append({'uses': 'actions/download-artifact@' + 'b' * 40})
+        mutants.append(workflow)
+        workflow = deepcopy(source)
+        workflow['jobs']['reconcile']['steps'][1]['with']['ref'] = '${{ github.event.pull_request.head.sha }}'
+        mutants.append(workflow)
+        workflow = deepcopy(source)
+        workflow['jobs']['reconcile']['permissions'] = {'contents': 'write'}
+        mutants.append(workflow)
+        workflow = deepcopy(source)
+        workflow['jobs']['reconcile']['steps'][2]['uses'] = 'actions/cache@' + 'b' * 40
+        mutants.append(workflow)
+        workflow = deepcopy(source)
+        workflow['jobs']['reconcile']['steps'][3]['run'] += '\npython untrusted.py\n'
+        mutants.append(workflow)
+        for index, mutant in enumerate(mutants):
+            with self.subTest(mutation=index), self.assertRaises(AssertionError):
+                self.assert_observer_reusable(mutant)
 
     def test_public_queue_writer_only_runs_trusted_main_and_never_pr_context(self):
         workflow = self.load('estate-merge-conflicts.yml')

@@ -96,6 +96,19 @@ and the central reconciliation workflow. The wildcard catches newly added or
 renamed CI workflows as metadata-only wakeups; it never consumes their artifacts
 or uses their success to approve a proposal.
 
+The two trigger lines carry narrow `dangerous-triggers` exceptions following a
+source-to-sink review. These are deliberately retained risky event types, not a
+general declaration that the triggers are safe. Each caller has exactly one
+reusable job, read-only contents/PR permissions and no forwarded secrets. Only
+the immutable central source can execute; consumer objects are data in a fresh
+bare Git store. The reusable workflow does not download triggering-run artifacts,
+restore caches or run consumer code. Workflow regression tests cover the actual
+central caller and generated callers, and reject additional jobs, write
+permissions, inherited secrets, PR-head source selection and artifact downloads.
+Any future writer, executor, cache or input change requires a new boundary review.
+The exceptions are restricted to these two lines; unrelated findings remain
+subject to their existing security gates.
+
 `pull_request` does not run while a PR has conflicts. Metadata-only
 `pull_request_target` can cover that case when the effective repository event
 policy permits it. GitHub's documented default-policy enforcement for affected
@@ -160,3 +173,5 @@ or model qualification evidence.
 - [Secure pull_request_target use](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
 - [Git merge-tree](https://git-scm.com/docs/git-merge-tree)
 - [GitHub Git-reference updates](https://docs.github.com/en/rest/git/refs#update-a-reference)
+- [Zizmor dangerous-trigger audit](https://docs.zizmor.sh/audits/#dangerous-triggers)
+- [Zizmor scoped ignore comments](https://docs.zizmor.sh/usage/#with-comments)

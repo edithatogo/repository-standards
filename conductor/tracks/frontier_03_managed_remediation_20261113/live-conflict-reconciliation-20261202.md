@@ -45,6 +45,13 @@ unavailable pages, cursor cycles, private-data refusal and queue races. Workflow
 tests cover immutable shared source, read-only consumer tokens and trusted-main
 queue publication.
 
+The PR-target and workflow-run trigger exceptions were independently reviewed
+against the exact source blobs. They retain only metadata wakeups and are scoped
+to their individual trigger lines. Mutation regressions lock both callers and
+the reusable job against added execution, secret forwarding, permission
+escalation, PR-selected source and triggering-run artifact consumption. No
+unrelated security finding or enforcement policy is suppressed.
+
 Canonical CPython 3.15.2, the hash-locked tooling installation and full repository
 tests are required before source acceptance. Hosted source/receiving checks and
 actual scheduled/event observations are recorded on the delivery PR rather than
