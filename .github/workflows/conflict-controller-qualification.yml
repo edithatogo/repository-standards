@@ -12,8 +12,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pull-requests: read
+  contents: read # Fetch reviewed source and immutable public queue objects.
+  pull-requests: read # Observe current public PR metadata without modification.
 
 concurrency:
   group: conflict-controller-qualification-${{ github.event.pull_request.number || github.ref }}
@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   live-public-discovery:
+    name: live-public-discovery
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -30,6 +31,51 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.2'
+      - name: Qualify immutable public queue loading without persistence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=scripts python - <<'PYTHON'
+          import json
+          import os
+          import time
+          from pathlib import Path
+          from merge_conflict_controller import ControllerError, canonical, digest
+          from merge_conflict_github import API, CENTRAL, QueueStore, source_identity
+
+          report = {
+              'schema_version': 1, 'controller_source_identity': source_identity(),
+              'source_revision': os.environ['GITHUB_SHA'],
+              'run_id': int(os.environ['GITHUB_RUN_ID']),
+              'run_attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'queue_loaded': False, 'write_authorized': False,
+              'merge_authorized': False, 'model_execution': False,
+          }
+          api = API(os.environ['GH_TOKEN'])
+          api.deadline = min(api.deadline, time.monotonic() + 90)
+          try:
+              store = QueueStore(api, CENTRAL)
+              state = store.load()
+              if store.head is None:
+                  raise ControllerError('qualification_queue_unavailable')
+              report.update(
+                  queue_loaded=True, queue_commit=store.head,
+                  canonical_state_bytes=len(canonical(state)), state_sha256=digest(state),
+                  records=len(state['items']), charged_record_sha256={
+                      key: digest(item) for key, item in state['items'].items()
+                      if item['attempts'] or item['fingerprints'] or 'prepared_result' in item},
+              )
+          except ControllerError as error:
+              report['error'] = str(error)
+          report['api_requests'] = api.calls
+          output = Path(os.environ['RUNNER_TEMP']) / 'conflict-queue-load.json'
+          with output.open('x', encoding='utf-8') as stream:
+              json.dump(report, stream, sort_keys=True)
+              stream.write('\n')
+          raise SystemExit(0 if report['queue_loaded'] else 2)
+          PYTHON
       - name: Qualify live public discovery without proposal execution or publication
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,6 +90,8 @@ jobs:
         if: always()
         with:
           name: conflict-discovery-qualification-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/conflict-discovery-qualification/summary.json
+          path: |
+            ${{ runner.temp }}/conflict-discovery-qualification/summary.json
+            ${{ runner.temp }}/conflict-queue-load.json
           if-no-files-found: error
           retention-days: 14
