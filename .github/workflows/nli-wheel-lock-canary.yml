@@ -1,4 +1,4 @@
-name: NLI candidate wheel lock canary
+name: NLI isolated model load canary
 
 on:
   pull_request:
@@ -10,6 +10,24 @@ on:
       - 'tests/test_nli_wheel_lock_candidate.py'
       - 'tooling/nli-runtime-pins.txt'
       - 'tooling/nli-runtime-candidate.lock'
+      - 'scripts/nli_model_load_canary.py'
+      - 'scripts/nli_model_load_probe.py'
+      - 'scripts/nli_model_load_evidence.py'
+      - 'scripts/nli_asset_snapshot.py'
+      - 'scripts/nli_asset_preflight.py'
+      - 'scripts/nli_asset_evidence.py'
+      - 'scripts/integration_model_benchmark.py'
+      - 'scripts/runtime_isolation_canary.py'
+      - 'scripts/attested_evidence.py'
+      - 'scripts/inventory_coverage.py'
+      - 'scripts/bounded_process.py'
+      - 'tooling/integration-model.sha256'
+      - 'tooling/nli-asset-pointers.sha256'
+      - '.github/workflows/nli-asset-preflight.yml'
+      - 'tests/test_nli_model_load_probe.py'
+      - 'tests/test_nli_model_load_canary.py'
+      - 'tests/test_nli_model_load_evidence.py'
+      - 'tests/test_nli_model_load_workflow.py'
   push:
     branches: [main]
     paths:
@@ -20,6 +38,24 @@ on:
       - 'tests/test_nli_wheel_lock_candidate.py'
       - 'tooling/nli-runtime-pins.txt'
       - 'tooling/nli-runtime-candidate.lock'
+      - 'scripts/nli_model_load_canary.py'
+      - 'scripts/nli_model_load_probe.py'
+      - 'scripts/nli_model_load_evidence.py'
+      - 'scripts/nli_asset_snapshot.py'
+      - 'scripts/nli_asset_preflight.py'
+      - 'scripts/nli_asset_evidence.py'
+      - 'scripts/integration_model_benchmark.py'
+      - 'scripts/runtime_isolation_canary.py'
+      - 'scripts/attested_evidence.py'
+      - 'scripts/inventory_coverage.py'
+      - 'scripts/bounded_process.py'
+      - 'tooling/integration-model.sha256'
+      - 'tooling/nli-asset-pointers.sha256'
+      - '.github/workflows/nli-asset-preflight.yml'
+      - 'tests/test_nli_model_load_probe.py'
+      - 'tests/test_nli_model_load_canary.py'
+      - 'tests/test_nli_model_load_evidence.py'
+      - 'tests/test_nli_model_load_workflow.py'
   workflow_dispatch:
 
 permissions:
@@ -35,7 +71,10 @@ jobs:
       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
       || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 22
+    outputs:
+      archive-id: ${{ steps.load_archive.outputs.artifact-id }}
+      archive-digest: ${{ steps.load_archive.outputs.artifact-digest }}
     env:
       IMAGE: docker.io/library/python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
     steps:
@@ -49,6 +88,10 @@ jobs:
         run: |
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_wheel_lock_candidate.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_runtime_import_probe.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_asset_snapshot.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_probe.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_canary.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_evidence.py -v
       - name: Acquire exact CPU image and public binary wheels
         run: |
           set -euo pipefail
@@ -151,10 +194,95 @@ jobs:
           python -I scripts/nli_runtime_import_probe.py verify --root "$RUNNER_TEMP/nli-installed" \
             --lock tooling/nli-runtime-candidate.lock --report "$RUNNER_TEMP/nli-import-raw.json" \
             > "$RUNNER_TEMP/nli-evidence/import-qualification.json"
+      - name: Load the verified model offline and measure native resources
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/nli-load-parent"
+          name="nli-load-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          cleanup() {
+            status=$?
+            trap - EXIT
+            timeout --kill-after=5 15 docker rm -f "$name" >/dev/null 2>&1 || true
+            timeout --kill-after=5 15 docker ps -aq --filter "name=^/$name$" > "$RUNNER_TEMP/nli-load-cleanup.txt" || exit 2
+            test ! -s "$RUNNER_TEMP/nli-load-cleanup.txt" || exit 2
+            exit "$status"
+          }
+          trap cleanup EXIT
+          (ulimit -f 128; env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            timeout --kill-after=5 420 python -B scripts/nli_model_load_canary.py \
+            --revision "$GITHUB_SHA" --temp-parent "$RUNNER_TEMP/nli-load-parent" \
+            --installed "$RUNNER_TEMP/nli-installed" --container-name "$name" \
+            > "$RUNNER_TEMP/nli-model-load.json")
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: load_archive
+        if: always()
+        with:
+          name: nli-model-load-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nli-model-load.json
+          retention-days: 30
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: nli-wheel-lock-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/nli-evidence/
           retention-days: 90
+          if-no-files-found: error
+
+  attest:
+    if: github.ref == 'refs/heads/main'
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.candidate.outputs.archive-digest }}
+          subject-name: nli-model-load-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          create-storage-record: false
+
+  verify:
+    if: github.ref == 'refs/heads/main'
+    needs: [candidate, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Authenticate the exact producer and load-only receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+          ARTIFACT_ID: ${{ needs.candidate.outputs.archive-id }}
+          ARCHIVE_SHA256: ${{ needs.candidate.outputs.archive-digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          timeout --kill-after=5 360 python -B scripts/nli_model_load_evidence.py \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$REPOSITORY_ID" \
+            --revision "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --artifact-id "$ARTIFACT_ID" --sha256 "$ARCHIVE_SHA256" \
+            > "$RUNNER_TEMP/nli-model-load-verification.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: nli-model-load-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nli-model-load-verification.json
+          retention-days: 30
           if-no-files-found: error

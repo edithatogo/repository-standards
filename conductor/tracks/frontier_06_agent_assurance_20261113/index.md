@@ -10,6 +10,8 @@ Status: **Containment correction and synthetic model planning received; model ex
 - [Central installation and multimodal context refinement](../frontier_03_managed_remediation_20261113/multimodal-context-refinement-20261202.md)
 - [Explicit central batch preparation](../frontier_03_managed_remediation_20261113/central-conflict-batches-20261202.md)
 - [Exact MiniLM acquisition and signed receipt](nli-asset-snapshot-20261202.md)
+- [Fixed MiniLM loading and resource qualification](nli-model-load-canary.md)
+- [MiniLM source review and complete Docling 500M asset closure](nli-model-source-review.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -46,6 +48,14 @@ the F01/F02 prerequisites to [#24](https://github.com/edithatogo/repository-stan
 remain held; consumer rollout is still explicit and opt-in.
 
 ## Subsequent reception and scheduled readiness
+
+[PR #266](https://github.com/edithatogo/repository-standards/pull/266) received at
+`c1dbed53db94e0aaa8df1cdce7de886aa878b79c`; its
+[main-run acquisition, signing and verification](https://github.com/edithatogo/repository-standards/actions/runs/46778353940)
+all succeeded. The next scoped increment combines those exact assets with the
+frozen runtime for load-only native resource qualification. Inference, production
+admission and the distinct historical security-service clearance remain held.
+Its implementation and evidence boundaries are in the linked load-canary record.
 
 [PR #263](https://github.com/edithatogo/repository-standards/pull/263) received
 the multimodal planner at `fb45941f5c52e5d3a867a26a16d1b005e50c559c`.

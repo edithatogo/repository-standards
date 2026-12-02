@@ -37,6 +37,16 @@ with its unchanged source closure; no new runtime or Hugging Face compute job is
 provisioned. Hosted acquisition and receiving-main authentication are required
 before this increment can claim provider acceptance.
 
+The [fixed model-load increment](nli-model-load-canary.md) now joins the verified
+snapshot and frozen runtime in the existing wheel canary. It constructs only the
+CPU session and tokenizer, observes native resources, verifies cleanup and
+authenticates a separate source/run/attempt-bound receipt. The
+[source review](nli-model-source-review.md) replaces unspecified lineage with
+exact publisher declarations and their limits; it also enumerates Docling 500M's
+complete seven-file runtime bundle. This is technical loading evidence, not
+inference, task evaluation, model promotion or a replacement security-service
+receipt. The legacy inference hold and all six model-authority gates remain.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.

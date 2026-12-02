@@ -105,6 +105,59 @@ class SnapshotFixtureTests(unittest.TestCase):
     def run_snapshot(self, **changes):
         return snapshot.run(**{'revision': self.revision, 'temp_parent': self.parent, **changes})
 
+    def test_trusted_consumer_sees_only_verified_live_snapshot_then_cleanup(self):
+        seen = []
+
+        def consume(path):
+            seen.append(path)
+            self.assertEqual(snapshot.verifier.verify_assets(path),
+                             {item['snapshot_name']: item['sha256'] for item in self.files})
+            self.assertTrue(path.is_dir())
+
+        receipt = self.run_snapshot(_consume_verified=consume)
+        self.assertEqual(receipt['disposition'], 'verified_and_released')
+        self.assertEqual(len(seen), 1)
+        self.assertFalse(seen[0].exists())
+        self.assertFalse(receipt['model_executed'])
+
+    def test_failed_consumer_still_releases_snapshot_and_cannot_qualify(self):
+        seen = []
+
+        def consume(path):
+            seen.append(path)
+            raise TimeoutError('private runtime output must not escape')
+
+        receipt = self.run_snapshot(_consume_verified=consume)
+        self.assertEqual(receipt['disposition'], 'failed')
+        self.assertEqual(receipt['reason'], 'asset_snapshot_failed')
+        self.assertTrue(receipt['snapshot_released'])
+        self.assertFalse(receipt['model_retained'])
+        self.assertFalse(seen[0].exists())
+
+    def test_bad_assets_prevent_consumer_and_mutated_assets_cannot_qualify(self):
+        calls = []
+        self.changes['tokenizer.json'] = b'altered'
+        receipt = self.run_snapshot(_consume_verified=calls.append)
+        self.assertEqual(receipt['disposition'], 'failed')
+        self.assertEqual(calls, [])
+        self.changes.clear()
+
+        def consume(path):
+            (path / 'tokenizer.json').write_bytes(b'altered after verification')
+
+        receipt = self.run_snapshot(_consume_verified=consume)
+        self.assertEqual(receipt['disposition'], 'failed')
+        self.assertTrue(receipt['snapshot_released'])
+
+    def test_consumer_cannot_replace_the_acquisition_sources(self):
+        original = snapshot.source_hashes()
+        changed = dict(original, **{'scripts/nli_asset_snapshot.py': 'b' * 64})
+        with patch.object(snapshot, 'source_hashes', side_effect=[original, changed]):
+            receipt = self.run_snapshot(_consume_verified=lambda path: None)
+        self.assertEqual(receipt['disposition'], 'failed')
+        self.assertEqual(receipt['reason'], 'source_changed')
+        self.assertTrue(receipt['snapshot_released'])
+
     def assert_failed_and_released(self, result):
         self.assertEqual(result['disposition'], 'failed')
         self.assertFalse(result['assets_verified'])

@@ -56,14 +56,14 @@ def _shape(value, fields):
     return type(value) is dict and set(value) == set(fields)
 
 
-def _workflow(value):
+def _workflow(value, *, workflow=WORKFLOW):
     _require(isinstance(value, dict) and _id(value.get('id'))
-             and value.get('path') == WORKFLOW and value.get('state') == 'active',
+             and value.get('path') == workflow and value.get('state') == 'active',
              'workflow_identity')
     return value['id']
 
 
-def _run(value, *, workflow_id, revision, run_id, run_attempt):
+def _run(value, *, workflow_id, revision, run_id, run_attempt, workflow=WORKFLOW):
     _require(isinstance(value, dict), 'run_identity')
     for field in ('repository', 'head_repository'):
         repo = value.get(field)
@@ -72,7 +72,7 @@ def _run(value, *, workflow_id, revision, run_id, run_attempt):
                  'run_identity')
     _require(all(_id(value.get(key)) for key in ('id', 'run_attempt', 'workflow_id'))
              and value['id'] == run_id and value['run_attempt'] == run_attempt
-             and value['workflow_id'] == workflow_id and value.get('path') == WORKFLOW
+             and value['workflow_id'] == workflow_id and value.get('path') == workflow
              and value.get('head_sha') == revision and value.get('head_branch') == 'main'
              and value.get('event') in ('push', 'workflow_dispatch'), 'run_identity')
     _require((value.get('status') == 'in_progress' and value.get('conclusion') is None)
@@ -80,7 +80,7 @@ def _run(value, *, workflow_id, revision, run_id, run_attempt):
              'run_not_eligible')
 
 
-def _jobs(value, *, revision, run_id, run_attempt):
+def _jobs(value, *, revision, run_id, run_attempt, producer_jobs=('preflight', 'attest')):
     _require(isinstance(value, dict), 'jobs_incomplete')
     count, jobs = value.get('total_count'), value.get('jobs')
     _require(type(count) is int and 2 <= count <= MAX_JOBS
@@ -92,17 +92,17 @@ def _jobs(value, *, revision, run_id, run_attempt):
                  and isinstance(job.get('name'), str) and 0 < len(job['name']) <= 100
                  for job in jobs)
              and len({job['id'] for job in jobs}) == count, 'job_identity')
-    for name in ('preflight', 'attest'):
+    for name in producer_jobs:
         selected = [job for job in jobs if job['name'] == name]
         _require(len(selected) == 1 and selected[0].get('status') == 'completed'
                  and selected[0].get('conclusion') == 'success', 'producer_job_unsuccessful')
 
 
-def _artifact(value, *, revision, run_id, run_attempt, artifact_id, sha256):
+def _artifact(value, *, revision, run_id, run_attempt, artifact_id, sha256, artifact_prefix='nli-asset-preflight'):
     _require(isinstance(value, dict), 'artifact_identity')
     run = value.get('workflow_run')
     _require(_id(value.get('id')) and value['id'] == artifact_id
-             and value.get('name') == f'nli-asset-preflight-{run_id}-{run_attempt}'
+             and value.get('name') == f'{artifact_prefix}-{run_id}-{run_attempt}'
              and value.get('expired') is False
              and type(value.get('size_in_bytes')) is int and 0 < value['size_in_bytes'] <= MAX_ARCHIVE
              and value.get('digest') == 'sha256:' + sha256
@@ -127,15 +127,15 @@ def _nonfinite(_):
     raise EvidenceError('nonfinite_json')
 
 
-def _read_archive(raw):
+def _read_archive(raw, *, members=MEMBERS):
     """Read two regular JSON members in memory; never extract archive paths."""
     _require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_ARCHIVE, 'archive_size')
     result = {}
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             entries = archive.infolist()
-            _require(len(entries) == len(MEMBERS)
-                     and {entry.filename for entry in entries} == set(MEMBERS), 'archive_inventory')
+            _require(len(entries) == len(members)
+                     and {entry.filename for entry in entries} == set(members), 'archive_inventory')
             for entry in entries:
                 _require(entry.orig_filename == entry.filename and not entry.is_dir()
                          and not entry.flag_bits & 1 and not entry.external_attr & 0x10
@@ -189,29 +189,38 @@ def _metadata(value):
     return hashlib.sha256(snapshot.canonical_json(minilm)).hexdigest()
 
 
-def verify_snapshot(get, download, authenticate, *, repository, repository_id, revision,
-                    run_id, run_attempt, artifact_id, sha256):
-    """Authenticate exact provider bytes before validating any payload claims."""
+def verify_archive(get, download, authenticate, validate, *, repository, repository_id, revision,
+                   run_id, run_attempt, artifact_id, sha256, workflow=WORKFLOW,
+                   producer_jobs=('preflight', 'attest'), artifact_prefix='nli-asset-preflight', members=MEMBERS):
+    """Shared authentication, bounded parsing and fresh recheck for fixed consumers.
+
+    Policy arguments are supplied by reviewed code, never receipt or CLI inputs.
+    Only the two exact repository-owned canaries are supported.
+    """
+    policy = (workflow, producer_jobs, artifact_prefix, members)
+    _require(policy in ((WORKFLOW, ('preflight', 'attest'), 'nli-asset-preflight', MEMBERS),
+                        ('.github/workflows/nli-wheel-lock-canary.yml', ('candidate', 'attest'),
+                         'nli-model-load', ('nli-model-load.json',))), 'unsupported_evidence_policy')
     _require(repository == REPOSITORY and type(repository_id) is int and repository_id == REPOSITORY_ID
              and _matches(revision, r'[0-9a-f]{40}') and _matches(sha256, r'[0-9a-f]{64}')
              and all(_id(value) for value in (run_id, run_attempt, artifact_id)), 'invalid_trusted_context')
     prefix = f'repos/{repository}/actions'
-    workflow_id = _workflow(get(f'{prefix}/workflows/{WORKFLOW.rsplit("/", 1)[1]}', {}))
+    workflow_id = _workflow(get(f'{prefix}/workflows/{workflow.rsplit("/", 1)[1]}', {}), workflow=workflow)
     run_context = dict(revision=revision, run_id=run_id, run_attempt=run_attempt)
-    artifact_context = dict(run_context, artifact_id=artifact_id, sha256=sha256)
+    artifact_context = dict(run_context, artifact_id=artifact_id, sha256=sha256, artifact_prefix=artifact_prefix)
     run_path = f'{prefix}/runs/{run_id}'
     jobs_path = f'{run_path}/attempts/{run_attempt}/jobs'
     artifact_path = f'{prefix}/artifacts/{artifact_id}'
     run = get(run_path, {})
-    _run(run, workflow_id=workflow_id, **run_context)
-    _jobs(get(jobs_path, {'per_page': 100, 'page': 1}), **run_context)
+    _run(run, workflow_id=workflow_id, workflow=workflow, **run_context)
+    _jobs(get(jobs_path, {'per_page': 100, 'page': 1}), producer_jobs=producer_jobs, **run_context)
     size = _artifact(get(artifact_path, {}), **artifact_context)
     raw = download(f'{artifact_path}/zip', MAX_ARCHIVE)
     _require(isinstance(raw, bytes) and len(raw) == size and 0 < len(raw) <= MAX_ARCHIVE, 'archive_size')
     _require(hashlib.sha256(raw).hexdigest() == sha256, 'archive_digest_mismatch')
     try:
         verified = authenticate(raw, expected_digest=sha256, producer_repository=repository,
-                                producer_revision=revision, workflow=WORKFLOW.rsplit('/', 1)[1],
+                                producer_revision=revision, workflow=workflow.rsplit('/', 1)[1],
                                 expected_run_id=run_id, expected_run_attempt=run_attempt)
     except ValueError:
         raise EvidenceError('asset_attestation_unverified') from None
@@ -219,27 +228,38 @@ def verify_snapshot(get, download, authenticate, *, repository, repository_id, r
              and verified.get('producer_run_verified') is True and verified.get('artifact_sha256') == sha256,
              'asset_attestation_unverified')
 
-    receipts = _read_archive(raw)
-    metadata_digest = _metadata(receipts[MEMBERS[0]])
-    receipt = receipts[MEMBERS[1]]
-    try:
-        snapshot.validate_receipt(receipt, revision=revision, source_files_sha256=snapshot.source_hashes())
-    except ValueError:
-        raise EvidenceError('snapshot_receipt_invalid') from None
-    _require(receipt['metadata_receipt_sha256'] == metadata_digest, 'metadata_receipt_mismatch')
+    validate(_read_archive(raw, members=members))
 
     # A rerun or expired/replaced artifact cannot qualify using observations
     # made before signature verification. Success of the current verifier is
     # intentionally not a prerequisite for that verifier's own receipt.
     refreshed = get(run_path, {})
-    _run(refreshed, workflow_id=workflow_id, **run_context)
+    _run(refreshed, workflow_id=workflow_id, workflow=workflow, **run_context)
     _require(refreshed['event'] == run['event'], 'run_changed')
-    _jobs(get(jobs_path, {'per_page': 100, 'page': 1}), **run_context)
+    _jobs(get(jobs_path, {'per_page': 100, 'page': 1}), producer_jobs=producer_jobs, **run_context)
     _require(_artifact(get(artifact_path, {}), **artifact_context) == size, 'artifact_changed')
-    return {'schema_version': 1, 'scope': 'signed_nli_asset_snapshot', 'reason': None,
-            'producer_run_id': run_id, 'producer_run_attempt': run_attempt, 'producer_revision': revision,
+    return {'producer_run_id': run_id, 'producer_run_attempt': run_attempt, 'producer_revision': revision,
             'artifact_id': artifact_id, 'archive_sha256': sha256,
-            'producer_attestation_verified': True, 'producer_run_verified': True,
+            'producer_attestation_verified': True, 'producer_run_verified': True}
+
+
+def verify_snapshot(get, download, authenticate, *, repository, repository_id, revision,
+                    run_id, run_attempt, artifact_id, sha256):
+    """Authenticate exact provider bytes before validating any payload claims."""
+    def validate(receipts):
+        metadata_digest = _metadata(receipts[MEMBERS[0]])
+        receipt = receipts[MEMBERS[1]]
+        try:
+            snapshot.validate_receipt(receipt, revision=revision, source_files_sha256=snapshot.source_hashes())
+        except ValueError:
+            raise EvidenceError('snapshot_receipt_invalid') from None
+        _require(receipt['metadata_receipt_sha256'] == metadata_digest, 'metadata_receipt_mismatch')
+
+    binding = verify_archive(get, download, authenticate, validate, repository=repository,
+                             repository_id=repository_id, revision=revision, run_id=run_id,
+                             run_attempt=run_attempt, artifact_id=artifact_id, sha256=sha256)
+    return {'schema_version': 1, 'scope': 'signed_nli_asset_snapshot', 'reason': None,
+            **binding,
             'source_files_verified': True, 'asset_receipt_verified': True, **HOLDS}
 
 
