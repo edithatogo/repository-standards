@@ -139,6 +139,30 @@ def _connection(value, seen):
         raise ControllerError('incomplete_pagination') from None
 
 
+def _discovery_page(api, query, variables, *, phase, shapes):
+    """Reduce a timed-out read at the same cursor; never accept partial data.
+
+    Each shape still uses API's finite read retries and shared request/time/byte
+    budgets. Authentication, rate limits, malformed data and GraphQL errors do
+    not authorize a smaller-query retry. No identifiers enter diagnostics.
+    """
+    for index, shape in enumerate(shapes):
+        previous = getattr(api, 'discovery_progress', {})
+        api.discovery_progress = {
+            'phase': phase, **shape,
+            'responses_received': previous.get('responses_received', 0),
+            'page_reductions': previous.get('page_reductions', 0) + (index > 0),
+        }
+        try:
+            data = api.graphql(query, {**variables, **shape})
+        except TransportError as error:
+            if error.status not in (502, 503, 504) or index + 1 == len(shapes):
+                raise
+        else:
+            api.discovery_progress['responses_received'] += 1
+            return data
+
+
 def _pull_pages(api, repository, first=None):
     owner, name = require_repo(repository['nameWithOwner']).split('/')
     cursor, seen, observations, numbers = None, set(), [], set()
@@ -146,10 +170,12 @@ def _pull_pages(api, repository, first=None):
         if first is not None:
             connection, first = first, None
         else:
-            query = ('query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){'
-                     'pullRequests(first:25,states:OPEN,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){'
+            query = ('query($owner:String!,$name:String!,$cursor:String,$page_size:Int!){repository(owner:$owner,name:$name){'
+                     'pullRequests(first:$page_size,states:OPEN,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){'
                      'nodes{' + PR_FIELDS + '}' + PAGE_FIELDS + '}}}')
-            data = api.graphql(query, {'owner': owner, 'name': name, 'cursor': cursor})
+            data = _discovery_page(api, query, {'owner': owner, 'name': name, 'cursor': cursor},
+                                   phase='pull_requests',
+                                   shapes=tuple({'page_size': size} for size in (25, 5, 1)))
             connection = data['repository']['pullRequests']
         nodes, cursor = _connection(connection, seen)
         for node in nodes:
@@ -178,12 +204,15 @@ def discover(api, *, repository=None, owner=None):
     if type(owner) is not str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}', owner):
         raise ControllerError('invalid_owner')
     repos, ids, seen, cursor, total = [], set(), set(), None, 0
-    query = ('query($owner:String!,$cursor:String){user(login:$owner){repositories(first:5,after:$cursor,'
+    query = ('query($owner:String!,$cursor:String,$page_size:Int!,$initial_pr_size:Int!){user(login:$owner){repositories(first:$page_size,after:$cursor,'
              'ownerAffiliations:[OWNER],privacy:PUBLIC,orderBy:{field:NAME,direction:ASC}){nodes{'
-             + REPO_FIELDS + ' pullRequests(first:25,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){'
+             + REPO_FIELDS + ' pullRequests(first:$initial_pr_size,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){'
              'nodes{' + PR_FIELDS + '}' + PAGE_FIELDS + '}}' + PAGE_FIELDS + '}}}')
     while True:
-        data = api.graphql(query, {'owner': owner, 'cursor': cursor})
+        data = _discovery_page(api, query, {'owner': owner, 'cursor': cursor},
+                               phase='repositories', shapes=tuple(
+                                   {'page_size': repos, 'initial_pr_size': prs}
+                                   for repos, prs in ((5, 25), (2, 5), (1, 1))))
         nodes, cursor = _connection(data['user']['repositories'], seen)
         for repo in nodes:
             require_repo(repo['nameWithOwner'])
@@ -533,6 +562,8 @@ def _run(args):
             report['http_status'] = error.status
         if api is not None:
             report['api_requests'] = api.calls
+    if api is not None and hasattr(api, 'discovery_progress'):
+        report['discovery_progress'] = api.discovery_progress
     if created_output:
         target = args.output / 'summary.json'
         with target.open('x', encoding='utf-8') as stream:

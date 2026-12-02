@@ -110,6 +110,20 @@ repository names or source are put into the public central queue. A public scan'
 `private_estate_coverage` remains false. Deferred PRs are reported individually;
 complete enumeration does not mean every conflict was processed or resolved.
 
+Discovery keeps normal pages small: five repositories with up to 25 PRs each,
+then 25 PRs per continuation. If the bounded read retries exhaust HTTP
+502/503/504 responses, the same unconsumed cursor is retried with smaller pages
+(repository/initial-PR pairs of 5/25, 2/5 and 1/1, or continuation pages of
+25/five/one PRs). This also covers a timeout in a repository's first PR page.
+A successful page advances the
+cursor normally; no repository or PR is skipped. All attempts share the existing
+160-request, ten-minute and transfer budgets. Authentication, rate-limit,
+malformed-response and GraphQL partial-result errors still stop the scan.
+Diagnostics report only the phase, page size, response count and reduction
+count. A failed smallest page or exhausted budget never becomes complete
+coverage. GitHub documents smaller queries as a response to
+[GraphQL timeouts and resource limits](https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api).
+
 The central job's contents-write permission is used only for its dedicated
 metadata branch. The implementation has no PR-ref update, merge, dispatch or
 model-execution operation. Per-repository jobs have only contents/PR reads.

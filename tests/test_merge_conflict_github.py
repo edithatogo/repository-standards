@@ -44,6 +44,98 @@ class FakeAPI:
 
 
 class DiscoveryTests(unittest.TestCase):
+    def test_timeout_reduces_repository_page_at_same_cursor_without_losing_repositories(self):
+        repo, pr = fixture()
+        first = dict(repo, pullRequests=connection([pr]))
+        second = dict(repo, databaseId=13, nameWithOwner='owner/second', pullRequests=connection([]))
+        third = dict(repo, databaseId=14, nameWithOwner='owner/third', pullRequests=connection([]))
+        api = FakeAPI([
+            {'user': {'repositories': connection([first], 'repo-1')}},
+            TransportError('api_unavailable', 502),
+            TransportError('api_unavailable', 504),
+            {'user': {'repositories': connection([second], 'repo-2')}},
+            {'user': {'repositories': connection([third])}},
+        ])
+        rows = discover(api, owner='owner')
+        self.assertEqual({row['databaseId'] for row in rows}, {12, 13, 14})
+        self.assertEqual([call[1]['page_size'] for call in api.calls], [5, 5, 2, 1, 5])
+        self.assertEqual([call[1]['cursor'] for call in api.calls],
+                         [None, 'repo-1', 'repo-1', 'repo-1', 'repo-2'])
+        self.assertEqual(api.discovery_progress, {
+            'phase': 'repositories', 'page_size': 5, 'initial_pr_size': 25,
+            'responses_received': 3, 'page_reductions': 2})
+
+    def test_timeout_in_first_nested_pr_page_reduces_both_fanouts_and_keeps_continuation(self):
+        repo, pr = fixture()
+        class FirstPageTimeout(FakeAPI):
+            def graphql(self, query, variables):
+                if 'user(login:' in query and variables.get('initial_pr_size', 25) > 5:
+                    self.calls.append((query, variables))
+                    raise TransportError('api_unavailable', 502)
+                return super().graphql(query, variables)
+        api = FirstPageTimeout([
+            {'user': {'repositories': connection([
+                dict(repo, pullRequests=connection([pr], 'remaining-prs'))])}},
+            {'repository': {'pullRequests': connection([dict(pr, number=2)])}},
+        ])
+        rows = discover(api, owner='owner')
+        self.assertEqual([row['number'] for row in rows[0]['observations']], [1, 2])
+        self.assertEqual([(call[1]['page_size'], call[1]['initial_pr_size'])
+                          for call in api.calls[:2]], [(5, 25), (2, 5)])
+        self.assertTrue(all('pullRequests(first:$initial_pr_size' in call[0]
+                            for call in api.calls[:2]))
+        self.assertEqual(api.calls[2][1]['cursor'], 'remaining-prs')
+
+    def test_timeout_reduces_nested_pr_page_and_resumes_complete_pagination(self):
+        repo, pr = fixture()
+        first = dict(repo, pullRequests=connection([pr], 'pr-1'))
+        api = FakeAPI([
+            {'user': {'repositories': connection([first])}},
+            TransportError('api_unavailable', 502),
+            TransportError('api_unavailable', 503),
+            {'repository': {'pullRequests': connection([dict(pr, number=2)], 'pr-2')}},
+            {'repository': {'pullRequests': connection([dict(pr, number=3)])}},
+        ])
+        rows = discover(api, owner='owner')
+        self.assertEqual([row['number'] for row in rows[0]['observations']], [1, 2, 3])
+        self.assertEqual([call[1]['page_size'] for call in api.calls], [5, 25, 5, 1, 25])
+        self.assertEqual([call[1]['cursor'] for call in api.calls[1:]],
+                         ['pr-1', 'pr-1', 'pr-1', 'pr-2'])
+        self.assertEqual(api.discovery_progress['page_reductions'], 2)
+
+    def test_exhausted_smallest_page_fails_instead_of_reporting_partial_coverage(self):
+        api = FakeAPI([TransportError('api_unavailable', 502) for _ in range(3)])
+        with self.assertRaises(TransportError) as caught:
+            discover(api, owner='owner')
+        self.assertEqual(caught.exception.status, 502)
+        self.assertEqual([call[1]['page_size'] for call in api.calls], [5, 2, 1])
+        self.assertEqual(api.discovery_progress, {
+            'phase': 'repositories', 'page_size': 1, 'initial_pr_size': 1,
+            'responses_received': 0, 'page_reductions': 2})
+
+    def test_page_reduction_does_not_retry_access_rate_limit_or_invalid_data_errors(self):
+        errors = [TransportError('api_unavailable', status) for status in (400, 401, 403, 404, 429)]
+        errors += [TransportError(code) for code in ('api_budget', 'api_bytes_budget', 'graphql_incomplete')]
+        for error in errors:
+            with self.subTest(error=str(error), status=error.status):
+                api = FakeAPI([error])
+                with self.assertRaises(TransportError):
+                    discover(api, owner='owner')
+                self.assertEqual(len(api.calls), 1)
+                self.assertEqual(api.discovery_progress['page_reductions'], 0)
+
+    def test_page_reduction_shares_transport_request_budget(self):
+        class FailingOpener:
+            def open(self, request, timeout):
+                raise urllib.error.HTTPError(request.full_url, 502, 'fixture', {}, None)
+        api = API('test-token', opener=FailingOpener())
+        with patch('merge_conflict_github.MAX_REQUESTS', 4), patch('merge_conflict_github.time.sleep'):
+            with self.assertRaisesRegex(TransportError, 'api_budget'):
+                discover(api, owner='owner')
+        self.assertEqual(api.calls, 4)
+        self.assertEqual(api.discovery_progress['page_size'], 2)
+        self.assertEqual(api.discovery_progress['page_reductions'], 1)
+
     def test_repository_pagination_and_nested_pr_pagination_both_complete(self):
         repo, pr = fixture()
         first = dict(repo, pullRequests=connection([pr], 'pr-page-2'))
