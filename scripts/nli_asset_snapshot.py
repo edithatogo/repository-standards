@@ -1,4 +1,4 @@
-"""Acquire, verify and release one fixed anonymous MiniLM snapshot; never load it.
+"""Acquire, verify and release one fixed anonymous MiniLM snapshot.
 
 The operator supplies an existing, exclusively owned temporary parent outside
 the checkout. The snapshot is private, exclusive and ephemeral. A receipt proves
@@ -347,8 +347,14 @@ def validate_receipt(value, *, revision, source_files_sha256):
         raise SnapshotError('invalid_snapshot_files') from None
 
 
-def run(*, revision, temp_parent):
-    """Live preflight, fixed streamed acquisition, canonical verification, cleanup."""
+def run(*, revision, temp_parent, _consume_verified=None):
+    """Acquire and release; a trusted in-process consumer may use the live snapshot.
+
+    No CLI option selects a consumer, command, asset or retention mode. The sole
+    production consumer is the fixed isolated load canary. It must return only
+    after its container is removed; acquisition itself imports no model runtime.
+    This receipt describes asset verification, not the consumer's qualification.
+    """
     result = _receipt(revision)
     parent_descriptor, descriptor, name = None, None, None
     created = []
@@ -379,6 +385,9 @@ def run(*, revision, temp_parent):
             raise SnapshotError('asset_verification_failed') from None
         _require(verified == {item['snapshot_name']: item['sha256'] for item in files}, 'asset_verification_failed')
         result['assets_verified'] = True
+        if _consume_verified is not None:
+            _consume_verified(parent / name)
+            _require(verifier.verify_assets(parent / name) == verified, 'asset_changed_after_consumer')
         _require(source_hashes() == sources, 'source_changed')
         result.update(disposition='verified_and_released', files=files, total_asset_bytes=TOTAL_ASSET_BYTES)
     except SnapshotError as error:

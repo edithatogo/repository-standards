@@ -154,6 +154,15 @@ as an admitted cache. A successful asset receipt does not enable the held
 benchmark, qualify runtime resources or admit an NLI model. See the
 [scope and receiving evidence](../conductor/tracks/frontier_06_agent_assurance_20261113/nli-asset-snapshot-20261202.md).
 
+The existing [runtime canary](../.github/workflows/nli-wheel-lock-canary.yml)
+also has a separate fixed model-loading stage. It constructs the CPU ONNX session
+and tokenizer in the frozen offline container, records actual load duration,
+process/container memory and observed limits, then verifies removal. It never
+calls inference. Its receipt has a separate main-only signer and authenticated
+consumer; successful loading grants no model authority. See the
+[load-only contract](../conductor/tracks/frontier_06_agent_assurance_20261113/nli-model-load-canary.md)
+and the [source review and complete seven-file Docling 500M inventory](../conductor/tracks/frontier_06_agent_assurance_20261113/nli-model-source-review.md).
+
 All twelve shortlisted cards declare Apache-2.0. That declaration is provenance,
 not a completed rights receipt. The embedding, reranker and 30B escalation have
 no selected exact weight artifact in this profile and consequently retain
