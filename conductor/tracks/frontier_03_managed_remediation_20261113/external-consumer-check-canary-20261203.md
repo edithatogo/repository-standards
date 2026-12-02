@@ -96,6 +96,41 @@ The real-verifier bridge's retained failing regression is 1,067 bytes, SHA-256
 The handoff manifest preserves these and the preceding failure/linter logs;
 their local digests bind bytes and do not authenticate a hosted producer.
 
+## Independent timeout-proof correction
+
+Independent review reproduced a delayed nonzero CLI exit being mistaken for a
+deadline: the initial supervisor accepted any generic process failure after
+1.8 seconds. A real child exiting with status 7 after 1.85 seconds therefore
+produced a false-positive timeout receipt through the Docker protocol seam.
+The original receipt has SHA-256
+`21abc61a67c10eabd941b87d503976cc6e7ad63812e94ba4db69750906660322`.
+
+The shared bounded transport now exposes `ProcessTimeout`, a subtype of its
+existing `ProcessError`, only when the monotonic deadline expires or the native
+wait raises `TimeoutExpired`. Existing callers still catch the base error. The
+external supervisor requires the distinct timeout outcome as well as elapsed
+time, the still-running owned container and successful cleanup. Delayed nonzero
+exits and output-cap failures cannot supply deadline evidence.
+
+The corrected focused transport, inventory, attestation, external and canary
+suite passes 57 tests in 3.564 seconds. Its log has SHA-256
+`70df4cb0d495245c97dda4ffa69f57aa78ff07b8d5494de859b0a4e19fce15fd`.
+Native transport regressions separately exercise a silent read timeout, an
+output-closed child that times out while waiting, an ordinary delayed nonzero
+exit and excess output; each child is reaped. The delayed-error external
+regression fails against the initial supervisor and passes after correction.
+The hosted job runs these transport tests and binds their source in its receipt.
+Its PR and main-push path filters also cover the transport test itself.
+
+The complete corrected suite first exposed the catalogue consumer's deliberate
+exact-blob check for the shared transport. Its reviewed producer pin is updated
+to the actual corrected transport blob
+`920ce8ee81d9bd5c15dbb5fa73e95926884c48eb`; the other five producer pins and all
+catalogue collection, admission and authority rules are unchanged. Existing
+catalogue callers catch the base `ProcessError`, so timeout failures retain
+their existing fixed refusal behavior. The stale-pin RED log is retained with
+SHA-256 `8b7a9c60208b2468b622a45506da603cf4ea62573e49cf5d54c134a7e4d88a4a`.
+
 The local environment has no Docker executable; no actual image pull,
 container execution or hosted qualification has been claimed. Fresh hosted
 execution of the committed source remains required and will upload a separate

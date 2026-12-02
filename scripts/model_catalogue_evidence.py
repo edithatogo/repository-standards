@@ -28,7 +28,7 @@ PRODUCER_PINS = {
     WORKFLOW: '7d48f5e4da93e9188c17d4e50c1c2d2710665948',
     'scripts/model_catalogue_watch.py': 'cb843cd671fb9ae2d82497c5ca2da8156fc6f861',
     'tests/test_model_catalogue_watch.py': '272cbc87b5264ea4a948c8addad1afcf5d35cce5',
-    'scripts/bounded_process.py': 'bf14b901894d96a36c4b8b956d19fdb2b563f4b0',
+    'scripts/bounded_process.py': '920ce8ee81d9bd5c15dbb5fa73e95926884c48eb',
     'scripts/model_candidate_review.py': 'dc2efee50d958fc2dc1ea76168bb9e6ac20fb114',
     'scripts/paired_maintenance_evaluation.py': '439044bfb1be025ecc52f6c8178a07388385ecfa',
 }

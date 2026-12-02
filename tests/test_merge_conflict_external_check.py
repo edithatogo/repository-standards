@@ -73,7 +73,7 @@ class DockerFixture:
         if args[0] == 'start':
             if self.item['Config']['Cmd'][-1] == '--deadline':
                 self.item['State'].update(Status='running', Running=True)
-                raise external.bounded_process.ProcessError('process_unavailable')
+                raise external.bounded_process.ProcessTimeout('process_timeout')
             self.item['State'].update(Status='exited', Running=False)
             raw = (self.view / 'inputs.json').read_bytes(); manifest = json.loads(raw)
             contents = {name: (self.view / name).read_bytes() for name in DATA}
@@ -293,6 +293,19 @@ class ExternalCheckBoundaryTests(unittest.TestCase):
             external.execute(external.capture(*fixture()), b'fixed checker bytes',
                              command=command, deadline=True, clock=lambda: next(clock))
         self.assertIsNone(command.item)
+
+    def test_delayed_command_failure_is_not_evidence_of_a_deadline(self):
+        fixture_command = DockerFixture()
+        def command(args, **kwargs):
+            if args[0] == 'start':
+                fixture_command.item['State'].update(Status='running', Running=True)
+                raise external.bounded_process.ProcessError('process_unavailable')
+            return fixture_command(args, **kwargs)
+        clock = iter([10.0, 11.86])
+        with self.assertRaises(external.bounded_process.ProcessError):
+            external.execute(external.capture(*fixture()), b'fixed checker bytes',
+                             command=command, deadline=True, clock=lambda: next(clock))
+        self.assertIsNone(fixture_command.item)
 
 
 if __name__ == '__main__':

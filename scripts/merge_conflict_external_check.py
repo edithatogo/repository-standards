@@ -29,6 +29,7 @@ CONTAINER_ENV = ('HOME=/tmp', 'TMPDIR=/tmp', 'PYTHONDONTWRITEBYTECODE=1',
 SOURCE_PATHS = tuple(sorted(set(canary.SOURCE_PATHS) | {
     'scripts/merge_conflict_external_check.py', 'scripts/merge_conflict_external_probe.py',
     'tests/test_merge_conflict_external_check.py',
+    'tests/test_bounded_process.py',
     '.github/workflows/merge-conflict-qualification.yml',
     'security/offline-ai/provision/base-images.json',
 }))
@@ -268,7 +269,7 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
                 refused = False
                 try:
                     command(['start', '--attach', identifier], timeout=2)
-                except bounded_process.ProcessError:
+                except bounded_process.ProcessTimeout:
                     refused = True
                 elapsed = clock() - start
                 require(refused and 1.8 <= elapsed < 15, 'deadline_not_observed')
