@@ -20,10 +20,11 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 from merge_conflict_controller import (ControllerError, canonical, digest, empty_state,
-    normalize, reconcile, require_repo, require_sha, rollout_priority, validate_state)
+    disposition, normalize, reconcile, require_repo, require_sha, rollout_priority, validate_state)
 
 
 MAX_RESPONSE = 4 * 1024 * 1024
@@ -212,6 +213,38 @@ def observe(api, snapshot):
     if fresh['repository_id'] != snapshot['repository_id'] or fresh['private'] != snapshot['private']:
         raise ControllerError('repository_identity_changed')
     return fresh
+
+
+def utc_day():
+    return datetime.now(timezone.utc).date().toordinal()
+
+
+def repository_order(snapshots, *, run_number, wakeup, focus_pr, limit):
+    """Rotate proposal slots without treating event metadata as authority.
+
+    Ordinary wakeups advance with the caller's run number. Daily catch-up uses a
+    separate day cursor, so skipped self-trigger runs cannot lock the run-number
+    sequence onto the same subset forever. There is no durable private ledger.
+    """
+    ordered = sorted(snapshots, key=lambda row: (row['mergeable'] != 'CONFLICTING', row['number']))
+    eligible = [row for row in ordered if disposition(row)[0] in ('prepare', 'deferred')]
+    others = [row for row in ordered if disposition(row)[0] not in ('prepare', 'deferred')]
+    daily = wakeup == 'schedule' or run_number is None
+    cursor = utc_day() if daily else run_number - 1
+    offset = (cursor * max(1, limit)) % len(eligible) if eligible else 0
+    selected = eligible[offset:] + eligible[:offset]
+    # Only a PR-target wakeup can nominate a PR, and only an actually discovered
+    # open PR participates. All controller eligibility/freshness checks remain.
+    focus = focus_pr if wakeup == 'pull_request_target' else None
+    if focus is not None:
+        selected = [row for row in selected if row['number'] == focus] + [
+            row for row in selected if row['number'] != focus]
+    return selected + others, {
+        'mode': 'daily_rotation' if daily else 'run_rotation',
+        'offset': offset, 'eligible_observations': len(eligible),
+        'focus_pr': focus if any(row['number'] == focus for row in selected) else None,
+        'durable_attempt_ledger': False,
+    }
 
 
 def _disk_bytes(root):
@@ -408,6 +441,10 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--persist-public-queue', action='store_true')
     parser.add_argument('--prepare-limit', type=int, default=MAX_PREPARE)
+    parser.add_argument('--run-number', type=int)
+    parser.add_argument('--wakeup', choices=('pull_request_target', 'push', 'workflow_run',
+                                           'workflow_dispatch', 'schedule'))
+    parser.add_argument('--focus-pr', type=lambda value: int(value) if value else None)
     args = parser.parse_args(argv)
     os.umask(0o077)
     created_output = False
@@ -423,6 +460,11 @@ def main(argv=None):
             raise ControllerError('unsafe_output')
         args.output.mkdir(mode=0o700)
         created_output = True
+        if (any(value is not None and not 1 <= value < 2**63
+                for value in (args.run_number, args.focus_pr))
+                or (args.public_owner and any(value is not None
+                    for value in (args.run_number, args.wakeup, args.focus_pr)))):
+            raise ControllerError('invalid_scheduling_context')
         api = API(os.environ.get('GH_TOKEN', ''))
         store = QueueStore(api, CENTRAL) if args.persist_public_queue else None
         state = store.load() if store else empty_state()
@@ -445,8 +487,14 @@ def main(argv=None):
             priority = rollout_priority(repo)[0]
             report['rollout'].append({'repository': repo['nameWithOwner'],
                                       'repository_id': repo['databaseId'], 'priority': priority})
-            for snapshot in sorted(repo['observations'], key=lambda row: (
-                    row['mergeable'] != 'CONFLICTING', row['number'])):
+            if args.repository:
+                observations, report['selection'] = repository_order(
+                    repo['observations'], run_number=args.run_number, wakeup=args.wakeup,
+                    focus_pr=args.focus_pr, limit=args.prepare_limit)
+            else:
+                observations = sorted(repo['observations'], key=lambda row: (
+                    row['mergeable'] != 'CONFLICTING', row['number']))
+            for snapshot in observations:
                 def candidate(current):
                     nonlocal remaining
                     if remaining == 0:

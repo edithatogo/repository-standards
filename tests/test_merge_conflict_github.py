@@ -3,13 +3,18 @@
 import base64
 import copy
 import io
+import json
+import tempfile
 import unittest
 import urllib.error
+from contextlib import redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from merge_conflict_controller import ControllerError, empty_state, normalize, reconcile
 from merge_conflict_github import (API, CENTRAL, MAX_RESPONSE, QueueStore, TransportError,
-    _connection, canonical, decode, discover, observe)
+    _connection, canonical, decode, discover, main, observe)
 from test_merge_conflict_controller import POLICY, fixture
 
 
@@ -92,6 +97,69 @@ class DiscoveryTests(unittest.TestCase):
         pr['state'] = 'CLOSED'
         with self.assertRaises(ControllerError):
             observe(FakeAPI([{'repository': dict(repo, pullRequest=pr)}]), snapshot)
+
+
+class RepositorySchedulingTests(unittest.TestCase):
+    def wakeup(self, *, run_number, event='workflow_run', focus=None, day=10000, held=()):
+        repo, pr = fixture()
+        snapshots = [normalize(repo, dict(pr, number=number, isDraft=number in held))
+                     for number in range(1, 6)]
+        repo = dict(repo, observations=snapshots)
+        prepared = []
+        def candidate(api, snapshot, output):
+            prepared.append(snapshot['number'])
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'e' * 40}
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'report'
+            argv = ['--repository', 'owner/project', '--output', str(output),
+                    '--prepare-limit', '2', '--run-number', str(run_number), '--wakeup', event]
+            if focus is not None:
+                argv += ['--focus-pr', str(focus)]
+            with patch('merge_conflict_github.API', return_value=SimpleNamespace(calls=0)), \
+                    patch('merge_conflict_github.discover', return_value=[repo]), \
+                    patch('merge_conflict_github.observe', side_effect=lambda api, snapshot: snapshot), \
+                    patch('merge_conflict_github.prepare', side_effect=candidate), \
+                    patch('merge_conflict_github.utc_day', return_value=day, create=True), \
+                    redirect_stdout(io.StringIO()):
+                code = main(argv)
+            return prepared, code, json.loads((output / 'summary.json').read_text())
+
+    def test_stateless_wakeups_rotate_beyond_the_first_two_prs(self):
+        prepared = []
+        for run in (1, 2, 3):
+            selected, code, report = self.wakeup(run_number=run)
+            self.assertEqual(code, 0)
+            self.assertEqual(len(report['results']), 5)
+            self.assertEqual(report['preparations'], 2)
+            prepared.extend(selected)
+        self.assertEqual(prepared, [1, 2, 3, 4, 5, 1])
+
+    def test_daily_rotation_covers_stable_set_despite_skipped_run_number_strides(self):
+        prepared = []
+        for day, run in zip((10000, 10001, 10002), (1, 6, 11)):
+            selected, code, report = self.wakeup(run_number=run, event='schedule', day=day)
+            self.assertEqual(code, 0)
+            self.assertEqual(report['selection']['mode'], 'daily_rotation')
+            prepared.extend(selected)
+        self.assertEqual(set(prepared), {1, 2, 3, 4, 5})
+
+    def test_opened_or_updated_pr_is_focused_without_overriding_eligibility(self):
+        selected, code, _ = self.wakeup(run_number=1, event='pull_request_target', focus=5)
+        self.assertEqual(code, 0)
+        self.assertEqual(selected, [5, 1])
+        selected, code, report = self.wakeup(run_number=1, event='pull_request_target', focus=5, held=(1, 5))
+        self.assertEqual(code, 0)
+        self.assertEqual(selected, [2, 3])
+        self.assertTrue(all(item['status'] == 'held' for item in report['results'] if item['number'] in (1, 5)))
+
+    def test_invalid_scheduling_inputs_fail_before_provider_or_preparation(self):
+        for run, focus in ((0, None), (2**64, None), (1, -2)):
+            with self.subTest(run=run, focus=focus):
+                selected, code, report = self.wakeup(run_number=run, focus=focus)
+                self.assertEqual(code, 2)
+                self.assertEqual(selected, [])
+                self.assertFalse(report['coverage_complete'])
+                self.assertEqual(report['error'], 'invalid_scheduling_context')
 
 
 class QueueTests(unittest.TestCase):

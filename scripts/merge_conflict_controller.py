@@ -15,6 +15,7 @@ MAX_ATTEMPTS = 2
 MAX_ITEMS = 10000
 HOLD_LABELS = frozenset({'hold', 'do-not-merge', 'manual-review', 'scientific-hold'})
 TERMINAL = frozenset({'candidate_ready', 'agent_required', 'held', 'clear'})
+PREPARED = frozenset({'candidate_ready', 'agent_required', 'held'})
 SHA = re.compile(r'[0-9a-f]{40}\Z')
 SLUG = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}\Z')
 
@@ -129,15 +130,26 @@ def validate_state(value):
             or len(value['items']) > MAX_ITEMS):
         raise ControllerError('invalid_queue')
     for key, item in value['items'].items():
+        required = {'snapshot', 'status', 'reason', 'attempts', 'fingerprints', 'policy_sha256'}
         if (type(key) is not str or not re.fullmatch(r'[0-9a-f]{64}', key)
                 or type(item) is not dict
-                or set(item) != {'snapshot', 'status', 'reason', 'attempts', 'fingerprints', 'policy_sha256'}
+                or not required <= set(item) <= required | {'prepared_result'}
                 or type(item['attempts']) is not int or not 0 <= item['attempts'] <= MAX_ATTEMPTS
                 or item['status'] not in TERMINAL | {'deferred', 'superseded'}
                 or type(item['fingerprints']) is not list or len(item['fingerprints']) > MAX_ATTEMPTS
                 or any(type(x) is not str or not re.fullmatch(r'[0-9a-f]{64}', x)
                        for x in item['fingerprints'])):
             raise ControllerError('invalid_queue')
+        if 'prepared_result' in item:
+            result = item['prepared_result']
+            if (type(result) is not dict or set(result) != {'status', 'reason'}
+                    or type(result['status']) is not str or result['status'] not in PREPARED
+                    or type(result['reason']) is not str or not 1 <= len(result['reason']) <= 128
+                    or not item['attempts']
+                    or (result['status'] == 'candidate_ready' and
+                        (result['reason'] != 'consumer_verification_required' or not item['fingerprints']))
+                    or (result['status'] == 'agent_required' and result['reason'] != 'qualified_agent_required')):
+                raise ControllerError('invalid_queue')
         snap = item['snapshot']
         try:
             require_repo(snap['repository'])
@@ -184,11 +196,25 @@ def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX
                 and disposition(previous['snapshot'])[0] == 'prepare'):
             return {'status': previous['status'], 'reason': previous['reason'],
                     'key': key, 'history': history, 'deduplicated': True, 'snapshot': snapshot}
+        prepared = previous.get('prepared_result') if previous else None
+        if (previous and previous['status'] in PREPARED
+                and disposition(previous['snapshot'])[0] == 'prepare'):
+            # Retain legacy completed results before a metadata hold replaces
+            # their visible status. A hard refusal must survive the same hold.
+            prepared = {'status': previous['status'], 'reason': previous['reason']}
         item = {'snapshot': snapshot, 'status': status, 'reason': reason,
                 'attempts': previous['attempts'] if previous else 0,
                 'fingerprints': list(previous['fingerprints']) if previous else [],
                 'policy_sha256': policy_digest}
-        if status == 'prepare':
+        if prepared is not None:
+            item['prepared_result'] = dict(prepared)
+        reused = status == 'prepare' and prepared is not None
+        if reused:
+            # The operation key binds the same head, base and policy. Releasing
+            # a temporary hold reuses completed work, without another attempt
+            # or any authority beyond the original advisory proposal.
+            item.update(prepared)
+        elif status == 'prepare':
             if item['attempts'] >= MAX_ATTEMPTS:
                 item.update(status='held', reason='attempt_budget')
             else:
@@ -228,6 +254,8 @@ def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX
                     history.append({'key': key, 'status': item['status']})
                     snapshot = fresh
                     continue
+                if item['status'] in PREPARED:
+                    item['prepared_result'] = {'status': item['status'], 'reason': item['reason']}
                 # A new draft/hold/review veto also invalidates prepared work.
                 latest_status, latest_reason = disposition(fresh)
                 if latest_status != 'prepare':
@@ -245,6 +273,6 @@ def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX
             raise ControllerError('queue_budget')
         history.append({'key': key, 'status': item['status']})
         return {'status': item['status'], 'reason': item['reason'], 'key': key,
-                'history': history, 'deduplicated': False, 'snapshot': item['snapshot']}
+                'history': history, 'deduplicated': reused, 'snapshot': item['snapshot']}
     return {'status': 'deferred', 'reason': 'recursion_budget', 'history': history,
             'key': operation_key(snapshot, policy_digest), 'snapshot': snapshot}

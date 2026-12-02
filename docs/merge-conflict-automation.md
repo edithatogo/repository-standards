@@ -44,10 +44,30 @@ a durable private retry budget. No writer exists that could reset a mutation
 budget between those invocations. Queue capacity/transport failures are explicit;
 there is no cache-as-authority or silent overwrite fallback.
 
+Repository callers rotate the preparation order using their workflow run number,
+so repeated stateless wakeups do not always spend both slots on the first two
+PRs. A PR-target event gives its validated, freshly discovered open PR first
+consideration; the number only affects ordering and cannot bypass a hold. The
+daily catch-up uses a separate UTC-day rotation, preventing skipped self-trigger
+runs from locking the ordinary run-number sequence onto one subset. With an
+unchanged eligible set and identities, successful consecutive daily runs and no
+extra recursive preparation, a batch of two covers N eligible observations in
+ceil(N/2) daily runs. Missed runs, changed identities or resource exhaustion can
+delay that coverage; no wall-clock completion guarantee is claimed. Every PR
+still receives metadata reconciliation, including those outside this run's
+preparation budget. No prior-run artifact, cache or new credential is needed.
+
 Draft, archived, cross-repository, explicitly held and changes-requested PRs are
 observed but not prepared. A hold added during preparation supersedes the result.
 The adoption order still includes held conflicts: deploying an observer does not
 grant permission to repair their scientific or ownership-sensitive changes.
+
+For an unchanged head/base/policy identity, a temporary metadata hold preserves
+the completed advisory result. Removing that hold restores the candidate,
+semantic request or hard refusal without another preparation attempt. Repeated
+label or draft toggles cannot erase a protected-path refusal, reset a retry
+budget or turn a repeated candidate into a permanent no-progress hold. A changed
+revision or source-policy identity still requires new preparation.
 
 ## Fast path and escalation
 

@@ -52,6 +52,15 @@ the reusable job against added execution, secret forwarding, permission
 escalation, PR-selected source and triggering-run artifact consumption. No
 unrelated security finding or enforcement policy is suppressed.
 
+Subsequent automated review reproduced two additional liveness defects. The
+repository caller now rotates proposal slots across run numbers, focuses a
+freshly discovered PR-target event and uses an independent daily rotation to
+recover from skipped run-number strides. The durable controller retains a
+completed advisory result across temporary metadata holds, preserving immutable
+identities, hard refusals and attempt counts. Behavioral regressions demonstrate
+stateless multi-run coverage and repeated hold/release recovery; neither fix
+adds artifact reads, credentials, execution or merge authority.
+
 Canonical CPython 3.15.2, the hash-locked tooling installation and full repository
 tests are required before source acceptance. Hosted source/receiving checks and
 actual scheduled/event observations are recorded on the delivery PR rather than

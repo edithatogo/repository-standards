@@ -72,6 +72,7 @@ class AutomationTests(unittest.TestCase):
                          'os.environ["STANDARDS_REVISION"])\'')
         self.assertEqual(steps[3]['env'], {
             'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
+            'EVENT_PR': "${{ github.event.pull_request.number || '' }}",
         })
         # Keep event inputs out of shell programs and queue writes out of repository mode.
         self.assertEqual(steps[3]['run'].splitlines(), [
@@ -79,6 +80,9 @@ class AutomationTests(unittest.TestCase):
             'python standards/scripts/merge_conflict_github.py \\',
             '  --repository "$TARGET_REPOSITORY" \\',
             '  --prepare-limit 2 \\',
+            '  --run-number "$GITHUB_RUN_NUMBER" \\',
+            '  --wakeup "$GITHUB_EVENT_NAME" \\',
+            '  --focus-pr "$EVENT_PR" \\',
             '  --output "$RUNNER_TEMP/conflict-reconciliation"',
         ])
 

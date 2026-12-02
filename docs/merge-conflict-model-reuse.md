@@ -114,7 +114,7 @@ profile pins or prove conflict-specific performance.
 | Existing Granite code model | Challenger for bounded code-repair generation | Compare with the same deterministic baselines, inputs, budgets and independent validation as other generators. |
 
 Reuse the exact identities and closure evidence already recorded in the
-[Granite runtime source-closure review](../conductor/tracks/offline_ai_security_rollout_20261111/granite-runtime-source-closure-20261202.md).
+[Granite runtime source-closure review](../conductor/tracks/frontier_06_agent_assurance_20261113/granite-runtime-source-closure-20261202.md).
 These models do not inherit the MiniLM ONNX load qualification, and their
 processor/runtime qualification remains separate. Adding visual models to
 ordinary text-only conflicts would introduce resource and runtime costs without

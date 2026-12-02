@@ -145,6 +145,109 @@ class ReconciliationTests(unittest.TestCase):
                            state=state, policy_digest=POLICY)
         self.assertEqual(result['reason'], 'explicit_hold')
 
+    def test_completed_candidate_recovers_after_repeated_temporary_holds(self):
+        for change in ({'hold_label': True}, {'draft': True}):
+            with self.subTest(change=change):
+                snap, state, calls = self.snapshot(), empty_state(), []
+                def prepare(value):
+                    calls.append(value)
+                    return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
+                first = reconcile(snap, observe=lambda _: snap, prepare=prepare,
+                                  state=state, policy_digest=POLICY)
+                self.assertEqual(first['status'], 'candidate_ready')
+                key = operation_key(snap, POLICY)
+                # Existing schema-1 queues need no migration to retain a
+                # completed result when their next observation adds a hold.
+                state['items'][key].pop('prepared_result')
+                fingerprints = list(state['items'][key]['fingerprints'])
+                for _ in range(3):
+                    held = dict(snap, **change)
+                    outcome = reconcile(held, observe=lambda _: held, prepare=prepare,
+                                        state=state, policy_digest=POLICY)
+                    self.assertEqual(outcome['status'], 'held')
+                    restored = reconcile(snap, observe=lambda _: snap, prepare=prepare,
+                                         state=state, policy_digest=POLICY)
+                    self.assertEqual((restored['status'], restored['reason']),
+                                     ('candidate_ready', 'consumer_verification_required'))
+                    self.assertEqual(state['items'][key]['attempts'], 1)
+                    self.assertEqual(state['items'][key]['fingerprints'], fingerprints)
+                self.assertEqual(len(calls), 1)
+                validate_state(state)
+
+    def test_temporary_hold_does_not_erase_a_completed_hard_refusal(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        def prepare(value):
+            calls.append(value)
+            return {'disposition': 'hold', 'hold_category': 'hard', 'reason': 'protected_path'}
+        reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state, policy_digest=POLICY)
+        held = dict(snap, hold_label=True)
+        reconcile(held, observe=lambda _: held, prepare=prepare, state=state, policy_digest=POLICY)
+        restored = reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state, policy_digest=POLICY)
+        self.assertEqual((restored['status'], restored['reason']), ('held', 'protected_path'))
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(state['items'][operation_key(snap, POLICY)]['attempts'], 1)
+        validate_state(state)
+
+    def test_hold_discovered_after_preparation_can_release_the_same_candidate(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        held = dict(snap, draft=True)
+        def prepare(value):
+            calls.append(value)
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
+        result = reconcile(snap, observe=lambda _: held, prepare=prepare,
+                           state=state, policy_digest=POLICY)
+        self.assertEqual(result['reason'], 'draft')
+        restored = reconcile(snap, observe=lambda _: snap, prepare=prepare,
+                             state=state, policy_digest=POLICY)
+        self.assertEqual((restored['status'], restored['reason']),
+                         ('candidate_ready', 'consumer_verification_required'))
+        self.assertEqual(len(calls), 1)
+        validate_state(state)
+
+    def test_released_proposal_does_not_cross_revision_or_policy_identities(self):
+        for change, policy in (({'base_sha': 'e' * 40}, POLICY),
+                               ({'head_sha': 'e' * 40, 'head_ref_sha': 'e' * 40}, POLICY),
+                               ({}, '2' * 64)):
+            with self.subTest(change=change, policy=policy):
+                snap, state, calls = self.snapshot(), empty_state(), []
+                def prepare(value):
+                    calls.append(value)
+                    return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
+                reconcile(snap, observe=lambda _: snap, prepare=prepare,
+                          state=state, policy_digest=POLICY)
+                held = dict(snap, draft=True)
+                reconcile(held, observe=lambda _: held, prepare=prepare,
+                          state=state, policy_digest=POLICY)
+                fresh = dict(snap, **change)
+                restored = reconcile(fresh, observe=lambda _: fresh, prepare=prepare,
+                                     state=state, policy_digest=policy)
+                self.assertEqual(restored['status'], 'candidate_ready')
+                self.assertFalse(restored['deduplicated'])
+                self.assertEqual(len(calls), 2)
+                validate_state(state)
+
+    def test_malformed_completed_results_cannot_upgrade_queue_items(self):
+        snap, state = self.snapshot(), empty_state()
+        reconcile(snap, observe=lambda _: snap,
+                  prepare=lambda _: {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40},
+                  state=state, policy_digest=POLICY)
+        key = operation_key(snap, POLICY)
+        invalid = (None, {'status': [], 'reason': 'consumer_verification_required'},
+                   {'status': 'candidate_ready', 'reason': 'approved'},
+                   {'status': 'clear', 'reason': 'consumer_verification_required'},
+                   {'status': 'candidate_ready', 'reason': 'consumer_verification_required',
+                    'write_authorized': True})
+        for value in invalid:
+            with self.subTest(value=value), self.assertRaises(ControllerError):
+                malformed = copy.deepcopy(state)
+                malformed['items'][key]['prepared_result'] = value
+                validate_state(malformed)
+        for field, value in (('fingerprints', []), ('attempts', 0)):
+            with self.subTest(field=field), self.assertRaises(ControllerError):
+                malformed = copy.deepcopy(state)
+                malformed['items'][key][field] = value
+                validate_state(malformed)
+
     def test_draft_fork_archived_incomplete_labels_and_stale_head_do_not_prepare(self):
         for change in ({'draft': True}, {'archived': True}, {'labels_incomplete': True},
                        {'head_repository_id': 14}, {'head_ref_sha': 'f' * 40}):
