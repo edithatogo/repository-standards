@@ -10,11 +10,30 @@ control plane.
 `base-images.json` fixes the Linux amd64 Docker Official Images by digest. Its
 source URLs record the metadata used to select those immutable manifests.
 `Base.Dockerfile` combines the Python 3.15.2 slim image with Node 24, upstream
-Git 2.56.1 and two pinned Debian runtime libraries. The base checks the exact
-dpkg database, installs the libraries from a read-only mount with no network
-access, and verifies their installed versions and `dpkg --audit`. The final
-image carries the Debian package records and notices. The scanner uses the
-separate reviewed Promptfoo installation.
+Git 2.56.1, two pinned Debian runtime libraries and three approved Debian
+security updates. Schema 4 of `os-packages.json` preserves the original image's
+exact dpkg database hash and complete 88-package inventory. Its `base_upgrades`
+map names each permitted replacement and its exact original version; its keys
+must equal the overlap between the supplied packages and that original
+inventory. The declared package count must also match the original inventory.
+Preparation and installation both require each replacement to be strictly newer
+under Debian's version ordering. Schemas 1–3 retain their disjoint package rule.
+
+Before installation, the base verifies the entire original package inventory,
+configured status and `dpkg --audit`. It installs the five locked archives from
+a read-only mount with no network access, then checks the entire expected
+90-package inventory, configured status and audit again. Extra packages,
+unapproved replacements and downgrades fail closed. The preparation and
+installation receipts bind the same upgrade map as well as the catalog and
+preparer bytes. The final image carries Debian's package records and notices.
+The scanner uses the separate reviewed Promptfoo installation.
+
+The three updates are `libzstd1` to `1.5.7+dfsg-1+deb13u1`, and `login.defs` and
+`passwd` to `1:4.17.4-2+deb13u1`. Their bytes and metadata were checked against
+the signed trixie-security index. The
+[dated input verification and vulnerability triage](../../../conductor/tracks/offline_ai_security_rollout_20261111/debian-security-upgrades-20261202.md)
+records the signature chain, exact archive identities and limited expected
+finding reduction. A new image still needs the hosted qualification below.
 
 The Git archive was verified with the release maintainer's signing subkey
 `E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB`. `os-packages.json` pins the signed

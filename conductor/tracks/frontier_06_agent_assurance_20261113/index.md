@@ -1,6 +1,6 @@
 # Agent harness, context and change safety
 
-Status: **Containment correction and synthetic model planning received; model execution and admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-02
+Status: **Containment and MiniLM load-only qualification received; inference and admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-02
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -12,6 +12,7 @@ Status: **Containment correction and synthetic model planning received; model ex
 - [Exact MiniLM acquisition and signed receipt](nli-asset-snapshot-20261202.md)
 - [Fixed MiniLM loading and resource qualification](nli-model-load-canary.md)
 - [MiniLM source review and complete Docling 500M asset closure](nli-model-source-review.md)
+- [Granite source inventories and loading constraints](granite-runtime-source-closure-20261202.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -19,7 +20,7 @@ Dependencies: `frontier_03_managed_remediation_20261113`, `frontier_04_verificat
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
 
-## Current receiving checkpoint — PR #260
+## Containment receiving checkpoint — PR #260
 
 [PR #260](https://github.com/edithatogo/repository-standards/pull/260) received the
 prepared containment correction at main
@@ -52,10 +53,36 @@ remain held; consumer rollout is still explicit and opt-in.
 [PR #266](https://github.com/edithatogo/repository-standards/pull/266) received at
 `c1dbed53db94e0aaa8df1cdce7de886aa878b79c`; its
 [main-run acquisition, signing and verification](https://github.com/edithatogo/repository-standards/actions/runs/46778353940)
-all succeeded. The next scoped increment combines those exact assets with the
-frozen runtime for load-only native resource qualification. Inference, production
-admission and the distinct historical security-service clearance remain held.
-Its implementation and evidence boundaries are in the linked load-canary record.
+all succeeded.
+
+[PR #267](https://github.com/edithatogo/repository-standards/pull/267) then
+received at `7e2fa540ac3fd41921967a1b696fc2f98dce70f9`, tree
+`621312da6bdcd3d9c5b734ef86ec2a15c6bfa2cf`. The
+[receiving-main load run](https://github.com/edithatogo/repository-standards/actions/runs/46825435945)
+completed successfully at 2026-12-02T06:33:34Z, attempt 1. Its
+[candidate](https://github.com/edithatogo/repository-standards/actions/runs/46825435945/job/143269213639),
+[attestation](https://github.com/edithatogo/repository-standards/actions/runs/46825435945/job/143269471998)
+and [verification](https://github.com/edithatogo/repository-standards/actions/runs/46825435945/job/143269530841)
+jobs all succeeded. [Attestation 75047246](https://github.com/edithatogo/repository-standards/attestations/75047246)
+authenticates original load artifact `15577766879`: 2,873 bytes, ZIP SHA-256
+`18cfac836b15464eedc89e73b5540bdda4480dc25287fa835c4c9e70a88812bd`.
+Verification artifact `15577576318` is 525 bytes, ZIP SHA-256
+`8096d946507f476a266a2ba47172190109ec8ed8e535f1130da27b3f34eaf242`.
+The evidence binds all 19 source files and the actual producer/run/attempt/artifact.
+
+The CPU-only ONNX session and tokenizer loaded in 220,860,816 ns. Reported
+process peak RSS was 191,928 KiB and cgroup peak memory 161,046,528 bytes,
+with zero OOM events, exit status 0 and verified container/snapshot cleanup.
+The [load-canary record](nli-model-load-canary.md) defines the exact frozen
+runtime, one-CPU/1-GiB limits and measurement semantics. No tokenizer encoding
+or model inference ran. Broad licence approval, production qualification,
+model admission and the distinct historical security-service receipt remain
+outstanding; loading evidence cannot supply those decisions.
+
+The [Granite inventory](granite-runtime-source-closure-20261202.md) adds exact
+metadata/source observations for the other requested visual candidates.
+Their weights/tokenizers remain unread and their compatible runtime closure
+is still unqualified. The accepted MiniLM load does not qualify them.
 
 [PR #263](https://github.com/edithatogo/repository-standards/pull/263) received
 the multimodal planner at `fb45941f5c52e5d3a867a26a16d1b005e50c559c`.

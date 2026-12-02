@@ -10,6 +10,7 @@ Status: **Read-only inventory, offline conflict proposals and synthetic local tr
 - [Merge conflict implementation increment (2 December 2026)](merge-conflict-workflow-20261202.md)
 - [Central installation and multimodal context refinement](multimodal-context-refinement-20261202.md)
 - [Explicit central batch preparation](central-conflict-batches-20261202.md)
+- [Pinned central installation and installed-form qualification](central-conflict-installation-20261202.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 

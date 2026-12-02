@@ -16,17 +16,17 @@ not need separate copies of the policy code or its tooling dependencies.
 | Surface | Current scope and adoption |
 | --- | --- |
 | GitHub automation | The integration scanner queries only `$GITHUB_REPOSITORY`, currently `edithatogo/repository-standards`. Its schedule does not scan other repositories or a local computer. |
-| Central local tooling | Single-target and batch commands run by absolute path from one verified installation. Each target uses its own caller-provisioned isolated bare object store; the commands do not enroll repositories or modify working clones. |
+| Central local tooling | A pinned local installer creates one private directory and a launcher for single-target and batch commands. Each target uses its own caller-provisioned isolated bare object store; the commands do not enroll repositories or modify working clones. |
 | Consumer GitHub repositories | Adoption requires repository-specific configuration and qualification. The current [managed-file manifest](../managed-files/manifest.json) does not distribute this merge-conflict workflow, and [managed remediation](../.github/workflows/managed-remediation.yml) still refuses apply mode. |
 | Local Git hooks | A hook is a separate per-clone integration. No merge-conflict hook installer is supplied. Preserve existing hooks and `core.hooksPath`; installing central tooling alone does not register a hook. |
 
 ### Recommended shared installation
 
-Keep the verified source checkout and qualified policy environment in one central
-directory outside consumer product environments. Invoke the existing commands
-from that directory by absolute path, as in the example below. Record the exact
-tooling revision used for each proposal so an installation update cannot silently
-relabel earlier evidence. Different qualified model runtimes may require separate
+Keep the trusted source checkout and qualified policy environment outside consumer
+product environments. The [pinned installer](#pinned-local-installation) copies the
+fixed offline tooling into one new private directory, records its exact source
+revision and verifies it before dispatch. A new version uses a new directory;
+installation never replaces an earlier version. Different qualified model runtimes may require separate
 environments within the central installation; sharing tooling does not require
 changing consumer dependencies or combining incompatible runtimes.
 
@@ -38,6 +38,100 @@ tokenizers, configuration or runtime code. Keep repository source, prompts,
 generated candidates and private receipts outside the shared asset cache.
 The current model planner does not create this cache, download assets or enable
 inference; model execution remains held.
+
+### Pinned local installation
+
+Use a trusted `repository-standards` checkout, the qualified CPython 3.15.2
+interpreter and an explicitly selected native Git executable. Git 2.38.0 or newer
+is required for the existing
+[`merge-tree --write-tree` interface](https://git-scm.com/docs/git-merge-tree/2.38.0).
+This version floor is a compatibility check; qualification is evidence for the
+actual tested runtime, not every OS or Git release meeting the floor.
+
+The destination's parent must already exist, belong to the invoking user and
+prohibit group/other writes. All source and installation directory components
+must be real directories. The destination must be new and outside the source
+checkout. Replace the example paths and revision with the explicitly selected
+values; these commands do not search a computer for repositories.
+
+```sh
+STANDARDS_SOURCE=/absolute/path/to/trusted/repository-standards
+STANDARDS_PYTHON=/absolute/path/to/qualified/python3.15
+STANDARDS_GIT=/absolute/path/to/git
+STANDARDS_REVISION=FULL_VERIFIED_TOOLING_COMMIT_SHA
+STANDARDS_INSTALL=/private/standards-tools/version-001
+
+"$STANDARDS_PYTHON" -I -S -B \
+  "$STANDARDS_SOURCE/scripts/merge_conflict_install.py" \
+  --source-root "$STANDARDS_SOURCE" \
+  --revision "$STANDARDS_REVISION" \
+  --destination "$STANDARDS_INSTALL" \
+  --git "$STANDARDS_GIT"
+```
+
+The installer compares seven fixed source files with their Git blobs at the
+selected full commit. The source checkout may contain unrelated changes; the
+selected implementation and bootstrap bytes must match. Six files are copied
+under `scripts/`: the existing batch, candidate, repair and baseline modules,
+the existing bounded-process helper, and the launcher. No package installation
+or additional Python dependency is needed for this standard-library-only path.
+
+The installation contains those six files and `installation.json`. Directories
+are owner-only (`0700`), files are owner-readable (`0400`), and no bytecode cache
+is created. The manifest records the source revision/tree, fixed file inventory,
+byte counts, Git blob identities, SHA-256 values, and observed Python/Git
+executable identities. Native executables and their containing directories must
+prohibit group/other writes. Runtime executables are selected trusted host tools;
+their hashes do not qualify their shared libraries, the Python standard library
+or the operating system.
+
+Retain the installer result's `manifest_sha256` separately. The launcher requires
+that exact digest on every invocation; it never computes a replacement expected
+digest from the installation being checked. For example, from any working directory:
+
+```sh
+STANDARDS_INSTALL_SHA256=MANIFEST_SHA256_FROM_THE_INSTALLER_RESULT
+"$STANDARDS_PYTHON" -I -S -B \
+  "$STANDARDS_INSTALL/scripts/merge_conflict_launch.py" \
+  --installation-sha256 "$STANDARDS_INSTALL_SHA256" batch \
+  --manifest /private/merge-inputs/targets.json \
+  --output-dir /private/merge-runs/run-001
+```
+
+Use the `candidate` subcommand with the existing `--repo`, `--head`, `--base`,
+`--allow-path` and `--output` arguments for one store. The same private output,
+bare-store isolation, path allowlist and independent-verification requirements
+below apply. The launcher emits a small source-free outcome; complete proposals
+remain in the requested private output files. A successful candidate returns
+zero; a hold, incomplete batch or refusal returns two.
+
+The launcher requires `-I -S -B`, checks the manifest and exact bounded inventory,
+rechecks Python/Git executable identities, and executes the verified module bytes
+without adding the installation or current directory to Python's import path.
+It clears the environment before dispatch and restricts native command lookup to
+the recorded Git directory. Changes to files, runtime identities, permissions or
+the expected digest are refused. Unexpected files, links and duplicate or unknown
+manifest fields are refused. The caller must keep the installation exclusively
+owned and unchanged throughout each invocation.
+
+The manifest is limited to 16 KiB, each source/payload file to 128 KiB, the fixed
+source or payload closure to 512 KiB, and each executable identity read to 64 MiB.
+Native version probes have a five-second/256-byte limit; local Git source reads
+have ten-second deadlines and fixed output bounds. Existing candidate and batch
+budgets are unchanged. These are bounded local operations, not a new service or
+hard whole-batch deadline.
+
+A failed installation removes only its own identified files/directories. If
+cleanup cannot establish ownership or finish, `installation_cleanup_failed`
+reports that retained data may remain; it never recursively deletes a substituted
+destination. Existing installations and neighbouring files are preserved.
+
+The source checkout, interpreter, initially executing installer/launcher and
+operating system are explicit trust inputs. Matching local digests do not
+authenticate a publisher or defeat an attacker controlling that bootstrap.
+Installation and execution receipts retain `evidence_authenticated=false` and all
+six authority fields false. No global PATH setting, Git hook, repository
+registration, remote acquisition, model cache or write permission is installed.
 
 ### Explicit repository adoption
 
@@ -69,6 +163,7 @@ registry-directed consumer acceptance under the
 | `pr-integration-plan.yml` | Scans up to 100 open PRs every six hours, on every `main` update, or by manual dispatch; publishes a fixed-text job summary and the existing signed JSON archive. | Metadata triage; no PR code checkout, retries, repairs or remote writes. |
 | `scripts/merge_conflict_candidate.py` | Previews exact head/base commits in an isolated bare object store; proposes bounded JSON repairs when native Git has content conflicts. | Local proposal artifact; all conflict paths must be allowed and independently verified. |
 | `scripts/merge_conflict_batch.py` | Runs the candidate command sequentially for up to four explicitly declared isolated stores and records every target outcome. | Local private proposals; any hold, error or unprocessed target makes the aggregate incomplete. |
+| `scripts/merge_conflict_install.py` and `merge_conflict_launch.py` | Install a fixed local source closure in a new private directory, then verify and dispatch the existing candidate/batch commands. | Source and executable byte identity only; no authenticated provenance, enrollment, hook or remote authority. |
 | `scripts/merge_conflict_models.py` | Plans role-specific local model candidates using immutable revisions, explicit resources and evidence bindings. | No download, inference or model promotion. |
 | `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. | A synthetic local receipt; not a GitHub App/protection/remote-rollback canary. |
 | `local-integration-model-benchmark.yml` | Runs validation-only checks while the experimental inference job remains under a literal unconditional hold. | Historical NLI results do not admit a repair model or authorize new inference. |
@@ -284,6 +379,7 @@ catalogue discovery cannot promote a model automatically.
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/merge_conflict_canary.py \
   --revision "$(git rev-parse HEAD)" \
+  --installed-form \
   --output /path/outside-the-checkout/merge-conflict-canary.json
 ```
 
@@ -291,11 +387,17 @@ The canary first proves that native Git reports an actual textual conflict. It
 then proposes a repair and compares it with a separately specified, type-sensitive
 oracle before touching disposable refs. Its negative controls cover discarding
 the other branch and substituting JSON booleans/floats for intended integers.
-It also runs the batch command against two invented stores, independently
+In installed form it first creates a temporary pinned installation, then runs
+the batch launcher from a separate working directory against two invented stores, independently
 checks both repaired documents, verifies a mixed candidate/hold result and
 refuses reuse of an existing output directory while preserving all refs.
 It exercises stale head/base refusal, repeat-apply refusal and compensating
 rollback without changing the synthetic target branch during application.
+Six batch checks cover the installed path's complete candidate, mixed hold and
+repeat-output outcomes through three launcher invocations. The other 12 checks
+retain their direct local repair and transaction calls. The receipt records the installation manifest digest,
+runtime executable hashes/versions, dispatch count and temporary-installation
+cleanup. No user repository is an input to this canary.
 The CLI checks that the executed source and oracle bytes match the declared
 revision; a dirty or substituted source cannot produce a passing receipt.
 The receipt path must be a new file outside the checkout. It is created with

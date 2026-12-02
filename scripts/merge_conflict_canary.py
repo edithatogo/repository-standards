@@ -25,7 +25,9 @@ FIXTURE = {
 SOURCE_PATHS = ('scripts/integration_baseline.py', 'scripts/merge_conflict_repair.py',
                 'scripts/merge_conflict_candidate.py', 'scripts/merge_conflict_batch.py',
                 'scripts/merge_conflict_canary.py', 'tests/test_merge_conflict_canary.py',
-                'tests/test_merge_conflict_batch.py')
+                'tests/test_merge_conflict_batch.py', 'scripts/merge_conflict_install.py',
+                'scripts/merge_conflict_launch.py', 'scripts/bounded_process.py',
+                'tests/test_merge_conflict_install.py')
 
 
 class CanaryFailure(ValueError):
@@ -204,6 +206,64 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch):
     return report
 
 
+def run_installed_canary(revision):
+    """Run the same independent two-store oracles through an installed launcher."""
+    import bounded_process
+    from merge_conflict_install import install
+
+    root = Path(__file__).absolute().parents[1]
+    invocations = 0
+    with tempfile.TemporaryDirectory(prefix='installed-merge-canary-') as directory:
+        installation = Path(directory) / 'tool'
+        installed = install(source_root=root, revision=revision, destination=installation,
+                            git_path=Path(shutil.which('git')).resolve())
+        # The fixed wrapper preserves both documented command outcomes in its
+        # bounded output; unexpected exits still fail the native process. The
+        # launcher itself requires -I -S -B and performs its normal verification.
+        wrapper = ('import runpy,sys\n'
+                   'code=runpy.run_path(sys.argv[1])["main"](sys.argv[2:])\n'
+                   'if type(code) is not int or code not in (0,2): raise SystemExit(1)\n'
+                   'print("installed_exit="+str(code))\n')
+
+        def installed_batch(*, manifest_path, output_dir):
+            nonlocal invocations
+            invocations += 1
+            existed = output_dir.exists()
+            try:
+                raw = bounded_process.run_bounded(
+                    [sys.executable, '-I', '-S', '-B', '-c', wrapper,
+                     str(installation / 'scripts/merge_conflict_launch.py'),
+                     '--installation-sha256', installed['manifest_sha256'], 'batch',
+                     '--manifest', str(manifest_path), '--output-dir', str(output_dir)],
+                    env=_environment(), limit=4096, timeout=60, cwd=directory)
+                lines = raw.splitlines()
+                if (len(lines) != 2 or lines[-1] not in (b'installed_exit=0', b'installed_exit=2')
+                        or existed or not (output_dir / 'summary.json').is_file()):
+                    raise BatchError('installed_dispatch_refused')
+                summary = json.loads((output_dir / 'summary.json').read_bytes())
+                expected = b'installed_exit=0' if summary['disposition'] == 'candidates_produced' else b'installed_exit=2'
+                if lines[-1] != expected:
+                    raise BatchError('installed_exit_mismatch')
+                return summary
+            except (bounded_process.ProcessError, OSError, ValueError, KeyError):
+                raise BatchError('installed_dispatch_refused') from None
+
+        report = run_canary(revision, batch=installed_batch)
+        report.update(installed_form_verified=report['passed'] and invocations == 3,
+                      installed_batch_invocations=invocations,
+                      installation_manifest_sha256=installed['manifest_sha256'],
+                      installation_payload_files=installed['payload_files'],
+                      installation_python_version=installed['python_version'],
+                      installation_git_version=installed['git_version'],
+                      installation_runtime_binary_sha256=installed['runtime_binary_sha256'])
+        if not report['installed_form_verified']:
+            report.update(passed=False, failure='installed_form_not_verified')
+    report['installation_released'] = not installation.exists()
+    if not report['installation_released']:
+        report.update(passed=False, failure='installation_cleanup_failed')
+    return report
+
+
 def source_binding(revision):
     """Verify the executed source bytes, including the independent canary oracle."""
     root = Path(__file__).resolve().parents[1]
@@ -231,11 +291,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--revision', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--installed-form', action='store_true')
     args = parser.parse_args()
-    report = run_canary(args.revision)
-    report.update(source_binding(args.revision), python_version=sys.version.split()[0])
-    if not report['source_bytes_match_revision']:
-        report.update(passed=False, failure='source_revision_mismatch')
+    binding = source_binding(args.revision)
+    if not binding['source_bytes_match_revision']:
+        report = {'schema_version': 1, 'scope': 'synthetic_disposable_local_git',
+                  'source_revision': args.revision, 'passed': False, 'failure': 'source_revision_mismatch',
+                  'write_authorized': False, 'merge_authorized': False, 'remote_canary_verified': False,
+                  'model_inference_executed': False}
+    else:
+        try:
+            report = run_installed_canary(args.revision) if args.installed_form else run_canary(args.revision)
+        except (ValueError, TypeError, KeyError, OSError):
+            report = {'schema_version': 1, 'scope': 'synthetic_disposable_local_git',
+                      'source_revision': args.revision, 'passed': False, 'failure': 'installed_canary_failed',
+                      'write_authorized': False, 'merge_authorized': False, 'remote_canary_verified': False,
+                      'model_inference_executed': False}
+    report.update(binding, python_version=sys.version.split()[0])
     try:
         save_report(args.output, report)
     except (OSError, ValueError):
