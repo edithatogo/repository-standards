@@ -1,0 +1,54 @@
+name: Estate merge conflict reconciliation
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/estate-merge-conflicts.yml'
+      - 'scripts/merge_conflict_controller.py'
+      - 'scripts/merge_conflict_github.py'
+      - 'scripts/merge_conflict_tree.py'
+      - 'scripts/merge_conflict_candidate.py'
+      - 'scripts/merge_conflict_repair.py'
+
+permissions:
+  contents: write # Only the dedicated public metadata queue branch is written.
+  pull-requests: read
+
+concurrency:
+  group: estate-merge-conflict-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  public-estate:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Reconcile public repositories and persist the proposal queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_github.py \
+            --public-owner edithatogo \
+            --persist-public-queue \
+            --prepare-limit 4 \
+            --output "$RUNNER_TEMP/estate-conflicts"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: public-conflict-reconciliation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/estate-conflicts/
+          if-no-files-found: error
+          retention-days: 30

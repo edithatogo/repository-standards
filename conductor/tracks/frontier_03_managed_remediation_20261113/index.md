@@ -11,6 +11,7 @@ Status: **Read-only inventory and offline proposals received; candidate assembly
 - [Central installation and multimodal context refinement](multimodal-context-refinement-20261202.md)
 - [Explicit central batch preparation](central-conflict-batches-20261202.md)
 - [Pinned central installation and installed-form qualification](central-conflict-installation-20261202.md)
+- [Live conflict reconciliation extension](live-conflict-reconciliation-20261202.md)
 - [Candidate assembly and declared checks (3 December 2026)](candidate-verification-20261203.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
@@ -51,8 +52,10 @@ local behavior; they do not establish production persistence or a remote writer.
 F01 authorized inventory, F02 native protection canaries and
 [#24's scoped App transaction/non-overwrite/rollback acceptance](https://github.com/edithatogo/repository-standards/issues/24)
 remain prerequisites for apply mode. Central tooling can serve explicitly supplied
-repositories, but no workstation discovery, automatic enrollment or estate-wide
-activation is present. Continue with the existing disposable canary and opt-in
-consumer sequence; retain the apply refusal.
+repositories. The later [live reconciliation extension](live-conflict-reconciliation-20261202.md)
+adds public-estate discovery and scoped caller adoption under the expanded user
+instruction; its receiving and operational evidence are separate from this older
+checkpoint. Workstation discovery and PR apply remain outside the received
+capabilities. Retain the remote apply refusal until its own qualification passes.
 
 [Historical 30 November programme reconciliation](../../merge-reconciliation-20261130.md).

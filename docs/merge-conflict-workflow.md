@@ -7,6 +7,11 @@ candidate tree; a separate trusted-callable API can check that tree against
 explicitly declared checks. Consumer-suite qualification and native repository
 protection remain necessary before accepting a change.
 
+The [scheduled and event-driven controller](merge-conflict-automation.md) adds
+public-estate discovery, per-repository wakeups, bounded recursive preparation
+and a durable public proposal queue. Its remote writer and model execution remain
+separate qualification gates.
+
 ## Scope and central installation
 
 One verified `repository-standards` checkout can provide the tooling for multiple
@@ -17,9 +22,9 @@ not need separate copies of the policy code or its tooling dependencies.
 
 | Surface | Current scope and adoption |
 | --- | --- |
-| GitHub automation | The integration scanner queries only `$GITHUB_REPOSITORY`, currently `edithatogo/repository-standards`. Its schedule does not scan other repositories or a local computer. |
+| GitHub automation | The signed integration scanner retains its single-repository contract. The separate conflict controller discovers public owned repositories every six hours; consumer callers observe their own repositories. Neither scans a local computer. |
 | Central local tooling | A pinned local installer creates one private directory and a launcher for candidate, batch and assembly commands. Each target uses its own caller-provisioned isolated bare object store; the commands do not enroll repositories or modify working clones. |
-| Consumer GitHub repositories | Adoption requires repository-specific configuration and qualification. The current [managed-file manifest](../managed-files/manifest.json) does not distribute this merge-conflict workflow, and [managed remediation](../.github/workflows/managed-remediation.yml) still refuses apply mode. |
+| Consumer GitHub repositories | A small SHA-pinned caller is rendered by `merge_conflict_enroll.py` and adopted through scoped consumer PRs in conflict/open-PR/rest order. It is separate from the additive managed-file manifest; managed-remediation apply mode remains refused. |
 | Local Git hooks | A hook is a separate per-clone integration. No merge-conflict hook installer is supplied. Preserve existing hooks and `core.hooksPath`; installing central tooling alone does not register a hook. |
 
 ### Recommended shared installation

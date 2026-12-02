@@ -1,0 +1,55 @@
+name: Reusable merge conflict reconciliation
+
+on:
+  workflow_call:
+    inputs:
+      standards_revision:
+        description: Full reviewed repository-standards revision; match the caller's uses pin
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Require immutable central source
+        env:
+          STANDARDS_REVISION: ${{ inputs.standards_revision }}
+        run: |
+          python3 -I -S -c 'import os,re; assert re.fullmatch(r"[0-9a-f]{40}", os.environ["STANDARDS_REVISION"])'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards_revision }}
+          persist-credentials: false
+          path: standards
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Reconcile current repository metadata and bounded proposals
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+          EVENT_PR: ${{ github.event.pull_request.number || '' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python standards/scripts/merge_conflict_github.py \
+            --repository "$TARGET_REPOSITORY" \
+            --prepare-limit 2 \
+            --run-number "$GITHUB_RUN_NUMBER" \
+            --wakeup "$GITHUB_EVENT_NAME" \
+            --focus-pr "$EVENT_PR" \
+            --output "$RUNNER_TEMP/conflict-reconciliation"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: conflict-reconciliation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/conflict-reconciliation/
+          if-no-files-found: error
+          retention-days: 14

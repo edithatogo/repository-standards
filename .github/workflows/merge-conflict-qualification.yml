@@ -51,6 +51,9 @@ jobs:
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_prepare_ci_python.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_repair.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_candidate.py -v
+          PYTHONPATH=scripts:tests python -m unittest discover -s tests -p test_merge_conflict_tree.py -v
+          PYTHONPATH=scripts:tests python -m unittest discover -s tests -p test_merge_conflict_controller.py -v
+          PYTHONPATH=scripts:tests python -m unittest discover -s tests -p test_merge_conflict_github.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_batch.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_verify.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_install.py -v

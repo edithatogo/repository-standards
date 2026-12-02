@@ -1,5 +1,14 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Current extension: live conflict reconciliation
+
+The newer user instruction authorises public-estate scheduled discovery and
+scoped per-repository detector rollout, beginning with active conflicts. The
+[2 December extension](live-conflict-reconciliation-20261202.md) defines the
+new implementation and evidence boundaries. Earlier synthetic-only notes below
+remain historical; remote PR publication, consumer verification and model
+admission still require their own observed qualification.
+
 ## Incremental deliverables
 1. Formalise an immutable plan schema: source tree SHA, destination head SHA, allowlisted paths, owners, materiality tier, expected diff, TTL and idempotency key.
 2. Implement preflight conflict detection, diff/collision tests, dry run as default, rate limits, bounded batches and per-repo locks.

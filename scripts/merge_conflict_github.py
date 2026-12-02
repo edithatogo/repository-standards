@@ -1,0 +1,584 @@
+"""GitHub discovery and durable public proposal queue for the F03 controller.
+
+No PR branch writes, PR merges, test execution or inference. The only optional
+remote mutation is this controller's dedicated metadata branch. A repository's
+code and PR payloads are never executed by a credential-bearing runner.
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+import selectors
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+from merge_conflict_controller import (ControllerError, canonical, digest, empty_state,
+    disposition, normalize, reconcile, require_repo, require_sha, rollout_priority, validate_state)
+
+
+MAX_RESPONSE = 4 * 1024 * 1024
+MAX_TRANSFER = 32 * 1024 * 1024
+MAX_REQUESTS = 160
+MAX_REPOSITORIES = 1000
+MAX_PRS = 10000
+MAX_PACK_BYTES = 256 * 1024 * 1024
+MAX_PREPARE = 4
+STATE_BRANCH = 'automation/merge-conflicts-state'
+STATE_PATH = 'queue.json'
+CENTRAL = 'edithatogo/repository-standards'
+PR_FIELDS = '''number isDraft headRefOid baseRefOid mergeable mergeStateStatus reviewDecision
+  headRepository { databaseId }
+  headRef { target { oid } }
+  baseRef { name target { oid } }
+  labels(first:50) { nodes { name } pageInfo { hasNextPage } }'''
+REPO_FIELDS = '''databaseId nameWithOwner isPrivate isArchived
+  defaultBranchRef { name target { oid } }'''
+PAGE_FIELDS = 'pageInfo { hasNextPage endCursor }'
+
+
+class TransportError(ControllerError):
+    def __init__(self, code, status=None):
+        super().__init__(code)
+        self.status = status
+
+
+def decode(raw):
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ControllerError('duplicate_json_key')
+            result[key] = value
+        return result
+    def constant(_):
+        raise ControllerError('nonfinite_json')
+    try:
+        return json.loads(raw, object_pairs_hook=pairs, parse_constant=constant)
+    except (ValueError, UnicodeError, RecursionError):
+        raise ControllerError('invalid_json') from None
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, message, headers, newurl):
+        raise TransportError('redirect_refused')
+
+
+class API:
+    def __init__(self, token, *, opener=None):
+        if type(token) is not str or not token or any(char.isspace() for char in token):
+            raise TransportError('credential_unavailable')
+        self.token, self.calls, self.bytes = token, 0, 0
+        self.deadline = time.monotonic() + 600
+        self.opener = opener or urllib.request.build_opener(NoRedirect())
+
+    def request(self, method, path, payload=None):
+        if (not path.startswith('/') or path.startswith('//') or '..' in path
+                or method not in ('GET', 'POST', 'PATCH')):
+            raise TransportError('invalid_api_request')
+        raw = canonical(payload) if payload is not None else None
+        request = urllib.request.Request('https://api.github.com' + path, data=raw, method=method,
+            headers={'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + self.token,
+                     'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'standards-conflict-controller',
+                     'Content-Type': 'application/json'})
+        # Reads may retry a bounded transient gateway response. Mutations never
+        # do: an ambiguous response must be reconciled against remote truth.
+        attempts = 3 if method == 'GET' or (method == 'POST' and path == '/graphql') else 1
+        for attempt in range(attempts):
+            if self.calls >= MAX_REQUESTS or time.monotonic() >= self.deadline:
+                raise TransportError('api_budget')
+            self.calls += 1
+            try:
+                with self.opener.open(request, timeout=min(30, max(1, self.deadline - time.monotonic()))) as response:
+                    output = response.read(MAX_RESPONSE + 1)
+                    self.bytes += len(output)
+                    if len(output) > MAX_RESPONSE or self.bytes > MAX_TRANSFER:
+                        raise TransportError('api_bytes_budget')
+                    return decode(output)
+            except urllib.error.HTTPError as error:
+                status = error.code
+                error.close()
+                if status in (502, 503, 504) and attempt + 1 < attempts:
+                    time.sleep(attempt + 1)
+                    continue
+                # No raw response, repository name or credential in diagnostics.
+                raise TransportError('api_rate_limited' if status in (429, 403) else 'api_unavailable',
+                                     status) from None
+            except (urllib.error.URLError, TimeoutError, OSError):
+                raise TransportError('api_transport_unavailable') from None
+
+    def graphql(self, query, variables):
+        response = self.request('POST', '/graphql', {'query': query, 'variables': variables})
+        if type(response) is not dict or response.get('errors') or type(response.get('data')) is not dict:
+            raise TransportError('graphql_incomplete')
+        return response['data']
+
+
+def _connection(value, seen):
+    try:
+        nodes, page = value['nodes'], value['pageInfo']
+        if type(nodes) is not list or type(page['hasNextPage']) is not bool:
+            raise ControllerError('invalid_pagination')
+        cursor = page.get('endCursor') if page['hasNextPage'] else None
+        if page['hasNextPage'] and (type(cursor) is not str or not cursor or cursor in seen):
+            raise ControllerError('pagination_cycle')
+        if cursor:
+            seen.add(cursor)
+        return nodes, cursor
+    except (KeyError, TypeError):
+        raise ControllerError('incomplete_pagination') from None
+
+
+def _discovery_page(api, query, variables, *, phase, shapes):
+    """Reduce a timed-out read at the same cursor; never accept partial data.
+
+    Each shape still uses API's finite read retries and shared request/time/byte
+    budgets. Authentication, rate limits, malformed data and GraphQL errors do
+    not authorize a smaller-query retry. No identifiers enter diagnostics.
+    """
+    for index, shape in enumerate(shapes):
+        previous = getattr(api, 'discovery_progress', {})
+        api.discovery_progress = {
+            'phase': phase, **shape,
+            'responses_received': previous.get('responses_received', 0),
+            'page_reductions': previous.get('page_reductions', 0) + (index > 0),
+        }
+        try:
+            data = api.graphql(query, {**variables, **shape})
+        except TransportError as error:
+            if error.status not in (502, 503, 504) or index + 1 == len(shapes):
+                raise
+        else:
+            api.discovery_progress['responses_received'] += 1
+            return data
+
+
+def _pull_pages(api, repository, first=None):
+    owner, name = require_repo(repository['nameWithOwner']).split('/')
+    cursor, seen, observations, numbers = None, set(), [], set()
+    while True:
+        if first is not None:
+            connection, first = first, None
+        else:
+            query = ('query($owner:String!,$name:String!,$cursor:String,$page_size:Int!){repository(owner:$owner,name:$name){'
+                     'pullRequests(first:$page_size,states:OPEN,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){'
+                     'nodes{' + PR_FIELDS + '}' + PAGE_FIELDS + '}}}')
+            data = _discovery_page(api, query, {'owner': owner, 'name': name, 'cursor': cursor},
+                                   phase='pull_requests',
+                                   shapes=tuple({'page_size': size} for size in (25, 5, 1)))
+            connection = data['repository']['pullRequests']
+        nodes, cursor = _connection(connection, seen)
+        for node in nodes:
+            row = normalize(repository, node)
+            if row['number'] in numbers:
+                raise ControllerError('duplicate_pull_request')
+            numbers.add(row['number'])
+            observations.append(row)
+            if len(observations) > MAX_PRS:
+                raise ControllerError('pull_request_budget')
+        if cursor is None:
+            return observations
+
+
+def discover(api, *, repository=None, owner=None):
+    """No search endpoint or 1,000-search-result assumption. All pages accounted."""
+    if repository is not None:
+        org, name = require_repo(repository).split('/')
+        data = api.graphql('query($owner:String!,$name:String!){repository(owner:$owner,name:$name){'
+                           + REPO_FIELDS + '}}', {'owner': org, 'name': name})
+        repo = data['repository']
+        if not repo or repo['nameWithOwner'].casefold() != repository.casefold():
+            raise ControllerError('repository_unavailable')
+        repo['observations'] = _pull_pages(api, repo)
+        return [repo]
+    if type(owner) is not str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}', owner):
+        raise ControllerError('invalid_owner')
+    repos, ids, seen, cursor, total = [], set(), set(), None, 0
+    query = ('query($owner:String!,$cursor:String,$page_size:Int!,$initial_pr_size:Int!){user(login:$owner){repositories(first:$page_size,after:$cursor,'
+             'ownerAffiliations:[OWNER],privacy:PUBLIC,orderBy:{field:NAME,direction:ASC}){nodes{'
+             + REPO_FIELDS + ' pullRequests(first:$initial_pr_size,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){'
+             'nodes{' + PR_FIELDS + '}' + PAGE_FIELDS + '}}' + PAGE_FIELDS + '}}}')
+    while True:
+        data = _discovery_page(api, query, {'owner': owner, 'cursor': cursor},
+                               phase='repositories', shapes=tuple(
+                                   {'page_size': repos, 'initial_pr_size': prs}
+                                   for repos, prs in ((5, 25), (2, 5), (1, 1))))
+        nodes, cursor = _connection(data['user']['repositories'], seen)
+        for repo in nodes:
+            require_repo(repo['nameWithOwner'])
+            if (repo['isPrivate'] is not False or repo['nameWithOwner'].split('/')[0].casefold() != owner.casefold()
+                    or repo['databaseId'] in ids):
+                raise ControllerError('repository_scope_mismatch')
+            ids.add(repo['databaseId'])
+            first = repo.pop('pullRequests')
+            repo['observations'] = [] if repo['isArchived'] else _pull_pages(api, repo, first)
+            total += len(repo['observations'])
+            repos.append(repo)
+            if len(repos) > MAX_REPOSITORIES or total > MAX_PRS:
+                raise ControllerError('discovery_budget')
+        if cursor is None:
+            return sorted(repos, key=rollout_priority)
+
+
+def observe(api, snapshot):
+    owner, name = require_repo(snapshot['repository']).split('/')
+    data = api.graphql('query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){'
+                      + REPO_FIELDS + ' pullRequest(number:$number){' + PR_FIELDS + ' state}}}',
+                      {'owner': owner, 'name': name, 'number': snapshot['number']})
+    repo = data['repository']
+    if repo['pullRequest']['state'] != 'OPEN':
+        raise ControllerError('pull_request_no_longer_open')
+    fresh = normalize(repo, repo['pullRequest'])
+    if fresh['repository_id'] != snapshot['repository_id'] or fresh['private'] != snapshot['private']:
+        raise ControllerError('repository_identity_changed')
+    return fresh
+
+
+def utc_day():
+    return datetime.now(timezone.utc).date().toordinal()
+
+
+def repository_order(snapshots, *, run_number, wakeup, focus_pr, limit):
+    """Rotate proposal slots without treating event metadata as authority.
+
+    Ordinary wakeups advance with the caller's run number. Daily catch-up uses a
+    separate day cursor, so skipped self-trigger runs cannot lock the run-number
+    sequence onto the same subset forever. There is no durable private ledger.
+    """
+    ordered = sorted(snapshots, key=lambda row: (row['mergeable'] != 'CONFLICTING', row['number']))
+    eligible = [row for row in ordered if disposition(row)[0] in ('prepare', 'deferred')]
+    others = [row for row in ordered if disposition(row)[0] not in ('prepare', 'deferred')]
+    daily = wakeup == 'schedule' or run_number is None
+    cursor = utc_day() if daily else run_number - 1
+    offset = (cursor * max(1, limit)) % len(eligible) if eligible else 0
+    selected = eligible[offset:] + eligible[:offset]
+    # Only a PR-target wakeup can nominate a PR, and only an actually discovered
+    # open PR participates. All controller eligibility/freshness checks remain.
+    focus = focus_pr if wakeup == 'pull_request_target' else None
+    if focus is not None:
+        selected = [row for row in selected if row['number'] == focus] + [
+            row for row in selected if row['number'] != focus]
+    return selected + others, {
+        'mode': 'daily_rotation' if daily else 'run_rotation',
+        'offset': offset, 'eligible_observations': len(eligible),
+        'focus_pr': focus if any(row['number'] == focus for row in selected) else None,
+        'durable_attempt_ledger': False,
+    }
+
+
+def _disk_bytes(root):
+    count, size = 0, 0
+    for directory, folders, files in os.walk(root, followlinks=False):
+        count += len(folders) + len(files)
+        if count > 20000:
+            raise ControllerError('acquisition_entries_budget')
+        for name in files:
+            item = Path(directory) / name
+            if item.is_symlink():
+                raise ControllerError('acquisition_unsafe_store')
+            try:
+                size += item.stat().st_size
+            except FileNotFoundError:
+                continue  # Git can rename an in-flight pack; next pass counts it.
+            if size > MAX_PACK_BYTES:
+                raise ControllerError('acquisition_bytes_budget')
+    return size
+
+
+def acquire(snapshot, destination, token):
+    """Complete exact-revision fetch, no shallow/partial tricks, no persisted token.
+
+    The transport has its own time/output/disk bounds before the stricter offline
+    engine inspects content. No PR tree is checked out; no hooks or filters run.
+    """
+    repo = require_repo(snapshot['repository'])
+    head, base = require_sha(snapshot['head_sha']), require_sha(snapshot['base_sha'])
+    destination = Path(destination)
+    if destination.exists() or destination.parent.resolve() != destination.parent:
+        raise ControllerError('acquisition_destination')
+    env = {key: os.environ[key] for key in ('PATH', 'SYSTEMROOT', 'WINDIR') if key in os.environ}
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1', GIT_TERMINAL_PROMPT='0',
+               GIT_NO_REPLACE_OBJECTS='1', GIT_ATTR_NOSYSTEM='1', LC_ALL='C')
+    try:
+        init = subprocess.run(['git', '-c', 'core.hooksPath=' + os.devnull, 'init', '--bare',
+                               '--template=', '--object-format=sha1', str(destination)],
+                              env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        raise ControllerError('acquisition_init_failed') from None
+    if init.returncode:
+        raise ControllerError('acquisition_init_failed')
+    if snapshot['private']:
+        header = base64.b64encode(('x-access-token:' + token).encode()).decode()
+        env.update(GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='http.https://github.com/.extraheader',
+                   GIT_CONFIG_VALUE_0='AUTHORIZATION: basic ' + header)
+    argv = ['git', '-C', str(destination), '-c', 'core.hooksPath=' + os.devnull,
+            '-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always',
+            '-c', 'http.followRedirects=false', '-c', 'credential.helper=',
+            '-c', 'fetch.fsckObjects=true', '-c', 'transfer.fsckObjects=true',
+            '-c', 'fetch.recurseSubmodules=false', 'fetch', '--no-tags', '--no-write-fetch-head',
+            '--no-recurse-submodules', 'https://github.com/' + repo + '.git', head, base]
+    process, until, captured = None, time.monotonic() + 90, 0
+    try:
+        process = subprocess.Popen(argv, env=env, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        with selectors.DefaultSelector() as selector:
+            selector.register(process.stdout, selectors.EVENT_READ)
+            selector.register(process.stderr, selectors.EVENT_READ)
+            while selector.get_map():
+                if time.monotonic() >= until:
+                    raise ControllerError('acquisition_timeout')
+                _disk_bytes(destination)
+                for key, _ in selector.select(0.2):
+                    chunk = os.read(key.fileobj.fileno(), 8192)
+                    if not chunk:
+                        selector.unregister(key.fileobj)
+                    captured += len(chunk)
+                    if captured > 1024 * 1024:
+                        raise ControllerError('acquisition_output_budget')
+        if process.wait(timeout=max(0.001, until - time.monotonic())):
+            raise ControllerError('acquisition_unavailable')
+        _disk_bytes(destination)
+    except (OSError, subprocess.SubprocessError):
+        raise ControllerError('acquisition_unavailable') from None
+    finally:
+        if process is not None:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+            process.stdout.close()
+            process.stderr.close()
+
+
+def prepare(api, snapshot, output_directory):
+    from merge_conflict_candidate import CandidateError, _Git, _conflicts, _preflight, _store
+    from merge_conflict_tree import TreeError, run as assemble
+    key = digest({'repo': snapshot['repository_id'], 'pr': snapshot['number'],
+                  'head': snapshot['head_sha'], 'base': snapshot['base_sha']})
+    try:
+        with tempfile.TemporaryDirectory(prefix='conflict-objects-') as directory:
+            store = Path(directory) / 'objects.git'
+            acquire(snapshot, store, api.token)
+            git = _Git(_store(store))
+            _preflight(git, snapshot['head_sha'], snapshot['base_sha'])
+            code, raw = git.call('merge-tree', '--write-tree', '--name-only', '--messages', '-z',
+                                 snapshot['head_sha'], snapshot['base_sha'])
+            paths = _conflicts(raw)[1] if code == 1 else []
+            if code not in (0, 1):
+                raise ControllerError('unsupported_native_result')
+            # This exact list permits a proposal. It does not enroll paths for a
+            # writer; the repair engine still vetoes protected or unsafe paths.
+            result = assemble(repo=store, head=snapshot['head_sha'], base=snapshot['base_sha'],
+                              allowed_paths=paths, output=Path(output_directory) / (key + '.json'))
+            return result
+    except (ControllerError, CandidateError, TreeError) as error:
+        if str(error) in ('acquisition_unavailable', 'acquisition_timeout', 'git_unavailable',
+                          'api_unavailable', 'api_rate_limited', 'api_transport_unavailable'):
+            return {'disposition': 'deferred', 'reason': str(error)}
+        return {'disposition': 'hold', 'hold_category': 'hard', 'reason': str(error)}
+
+
+class QueueStore:
+    """Dedicated public metadata branch; no default/PR branch update capability.
+
+    Every update is a new child of the observed queue commit, force=false. A
+    competing child makes the update non-fast-forward and is not retried blindly.
+    """
+    def __init__(self, api, repository):
+        self.api, self.repository = api, require_repo(repository)
+        if self.repository != CENTRAL:
+            raise ControllerError('queue_repository_not_authorized')
+        self.prefix = '/repos/' + self.repository
+        self.head, self.loaded_digest = None, None
+
+    def load(self):
+        metadata = self.api.request('GET', self.prefix)
+        if metadata.get('private') is not False:
+            raise ControllerError('public_queue_required')
+        try:
+            ref = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
+        except TransportError as error:
+            if error.status == 404:
+                return empty_state()
+            raise
+        self.head = require_sha(ref['object']['sha'])
+        file = self.api.request('GET', self.prefix + '/contents/' + STATE_PATH + '?ref=' + self.head)
+        if file.get('encoding') != 'base64' or type(file.get('content')) is not str:
+            raise ControllerError('invalid_queue_content')
+        try:
+            raw = base64.b64decode(file['content'].replace('\n', ''), validate=True)
+        except ValueError:
+            raise ControllerError('invalid_queue_content') from None
+        state = validate_state(decode(raw))
+        self.loaded_digest = digest(state)
+        return state
+
+    def save(self, state):
+        validate_state(state)
+        if any(item['snapshot']['private'] for item in state['items'].values()):
+            raise ControllerError('private_queue_publication_refused')
+        if self.head and digest(state) == self.loaded_digest:
+            return self.head
+        raw = canonical(state)
+        if len(raw) > 2 * 1024 * 1024:
+            raise ControllerError('queue_bytes_budget')
+        tree = self.api.request('POST', self.prefix + '/git/trees', {'tree': [
+            {'path': STATE_PATH, 'mode': '100644', 'type': 'blob', 'content': raw.decode()}]})
+        commit = self.api.request('POST', self.prefix + '/git/commits', {
+            'message': 'Reconcile public merge conflict proposal queue',
+            'tree': require_sha(tree['sha']), 'parents': [self.head] if self.head else []})
+        sha = require_sha(commit['sha'])
+        if self.head:
+            # This preflight is diagnostic; no-overwrite comes from the server's
+            # fast-forward test on the newly created child, not this read alone.
+            ref = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
+            if ref['object']['sha'] != self.head:
+                raise ControllerError('queue_concurrent_update')
+            self.api.request('PATCH', self.prefix + '/git/refs/heads/' + STATE_BRANCH,
+                             {'sha': sha, 'force': False})
+        else:
+            self.api.request('POST', self.prefix + '/git/refs',
+                             {'ref': 'refs/heads/' + STATE_BRANCH, 'sha': sha})
+        current = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
+        if current['object']['sha'] != sha:
+            raise ControllerError('queue_receiving_identity_mismatch')
+        self.head = sha
+        return sha
+
+
+def source_identity():
+    root = Path(__file__).resolve().parent
+    files = ('merge_conflict_controller.py', 'merge_conflict_github.py', 'merge_conflict_tree.py',
+             'merge_conflict_candidate.py', 'merge_conflict_repair.py', 'integration_baseline.py')
+    return digest({name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files})
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument('--repository')
+    scope.add_argument('--public-owner')
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--persist-public-queue', action='store_true')
+    parser.add_argument('--prepare-limit', type=int, default=MAX_PREPARE)
+    parser.add_argument('--run-number', type=int)
+    parser.add_argument('--wakeup', choices=('pull_request_target', 'push', 'workflow_run',
+                                           'workflow_dispatch', 'schedule'))
+    parser.add_argument('--focus-pr', type=lambda value: int(value) if value else None)
+    args = parser.parse_args(argv)
+    previous_umask = os.umask(0o077)
+    try:
+        return _run(args)
+    finally:
+        os.umask(previous_umask)
+
+
+def _run(args):
+    created_output = False
+    api = None
+    report = {'schema_version': 1, 'scope': 'repository' if args.repository else 'public_owner',
+              'coverage_complete': False, 'private_estate_coverage': False,
+              'write_authorized': False, 'merge_authorized': False, 'model_execution': False,
+              'results': [], 'rollout': [], 'queue_commit': None}
+    try:
+        if not 0 <= args.prepare_limit <= MAX_PREPARE or (args.persist_public_queue and args.repository):
+            raise ControllerError('invalid_scope_or_budget')
+        if args.output.exists() or args.output.parent.resolve() != args.output.parent:
+            raise ControllerError('unsafe_output')
+        args.output.mkdir(mode=0o700)
+        created_output = True
+        if (any(value is not None and not 1 <= value < 2**63
+                for value in (args.run_number, args.focus_pr))
+                or (args.public_owner and any(value is not None
+                    for value in (args.run_number, args.wakeup, args.focus_pr)))):
+            raise ControllerError('invalid_scheduling_context')
+        api = API(os.environ.get('GH_TOKEN', ''))
+        store = QueueStore(api, CENTRAL) if args.persist_public_queue else None
+        state = store.load() if store else empty_state()
+        policy_digest = source_identity()
+        repositories = discover(api, repository=args.repository, owner=args.public_owner)
+        report['repositories_observed'] = len(repositories)
+        report['open_prs_observed'] = sum(len(repo['observations']) for repo in repositories)
+        report['coverage_complete'] = True
+        remaining = args.prepare_limit
+        def refresh(current):
+            # Retain room for the queue's bounded write/readback transaction.
+            if api.calls >= MAX_REQUESTS - 8:
+                raise ControllerError('sweep_refresh_budget')
+            return observe(api, current)
+        for repo in repositories:
+            if args.public_owner and repo['isPrivate']:
+                raise ControllerError('private_public_report_refused')
+            if repo['isArchived']:
+                continue
+            priority = rollout_priority(repo)[0]
+            report['rollout'].append({'repository': repo['nameWithOwner'],
+                                      'repository_id': repo['databaseId'], 'priority': priority})
+            if args.repository:
+                observations, report['selection'] = repository_order(
+                    repo['observations'], run_number=args.run_number, wakeup=args.wakeup,
+                    focus_pr=args.focus_pr, limit=args.prepare_limit)
+            else:
+                observations = sorted(repo['observations'], key=lambda row: (
+                    row['mergeable'] != 'CONFLICTING', row['number']))
+            for snapshot in observations:
+                def candidate(current):
+                    nonlocal remaining
+                    if remaining == 0:
+                        # An exhausted sweep must not permanently deduplicate an
+                        # unprocessed PR as a hard refusal in the durable queue.
+                        raise ControllerError('sweep_preparation_budget')
+                    remaining -= 1
+                    return prepare(api, current, args.output)
+                try:
+                    outcome = reconcile(snapshot, observe=refresh,
+                                        prepare=candidate, state=state, policy_digest=policy_digest)
+                except ControllerError as error:
+                    outcome = {'status': 'deferred', 'reason': str(error)}
+                final = outcome.pop('snapshot', snapshot)
+                report['results'].append({'repository': final['repository'], 'number': final['number'],
+                                          'head_sha': final['head_sha'], 'base_sha': final['base_sha'],
+                                          'pr_base_sha': final['pr_base_sha'],
+                                          'initial_head_sha': snapshot['head_sha'],
+                                          'initial_base_sha': snapshot['base_sha'], **outcome})
+        report['preparations'] = args.prepare_limit - remaining
+        report['policy_sha256'] = policy_digest
+        if store:
+            report['queue_commit'] = store.save(state)
+        report['api_requests'] = api.calls
+    except (ControllerError, KeyError, TypeError, OSError) as error:
+        report['coverage_complete'] = False
+        report['error'] = str(error) if isinstance(error, ControllerError) else 'controller_unavailable'
+        if isinstance(error, TransportError):
+            report['http_status'] = error.status
+        if api is not None:
+            report['api_requests'] = api.calls
+    if api is not None and hasattr(api, 'discovery_progress'):
+        report['discovery_progress'] = api.discovery_progress
+    if created_output:
+        target = args.output / 'summary.json'
+        with target.open('x', encoding='utf-8') as stream:
+            json.dump(report, stream, sort_keys=True, indent=2)
+            stream.write('\n')
+        target.chmod(0o600)
+    # Source-free summary only. Detailed results remain at the caller's visibility.
+    counts = {}
+    for item in report['results']:
+        counts[item['status']] = counts.get(item['status'], 0) + 1
+    print(json.dumps({'coverage_complete': report['coverage_complete'], 'counts': counts,
+                      'error': report.get('error'), 'http_status': report.get('http_status'),
+                      'api_requests': report.get('api_requests'), 'queue_commit': report['queue_commit']}))
+    return 0 if report['coverage_complete'] else 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

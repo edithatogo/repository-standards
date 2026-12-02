@@ -1,0 +1,383 @@
+"""Provider pagination, visibility and queue concurrency contracts; no network."""
+
+import base64
+import copy
+import io
+import json
+import os
+import stat
+import tempfile
+import unittest
+import urllib.error
+from contextlib import redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from merge_conflict_controller import ControllerError, empty_state, normalize, reconcile
+from merge_conflict_github import (API, CENTRAL, MAX_RESPONSE, QueueStore, TransportError,
+    _connection, canonical, decode, discover, main, observe)
+from test_merge_conflict_controller import POLICY, fixture
+
+
+def connection(nodes, cursor=None):
+    return {'nodes': nodes, 'pageInfo': {'hasNextPage': cursor is not None, 'endCursor': cursor}}
+
+
+class FakeAPI:
+    def __init__(self, responses):
+        self.responses, self.calls = list(responses), []
+
+    def graphql(self, query, variables):
+        self.calls.append((query, variables))
+        result = self.responses.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return copy.deepcopy(result)
+
+    def request(self, method, path, payload=None):
+        self.calls.append((method, path, payload))
+        result = self.responses.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return copy.deepcopy(result)
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_timeout_reduces_repository_page_at_same_cursor_without_losing_repositories(self):
+        repo, pr = fixture()
+        first = dict(repo, pullRequests=connection([pr]))
+        second = dict(repo, databaseId=13, nameWithOwner='owner/second', pullRequests=connection([]))
+        third = dict(repo, databaseId=14, nameWithOwner='owner/third', pullRequests=connection([]))
+        api = FakeAPI([
+            {'user': {'repositories': connection([first], 'repo-1')}},
+            TransportError('api_unavailable', 502),
+            TransportError('api_unavailable', 504),
+            {'user': {'repositories': connection([second], 'repo-2')}},
+            {'user': {'repositories': connection([third])}},
+        ])
+        rows = discover(api, owner='owner')
+        self.assertEqual({row['databaseId'] for row in rows}, {12, 13, 14})
+        self.assertEqual([call[1]['page_size'] for call in api.calls], [5, 5, 2, 1, 5])
+        self.assertEqual([call[1]['cursor'] for call in api.calls],
+                         [None, 'repo-1', 'repo-1', 'repo-1', 'repo-2'])
+        self.assertEqual(api.discovery_progress, {
+            'phase': 'repositories', 'page_size': 5, 'initial_pr_size': 25,
+            'responses_received': 3, 'page_reductions': 2})
+
+    def test_timeout_in_first_nested_pr_page_reduces_both_fanouts_and_keeps_continuation(self):
+        repo, pr = fixture()
+        class FirstPageTimeout(FakeAPI):
+            def graphql(self, query, variables):
+                if 'user(login:' in query and variables.get('initial_pr_size', 25) > 5:
+                    self.calls.append((query, variables))
+                    raise TransportError('api_unavailable', 502)
+                return super().graphql(query, variables)
+        api = FirstPageTimeout([
+            {'user': {'repositories': connection([
+                dict(repo, pullRequests=connection([pr], 'remaining-prs'))])}},
+            {'repository': {'pullRequests': connection([dict(pr, number=2)])}},
+        ])
+        rows = discover(api, owner='owner')
+        self.assertEqual([row['number'] for row in rows[0]['observations']], [1, 2])
+        self.assertEqual([(call[1]['page_size'], call[1]['initial_pr_size'])
+                          for call in api.calls[:2]], [(5, 25), (2, 5)])
+        self.assertTrue(all('pullRequests(first:$initial_pr_size' in call[0]
+                            for call in api.calls[:2]))
+        self.assertEqual(api.calls[2][1]['cursor'], 'remaining-prs')
+
+    def test_timeout_reduces_nested_pr_page_and_resumes_complete_pagination(self):
+        repo, pr = fixture()
+        first = dict(repo, pullRequests=connection([pr], 'pr-1'))
+        api = FakeAPI([
+            {'user': {'repositories': connection([first])}},
+            TransportError('api_unavailable', 502),
+            TransportError('api_unavailable', 503),
+            {'repository': {'pullRequests': connection([dict(pr, number=2)], 'pr-2')}},
+            {'repository': {'pullRequests': connection([dict(pr, number=3)])}},
+        ])
+        rows = discover(api, owner='owner')
+        self.assertEqual([row['number'] for row in rows[0]['observations']], [1, 2, 3])
+        self.assertEqual([call[1]['page_size'] for call in api.calls], [5, 25, 5, 1, 25])
+        self.assertEqual([call[1]['cursor'] for call in api.calls[1:]],
+                         ['pr-1', 'pr-1', 'pr-1', 'pr-2'])
+        self.assertEqual(api.discovery_progress['page_reductions'], 2)
+
+    def test_exhausted_smallest_page_fails_instead_of_reporting_partial_coverage(self):
+        api = FakeAPI([TransportError('api_unavailable', 502) for _ in range(3)])
+        with self.assertRaises(TransportError) as caught:
+            discover(api, owner='owner')
+        self.assertEqual(caught.exception.status, 502)
+        self.assertEqual([call[1]['page_size'] for call in api.calls], [5, 2, 1])
+        self.assertEqual(api.discovery_progress, {
+            'phase': 'repositories', 'page_size': 1, 'initial_pr_size': 1,
+            'responses_received': 0, 'page_reductions': 2})
+
+    def test_page_reduction_does_not_retry_access_rate_limit_or_invalid_data_errors(self):
+        errors = [TransportError('api_unavailable', status) for status in (400, 401, 403, 404, 429)]
+        errors += [TransportError(code) for code in ('api_budget', 'api_bytes_budget', 'graphql_incomplete')]
+        for error in errors:
+            with self.subTest(error=str(error), status=error.status):
+                api = FakeAPI([error])
+                with self.assertRaises(TransportError):
+                    discover(api, owner='owner')
+                self.assertEqual(len(api.calls), 1)
+                self.assertEqual(api.discovery_progress['page_reductions'], 0)
+
+    def test_page_reduction_shares_transport_request_budget(self):
+        class FailingOpener:
+            def open(self, request, timeout):
+                raise urllib.error.HTTPError(request.full_url, 502, 'fixture', {}, None)
+        api = API('test-token', opener=FailingOpener())
+        with patch('merge_conflict_github.MAX_REQUESTS', 4), patch('merge_conflict_github.time.sleep'):
+            with self.assertRaisesRegex(TransportError, 'api_budget'):
+                discover(api, owner='owner')
+        self.assertEqual(api.calls, 4)
+        self.assertEqual(api.discovery_progress['page_size'], 2)
+        self.assertEqual(api.discovery_progress['page_reductions'], 1)
+
+    def test_repository_pagination_and_nested_pr_pagination_both_complete(self):
+        repo, pr = fixture()
+        first = dict(repo, pullRequests=connection([pr], 'pr-page-2'))
+        extra = dict(pr, number=2)
+        second = dict(repo, databaseId=13, nameWithOwner='owner/second', pullRequests=connection([]))
+        api = FakeAPI([
+            {'user': {'repositories': connection([first], 'repo-page-2')}},
+            {'repository': {'pullRequests': connection([extra])}},
+            {'user': {'repositories': connection([second])}},
+        ])
+        result = discover(api, owner='owner')
+        self.assertEqual([len(x['observations']) for x in result], [2, 0])
+        self.assertEqual(api.calls[1][1]['cursor'], 'pr-page-2')
+        self.assertEqual(api.calls[2][1]['cursor'], 'repo-page-2')
+        self.assertTrue(all('search(' not in call[0] for call in api.calls))
+
+    def test_missing_page_is_failure_not_zero_pr_success(self):
+        repo, pr = fixture()
+        first = dict(repo, pullRequests=connection([pr], 'more'))
+        api = FakeAPI([{'user': {'repositories': connection([first])}}, TransportError('api_unavailable', 404)])
+        with self.assertRaises(TransportError):
+            discover(api, owner='owner')
+
+    def test_public_discovery_refuses_private_and_nonowner_rows(self):
+        repo, _ = fixture()
+        for change in ({'isPrivate': True}, {'nameWithOwner': 'other/project'}):
+            first = dict(repo, pullRequests=connection([]), **change)
+            with self.subTest(change=change), self.assertRaises(ControllerError):
+                discover(FakeAPI([{'user': {'repositories': connection([first])}}]), owner='owner')
+
+    def test_single_repository_can_observe_private_data_without_public_queue(self):
+        repo, pr = fixture()
+        repo['isPrivate'] = True
+        api = FakeAPI([{'repository': repo}, {'repository': {'pullRequests': connection([pr])}}])
+        rows = discover(api, repository='owner/project')
+        self.assertTrue(rows[0]['observations'][0]['private'])
+
+    def test_cursor_cycle_and_duplicate_pr_are_refused(self):
+        with self.assertRaises(ControllerError):
+            _connection(connection([], 'same'), {'same'})
+        repo, pr = fixture()
+        api = FakeAPI([{'repository': repo}, {'repository': {'pullRequests': connection([pr, pr])}}])
+        with self.assertRaises(ControllerError):
+            discover(api, repository='owner/project')
+
+    def test_observation_resolves_new_base_and_closed_pr_is_not_repaired(self):
+        repo, pr = fixture()
+        snapshot = normalize(repo, pr)
+        pr['baseRef']['target']['oid'] = 'f' * 40
+        pr['state'] = 'OPEN'
+        fresh = observe(FakeAPI([{'repository': dict(repo, pullRequest=pr)}]), snapshot)
+        self.assertEqual(fresh['base_sha'], 'f' * 40)
+        pr['state'] = 'CLOSED'
+        with self.assertRaises(ControllerError):
+            observe(FakeAPI([{'repository': dict(repo, pullRequest=pr)}]), snapshot)
+
+
+class RepositorySchedulingTests(unittest.TestCase):
+    def wakeup(self, *, run_number, event='workflow_run', focus=None, day=10000, held=()):
+        repo, pr = fixture()
+        snapshots = [normalize(repo, dict(pr, number=number, isDraft=number in held))
+                     for number in range(1, 6)]
+        repo = dict(repo, observations=snapshots)
+        prepared = []
+        def candidate(api, snapshot, output):
+            prepared.append(snapshot['number'])
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'e' * 40}
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'report'
+            argv = ['--repository', 'owner/project', '--output', str(output),
+                    '--prepare-limit', '2', '--run-number', str(run_number), '--wakeup', event]
+            if focus is not None:
+                argv += ['--focus-pr', str(focus)]
+            with patch('merge_conflict_github.API', return_value=SimpleNamespace(calls=0)), \
+                    patch('merge_conflict_github.discover', return_value=[repo]), \
+                    patch('merge_conflict_github.observe', side_effect=lambda api, snapshot: snapshot), \
+                    patch('merge_conflict_github.prepare', side_effect=candidate), \
+                    patch('merge_conflict_github.utc_day', return_value=day, create=True), \
+                    redirect_stdout(io.StringIO()):
+                code = main(argv)
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
+            self.assertEqual(stat.S_IMODE((output / 'summary.json').stat().st_mode), 0o600)
+            return prepared, code, json.loads((output / 'summary.json').read_text())
+
+    def test_stateless_wakeups_rotate_beyond_the_first_two_prs(self):
+        prepared = []
+        for run in (1, 2, 3):
+            selected, code, report = self.wakeup(run_number=run)
+            self.assertEqual(code, 0)
+            self.assertEqual(len(report['results']), 5)
+            self.assertEqual(report['preparations'], 2)
+            prepared.extend(selected)
+        self.assertEqual(prepared, [1, 2, 3, 4, 5, 1])
+
+    def test_daily_rotation_covers_stable_set_despite_skipped_run_number_strides(self):
+        prepared = []
+        for day, run in zip((10000, 10001, 10002), (1, 6, 11)):
+            selected, code, report = self.wakeup(run_number=run, event='schedule', day=day)
+            self.assertEqual(code, 0)
+            self.assertEqual(report['selection']['mode'], 'daily_rotation')
+            prepared.extend(selected)
+        self.assertEqual(set(prepared), {1, 2, 3, 4, 5})
+
+    def test_opened_or_updated_pr_is_focused_without_overriding_eligibility(self):
+        selected, code, _ = self.wakeup(run_number=1, event='pull_request_target', focus=5)
+        self.assertEqual(code, 0)
+        self.assertEqual(selected, [5, 1])
+        selected, code, report = self.wakeup(run_number=1, event='pull_request_target', focus=5, held=(1, 5))
+        self.assertEqual(code, 0)
+        self.assertEqual(selected, [2, 3])
+        self.assertTrue(all(item['status'] == 'held' for item in report['results'] if item['number'] in (1, 5)))
+
+    def test_invalid_scheduling_inputs_fail_before_provider_or_preparation(self):
+        for run, focus in ((0, None), (2**64, None), (1, -2)):
+            with self.subTest(run=run, focus=focus):
+                selected, code, report = self.wakeup(run_number=run, focus=focus)
+                self.assertEqual(code, 2)
+                self.assertEqual(selected, [])
+                self.assertFalse(report['coverage_complete'])
+                self.assertEqual(report['error'], 'invalid_scheduling_context')
+
+    def test_main_restores_umask_after_success_and_handled_error(self):
+        original = os.umask(0o022)
+        try:
+            for inherited in (0o022, 0o027):
+                for run, expected_code in ((1, 0), (0, 2)):
+                    with self.subTest(umask=oct(inherited), run=run):
+                        os.umask(inherited)
+                        _, code, _ = self.wakeup(run_number=run)
+                        observed = os.umask(inherited)
+                        self.assertEqual(code, expected_code)
+                        self.assertEqual(observed, inherited)
+        finally:
+            os.umask(original)
+
+    def test_main_restores_umask_after_unexpected_operation_exception(self):
+        original = os.umask(0o027)
+        try:
+            with tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / 'report'
+                argv = ['--repository', 'owner/project', '--output', str(output)]
+                with patch('merge_conflict_github.API', side_effect=RuntimeError('synthetic failure')), \
+                        self.assertRaisesRegex(RuntimeError, 'synthetic failure'):
+                    main(argv)
+                observed = os.umask(0o027)
+                self.assertEqual(observed, 0o027)
+                self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
+        finally:
+            os.umask(original)
+
+
+class QueueTests(unittest.TestCase):
+    def state(self, private=False):
+        repo, pr = fixture()
+        snap = normalize(dict(repo, isPrivate=private), pr)
+        state = empty_state()
+        reconcile(snap, observe=lambda _: snap, prepare=lambda _: {'disposition': 'hold', 'reason': 'protected_path'},
+                  state=state, policy_digest=POLICY)
+        return state
+
+    def test_private_queue_fails_before_any_remote_write(self):
+        api = FakeAPI([])
+        with self.assertRaises(ControllerError):
+            QueueStore(api, CENTRAL).save(self.state(private=True))
+        self.assertEqual(api.calls, [])
+
+    def test_cannot_select_default_or_other_repository_for_queue(self):
+        with self.assertRaises(ControllerError):
+            QueueStore(FakeAPI([]), 'owner/project')
+
+    def test_changed_queue_ref_is_not_overwritten_or_blindly_retried(self):
+        api = FakeAPI([{'sha': 'a' * 40}, {'sha': 'b' * 40}, {'object': {'sha': 'd' * 40}}])
+        store = QueueStore(api, CENTRAL)
+        store.head = 'c' * 40
+        with self.assertRaisesRegex(ControllerError, 'queue_concurrent_update'):
+            store.save(self.state())
+        self.assertFalse(any(call[0] == 'PATCH' for call in api.calls))
+        self.assertEqual(api.calls[1][2]['parents'], ['c' * 40])
+
+    def test_same_loaded_queue_avoids_empty_progress_commits(self):
+        state = self.state()
+        api = FakeAPI([{'private': False}, {'object': {'sha': 'a' * 40}},
+                       {'encoding': 'base64', 'content': base64.b64encode(canonical(state)).decode()}])
+        store = QueueStore(api, CENTRAL)
+        loaded = store.load()
+        self.assertEqual(store.save(loaded), 'a' * 40)
+        self.assertEqual(len(api.calls), 3)
+
+    def test_nonfastforward_server_rejection_has_no_force_fallback(self):
+        api = FakeAPI([{'sha': 'a' * 40}, {'sha': 'b' * 40}, {'object': {'sha': 'c' * 40}},
+                       TransportError('api_unavailable', 422)])
+        store = QueueStore(api, CENTRAL)
+        store.head = 'c' * 40
+        with self.assertRaises(TransportError):
+            store.save(self.state())
+        self.assertEqual(api.calls[-1][2], {'sha': 'b' * 40, 'force': False})
+        self.assertTrue(api.calls[-1][1].endswith('/git/refs/heads/automation/merge-conflicts-state'))
+
+
+class TransportTests(unittest.TestCase):
+    def test_gateway_failure_retries_only_read_operations_with_finite_budget(self):
+        class Opener:
+            def __init__(self):
+                self.calls = 0
+            def open(self, *args, **kwargs):
+                self.calls += 1
+                if self.calls < 3:
+                    raise urllib.error.HTTPError('https://api.github.com/graphql', 502, 'fixture', {}, None)
+                return io.BytesIO(b'{"data":{"user":{}}}')
+        opener = Opener()
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            api = API('invented-fixture-token', opener=opener)
+            self.assertEqual(api.graphql('query{viewer{login}}', {}), {'user': {}})
+            self.assertEqual(api.calls, 3)
+            self.assertEqual([x.args[0] for x in sleep.call_args_list], [1, 2])
+        opener = Opener()
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            api = API('invented-fixture-token', opener=opener)
+            with self.assertRaises(TransportError) as caught:
+                api.request('POST', '/repos/owner/project/git/commits', {'tree': 'a' * 40})
+            self.assertEqual(caught.exception.status, 502)
+            self.assertEqual(api.calls, 1)
+            sleep.assert_not_called()
+
+    def test_json_duplicates_and_nonfinite_values_fail(self):
+        for raw in (b'{"a":1,"a":2}', b'{"a":NaN}'):
+            with self.assertRaises(ControllerError):
+                decode(raw)
+
+    def test_response_budget_is_enforced_during_read(self):
+        class Opener:
+            def open(self, *args, **kwargs):
+                return io.BytesIO(b'x' * (MAX_RESPONSE + 10))
+        with self.assertRaisesRegex(TransportError, 'api_bytes_budget'):
+            API('invented-fixture-token', opener=Opener()).request('GET', '/repos/owner/project')
+
+    def test_graphql_partial_errors_fail_closed(self):
+        api = API('invented-fixture-token')
+        with patch.object(api, 'request', return_value={'data': {'user': {}}, 'errors': [{'message': 'private'}]}):
+            with self.assertRaisesRegex(TransportError, 'graphql_incomplete'):
+                api.graphql('query{viewer{login}}', {})
+
+
+if __name__ == '__main__':
+    unittest.main()
