@@ -4,6 +4,8 @@ import base64
 import copy
 import io
 import json
+import os
+import stat
 import tempfile
 import unittest
 import urllib.error
@@ -122,6 +124,8 @@ class RepositorySchedulingTests(unittest.TestCase):
                     patch('merge_conflict_github.utc_day', return_value=day, create=True), \
                     redirect_stdout(io.StringIO()):
                 code = main(argv)
+            self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
+            self.assertEqual(stat.S_IMODE((output / 'summary.json').stat().st_mode), 0o600)
             return prepared, code, json.loads((output / 'summary.json').read_text())
 
     def test_stateless_wakeups_rotate_beyond_the_first_two_prs(self):
@@ -160,6 +164,35 @@ class RepositorySchedulingTests(unittest.TestCase):
                 self.assertEqual(selected, [])
                 self.assertFalse(report['coverage_complete'])
                 self.assertEqual(report['error'], 'invalid_scheduling_context')
+
+    def test_main_restores_umask_after_success_and_handled_error(self):
+        original = os.umask(0o022)
+        try:
+            for inherited in (0o022, 0o027):
+                for run, expected_code in ((1, 0), (0, 2)):
+                    with self.subTest(umask=oct(inherited), run=run):
+                        os.umask(inherited)
+                        _, code, _ = self.wakeup(run_number=run)
+                        observed = os.umask(inherited)
+                        self.assertEqual(code, expected_code)
+                        self.assertEqual(observed, inherited)
+        finally:
+            os.umask(original)
+
+    def test_main_restores_umask_after_unexpected_operation_exception(self):
+        original = os.umask(0o027)
+        try:
+            with tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary) / 'report'
+                argv = ['--repository', 'owner/project', '--output', str(output)]
+                with patch('merge_conflict_github.API', side_effect=RuntimeError('synthetic failure')), \
+                        self.assertRaisesRegex(RuntimeError, 'synthetic failure'):
+                    main(argv)
+                observed = os.umask(0o027)
+                self.assertEqual(observed, 0o027)
+                self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o700)
+        finally:
+            os.umask(original)
 
 
 class QueueTests(unittest.TestCase):

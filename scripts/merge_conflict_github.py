@@ -446,7 +446,14 @@ def main(argv=None):
                                            'workflow_dispatch', 'schedule'))
     parser.add_argument('--focus-pr', type=lambda value: int(value) if value else None)
     args = parser.parse_args(argv)
-    os.umask(0o077)
+    previous_umask = os.umask(0o077)
+    try:
+        return _run(args)
+    finally:
+        os.umask(previous_umask)
+
+
+def _run(args):
     created_output = False
     api = None
     report = {'schema_version': 1, 'scope': 'repository' if args.repository else 'public_owner',
