@@ -61,6 +61,14 @@ identities, hard refusals and attempt counts. Behavioral regressions demonstrate
 stateless multi-run coverage and repeated hold/release recovery; neither fix
 adds artifact reads, credentials, execution or merge authority.
 
+The parallel candidate-verification increment was received on main during
+delivery. Integration preserves its verifier, seven installed payloads and
+24-check native canary, alongside the live controller's tests and documentation.
+The tree adapter passes the original source inventories to the existing blob
+budget guard: unchanged large regular objects are accepted under the received
+exact-identity rule, while a changed large object is still held. Both cases are
+covered by real-Git regressions. No concurrent implementation is overwritten.
+
 Canonical CPython 3.15.2, the hash-locked tooling installation and full repository
 tests are required before source acceptance. Hosted source/receiving checks and
 actual scheduled/event observations are recorded on the delivery PR rather than

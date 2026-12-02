@@ -7,8 +7,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import merge_conflict_candidate as candidate
 from merge_conflict_candidate import CandidateError, run
+from merge_conflict_repair import MAX_BYTES
 
 
 class CandidateCliTests(unittest.TestCase):
@@ -222,11 +225,101 @@ class CandidateCliTests(unittest.TestCase):
         self.assertIsNone(result['native_tree_sha'])
         self.assertEqual(result['candidate_files'], [])
 
-    def test_oversized_unchanged_blob_is_held_on_native_clean_path(self):
-        commit = self.commit({'src/large.txt': b'x' * (128 * 1024 + 1)})
-        result = self.generate(commit, commit)
-        self.assertEqual(result['disposition'], 'hold')
-        self.assertEqual(result['reason'], 'content_budget')
+    def test_unchanged_large_blobs_are_preserved_without_extracting_contents(self):
+        large = b'\x00' * (MAX_BYTES + 1)
+        files = {'registry/large.json': large, 'bin/unchanged': ('100755', large),
+                 'src/left.txt': b'left\n', 'src/right.txt': b'right\n'}
+        ancestor = self.commit(files)
+        head = self.commit({**files, 'src/left.txt': b'head\n'}, ancestor)
+        base = self.commit({**files, 'src/right.txt': b'base\n'}, ancestor)
+        calls, original = [], candidate._Git.call
+
+        def record(git, *args, **kwargs):
+            calls.append(args)
+            return original(git, *args, **kwargs)
+
+        with mock.patch.object(candidate._Git, 'call', record):
+            result = self.generate(head, base, allowed_paths=[])
+        self.assertEqual(result['disposition'], 'native_candidate_tree')
+        for path in ('registry/large.json', 'bin/unchanged'):
+            self.assertEqual(self.git('ls-tree', result['native_tree_sha'], '--', path),
+                             self.git('ls-tree', ancestor, '--', path))
+        self.assertFalse(any(args[:2] == ('cat-file', 'blob') for args in calls))
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(result['merge_authorized'])
+
+    def test_small_json_conflict_is_repaired_beside_an_unchanged_large_blob(self):
+        large = b'x' * (MAX_BYTES + 1)
+        files = {'package-lock.json': large, 'src/options.json': b'{"left":1,"right":1}\n'}
+        ancestor = self.commit(files)
+        head = self.commit({**files, 'src/options.json': b'{"left":2,"right":1}\n'}, ancestor)
+        base = self.commit({**files, 'src/options.json': b'{"left":1,"right":3}\n'}, ancestor)
+        result = self.generate(head, base)
+        self.assertEqual(result['disposition'], 'repair_candidate')
+        self.assertEqual([item['path'] for item in result['candidate_files']], ['src/options.json'])
+        self.assertEqual(json.loads(result['candidate_files'][0]['content']), {'left': 2, 'right': 3})
+        self.assertFalse(result['merge_authorized'])
+
+    def test_native_conflict_marker_blob_must_fit_even_when_all_inputs_fit(self):
+        payload = 'x' * (MAX_BYTES // 2 + 1024)
+        stages = [json.dumps({'payload': payload, 'left': left, 'right': right},
+                             separators=(',', ':')).encode() + b'\n'
+                  for left, right in ((1, 1), (2, 1), (1, 3))]
+        self.assertLessEqual(max(map(len, stages)), MAX_BYTES)
+        ancestor = self.commit({'src/options.json': stages[0]})
+        head = self.commit({'src/options.json': stages[1]}, ancestor)
+        base = self.commit({'src/options.json': stages[2]}, ancestor)
+        native = subprocess.run(['git', '-C', str(self.repo), 'merge-tree', '--write-tree', head, base],
+                                env=self.env, capture_output=True, timeout=10, check=False)
+        self.assertEqual(native.returncode, 1)
+        tree = native.stdout.splitlines()[0].decode('ascii')
+        self.assertGreater(int(self.git('cat-file', '-s', tree + ':src/options.json')), MAX_BYTES)
+        result = self.generate(head, base)
+        self.assertEqual((result['disposition'], result['reason']), ('hold', 'content_budget'))
+        self.assertEqual(result['candidate_files'], [])
+
+    def test_changed_large_paths_modes_and_aliases_keep_the_content_limit(self):
+        large = b'x' * (MAX_BYTES + 1)
+        files = {'src/large.txt': large}
+        ancestor = self.commit(files)
+        cases = [
+            {'src/large.txt': large + b'changed'},
+            {'src/large.txt': ('100755', large)},
+            {},
+            {**files, 'src/alias.txt': large},
+            {'src/Large.txt': large},
+        ]
+        for index, changed in enumerate(cases):
+            with self.subTest(index=index):
+                head = self.commit(changed, ancestor)
+                result = self.generate(head, ancestor, output=self.root / f'changed-{index}.json')
+                self.assertEqual((result['disposition'], result['reason']), ('hold', 'content_budget'))
+                self.assertEqual(result['candidate_files'], [])
+        empty = self.commit({})
+        added = self.commit(files, empty)
+        result = self.generate(added, empty, output=self.root / 'added.json')
+        self.assertEqual((result['disposition'], result['reason']), ('hold', 'content_budget'))
+        symlink = self.commit({'src/link': ('120000', large)})
+        result = self.generate(symlink, symlink, output=self.root / 'symlink.json')
+        self.assertEqual((result['disposition'], result['reason']), ('hold', 'content_budget'))
+
+    def test_output_inventory_must_preserve_every_unchanged_large_path(self):
+        large = b'x' * (MAX_BYTES + 1)
+        files = {'src/large.txt': large, 'src/small.txt': b'old\n'}
+        ancestor = self.commit(files)
+        git = candidate._Git(self.repo)
+        _, sources, _ = candidate._preflight(git, ancestor, ancestor)
+        ordinary = candidate._tree(git, self.commit({**files, 'src/small.txt': b'new\n'}, ancestor))
+        candidate._blob_limits(git, (ordinary,), source_inventories=sources)
+        for index, changed in enumerate((
+                {'src/small.txt': b'old\n'},
+                {**files, 'src/large.txt': b'short replacement'},
+                {**files, 'src/large.txt': ('100755', large)},
+                {**files, 'src/alias.txt': large})):
+            with self.subTest(index=index):
+                result = candidate._tree(git, self.commit(changed, ancestor))
+                with self.assertRaisesRegex(CandidateError, '^content_budget$'):
+                    candidate._blob_limits(git, (result,), source_inventories=sources)
 
     def test_attributes_removed_by_both_branches_remain_a_hold(self):
         ancestor = self.commit({'.gitattributes': b'*.json merge=union\n',

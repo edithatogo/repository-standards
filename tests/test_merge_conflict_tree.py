@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import merge_conflict_candidate as offline
+from merge_conflict_repair import MAX_BYTES
 from merge_conflict_tree import TreeError, run
 
 
@@ -128,6 +129,24 @@ class TreeAdapterTests(unittest.TestCase):
         self.assertIs(result['requires_protected_path_review'], True)
         self.assertEqual({row['path'] for row in result['diff_against_base']}, {'src', 'src/a.txt'})
         self.assertIn('tests/oracle.json', {row['path'] for row in result['diff_against_head']})
+
+    def test_verified_unchanged_large_blob_survives_complete_tree_assembly(self):
+        large = b'x' * (MAX_BYTES + 1)
+        _, head, base = self.branches(extras={'assets/unchanged.bin': large})
+        result = self.generate(head, base)
+        self.assertEqual(result['disposition'], 'candidate_tree')
+        self.assertEqual(self.git('rev-parse', result['candidate_tree_sha'] + ':assets/unchanged.bin'),
+                         self.git('rev-parse', head + ':assets/unchanged.bin'))
+
+    def test_changed_large_blob_still_holds_before_tree_publication(self):
+        large = b'x' * (MAX_BYTES + 1)
+        ancestor = self.commit({'src/options.json': b'{"left":1,"right":1}\n', 'assets/file.bin': large})
+        head = self.commit({'src/options.json': b'{"left":2,"right":1}\n', 'assets/file.bin': large + b'y'}, ancestor)
+        base = self.commit({'src/options.json': b'{"left":1,"right":3}\n', 'assets/file.bin': large}, ancestor)
+        self.refs(head, base)
+        result = self.generate(head, base)
+        self.assertEqual((result['disposition'], result['reason']), ('hold', 'content_budget'))
+        self.assertIsNone(result['candidate_tree_sha'])
 
     def test_protected_conflict_is_hard_hold_even_with_allowlist(self):
         _, head, base = self.branches('tests/options.json')

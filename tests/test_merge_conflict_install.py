@@ -67,7 +67,7 @@ class CentralInstallationTests(unittest.TestCase):
         manifest, payloads = launcher.verify_installation(self.destination, receipt['manifest_sha256'])
         self.assertEqual(manifest['source_revision'], self.revision)
         self.assertEqual(set(payloads), set(launcher.PAYLOAD_PATHS))
-        self.assertEqual(receipt['payload_files'], 6)
+        self.assertEqual(receipt['payload_files'], 7)
         self.assertIs(receipt['evidence_authenticated'], False)
         self.assertTrue(all(value is False for value in receipt['authority'].values()))
         self.assertEqual(self.destination.stat().st_mode & 0o777, 0o700)
@@ -143,6 +143,57 @@ class CentralInstallationTests(unittest.TestCase):
         self.assertEqual(candidate['disposition'], 'native_candidate_tree')
         self.assertEqual(candidate['candidate_files'], [])
         self.assertFalse(candidate['write_authorized'])
+
+    def test_installed_assembly_binds_candidate_and_preserves_refs_and_index(self):
+        from test_merge_conflict_batch import BareFixture
+        receipt = self.install()
+        store = BareFixture(self.root / 'objects.git')
+        target = store.target('assembly')
+        proposal = self.root / 'candidate.json'
+        generated = self.invoke(receipt, 'candidate', '--repo', store.path,
+                                '--head', target['head'], '--base', target['base'],
+                                '--allow-path', 'src/options.json', '--output', proposal)
+        self.assertEqual(generated.returncode, 0, generated.stdout + generated.stderr)
+        raw = proposal.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        output = self.root / 'assembled.json'
+        refs = store.git('show-ref')
+        index = store.path / 'index'
+        index.write_bytes(b'existing index must remain untouched')
+
+        def assemble(path, expected_digest=digest):
+            return self.invoke(receipt, 'assemble', '--repo', store.path,
+                               '--head', target['head'], '--base', target['base'],
+                               '--allow-path', 'src/options.json', '--candidate', proposal,
+                               '--candidate-sha256', expected_digest, '--output', path)
+
+        result = assemble(output)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)['disposition'], 'assembled')
+        report = json.loads(output.read_bytes())
+        self.assertEqual(report['disposition'], 'assembled')
+        self.assertEqual(report['candidate_sha256'], digest)
+        self.assertEqual(json.loads(store.git('show', report['assembled_tree_sha'] + ':src/options.json')),
+                         {'left': 2, 'right': 3, 'private': 'source-only-sentinel'})
+        self.assertTrue(report['requires_independent_verification'])
+        for name in ('write_authorized', 'merge_authorized', 'consumer_suite_verified',
+                     'sandbox_qualified', 'evidence_authenticated'):
+            self.assertIs(report[name], False)
+        self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn(b'source-only-sentinel', output.read_bytes() + result.stdout)
+        original = output.read_bytes()
+        self.assertEqual(assemble(output).returncode, 2)
+        self.assertEqual(output.read_bytes(), original)
+        rejected = self.root / 'rejected.json'
+        self.assertEqual(assemble(rejected, '0' * 64).returncode, 2)
+        self.assertFalse(rejected.exists())
+        alias = self.root / 'linked-parent'
+        alias.symlink_to(self.root, target_is_directory=True)
+        self.assertEqual(assemble(alias / 'linked-output.json').returncode, 2)
+        self.assertFalse((self.root / 'linked-output.json').exists())
+        self.assertEqual(proposal.read_bytes(), raw)
+        self.assertEqual(store.git('show-ref'), refs)
+        self.assertEqual(index.read_bytes(), b'existing index must remain untouched')
 
     def test_source_revision_and_working_bytes_are_required(self):
         for revision in ('main', 'a' * 39, 'f' * 40):
@@ -373,16 +424,19 @@ class CentralInstallationTests(unittest.TestCase):
         self.assertTrue(report['installed_form_verified'])
         self.assertTrue(report['installation_released'])
         self.assertEqual(report['installed_batch_invocations'], 3)
-        self.assertEqual(report['installation_payload_files'], 6)
+        self.assertEqual(report['installed_assembly_invocations'], 2)
+        self.assertEqual(report['installation_payload_files'], 7)
         self.assertFalse(report['write_authorized'])
 
     def test_workflow_and_canary_bind_installed_implementation(self):
         root = Path(installer.__file__).absolute().parents[1]
         text = (root / '.github/workflows/merge-conflict-qualification.yml').read_text()
         self.assertIn('test_merge_conflict_install.py -v', text)
+        self.assertIn('test_merge_conflict_verify.py -v', text)
         self.assertIn('--installed-form', text)
         for path in ('scripts/merge_conflict_install.py', 'scripts/merge_conflict_launch.py',
-                     'scripts/bounded_process.py', 'tests/test_merge_conflict_install.py'):
+                     'scripts/bounded_process.py', 'tests/test_merge_conflict_install.py',
+                     'scripts/merge_conflict_verify.py', 'tests/test_merge_conflict_verify.py'):
             self.assertIn(path, canary.SOURCE_PATHS)
 
 

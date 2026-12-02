@@ -85,6 +85,13 @@ modes and empty subtrees. It emits exact replacement envelopes and differences
 against both inputs so another isolated receiver can reconstruct and verify the
 same tree after temporary objects are removed.
 
+The integration retains the separately qualified complete-candidate verifier and
+its installed-form canary. It also inherits the exact unchanged-large-blob rule:
+an oversized regular blob may pass only when its path, mode and object identity
+are unchanged across the ancestor, both inputs and the result. Changed content
+retains the existing 128-KiB limit. This does not qualify general consumer-test
+execution or an unattended publisher.
+
 Safe semantic text/JSON conflicts can produce `agent_required`. Protected paths,
 malformed input, ambiguous ancestry, unsupported modes/attributes, resource
 violations and other hard refusals do not take that route. The current agent

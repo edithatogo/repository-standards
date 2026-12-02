@@ -289,7 +289,7 @@ def _prepare(repo, head, base, allowed_paths, temporary_parent):
         method = 'structured_repair'
 
     leaves = offline._tree(git, tree)
-    offline._blob_limits(git, (leaves,))
+    offline._blob_limits(git, (leaves,), source_inventories=inventories)
     whole = _inventory(git, tree)
     diffs = {name: _diff(_inventory(git, revision), whole)
              for name, revision in (('head', head), ('base', base))}
