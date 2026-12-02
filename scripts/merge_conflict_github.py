@@ -105,7 +105,7 @@ class API:
             raise TransportError('api_rate_limited' if error.code in (429, 403) else 'api_unavailable',
                                  error.code) from None
         except (urllib.error.URLError, TimeoutError, OSError):
-            raise TransportError('api_unavailable') from None
+            raise TransportError('api_transport_unavailable') from None
 
     def graphql(self, query, variables):
         response = self.request('POST', '/graphql', {'query': query, 'variables': variables})
@@ -137,7 +137,7 @@ def _pull_pages(api, repository, first=None):
             connection, first = first, None
         else:
             query = ('query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){'
-                     'pullRequests(first:50,states:OPEN,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){'
+                     'pullRequests(first:25,states:OPEN,after:$cursor,orderBy:{field:CREATED_AT,direction:ASC}){'
                      'nodes{' + PR_FIELDS + '}' + PAGE_FIELDS + '}}}')
             data = api.graphql(query, {'owner': owner, 'name': name, 'cursor': cursor})
             connection = data['repository']['pullRequests']
@@ -168,9 +168,9 @@ def discover(api, *, repository=None, owner=None):
     if type(owner) is not str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}', owner):
         raise ControllerError('invalid_owner')
     repos, ids, seen, cursor, total = [], set(), set(), None, 0
-    query = ('query($owner:String!,$cursor:String){user(login:$owner){repositories(first:25,after:$cursor,'
+    query = ('query($owner:String!,$cursor:String){user(login:$owner){repositories(first:5,after:$cursor,'
              'ownerAffiliations:[OWNER],privacy:PUBLIC,orderBy:{field:NAME,direction:ASC}){nodes{'
-             + REPO_FIELDS + ' pullRequests(first:50,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){'
+             + REPO_FIELDS + ' pullRequests(first:25,states:OPEN,orderBy:{field:CREATED_AT,direction:ASC}){'
              'nodes{' + PR_FIELDS + '}' + PAGE_FIELDS + '}}' + PAGE_FIELDS + '}}}')
     while True:
         data = api.graphql(query, {'owner': owner, 'cursor': cursor})
@@ -311,7 +311,7 @@ def prepare(api, snapshot, output_directory):
             return result
     except (ControllerError, CandidateError, TreeError) as error:
         if str(error) in ('acquisition_unavailable', 'acquisition_timeout', 'git_unavailable',
-                          'api_unavailable', 'api_rate_limited'):
+                          'api_unavailable', 'api_rate_limited', 'api_transport_unavailable'):
             return {'disposition': 'deferred', 'reason': str(error)}
         return {'disposition': 'hold', 'hold_category': 'hard', 'reason': str(error)}
 
@@ -402,6 +402,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     os.umask(0o077)
     created_output = False
+    api = None
     report = {'schema_version': 1, 'scope': 'repository' if args.repository else 'public_owner',
               'coverage_complete': False, 'private_estate_coverage': False,
               'write_authorized': False, 'merge_authorized': False, 'model_execution': False,
@@ -464,6 +465,10 @@ def main(argv=None):
     except (ControllerError, KeyError, TypeError, OSError) as error:
         report['coverage_complete'] = False
         report['error'] = str(error) if isinstance(error, ControllerError) else 'controller_unavailable'
+        if isinstance(error, TransportError):
+            report['http_status'] = error.status
+        if api is not None:
+            report['api_requests'] = api.calls
     if created_output:
         target = args.output / 'summary.json'
         with target.open('x', encoding='utf-8') as stream:
@@ -475,7 +480,8 @@ def main(argv=None):
     for item in report['results']:
         counts[item['status']] = counts.get(item['status'], 0) + 1
     print(json.dumps({'coverage_complete': report['coverage_complete'], 'counts': counts,
-                      'error': report.get('error'), 'queue_commit': report['queue_commit']}))
+                      'error': report.get('error'), 'http_status': report.get('http_status'),
+                      'api_requests': report.get('api_requests'), 'queue_commit': report['queue_commit']}))
     return 0 if report['coverage_complete'] else 2
 
 
