@@ -69,6 +69,16 @@ the current attempt ledger. The existing 10,000-item and 2-MiB limits remain:
 exhausting retained-history capacity stops publication visibly instead of
 discarding charged history or raising the limits.
 
+Queue reads use the exact state-ref commit, its complete root tree and the sole
+regular `queue.json` Git blob. The reader checks declared and decoded sizes,
+strict base64/JSON, the returned object identities and recomputed native Git tree
+and blob hashes before loading state. Only an absent state ref means an empty
+queue; missing or malformed objects fail without resetting history. This avoids
+the Contents API's omission of inline content above 1 MiB while retaining the
+same 2-MiB decoded queue cap, 4-MiB response cap and 32-MiB total transfer budget.
+No response-provided URL or moving branch name is followed during the immutable
+object reads. The extra metadata reads share the existing request/time budgets.
+
 Repository callers rotate the preparation order using their workflow run number,
 so repeated stateless wakeups do not always spend both slots on the first two
 PRs. A PR-target event gives its validated, freshly discovered open PR first

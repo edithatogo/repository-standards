@@ -2,6 +2,7 @@
 
 import base64
 import copy
+import hashlib
 import io
 import json
 import os
@@ -544,6 +545,141 @@ class QueueTests(unittest.TestCase):
                   state=state, policy_digest=POLICY)
         return state
 
+    def load_responses(self, state=None, raw=None):
+        raw = canonical(self.state() if state is None else state) if raw is None else raw
+        blob = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw,
+                            usedforsecurity=False).hexdigest()
+        tree_raw = b'100644 queue.json\0' + bytes.fromhex(blob)
+        tree = hashlib.sha1(b'tree ' + str(len(tree_raw)).encode() + b'\0' + tree_raw,
+                            usedforsecurity=False).hexdigest()
+        return [{'private': False}, {'object': {'type': 'commit', 'sha': 'a' * 40}},
+                {'sha': 'a' * 40, 'tree': {'sha': tree}},
+                {'sha': tree, 'truncated': False, 'tree': [
+                    {'path': 'queue.json', 'mode': '100644', 'type': 'blob',
+                     'sha': blob, 'size': len(raw)}]},
+                {'sha': blob, 'size': len(raw), 'encoding': 'base64',
+                 'content': base64.encodebytes(raw).decode('ascii')}]
+
+    def test_large_valid_queue_loads_by_immutable_blob_and_keeps_charged_history(self):
+        template = next(iter(self.state()['items'].values()))
+        state = empty_state()
+        for number in range(1, 1801):
+            item = copy.deepcopy(template)
+            item['snapshot']['number'] = number
+            state['items'][operation_key(item['snapshot'], POLICY)] = item
+        raw = canonical(state)
+        self.assertGreater(len(raw), 1024 * 1024)
+        self.assertLess(len(raw), 2 * 1024 * 1024)
+        responses = self.load_responses(raw=raw)
+        api = FakeAPI(responses)
+        store = QueueStore(api, CENTRAL)
+        self.assertEqual(store.load(), state)
+        self.assertEqual(store.save(state), 'a' * 40)
+        self.assertEqual(len(api.calls), 5)
+        self.assertTrue(all(call[0] == 'GET' for call in api.calls))
+        self.assertEqual(api.calls[2][1], '/repos/' + CENTRAL + '/git/commits/' + 'a' * 40)
+        self.assertEqual(api.calls[3][1], '/repos/' + CENTRAL + '/git/trees/' + responses[3]['sha'])
+        self.assertEqual(api.calls[4][1], '/repos/' + CENTRAL + '/git/blobs/' + responses[4]['sha'])
+        self.assertFalse(any('/contents/' in call[1] for call in api.calls))
+        self.assertEqual(sum(item['attempts'] for item in state['items'].values()), 1800)
+
+    def test_queue_decoded_byte_limit_is_inclusive_and_checked_before_blob_download(self):
+        raw = canonical(empty_state())
+        raw += b' ' * (2 * 1024 * 1024 - len(raw))
+        self.assertEqual(QueueStore(FakeAPI(self.load_responses(raw=raw)), CENTRAL).load(), empty_state())
+        responses = self.load_responses()
+        responses[3]['tree'][0]['size'] = 2 * 1024 * 1024 + 1
+        api = FakeAPI(responses)
+        with self.assertRaisesRegex(ControllerError, 'queue_bytes_budget'):
+            QueueStore(api, CENTRAL).load()
+        self.assertEqual(len(api.calls), 4)
+        self.assertTrue(all(call[0] == 'GET' for call in api.calls))
+
+    def test_queue_ref_commit_and_root_tree_must_match_the_exact_regular_leaf(self):
+        mutations = [
+            ('ref_type', lambda r: r[1]['object'].update(type='tag')),
+            ('commit_sha', lambda r: r[2].update(sha='b' * 40)),
+            ('tree_sha', lambda r: r[3].update(sha='b' * 40)),
+            ('truncated', lambda r: r[3].update(truncated=True)),
+            ('missing_truncation', lambda r: r[3].pop('truncated')),
+            ('extra_leaf', lambda r: r[3]['tree'].append(dict(r[3]['tree'][0], path='extra.json'))),
+            ('wrong_path', lambda r: r[3]['tree'][0].update(path='other.json')),
+            ('symlink', lambda r: r[3]['tree'][0].update(mode='120000')),
+            ('executable', lambda r: r[3]['tree'][0].update(mode='100755')),
+            ('subtree', lambda r: r[3]['tree'][0].update(type='tree', mode='040000')),
+            ('boolean_size', lambda r: r[3]['tree'][0].update(size=True)),
+            ('negative_size', lambda r: r[3]['tree'][0].update(size=-1)),
+            ('tree_hash', lambda r: (r[2]['tree'].update(sha='b' * 40), r[3].update(sha='b' * 40))),
+        ]
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                responses = self.load_responses()
+                mutate(responses)
+                api = FakeAPI(responses)
+                store = QueueStore(api, CENTRAL)
+                with self.assertRaises(ControllerError):
+                    store.load()
+                self.assertLessEqual(len(api.calls), 4)
+                self.assertTrue(all(call[0] == 'GET' for call in api.calls))
+                self.assertIsNone(store.head)
+                self.assertIsNone(store.loaded_digest)
+
+    def test_queue_blob_identity_size_encoding_and_content_are_all_bound(self):
+        mutations = [
+            ('blob_sha', lambda r: r[4].update(sha='b' * 40)),
+            ('blob_size', lambda r: r[4].update(size=r[4]['size'] + 1)),
+            ('size_type', lambda r: r[4].update(size=True)),
+            ('encoding_none', lambda r: r[4].update(encoding='none', content='')),
+            ('invalid_base64', lambda r: r[4].update(content='not-base64!')),
+            ('content_type', lambda r: r[4].update(content=[])),
+            ('decoded_size', lambda r: r[4].update(content=base64.b64encode(b'{}').decode())),
+            ('blob_hash', lambda r: r[4].update(content=base64.b64encode(
+                canonical(self.state()).replace(b'owner/project', b'owner/projecx')).decode())),
+        ]
+        for name, mutate in mutations:
+            with self.subTest(name=name):
+                responses = self.load_responses()
+                mutate(responses)
+                api = FakeAPI(responses)
+                store = QueueStore(api, CENTRAL)
+                with self.assertRaisesRegex(ControllerError, 'invalid_queue_content'):
+                    store.load()
+                self.assertTrue(all(call[0] == 'GET' for call in api.calls))
+                self.assertIsNone(store.head)
+                self.assertIsNone(store.loaded_digest)
+
+    def test_oversized_encoded_queue_is_refused_before_decode(self):
+        responses = self.load_responses()
+        responses[4]['content'] = base64.b64encode(b'x' * (2 * 1024 * 1024 + 3)).decode()
+        with self.assertRaisesRegex(ControllerError, 'queue_bytes_budget'):
+            QueueStore(FakeAPI(responses), CENTRAL).load()
+
+    def test_blob_identity_does_not_replace_strict_json_and_state_validation(self):
+        for raw in (b'{"schema_version":1,"schema_version":1,"items":{}}',
+                    b'{"schema_version":1,"items":[]}', b'{"schema_version":NaN,"items":{}}'):
+            with self.subTest(raw=raw):
+                api = FakeAPI(self.load_responses(raw=raw))
+                store = QueueStore(api, CENTRAL)
+                with self.assertRaises(ControllerError):
+                    store.load()
+                self.assertTrue(all(call[0] == 'GET' for call in api.calls))
+                self.assertIsNone(store.loaded_digest)
+
+    def test_only_an_absent_state_ref_means_an_empty_queue(self):
+        api = FakeAPI([{'private': False}, TransportError('api_unavailable', 404)])
+        store = QueueStore(api, CENTRAL)
+        self.assertEqual(store.load(), empty_state())
+        self.assertEqual(len(api.calls), 2)
+        self.assertIsNone(store.head)
+        for stage in range(2, 5):
+            with self.subTest(stage=stage):
+                responses = self.load_responses()
+                responses[stage] = TransportError('api_unavailable', 404)
+                api = FakeAPI(responses)
+                with self.assertRaises(TransportError):
+                    QueueStore(api, CENTRAL).load()
+                self.assertTrue(all(call[0] == 'GET' for call in api.calls))
+
     def test_private_queue_fails_before_any_remote_write(self):
         api = FakeAPI([])
         with self.assertRaises(ControllerError):
@@ -565,12 +701,11 @@ class QueueTests(unittest.TestCase):
 
     def test_same_loaded_queue_avoids_empty_progress_commits(self):
         state = self.state()
-        api = FakeAPI([{'private': False}, {'object': {'sha': 'a' * 40}},
-                       {'encoding': 'base64', 'content': base64.b64encode(canonical(state)).decode()}])
+        api = FakeAPI(self.load_responses(state))
         store = QueueStore(api, CENTRAL)
         loaded = store.load()
         self.assertEqual(store.save(loaded), 'a' * 40)
-        self.assertEqual(len(api.calls), 3)
+        self.assertEqual(len(api.calls), 5)
 
     def test_retained_active_queue_keeps_the_complete_previous_commit_as_parent(self):
         original = self.state()
@@ -579,17 +714,16 @@ class QueueTests(unittest.TestCase):
         reconcile(old, observe=lambda value: value,
                   prepare=lambda _: {'disposition': 'hold', 'reason': 'protected_path'},
                   state=original, policy_digest=POLICY)
-        api = FakeAPI([{'private': False}, {'object': {'sha': 'a' * 40}},
-                       {'encoding': 'base64', 'content': base64.b64encode(canonical(original)).decode()},
-                       {'sha': 'b' * 40}, {'sha': 'c' * 40}, {'object': {'sha': 'a' * 40}},
-                       {}, {'object': {'sha': 'c' * 40}}])
+        api = FakeAPI(self.load_responses(original) + [
+            {'sha': 'b' * 40}, {'sha': 'c' * 40}, {'object': {'sha': 'a' * 40}},
+            {}, {'object': {'sha': 'c' * 40}}])
         store = QueueStore(api, CENTRAL)
         active = store.load()
         active['items'] = {current_key: active['items'][current_key]}
         self.assertEqual(store.save(active), 'c' * 40)
-        self.assertEqual(api.calls[4][2]['parents'], ['a' * 40])
-        self.assertEqual(api.calls[6][2], {'sha': 'c' * 40, 'force': False})
-        uploaded = json.loads(api.calls[3][2]['tree'][0]['content'])
+        self.assertEqual(api.calls[6][2]['parents'], ['a' * 40])
+        self.assertEqual(api.calls[8][2], {'sha': 'c' * 40, 'force': False})
+        uploaded = json.loads(api.calls[5][2]['tree'][0]['content'])
         self.assertEqual(uploaded, active)
         self.assertEqual(len(original['items']), 2)
 

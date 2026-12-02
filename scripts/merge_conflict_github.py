@@ -28,6 +28,7 @@ from merge_conflict_controller import (ControllerError, canonical, digest, empty
 
 
 MAX_RESPONSE = 4 * 1024 * 1024
+MAX_QUEUE_BYTES = 2 * 1024 * 1024
 MAX_TRANSFER = 32 * 1024 * 1024
 MAX_REQUESTS = 160
 MAX_REPOSITORIES = 1000
@@ -401,8 +402,9 @@ class QueueStore:
         self.head, self.loaded_digest = None, None
 
     def load(self):
+        self.head, self.loaded_digest = None, None
         metadata = self.api.request('GET', self.prefix)
-        if metadata.get('private') is not False:
+        if type(metadata) is not dict or metadata.get('private') is not False:
             raise ControllerError('public_queue_required')
         try:
             ref = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
@@ -410,16 +412,58 @@ class QueueStore:
             if error.status == 404:
                 return empty_state()
             raise
-        self.head = require_sha(ref['object']['sha'])
-        file = self.api.request('GET', self.prefix + '/contents/' + STATE_PATH + '?ref=' + self.head)
-        if file.get('encoding') != 'base64' or type(file.get('content')) is not str:
+        if (type(ref) is not dict or type(ref.get('object')) is not dict
+                or ref['object'].get('type') != 'commit'):
+            raise ControllerError('invalid_queue_ref')
+        head = require_sha(ref['object'].get('sha'))
+        # Contents API omits inline content above 1 MiB. Resolve the immutable
+        # commit's sole regular leaf and fetch its Git blob within our unchanged
+        # 2-MiB decoded cap; never follow a response URL or a moving branch here.
+        commit = self.api.request('GET', self.prefix + '/git/commits/' + head)
+        if (type(commit) is not dict or commit.get('sha') != head
+                or type(commit.get('tree')) is not dict):
+            raise ControllerError('invalid_queue_commit')
+        tree_sha = require_sha(commit['tree'].get('sha'))
+        tree = self.api.request('GET', self.prefix + '/git/trees/' + tree_sha)
+        if (type(tree) is not dict or tree.get('sha') != tree_sha
+                or tree.get('truncated') is not False or type(tree.get('tree')) is not list
+                or len(tree['tree']) != 1):
+            raise ControllerError('invalid_queue_tree')
+        entry = tree['tree'][0]
+        if (type(entry) is not dict or entry.get('path') != STATE_PATH
+                or entry.get('mode') != '100644' or entry.get('type') != 'blob'
+                or type(entry.get('size')) is not int or entry['size'] < 0):
+            raise ControllerError('invalid_queue_tree')
+        size = entry['size']
+        if size > MAX_QUEUE_BYTES:
+            raise ControllerError('queue_bytes_budget')
+        blob_sha = require_sha(entry.get('sha'))
+        tree_raw = b'100644 ' + STATE_PATH.encode('ascii') + b'\0' + bytes.fromhex(blob_sha)
+        if hashlib.sha1(b'tree ' + str(len(tree_raw)).encode('ascii') + b'\0' + tree_raw,
+                        usedforsecurity=False).hexdigest() != tree_sha:
+            raise ControllerError('invalid_queue_tree')
+        blob = self.api.request('GET', self.prefix + '/git/blobs/' + blob_sha)
+        if (type(blob) is not dict or blob.get('sha') != blob_sha
+                or type(blob.get('size')) is not int or blob['size'] != size
+                or blob.get('encoding') != 'base64' or type(blob.get('content')) is not str):
+            raise ControllerError('invalid_queue_content')
+        encoded = blob['content'].replace('\n', '')
+        if len(encoded) > 4 * ((MAX_QUEUE_BYTES + 2) // 3):
+            raise ControllerError('queue_bytes_budget')
+        if len(encoded) != 4 * ((size + 2) // 3):
             raise ControllerError('invalid_queue_content')
         try:
-            raw = base64.b64decode(file['content'].replace('\n', ''), validate=True)
+            raw = base64.b64decode(encoded, validate=True)
         except ValueError:
             raise ControllerError('invalid_queue_content') from None
+        if len(raw) > MAX_QUEUE_BYTES:
+            raise ControllerError('queue_bytes_budget')
+        if (len(raw) != size or hashlib.sha1(
+                b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw,
+                usedforsecurity=False).hexdigest() != blob_sha):
+            raise ControllerError('invalid_queue_content')
         state = validate_state(decode(raw))
-        self.loaded_digest = digest(state)
+        self.head, self.loaded_digest = head, digest(state)
         return state
 
     def save(self, state):
@@ -429,7 +473,7 @@ class QueueStore:
         if self.head and digest(state) == self.loaded_digest:
             return self.head
         raw = canonical(state)
-        if len(raw) > 2 * 1024 * 1024:
+        if len(raw) > MAX_QUEUE_BYTES:
             raise ControllerError('queue_bytes_budget')
         tree = self.api.request('POST', self.prefix + '/git/trees', {'tree': [
             {'path': STATE_PATH, 'mode': '100644', 'type': 'blob', 'content': raw.decode()}]})
