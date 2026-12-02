@@ -56,7 +56,15 @@ error types, mixed errors and generic messages. The native fake derives its
 supported diagnostic from actual `git update-ref --stdin` CAS refusal; this does
 not simulate or claim a live GitHub observation.
 
-The corrected focused provider and transaction run passed 66 tests. Full policy
+The initial corrected provider and transaction run passed 66 tests. Hosted
+review then found an applied-mutation/invalid-JSON path that skipped ref readback
+and retained the canary's own refs. The additional regression fails before the
+fix and passes after it: all mutation-response controller errors now reconcile
+against owned refs without retrying. Five response-loss positions, including
+initial creation and cleanup, are exercised. Receipts preserve both the primary
+failure and a separate cleanup failure. Git object SHA-1 explicitly uses
+`usedforsecurity=False` to match the existing provider's FIPS-compatible use.
+The corrected focused run passes 68 tests. Full policy
 qualification, independent final review and actual published/receiving evidence
 are recorded in the pull request. The source-bound hosted canary must qualify
 the real provider separately. No live result is asserted in advance.

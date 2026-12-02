@@ -243,6 +243,43 @@ class RemoteTransactionTests(unittest.TestCase):
             self.assertEqual(str(caught.exception), 'graphql_incomplete')
             self.assertEqual(api.calls, 1)
 
+    def test_applied_mutation_with_invalid_json_is_reconciled_without_retry(self):
+        for failed_response in (1, 2, 4, 7, 9):
+            with self.subTest(operation=failed_response), tempfile.TemporaryDirectory() as directory:
+                class InvalidResponse(NativeProvider):
+                    def graphql_mutation(self, query, variables):
+                        value = super().graphql_mutation(query, variables)
+                        if len(self.mutations) == failed_response:
+                            github.decode(b'not-json')
+                        return value
+                api = InvalidResponse(directory)
+                result = remote.qualify(api, run_id='132', run_attempt='1', nonce='4' * 32)
+                self.assertTrue(result['passed'], result)
+                self.assertTrue(result['cleanup_verified'])
+                self.assertEqual(len(api.mutations), 9)
+                self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
+                operation = result['operations'][failed_response - 1]
+                self.assertEqual(operation['outcome'], 'applied')
+                self.assertFalse(operation['response_acknowledged'])
+
+    def test_primary_failure_and_cleanup_failure_are_both_preserved(self):
+        cases = [('write', 'fixture_intents'), ('denial', 'read_token_denial_unproven'),
+                 ('write', 'owned_cleanup_incomplete')]
+        for mode, expected in cases:
+            with self.subTest(mode=mode, expected=expected), tempfile.TemporaryDirectory() as directory:
+                api = NativeProvider(directory)
+                function = remote.qualify if mode == 'write' else remote.qualify_denial
+                proposal = remote.propose_repair
+                if expected == 'fixture_intents':
+                    proposal = lambda **kwargs: {'disposition': 'candidate', 'candidate': {'content': '{}'}}
+                with patch.object(remote.Session, 'cleanup', side_effect=remote.RemoteError('cleanup_refused')), \
+                        patch.object(remote, 'propose_repair', side_effect=proposal):
+                    result = function(api, run_id='133', run_attempt='1', nonce='5' * 32)
+                self.assertEqual(result['failure'], expected)
+                self.assertEqual(result['cleanup_failure'], 'owned_cleanup_incomplete')
+                self.assertFalse(result['cleanup_verified'])
+                self.assertFalse(result['passed'])
+
     def test_stale_base_probe_has_a_fresh_head_and_detects_missing_atomic_guard(self):
         class Unguarded(NativeProvider):
             def graphql_mutation(self, query, variables):

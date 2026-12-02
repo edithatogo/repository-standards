@@ -52,7 +52,8 @@ def oid(value):
 
 
 def object_id(kind, raw):
-    return hashlib.sha1(kind.encode() + b' ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
+    return hashlib.sha1(kind.encode() + b' ' + str(len(raw)).encode() + b'\0' + raw,
+                        usedforsecurity=False).hexdigest()
 
 
 def expected_oid_rejection(error, rows, observed):
@@ -227,13 +228,14 @@ class Session:
             if not discard_response:
                 acknowledged = (type(value) is dict and type(value.get('updateRefs')) is dict
                                 and value['updateRefs'].get('clientMutationId') == identifier)
-        except github.TransportError as error:
+        except github.ControllerError as error:
             # A rejected/unknown response never causes another mutation attempt.
-            # Native refs, including the guarded base, determine the next state.
+            # This includes invalid JSON after an applied mutation. Native refs,
+            # including the guarded base, determine the next state.
             refusal = ('graphql_expected_oid_mismatch' if expected_oid_rejection(error, rows, before)
                        else 'graphql_forbidden' if str(error) == 'graphql_forbidden'
                        else 'transport_or_provider_refusal')
-            refusal_status = error.status
+            refusal_status = getattr(error, 'status', None)
         after = self.refs(cleanup=cleanup)
         outcome = 'rejected' if after == before else 'applied' if after == target else 'indeterminate'
         self.operations.append({'operation_sha256': identifier, 'outcome': outcome,
@@ -274,6 +276,7 @@ def report(mode, run_id, run_attempt):
     return {'schema_version': 1, 'scope': 'central_synthetic_remote_refs', 'mode': mode,
             'repository': REPOSITORY, 'run_id': run_id, 'run_attempt': run_attempt,
             'passed': False, 'failure': None, 'checks': {}, 'cleanup_verified': False,
+            'cleanup_failure': None,
             'remote_ref_transaction_verified': False, 'remote_app_writer_verified': False,
             'consumer_suite_verified': False, 'evidence_authenticated': False,
             'model_inference_executed': False, 'write_authorized': False, 'merge_authorized': False}
@@ -319,7 +322,8 @@ def qualify(api, *, run_id, run_attempt, nonce):
             try:
                 result['cleanup_verified'] = session.cleanup()
             except (RemoteError, github.ControllerError, ValueError, TypeError, KeyError, OSError):
-                result['failure'] = 'owned_cleanup_incomplete'
+                result['cleanup_failure'] = 'owned_cleanup_incomplete'
+                result['failure'] = result['failure'] or result['cleanup_failure']
             result['operations'] = session.operations
     result['passed'] = result['failure'] is None and result['cleanup_verified'] and bool(result['checks'])
     result['remote_ref_transaction_verified'] = result['passed']
@@ -351,7 +355,8 @@ def qualify_denial(api, *, run_id, run_attempt, nonce):
             try:
                 result['cleanup_verified'] = session.cleanup()
             except (RemoteError, github.ControllerError, ValueError, TypeError, KeyError, OSError):
-                result['failure'] = 'owned_cleanup_incomplete'
+                result['cleanup_failure'] = 'owned_cleanup_incomplete'
+                result['failure'] = result['failure'] or result['cleanup_failure']
             result['operations'] = session.operations
     result['passed'] = result['failure'] is None and result['cleanup_verified'] and bool(result['checks'])
     result['api_requests'] = api.calls
