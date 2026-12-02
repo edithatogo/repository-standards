@@ -4,6 +4,7 @@ import base64
 import copy
 import io
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from merge_conflict_controller import ControllerError, empty_state, normalize, reconcile
@@ -142,6 +143,30 @@ class QueueTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
+    def test_gateway_failure_retries_only_read_operations_with_finite_budget(self):
+        class Opener:
+            def __init__(self):
+                self.calls = 0
+            def open(self, *args, **kwargs):
+                self.calls += 1
+                if self.calls < 3:
+                    raise urllib.error.HTTPError('https://api.github.com/graphql', 502, 'fixture', {}, None)
+                return io.BytesIO(b'{"data":{"user":{}}}')
+        opener = Opener()
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            api = API('invented-fixture-token', opener=opener)
+            self.assertEqual(api.graphql('query{viewer{login}}', {}), {'user': {}})
+            self.assertEqual(api.calls, 3)
+            self.assertEqual([x.args[0] for x in sleep.call_args_list], [1, 2])
+        opener = Opener()
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            api = API('invented-fixture-token', opener=opener)
+            with self.assertRaises(TransportError) as caught:
+                api.request('POST', '/repos/owner/project/git/commits', {'tree': 'a' * 40})
+            self.assertEqual(caught.exception.status, 502)
+            self.assertEqual(api.calls, 1)
+            sleep.assert_not_called()
+
     def test_json_duplicates_and_nonfinite_values_fail(self):
         for raw in (b'{"a":1,"a":2}', b'{"a":NaN}'):
             with self.assertRaises(ControllerError):

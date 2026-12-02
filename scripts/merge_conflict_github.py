@@ -85,27 +85,36 @@ class API:
         if (not path.startswith('/') or path.startswith('//') or '..' in path
                 or method not in ('GET', 'POST', 'PATCH')):
             raise TransportError('invalid_api_request')
-        if self.calls >= MAX_REQUESTS or time.monotonic() >= self.deadline:
-            raise TransportError('api_budget')
-        self.calls += 1
         raw = canonical(payload) if payload is not None else None
         request = urllib.request.Request('https://api.github.com' + path, data=raw, method=method,
             headers={'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + self.token,
                      'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'standards-conflict-controller',
                      'Content-Type': 'application/json'})
-        try:
-            with self.opener.open(request, timeout=min(30, max(1, self.deadline - time.monotonic()))) as response:
-                output = response.read(MAX_RESPONSE + 1)
-                self.bytes += len(output)
-                if len(output) > MAX_RESPONSE or self.bytes > MAX_TRANSFER:
-                    raise TransportError('api_bytes_budget')
-                return decode(output)
-        except urllib.error.HTTPError as error:
-            # Do not echo provider errors; they can contain private repository names.
-            raise TransportError('api_rate_limited' if error.code in (429, 403) else 'api_unavailable',
-                                 error.code) from None
-        except (urllib.error.URLError, TimeoutError, OSError):
-            raise TransportError('api_transport_unavailable') from None
+        # Reads may retry a bounded transient gateway response. Mutations never
+        # do: an ambiguous response must be reconciled against remote truth.
+        attempts = 3 if method == 'GET' or (method == 'POST' and path == '/graphql') else 1
+        for attempt in range(attempts):
+            if self.calls >= MAX_REQUESTS or time.monotonic() >= self.deadline:
+                raise TransportError('api_budget')
+            self.calls += 1
+            try:
+                with self.opener.open(request, timeout=min(30, max(1, self.deadline - time.monotonic()))) as response:
+                    output = response.read(MAX_RESPONSE + 1)
+                    self.bytes += len(output)
+                    if len(output) > MAX_RESPONSE or self.bytes > MAX_TRANSFER:
+                        raise TransportError('api_bytes_budget')
+                    return decode(output)
+            except urllib.error.HTTPError as error:
+                status = error.code
+                error.close()
+                if status in (502, 503, 504) and attempt + 1 < attempts:
+                    time.sleep(attempt + 1)
+                    continue
+                # No raw response, repository name or credential in diagnostics.
+                raise TransportError('api_rate_limited' if status in (429, 403) else 'api_unavailable',
+                                     status) from None
+            except (urllib.error.URLError, TimeoutError, OSError):
+                raise TransportError('api_transport_unavailable') from None
 
     def graphql(self, query, variables):
         response = self.request('POST', '/graphql', {'query': query, 'variables': variables})
