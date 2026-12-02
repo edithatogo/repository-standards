@@ -27,6 +27,16 @@ producer or satisfy rights/runtime/admission requirements. Existing attestation
 components remain the route for future independently sourced receipt bytes;
 no second catalogue, inference service or admission shortcut is introduced.
 
+The [exact asset acquisition increment](nli-asset-snapshot-20261202.md)
+extends the existing NLI canary to acquire, verify and release the complete
+historical three-file MiniLM snapshot. A separate main-only signer and read-only
+consumer authenticate the source/run/attempt-bound receipt before interpreting
+its claims. This advances actual asset evidence while retaining the unconditional
+inference hold. Existing received wheel-install/native-import evidence is reused
+with its unchanged source closure; no new runtime or Hugging Face compute job is
+provisioned. Hosted acquisition and receiving-main authentication are required
+before this increment can claim provider acceptance.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.

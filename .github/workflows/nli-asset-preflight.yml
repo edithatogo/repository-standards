@@ -1,28 +1,60 @@
-name: NLI exact asset metadata canary
+name: NLI exact asset snapshot canary
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/nli-asset-preflight.yml'
+      - 'scripts/nli_asset_preflight.py'
+      - 'scripts/nli_asset_snapshot.py'
+      - 'scripts/nli_asset_evidence.py'
+      - 'scripts/integration_model_benchmark.py'
+      - 'scripts/attested_evidence.py'
+      - 'scripts/inventory_coverage.py'
+      - 'scripts/bounded_process.py'
+      - 'tests/test_nli_asset_preflight.py'
+      - 'tests/test_nli_asset_snapshot.py'
+      - 'tests/test_nli_asset_evidence.py'
+      - 'tests/test_nli_asset_workflow.py'
+      - 'tests/test_integration_model_benchmark.py'
+      - 'tooling/nli-asset-pointers.sha256'
+      - 'tooling/integration-model.sha256'
   push:
     branches: [main]
     paths:
       - '.github/workflows/nli-asset-preflight.yml'
       - 'scripts/nli_asset_preflight.py'
-      - 'tests/test_nli_asset_preflight.py'
+      - 'scripts/nli_asset_snapshot.py'
+      - 'scripts/nli_asset_evidence.py'
+      - 'scripts/integration_model_benchmark.py'
+      - 'scripts/attested_evidence.py'
+      - 'scripts/inventory_coverage.py'
       - 'scripts/bounded_process.py'
+      - 'tests/test_nli_asset_preflight.py'
+      - 'tests/test_nli_asset_snapshot.py'
+      - 'tests/test_nli_asset_evidence.py'
+      - 'tests/test_nli_asset_workflow.py'
+      - 'tests/test_integration_model_benchmark.py'
       - 'tooling/nli-asset-pointers.sha256'
+      - 'tooling/integration-model.sha256'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: nli-asset-preflight
+  group: nli-asset-preflight-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   preflight:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
+    outputs:
+      archive-id: ${{ steps.asset_archive.outputs.artifact-id }}
+      archive-digest: ${{ steps.asset_archive.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,15 +63,89 @@ jobs:
         with:
           python-version: '3.15.2'
       - name: Verify fixed scope and negative controls
-        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_asset_preflight.py -v
+        run: |
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_asset_preflight.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_asset_snapshot.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_asset_evidence.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_integration_model_benchmark.py -v
       - name: Observe public exact-revision metadata and small files
         run: |
           set -euo pipefail
-          python scripts/nli_asset_preflight.py > "$RUNNER_TEMP/nli-asset-preflight.json"
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$RUNNER_TEMP/nli-evidence" "$RUNNER_TEMP/nli-snapshot-parent"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            timeout --kill-after=5 150 python -B scripts/nli_asset_preflight.py \
+            > "$RUNNER_TEMP/nli-evidence/nli-asset-preflight.json"
+      - name: Acquire verify and release the fixed MiniLM snapshot
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            timeout --kill-after=5 300 python -B scripts/nli_asset_snapshot.py \
+            --revision "$GITHUB_SHA" --temp-parent "$RUNNER_TEMP/nli-snapshot-parent" \
+            > "$RUNNER_TEMP/nli-evidence/nli-asset-snapshot.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: asset_archive
         if: always()
         with:
           name: nli-asset-preflight-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/nli-asset-preflight.json
+          path: ${{ runner.temp }}/nli-evidence/
+          retention-days: 30
+          if-no-files-found: error
+
+  attest:
+    if: github.ref == 'refs/heads/main'
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.preflight.outputs.archive-digest }}
+          subject-name: nli-asset-preflight-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          create-storage-record: false
+
+  verify:
+    if: github.ref == 'refs/heads/main'
+    needs: [preflight, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Authenticate exact producer bytes and validate the snapshot receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.event.repository.id }}
+          ARTIFACT_ID: ${{ needs.preflight.outputs.archive-id }}
+          ARCHIVE_SHA256: ${{ needs.preflight.outputs.archive-digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          timeout --kill-after=5 360 python -B scripts/nli_asset_evidence.py \
+            --repository "$GITHUB_REPOSITORY" --repository-id "$REPOSITORY_ID" \
+            --revision "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --artifact-id "$ARTIFACT_ID" --sha256 "$ARCHIVE_SHA256" \
+            > "$RUNNER_TEMP/nli-asset-verification.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: nli-asset-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nli-asset-verification.json
           retention-days: 30
           if-no-files-found: error

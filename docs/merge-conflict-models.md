@@ -144,6 +144,16 @@ does not make a mutable directory immutable. The benchmark's inference job
 remains unconditionally held. This narrow MiniLM integrity check neither creates
 a shared admitted model cache nor supplies the missing closure for other models.
 
+The [NLI asset canary](../.github/workflows/nli-asset-preflight.yml) now provides
+a separate path to actual byte evidence: it acquires the three fixed MiniLM
+files (86,382,956 bytes), verifies the exact snapshot and removes it before
+publishing a small receipt. On main, an isolated job signs the receipt archive
+and a read-only consumer authenticates its exact source, workflow, run and
+attempt, then validates the asset claims. No model files are uploaded or kept
+as an admitted cache. A successful asset receipt does not enable the held
+benchmark, qualify runtime resources or admit an NLI model. See the
+[scope and receiving evidence](../conductor/tracks/frontier_06_agent_assurance_20261113/nli-asset-snapshot-20261202.md).
+
 All twelve shortlisted cards declare Apache-2.0. That declaration is provenance,
 not a completed rights receipt. The embedding, reranker and 30B escalation have
 no selected exact weight artifact in this profile and consequently retain

@@ -1,5 +1,10 @@
 # NLI exact-revision asset metadata and licence preflight
 
+The metadata-only observations below remain historical evidence. The
+[2 December asset acquisition increment](nli-asset-snapshot-20261202.md)
+extends this existing workflow with separate MiniLM byte acquisition and
+signed-receipt verification; it preserves this helper's metadata-only contract.
+
 Refs #192, #196, #202, #215, #217 and #218. This is public metadata and
 small-file evidence only. It neither downloads model weights/tokenizers nor
 runs, admits, promotes or replaces models. Preserve the distinct review
