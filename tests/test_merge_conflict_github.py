@@ -14,7 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from merge_conflict_controller import ControllerError, empty_state, normalize, reconcile, validate_state
+from merge_conflict_controller import ControllerError, empty_state, normalize, operation_key, reconcile, validate_state
 from merge_conflict_github import (API, CENTRAL, MAX_RESPONSE, QueueStore, TransportError,
     _connection, canonical, decode, discover, main, observe)
 from test_merge_conflict_controller import POLICY, fixture
@@ -300,7 +300,7 @@ class CentralSchedulingTests(unittest.TestCase):
             snapshots.append(normalize(repo, item))
         return dict(repo, observations=snapshots)
 
-    def sweep(self, repositories, *, limit=4, state=None, observe_current=None):
+    def sweep(self, repositories, *, limit=4, state=None, observe_current=None, policy=POLICY):
         state = empty_state() if state is None else state
         prepared = []
 
@@ -317,7 +317,7 @@ class CentralSchedulingTests(unittest.TestCase):
                     '--prepare-limit', str(limit), '--output', str(output)]
             with patch('merge_conflict_github.API', return_value=SimpleNamespace(calls=0)), \
                     patch('merge_conflict_github.QueueStore', return_value=store), \
-                    patch('merge_conflict_github.source_identity', return_value=POLICY), \
+                    patch('merge_conflict_github.source_identity', return_value=policy), \
                     patch('merge_conflict_github.discover', return_value=repositories), \
                     patch('merge_conflict_github.observe',
                           side_effect=observe_current or (lambda api, snapshot: snapshot)), \
@@ -419,6 +419,109 @@ class CentralSchedulingTests(unittest.TestCase):
         self.assertEqual(archive['a' * 40]['attempts'], 1)
         self.assertEqual(archive['d' * 40]['status'], 'deferred')
         self.assertEqual(archive['d' * 40]['attempts'], 0)
+        row = next(row for row in report['results'] if row['repository'] == 'owner/archive')
+        self.assertEqual(row['head_sha'], 'd' * 40)
+        self.assertEqual(row['initial_head_sha'], 'a' * 40)
+        self.assertEqual(row['key'], operation_key(archive['d' * 40]['snapshot'], POLICY))
+        self.assertEqual([item['status'] for item in row['history']], ['superseded', 'deferred'])
+
+    def test_changed_base_report_matches_the_fresh_deferred_queue_item(self):
+        repository = self.repository('archive', 12, [1])
+        initial = repository['observations'][0]
+        fresh = dict(initial, base_sha='d' * 40)
+        _, report, state = self.sweep([repository], observe_current=lambda api, snapshot: fresh)
+        row = report['results'][0]
+        self.assertEqual(row['base_sha'], fresh['base_sha'])
+        self.assertEqual(row['initial_base_sha'], initial['base_sha'])
+        self.assertEqual(row['key'], operation_key(fresh, POLICY))
+        self.assertEqual(state['items'][row['key']]['snapshot'], fresh)
+        self.assertEqual(state['items'][row['key']]['attempts'], 0)
+
+    def test_complete_discovery_prunes_old_pairs_without_resetting_current_holds(self):
+        repository = self.repository('archive', 12, [1, 2])
+        current, pending = repository['observations']
+        state = empty_state()
+        for snapshot, policy in ((current, POLICY), (dict(current, draft=True), '2' * 64),
+                                 (dict(current, draft=True, head_sha='d' * 40, head_ref_sha='d' * 40), POLICY),
+                                 (dict(current, draft=True, number=99), POLICY)):
+            reconcile(snapshot, observe=lambda value: value,
+                      prepare=lambda _: {'disposition': 'hold', 'reason': 'tree_budget'},
+                      state=state, policy_digest=policy)
+        current_key = operation_key(current, POLICY)
+        original = copy.deepcopy(state['items'][current_key])
+        prepared, report, state = self.sweep([repository], state=state)
+        self.assertEqual(prepared, [('owner/archive', 2)])
+        self.assertEqual(report['queue_pruned_items'], 3)
+        self.assertEqual(set(state['items']), {current_key, operation_key(pending, POLICY)})
+        self.assertEqual(state['items'][current_key], original)
+        self.assertTrue(report['results'][0]['deduplicated'])
+
+    def test_policy_updates_preserve_spent_history_and_require_fresh_preparation(self):
+        repository = self.repository('candidate', 12, [1])
+        state = empty_state()
+        for revision in range(1, 9):
+            policy = f'{revision:064x}'
+            prepared, report, state = self.sweep([repository], state=state, policy=policy)
+            self.assertEqual(prepared, [('owner/candidate', 1)])
+            self.assertEqual(report['queue_pruned_items'], 0)
+            self.assertEqual(len(state['items']), revision)
+            current_key = operation_key(repository['observations'][0], policy)
+            self.assertEqual(state['items'][current_key]['policy_sha256'], policy)
+
+    def test_reappearing_head_pairs_reuse_terminal_holds_without_resetting_attempts(self):
+        repository = self.repository('archive', 12, [1])
+        original = repository['observations'][0]
+        state, calls = empty_state(), []
+        for head in ('a', 'd', 'a', 'd', 'a'):
+            current = dict(original, head_sha=head * 40, head_ref_sha=head * 40)
+            selected, _, state = self.sweep([dict(repository, observations=[current])], state=state)
+            calls.extend(selected)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(state['items']), 2)
+        self.assertTrue(all(item['attempts'] == 1 and item['reason'] == 'tree_budget'
+                            for item in state['items'].values()))
+
+    def test_policy_rollback_reuses_the_original_completed_result(self):
+        repository = self.repository('candidate', 12, [1])
+        state, calls = empty_state(), []
+        for policy in (POLICY, '2' * 64, POLICY):
+            selected, report, state = self.sweep([repository], state=state, policy=policy)
+            calls.extend(selected)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(report['results'][0]['status'], 'candidate_ready')
+        self.assertTrue(report['results'][0]['deduplicated'])
+        self.assertEqual(len(state['items']), 2)
+
+    def test_close_and_reopen_preserve_completed_work_and_attempt_counters(self):
+        repository = self.repository('archive', 12, [1])
+        _, _, state = self.sweep([repository])
+        original = copy.deepcopy(state)
+        selected, _, state = self.sweep([dict(repository, observations=[])], state=state)
+        self.assertEqual(selected, [])
+        self.assertEqual(state, original)
+        selected, report, state = self.sweep([repository], state=state)
+        self.assertEqual(selected, [])
+        self.assertEqual(state, original)
+        self.assertTrue(report['results'][0]['deduplicated'])
+
+    def test_failed_discovery_never_prunes_or_publishes_the_retained_queue(self):
+        repository = self.repository('archive', 12, [1])
+        _, _, state = self.sweep([repository])
+        previous, saved = copy.deepcopy(state), []
+        store = SimpleNamespace(load=lambda: state, save=lambda value: saved.append(value))
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'report'
+            with patch('merge_conflict_github.API', return_value=SimpleNamespace(calls=0)), \
+                    patch('merge_conflict_github.QueueStore', return_value=store), \
+                    patch('merge_conflict_github.discover', side_effect=ControllerError('graphql_incomplete')), \
+                    redirect_stdout(io.StringIO()):
+                code = main(['--public-owner', 'owner', '--persist-public-queue', '--output', str(output)])
+            report = json.loads((output / 'summary.json').read_text())
+        self.assertEqual(code, 2)
+        self.assertFalse(report['coverage_complete'])
+        self.assertEqual(report['error'], 'graphql_incomplete')
+        self.assertEqual(saved, [])
+        self.assertEqual(state, previous)
 
     def test_zero_or_one_global_budget_never_charges_an_unexecuted_attempt(self):
         repositories = [self.repository('archive', 12, [1, 2]),
@@ -468,6 +571,46 @@ class QueueTests(unittest.TestCase):
         loaded = store.load()
         self.assertEqual(store.save(loaded), 'a' * 40)
         self.assertEqual(len(api.calls), 3)
+
+    def test_retained_active_queue_keeps_the_complete_previous_commit_as_parent(self):
+        original = self.state()
+        current_key = next(iter(original['items']))
+        old = dict(original['items'][current_key]['snapshot'], number=99, draft=True)
+        reconcile(old, observe=lambda value: value,
+                  prepare=lambda _: {'disposition': 'hold', 'reason': 'protected_path'},
+                  state=original, policy_digest=POLICY)
+        api = FakeAPI([{'private': False}, {'object': {'sha': 'a' * 40}},
+                       {'encoding': 'base64', 'content': base64.b64encode(canonical(original)).decode()},
+                       {'sha': 'b' * 40}, {'sha': 'c' * 40}, {'object': {'sha': 'a' * 40}},
+                       {}, {'object': {'sha': 'c' * 40}}])
+        store = QueueStore(api, CENTRAL)
+        active = store.load()
+        active['items'] = {current_key: active['items'][current_key]}
+        self.assertEqual(store.save(active), 'c' * 40)
+        self.assertEqual(api.calls[4][2]['parents'], ['a' * 40])
+        self.assertEqual(api.calls[6][2], {'sha': 'c' * 40, 'force': False})
+        uploaded = json.loads(api.calls[3][2]['tree'][0]['content'])
+        self.assertEqual(uploaded, active)
+        self.assertEqual(len(original['items']), 2)
+
+    def test_retained_charged_history_exceeding_byte_limit_refuses_all_remote_writes(self):
+        template = next(iter(self.state()['items'].values()))
+        state = empty_state()
+        for number in range(1, 4001):
+            item = copy.deepcopy(template)
+            item['snapshot']['number'] = number
+            state['items'][operation_key(item['snapshot'], POLICY)] = item
+        validate_state(state)
+        self.assertGreater(len(canonical(state)), 2 * 1024 * 1024)
+        api = FakeAPI([])
+        store = QueueStore(api, CENTRAL)
+        store.head = 'a' * 40
+        before = copy.deepcopy(state)
+        with self.assertRaisesRegex(ControllerError, 'queue_bytes_budget'):
+            store.save(state)
+        self.assertEqual(api.calls, [])
+        self.assertEqual(store.head, 'a' * 40)
+        self.assertEqual(state, before)
 
     def test_nonfastforward_server_rejection_has_no_force_fallback(self):
         api = FakeAPI([{'sha': 'a' * 40}, {'sha': 'b' * 40}, {'object': {'sha': 'c' * 40}},

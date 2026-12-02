@@ -69,10 +69,30 @@ class ReconciliationTests(unittest.TestCase):
         def exhausted(_):
             raise ControllerError('sweep_preparation_budget')
         for _ in range(3):
-            with self.assertRaises(ControllerError):
-                reconcile(snap, observe=lambda _: self.fail('unprepared'), prepare=exhausted,
-                          state=state, policy_digest=POLICY)
+            outcome = reconcile(snap, observe=lambda _: self.fail('unprepared'), prepare=exhausted,
+                                state=state, policy_digest=POLICY)
+            self.assertEqual(outcome['status'], 'deferred')
+            self.assertEqual(outcome['reason'], 'sweep_preparation_budget')
+            self.assertEqual(outcome['snapshot'], snap)
+            self.assertEqual(outcome['key'], operation_key(snap, POLICY))
         self.assertEqual(state['items'][operation_key(snap, POLICY)]['attempts'], 0)
+
+    def test_capacity_after_base_change_returns_fresh_identity_and_recursive_history(self):
+        snap, state = self.snapshot(), empty_state()
+        fresh = dict(snap, base_sha='d' * 40)
+        def prepare(value):
+            if value['base_sha'] == fresh['base_sha']:
+                raise ControllerError('sweep_preparation_budget')
+            return {'disposition': 'hold', 'reason': 'tree_budget'}
+        outcome = reconcile(snap, observe=lambda _: fresh, prepare=prepare,
+                            state=state, policy_digest=POLICY)
+        self.assertEqual(outcome['snapshot'], fresh)
+        self.assertEqual(outcome['key'], operation_key(fresh, POLICY))
+        self.assertEqual(outcome['history'], [
+            {'key': operation_key(snap, POLICY), 'status': 'superseded'},
+            {'key': operation_key(fresh, POLICY), 'status': 'deferred'}])
+        self.assertEqual(state['items'][outcome['key']]['attempts'], 0)
+        self.assertEqual(state['items'][operation_key(snap, POLICY)]['attempts'], 1)
 
     def test_removing_draft_hold_allows_preparation_at_unchanged_pair(self):
         snap, state, calls = self.snapshot(), empty_state(), []

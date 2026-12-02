@@ -69,7 +69,7 @@ def _tree_oracle(_tree, files, read_blob):
     }
 
 
-def _batch_checks(directory, repo, head, base, check, batch, assemble):
+def _batch_checks(directory, repo, head, base, check, batch, assemble, verifier):
     """Exercise the central command only against the two invented local stores."""
     second = Path(directory) / 'second.git'
     shutil.copytree(repo, second)
@@ -116,7 +116,7 @@ def _batch_checks(directory, repo, head, base, check, batch, assemble):
         assembled.append(assemble(**arguments, candidate_path=path,
                                   output=Path(directory) / f"{target['id']}.assembly.json"))
         verified.append(verify_candidate(
-            **arguments, candidate_bytes=path.read_bytes(), verifier=_tree_oracle,
+            **arguments, candidate_bytes=path.read_bytes(), verifier=verifier,
             verifier_identity='synthetic-full-tree-v1',
             required_checks=['state_intents', 'nonconflicting_files', 'exact_inventory']))
     check('batch_two_trees_assembled', len(assembled) == 2 and all(
@@ -158,7 +158,8 @@ def _batch_checks(directory, repo, head, base, check, batch, assemble):
     return verified[0]['assembled_tree_sha']
 
 
-def run_canary(revision, *, repair=propose_repair, batch=run_batch, assemble=run_assembly):
+def run_canary(revision, *, repair=propose_repair, batch=run_batch, assemble=run_assembly,
+               verifier=_tree_oracle):
     """Compose the real local primitives; this is not a remote writer canary.
 
     The callbacks exist for counterexample tests. Their output is validated
@@ -238,7 +239,7 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch, assemble=run
                   and observed == {'alpha': 1, 'beta': 2})
             check('proposal_grants_no_authority', validated['write_authorized'] is False
                   and validated['merge_authorized'] is False)
-            verified_tree = _batch_checks(directory, repo, head, base, check, batch, assemble)
+            verified_tree = _batch_checks(directory, repo, head, base, check, batch, assemble, verifier)
             candidate = commit_tree(verified_tree, head, base)
             check('candidate_uses_verified_tree', git('rev-parse', f'{candidate}^{{tree}}') == verified_tree)
             check('candidate_parents_bound', git('rev-list', '--parents', '-n', '1', candidate)
@@ -280,7 +281,7 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch, assemble=run
     return report
 
 
-def run_installed_canary(revision):
+def run_installed_canary(revision, *, verifier=_tree_oracle):
     """Run the same independent two-store oracles through an installed launcher."""
     import bounded_process
     from merge_conflict_install import install
@@ -344,7 +345,8 @@ def run_installed_canary(revision):
             except (bounded_process.ProcessError, OSError, ValueError, KeyError):
                 raise VerificationError('installed_assembly_refused') from None
 
-        report = run_canary(revision, batch=installed_batch, assemble=installed_assembly)
+        report = run_canary(revision, batch=installed_batch, assemble=installed_assembly,
+                            verifier=verifier)
         report.update(installed_form_verified=(report['passed'] and batch_invocations == 3
                                               and assembly_invocations == 2),
                       installed_batch_invocations=batch_invocations,
