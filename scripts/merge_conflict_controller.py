@@ -1,0 +1,250 @@
+"""Bounded conflict reconciliation, independent of events and transport.
+
+Events are wakeups. Provider identities, not an event's apparent success, select
+work. This module prepares proposals; it never grants a remote write or a merge.
+"""
+
+import hashlib
+import json
+import re
+
+
+SCHEMA = 1
+MAX_PASSES = 3
+MAX_ATTEMPTS = 2
+MAX_ITEMS = 10000
+HOLD_LABELS = frozenset({'hold', 'do-not-merge', 'manual-review', 'scientific-hold'})
+TERMINAL = frozenset({'candidate_ready', 'agent_required', 'held', 'clear'})
+SHA = re.compile(r'[0-9a-f]{40}\Z')
+SLUG = re.compile(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}\Z')
+
+
+class ControllerError(ValueError):
+    """Fixed diagnostic, without source, provider responses or credentials."""
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+
+
+def digest(value):
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def require_sha(value):
+    if type(value) is not str or not SHA.fullmatch(value):
+        raise ControllerError('invalid_revision')
+    return value
+
+
+def require_repo(value):
+    if type(value) is not str or not SLUG.fullmatch(value) or value.split('/')[1] in ('.', '..'):
+        raise ControllerError('invalid_repository')
+    return value
+
+
+def _positive(value):
+    if type(value) is not int or value < 1:
+        raise ControllerError('invalid_provider_identity')
+    return value
+
+
+def normalize(repository, pr):
+    """Accept GraphQL metadata; resolve the live base Ref, not baseRefOid.
+
+    GitHub's PR baseRefOid can lag the target branch. Both identities are retained
+    so a scanner cannot accidentally treat an old base as current acceptance.
+    """
+    try:
+        labels = pr['labels']
+        label_names = {item['name'].casefold() for item in labels['nodes']}
+        base_ref = pr['baseRef']
+        head_ref = pr['headRef']
+        head_repo = pr['headRepository']
+        if (type(pr['isDraft']) is not bool or type(repository['isPrivate']) is not bool
+                or type(repository['isArchived']) is not bool
+                or type(labels['pageInfo']['hasNextPage']) is not bool):
+            raise ControllerError('invalid_provider_metadata')
+        name = base_ref['name']
+        if (type(name) is not str or not 1 <= len(name) <= 255
+                or any(ord(char) < 32 for char in name)):
+            raise ControllerError('invalid_branch')
+        head = require_sha(pr['headRefOid'])
+        live_head = require_sha(head_ref['target']['oid'])
+        return {
+            'repository': require_repo(repository['nameWithOwner']),
+            'repository_id': _positive(repository['databaseId']),
+            'private': repository['isPrivate'], 'archived': repository['isArchived'],
+            'number': _positive(pr['number']), 'head_sha': head,
+            'head_ref_sha': live_head,
+            'head_repository_id': _positive(head_repo['databaseId']),
+            'pr_base_sha': require_sha(pr['baseRefOid']),
+            'base_sha': require_sha(base_ref['target']['oid']), 'base_ref': name,
+            'draft': pr['isDraft'], 'hold_label': bool(label_names & HOLD_LABELS),
+            'labels_incomplete': labels['pageInfo']['hasNextPage'],
+            'mergeable': pr['mergeable'], 'merge_state': pr['mergeStateStatus'],
+            'review_decision': pr.get('reviewDecision'),
+        }
+    except (KeyError, TypeError, AttributeError):
+        raise ControllerError('incomplete_provider_metadata') from None
+
+
+def disposition(snapshot):
+    for field, code in (('archived', 'archived'), ('draft', 'draft'),
+                        ('hold_label', 'explicit_hold'), ('labels_incomplete', 'incomplete_labels')):
+        if snapshot[field]:
+            return 'held', code
+    if snapshot['head_repository_id'] != snapshot['repository_id']:
+        return 'held', 'fork_requires_owner_route'
+    if snapshot['head_sha'] != snapshot['head_ref_sha']:
+        return 'held', 'head_metadata_stale'
+    if snapshot['review_decision'] == 'CHANGES_REQUESTED':
+        return 'held', 'changes_requested'
+    if snapshot['mergeable'] == 'UNKNOWN' or snapshot['merge_state'] == 'UNKNOWN':
+        return 'deferred', 'mergeability_unknown'
+    if snapshot['mergeable'] == 'CONFLICTING' and snapshot['merge_state'] == 'DIRTY':
+        return 'prepare', None
+    if snapshot['mergeable'] == 'MERGEABLE' and snapshot['merge_state'] != 'DIRTY':
+        if snapshot['pr_base_sha'] != snapshot['base_sha']:
+            return 'prepare', 'live_base_requires_native_check'
+        return 'clear', None
+    return 'deferred', 'provider_state_inconsistent'
+
+
+def operation_key(snapshot, policy_digest):
+    if type(policy_digest) is not str or not re.fullmatch(r'[0-9a-f]{64}', policy_digest):
+        raise ControllerError('invalid_policy_identity')
+    return digest({field: snapshot[field] for field in (
+        'repository_id', 'number', 'head_repository_id', 'head_sha', 'base_sha', 'base_ref')}
+        | {'policy_sha256': policy_digest})
+
+
+def empty_state():
+    return {'schema_version': SCHEMA, 'items': {}}
+
+
+def validate_state(value):
+    if (type(value) is not dict or set(value) != {'schema_version', 'items'}
+            or value['schema_version'] != SCHEMA or type(value['items']) is not dict
+            or len(value['items']) > MAX_ITEMS):
+        raise ControllerError('invalid_queue')
+    for key, item in value['items'].items():
+        if (type(key) is not str or not re.fullmatch(r'[0-9a-f]{64}', key)
+                or type(item) is not dict
+                or set(item) != {'snapshot', 'status', 'reason', 'attempts', 'fingerprints', 'policy_sha256'}
+                or type(item['attempts']) is not int or not 0 <= item['attempts'] <= MAX_ATTEMPTS
+                or item['status'] not in TERMINAL | {'deferred', 'superseded'}
+                or type(item['fingerprints']) is not list or len(item['fingerprints']) > MAX_ATTEMPTS
+                or any(type(x) is not str or not re.fullmatch(r'[0-9a-f]{64}', x)
+                       for x in item['fingerprints'])):
+            raise ControllerError('invalid_queue')
+        snap = item['snapshot']
+        try:
+            require_repo(snap['repository'])
+            for field in ('head_sha', 'head_ref_sha', 'base_sha', 'pr_base_sha'):
+                require_sha(snap[field])
+            for field in ('repository_id', 'head_repository_id', 'number'):
+                _positive(snap[field])
+            if type(snap['private']) is not bool or key != operation_key(snap, item['policy_sha256']):
+                raise ControllerError('invalid_queue')
+        except (KeyError, TypeError):
+            raise ControllerError('invalid_queue') from None
+    return value
+
+
+def rollout_priority(repository):
+    """Conflict detection includes held/draft PRs; repair eligibility is separate."""
+    prs = repository.get('observations', [])
+    conflict = any(row['mergeable'] == 'CONFLICTING' and row['merge_state'] == 'DIRTY' for row in prs)
+    return (0 if conflict else 1 if prs else 2, repository['nameWithOwner'].casefold())
+
+
+def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX_PASSES):
+    """Reobserve exact inputs after preparation, recurse only when state changes.
+
+    At most three generations in one wakeup, two attempts at an exact pair. A
+    duplicate terminal result does not invoke a preparer. An unknown observation
+    gets one refresh. This never invokes a model or a writer.
+    """
+    validate_state(state)
+    if type(max_passes) is not int or not 1 <= max_passes <= MAX_PASSES:
+        raise ControllerError('invalid_recursion_budget')
+    snapshot, seen, history = initial, set(), []
+    for generation in range(max_passes):
+        key = operation_key(snapshot, policy_digest)
+        if key in seen:
+            return {'status': 'held', 'reason': 'state_cycle', 'history': history, 'key': key,
+                    'snapshot': snapshot}
+        seen.add(key)
+        status, reason = disposition(snapshot)
+        # Explicit holds and changing metadata are re-evaluated on every wakeup;
+        # a previously recorded candidate must never override a newly added hold.
+        previous = state['items'].get(key)
+        if (status == 'prepare' and previous and previous['status'] in TERMINAL
+                and disposition(previous['snapshot'])[0] == 'prepare'):
+            return {'status': previous['status'], 'reason': previous['reason'],
+                    'key': key, 'history': history, 'deduplicated': True, 'snapshot': snapshot}
+        item = {'snapshot': snapshot, 'status': status, 'reason': reason,
+                'attempts': previous['attempts'] if previous else 0,
+                'fingerprints': list(previous['fingerprints']) if previous else [],
+                'policy_sha256': policy_digest}
+        if status == 'prepare':
+            if item['attempts'] >= MAX_ATTEMPTS:
+                item.update(status='held', reason='attempt_budget')
+            else:
+                item['attempts'] += 1
+                item.update(status='deferred', reason='preparation_unavailable')
+                state['items'][key] = dict(item, fingerprints=list(item['fingerprints']))
+                try:
+                    result = prepare(snapshot)
+                except ControllerError as error:
+                    if str(error) == 'sweep_preparation_budget':
+                        item['attempts'] -= 1
+                        item['reason'] = 'sweep_preparation_budget'
+                        state['items'][key] = item
+                    raise
+                if result['disposition'] == 'candidate_tree':
+                    fingerprint = digest({'tree': require_sha(result['candidate_tree_sha']),
+                                          'head': snapshot['head_sha'], 'base': snapshot['base_sha']})
+                    if fingerprint in item['fingerprints']:
+                        item.update(status='held', reason='no_progress')
+                    else:
+                        item['fingerprints'].append(fingerprint)
+                        item.update(status='candidate_ready', reason='consumer_verification_required')
+                elif result['disposition'] == 'deferred':
+                    item.update(status='deferred', reason=result.get('reason', 'preparation_unavailable'))
+                elif result.get('hold_category') == 'semantic':
+                    item.update(status='agent_required', reason='qualified_agent_required')
+                else:
+                    item.update(status='held', reason=result.get('reason', 'preparation_refused'))
+                # Attempt accounting survives a failed final provider read, but
+                # no unrefreshed candidate becomes a ready queue item.
+                state['items'][key] = dict(item, status='deferred', reason='freshness_unverified',
+                                          fingerprints=list(previous['fingerprints']) if previous else [])
+                fresh = observe(snapshot)
+                if operation_key(fresh, policy_digest) != key:
+                    item.update(status='superseded', reason='head_or_base_changed')
+                    state['items'][key] = item
+                    history.append({'key': key, 'status': item['status']})
+                    snapshot = fresh
+                    continue
+                # A new draft/hold/review veto also invalidates prepared work.
+                latest_status, latest_reason = disposition(fresh)
+                if latest_status != 'prepare':
+                    item.update(snapshot=fresh, status=latest_status, reason=latest_reason)
+        elif status == 'deferred' and generation == 0:
+            fresh = observe(snapshot)
+            if operation_key(fresh, policy_digest) != key or disposition(fresh) != (status, reason):
+                # Updating an UNKNOWN result at the same pair is progress, not a cycle.
+                if operation_key(fresh, policy_digest) == key:
+                    seen.remove(key)
+                snapshot = fresh
+                continue
+        state['items'][key] = item
+        if len(state['items']) > MAX_ITEMS:
+            raise ControllerError('queue_budget')
+        history.append({'key': key, 'status': item['status']})
+        return {'status': item['status'], 'reason': item['reason'], 'key': key,
+                'history': history, 'deduplicated': False, 'snapshot': item['snapshot']}
+    return {'status': 'deferred', 'reason': 'recursion_budget', 'history': history,
+            'key': operation_key(snapshot, policy_digest), 'snapshot': snapshot}

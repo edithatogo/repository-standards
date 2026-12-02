@@ -1,0 +1,182 @@
+"""Behavioral reconciliation tests: stale inputs, cycles and durable deduplication."""
+
+import copy
+import unittest
+
+from merge_conflict_controller import (ControllerError, disposition, empty_state,
+    normalize, operation_key, reconcile, rollout_priority, validate_state)
+
+
+POLICY = '1' * 64
+
+
+def fixture(number=1):
+    repo = {'databaseId': 12, 'nameWithOwner': 'owner/project', 'isPrivate': False, 'isArchived': False}
+    pr = {'number': number, 'isDraft': False, 'headRefOid': 'a' * 40, 'baseRefOid': 'b' * 40,
+          'mergeable': 'CONFLICTING', 'mergeStateStatus': 'DIRTY', 'reviewDecision': None,
+          'headRepository': {'databaseId': 12}, 'headRef': {'target': {'oid': 'a' * 40}},
+          'baseRef': {'name': 'main', 'target': {'oid': 'c' * 40}},
+          'labels': {'nodes': [], 'pageInfo': {'hasNextPage': False}}}
+    return repo, pr
+
+
+class ReconciliationTests(unittest.TestCase):
+    def snapshot(self):
+        return normalize(*fixture())
+
+    def test_live_base_tip_is_distinct_from_pr_base_and_enters_operation_identity(self):
+        snap = self.snapshot()
+        self.assertEqual(snap['pr_base_sha'], 'b' * 40)
+        self.assertEqual(snap['base_sha'], 'c' * 40)
+        changed = dict(snap, base_sha='d' * 40)
+        self.assertNotEqual(operation_key(snap, POLICY), operation_key(changed, POLICY))
+        self.assertEqual(operation_key(snap, POLICY), operation_key(dict(snap, pr_base_sha='d' * 40), POLICY))
+
+    def test_mergeable_against_older_base_requires_native_inspection_not_clear(self):
+        snap = dict(self.snapshot(), mergeable='MERGEABLE', merge_state='CLEAN')
+        self.assertEqual(disposition(snap), ('prepare', 'live_base_requires_native_check'))
+        self.assertEqual(disposition(dict(snap, pr_base_sha=snap['base_sha'])), ('clear', None))
+
+    def test_transient_failure_retries_next_wakeup_with_a_finite_pair_budget(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        def prepare(value):
+            calls.append(value)
+            return {'disposition': 'deferred', 'reason': 'acquisition_timeout'}
+        outcomes = [reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state,
+                              policy_digest=POLICY) for _ in range(3)]
+        self.assertEqual([x['status'] for x in outcomes], ['deferred', 'deferred', 'held'])
+        self.assertEqual(outcomes[-1]['reason'], 'attempt_budget')
+        self.assertEqual(len(calls), 2)
+
+    def test_attempt_budget_survives_failed_freshness_read(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        def prepare(value):
+            calls.append(value)
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'e' * 40}
+        def unavailable(_):
+            raise ControllerError('api_unavailable')
+        for _ in range(2):
+            with self.assertRaises(ControllerError):
+                reconcile(snap, observe=unavailable, prepare=prepare, state=state, policy_digest=POLICY)
+            self.assertEqual(state['items'][operation_key(snap, POLICY)]['status'], 'deferred')
+        outcome = reconcile(snap, observe=unavailable, prepare=prepare, state=state, policy_digest=POLICY)
+        self.assertEqual(outcome['reason'], 'attempt_budget')
+        self.assertEqual(len(calls), 2)
+        validate_state(state)
+
+    def test_sweep_capacity_does_not_charge_an_unexecuted_attempt(self):
+        snap, state = self.snapshot(), empty_state()
+        def exhausted(_):
+            raise ControllerError('sweep_preparation_budget')
+        for _ in range(3):
+            with self.assertRaises(ControllerError):
+                reconcile(snap, observe=lambda _: self.fail('unprepared'), prepare=exhausted,
+                          state=state, policy_digest=POLICY)
+        self.assertEqual(state['items'][operation_key(snap, POLICY)]['attempts'], 0)
+
+    def test_removing_draft_hold_allows_preparation_at_unchanged_pair(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        reconcile(dict(snap, draft=True), observe=lambda _: self.fail('observe'),
+                  prepare=lambda _: self.fail('prepare'), state=state, policy_digest=POLICY)
+        outcome = reconcile(snap, observe=lambda _: snap,
+                            prepare=lambda value: calls.append(value) or
+                            {'disposition': 'candidate_tree', 'candidate_tree_sha': 'f' * 40},
+                            state=state, policy_digest=POLICY)
+        self.assertEqual(outcome['status'], 'candidate_ready')
+        self.assertEqual(len(calls), 1)
+
+    def test_duplicate_terminal_proposal_does_not_reinvoke_preparer(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        def prepare(value):
+            calls.append(value)
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
+        first = reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state, policy_digest=POLICY)
+        again = reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state, policy_digest=POLICY)
+        self.assertEqual(first['status'], 'candidate_ready')
+        self.assertTrue(again['deduplicated'])
+        self.assertEqual(len(calls), 1)
+        validate_state(state)
+
+    def test_stale_result_recurses_against_fresh_base_then_stops(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        fresh = dict(snap, base_sha='d' * 40)
+        def prepare(value):
+            calls.append(value['base_sha'])
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'e' * 40}
+        result = reconcile(snap, observe=lambda _: fresh, prepare=prepare, state=state, policy_digest=POLICY)
+        self.assertEqual(calls, ['c' * 40, 'd' * 40])
+        self.assertEqual([x['status'] for x in result['history']], ['superseded', 'candidate_ready'])
+        self.assertEqual(state['items'][operation_key(snap, POLICY)]['status'], 'superseded')
+        self.assertEqual(result['snapshot']['base_sha'], fresh['base_sha'])
+        self.assertEqual(operation_key(result['snapshot'], POLICY), result['key'])
+
+    def test_returning_to_prior_pair_is_cycle_and_never_third_prepare(self):
+        snap, state, calls = self.snapshot(), empty_state(), []
+        other = dict(snap, base_sha='d' * 40)
+        def prepare(value):
+            calls.append(value)
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'e' * 40}
+        result = reconcile(snap, observe=lambda row: other if row['base_sha'] == snap['base_sha'] else snap,
+                           prepare=prepare, state=state, policy_digest=POLICY)
+        self.assertEqual(result['reason'], 'state_cycle')
+        self.assertEqual(len(calls), 2)
+
+    def test_unknown_gets_one_refresh_but_never_becomes_clean_by_default(self):
+        snap, state, calls = dict(self.snapshot(), mergeable='UNKNOWN', merge_state='UNKNOWN'), empty_state(), []
+        result = reconcile(snap, observe=lambda value: calls.append(value) or value,
+                           prepare=lambda _: self.fail('unknown must not prepare'), state=state, policy_digest=POLICY)
+        self.assertEqual(result['status'], 'deferred')
+        self.assertEqual(result['reason'], 'mergeability_unknown')
+        self.assertEqual(len(calls), 1)
+
+    def test_unknown_to_conflicting_at_same_pair_is_progress(self):
+        snap, state = self.snapshot(), empty_state()
+        result = reconcile(dict(snap, mergeable='UNKNOWN'), observe=lambda _: snap,
+                           prepare=lambda _: {'disposition': 'hold', 'hold_category': 'semantic'},
+                           state=state, policy_digest=POLICY)
+        self.assertEqual(result['status'], 'agent_required')
+
+    def test_new_hold_overrides_prepared_candidate_at_same_pair(self):
+        snap, state = self.snapshot(), empty_state()
+        prepare = lambda _: {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
+        reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state, policy_digest=POLICY)
+        held = dict(snap, hold_label=True)
+        result = reconcile(held, observe=lambda _: held, prepare=lambda _: self.fail('held'),
+                           state=state, policy_digest=POLICY)
+        self.assertEqual(result['reason'], 'explicit_hold')
+
+    def test_draft_fork_archived_incomplete_labels_and_stale_head_do_not_prepare(self):
+        for change in ({'draft': True}, {'archived': True}, {'labels_incomplete': True},
+                       {'head_repository_id': 14}, {'head_ref_sha': 'f' * 40}):
+            with self.subTest(change=change):
+                result = reconcile(dict(self.snapshot(), **change), observe=lambda _: self.fail('observe'),
+                                   prepare=lambda _: self.fail('prepare'), state=empty_state(), policy_digest=POLICY)
+                self.assertEqual(result['status'], 'held')
+
+    def test_hard_refusal_does_not_request_agent(self):
+        snap = self.snapshot()
+        for code in ('protected_path', 'hold_attributes', 'ambiguous_merge_base', 'content_budget'):
+            result = reconcile(snap, observe=lambda _: snap,
+                               prepare=lambda _: {'disposition': 'hold', 'hold_category': 'hard', 'reason': code},
+                               state=empty_state(), policy_digest=POLICY)
+            self.assertEqual((result['status'], result['reason']), ('held', code))
+
+    def test_rollout_prioritizes_conflicts_even_when_draft(self):
+        repo, _ = fixture()
+        conflict = dict(repo, observations=[dict(self.snapshot(), draft=True)])
+        open_only = dict(repo, observations=[dict(self.snapshot(), mergeable='MERGEABLE', merge_state='CLEAN')])
+        self.assertLess(rollout_priority(conflict), rollout_priority(open_only))
+        self.assertLess(rollout_priority(open_only), rollout_priority(dict(repo, observations=[])))
+
+    def test_queue_identity_tampering_is_rejected(self):
+        snap, state = self.snapshot(), empty_state()
+        reconcile(snap, observe=lambda _: snap, prepare=lambda _: {'disposition': 'hold', 'reason': 'x'},
+                  state=state, policy_digest=POLICY)
+        tampered = copy.deepcopy(state)
+        next(iter(tampered['items'].values()))['snapshot']['base_sha'] = 'f' * 40
+        with self.assertRaises(ControllerError):
+            validate_state(tampered)
+
+
+if __name__ == '__main__':
+    unittest.main()

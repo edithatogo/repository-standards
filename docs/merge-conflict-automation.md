@@ -1,0 +1,162 @@
+# Scheduled and event-driven conflict reconciliation
+
+The implementation is shared in `repository-standards`. A consumer adds one
+small GitHub workflow that calls the central reusable workflow at a reviewed
+40-character commit. It does not install the policy code or models in every
+directory. GitHub automation operates on hosted repositories; the separate
+central local installer serves explicitly supplied local object stores.
+
+## Implemented boundaries
+
+| Component | Behavior |
+| --- | --- |
+| `estate-merge-conflicts.yml` | Every six hours, paginate the owner's public repositories and every open PR; prioritise confirmed conflicts, other open PRs, then other repositories. |
+| `merge-conflict-reconcile.yml` | Wake on PR lifecycle changes, default-branch pushes, requested/completed Actions, daily catch-up and manual dispatch. |
+| `reusable-merge-conflict-reconcile.yml` | Check out the exact central implementation, read the caller's repository and prepare at most two proposals. No consumer code is executed. |
+| `merge_conflict_controller.py` | Reconcile exact repository/PR/head/current-base identities, deduplicate completed work, bound attempts and recursive generations, and distinguish deferred, held, clear, candidate-ready and agent-required results. |
+| `merge_conflict_tree.py` | Assemble the complete native/structured candidate tree, preserve clean changes, bind replacement envelopes and report protected paths requiring consumer verification. |
+| Central queue branch | Persist public metadata in `automation/merge-conflicts-state`, using child commits and non-forced fast-forward updates. This is separate from the older additive-remediation reservation ledger. |
+
+This increment performs actual live discovery and proposal preparation. It does
+not update PR branches, merge PRs, execute an LLM or qualify a model. A successful
+candidate still requires independent consumer verification. Source publication,
+successful metadata discovery and a local transaction canary are distinct from
+qualification of an unattended App writer.
+
+## Events are wakeups; recursion follows state
+
+The same operation key includes the numeric repository identity, PR number,
+head-repository identity, exact head and current target-branch SHA, target branch
+and controller source digest. Run IDs and delivery timestamps do not make new
+work. The PR's `baseRefOid` is retained for evidence, but the live
+`baseRef.target.oid` determines the current base; those values can differ.
+
+The controller checks current metadata, prepares a proposal, then fetches fresh
+metadata. A changed head/base supersedes the proposal and allows another bounded
+pass. A repeated pair is a cycle, and unchanged terminal work is deduplicated.
+There are at most three passes per wakeup and two preparation attempts per exact
+pair. Unknown mergeability receives one refresh and remains deferred if unknown.
+An exhausted sweep leaves unprocessed work deferred for the next reconciliation.
+
+The central queue supplies cross-run public proposal deduplication. Each
+per-repository caller currently has an invocation-local ledger; it does not claim
+a durable private retry budget. No writer exists that could reset a mutation
+budget between those invocations. Queue capacity/transport failures are explicit;
+there is no cache-as-authority or silent overwrite fallback.
+
+Draft, archived, cross-repository, explicitly held and changes-requested PRs are
+observed but not prepared. A hold added during preparation supersedes the result.
+The adoption order still includes held conflicts: deploying an observer does not
+grant permission to repair their scientific or ownership-sensitive changes.
+
+## Fast path and escalation
+
+Preparation fetches complete exact Git objects into a new disposable bare store.
+It never checks out or executes PR code, runs repository hooks or changes refs.
+The acquisition pass has a 90-second deadline, bounded output and monitored
+256-MiB object-store budget; the existing stricter content/tree/ancestry limits
+still apply. Exceeding a limit is a hold, not permission to remove metadata or
+fetch a shallow substitute.
+
+Native Git runs first. The deterministic fallback accepts identical/one-sided
+content and independent JSON-object edits, retaining number tokens and treating
+arrays atomically. Complete tree assembly preserves clean additions, deletions,
+modes and empty subtrees. It emits exact replacement envelopes and differences
+against both inputs so another isolated receiver can reconstruct and verify the
+same tree after temporary objects are removed.
+
+Safe semantic text/JSON conflicts can produce `agent_required`. Protected paths,
+malformed input, ambiguous ancestry, unsupported modes/attributes, resource
+violations and other hard refusals do not take that route. The current agent
+route records a request; executing it requires an admitted proposal model and
+isolated runtime. An agent's output is not an acceptance oracle. See
+[model and workflow reuse](merge-conflict-model-reuse.md).
+
+## Coverage, credentials and event limitations
+
+The central schedule deliberately discovers **public owned repositories**.
+Its repository-scoped `GITHUB_TOKEN` cannot establish complete private-estate
+coverage. Private repositories can run the same caller with their own read-only
+token; their artifacts retain the caller repository's visibility. No private
+repository names or source are put into the public central queue. A public scan's
+`coverage_complete` describes its declared public discovery scope, while
+`private_estate_coverage` remains false. Deferred PRs are reported individually;
+complete enumeration does not mean every conflict was processed or resolved.
+
+The central job's contents-write permission is used only for its dedicated
+metadata branch. The implementation has no PR-ref update, merge, dispatch or
+model-execution operation. Per-repository jobs have only contents/PR reads.
+Tokens are not persisted in Git configuration or exposed to proposal code from
+consumer repositories.
+
+GitHub does not reliably deliver every wakeup as an independent queued run.
+Concurrency can coalesce pending runs; scheduled reconciliation recovers missed
+work. `workflow_run` recursion is limited, so the detector excludes its own names
+and the central reconciliation workflow. The wildcard catches newly added or
+renamed CI workflows as metadata-only wakeups; it never consumes their artifacts
+or uses their success to approve a proposal.
+
+`pull_request` does not run while a PR has conflicts. Metadata-only
+`pull_request_target` can cover that case when the effective repository event
+policy permits it. GitHub's documented default-policy enforcement for affected
+public repositories begins on 2 December 2026. Installation therefore requires
+observing the actual event behavior, and base pushes plus scheduled catch-up
+remain necessary. This implementation does not change event-security policy.
+
+Current token semantics also matter for a future writer: ordinary token-authored
+pushes do not trigger normal CI, while some token-authored PR events require run
+approval. A scoped short-lived App token and observed exact-head CI behavior are
+the intended unattended publication path. The read-only detector needs no new
+secret; cross-repository private discovery and PR publication remain separate
+credential capabilities.
+
+## Enrollment and rollout
+
+Render the caller using the reviewed receiving revision:
+
+```sh
+python scripts/merge_conflict_enroll.py \
+  --revision FULL_REVIEWED_40_CHARACTER_COMMIT \
+  --default-branch main \
+  --output /private/staging/merge-conflict-reconcile.yml
+```
+
+Add it at `.github/workflows/merge-conflict-reconcile.yml` through a scoped PR,
+after checking the consumer's instructions, active path ownership and CI. Both
+the `uses` reference and `standards_revision` must be the same exact revision.
+No `secrets: inherit`, model downloads or consumer dependency changes are needed.
+Existing files are not silently overwritten by the renderer.
+
+Rollout order is confirmed-conflict repositories, then other repositories with
+open PRs, then the rest. Archived/inaccessible repositories are accounted for
+separately. A first detector PR is not proof that an event ran; record the
+receiving run and its scope. Keep drafts and scientific/ownership holds visible.
+
+The initial authenticated catalogue found 314 accessible owned repositories,
+including 108 private and 29 archived. Paginated PR listing completed for 312;
+two unavailable endpoints remained coverage gaps. These are discovery receipts,
+not a claim of estate-wide installation. Public central discovery is refreshed
+on every sweep rather than relying on the older 169-repository registry snapshot.
+
+## Remaining publication qualification
+
+The next writer increment needs repository-specific immutable verification,
+current protection/ownership checks, narrowly scoped App credentials and observed
+remote happy/stale/denial/repeat/rollback behavior. The whole-tree proposal must
+pass independent consumer tests without giving their process a writer token.
+Publish only a verified child commit preserving the current PR head and selected
+base; never force-push, bypass protection or reinterpret a `202 Accepted` update
+request as completion. Reobserve the actual receiving tree, parents and checks.
+
+The existing `managed-remediation.yml` apply refusal, signed inventory producer
+and separate F01/F02/#69 ownership are preserved. The newer user instruction
+expands live conflict discovery and rollout scope; it does not manufacture writer
+or model qualification evidence.
+
+### Primary references
+
+- [GitHub event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+- [GITHUB_TOKEN scope and recursive events](https://docs.github.com/en/actions/concepts/security/github_token)
+- [Secure pull_request_target use](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target)
+- [Git merge-tree](https://git-scm.com/docs/git-merge-tree)
+- [GitHub Git-reference updates](https://docs.github.com/en/rest/git/refs#update-a-reference)
