@@ -228,6 +228,9 @@ def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX
                         item['attempts'] -= 1
                         item['reason'] = 'sweep_preparation_budget'
                         state['items'][key] = item
+                        history.append({'key': key, 'status': item['status']})
+                        return {'status': item['status'], 'reason': item['reason'], 'key': key,
+                                'history': history, 'deduplicated': False, 'snapshot': snapshot}
                     raise
                 if result['disposition'] == 'candidate_tree':
                     fingerprint = digest({'tree': require_sha(result['candidate_tree_sha']),

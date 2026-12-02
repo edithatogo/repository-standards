@@ -175,7 +175,7 @@ registry-directed consumer acceptance under the
 | `scripts/merge_conflict_verify.py` | Recomputes the native merge, assembles a complete bound tree, and optionally runs an explicitly supplied trusted Python callable through its API. The CLI assembles only. | Structural assembly or named declared-check results; no consumer command/module loading, sandbox qualification, full-suite acceptance or remote authority. |
 | `scripts/merge_conflict_install.py` and `merge_conflict_launch.py` | Install a fixed local source closure in a new private directory, then verify and dispatch candidate, batch and assembly commands. | Source and executable byte identity only; no authenticated provenance, enrollment, hook or remote authority. |
 | `scripts/merge_conflict_models.py` | Plans role-specific local model candidates using immutable revisions, explicit resources and evidence bindings. | No download, inference or model promotion. |
-| `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. | A synthetic local receipt; not a GitHub App/protection/remote-rollback canary. |
+| `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. A separate fixed external check exercises the installed assembly through a constrained container. | Source-bound synthetic receipts; actual container observations require the hosted run. Consumer-suite, authenticated-evidence and remote-writer authority remain separate. |
 | `local-integration-model-benchmark.yml` | Runs validation-only checks while the experimental inference job remains under a literal unconditional hold. | Historical NLI results do not admit a repair model or authorize new inference. |
 
 The model timeout contract requires GNU coreutils. The held invocation and native
@@ -549,6 +549,61 @@ The source PR records the final source-bound installed receipt and hosted checks
 earlier canary counts are not evidence for changed source bytes. Local environment
 failures remain visible in that record until hosted full-policy qualification.
 
+### Fixed external check supervisor
+
+`scripts/merge_conflict_external_check.py` is the bounded next step after the
+trusted-callable API. It supplies that API with an external checker for the same
+invented three-file fixture, using the existing installed batch and assembly
+commands. It accepts an immutable standards revision and a new report path;
+it has no CLI option for a consumer repository, arbitrary command, image,
+verification module, credential or model.
+
+The supervisor recomputes the complete Git tree and each file's blob identity
+before staging a private view. The fixed checker independently verifies those
+identities, the exact input-manifest digest and its own source digest, then
+checks both branch intents and the two nonconflicting files. The source binding
+includes the installed-canary sources, checker, supervisor, regression tests,
+qualification workflow and existing base-image catalogue. The bytes must match
+the declared commit before and after execution.
+
+The runtime reuses the digest-pinned Python 3.15.2 image in
+[`base-images.json`](../security/offline-ai/provision/base-images.json). Preparation
+pulls only that existing runtime with an empty Docker client configuration;
+execution uses `--pull=never`. The Docker client receives only an explicit
+`PATH`, locale and private empty home. The container sees exactly two read-only
+bind mounts: the fixed candidate data and trusted checker. It runs as UID/GID
+65534 with isolated Python, no network, read-only root, all capabilities dropped,
+no-new-privileges, default seccomp, one CPU, 256 MiB memory without extra swap,
+32 PIDs and a 16 MiB non-executable temporary filesystem. The inspected container
+must match the requested configuration before starting. Its checker also reports
+the actual kernel, mount, environment and cgroup observations; a zero exit code
+alone is insufficient.
+
+The normal check has a 30-second deadline and a 64 KiB output limit. A separate
+fixed sleep probe must hit the two-second cutoff while its owned container is
+still running, then be removed. A valid Git tree containing a boolean in place
+of an intended integer must fail the task oracle. Cleanup verifies container
+absence; a lost create response can recover only the matching nonce-labelled
+container. Failed cleanup overrides an otherwise successful check. Temporary
+candidate views are removed before the result is returned.
+
+The existing qualification workflow uploads
+`merge-conflict-external-check.json` alongside the 24-check installed-canary
+receipt. The external receipt records both actual installed-tree checks, the
+rejected counterexample, deadline observation, runtime image identity, source
+hashes and fixed failure codes. Local protocol fakes do not constitute container
+evidence. The [external-check increment record](../conductor/tracks/frontier_03_managed_remediation_20261113/external-consumer-check-canary-20261203.md)
+keeps those results separate from the required fresh hosted run.
+
+Even a passing hosted synthetic receipt retains
+`consumer_suite_verified=false`, `sandbox_qualified=false`,
+`evidence_authenticated=false`, `model_inference_executed=false`,
+`write_authorized=false` and `merge_authorized=false`. It does not select or run
+a real consumer's tests, independently authenticate its own producer, prove the
+Docker host trustworthy, approve a runtime for model inference, or complete the
+GitHub App write/rollback canary. Those evidence and authority contracts remain
+unchanged.
+
 ## Remaining operational acceptance
 
 The remote writer uses the existing F03 control plane. Before enabling it, the
@@ -562,7 +617,9 @@ existing owners must supply and verify the following evidence:
 - A qualified supervising runner for the authoritative consumer syntax, lint,
   test and security checks, with trusted check selection, process containment,
   deadlines and exact candidate/base binding. The declared-callable API alone
-  does not satisfy this gate.
+  does not satisfy this gate. The fixed external fixture supplies a containment
+  qualification step; applying that contract to a real consumer's authoritative
+  checks still requires its own source-bound evidence.
 - Independently qualified model/runtime/asset evidence before any model execution.
 - An opt-in `standards_check` pilot, then registry-directed consumer acceptance.
 

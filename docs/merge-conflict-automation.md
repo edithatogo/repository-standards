@@ -37,6 +37,9 @@ pass. A repeated pair is a cycle, and unchanged terminal work is deduplicated.
 There are at most three passes per wakeup and two preparation attempts per exact
 pair. Unknown mergeability receives one refresh and remains deferred if unknown.
 An exhausted sweep leaves unprocessed work deferred for the next reconciliation.
+If a recursive pass encounters that limit after observing a changed head or
+base, the summary retains the fresh identity, operation key and superseded-pass
+history. The unexecuted preparation consumes no attempt.
 
 Each central sweep prepares at most four proposals across distinct repositories,
 with at most one actual preparation per repository. A large or otherwise
@@ -53,6 +56,18 @@ per-repository caller currently has an invocation-local ledger; it does not clai
 a durable private retry budget. No writer exists that could reset a mutation
 budget between those invocations. Queue capacity/transport failures are explicit;
 there is no cache-as-authority or silent overwrite fallback.
+
+Only after complete discovery, the central sweep removes obsolete observations
+that have no charged attempts, fingerprints or prepared result. These unused
+metadata records can be regenerated from current provider observations. Records
+of completed or attempted work remain in the current queue, including older
+head/base pairs and controller versions. Returning to an earlier revision,
+rolling back policy or reopening a PR therefore preserves its existing holds,
+results and attempt counts. Every queue update also keeps the complete previous
+queue commit as its parent. This audit history is not used as a substitute for
+the current attempt ledger. The existing 10,000-item and 2-MiB limits remain:
+exhausting retained-history capacity stops publication visibly instead of
+discarding charged history or raising the limits.
 
 Repository callers rotate the preparation order using their workflow run number,
 so repeated stateless wakeups do not always spend both slots on the first two

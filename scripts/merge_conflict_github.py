@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from merge_conflict_controller import (ControllerError, canonical, digest, empty_state,
-    disposition, normalize, reconcile, require_repo, require_sha, rollout_priority, validate_state)
+    disposition, normalize, operation_key, reconcile, require_repo, require_sha, rollout_priority, validate_state)
 
 
 MAX_RESPONSE = 4 * 1024 * 1024
@@ -509,6 +509,17 @@ def _run(args):
         report['repositories_observed'] = len(repositories)
         report['open_prs_observed'] = sum(len(repo['observations']) for repo in repositories)
         report['coverage_complete'] = True
+        if store:
+            # Regenerate only obsolete, unattempted observations. Charged attempts
+            # and results survive head/policy rollbacks and PR reopenings. Full
+            # prior queues also remain immutable parents; existing hard limits stay.
+            active = {operation_key(snapshot, policy_digest) for repo in repositories
+                      if not repo['isArchived'] for snapshot in repo['observations']}
+            previous_count = len(state['items'])
+            state['items'] = {key: item for key, item in state['items'].items()
+                              if key in active or item['attempts'] or item['fingerprints']
+                              or 'prepared_result' in item}
+            report['queue_pruned_items'] = previous_count - len(state['items'])
         remaining = args.prepare_limit
         # Central sweeps use at most one preparation per repository, even when
         # that leaves capacity unused. Repository callers retain their rotation.

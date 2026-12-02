@@ -10,8 +10,10 @@ on:
       - 'scripts/prepare_ci_python.py'
       - 'tests/test_merge_conflict_*.py'
       - 'tests/test_integration_baseline.py'
+      - 'tests/test_bounded_process.py'
       - 'tests/test_prepare_ci_python.py'
       - 'profiles/merge-conflict-models.json'
+      - 'security/offline-ai/provision/base-images.json'
   push:
     branches: [main]
     paths:
@@ -22,8 +24,10 @@ on:
       - 'scripts/prepare_ci_python.py'
       - 'tests/test_merge_conflict_*.py'
       - 'tests/test_integration_baseline.py'
+      - 'tests/test_bounded_process.py'
       - 'tests/test_prepare_ci_python.py'
       - 'profiles/merge-conflict-models.json'
+      - 'security/offline-ai/provision/base-images.json'
   workflow_dispatch:
 
 permissions:
@@ -59,6 +63,8 @@ jobs:
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_install.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_models.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_canary.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_merge_conflict_external_check.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_bounded_process.py -v
       - name: Exercise synthetic conflict repair and local rollback
         run: |
           set -euo pipefail
@@ -67,10 +73,29 @@ jobs:
             --revision "$(git rev-parse HEAD)" \
             --installed-form \
             --output "$RUNNER_TEMP/merge-conflict-canary.json"
+      - name: Prepare the existing pinned Python image for the fixed external checker
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/merge-check-docker"
+          timeout 90s env -i PATH="$PATH" HOME="$RUNNER_TEMP/merge-check-docker" LC_ALL=C \
+            docker --config "$RUNNER_TEMP/merge-check-docker" pull --platform=linux/amd64 \
+            docker.io/library/python@sha256:3c5426211a36454d7a58b31e306cfefaac2c63b016e9f1a067b652ec602a4d15
+      - name: Exercise fixed external checks, containment, deadline and cleanup
+        env:
+          MERGE_CHECK_HOST_ONLY: synthetic-host-marker
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_external_check.py \
+            --revision "$(git rev-parse HEAD)" \
+            --output "$RUNNER_TEMP/merge-conflict-external-check.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: merge-conflict-canary-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/merge-conflict-canary.json
+          path: |
+            ${{ runner.temp }}/merge-conflict-canary.json
+            ${{ runner.temp }}/merge-conflict-external-check.json
           if-no-files-found: error
           retention-days: 30
