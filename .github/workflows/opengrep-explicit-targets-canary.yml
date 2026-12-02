@@ -111,8 +111,8 @@ jobs:
                               'manifest_sha256': manifest_digest}
                   if any(receipt.get(key) != value for key, value in expected.items()):
                       raise SystemExit(f'{helper}: incomplete or inconsistent aggregate receipt')
-                  print(json.dumps({'entry_point': helper, 'scope': 'benign-tracked-only',
-                                    **expected}, sort_keys=True))
+                  print(json.dumps({**receipt, 'entry_point': helper,
+                                    'scope': 'benign-tracked-only'}, sort_keys=True))
           PY
 
   engine-2-1:
