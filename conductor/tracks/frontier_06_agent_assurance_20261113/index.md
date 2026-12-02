@@ -9,6 +9,7 @@ Status: **Containment correction and synthetic model planning received; model ex
 - [Merge conflict implementation increment](../frontier_03_managed_remediation_20261113/merge-conflict-workflow-20261202.md)
 - [Central installation and multimodal context refinement](../frontier_03_managed_remediation_20261113/multimodal-context-refinement-20261202.md)
 - [Explicit central batch preparation](../frontier_03_managed_remediation_20261113/central-conflict-batches-20261202.md)
+- [Exact MiniLM acquisition and signed receipt](nli-asset-snapshot-20261202.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
