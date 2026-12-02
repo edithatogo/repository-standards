@@ -2,12 +2,14 @@
 
 import copy
 import json
+import io
 import os
 import stat
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from contextlib import redirect_stdout
 
 import nli_model_load_canary as canary
 
@@ -205,6 +207,31 @@ class LoadCanaryTests(unittest.TestCase):
         for raw in (b'{"id":1,"id":2}', b'{"x":NaN}', b' ' * (canary.MAX_REPORT + 1)):
             with self.subTest(raw=raw[:40]), self.assertRaises(canary.LoadError):
                 canary._json(raw)
+
+    def test_cli_bounds_only_its_receipt_and_never_writes_oversized_details(self):
+        result = canary._receipt('a' * 40)
+        result['source_files_sha256'] = {'private': 'not-public' * canary.MAX_REPORT}
+        result['model_retained'] = True
+        out = io.StringIO()
+        argv = ['--revision', 'a' * 40, '--temp-parent', str(self.parent),
+                '--installed', str(self.installed), '--container-name', self.name]
+        with patch.object(canary, 'run', return_value=result), redirect_stdout(out):
+            self.assertEqual(canary.main(argv), 2)
+        self.assertLessEqual(len(out.getvalue().encode()), canary.MAX_REPORT)
+        receipt = json.loads(out.getvalue())
+        self.assertEqual(receipt['reason'], 'report_size')
+        self.assertTrue(receipt['model_retained'])
+        self.assertFalse(receipt['load_only_qualified'])
+        self.assertNotIn('not-public', out.getvalue())
+        boundary = canary._receipt('a' * 40)
+        boundary['reason'] = ''
+        boundary['reason'] = 'x' * (canary.MAX_REPORT - len(canary.snapshot.canonical_json(boundary)))
+        self.assertEqual(len(canary.snapshot.canonical_json(boundary)), canary.MAX_REPORT)
+        exact = io.StringIO()
+        with patch.object(canary, 'run', return_value=boundary), redirect_stdout(exact):
+            self.assertEqual(canary.main(argv), 2)
+        self.assertLessEqual(len(exact.getvalue().encode()), canary.MAX_REPORT)
+        self.assertEqual(json.loads(exact.getvalue())['reason'], 'report_size')
 
     def test_actual_host_controls_and_exit_are_mandatory(self):
         original = self.inspect()

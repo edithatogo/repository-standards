@@ -340,7 +340,15 @@ def main(argv=None):
     parser.add_argument('--installed', type=Path, required=True)
     parser.add_argument('--container-name', required=True)
     result = run(**vars(parser.parse_args(argv)))
-    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    encoded = snapshot.canonical_json(result)
+    if len(encoded) + 1 > MAX_REPORT:
+        # A process-wide file-size rlimit would also cap the streamed model
+        # assets. Bound this specific public output before writing any bytes.
+        retained = result.get('model_retained') is not False
+        result = _receipt(None)
+        result.update(reason='report_size', model_retained=retained)
+        encoded = snapshot.canonical_json(result)
+    print(encoded.decode('utf-8'))
     return 0 if result['load_only_qualified'] else 2
 
 

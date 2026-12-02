@@ -211,11 +211,11 @@ jobs:
             exit "$status"
           }
           trap cleanup EXIT
-          (ulimit -f 128; env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
             timeout --kill-after=5 420 python -B scripts/nli_model_load_canary.py \
             --revision "$GITHUB_SHA" --temp-parent "$RUNNER_TEMP/nli-load-parent" \
             --installed "$RUNNER_TEMP/nli-installed" --container-name "$name" \
-            > "$RUNNER_TEMP/nli-model-load.json")
+            > "$RUNNER_TEMP/nli-model-load.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: load_archive
         if: always()

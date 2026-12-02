@@ -58,11 +58,12 @@ class ModelLoadWorkflowTests(unittest.TestCase):
         runs = [step['run'] for step in candidate['steps'] if 'run' in step]
         load = next(script for script in runs if 'scripts/nli_model_load_canary.py' in script)
         for control in ('env -i PATH=', 'PYTHONNOUSERSITE=1', 'timeout --kill-after=5 420',
-                        'ulimit -f 128', 'trap cleanup EXIT', 'docker rm -f "$name"',
+                        'trap cleanup EXIT', 'docker rm -f "$name"',
                         'test ! -s "$RUNNER_TEMP/nli-load-cleanup.txt"',
                         'test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'):
             self.assertIn(control, load)
         self.assertNotIn('GH_TOKEN', '\n'.join(runs))
+        self.assertNotIn('ulimit -f', load)
         self.assertLess(next(i for i, script in enumerate(runs) if 'nli_runtime_import_probe.py verify' in script),
                         runs.index(load))
 
@@ -119,14 +120,22 @@ class ModelLoadWorkflowTests(unittest.TestCase):
             with self.subTest(event=event), self.assertRaises(AssertionError):
                 self.check(workflow)
 
-    def test_missing_deadline_cleanup_or_output_limit_is_rejected(self):
-        for missing in ('trap cleanup EXIT', 'timeout --kill-after=5 420', 'ulimit -f 128'):
+    def test_missing_deadline_or_cleanup_is_rejected(self):
+        for missing in ('trap cleanup EXIT', 'timeout --kill-after=5 420'):
             workflow = deepcopy(self.workflow)
             step = next(step for step in workflow['jobs']['candidate']['steps']
                         if 'scripts/nli_model_load_canary.py' in step.get('run', ''))
             step['run'] = step['run'].replace(missing, '')
             with self.subTest(missing=missing), self.assertRaises(AssertionError):
                 self.check(workflow)
+
+    def test_receipt_limit_cannot_accidentally_cap_model_acquisition_files(self):
+        workflow = deepcopy(self.workflow)
+        step = next(step for step in workflow['jobs']['candidate']['steps']
+                    if 'scripts/nli_model_load_canary.py' in step.get('run', ''))
+        step['run'] = 'ulimit -f 128\n' + step['run']
+        with self.assertRaises(AssertionError):
+            self.check(workflow)
 
     def test_legacy_inference_job_keeps_unconditional_hold(self):
         legacy = yaml.safe_load((ROOT / '.github/workflows/local-integration-model-benchmark.yml').read_text())
