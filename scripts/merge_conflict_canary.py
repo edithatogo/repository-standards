@@ -15,6 +15,7 @@ import tempfile
 from integration_baseline import merge_preview
 from merge_conflict_batch import BatchError, run as run_batch
 from merge_conflict_repair import propose_repair, validate_candidate
+from merge_conflict_verify import VerificationError, run as run_assembly, verify_candidate
 
 
 FIXTURE = {
@@ -22,12 +23,21 @@ FIXTURE = {
     'head': '{"alpha":1,"beta":0}\n',
     'base': '{"alpha":0,"beta":2}\n',
 }
+NONCONFLICTING_FIXTURE = {
+    'ancestor': {'head-only.txt': 'original head-side file\n',
+                 'base-only.txt': 'original base-side file\n'},
+    'head': {'head-only.txt': 'head-side change\n',
+             'base-only.txt': 'original base-side file\n'},
+    'base': {'head-only.txt': 'original head-side file\n',
+             'base-only.txt': 'base-side change\n'},
+}
 SOURCE_PATHS = ('scripts/integration_baseline.py', 'scripts/merge_conflict_repair.py',
                 'scripts/merge_conflict_candidate.py', 'scripts/merge_conflict_batch.py',
                 'scripts/merge_conflict_canary.py', 'tests/test_merge_conflict_canary.py',
                 'tests/test_merge_conflict_batch.py', 'scripts/merge_conflict_install.py',
                 'scripts/merge_conflict_launch.py', 'scripts/bounded_process.py',
-                'tests/test_merge_conflict_install.py')
+                'tests/test_merge_conflict_install.py', 'scripts/merge_conflict_verify.py',
+                'tests/test_merge_conflict_verify.py', 'tests/test_merge_conflict_candidate.py')
 
 
 class CanaryFailure(ValueError):
@@ -45,7 +55,21 @@ def _environment():
     return env
 
 
-def _batch_checks(directory, repo, head, base, check, batch):
+def _tree_oracle(_tree, files, read_blob):
+    """Independent expectations for the full invented result, not proposer output."""
+    value = json.loads(read_blob('state.json'))
+    return {
+        'state_intents': (type(value) is dict and set(value) == {'alpha', 'beta'}
+                          and all(type(value[key]) is int for key in ('alpha', 'beta'))
+                          and value == {'alpha': 1, 'beta': 2}),
+        'nonconflicting_files': (read_blob('head-only.txt') == b'head-side change\n'
+                                and read_blob('base-only.txt') == b'base-side change\n'),
+        'exact_inventory': (set(files) == {'state.json', 'head-only.txt', 'base-only.txt'}
+                            and all(entry[:2] == ('100644', 'blob') for entry in files.values())),
+    }
+
+
+def _batch_checks(directory, repo, head, base, check, batch, assemble):
     """Exercise the central command only against the two invented local stores."""
     second = Path(directory) / 'second.git'
     shutil.copytree(repo, second)
@@ -82,6 +106,38 @@ def _batch_checks(directory, repo, head, base, check, batch):
                                             'admission_authorized', 'promotion_authorized',
                                             'write_authorized', 'merge_authorized'}
           and all(value is False for value in summary['authority'].values()))
+    assembled, verified = [], []
+    for target, row in zip(targets, summary['targets']):
+        if row['id'] != target['id']:
+            raise CanaryFailure('batch_target_identity_mismatch')
+        path = output / f"{target['id']}.candidate.json"
+        arguments = {'repo': Path(target['repo']), 'head': head, 'base': base,
+                     'allowed_paths': ['state.json'], 'candidate_sha256': row['receipt_sha256']}
+        assembled.append(assemble(**arguments, candidate_path=path,
+                                  output=Path(directory) / f"{target['id']}.assembly.json"))
+        verified.append(verify_candidate(
+            **arguments, candidate_bytes=path.read_bytes(), verifier=_tree_oracle,
+            verifier_identity='synthetic-full-tree-v1',
+            required_checks=['state_intents', 'nonconflicting_files', 'exact_inventory']))
+    check('batch_two_trees_assembled', len(assembled) == 2 and all(
+        item['disposition'] == 'assembled' for item in assembled))
+    check('batch_full_tree_verified', len(verified) == 2 and all(
+        item['disposition'] == 'checks_passed' and item['declared_checks_passed'] is True
+        and item['checks'] == {'state_intents': True, 'nonconflicting_files': True, 'exact_inventory': True}
+        for item in verified))
+    check('batch_assembly_tree_bound', all(
+        assembly['assembled_tree_sha'] == verification['assembled_tree_sha']
+        and assembly['head_sha'] == verification['head_sha'] == head
+        and assembly['base_sha'] == verification['base_sha'] == base
+        and assembly['candidate_sha256'] == verification['candidate_sha256'] == row['receipt_sha256']
+        for assembly, verification, row in zip(assembled, verified, summary['targets'])))
+    check('batch_verification_grants_no_authority', all(
+        item['requires_independent_verification'] is True
+        and all(item[field] is False for field in (
+            'remote_freshness_verified', 'evidence_authenticated', 'consumer_suite_verified',
+            'sandbox_qualified', 'write_authorized', 'merge_authorized'))
+        for item in assembled + verified)
+        and all(item['verifier_identity_authenticated'] is False for item in verified))
     before = {path.name: path.read_bytes() for path in output.iterdir()}
     refused = False
     try:
@@ -99,9 +155,10 @@ def _batch_checks(directory, repo, head, base, check, batch):
           and mixed['counts'] == {'candidate': 1, 'hold': 1, 'error': 0, 'not_run': 0}
           and held['disposition'] == 'hold' and not held['candidate_files'])
     check('batch_refs_unchanged', [refs(repo), refs(second)] == original_refs)
+    return verified[0]['assembled_tree_sha']
 
 
-def run_canary(revision, *, repair=propose_repair, batch=run_batch):
+def run_canary(revision, *, repair=propose_repair, batch=run_batch, assemble=run_assembly):
     """Compose the real local primitives; this is not a remote writer canary.
 
     The callbacks exist for counterexample tests. Their output is validated
@@ -113,7 +170,8 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch):
     report = {
         'schema_version': 1, 'scope': 'synthetic_disposable_local_git',
         'source_revision': revision,
-        'fixture_sha256': hashlib.sha256(json.dumps(FIXTURE, sort_keys=True).encode()).hexdigest(),
+        'fixture_sha256': hashlib.sha256(json.dumps(
+            {'state': FIXTURE, 'nonconflicting': NONCONFLICTING_FIXTURE}, sort_keys=True).encode()).hexdigest(),
         'passed': False, 'failure': None, 'checks': {},
         'remote_canary_verified': False, 'model_inference_executed': False,
         'write_authorized': False, 'merge_authorized': False,
@@ -137,11 +195,16 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch):
                     raise CanaryFailure('native_git_failed')
                 return result.stdout.strip() if required else result
 
-            def commit(content, *parents):
-                blob = git('hash-object', '-w', '--stdin', data=content)
-                tree = git('mktree', data=f'100644 blob {blob}\tstate.json\n')
+            def commit_tree(tree, *parents):
                 arguments = [arg for parent in parents for arg in ('-p', parent)]
                 return git('commit-tree', tree, *arguments, '-m', 'invented fixture')
+
+            def commit(content, *parents, phase='head'):
+                entries = []
+                for path, value in sorted({'state.json': content, **NONCONFLICTING_FIXTURE[phase]}.items()):
+                    blob = git('hash-object', '-w', '--stdin', data=value)
+                    entries.append(f'100644 blob {blob}\t{path}\n')
+                return commit_tree(git('mktree', data=''.join(entries)), *parents)
 
             def transaction(expected_base, expected_head, candidate):
                 return git('update-ref', '--stdin', required=False, data=(
@@ -151,9 +214,9 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch):
                     'prepare\ncommit\n'))
 
             git('init', '--bare', '--initial-branch=main', '--template=', '--object-format=sha1')
-            ancestor = commit(FIXTURE['ancestor'])
+            ancestor = commit(FIXTURE['ancestor'], phase='ancestor')
             head = commit(FIXTURE['head'], ancestor)
-            base = commit(FIXTURE['base'], ancestor)
+            base = commit(FIXTURE['base'], ancestor, phase='base')
             git('update-ref', 'refs/heads/main', base)
             git('update-ref', 'refs/heads/feature', head)
             original_refs = git('show-ref')
@@ -175,16 +238,20 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch):
                   and observed == {'alpha': 1, 'beta': 2})
             check('proposal_grants_no_authority', validated['write_authorized'] is False
                   and validated['merge_authorized'] is False)
-            _batch_checks(directory, repo, head, base, check, batch)
-            candidate = commit(content, head, base)
+            verified_tree = _batch_checks(directory, repo, head, base, check, batch, assemble)
+            candidate = commit_tree(verified_tree, head, base)
+            check('candidate_uses_verified_tree', git('rev-parse', f'{candidate}^{{tree}}') == verified_tree)
             check('candidate_parents_bound', git('rev-list', '--parents', '-n', '1', candidate)
                   .split()[1:] == [head, base])
             check('transaction_applied', transaction(base, head, candidate).returncode == 0)
             check('main_unchanged', git('rev-parse', 'refs/heads/main') == base)
+            check('transaction_preserves_nonconflicting_files',
+                  git('show', 'refs/heads/feature:head-only.txt') == 'head-side change'
+                  and git('show', 'refs/heads/feature:base-only.txt') == 'base-side change')
             stable_refs = git('show-ref')
             check('repeat_apply_refused', transaction(base, head, candidate).returncode != 0
                   and git('show-ref') == stable_refs)
-            compensation = commit(FIXTURE['head'], candidate)
+            compensation = commit_tree(git('rev-parse', f'{head}^{{tree}}'), candidate)
             check('rollback_restored_tree', transaction(base, candidate, compensation).returncode == 0
                   and git('rev-parse', f'{compensation}^{{tree}}') == git('rev-parse', f'{head}^{{tree}}'))
             later = commit('{"alpha":3,"beta":0}\n', compensation)
@@ -192,12 +259,19 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch):
             stable_refs = git('show-ref')
             check('stale_compensation_refused', transaction(base, candidate, compensation).returncode != 0
                   and git('show-ref') == stable_refs)
-            new_base = commit('{"alpha":0,"beta":4}\n', base)
+            new_base = commit('{"alpha":0,"beta":4}\n', base, phase='base')
             git('update-ref', 'refs/heads/main', new_base, base)
             stable_refs = git('show-ref')
             check('stale_base_refused', transaction(base, later, compensation).returncode != 0
                   and git('show-ref') == stable_refs)
-            report['candidate_sha256'] = hashlib.sha256(content.encode()).hexdigest()
+            # Bind the receipt to the actual verified/applied blob, not the
+            # separately exercised direct proposal or normalized text output.
+            applied_blob = subprocess.check_output(
+                ['git', '-C', str(repo), 'cat-file', 'blob', candidate + ':state.json'],
+                env=env, stderr=subprocess.DEVNULL, timeout=15)
+            report['candidate_sha256'] = hashlib.sha256(applied_blob).hexdigest()
+            report['assembled_tree_sha'] = verified_tree
+            report['candidate_commit_sha'] = candidate
             report['passed'] = True
     except CanaryFailure as error:
         report['failure'] = str(error)
@@ -212,7 +286,7 @@ def run_installed_canary(revision):
     from merge_conflict_install import install
 
     root = Path(__file__).absolute().parents[1]
-    invocations = 0
+    batch_invocations = assembly_invocations = 0
     with tempfile.TemporaryDirectory(prefix='installed-merge-canary-') as directory:
         installation = Path(directory) / 'tool'
         installed = install(source_root=root, revision=revision, destination=installation,
@@ -225,20 +299,24 @@ def run_installed_canary(revision):
                    'if type(code) is not int or code not in (0,2): raise SystemExit(1)\n'
                    'print("installed_exit="+str(code))\n')
 
+        def invoke(command, arguments):
+            raw = bounded_process.run_bounded(
+                [sys.executable, '-I', '-S', '-B', '-c', wrapper,
+                 str(installation / 'scripts/merge_conflict_launch.py'),
+                 '--installation-sha256', installed['manifest_sha256'], command, *arguments],
+                env=_environment(), limit=4096, timeout=60, cwd=directory)
+            lines = raw.splitlines()
+            if len(lines) != 2 or lines[-1] not in (b'installed_exit=0', b'installed_exit=2'):
+                raise ValueError('installed_dispatch_refused')
+            return lines
+
         def installed_batch(*, manifest_path, output_dir):
-            nonlocal invocations
-            invocations += 1
+            nonlocal batch_invocations
+            batch_invocations += 1
             existed = output_dir.exists()
             try:
-                raw = bounded_process.run_bounded(
-                    [sys.executable, '-I', '-S', '-B', '-c', wrapper,
-                     str(installation / 'scripts/merge_conflict_launch.py'),
-                     '--installation-sha256', installed['manifest_sha256'], 'batch',
-                     '--manifest', str(manifest_path), '--output-dir', str(output_dir)],
-                    env=_environment(), limit=4096, timeout=60, cwd=directory)
-                lines = raw.splitlines()
-                if (len(lines) != 2 or lines[-1] not in (b'installed_exit=0', b'installed_exit=2')
-                        or existed or not (output_dir / 'summary.json').is_file()):
+                lines = invoke('batch', ['--manifest', str(manifest_path), '--output-dir', str(output_dir)])
+                if existed or not (output_dir / 'summary.json').is_file():
                     raise BatchError('installed_dispatch_refused')
                 summary = json.loads((output_dir / 'summary.json').read_bytes())
                 expected = b'installed_exit=0' if summary['disposition'] == 'candidates_produced' else b'installed_exit=2'
@@ -248,9 +326,29 @@ def run_installed_canary(revision):
             except (bounded_process.ProcessError, OSError, ValueError, KeyError):
                 raise BatchError('installed_dispatch_refused') from None
 
-        report = run_canary(revision, batch=installed_batch)
-        report.update(installed_form_verified=report['passed'] and invocations == 3,
-                      installed_batch_invocations=invocations,
+        def installed_assembly(*, repo, head, base, allowed_paths, candidate_path, candidate_sha256, output):
+            nonlocal assembly_invocations
+            assembly_invocations += 1
+            existed = output.exists()
+            try:
+                arguments = ['--repo', str(repo), '--head', head, '--base', base,
+                             '--candidate', str(candidate_path), '--candidate-sha256', candidate_sha256,
+                             '--output', str(output)]
+                for path in allowed_paths:
+                    arguments.extend(['--allow-path', path])
+                lines = invoke('assemble', arguments)
+                if (existed or lines[-1] != b'installed_exit=0' or not output.is_file()
+                        or json.loads(lines[0])['disposition'] != 'assembled'):
+                    raise VerificationError('installed_assembly_refused')
+                return json.loads(output.read_bytes())
+            except (bounded_process.ProcessError, OSError, ValueError, KeyError):
+                raise VerificationError('installed_assembly_refused') from None
+
+        report = run_canary(revision, batch=installed_batch, assemble=installed_assembly)
+        report.update(installed_form_verified=(report['passed'] and batch_invocations == 3
+                                              and assembly_invocations == 2),
+                      installed_batch_invocations=batch_invocations,
+                      installed_assembly_invocations=assembly_invocations,
                       installation_manifest_sha256=installed['manifest_sha256'],
                       installation_payload_files=installed['payload_files'],
                       installation_python_version=installed['python_version'],

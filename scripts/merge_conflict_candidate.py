@@ -238,10 +238,21 @@ def _blob(git, item):
     return data
 
 
-def _blob_limits(git, inventories):
-    """Batch-check every selected blob, including unchanged clean-path files."""
+def _blob_limits(git, inventories, *, source_inventories=None):
+    """Check all blob metadata; pass through only identical large regular files.
+
+    Trusted callers may supply the ancestor/head/base inventories from preflight.
+    Every large file must retain its exact path, mode and object in all three
+    sources and every checked output. No large contents are extracted, and the
+    default without source inventories retains the strict per-blob byte limit.
+    """
+    inventories = tuple(inventories)
+    sources = tuple(source_inventories[name] for name in ('ancestor', 'head', 'base')) if source_inventories else ()
+    unchanged = {path: item for path, item in sources[0].items()
+                 if item[0] in ('100644', '100755') and item[1] == 'blob'
+                 and all(source.get(path) == item for source in sources[1:])} if sources else {}
     identities = set()
-    for inventory in inventories:
+    for inventory in inventories + sources:
         for mode, kind, oid in inventory.values():
             if kind != 'blob' or mode not in ('100644', '100755', '120000'):
                 raise CandidateError('unsupported_mode')
@@ -254,11 +265,20 @@ def _blob_limits(git, inventories):
     rows = raw.splitlines()
     if len(rows) != len(ordered):
         raise CandidateError('incomplete_blob_inventory')
+    oversized = set()
     for oid, row in zip(ordered, rows):
         match = re.fullmatch(rb'([0-9a-f]{40}) blob ([0-9]{1,10})', row)
         if match is None or match[1].decode('ascii') != oid:
             raise CandidateError('blob_identity_mismatch')
         if int(match[2]) > MAX_BYTES:
+            oversized.add(oid)
+    large_unchanged = {path: item for path, item in unchanged.items() if item[2] in oversized}
+    for inventory in inventories + sources:
+        if any(item[2] in oversized and large_unchanged.get(path) != item
+               for path, item in inventory.items()):
+            raise CandidateError('content_budget')
+    for inventory in inventories:
+        if any(inventory.get(path) != item for path, item in large_unchanged.items()):
             raise CandidateError('content_budget')
 
 
@@ -288,7 +308,7 @@ def _preflight(git, head, base):
     if any(path.rsplit('/', 1)[-1].casefold() == '.gitattributes'
            for inventory in inventories.values() for path in inventory):
         raise CandidateError('hold_attributes')
-    _blob_limits(git, inventories.values())
+    _blob_limits(git, inventories.values(), source_inventories=inventories)
     return ancestor, inventories, refs
 
 
@@ -305,11 +325,12 @@ def _candidate(repo, head, base, allowed_paths):
             raise CandidateError('invalid_native_tree')
         tree = raw_tree.decode('ascii')
         merged_inventory = _tree(git, tree)
-        _blob_limits(git, (merged_inventory,))
+        _blob_limits(git, (merged_inventory,), source_inventories=inventories)
         result = _receipt(head, base, disposition='native_candidate_tree',
                           ancestor=ancestor, tree=tree)
     elif code == 1:
         tree, paths = _conflicts(raw)
+        _blob_limits(git, (_tree(git, tree),), source_inventories=inventories)
         candidates, total = [], 0
         for path in paths:
             if any(path not in inventory for inventory in inventories.values()):

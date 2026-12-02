@@ -1,6 +1,6 @@
 # Bounded GitHub App remediation control plane
 
-Status: **Read-only inventory, offline conflict proposals and synthetic local transactions received; remote writer held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-02
+Status: **Read-only inventory and offline proposals received; candidate assembly and declared-check increment under qualification; remote writer held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-03
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -11,6 +11,7 @@ Status: **Read-only inventory, offline conflict proposals and synthetic local tr
 - [Central installation and multimodal context refinement](multimodal-context-refinement-20261202.md)
 - [Explicit central batch preparation](central-conflict-batches-20261202.md)
 - [Pinned central installation and installed-form qualification](central-conflict-installation-20261202.md)
+- [Candidate assembly and declared checks (3 December 2026)](candidate-verification-20261203.md)
 - [Runtime scope and central installation](../../../docs/merge-conflict-workflow.md#scope-and-central-installation)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -18,7 +19,18 @@ Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcemen
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
 
-## Current receiving checkpoint — PR #263
+## Current working increment — 3 December 2026
+
+The [candidate-verification increment](candidate-verification-20261203.md) starts
+from `abac676bf3e884229cf8ff421227af28bef98108`. It closes the narrow marker-width
+and unchanged-large-file applicability gaps and adds full-tree assembly plus a
+caller-selected trusted-check API. The installed CLI assembles only. All 157
+focused tests and independent review passed; full-suite local limitations are
+recorded in the increment. Hosted qualification and source reception remain
+pending; consumer-suite, model and
+remote-writer acceptance are not implied. Existing F01/F02 and #24 gates remain.
+
+## Earlier receiving checkpoint — PR #263
 
 [PR #263](https://github.com/edithatogo/repository-standards/pull/263) merged at
 `fb45941f5c52e5d3a867a26a16d1b005e50c559c`, with reviewed tree

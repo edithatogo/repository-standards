@@ -26,7 +26,8 @@ MAX_TOTAL_BYTES = 512 * 1024
 MAX_BINARY_BYTES = 64 * 1024 * 1024
 PAYLOAD_PATHS = ('scripts/bounded_process.py', 'scripts/integration_baseline.py',
                  'scripts/merge_conflict_repair.py', 'scripts/merge_conflict_candidate.py',
-                 'scripts/merge_conflict_batch.py', 'scripts/merge_conflict_launch.py')
+                 'scripts/merge_conflict_batch.py', 'scripts/merge_conflict_verify.py',
+                 'scripts/merge_conflict_launch.py')
 AUTHORITY = {name + '_authorized': False for name in
              ('download', 'inference', 'admission', 'promotion', 'write', 'merge')}
 
@@ -314,10 +315,15 @@ def main(argv=None):
         batch = commands.add_parser('batch')
         batch.add_argument('--manifest', required=True)
         batch.add_argument('--output-dir', required=True)
+        assembly = commands.add_parser('assemble')
+        for name in ('repo', 'head', 'base', 'candidate-sha256', 'output'):
+            assembly.add_argument('--' + name, required=True)
+        assembly.add_argument('--candidate', dest='candidate_path', required=True)
+        assembly.add_argument('--allow-path', dest='allowed_paths', action='append', default=[])
         args = parser.parse_args(arguments)
         root = _path(Path(__file__).absolute().parents[1])
         manifest, payloads = verify_installation(root, args.installation_sha256)
-        output = _path(args.output if args.command == 'candidate' else args.output_dir)
+        output = _path(args.output_dir if args.command == 'batch' else args.output)
         if output.is_relative_to(root) or root.is_relative_to(output):
             raise InstallError('unsafe_output_location')
         bounded = _load(root, PAYLOAD_PATHS[0], payloads[PAYLOAD_PATHS[0]])
@@ -333,13 +339,20 @@ def main(argv=None):
                     repo=_path(args.repo), head=args.head, base=args.base,
                     allowed_paths=args.allowed_paths, output=output)
                 accepted = result['disposition'] in ('native_candidate_tree', 'repair_candidate')
-            else:
+            elif args.command == 'batch':
                 result = loaded['merge_conflict_batch'].run(manifest_path=_path(args.manifest), output_dir=output)
                 accepted = result['disposition'] == 'candidates_produced'
+            else:
+                result = loaded['merge_conflict_verify'].run(
+                    repo=_path(args.repo), head=args.head, base=args.base,
+                    allowed_paths=args.allowed_paths, candidate_path=_path(args.candidate_path),
+                    candidate_sha256=args.candidate_sha256, output=output)
+                accepted = result['disposition'] == 'assembled'
         except (ValueError, TypeError, KeyError, OSError):
             raise InstallError(args.command + '_refused') from None
+        disposition = ('assembled' if args.command == 'assemble' else 'candidate') if accepted else 'incomplete'
         report = {'schema_version': 1, 'scope': 'central_conflict_execution',
-                  'disposition': 'candidate' if accepted else 'incomplete', 'reason': None,
+                  'disposition': disposition, 'reason': None,
                   'source_revision': manifest['source_revision'], 'installation_sha256': args.installation_sha256,
                   'evidence_authenticated': False, 'authority': dict(AUTHORITY)}
         print(json.dumps(report, sort_keys=True))
