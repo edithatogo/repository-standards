@@ -371,6 +371,47 @@ class CandidateVerificationTests(unittest.TestCase):
             self.assertIs(result['declared_checks_passed'], False)
         self.assertEqual(self.fixture.git('rev-parse', 'refs/heads/main'), newer)
 
+    def test_blob_read_refusal_has_a_fixed_reason_without_skipping_ref_check(self):
+        def missing(_tree, _files, read_blob):
+            read_blob('missing.json')
+
+        result = self.verify(verifier=missing)
+        self.assertEqual(result['disposition'], 'hold')
+        self.assertEqual(result['reason'], 'verifier_read_refused')
+        self.assertFalse(result['declared_checks_passed'])
+        newer = self.fixture.commit({**self.base_files, 'later.txt': b'concurrent update\n'}, self.base)
+
+        def moved_then_refused(_tree, _files, read_blob):
+            self.fixture.git('update-ref', 'refs/heads/main', newer)
+            read_blob('missing.json')
+
+        result = self.verify(verifier=moved_then_refused)
+        self.assertEqual(result['disposition'], 'hold')
+        self.assertEqual(result['reason'], 'local_refs_changed')
+        self.assertFalse(result['declared_checks_passed'])
+        self.assertEqual(self.fixture.git('rev-parse', 'refs/heads/main'), newer)
+
+    def test_read_budget_reason_is_preserved_but_arbitrary_verification_errors_are_private(self):
+        self.branches_with_files(extra={'data.bin': b'x' * MAX_BYTES})
+
+        def over_budget(_tree, _files, read_blob):
+            for _ in range(33):
+                read_blob('data.bin')
+
+        result = self.verify(verifier=over_budget)
+        self.assertEqual(result['disposition'], 'hold')
+        self.assertEqual(result['reason'], 'verifier_read_budget')
+        self.assertFalse(result['declared_checks_passed'])
+
+        def private_error(*_):
+            raise verification.VerificationError('private caller diagnostic')
+
+        result = self.verify(verifier=private_error)
+        self.assertEqual(result['disposition'], 'hold')
+        self.assertEqual(result['reason'], 'verifier_failed')
+        self.assertNotIn('private caller diagnostic', json.dumps(result))
+        self.assertEqual(self.fixture.git('show-ref'), self.refs)
+
 
 if __name__ == '__main__':
     unittest.main()

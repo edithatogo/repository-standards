@@ -88,16 +88,16 @@ consumer-suite qualification.
 
 | Evidence | Current status |
 | --- | --- |
-| Canonical Python 3.15.2 focused tests for the combined source | 155 tests passed in 13.320 seconds. Includes all repair, candidate, batch, verification, installation, canary, model-policy and workflow tests. |
-| Complete policy suite and any capability failures/skips | 1,349 tests in 42.830 seconds: 1,304 passed, 39 existing capability skips, five failures and one error caused by the local environment; all six reproduced on the unchanged base. This is not a passing full-suite receipt. |
+| Canonical Python 3.15.2 focused tests for the combined source | 157 tests passed in 14.437 seconds. Includes all repair, candidate, batch, verification, installation, canary, model-policy and workflow tests. |
+| Complete policy suite and any capability failures/skips | 1,351 tests in 43.588 seconds: 1,306 passed, 39 existing capability skips, five failures and one error caused by the local environment; all six reproduced on the unchanged base. This is not a passing full-suite receipt. |
 | Installed-form assembly transport and independent declared-check oracle | Installed canary passed with all 24 checks, three batch and two assembly invocations, seven payloads and installation cleanup. The final source-bound CLI receipt is recorded with the published PR. |
 | Independent automated behavior/security review and finding closure | Complete, with no remaining blocking finding. One applied-content digest mismatch was reproduced and corrected with a regression test. |
 | Exact source commit, hosted checks and receiving-main receipts | Pending publication and reception |
 
 Focused log SHA-256:
-`4e78ebf030946a2695ccacfbccbdcd5a1b770506aa22dd1f8785b747c4df1bbe`.
+`e8eb6a8ccffa4d1707815d2f0a4c9a751e5249273d7c820d30300628283e1e09`.
 Full-suite log SHA-256:
-`8e16e5a19e5a290735be31c4dbaf43975e13351692cf1f63630ee8f9e4293964`.
+`a04004fbf98ab4f09e8d48d0092bfca9982b24a4a8af13d0a341b2a3f3c370e3`.
 Unchanged-base reproduction log SHA-256:
 `b41ad763f134f7d165ca5463df45144028325a7d4404281f4b448fd7a6736fac`.
 
@@ -120,6 +120,29 @@ the focused GREEN is
 `60221f8839541fdc5ff9bd8be7b57bb2362e6e7126f50cc61407a57183fb8c61`.
 The independent reviewer also reran this regression successfully. Compile checks
 and whitespace validation passed.
+
+At initial PR head `53937445c92493a9a68d730e0a529b51c4efcdf9`, the
+[hosted policy run](https://github.com/edithatogo/repository-standards/actions/runs/46903162794/job/143538023033)
+passed all 1,349 tests with 39 existing capability skips and no failures. The
+[qualification job](https://github.com/edithatogo/repository-standards/actions/runs/46903162918/job/143538024702)
+passed 160 focused/preparation tests and the installed 24-check canary. Its
+[artifact](https://github.com/edithatogo/repository-standards/actions/runs/46903162918/artifacts/15616357529)
+bound all 14 source files to test-merge commit
+`84d4596d1c5aee792f492a388523fb67861ea9d4`, whose tree
+`0e29fa6f514a4c999fc7a96c35bddc46ab0f5f4b` matched the reviewed PR tree.
+These results establish that the six local environment failures did not occur
+in that hosted environment; they do not qualify the subsequent source change.
+
+[Automated review](https://github.com/edithatogo/repository-standards/pull/271#discussion_r4771129684)
+then identified that the callback exception boundary collapsed fixed blob-reader
+refusal codes into `verifier_failed`. The follow-up preserves only the two
+allowlisted reader codes in a held report, keeps arbitrary callback messages
+private and still checks refs after the failure. Two behavioral RED cases
+reproduced the reason loss (log SHA-256
+`91193408d7663ae00aacce1d2e6bd60d40d0ee1150bbc089dc91ef46df3670fc`).
+Both now pass, including a simultaneous ref change and a private callback
+exception; independent review reran both successfully. The final source head
+requires fresh hosted qualification, recorded in [PR #271](https://github.com/edithatogo/repository-standards/pull/271).
 
 Qualification must cover raw-receipt substitution, changed source/native identity,
 incomplete conflict replacements, protected paths, assembled tree integrity,

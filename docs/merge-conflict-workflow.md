@@ -311,6 +311,9 @@ from paths to `(mode, kind, blob_oid)`, plus a bounded reader for regular files.
 It must return exactly the declared check names with actual `bool` values.
 Missing or extra checks, integer substitutes for booleans, exceptions and changed
 local refs do not produce a passing receipt.
+Reader refusals retain the fixed `verifier_read_refused` or
+`verifier_read_budget` reason. Arbitrary callback error text remains private,
+and the final reference check still runs after a refusal.
 
 This example is an independent oracle for the invented options fixture only.
 Load the API from the verified tooling in the trusted supervisor; the surrounding

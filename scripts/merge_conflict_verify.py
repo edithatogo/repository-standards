@@ -189,6 +189,13 @@ def verify_candidate(*, verifier, verifier_identity, required_checks, **argument
             passed = all(checks.values())
             report.update(disposition='checks_passed' if passed else 'checks_failed',
                           reason=None if passed else 'declared_check_failed', declared_checks_passed=passed)
+    except VerificationError as error:
+        # Preserve only the fixed reader codes. A trusted caller can also raise
+        # VerificationError with private text, so never echo arbitrary messages.
+        # Continue to the ref check even when a reader refuses access.
+        code = error.args[0] if type(error) is VerificationError and len(error.args) == 1 else None
+        report['reason'] = (code if type(code) is str and code in
+                            ('verifier_read_refused', 'verifier_read_budget') else 'verifier_failed')
     except Exception:
         report['reason'] = 'verifier_failed'
     try:

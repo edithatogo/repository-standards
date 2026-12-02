@@ -24,7 +24,7 @@ Existing related tracks remain independently open. Completion requires observed 
 The [candidate-verification increment](candidate-verification-20261203.md) starts
 from `abac676bf3e884229cf8ff421227af28bef98108`. It closes the narrow marker-width
 and unchanged-large-file applicability gaps and adds full-tree assembly plus a
-caller-selected trusted-check API. The installed CLI assembles only. All 155
+caller-selected trusted-check API. The installed CLI assembles only. All 157
 focused tests and independent review passed; full-suite local limitations are
 recorded in the increment. Hosted qualification and source reception remain
 pending; consumer-suite, model and
