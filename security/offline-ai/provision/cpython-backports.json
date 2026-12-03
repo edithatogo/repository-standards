@@ -6,6 +6,12 @@
         "http/client.py": "a7cbea0d057eb87747c590e88cbf8a24e2e35ca3bc26b99b69f21c91a0f1c857"
       }
     },
+    "CVE-2026-107784": {
+      "commit": "e4c751ba63d41660332db162ff7836e933631858",
+      "files": {
+        "tarfile.py": "f5bcac71ef3ffff786a92fabe16dfd93b9ef9497a39d2843ebecb99179fdaa26"
+      }
+    },
     "CVE-2026-115559": {
       "commit": "2f0e294d85c905691e360586ebd1d1f7e7a1f5df",
       "files": {

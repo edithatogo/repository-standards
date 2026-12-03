@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = spec_from_file_location("wolfi_review", ROOT / "security/offline-ai/provision/review_wolfi_image.py")
 REVIEW = module_from_spec(SPEC)
 SPEC.loader.exec_module(REVIEW)
+BACKPORT_SPEC = spec_from_file_location(
+    "cpython_backports", ROOT / "security/offline-ai/provision/cpython_backports.py"
+)
+BACKPORTS = module_from_spec(BACKPORT_SPEC)
+BACKPORT_SPEC.loader.exec_module(BACKPORTS)
 IMAGE = "localhost/offline-ai-security@sha256:" + "a" * 64
 IMAGE_ID = "sha256:" + "b" * 64
 
@@ -75,14 +80,15 @@ class WolfiReviewTests(unittest.TestCase):
 
     def test_only_verified_exact_package_findings_are_resolved(self):
         cases = (
-            (REVIEW.CPYTHON, "python-3.15", "CVE-2026-103995"),
-            (REVIEW.GLIBC, "glibc-2.44", "CVE-2026-126765"),
+            (REVIEW.CPYTHON, "python-3.15", "CVE-2026-103995", "Low"),
+            (REVIEW.CPYTHON, "python-3.15", "CVE-2026-107784", "Medium"),
+            (REVIEW.GLIBC, "glibc-2.44", "CVE-2026-126765", "Low"),
         )
-        for path, package, advisory in cases:
+        for path, package, advisory, severity in cases:
             with self.subTest(advisory=advisory):
                 catalog = json.loads(path.read_bytes())
                 match = {
-                    "vulnerability": {"id": advisory, "severity": "Low"},
+                    "vulnerability": {"id": advisory, "severity": severity},
                     "artifact": {"name": package, "version": catalog["package_version"]},
                 }
                 self.write_scan([match])
@@ -94,6 +100,24 @@ class WolfiReviewTests(unittest.TestCase):
                 match["artifact"]["version"] += "-different"
                 self.write_scan([match])
                 self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "blocked")
+
+    def test_cpython_backport_rejects_changed_library_bytes(self):
+        library = self.evidence / "tarfile.py"
+        library.write_bytes(b"reviewed source")
+        catalog = {
+            "source_commit": "a" * 40,
+            "findings": {
+                "CVE-2026-107784": {
+                    "files": {"tarfile.py": hashlib.sha256(library.read_bytes()).hexdigest()}
+                }
+            },
+        }
+        with patch.object(BACKPORTS.sys, "_git", ("", "", "a" * 12)), \
+                patch.object(BACKPORTS.sys, "_path0", "", create=True):
+            self.assertEqual(BACKPORTS.verify(catalog, self.evidence), ["CVE-2026-107784"])
+            library.write_bytes(b"different source")
+            with self.assertRaisesRegex(ValueError, "differs from the reviewed fixes"):
+                BACKPORTS.verify(catalog, self.evidence)
 
     def test_iconv_presence_check_requires_both_package_and_file_evidence(self):
         core = "glibc-2.44-2.44-r23\n"

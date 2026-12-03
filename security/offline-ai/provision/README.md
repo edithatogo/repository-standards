@@ -111,7 +111,7 @@ remains in the evidence artifact. The [review catalog](wolfi-image-review.json)
 records the eight findings in the qualification run and scopes the conclusions
 to the observed package versions.
 
-The [CPython catalog](cpython-backports.json) pins three fixes already present in
+The [CPython catalog](cpython-backports.json) pins four fixes already present in
 Wolfi's 3.15.2 build and three official standard-library patches. The
 [retained diffs](cpython-patches/) contain the applied library changes
 from those upstream commits and carry the original CPython licence. The
@@ -165,9 +165,19 @@ This directory separates online acquisition of pinned public assets from offline
 
 ## Dependency review gate
 
-The committed locks have `lock_status: reviewed`. Their exact byte hashes and automated review evidence are bound by `sources.json` and `dependency-review.json`. The review retains all 21 shared Python versions and complete hash sets from the existing privacy lock, verifies the 18 added releases against PyPI metadata, and verifies all 603 unique npm releases against their exact registry versions, archive URLs and SHA512 integrities. No large runtime wheels or models were downloaded during that review.
+The committed locks have `lock_status: reviewed`. Their exact byte hashes and automated review evidence are bound by `sources.json` and `dependency-review.json`. The earlier review retained all 21 shared Python versions and complete hash sets from the existing privacy lock and checked the 18 added releases against PyPI metadata. The 3 December npm refresh retains 597 previously checked release identities and checks five new releases against their exact registry versions, archive URLs and SHA512 integrities; its 602 unique releases include the deduplicated `ws` release.
 
-Four exact npm overrides address the advisories reported for `@hono/node-server`, `basic-ftp`, `glob` and `minimatch`, while retaining Promptfoo 0.125.1. The committed review records each advisory and fixed version. The final `npm audit --omit=dev` reports zero known advisories; `npm ci --dry-run --ignore-scripts --omit=dev` passes. PyPI reports no advisories for the 18 added Python releases. These observations are time-bound source checks; the real dependency installation and offline scanner qualification still have to pass. In particular, the major glob/minimatch overrides remain subject to the real Promptfoo evaluation gate.
+Seven exact npm overrides retain Promptfoo 0.125.1 and address the previously reviewed findings and the 3 December `cross-spawn`, `engine.io`, `glob`, `minimatch` and `ws` advisories. The committed review records each advisory and fixed version. On 3 December, `npm audit --omit=dev --package-lock-only` reported zero known advisories, and a Linux x64 `npm ci --dry-run --ignore-scripts --include=optional --omit=dev` passed. These observations are time-bound source checks; the real dependency installation and offline scanner qualification still have to pass. In particular, the glob/minimatch overrides remain subject to the real Promptfoo evaluation gate.
+
+The same refresh pins the four glibc split packages at `2.44-r30` and the
+two OpenSSL libraries at `4.0.4-r0`. The downloaded package identities and
+hashes match the candidate locks, and the r30 embedded recipe identifies a
+glibc source revision containing the four previously reviewed fixes. The
+existing image gate must still authenticate the vendor index and packages,
+verify the installed library and SBOM, and reject every unresolved or ignored
+finding. The CPython source's `tarfile.py` already contains the two upstream
+drive-relative path checks for CVE-2026-107784; the image review requires the
+exact pinned interpreter and file bytes before treating that match as fixed.
 
 For future updates, the separate candidate workflow uses Python 3.15.2, Node 24.22.1 and uv 0.13.8 to resolve public metadata from fixed Python version inputs and the exact Promptfoo package. Torch and PyYAML are deliberately excluded from candidate resolution: the CPU Torch wheel has a separately verified upstream digest, and PyYAML is built using the existing source-pinned privacy builder. Set `lock_status` to `candidate_required` while updating inputs; `prepare_vendor.py` fails before downloads in that state.
 
