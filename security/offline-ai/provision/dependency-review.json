@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-11-14T23:26:05+00:00",
+  "reviewed_at_utc": "2026-12-03T12:35:38+00:00",
   "method": "automated-source-metadata-and-advisory-review",
   "locked_inputs": {
     "security/offline-ai/provision/requirements.extra.lock": {
@@ -11,14 +11,14 @@
       "git_blob_sha": "6ecc9cc85858ac9064da5bf26043b7fc2cba1fb3"
     },
     "security/offline-ai/provision/promptfoo/package.json": {
-      "bytes": 310,
-      "sha256": "57619aa529d4e5d3d2bb8589b21f74558fad323c469384dfb6714ebd6141365e",
-      "git_blob_sha": "3a7ffe03b1603b1f24e2b70c01f5fd679e52d4fa"
+      "bytes": 385,
+      "sha256": "d599cdcef3e82914eb9dad16703d371f1d26f607f3a17bac74016f0fe4a5f6c9",
+      "git_blob_sha": "df11c170576de569a33c5c5e92d7e2ad877f6122"
     },
     "security/offline-ai/provision/promptfoo/package-lock.json": {
-      "bytes": 323073,
-      "sha256": "28794c2307783f00db6d389b1a89824f0f1f4ca38f70e4a27a4c9aa24132447b",
-      "git_blob_sha": "304a5fe556ec2d73c650d8fa0f08916c10512f80"
+      "bytes": 321196,
+      "sha256": "99e2f69969c6cfe9c3e755ea910319cbe69874ad8d3277509dfed2f858f5adce",
+      "git_blob_sha": "22b7685ae6a44654ddfabfbbafd905fcc91b345a"
     }
   },
   "recovered_candidates": {
@@ -151,85 +151,76 @@
         "version": "0.10.5"
       }
     ],
-    "cpu_torch": "Separately source-bound CPU 2.15.0+cpu wheel; no CUDA dependency resolution."
+    "cpu_torch": "Separately source-bound CPU 2.15.0+cpu wheel; no CUDA dependency resolution.",
+    "historical_review_note": "This November package metadata review used Python 3.15.1; the current scanner target and required hosted runtime remain Python 3.15.2."
   },
   "npm": {
-    "node": "24.22.1",
-    "npm": "11.9.0",
+    "node": "24.19.0",
+    "npm": "11.17.0",
     "root_promptfoo": "0.125.1",
-    "locked_package_entries": 665,
-    "unique_releases": 603,
-    "unique_releases_verified": 603,
+    "locked_package_entries": 662,
+    "unique_releases": 602,
+    "unique_releases_verified": 602,
     "retained_verified_releases": 597,
     "changed_releases_verified": [
       {
-        "name": "@hono/node-server",
-        "version": "2.1.6",
-        "source": "https://registry.npmjs.org/%40hono%2Fnode-server/2.1.6",
-        "integrity": "sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==",
-        "resolved": "https://registry.npmjs.org/@hono/node-server/-/node-server-2.1.6.tgz",
+        "name": "brace-expansion",
+        "version": "5.1.2",
+        "source": "https://registry.npmjs.org/brace-expansion/5.1.2",
+        "integrity": "sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==",
+        "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.2.tgz",
         "verified": true,
-        "git_head": null,
+        "git_head": "87aeda0d8e29806afeaa814e917410870bebbeea",
         "engines": {
-          "node": ">=20"
+          "node": "20 || >=22"
         }
       },
       {
-        "name": "@isaacs/nonrecursive-glob-match",
-        "version": "1.1.0",
-        "source": "https://registry.npmjs.org/%40isaacs%2Fnonrecursive-glob-match/1.1.0",
-        "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
-        "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+        "name": "cross-spawn",
+        "version": "7.1.0",
+        "source": "https://registry.npmjs.org/cross-spawn/7.1.0",
+        "integrity": "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==",
+        "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
         "verified": true,
-        "git_head": "0ac7bea32e2be9613ca4eab38bbf108ef8f6f9fe",
-        "engines": null
+        "git_head": "515dc55a97592a3d96745b8ed47d084baff00f1f",
+        "engines": {
+          "node": ">= 8"
+        }
       },
       {
-        "name": "basic-ftp",
-        "version": "6.2.4",
-        "source": "https://registry.npmjs.org/basic-ftp/6.2.4",
-        "integrity": "sha512-6ACKOQxSlv5xka4i03ujfncNr9qp5yZNK3u0+yUFTAU4HfG5AeztCC9+R1I9dm8oq+1vt4RZ7cIRTBrdHqL2mw==",
-        "resolved": "https://registry.npmjs.org/basic-ftp/-/basic-ftp-6.2.4.tgz",
+        "name": "engine.io",
+        "version": "6.6.12",
+        "source": "https://registry.npmjs.org/engine.io/6.6.12",
+        "integrity": "sha512-o6WqrYV9WuxuGxpaPLibbqnvgO7YUpVf2Z6hYJNpizzNYCxQbAEu5w9Cm0aW8u4FIefnWCdGM1uZwor6iDRERg==",
+        "resolved": "https://registry.npmjs.org/engine.io/-/engine.io-6.6.12.tgz",
         "verified": true,
-        "git_head": "7b7a6240ddae025a669c9a1e930c012b65c0d218",
+        "git_head": "cd77096e057d51a6cd60fb22b73a33760e5bd22e",
         "engines": {
-          "node": ">=10.0.0"
+          "node": ">=10.2.0"
         }
       },
       {
         "name": "glob",
-        "version": "14.0.2",
-        "source": "https://registry.npmjs.org/glob/14.0.2",
-        "integrity": "sha512-vfMgTR2djMHPUchsJMLpZlYQvtjVL+mHpEr5wPpoCbQs2vr/FBNK+3Gnl9Ara1DSs4Aeg4eG9HiADb5/rkY/ZA==",
-        "resolved": "https://registry.npmjs.org/glob/-/glob-14.0.2.tgz",
+        "version": "14.0.6",
+        "source": "https://registry.npmjs.org/glob/14.0.6",
+        "integrity": "sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==",
+        "resolved": "https://registry.npmjs.org/glob/-/glob-14.0.6.tgz",
         "verified": true,
-        "git_head": "93957bfedf11019063804027a7a5ad40d64cbe4f",
+        "git_head": "908e6169a79870d8694124f197f5aa052c6cfe2a",
         "engines": {
           "node": "18 || 20 || >=22"
         }
       },
       {
         "name": "minimatch",
-        "version": "11.0.1",
-        "source": "https://registry.npmjs.org/minimatch/11.0.1",
-        "integrity": "sha512-t+Vn6DX4wPCxS23y03C0uhF7S1jpi1GfqPrnlEipCJaA2ykiNbMkVlDutZtmvLfRcUN6R8AYVlzTsQrT4RZoLQ==",
-        "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.1.tgz",
+        "version": "11.0.8",
+        "source": "https://registry.npmjs.org/minimatch/11.0.8",
+        "integrity": "sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig==",
+        "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.8.tgz",
         "verified": true,
-        "git_head": "47afe882784638ccdee8d30e0b7516aed2b589a9",
+        "git_head": "35c928bb604f2a93fb8ee06bb8db5accefc3facb",
         "engines": {
-          "node": "18 || 20 || >=22"
-        }
-      },
-      {
-        "name": "path-scurry",
-        "version": "3.0.0",
-        "source": "https://registry.npmjs.org/path-scurry/3.0.0",
-        "integrity": "sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==",
-        "resolved": "https://registry.npmjs.org/path-scurry/-/path-scurry-3.0.0.tgz",
-        "verified": true,
-        "git_head": "31124d97f3bb1e4c7e99e067cacbccc2fbc5dc66",
-        "engines": {
-          "node": "18 || 20 || >=22"
+          "node": "20 || >=22"
         }
       }
     ],
@@ -243,15 +234,17 @@
       "passed": true,
       "scripts_enabled": false,
       "omit": "dev",
-      "selected_linux_packages": 603
+      "platform": "linux-x64-glibc",
+      "include_optional": true,
+      "selected_linux_packages": 598
     },
     "audit_before": {
       "info": 0,
       "low": 0,
-      "moderate": 4,
-      "high": 5,
-      "critical": 0,
-      "total": 9
+      "moderate": 2,
+      "high": 6,
+      "critical": 3,
+      "total": 11
     },
     "audit_after": {
       "info": 0,
@@ -304,33 +297,77 @@
         ]
       },
       {
-        "name": "glob",
-        "previous_version": "13.0.7",
-        "pinned_version": "14.0.2",
+        "name": "cross-spawn",
+        "previous_version": "7.0.6",
+        "pinned_version": "7.1.0",
         "disposition": "fixed-version-pinned",
         "advisories": [
           {
-            "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
-            "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+            "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+            "title": "cross-spawn: Command injection on Windows when spawning batch files",
+            "severity": "critical"
+          }
+        ]
+      },
+      {
+        "name": "engine.io",
+        "previous_version": "6.6.11",
+        "pinned_version": "6.6.12",
+        "disposition": "fixed-version-pinned",
+        "advisories": [
+          {
+            "url": "https://github.com/advisories/GHSA-v775-f652-7rv6",
+            "title": "Socket.IO: Engine.IO DoS via unhandled upgrade error",
+            "severity": "high"
+          }
+        ]
+      },
+      {
+        "name": "glob",
+        "previous_version": "14.0.2",
+        "pinned_version": "14.0.6",
+        "disposition": "fixed-version-pinned",
+        "advisories": [
+          {
+            "url": "https://github.com/advisories/GHSA-qxr8-q827-836c",
+            "title": "Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`",
             "severity": "moderate"
           }
         ]
       },
       {
         "name": "minimatch",
-        "previous_version": "10.2.6",
-        "pinned_version": "11.0.1",
+        "previous_version": "11.0.1",
+        "pinned_version": "11.0.8",
         "disposition": "fixed-version-pinned",
         "advisories": [
           {
-            "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
-            "title": "minimatch has potential denial of service via globparts amplification",
+            "url": "https://github.com/advisories/GHSA-cf2h-pxjq-68xw",
+            "title": "minimatch: Quadratic compile time for long wildcard patterns (regression in 11.0.0 `mergeRows`)",
+            "severity": "high"
+          },
+          {
+            "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+            "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
             "severity": "moderate"
+          }
+        ]
+      },
+      {
+        "name": "ws",
+        "previous_version": "8.21.3",
+        "pinned_version": "8.23.0",
+        "disposition": "fixed-version-pinned",
+        "advisories": [
+          {
+            "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+            "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
+            "severity": "high"
           }
         ]
       }
     ],
-    "compatibility_review": "Node 24 satisfies the changed package engines. The pinned Promptfoo file, config, prompt, and testcase loaders use globSync, hasMagic and escape, which remain exported by glob 14. Major minimatch/glob overrides require real offline Promptfoo qualification before an image is eligible.",
+    "compatibility_review": "Node 24.19.0 satisfies the changed release engines. The existing glob and minimatch major overrides remain; this refresh uses their later fixed releases. npm audit and the Linux x64 lock-only dry run passed with lifecycle scripts disabled. Real offline Promptfoo and native-binding behavior remain subject to hosted image qualification.",
     "compatibility_sources": [
       "https://github.com/promptfoo/promptfoo/blob/8569e72ed6cf7737082a6042be8d925e40f9739d/src/util/file.ts",
       "https://github.com/promptfoo/promptfoo/blob/8569e72ed6cf7737082a6042be8d925e40f9739d/src/util/testCaseReader.ts",
@@ -338,7 +375,20 @@
       "https://github.com/promptfoo/promptfoo/blob/8569e72ed6cf7737082a6042be8d925e40f9739d/src/prompts/index.ts",
       "https://github.com/isaacs/node-glob/blob/93957bfedf11019063804027a7a5ad40d64cbe4f/src/index.ts",
       "https://github.com/isaacs/minimatch/blob/47afe882784638ccdee8d30e0b7516aed2b589a9/src/index.ts"
-    ]
+    ],
+    "deduplicated_release_verified": {
+      "name": "ws",
+      "version": "8.23.0",
+      "source": "https://registry.npmjs.org/ws/8.23.0",
+      "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
+      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
+      "verified": true,
+      "git_head": "d3872194f8f82e30732e6fbd89ea8cd4014b3474",
+      "engines": {
+        "node": ">=10.0.0"
+      }
+    },
+    "previous_review_commit": "8feda0384ed8c457a826ece55f4dac9334f3452e"
   },
   "qualification": {
     "real_vendor_preparation": false,
@@ -351,6 +401,9 @@
     "python_extra_lock_identical_bytes": true,
     "python_extra_lock_sha256": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
     "npm_candidate_sha256": "b002ff890569fd696c669908b2a5b9532bda24a9caba3ea0785683c2b85135fa",
-    "npm_source_identity_comparison": "All package names, versions, resolved archive URLs and integrity values equal the recovered pre-advisory candidate; only other JSON metadata or formatting differs. The reviewed final lock adds the recorded security overrides."
-  }
+    "npm_source_identity_comparison": "All package names, versions, resolved archive URLs and integrity values equal the recovered pre-advisory candidate; only other JSON metadata or formatting differs. The reviewed final lock adds the recorded security overrides.",
+    "scope": "Historical pre-refresh candidate; this npm refresh still needs hosted qualification."
+  },
+  "previous_reviewed_at_utc": "2026-11-14T23:26:05+00:00",
+  "review_scope": "The five new npm releases and deduplicated ws were checked against registry metadata; unchanged releases retain the prior exact identity review. Hosted image and model qualification remain separate."
 }

@@ -26,7 +26,7 @@ class PolicySourceTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="policy-source-")
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         self.repo = self.root / "repository"
         self.repo.mkdir()
         self.git("init", "-q")

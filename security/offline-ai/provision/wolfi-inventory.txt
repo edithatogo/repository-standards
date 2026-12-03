@@ -5,10 +5,10 @@ ca-certificates-bundle-20261020-r0
 coreutils-9.12-r8
 findutils-4.11.0-r6
 gdbm-1.26-r10
-glibc-2.44-2.44-r26
-glibc-2.44-locale-posix-2.44-r26
+glibc-2.44-2.44-r30
+glibc-2.44-locale-posix-2.44-r30
 grep-3.12-r12
-ld-linux-2.44-2.44-r26
+ld-linux-2.44-2.44-r30
 libacl1-2.4.0-r6
 libatomic-16.2.0-r5
 libattr1-2.6.0-r6
@@ -16,7 +16,7 @@ libbrotlicommon1-1.2.1-r4
 libbrotlidec1-1.2.1-r4
 libbrotlienc1-1.2.1-r4
 libbz2-1-1.0.8-r31
-libcrypt1-2.44-2.44-r26
+libcrypt1-2.44-2.44-r30
 libexpat1-2.11.0-r0
 libffi-3.8.1-r0
 libgcc-16.2.0-r5
@@ -31,8 +31,8 @@ libzstd1-1.5.7-r15
 mpdecimal-4.0.1-r7
 ncurses-6.6.20261114-r0
 ncurses-terminfo-base-6.6.20261114-r0
-openssl-4.0-libcrypto-4.0.3-r8
-openssl-4.0-libssl-4.0.3-r8
+openssl-4.0-libcrypto-4.0.4-r0
+openssl-4.0-libssl-4.0.4-r0
 openssl-provider-legacy-allowed-4.1.0-r0
 py3-pip-wheel-26.2.2-r3
 py3.15-pip-26.2.2-r3
