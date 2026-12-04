@@ -86,3 +86,21 @@ must not be delayed merely because the source window is closed. The archive's
 readback gate for new bound controller state; it does not authenticate a
 remote receipt or approve production acquisition. The central observer must
 never widen a source budget or release a lease based on age or status alone.
+
+## Runner availability and stage-aware recovery increment
+
+The archive [offline AI security run 47289458613](https://github.com/edithatogo/fyi-archive/actions/runs/47289458613)
+is queued with no assigned runner and labels `self-hosted, linux, x64,
+ai-security-offline-apple` plus the run-specific label. This is a concrete
+capability/availability observation, not a security failure or pass.
+Distinguish required checks, advisory checks, queued/unsupported runner
+capability, cancelled runs and stale head identities. Before rerunning,
+verify exact current head, runner availability and retry budget; never
+weaken the security lane or expose runner credentials. Track a bounded
+queue-age threshold and report no-progress separately from active work.
+Archive #470 extends the concrete case to exact selected queue identity,
+private immutable raw storage readback and retained failed lease; a
+structurally valid receipt does not by itself prove remote bytes. The
+central observer remains read-only/advisory, reusing the existing collector
+and F07 rather than copying the worker or reading raw payloads. No new
+central scheduler, writer or credential configured.
