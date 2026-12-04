@@ -74,3 +74,15 @@ Prefer native metadata and deterministic invariants; only escalate to a model
 for genuinely semantic ambiguity. Preserve historical receipts and protected
 source/rights boundaries. No new provider credentials, scheduled work, model
 execution, automatic fixes or privileged activation authorized by this note.
+
+## Scheduling-specific acceptance
+
+An intentional NZ daytime source hold is an expected policy disposition,
+not a failed worker. Distinguish source work windows (local civil timezone,
+DST-aware), shared host budgets, zero work with a genuine source observation,
+and missing observations. Offline restoration, validation and processing
+must not be delayed merely because the source window is closed. The archive's
+#469 adds a locally verified, immutable queue identity and a structural
+readback gate for new bound controller state; it does not authenticate a
+remote receipt or approve production acquisition. The central observer must
+never widen a source budget or release a lease based on age or status alone.
