@@ -13,6 +13,9 @@ on:
       - 'scripts/merge_conflict_tree.py'
       - 'scripts/merge_conflict_candidate.py'
       - 'scripts/merge_conflict_repair.py'
+      - 'scripts/maintenance_completion.py'
+      - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-criteria.json'
+      - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-acceptance.md'
 
 permissions:
   contents: write # Only the dedicated public metadata queue branch is written.
@@ -50,5 +53,38 @@ jobs:
         with:
           name: public-conflict-reconciliation-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/estate-conflicts/
+          if-no-files-found: error
+          retention-days: 30
+
+  completion:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Observe native completion evidence and prepare checklist proposals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/maintenance_completion.py > "$RUNNER_TEMP/maintenance-completion.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-completion-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-completion.json
           if-no-files-found: error
           retention-days: 30

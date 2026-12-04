@@ -1,0 +1,217 @@
+"""Reconcile explicit source-acceptance criteria against native GitHub evidence.
+
+Read-only: propose one exact checkbox change, never close an issue or track.
+"""
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+
+REPO = 'edithatogo/repository-standards'
+REPO_ID = 1318044577
+ROOT = '/repos/' + REPO
+F03 = 'conductor/tracks/frontier_03_managed_remediation_20261113/'
+TRACK = F03 + 'completion-acceptance.md'
+MANIFEST = F03 + 'completion-criteria.json'
+WORKFLOWS = {
+    'policy': (324808922, '.github/workflows/policy-gate.yml', ('policy-gate', 'community-standards')),
+    'privacy': (413002171, '.github/workflows/privacy-secrets.yml', ('privacy-and-secrets',)),
+    'actions': (324975754, '.github/workflows/zizmor.yml', ('zizmor',)),
+    'estate': (324342945, '.github/workflows/estate-conformance.yml', ('validate-policy',)),
+    'observer': (438583436, '.github/workflows/merge-conflict-reconcile.yml', ('reconcile / reconcile',)),
+    'planner': (431362678, '.github/workflows/pr-integration-plan.yml', ('plan', 'attest')),
+}
+
+
+class Hold(ValueError):
+    pass
+
+
+def require(value, reason):
+    if not value:
+        raise Hold(reason)
+
+
+def positive(value):
+    return type(value) is int and 0 < value < 2**63
+
+
+def sha(value):
+    return isinstance(value, str) and re.fullmatch('[0-9a-f]{40}', value) is not None
+
+
+def checksum(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+
+def same_repo(value):
+    return isinstance(value, dict) and positive(value.get('id')) and value['id'] == REPO_ID
+
+
+def current(get, revision):
+    ref = get(ROOT + '/git/ref/heads/main')
+    return (ref.get('ref') == 'refs/heads/main' and ref['object'].get('type') == 'commit'
+            and ref['object'].get('sha') == revision)
+
+
+def complete_list(value, key):
+    rows = value.get(key)
+    require(isinstance(rows, list) and type(value.get('total_count')) is int
+            and 0 <= len(rows) == value['total_count'] <= 100, 'incomplete_evidence')
+    require(all(isinstance(row, dict) and positive(row.get('id')) for row in rows)
+            and len({row['id'] for row in rows}) == len(rows), 'invalid_evidence')
+    return rows
+
+
+def checks(get, event, revision, keys):
+    path_prefix = ROOT + f'/actions/runs?head_sha={revision}&event={event}&per_page=100'
+    rows = complete_list(get(path_prefix), 'workflow_runs')
+    evidence = []
+    for key in keys:
+        wid, path, required = WORKFLOWS[key]
+        selected = [row for row in rows if row.get('workflow_id') == wid or row.get('path') == path]
+        require(selected and all(row.get('workflow_id') == wid and row.get('path') == path
+                and row.get('head_sha') == revision and row.get('event') == event
+                and same_repo(row.get('repository')) and same_repo(row.get('head_repository'))
+                and positive(row.get('run_attempt')) and positive(row.get('run_number')) for row in selected),
+                'missing_or_wrong_workflow')
+        require(len({row['run_number'] for row in selected}) == len(selected), 'ambiguous_workflow')
+        run = max(selected, key=lambda row: row['run_number'])
+        require(run.get('status') == 'completed' and run.get('conclusion') == 'success', 'workflow_not_passed')
+        jobs = complete_list(get(ROOT + f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"), 'jobs')
+        for name in required:
+            matches = [job for job in jobs if job.get('name') == name]
+            require(len(matches) == 1 and matches[0].get('run_id') == run['id']
+                    and matches[0].get('head_sha') == revision
+                    and matches[0].get('run_attempt') == run['run_attempt']
+                    and matches[0].get('status') == 'completed'
+                    and matches[0].get('conclusion') == 'success', 'job_not_passed')
+        evidence.append(run['id'])
+    refreshed = complete_list(get(path_prefix), 'workflow_runs')
+    require({r['id']: r for r in refreshed} == {r['id']: r for r in rows}, 'evidence_changed')
+    return evidence
+
+
+def checkbox(body, line):
+    require(isinstance(body, str) and len(body.encode('utf-8')) <= 256*1024, 'checklist')
+    before, after = '- [ ] ' + line, '- [x] ' + line
+    lines = body.splitlines()
+    require(lines.count(before) + lines.count(after) == 1, 'checklist')
+    return None if after in lines else {'before': before, 'after': after, 'body_sha256': checksum(body)}
+
+
+def task_valid(task):
+    require(isinstance(task, dict) and set(task) == {'id', 'issue', 'pr', 'head', 'line', 'paths',
+                                                    'pr_checks', 'receiving_checks'}, 'invalid_criterion')
+    require(isinstance(task['id'], str) and re.fullmatch('[a-z0-9-]{1,80}', task['id'])
+            and positive(task['issue']) and positive(task['pr']) and sha(task['head'])
+            and isinstance(task['line'], str) and 0 < len(task['line']) <= 500 and task['line'].isprintable(),
+            'invalid_criterion')
+    for field in ('paths', 'pr_checks', 'receiving_checks'):
+        values = task[field]
+        require(isinstance(values, list) and 1 <= len(values) <= 8 and all(isinstance(x, str) for x in values)
+                and len(set(values)) == len(values), 'invalid_criterion')
+    require(all(re.fullmatch('[A-Za-z0-9_./-]{1,240}', p) and
+                all(part not in ('', '.', '..') for part in p.split('/')) for p in task['paths'])
+            and all(k in WORKFLOWS for k in task['pr_checks'] + task['receiving_checks']), 'invalid_criterion')
+
+
+def criterion(get, ancestor, blob, revision, task, track):
+    row = {'id': task['id'], 'issue': task['issue'], 'pr': task['pr']}
+    try:
+        pr = get(ROOT + f"/pulls/{task['pr']}")
+        require(pr.get('number') == task['pr'] and pr.get('state') == 'closed' and pr.get('merged') is True
+                and pr['head'].get('sha') == task['head'] and same_repo(pr['head'].get('repo'))
+                and pr['base'].get('ref') == 'main' and same_repo(pr['base'].get('repo')), 'unreceived_pr')
+        merge = pr.get('merge_commit_sha')
+        require(sha(merge) and ancestor(merge, revision), 'unreceived_pr')
+        for path in task['paths']:
+            expected = blob(task['head'], path)
+            require(sha(expected) and expected == blob(merge, path) == blob(revision, path), 'source_changed')
+        runs = checks(get, 'pull_request', task['head'], task['pr_checks'])
+        runs += checks(get, 'push', merge, task['receiving_checks'])
+        issue = get(ROOT + f"/issues/{task['issue']}")
+        require(issue.get('number') == task['issue'] and positive(issue.get('id')) and issue.get('state') == 'open'
+                and 'pull_request' not in issue and isinstance(issue.get('updated_at'), str), 'checklist')
+        issue_change = checkbox(issue.get('body'), task['line'])
+        track_change = checkbox(track, task['line'])
+        if issue_change:
+            issue_change.update(issue_id=issue['id'], updated_at=issue['updated_at'])
+        if track_change:
+            track_change.update(path=TRACK, revision=revision)
+        row.update(outcome='eligible_completion' if issue_change or track_change else 'recorded',
+                   merged_revision=merge, evidence_run_ids=runs, issue_change=issue_change, track_change=track_change)
+    except Hold as error:
+        row['outcome'] = 'held_' + str(error)
+    except (ValueError, KeyError, TypeError, OSError, AttributeError, RecursionError):
+        row['outcome'] = 'held_provider_unavailable'
+    return row
+
+
+def reconcile(get, ancestor, blob, revision, tasks, track):
+    report = {'schema_version': 1, 'scope': 'central_source_criteria_only',
+              'write_authorized': False, 'close_authorized': False, 'operational_acceptance_verified': False,
+              'observation_complete': False, 'all_criteria_verified': False, 'criteria': []}
+    try:
+        require(sha(revision) and isinstance(tasks, list) and 1 <= len(tasks) <= 8, 'invalid_manifest')
+        for task in tasks:
+            task_valid(task)
+        require(len({t['id'] for t in tasks}) == len(tasks) and
+                len({t['line'] for t in tasks}) == len(tasks), 'invalid_manifest')
+        require(current(get, revision), 'stale_main')
+        rows = [criterion(get, ancestor, blob, revision, task, track) for task in tasks]
+        require(current(get, revision), 'stale_main')
+        report.update(revision=revision, observation_complete=True, criteria=rows,
+                      all_criteria_verified=all(r['outcome'] in ('recorded', 'eligible_completion') for r in rows))
+    except Hold as error:
+        report['reason'] = str(error)
+    except (ValueError, KeyError, TypeError, OSError, AttributeError, RecursionError):
+        report['reason'] = 'provider_unavailable'
+    return report
+
+
+def main():
+    from bounded_process import ProcessError, run_bounded
+    from merge_conflict_github import API, decode
+
+    def git(*args):
+        return run_bounded(['/usr/bin/git', '--no-replace-objects', *args],
+                           env={'PATH': '/usr/bin:/bin', 'GIT_CONFIG_NOSYSTEM': '1',
+                                'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_NO_REPLACE_OBJECTS': '1',
+                                'GIT_NO_LAZY_FETCH': '1', 'LC_ALL': 'C'}, limit=256*1024, timeout=15)
+
+    def ancestor(older, newer):
+        try:
+            git('merge-base', '--is-ancestor', older, newer)
+            return True
+        except ProcessError:
+            return False
+
+    def blob(revision, path):
+        try:
+            raw = git('ls-tree', '-z', revision, '--', path)
+            match = re.fullmatch(rb'100644 blob ([0-9a-f]{40})\t' + re.escape(path.encode()) + rb'\x00', raw)
+            return match[1].decode('ascii') if match else None
+        except ProcessError:
+            return None
+
+    try:
+        revision = os.environ['GITHUB_SHA']
+        require(os.environ.get('GITHUB_REPOSITORY') == REPO and os.environ.get('GITHUB_REPOSITORY_ID') == str(REPO_ID)
+                and os.environ.get('GITHUB_REF') == 'refs/heads/main' and sha(revision)
+                and git('rev-parse', 'HEAD').strip().decode('ascii') == revision, 'invalid_context')
+        tasks = decode(git('show', revision + ':' + MANIFEST))
+        track = git('show', revision + ':' + TRACK).decode('utf-8')
+        api = API(os.environ.get('GH_TOKEN', ''))
+        report = reconcile(lambda path: api.request('GET', path), ancestor, blob, revision, tasks, track)
+    except (ValueError, KeyError, TypeError, OSError, RecursionError):
+        report = {'schema_version': 1, 'scope': 'central_source_criteria_only', 'reason': 'invalid_context',
+                  'write_authorized': False, 'close_authorized': False, 'operational_acceptance_verified': False,
+                  'observation_complete': False, 'all_criteria_verified': False, 'criteria': []}
+    print(json.dumps(report, sort_keys=True, indent=2))
+    return 0 if report['observation_complete'] else 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

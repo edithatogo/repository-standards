@@ -58,4 +58,6 @@ instruction; its receiving and operational evidence are separate from this older
 checkpoint. Workstation discovery and PR apply remain outside the received
 capabilities. Retain the remote apply refusal until its own qualification passes.
 
+[Evidence-linked source completion criteria and reconciliation](completion-acceptance.md).
+
 [Historical 30 November programme reconciliation](../../merge-reconciliation-20261130.md).
