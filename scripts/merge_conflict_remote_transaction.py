@@ -93,8 +93,8 @@ def rejection_diagnostic(error, rows, observed):
     data_shape = 'updateRefs_null' if (type(response) is dict and
                                       response.get('data') == {'updateRefs': None}) else 'other'
     errors = response.get('errors') if type(response) is dict else None
-    result = {'data_shape': data_shape, 'error_count': min(len(errors), 3) if type(errors) is list else None,
-              'errors': []}
+    result = {'data_shape': data_shape, 'error_count': min(len(errors), 2) if type(errors) is list else None,
+              'error_count_exceeds_limit': type(errors) is list and len(errors) > 2, 'errors': []}
     if type(errors) is not list or not 1 <= len(errors) <= 2:
         return result
     roles = {}

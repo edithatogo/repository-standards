@@ -339,6 +339,7 @@ class RemoteTransactionTests(unittest.TestCase):
              'secret': 'do_not_emit'}]})
         result = remote.rejection_diagnostic(error, rows, observed)
         self.assertEqual(result['data_shape'], 'updateRefs_null')
+        self.assertFalse(result['error_count_exceeds_limit'])
         self.assertEqual(result['errors'][0], {'type': 'UNPROCESSABLE', 'update_refs_path': True,
             'message_tokens': ['cannot', 'lock', 'ref', "'", 'REF_0', "'", ':', 'is', 'at',
                                'CURRENT_0', 'but', 'expected', 'BEFORE_0']})
@@ -364,7 +365,7 @@ class RemoteTransactionTests(unittest.TestCase):
         self.assertIsNone(remote.rejection_diagnostic(ValueError('private text'), rows, observed))
         result = remote.rejection_diagnostic(github.MutationResponseError({'data': {'secret': 'private'},
             'errors': [{'message': 'token'}]*3}), rows, observed)
-        self.assertEqual(result, {'data_shape': 'other', 'error_count': 3, 'errors': []})
+        self.assertEqual(result, {'data_shape': 'other', 'error_count': 2, 'error_count_exceeds_limit': True, 'errors': []})
 
     def test_mutation_adapter_preserves_unknown_errors_without_qualifying_them(self):
         envelopes = [None, {}, {'errors': [{'message': 'Something went wrong'}]},
