@@ -24,3 +24,11 @@ Thirteen focused methods passed on Python 3.13.5 after a missing-module RED and 
 * Live maintenance impact: first obtain authenticated outcome sources, a frozen identity-bound attempt cohort, reliable receipt-availability time, independent actor/label provenance and durable replay-safe retention. Then qualify collection, delayed follow-up, outcomes such as reverts and escaped defects, matched resource observations and a versioned analysis contract. No actual model executions, repair replay, App writer, rollout, promotion or frontier certification authorized.
 
 Keep all track-wide gates open. Receiving-main evidence must be recorded separately after integration.
+
+
+## Archive-derived operational-outcome increment — 4 December 2026
+
+See [pipeline outcome maintenance](./pipeline-outcome-maintenance-20261204.md).
+Proposed extension of the existing F07/F03 programme, with an actual consumer
+failure, explicit non-progress and durability signals, and synthetic acceptance
+conditions. Keep the existing collector, safety and activation gates open.
