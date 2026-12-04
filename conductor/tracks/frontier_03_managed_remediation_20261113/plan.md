@@ -196,3 +196,13 @@ activate managed-remediation apply mode in this increment.
 ## 4 December — free-router fallback extension (F06)
 
 See [F06 free hosted inference and runner-local fallback](../frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md), issue #192. Retain deterministic remediation first, independent candidate validation, reservations, protected writes and exact-head gates. The initial source increment is synthetic planning and public metadata discovery only; no live inference, App writer, new queue, consumer rollout or authorization change.
+
+## 4 December — issue reconciliation and observer wakeup reduction
+
+After #282 and #284, #19/#192 track the redundant Actions wakeups. The central
+caller and future generated consumers use `workflow_run: completed` instead of
+both requested and completed events, retaining immediate PR lifecycle/default
+branch push, schedule and manual triggers. The shared workflow regression guard
+rejects reintroducing both events. Existing consumers remain SHA-pinned; measure
+actual run reduction after reviewed adoption. No required check, permission,
+writer, inference or merge gate is removed. Hosted validation remains required.

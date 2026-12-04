@@ -24,7 +24,7 @@ on:
     branches: [DEFAULT_BRANCH]
   workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
     workflows: ['*']
-    types: [requested, completed]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '23 3 * * *'

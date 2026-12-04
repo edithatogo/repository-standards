@@ -19,6 +19,10 @@ class AutomationTests(unittest.TestCase):
 
     def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40):
         # These boundaries justify the two line-scoped risky-trigger exceptions.
+        self.assertEqual(workflow['on']['workflow_run']['types'], ['completed'])
+        self.assertIn('pull_request_target', workflow['on'])
+        self.assertIn('push', workflow['on'])
+        self.assertIn('schedule', workflow['on'])
         self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
@@ -101,7 +105,6 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(workflow['on']['pull_request_target']['types'].count('closed'), 1)
         self.assertIn('push', workflow['on'])
         self.assertIn('schedule', workflow['on'])
-        self.assertEqual(workflow['on']['workflow_run']['types'], ['requested', 'completed'])
         self.assertIn("!= 'Merge conflict reconciliation'", job['if'])
 
     def test_consumer_rejects_mutable_pin_and_yaml_branch_injection(self):
@@ -130,6 +133,9 @@ class AutomationTests(unittest.TestCase):
         for central, source in ((True, self.load('merge-conflict-reconcile.yml')),
                                 (False, yaml.load(render('a' * 40, 'main'), Loader=yaml.BaseLoader))):
             mutants = []
+            workflow = deepcopy(source)
+            workflow['on']['workflow_run']['types'] = ['requested', 'completed']
+            mutants.append(workflow)
             workflow = deepcopy(source)
             workflow['jobs']['unreviewed'] = {'runs-on': 'ubuntu-24.04', 'steps': [{'run': 'true'}]}
             mutants.append(workflow)
