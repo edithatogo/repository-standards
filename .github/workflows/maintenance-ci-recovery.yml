@@ -1,0 +1,57 @@
+name: Maintenance CI recovery
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] Metadata only; trusted default-branch code and fixed rerun target allowlist; no triggering-run artifacts.
+    workflows: ['Pull request integration plan', 'Model catalogue readiness']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run ID to observe without executing a retry
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: maintenance-ci-recovery-${{ github.event.workflow_run.id || inputs.run_id }}
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       ((github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'push') &&
+        github.event.workflow_run.head_repository.id == github.event.repository.id &&
+        github.event.workflow_run.head_sha == github.sha &&
+        (github.event.workflow_run.conclusion == 'startup_failure' || github.event.workflow_run.run_attempt > 1)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # Bounded single rerun of allowlisted central main runs; no source writes.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Observe and conditionally retry a reviewed startup failure
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          TARGET_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RETRY_ENABLED: ${{ vars.MAINTENANCE_CI_RETRY_ENABLED }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/maintenance_ci_recovery.py > "$RUNNER_TEMP/maintenance-ci-recovery.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-ci-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-ci-recovery.json
+          retention-days: 30
+          if-no-files-found: error

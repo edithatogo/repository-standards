@@ -206,3 +206,7 @@ branch push, schedule and manual triggers. The shared workflow regression guard
 rejects reintroducing both events. Existing consumers remain SHA-pinned; measure
 actual run reduction after reviewed adoption. No required check, permission,
 writer, inference or merge gate is removed. Hosted validation remains required.
+
+## 4 December — receiving-main and bounded native recovery
+
+[#285](https://github.com/edithatogo/repository-standards/pull/285) received at `fa5fe5ca69d4746cdd3d2d6577b07d4d7881f33b` after six successful workflows and independent reviews. See [native CI recovery and current receipts](native-ci-recovery-20261204.md). Implement the first real, opt-in A02 retry adapter using native Actions run attempts and one approved action, not a second scheduler. Existing F01/F02/F04/F06, remote transaction and App writer holds are unchanged. Progress toward verified issue/Conductor completion must use exact receiving evidence, not source merge alone.
