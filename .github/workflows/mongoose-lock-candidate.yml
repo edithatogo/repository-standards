@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: '24.22.1'
-      - name: Resolve only the reviewed dependency patch in a disposable directory
+      - name: Review the exact generated dependency candidate
         shell: bash
         run: |
           set -euo pipefail
@@ -25,19 +25,29 @@ jobs:
           mkdir -m 700 "$root"
           cp security/offline-ai/provision/promptfoo/package{,-lock}.json "$root/"
           cd "$root"
-          npm pkg set overrides.mongoose=9.12.2
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --omit=dev --registry=https://registry.npmjs.org
+          printf '%s  %s\n' 68b62922f8a94a543b3c50edb7018a061ca192695a49c79dedba64482606ac9c package.json a51789d108ed4361de87df158d84d1043bf052e0129340ca5c6e3de8fe93fdd5 package-lock.json | sha256sum --check
+          curl --fail --silent --show-error --proto '=https' --max-time 30 --max-filesize 262144 https://registry.npmjs.org/mongoose/9.12.2 > mongoose-metadata.json
           node - <<'JS'
           const fs = require('node:fs');
-          const manifest = JSON.parse(fs.readFileSync('package.json'));
-          const lock = JSON.parse(fs.readFileSync('package-lock.json'));
-          const versions = Object.entries(lock.packages).filter(([p]) => /(?:^|\/)node_modules\/mongoose$/.test(p));
-          if (manifest.overrides.mongoose !== '9.12.2' || !versions.length || versions.some(([,p]) => p.version !== '9.12.2')) process.exit(2);
+          const m = JSON.parse(fs.readFileSync('mongoose-metadata.json'));
+          const p = JSON.parse(fs.readFileSync('package-lock.json')).packages['node_modules/mongoose'];
+          const norm = o => JSON.stringify(Object.entries(o || {}).sort(([a],[b])=>a.localeCompare(b)));
+          if (m.name !== 'mongoose' || m.version !== p.version || m.dist.integrity !== p.integrity || m.dist.tarball !== p.resolved || m.license !== p.license) process.exit(2);
+          for (const k of ['dependencies','optionalDependencies','peerDependencies','peerDependenciesMeta','engines']) if (norm(m[k]) !== norm(p[k])) process.exit(2);
           JS
+          npm ci --dry-run --ignore-scripts --omit=dev --no-audit --no-fund --json --registry=https://registry.npmjs.org > ci-dry-run.json
+          set +e
+          npm audit --omit=dev --ignore-scripts --json --registry=https://registry.npmjs.org > npm-audit.json
+          audit_status=$?
+          set -e
+          printf '%s\n' "$audit_status" > audit-exit.txt
+          test ! -e node_modules
+          printf '%s  %s\n' 68b62922f8a94a543b3c50edb7018a061ca192695a49c79dedba64482606ac9c package.json a51789d108ed4361de87df158d84d1043bf052e0129340ca5c6e3de8fe93fdd5 package-lock.json | sha256sum --check
           printf '%s\n' "$GITHUB_SHA" > source-revision.txt
           node --version > node-version.txt
           npm --version > npm-version.txt
-          sha256sum package.json package-lock.json > CHECKSUMS.sha256
+          date -u +%Y-%m-%dT%H:%M:%SZ > observed-at.txt
+          sha256sum package.json package-lock.json mongoose-metadata.json ci-dry-run.json npm-audit.json > CHECKSUMS.sha256
       - name: Preserve unreviewed generated lock candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
