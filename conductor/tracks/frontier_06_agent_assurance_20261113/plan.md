@@ -103,8 +103,7 @@ Candidate sequence (not yet qualified):
    counterexample generation is preferred to model voting; visual models only for
    actual rendering failures.
 
-All inference runs locally from Hugging Face Hub weight snapshots (no Gemini,
-Copilot, hosted model endpoints or proprietary inference APIs). Pin exact revision,
+The historical local-only design below is amended by the [4 December free-router extension](free-router-fallback-20261204.md): approved synthetic hosted trials may be qualified before runner-local fallback. Until the independent egress, zero-spend, rights, runtime and admission gates clear, no actual inference is authorized. Local inference runs from Hugging Face Hub weight snapshots. Pin exact revision,
 weight/tokenizer/config hashes, runtime and licence; prefer ONNX/safetensors/GGUF
 without remote executable code. Download separately, verify assets, disable network
 and telemetry for inference, limit resources, use typed output validated by trusted

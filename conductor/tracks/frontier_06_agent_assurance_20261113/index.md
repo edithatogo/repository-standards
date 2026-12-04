@@ -4,6 +4,7 @@ Status: **Containment and MiniLM load-only qualification received; inference and
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [Free hosted inference and runner-local fallback](free-router-fallback-20261204.md)
 - [Track metadata](metadata.json)
 - [Synthetic runtime preflight](synthetic-runtime-preflight.md)
 - [Merge conflict implementation increment](../frontier_03_managed_remediation_20261113/merge-conflict-workflow-20261202.md)
