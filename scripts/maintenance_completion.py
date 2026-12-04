@@ -179,9 +179,9 @@ def publish_receipt(get, post, report, tasks, *, enabled=False):
     if enabled is not True:
         return result
     try:
-        revision = report['revision']
-        require(report['observation_complete'] is True and sha(revision) and current(get, revision),
-                'stale_or_incomplete_report')
+        require(report.get('observation_complete') is True, 'stale_or_incomplete_report')
+        revision = report.get('revision')
+        require(sha(revision) and current(get, revision), 'stale_or_incomplete_report')
         require(len(tasks) <= 8 and len(tasks) == len(report['criteria']), 'invalid_manifest')
         result['outcome'] = 'no_eligible_receipt'
         for task, row in zip(tasks, report['criteria'], strict=True):
@@ -228,14 +228,14 @@ def publish_receipt(get, post, report, tasks, *, enabled=False):
                         and matches[0]['user'].get('type') == 'Bot', 'receipt_conflict')
                 return matches[0]['id']
 
+            result.pop('comment_id', None)
+            result.update(criterion=task['id'], issue=task['issue'])
             issue = issue_snapshot()
             seen = existing(issue)
             require(issue_snapshot() == issue and current(get, revision), 'issue_changed')
-            result.update(criterion=task['id'], issue=task['issue'])
             if seen is not None:
                 result.update(outcome='already_recorded', comment_id=seen)
                 continue
-            result.pop('comment_id', None)
             result['request_attempted'] = True
             try:
                 reply = post(path + '/comments', {'body': body})

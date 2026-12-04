@@ -2,8 +2,10 @@ import copy
 import unittest
 from pathlib import Path
 
+import yaml
+
 from maintenance_completion import ROOT, publish_receipt
-from test_maintenance_completion import Provider, MAIN, TASK
+from test_maintenance_completion import Provider, TASK
 
 
 class ReceiptProvider(Provider):
@@ -62,6 +64,38 @@ class ReceiptTests(unittest.TestCase):
                 self.assertFalse(result['request_attempted'])
                 self.assertFalse(p.posts)
 
+    def test_incomplete_report_has_explicit_hold(self):
+        p = ReceiptProvider()
+        result = p.publish({'observation_complete': False, 'criteria': []})
+        self.assertEqual(result['outcome'], 'held_stale_or_incomplete_report')
+        self.assertFalse(p.posts)
+
+    def test_recorded_first_criterion_does_not_retarget_next_receipt(self):
+        first = ReceiptProvider()
+        self.assertEqual(first.publish()['outcome'], 'receipt_recorded')
+        second = ReceiptProvider()
+        task2 = dict(TASK, id='second-source', issue=285, line='Receive second source only.')
+        second.issue.update(number=285, id=124, body='- [ ] Receive second source only.\n')
+        # Independent evidence has already been collected for each criterion.
+        report = first.run()
+        row = copy.deepcopy(report['criteria'][0])
+        row.update(id=task2['id'], issue=285)
+        from maintenance_completion import checkbox
+        row['issue_change'] = dict(checkbox(second.issue['body'], task2['line']),
+                                   issue_id=124, updated_at=second.issue['updated_at'])
+        report['criteria'].append(row)
+        def get(path):
+            if path == ROOT + '/issues/285':
+                return copy.deepcopy(second.issue)
+            if path == ROOT + '/issues/285/comments?per_page=100':
+                return copy.deepcopy(second.comments)
+            return first.get(path)
+        result = publish_receipt(get, second.post, report, [TASK, task2], enabled=True)
+        self.assertEqual(result['outcome'], 'receipt_recorded')
+        self.assertEqual(result['criterion'], 'second-source')
+        self.assertEqual(second.posts[0][0], ROOT + '/issues/285/comments')
+        self.assertEqual(len(first.posts), 1)
+
     def test_issue_changes_and_incomplete_comments_hold(self):
         for scenario in ('body', 'timestamp', 'count', 'overflow', 'closed'):
             with self.subTest(scenario=scenario):
@@ -116,7 +150,6 @@ class ReceiptTests(unittest.TestCase):
         self.assertFalse(p.posts)
 
     def test_workflow_only_manual_opt_in_append_authority(self):
-        import yaml
         workflow = yaml.load((Path(__file__).resolve().parents[1] / '.github/workflows/estate-merge-conflicts.yml').read_text(), Loader=yaml.BaseLoader)
         job = workflow['jobs']['completion-publish']
         self.assertEqual(job['permissions'], {'contents': 'read', 'actions': 'read', 'issues': 'write', 'pull-requests': 'read'})
