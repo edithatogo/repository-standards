@@ -4,6 +4,7 @@ Status: **Read-only inventory and offline proposals received; candidate assembly
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [Native CI recovery and receiving evidence (4 December)](native-ci-recovery-20261204.md)
 - [Track metadata](metadata.json)
 - [Offline additive plan contract](offline-additive-plan-contract.md)
 - [Persistent advisory reservation ledger](persistent-reservation-ledger.md)
