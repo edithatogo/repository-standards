@@ -1,0 +1,64 @@
+[
+  {
+    "id": "oncoreg-registry-source",
+    "issue": 283,
+    "pr": 284,
+    "head": "e131c581a04f1a762d0b10b010da909ef416ed82",
+    "line": "Admit a reviewed registry entry using the existing schema and archetype (Rust plus research/data controls, proposed high-risk; keep unknown settings explicit). Do not infer active ruleset, coverage, or release.",
+    "paths": [
+      "registry/repositories.json"
+    ],
+    "pr_checks": [
+      "policy",
+      "privacy",
+      "actions",
+      "estate"
+    ],
+    "receiving_checks": [
+      "privacy",
+      "planner"
+    ]
+  },
+  {
+    "id": "observer-wakeup-source",
+    "issue": 19,
+    "pr": 285,
+    "head": "e8ef58b3ea9a2bc120ef916af20ad99fbab79c85",
+    "line": "Receive completion-only conflict observer triggers with verified source checks; measure estate adoption and run savings separately.",
+    "paths": [
+      ".github/workflows/merge-conflict-reconcile.yml",
+      "scripts/merge_conflict_enroll.py",
+      "tests/test_merge_conflict_automation.py"
+    ],
+    "pr_checks": [
+      "policy",
+      "privacy",
+      "actions"
+    ],
+    "receiving_checks": [
+      "observer",
+      "planner"
+    ]
+  },
+  {
+    "id": "native-recovery-source",
+    "issue": 192,
+    "pr": 286,
+    "head": "545f1e0434c0a1ca31a987f6f3d9a019df9d3051",
+    "line": "Receive the native CI recovery worker with verified source checks; actual retries, provider qualification and activation remain separate.",
+    "paths": [
+      "scripts/maintenance_ci_recovery.py",
+      "tests/test_maintenance_ci_recovery.py",
+      ".github/workflows/maintenance-ci-recovery.yml"
+    ],
+    "pr_checks": [
+      "policy",
+      "privacy",
+      "actions"
+    ],
+    "receiving_checks": [
+      "privacy",
+      "actions"
+    ]
+  }
+]
