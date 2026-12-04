@@ -81,6 +81,29 @@ def expected_oid_rejection(error, rows, observed):
         and item['message'] in messages for item in response['errors'])
 
 
+def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep):
+    """Allow only bounded observation of a possible before/target projection."""
+    after = read_refs()
+    observations = 1
+    for delay in (1, 2, 4):
+        if (target == before or after == target
+                or refusal in ('graphql_expected_oid_mismatch', 'graphql_forbidden')
+                or (after == before and not acknowledged and refusal is not None)
+                or set(after) != set(before)
+                or any(after[name] not in (before[name], target[name]) for name in before)):
+            break
+        sleep(delay)
+        after = read_refs()
+        observations += 1
+    if after == before and not (acknowledged and target != before):
+        outcome = 'rejected'
+    elif after == target and target != before:
+        outcome = 'applied'
+    else:
+        outcome = 'indeterminate'
+    return after, outcome, observations
+
+
 class Session:
     """One bounded namespace. A known object is not permission to target other refs."""
 
@@ -89,6 +112,7 @@ class Session:
                     for value in (run_id, run_attempt))
                 and type(nonce) is str and re.fullmatch('[0-9a-f]{32}', nonce), 'invalid_run_identity')
         self.api, self.known, self.operations = api, {}, []
+        self.unsettled = False
         self.work_deadline = time.monotonic() + 300
         if hasattr(api, 'deadline'):
             api.deadline = min(api.deadline, self.work_deadline + 60)
@@ -222,6 +246,7 @@ class Session:
         acknowledged, refusal, refusal_status = False, None, None
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
+        self.unsettled = True
         try:
             value = self.api.graphql_mutation(MUTATION, {'input': {
                 'repositoryId': self.repository_node, 'refUpdates': rows, 'clientMutationId': identifier}})
@@ -236,15 +261,18 @@ class Session:
                        else 'graphql_forbidden' if str(error) == 'graphql_forbidden'
                        else 'transport_or_provider_refusal')
             refusal_status = getattr(error, 'status', None)
-        after = self.refs(cleanup=cleanup)
-        outcome = 'rejected' if after == before else 'applied' if after == target else 'indeterminate'
+        after, outcome, observations = observe_mutation(
+            lambda: self.refs(cleanup=cleanup), before, target,
+            acknowledged=acknowledged, refusal=refusal, sleep=time.sleep)
         self.operations.append({'operation_sha256': identifier, 'outcome': outcome,
                                 'response_acknowledged': acknowledged,
                                 'refusal': refusal, 'refusal_status': refusal_status,
                                 'response_discarded_for_test': discard_response,
+                                'readback_observations': observations,
                                 'ref_updates': rows})
         require(outcome != 'indeterminate', 'unexpected_remote_refs')
         self.expected_refs = after
+        self.unsettled = False
         return outcome, acknowledged
 
     def rejected_precondition(self, base, head, target):
@@ -262,6 +290,7 @@ class Session:
                            discard_response=discard_response)
 
     def cleanup(self):
+        require(not self.unsettled, 'unsettled_mutation')
         current = self.refs(cleanup=True)
         require(current == self.expected_refs, 'foreign_ref_retained')
         changes = [(name, value, ZERO) for name, value in current.items() if value is not None]

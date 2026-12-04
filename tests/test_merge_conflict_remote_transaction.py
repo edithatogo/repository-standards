@@ -111,7 +111,100 @@ class NativeProvider:
         return {'updateRefs': {'clientMutationId': variables['input']['clientMutationId']}}
 
 
+class ReadbackTests(unittest.TestCase):
+    def test_partial_or_stale_acknowledged_readback_converges_without_writing(self):
+        before = {'base': None, 'head': None}
+        target = {'base': 'a', 'head': 'b'}
+        for first in (before, {'base': 'a', 'head': None}):
+            with self.subTest(first=first):
+                states = iter([first, target])
+                sleeps = []
+                actual = remote.observe_mutation(lambda: next(states), before, target,
+                                                 acknowledged=True, refusal=None, sleep=sleeps.append)
+                self.assertEqual(actual, (target, 'applied', 2))
+                self.assertEqual(sleeps, [1])
+
+    def test_unsettled_acknowledgement_and_foreign_values_fail_closed(self):
+        before = {'base': None, 'head': None}
+        target = {'base': 'a', 'head': 'b'}
+        sleeps = []
+        actual = remote.observe_mutation(lambda: before, before, target, acknowledged=True,
+                                         refusal=None, sleep=sleeps.append)
+        self.assertEqual(actual, (before, 'indeterminate', 4))
+        self.assertEqual(sleeps, [1, 2, 4])
+        foreign = {'base': 'a', 'head': 'foreign'}
+        sleeps.clear()
+        actual = remote.observe_mutation(lambda: foreign, before, target, acknowledged=True,
+                                         refusal=None, sleep=sleeps.append)
+        self.assertEqual(actual, (foreign, 'indeterminate', 1))
+        self.assertEqual(sleeps, [])
+
+    def test_proven_refusal_and_ordinary_unchanged_failure_do_not_poll(self):
+        before = {'base': 'a', 'head': 'b'}
+        target = {'base': 'a', 'head': 'c'}
+        for refusal in ('graphql_expected_oid_mismatch', 'graphql_forbidden', 'transport_or_provider_refusal'):
+            with self.subTest(refusal=refusal):
+                sleeps = []
+                actual = remote.observe_mutation(lambda: before, before, target, acknowledged=False,
+                                                 refusal=refusal, sleep=sleeps.append)
+                self.assertEqual(actual, (before, 'rejected', 1))
+                self.assertEqual(sleeps, [])
+
+
 class RemoteTransactionTests(unittest.TestCase):
+    def test_acknowledged_creation_with_delayed_visibility_converges_without_replay(self):
+        class DelayedVisibility(NativeProvider):
+            def graphql_mutation(self, query, variables):
+                value = super().graphql_mutation(query, variables)
+                if len(self.mutations) == 1:
+                    self.delayed_path = ('/repos/' + remote.REPOSITORY + '/git/ref/' +
+                                         variables['input']['refUpdates'][1]['name'][5:])
+                return value
+
+            def request(self, method, path, payload=None, **kwargs):
+                if method == 'GET' and path == getattr(self, 'delayed_path', None):
+                    self.delayed_path = None
+                    self.calls += 1
+                    raise github.TransportError('api_unavailable', 404)
+                return super().request(method, path, payload, **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(remote.time, 'sleep') as sleep:
+            api = DelayedVisibility(directory)
+            result = remote.qualify(api, run_id='134', run_attempt='1', nonce='6' * 32)
+            self.assertTrue(result['passed'], result)
+            self.assertTrue(result['cleanup_verified'])
+            self.assertEqual(result['operations'][0]['readback_observations'], 2)
+            self.assertEqual(len(api.mutations), 9)
+            sleep.assert_called_once_with(1)
+            self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
+
+    def test_unsettled_creation_never_attempts_cleanup(self):
+        class InvisibleCreation(NativeProvider):
+            def graphql_mutation(self, query, variables):
+                value = super().graphql_mutation(query, variables)
+                if len(self.mutations) == 1:
+                    self.hidden = {'/repos/' + remote.REPOSITORY + '/git/ref/' + row['name'][5:]
+                                   for row in variables['input']['refUpdates']}
+                return value
+
+            def request(self, method, path, payload=None, **kwargs):
+                if method == 'GET' and path in getattr(self, 'hidden', ()):
+                    self.calls += 1
+                    raise github.TransportError('api_unavailable', 404)
+                return super().request(method, path, payload, **kwargs)
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(remote.time, 'sleep') as sleep:
+            api = InvisibleCreation(directory)
+            result = remote.qualify(api, run_id='135', run_attempt='1', nonce='7' * 32)
+            self.assertFalse(result['passed'])
+            self.assertEqual(result['failure'], 'unexpected_remote_refs')
+            self.assertFalse(result['cleanup_verified'])
+            self.assertEqual(result['operations'][0]['outcome'], 'indeterminate')
+            self.assertEqual(result['operations'][0]['readback_observations'], 4)
+            self.assertEqual(len(api.mutations), 1)
+            self.assertEqual([call.args for call in sleep.call_args_list], [(1,), (2,), (4,)])
+            self.assertEqual(len(api.git('show-ref').splitlines()), 3)
+
     def test_native_transaction_repeat_stale_compensation_and_cleanup(self):
         with tempfile.TemporaryDirectory() as directory:
             api = NativeProvider(directory)
