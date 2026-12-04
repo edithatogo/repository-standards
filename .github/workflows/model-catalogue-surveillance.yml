@@ -13,6 +13,8 @@ on:
       - 'scripts/model_candidate_review.py'
       - 'scripts/paired_maintenance_evaluation.py'
       - 'tests/test_model_catalogue_watch.py'
+      - 'scripts/free_inference.py'
+      - 'tests/test_free_inference.py'
 
 permissions:
   contents: read
@@ -50,9 +52,51 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  free-catalogue:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      archive-digest: ${{ steps.free_archive.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Run focused free-router controls
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_free_inference.py -v
+      - name: Observe public router metadata (eligibility is not admission)
+        run: |
+          set -euo pipefail
+          python scripts/free_inference.py --observe-only > "$RUNNER_TEMP/free-router-catalogue.json"
+          python - "$RUNNER_TEMP/free-router-catalogue.json" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import sys
+          with open(sys.argv[1], encoding='utf-8') as stream:
+              report = json.load(stream)
+          print('## Free-router metadata observation (not inference authorization)')
+          for provider in ('openrouter', 'kilo'):
+              state = report['providers'][provider]
+              eligible = (state['status'] == 'observed' and
+                          state.get('virtual_router_price_zero') is True and
+                          bool(state.get('free_candidates')))
+              print(f"- {provider}: {'advertised eligible' if eligible else 'HOLD — incomplete or ineligible metadata'}")
+          print('Inference authorized: no')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: free_archive
+        if: always()
+        with:
+          name: free-router-catalogue-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/free-router-catalogue.json
+          retention-days: 30
+          if-no-files-found: error
+
   attest:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: catalogue
+    needs: [catalogue, free-catalogue]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -64,4 +108,9 @@ jobs:
         with:
           subject-digest: sha256:${{ needs.catalogue.outputs.archive-digest }}
           subject-name: model-catalogue-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          create-storage-record: false
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.free-catalogue.outputs.archive-digest }}
+          subject-name: free-router-catalogue-${{ github.run_id }}-${{ github.run_attempt }}.zip
           create-storage-record: false

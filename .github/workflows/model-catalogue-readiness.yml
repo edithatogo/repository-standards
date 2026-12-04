@@ -10,6 +10,8 @@ on:
       - 'scripts/model_candidate_review.py'
       - 'scripts/paired_maintenance_evaluation.py'
       - 'tests/test_model_catalogue_watch.py'
+      - 'scripts/free_inference.py'
+      - 'tests/test_free_inference.py'
   schedule:
     - cron: '43 3 1 * *'
     - cron: '43 4 * * 1'

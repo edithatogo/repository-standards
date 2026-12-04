@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import unittest
 
@@ -12,6 +14,11 @@ def row(model='org/a:free', **changes):
 
 def catalogue(*rows):
     return json.dumps({'data': rows}).encode()
+
+
+def free_catalogues():
+    return {provider: catalogue(row(router), row('org/a:free'))
+            for provider, router in [('openrouter', 'openrouter/free'), ('kilo', 'kilo-auto/free')]}
 
 
 class FreeInferenceTests(unittest.TestCase):
@@ -31,7 +38,8 @@ class FreeInferenceTests(unittest.TestCase):
                 free_candidates(data, 4096)
 
     def test_new_free_models_discovered_but_only_qualified_selected(self):
-        current = {'openrouter': catalogue(row('org/new:free'), row('org/qualified:free'))}
+        current = free_catalogues()
+        current['openrouter'] = catalogue(row('openrouter/free'), row('org/new:free'), row('org/qualified:free'))
         qualified = {'openrouter': ('org/removed:free', 'org/qualified:free')}
         self.assertEqual(route_plan(current, qualified, scope='synthetic', trial_allowed=True, local_ready=True),
                          (('openrouter', 'openrouter/free'), ('kilo', 'kilo-auto/free'),
@@ -44,12 +52,24 @@ class FreeInferenceTests(unittest.TestCase):
                                  (('runner-local', None),))
         self.assertEqual(route_plan({}, {}, scope='private', trial_allowed=True, local_ready=False), ())
 
-    def test_bad_catalogue_does_not_prevent_router_or_local_fallback(self):
-        self.assertEqual(route_plan({'openrouter': b'bad'}, {}, scope='synthetic', trial_allowed=True, local_ready=True),
-                         (('openrouter', 'openrouter/free'), ('kilo', 'kilo-auto/free'), ('runner-local', None)))
+    def test_bad_catalogue_bypasses_affected_router(self):
+        current = free_catalogues()
+        current['openrouter'] = b'bad'
+        self.assertEqual(route_plan(current, {}, scope='synthetic', trial_allowed=True, local_ready=True),
+                         (('kilo', 'kilo-auto/free'), ('runner-local', None)))
+
+    def test_repriced_or_missing_router_never_selected(self):
+        for price in ({'prompt': '0', 'completion': '1'}, {'prompt': '0'}, {}):
+            with self.subTest(price=price):
+                current = {'openrouter': catalogue(row('openrouter/free', pricing=price), row())}
+                self.assertEqual(route_plan(current, {'openrouter': ('org/a:free',)},
+                                            scope='synthetic', trial_allowed=True, local_ready=True),
+                                 (('openrouter', 'org/a:free'), ('runner-local', None)))
+        self.assertEqual(route_plan({}, {}, scope='synthetic', trial_allowed=True, local_ready=True),
+                         (('runner-local', None),))
 
     def test_transport_failure_and_rejected_proposal_fall_back(self):
-        routes = route_plan({}, {}, scope='synthetic', trial_allowed=True, local_ready=True)
+        routes = route_plan(free_catalogues(), {}, scope='synthetic', trial_allowed=True, local_ready=True)
         def infer(route):
             if route[0] == 'openrouter':
                 raise Unavailable()
@@ -102,8 +122,20 @@ class FreeInferenceTests(unittest.TestCase):
         self.assertTrue(report['all_catalogues_eligible'])
         self.assertFalse(report['inference_authorized'])
 
+    def test_observation_exit_does_not_conflate_outage_with_eligibility(self):
+        from free_inference import main
+        def unavailable(_):
+            raise Unavailable()
+        for args, expected in (([], 1), (['--observe-only'], 0)):
+            with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(args, fetch=unavailable), expected)
+                report = json.loads(out.getvalue())
+                self.assertFalse(report['all_catalogues_eligible'])
+                self.assertFalse(report['inference_authorized'])
+                self.assertEqual(report['providers']['kilo']['status'], 'unavailable')
+
     def test_no_valid_proposal_is_not_success(self):
-        routes = route_plan({}, {}, scope='synthetic', trial_allowed=True, local_ready=False)
+        routes = route_plan(free_catalogues(), {}, scope='synthetic', trial_allowed=True, local_ready=False)
         result, attempts = simulate(routes, lambda _: 'bad', lambda _: False)
         self.assertIsNone(result)
         self.assertEqual(attempts, (('openrouter', 'rejected'), ('kilo', 'rejected')))
