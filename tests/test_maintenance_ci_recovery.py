@@ -1,11 +1,18 @@
 import unittest
+import contextlib
+import io
+import json
+import os
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
 
-from maintenance_ci_recovery import ROOT, REPOSITORY, REPOSITORY_ID, WORKFLOWS, recover
+from maintenance_ci_recovery import ROOT, REPOSITORY, REPOSITORY_ID, WORKFLOWS, recover, main
 
 NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
 REVISION = 'a' * 40
@@ -119,6 +126,17 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(p.posts, [RUN])
         self.assertTrue(receipt['request_attempted'])
         self.assertFalse(receipt['request_acknowledged'])
+
+    def test_invalid_context_receipt_keeps_core_fields(self):
+        with patch.dict(sys.modules, {'merge_conflict_github': SimpleNamespace(API=None)}), \
+                patch.dict(os.environ, {'GITHUB_REPOSITORY': 'unapproved/repository'}, clear=True), \
+                contextlib.redirect_stdout(io.StringIO()) as stream:
+            self.assertEqual(main(), 2)
+        report = json.loads(stream.getvalue())
+        self.assertEqual(report['scope'], 'central_ci_startup_recovery')
+        self.assertEqual(report['outcome'], 'held_invalid_context')
+        self.assertIs(report['request_acknowledged'], False)
+        self.assertIs(report['request_attempted'], False)
 
     def test_completed_retry_is_reported_without_claiming_attribution(self):
         for conclusion, outcome in [('success', 'successful_run_observed'), ('failure', 'held_retry_budget')]:

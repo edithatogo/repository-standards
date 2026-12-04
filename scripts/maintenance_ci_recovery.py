@@ -118,7 +118,7 @@ def recover(get, post, *, run_id, revision, now, apply=False, expected_attempt=N
 
 
 def main():
-    from urllib.error import HTTPError, URLError
+    from urllib.error import HTTPError
     from urllib.request import Request
     from merge_conflict_github import API
 
@@ -150,16 +150,17 @@ def main():
             except HTTPError as error:
                 error.close()
                 raise ValueError('retry_unavailable') from None
-            except (URLError, OSError):
+            except OSError:
                 raise ValueError('retry_unavailable') from None
 
         report = recover(lambda path: api.request('GET', path), post, run_id=run_id,
                          revision=env.get('GITHUB_SHA'), now=datetime.now(UTC),
                          apply=apply, expected_attempt=expected)
     except (ValueError, OSError, TypeError, KeyError):
-        report = {'schema_version': 1, 'outcome': 'held_invalid_context',
-                  'source_write_authorized': False, 'merge_authorized': False,
-                  'repair_verified': False, 'request_attempted': False}
+        report = {'schema_version': 1, 'scope': 'central_ci_startup_recovery',
+                  'outcome': 'held_invalid_context', 'source_write_authorized': False,
+                  'merge_authorized': False, 'repair_verified': False,
+                  'request_attempted': False, 'request_acknowledged': False}
     print(json.dumps(report, sort_keys=True))
     # A hold is not a passing repair receipt; the workflow reports it as such.
     return 2 if report['outcome'].startswith('held') else 0
