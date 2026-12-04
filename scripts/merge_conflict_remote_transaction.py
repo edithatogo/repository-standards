@@ -81,6 +81,53 @@ def expected_oid_rejection(error, rows, observed):
         and item['message'] in messages for item in response['errors'])
 
 
+def rejection_diagnostic(error, rows, observed):
+    """Retain only fixed vocabulary/shape and synthetic identifier roles."""
+    if not isinstance(error, github.MutationResponseError):
+        return None
+    stale = [row for row in rows if oid(observed.get(row['name']))
+             and oid(row['beforeOid']) and observed[row['name']] != row['beforeOid']]
+    if not stale:
+        return None
+    response = error.response
+    data_shape = 'updateRefs_null' if (type(response) is dict and
+                                      response.get('data') == {'updateRefs': None}) else 'other'
+    errors = response.get('errors') if type(response) is dict else None
+    result = {'data_shape': data_shape, 'error_count': min(len(errors), 3) if type(errors) is list else None,
+              'errors': []}
+    if type(errors) is not list or not 1 <= len(errors) <= 2:
+        return result
+    roles = {}
+    for index, row in enumerate(rows):
+        for value, role in ((row['name'], 'REF'), (row['name'].removeprefix('refs/heads/'), 'REF'),
+                            (row['beforeOid'], 'BEFORE'), (observed.get(row['name']), 'CURRENT'),
+                            (row['afterOid'], 'TARGET')):
+            if isinstance(value, str):
+                roles.setdefault(value, f'{role}_{index}')
+    words = set(('cannot lock ref reference refs is at but expected current oid actual update failed invalid '
+                 'before after not match does the value of and must have already exists has been changed since '
+                 'attempt new old sha head base found got unable stale mismatch refname object id fast forward '
+                 'rejected error could be updated because a an to for was with in this that on no longer same as '
+                 'references updating updatingref provided specified requested received given').split())
+    punctuation = set("'\":,().[]=-")
+    for item in errors:
+        if type(item) is not dict:
+            continue
+        kind = item.get('type')
+        message = item.get('message')
+        tokens = []
+        if isinstance(message, str) and len(message) <= 1024:
+            # A full token must match known vocabulary or a synthetic identity;
+            # no provider-owned substring is ever copied to the receipt.
+            for token in re.findall(r'[A-Za-z0-9_./-]+|[^\s]', message)[:64]:
+                tokens.append(roles.get(token, token.lower() if token.lower() in words or token in punctuation else '?'))
+        result['errors'].append({'type': kind if kind in ('UNPROCESSABLE', 'FORBIDDEN', 'NOT_FOUND',
+                                                         'BAD_USER_INPUT', 'INTERNAL', 'GRAPHQL_VALIDATION_FAILED') else 'other',
+                                 'update_refs_path': item.get('path') == ['updateRefs'],
+                                 'message_tokens': tokens})
+    return result
+
+
 def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep):
     """Allow only bounded observation of a possible before/target projection."""
     after = read_refs()
@@ -246,6 +293,7 @@ class Session:
         target.update({row['name']: None if row['afterOid'] == ZERO else row['afterOid'] for row in rows})
         identifier = hashlib.sha256(github.canonical(rows)).hexdigest()
         acknowledged, refusal, refusal_status = False, None, None
+        diagnostic = None
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
         self.unsettled = True
@@ -263,6 +311,8 @@ class Session:
                        else 'graphql_forbidden' if str(error) == 'graphql_forbidden'
                        else 'transport_or_provider_refusal')
             refusal_status = getattr(error, 'status', None)
+            if refusal == 'transport_or_provider_refusal':
+                diagnostic = rejection_diagnostic(error, rows, before)
         after, outcome, observations = observe_mutation(
             lambda: self.refs(cleanup=cleanup), before, target,
             acknowledged=acknowledged, refusal=refusal, sleep=time.sleep)
@@ -271,6 +321,7 @@ class Session:
                                 'refusal': refusal, 'refusal_status': refusal_status,
                                 'response_discarded_for_test': discard_response,
                                 'readback_observations': observations,
+                                'rejection_diagnostic': diagnostic,
                                 'ref_updates': rows})
         require(outcome != 'indeterminate', 'unexpected_remote_refs')
         self.expected_refs = after
