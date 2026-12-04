@@ -109,6 +109,20 @@ class ReceiptTests(unittest.TestCase):
                 self.assertTrue(p.publish(report)['outcome'].startswith('held'))
                 self.assertFalse(p.posts)
 
+    def test_reserve_capacity_for_readback_and_deduplicate_at_limit(self):
+        p = ReceiptProvider()
+        p.comments = [{'id': 1000+i, 'body': 'Unrelated comment'} for i in range(99)]
+        p.issue['comments'] = 99
+        self.assertEqual(p.publish()['outcome'], 'receipt_recorded')
+        self.assertEqual(p.issue['comments'], 100)
+        self.assertEqual(p.publish()['outcome'], 'already_recorded')
+        self.assertEqual(len(p.posts), 1)
+        p = ReceiptProvider()
+        p.comments = [{'id': 1000+i, 'body': 'Unrelated comment'} for i in range(100)]
+        p.issue['comments'] = 100
+        self.assertEqual(p.publish()['outcome'], 'held_comment_inventory')
+        self.assertFalse(p.posts)
+
     def test_ambiguous_write_reads_back_without_resend(self):
         p = ReceiptProvider()
         p.lose_response = True

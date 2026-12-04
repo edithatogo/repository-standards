@@ -236,6 +236,7 @@ def publish_receipt(get, post, report, tasks, *, enabled=False):
             if seen is not None:
                 result.update(outcome='already_recorded', comment_id=seen)
                 continue
+            require(issue['comments'] < 100, 'comment_inventory')
             result['request_attempted'] = True
             try:
                 reply = post(path + '/comments', {'body': body})

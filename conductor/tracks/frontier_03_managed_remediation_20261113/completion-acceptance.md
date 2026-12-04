@@ -33,3 +33,7 @@ Local missing-function RED reproduced. All 17 focused completion tests passed un
 ### Publication review correction
 
 Amazon Q identified an incomplete-report diagnostic mismatch; the new regression failed before the fix. All 19 focused completion tests now pass on Python 3.13.5 (source/test blobs a948ced42511352190e126720e4aa020f5efd5f3 / 677f0bc5028da0d6cbc41cb59e1d179db7f7f1b9). A second criterion regression confirms synchronous closures cannot retarget a receipt after an already-recorded first criterion; clear prior receipt identity before the next candidate. PyYAML is already used by the existing pinned policy test harness and the original completion tests; import at module collection rather than inside the test. Initial #289 policy, privacy and Actions lint passed; fresh exact-head validation remains necessary. No actual publication or checklist mutation.
+
+### Readback capacity correction
+
+Codex reproduced a write at the 100-comment observation boundary. The regression failed before correction: reserve capacity for one additional comment before POST, while allowing exact receipt deduplication at the limit. All 20 focused completion tests passed on Python 3.13.5. Exact source/test blobs 5cf3a97aed61804342a044c951ee4abc3ee49c06 / c3c90828eadc3445692a96b4ec8b7ee5a056cfa4. A concurrent external comment can still invalidate the readback; hold rather than resend. Fresh hosted checks and native token/readback canary remain required.
