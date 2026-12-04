@@ -25,7 +25,9 @@ MAX_ARCHIVE = 256 * 1024
 MAX_JSON = 512 * 1024
 MAX_AGE = timedelta(days=8)
 PRODUCER_PINS = {
-    WORKFLOW: '7d48f5e4da93e9188c17d4e50c1c2d2710665948',
+    WORKFLOW: 'c6761a05c6c8cdabcf61d85eb7d1d36adc3b9f9d',
+    'scripts/free_inference.py': 'd538884c57ce5a548b9320a1c726da876b5dabb5',
+    'tests/test_free_inference.py': 'a3bcbe52ebe7d202b2cd49d0db64b883a376e52f',
     'scripts/model_catalogue_watch.py': 'cb843cd671fb9ae2d82497c5ca2da8156fc6f861',
     'tests/test_model_catalogue_watch.py': '272cbc87b5264ea4a948c8addad1afcf5d35cce5',
     'scripts/bounded_process.py': '920ce8ee81d9bd5c15dbb5fa73e95926884c48eb',

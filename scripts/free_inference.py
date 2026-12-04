@@ -1,4 +1,5 @@
 """Hosted free-model discovery and synthetic fallback planning; no inference authority."""
+import argparse
 import json
 import re
 from decimal import Decimal, InvalidOperation
@@ -107,17 +108,21 @@ def route_plan(catalogues, qualified, *, scope, trial_allowed=False, local_ready
     """Plan only; inputs do not attest admission, egress or runtime eligibility."""
     routes = []
     if scope == 'synthetic' and trial_allowed is True:
-        routes.extend(ROUTERS.items())
-        for provider in ROUTERS:
+        explicit = []
+        for provider, router in ROUTERS.items():
             try:
-                current = free_candidates(catalogues.get(provider, b''), min_context)
+                rows = _rows(catalogues.get(provider, b''))
+                current = _free_candidates(rows, min_context)
             except ValueError:
                 continue
+            if router in rows and _price_zero(rows[router]):
+                routes.append((provider, router))
             # ponytail: one reviewed explicit candidate per provider; no retry storm.
             for model in qualified.get(provider, ()):
                 if model in current:
-                    routes.append((provider, model))
+                    explicit.append((provider, model))
                     break
+        routes.extend(explicit)
     if local_ready is True:
         routes.append(('runner-local', None))
     return tuple(routes)
@@ -165,7 +170,15 @@ def observe_catalogues(fetch=fetch_catalogue, *, min_context=4096):
             'inference_authorized': False}
 
 
-if __name__ == '__main__':
-    report = observe_catalogues()
+def main(argv=None, *, fetch=fetch_catalogue):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--observe-only', action='store_true',
+                        help='Record partial metadata observations without claiming eligibility')
+    args = parser.parse_args(argv)
+    report = observe_catalogues(fetch)
     print(json.dumps(report, sort_keys=True, indent=2))
-    raise SystemExit(0 if report['all_catalogues_eligible'] else 1)
+    return 0 if args.observe_only or report['all_catalogues_eligible'] else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

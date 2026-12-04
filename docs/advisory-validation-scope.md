@@ -92,3 +92,7 @@ Keep this work inside F04 #19; existing F03/F06, security, dependency
 and integration owners retain their files and gates. The only owned
 paths are this document, scripts/validation_scope.py and
 tests/test_validation_scope.py. Roll back by reverting these new files.
+
+## 4 December 2026 — first bounded deduplication
+
+The [F06 free-router extension](../conductor/tracks/frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md) retires its temporary PR qualification workflow after successful live metadata canaries, consolidating into the existing main-only surveillance workflow. This removes duplicate focused tests and external probes from the PR lane without weakening the unconditional policy gate. Exact source pins and independent receiving-main checks remain. General F01/PR full-suite deduplication and affected-test acceptance remain unqualified; see F04 plan and #19. Branch protection was inaccessible (403), so no protected check name or required full-suite execution is changed.
