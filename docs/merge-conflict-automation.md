@@ -11,7 +11,7 @@ central local installer serves explicitly supplied local object stores.
 | Component | Behavior |
 | --- | --- |
 | `estate-merge-conflicts.yml` | Every six hours, paginate the owner's public repositories and every open PR; prioritise confirmed conflicts, other open PRs, then other repositories. |
-| `merge-conflict-reconcile.yml` | Wake on PR lifecycle changes, default-branch pushes, requested/completed Actions, daily catch-up and manual dispatch. |
+| `merge-conflict-reconcile.yml` | Wake on PR lifecycle changes, default-branch pushes, completed Actions, daily catch-up and manual dispatch. |
 | `reusable-merge-conflict-reconcile.yml` | Check out the exact central implementation, read the caller's repository and prepare at most two proposals. No consumer code is executed. |
 | `merge_conflict_controller.py` | Reconcile exact repository/PR/head/current-base identities, deduplicate completed work, bound attempts and recursive generations, and distinguish deferred, held, clear, candidate-ready and agent-required results. |
 | `merge_conflict_tree.py` | Assemble the complete native/structured candidate tree, preserve clean changes, bind replacement envelopes and report protected paths requiring consumer verification. |
@@ -170,7 +170,10 @@ Concurrency can coalesce pending runs; scheduled reconciliation recovers missed
 work. `workflow_run` recursion is limited, so the detector excludes its own names
 and the central reconciliation workflow. The wildcard catches newly added or
 renamed CI workflows as metadata-only wakeups; it never consumes their artifacts
-or uses their success to approve a proposal.
+or uses their success to approve a proposal. Observe completion once rather than
+both request and completion; PR lifecycle events and default-branch pushes still
+wake immediately. Scheduled and manual reconciliation remain available. Existing
+pinned consumers require a reviewed caller update to inherit this reduction.
 
 The two trigger lines carry narrow `dangerous-triggers` exceptions following a
 source-to-sink review. These are deliberately retained risky event types, not a
