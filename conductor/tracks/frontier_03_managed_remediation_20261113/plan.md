@@ -192,3 +192,7 @@ source acceptance; those outcomes remain pending. Qualifying
 the consumer-suite supervisor and then #24's existing remote writer remains the
 next operational work; do not introduce a second coordinator, admit models or
 activate managed-remediation apply mode in this increment.
+
+## 4 December — free-router fallback extension (F06)
+
+See [F06 free hosted inference and runner-local fallback](../frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md), issue #192. Retain deterministic remediation first, independent candidate validation, reservations, protected writes and exact-head gates. The initial source increment is synthetic planning and public metadata discovery only; no live inference, App writer, new queue, consumer rollout or authorization change.
