@@ -85,17 +85,19 @@ def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep)
     """Allow only bounded observation of a possible before/target projection."""
     after = read_refs()
     observations = 1
+    changed = after != before
     for delay in (1, 2, 4):
         if (target == before or after == target
                 or refusal in ('graphql_expected_oid_mismatch', 'graphql_forbidden')
-                or (after == before and not acknowledged and refusal is not None)
+                or (after == before and not changed and not acknowledged and refusal is not None)
                 or set(after) != set(before)
                 or any(after[name] not in (before[name], target[name]) for name in before)):
             break
         sleep(delay)
         after = read_refs()
         observations += 1
-    if after == before and not (acknowledged and target != before):
+        changed = changed or after != before
+    if after == before and not changed and not (acknowledged and target != before):
         outcome = 'rejected'
     elif after == target and target != before:
         outcome = 'applied'

@@ -139,6 +139,19 @@ class ReadbackTests(unittest.TestCase):
         self.assertEqual(actual, (foreign, 'indeterminate', 1))
         self.assertEqual(sleeps, [])
 
+    def test_partial_application_cannot_be_erased_by_stale_readback(self):
+        before = {'base': None, 'head': None}
+        target = {'base': 'a', 'head': 'b'}
+        partial = {'base': 'a', 'head': None}
+        for final, outcome in ((before, 'indeterminate'), (target, 'applied')):
+            with self.subTest(outcome=outcome):
+                states = iter([partial, before, before, final])
+                sleeps = []
+                actual = remote.observe_mutation(lambda: next(states), before, target,
+                    acknowledged=False, refusal='transport_or_provider_refusal', sleep=sleeps.append)
+                self.assertEqual(actual, (final, outcome, 4))
+                self.assertEqual(sleeps, [1, 2, 4])
+
     def test_proven_refusal_and_ordinary_unchanged_failure_do_not_poll(self):
         before = {'base': 'a', 'head': 'b'}
         target = {'base': 'a', 'head': 'c'}
