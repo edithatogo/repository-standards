@@ -40,7 +40,7 @@ def free_candidates(raw, min_context):
         raise ValueError('invalid_context_budget')
     try:
         data = json.loads(raw, object_pairs_hook=unique, parse_float=Decimal)
-    except (UnicodeError, RecursionError, InvalidOperation):
+    except (ValueError, RecursionError, InvalidOperation):
         raise ValueError('invalid_catalogue') from None
     if not isinstance(data, dict) or not isinstance(data.get('data'), list):
         raise ValueError('invalid_catalogue_shape')
