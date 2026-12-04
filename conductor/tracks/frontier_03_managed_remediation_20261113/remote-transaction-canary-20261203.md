@@ -68,3 +68,16 @@ The corrected focused run passes 68 tests. Full policy
 qualification, independent final review and actual published/receiving evidence
 are recorded in the pull request. The source-bound hosted canary must qualify
 the real provider separately. No live result is asserted in advance.
+
+
+## Receiving failure and bounded readback correction — 4 December 2026
+
+Refs #24 and #192. [Receiving run 47332082864](https://github.com/edithatogo/repository-standards/actions/runs/47332082864), source fa5fe5ca69d4746cdd3d2d6577b07d4d7881f33b, passed boundaries and read-token denial; write canary failed. Downloaded artifact 15838244825 independently matches SHA-256 203082b89bb4bd45560837629ae0ade49dc6fc03d6bb7130a206def18c190e16. The first acknowledged creation had indeterminate ref readback and incomplete cleanup. Later independent native GETs returned the exact requested base 69b77202a56fb0a7e9315cac1609be0fe521bb0e and head bd1dabac300b4b2cbc0578a5f33da7bf63a92403 in that run's synthetic namespace. Delayed/inconsistent read visibility is consistent with these observations, not independently established as the unique cause.
+
+The existing mutation boundary now permits at most three additional read-only observations (1, 2, 4 second delay) when an acknowledged or partially observed mutation may be converging from before to target. A foreign value, definitive refusal or no-op terminates immediately; an unchanged ordinary unacknowledged refusal still does not qualify as a successful mutation or stale-precondition proof. Acknowledged but unchanged positive updates after the bounded window remain indeterminate. An unsettled mutation prevents cleanup, including readback failure; do not infer ownership from a known commit or repeat a mutation. Record the observation count. The original run's refs remain untouched; recovery of prior abandoned namespaces requires separately verified receipt ownership and CAS cleanup.
+
+Local isolated helper tests: missing helper RED, three focused methods green (Python 3.13.5); exact helper Git blob fbaf02a952e60017e716d82e5e1c91f4bd6375c5. Added two native-Git-backed integration regressions for delayed initial visibility and persistent invisibility/cleanup refusal; actual repository dependency closure is unavailable locally due DNS. Hosted focused and complete gates are pending. A successful source test cannot qualify actual provider transaction behavior or consumer App writes; require new receiving canary evidence. No production writer or model activation.
+
+### Review correction — 4 December
+
+Codex reproduced an erroneous rejection after a partial target projection reverted to stale before-state reads. Retain any observed change throughout the bounded observation window; only convergence to the complete target admits application. Partial then stale cannot establish rejection, and the unsettled cleanup hold remains. Two red subcases reproduced locally; all four isolated helper methods passed after correction (Python 3.13.5; tested helper blob 3c32709c8f388f88e2e48e72a532d37507315d50). Prior six green workflow conclusions apply to the previous head; current-head qualification remains required. No mutation replay or old-ref cleanup.
