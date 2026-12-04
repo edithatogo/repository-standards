@@ -58,6 +58,50 @@ class FreeInferenceTests(unittest.TestCase):
         self.assertEqual(result, 'runner-local')
         self.assertEqual(attempts, (('openrouter', 'unavailable'), ('kilo', 'rejected'), ('runner-local', 'validated')))
 
+    def test_catalogue_probe_reports_candidates_and_virtual_router(self):
+        from free_inference import observe_catalogues
+        data = {
+            'openrouter': catalogue(row('openrouter/free'), row('org/a:free')),
+            'kilo': catalogue(row('org/b:free'), row('kilo-auto/free', pricing={'prompt': '0', 'completion': '1'})),
+        }
+        report = observe_catalogues(data.__getitem__)
+        self.assertEqual(report['providers']['openrouter']['free_candidates'], ['org/a:free'])
+        self.assertEqual(report['providers']['openrouter']['virtual_router_price_zero'], True)
+        self.assertEqual(report['providers']['kilo']['virtual_router_price_zero'], False)
+        self.assertFalse(report['all_catalogues_eligible'])
+        self.assertFalse(report['inference_authorized'])
+
+    def test_catalogue_probe_preserves_partial_observations(self):
+        from free_inference import observe_catalogues
+        def fetch(provider):
+            if provider == 'openrouter':
+                raise Unavailable('do not retain this string')
+            return catalogue(row('kilo-auto/free'), row('org/b:free'))
+        report = observe_catalogues(fetch)
+        self.assertEqual(report['providers']['openrouter'], {'status': 'unavailable'})
+        self.assertEqual(report['providers']['kilo']['free_candidates'], ['org/b:free'])
+        self.assertFalse(report['all_catalogues_eligible'])
+
+    def test_catalogue_probe_rejects_unknown_metadata(self):
+        from free_inference import observe_catalogues
+        for payload in (b'not json', b'{"data": [{"id":"x","context_length":NaN}]}'):
+            with self.subTest(payload=payload):
+                report = observe_catalogues(lambda _: payload)
+                self.assertEqual(report['providers']['kilo'], {'status': 'invalid_catalogue'})
+                self.assertFalse(report['all_catalogues_eligible'])
+        report = observe_catalogues(lambda _: catalogue(row('org/a:free', architecture=None)))
+        self.assertEqual(report['providers']['kilo']['free_candidates'], [])
+        self.assertIsNone(report['providers']['kilo']['virtual_router_price_zero'])
+        self.assertFalse(report['all_catalogues_eligible'])
+
+    def test_catalogue_probe_eligible_is_not_inference_authorization(self):
+        from free_inference import observe_catalogues
+        data = {provider: catalogue(row(router), row('org/a:free'))
+                for provider, router in [('openrouter', 'openrouter/free'), ('kilo', 'kilo-auto/free')]}
+        report = observe_catalogues(data.__getitem__)
+        self.assertTrue(report['all_catalogues_eligible'])
+        self.assertFalse(report['inference_authorized'])
+
     def test_no_valid_proposal_is_not_success(self):
         routes = route_plan({}, {}, scope='synthetic', trial_allowed=True, local_ready=False)
         result, attempts = simulate(routes, lambda _: 'bad', lambda _: False)
