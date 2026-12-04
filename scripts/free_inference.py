@@ -2,6 +2,7 @@
 import json
 import re
 from decimal import Decimal, InvalidOperation
+from datetime import datetime, timezone
 
 ROUTERS = {'openrouter': 'openrouter/free', 'kilo': 'kilo-auto/free'}
 BASE_URLS = {'openrouter': 'https://openrouter.ai/api/v1',
@@ -32,29 +33,44 @@ def zero(value):
         return False
 
 
-def free_candidates(raw, min_context):
-    """Return unqualified text-chat candidates from a current metadata snapshot."""
+def _reject_constant(_value):
+    raise ValueError('invalid_catalogue')
+
+
+def _rows(raw):
     if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_BYTES:
         raise ValueError('invalid_catalogue_size')
-    if type(min_context) is not int or min_context < 1:
-        raise ValueError('invalid_context_budget')
     try:
-        data = json.loads(raw, object_pairs_hook=unique, parse_float=Decimal)
+        data = json.loads(raw, object_pairs_hook=unique, parse_float=Decimal,
+                          parse_constant=_reject_constant)
     except (ValueError, RecursionError, InvalidOperation):
         raise ValueError('invalid_catalogue') from None
     if not isinstance(data, dict) or not isinstance(data.get('data'), list):
         raise ValueError('invalid_catalogue_shape')
-    seen, candidates = set(), []
+    rows = {}
     for row in data['data']:
         if not isinstance(row, dict) or not isinstance(row.get('id'), str):
             raise ValueError('invalid_catalogue_row')
         model = row['id']
-        if model in seen:
+        if model in rows:
             raise ValueError('duplicate_model')
-        seen.add(model)
-        price, context, architecture = (row.get(k) for k in ('pricing', 'context_length', 'architecture'))
-        if (not FREE_ID.fullmatch(model) or not isinstance(price, dict)
-                or not {'prompt', 'completion'} <= price.keys() or not all(map(zero, price.values()))
+        rows[model] = row
+    return rows
+
+
+def _price_zero(row):
+    price = row.get('pricing')
+    return (isinstance(price, dict) and {'prompt', 'completion'} <= price.keys()
+            and all(map(zero, price.values())))
+
+
+def _free_candidates(rows, min_context):
+    if type(min_context) is not int or min_context < 1:
+        raise ValueError('invalid_context_budget')
+    candidates = []
+    for model, row in rows.items():
+        context, architecture = row.get('context_length'), row.get('architecture')
+        if (not FREE_ID.fullmatch(model) or not _price_zero(row)
                 or type(context) is not int or context < min_context or not isinstance(architecture, dict)
                 or not isinstance(architecture.get('input_modalities'), list)
                 or 'text' not in architecture['input_modalities']
@@ -62,6 +78,11 @@ def free_candidates(raw, min_context):
             continue
         candidates.append(model)
     return tuple(sorted(candidates))
+
+
+def free_candidates(raw, min_context):
+    """Return unqualified text-chat candidates from a current metadata snapshot."""
+    return _free_candidates(_rows(raw), min_context)
 
 
 def fetch_catalogue(provider):
@@ -116,3 +137,35 @@ def simulate(routes, infer, validate):
             return proposal, tuple(attempts)
         attempts.append((route[0], 'rejected'))
     return None, tuple(attempts)
+
+
+def observe_catalogues(fetch=fetch_catalogue, *, min_context=4096):
+    """Public metadata observations only; no model admission or inference."""
+    providers = {}
+    for provider, router in ROUTERS.items():
+        try:
+            rows = _rows(fetch(provider))
+            candidates = _free_candidates(rows, min_context)
+        except Unavailable:
+            providers[provider] = {'status': 'unavailable'}
+            continue
+        except ValueError:
+            providers[provider] = {'status': 'invalid_catalogue'}
+            continue
+        providers[provider] = {
+            'status': 'observed', 'model_count': len(rows),
+            'virtual_router_price_zero': _price_zero(rows[router]) if router in rows else None,
+            'free_candidates': list(candidates),
+        }
+    return {'schema_version': 1, 'observed_at': datetime.now(timezone.utc).isoformat(),
+            'providers': providers,
+            'all_catalogues_eligible': all(p['status'] == 'observed' and
+                                           p['virtual_router_price_zero'] is True and p['free_candidates']
+                                           for p in providers.values()),
+            'inference_authorized': False}
+
+
+if __name__ == '__main__':
+    report = observe_catalogues()
+    print(json.dumps(report, sort_keys=True, indent=2))
+    raise SystemExit(0 if report['all_catalogues_eligible'] else 1)
