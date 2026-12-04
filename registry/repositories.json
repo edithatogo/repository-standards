@@ -2920,6 +2920,11 @@
         "dependabot_detected": false,
         "removal_gate": "Renovate first successful run"
       },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
       "quality_issue": "https://github.com/edithatogo/oncoreg-nlp/issues/1",
       "policy_version": 1,
       "profile": "rust",
