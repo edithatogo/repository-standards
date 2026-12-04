@@ -19,3 +19,7 @@ Only unique exact checkbox lines can become proposals. Proposals bind the observ
 ## Validation and receiving gates
 
 TDD: initial missing-module RED, then 7 focused tests green; additional wrong job SHA, wrong job attempt and changing-run regressions reproduced three failures before correction. Final 10 focused tests passed locally (Python 3.13.5), including workflow permission and trusted-checkout boundaries. Exact tested blobs: source 8326dc160202b84f97de0229011c3c1ba9a1c1ff, tests 6f7f7e18f82b266834572cd656b7083b0b64ae38, workflow 02eee427947c6f5b668247cc0a751fb54648c764. Native REST response shapes and existing job identities were inspected on #284/#285; this is not live execution of the new adapter. Full pinned hosted policy, independent review and receiving-main report remain required. Next use the report to qualify a narrow evidence-bound checklist writer; do not grant arbitrary issue closure or claim full autonomy.
+
+### Review correction
+
+Removed unused Path import after automated review. All ten focused tests passed again on Python 3.13.5; exact corrected source blob f6e9a3eced8960b2e1303c70d2c3b047258c6497. No behavior changed. New exact-head hosted checks remain required.

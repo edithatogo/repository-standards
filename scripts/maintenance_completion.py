@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import re
-from pathlib import Path
 
 REPO = 'edithatogo/repository-standards'
 REPO_ID = 1318044577
