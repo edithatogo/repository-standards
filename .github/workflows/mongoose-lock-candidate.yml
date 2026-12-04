@@ -1,0 +1,47 @@
+name: Mongoose lock candidate
+on:
+  push:
+    branches: [security/mongoose-lock-candidate-20261204]
+    paths: ['.github/workflows/mongoose-lock-candidate.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/mongoose-lock-candidate-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.1'
+      - name: Resolve only the reviewed dependency patch in a disposable directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mongoose-lock-candidate"
+          mkdir -m 700 "$root"
+          cp security/offline-ai/provision/promptfoo/package{,-lock}.json "$root/"
+          cd "$root"
+          npm pkg set overrides.mongoose=9.12.2
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --omit=dev --registry=https://registry.npmjs.org
+          node - <<'JS'
+          const fs = require('node:fs');
+          const manifest = JSON.parse(fs.readFileSync('package.json'));
+          const lock = JSON.parse(fs.readFileSync('package-lock.json'));
+          const versions = Object.entries(lock.packages).filter(([p]) => /(?:^|\/)node_modules\/mongoose$/.test(p));
+          if (manifest.overrides.mongoose !== '9.12.2' || !versions.length || versions.some(([,p]) => p.version !== '9.12.2')) process.exit(2);
+          JS
+          printf '%s\n' "$GITHUB_SHA" > source-revision.txt
+          node --version > node-version.txt
+          npm --version > npm-version.txt
+          sha256sum package.json package-lock.json > CHECKSUMS.sha256
+      - name: Preserve unreviewed generated lock candidate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mongoose-lock-candidate
+          path: ${{ runner.temp }}/mongoose-lock-candidate/
+          if-no-files-found: error
+          retention-days: 7
