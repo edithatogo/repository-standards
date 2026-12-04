@@ -6,7 +6,7 @@ Refs #19, #192, #283; F03/A02 and F04 verification. Reuse the existing estate re
 
 - [ ] Admit a reviewed registry entry using the existing schema and archetype (Rust plus research/data controls, proposed high-risk; keep unknown settings explicit). Do not infer active ruleset, coverage, or release.
 - [ ] Receive completion-only conflict observer triggers with verified source checks; measure estate adoption and run savings separately.
-- [ ] Receive the native CI recovery worker with verified source checks; actual retries, provider qualification and activation remain separate.
+- [x] Receive the native CI recovery worker with verified source checks; actual retries, provider qualification and activation remain separate.
 
 The unchecked track boxes are intentional: the first scheduled or receiving-run report must independently verify the evidence before proposing a change. The first two issue boxes record already verified receiving facts; the third remains open pending #286 reception. A report must not be interpreted as a whole-issue completion or a recommendation to close any issue. Record the specific acceptance criterion and retain all unmet criteria.
 
@@ -37,3 +37,9 @@ Amazon Q identified an incomplete-report diagnostic mismatch; the new regression
 ### Readback capacity correction
 
 Codex reproduced a write at the 100-comment observation boundary. The regression failed before correction: reserve capacity for one additional comment before POST, while allowing exact receipt deduplication at the limit. All 20 focused completion tests passed on Python 3.13.5. Exact source/test blobs 5cf3a97aed61804342a044c951ee4abc3ee49c06 / c3c90828eadc3445692a96b4ec8b7ee5a056cfa4. A concurrent external comment can still invalidate the readback; hold rather than resend. Fresh hosted checks and native token/readback canary remain required.
+
+## First live source completion receipt and historical-tree correction — 4 December 2026
+
+[#288](https://github.com/edithatogo/repository-standards/pull/288) received at `a620595da843af0efeaeabb2a7e539439308276b`. The receiving [completion job 145086347989](https://github.com/edithatogo/repository-standards/actions/runs/47346174817/job/145086347989) passed. Downloaded artifact 15848355023 independently matched SHA-256 `a62bf6a3134fc06a9050cb124f708188bf2c406956e00e4dbd524d3ed17d8e3e`. Native recovery source #286 is eligible for completion, with PR runs 47335258400/47335258409/47335258475 and receiving runs 47342386096/47342386173. This proposed PR marks only that Conductor source checkbox after verifying the receipt's exact receiving track digest and unchanged line; the issue checkbox stays open for the manual append-only canary. This is a connector-submitted reviewed source proposal, not an autonomous source write. Operational acceptance is false.
+
+The first report held #284 and #285 at source_changed; independent GitHub tree readbacks show the selected file blobs are identical at reviewed head, receiving merge and current main. Historical PR objects missing from the local checkout are a plausible explanation, not uniquely proven. For historical reviewed heads use bounded cached native GitHub commit/tree metadata, verify exact commit/root tree SHA, complete unique paths and regular file mode; still require native local ancestry and identical local receiving/current blob identities. Distinguish unavailable historic evidence from source drift. Tests reproduced missing helper and pass all 22 focused planner/publisher methods in Python 3.13.5. Exact tested blobs dca1431dc6069187d135d850eeba7837284e6c8b / 3ab49c417f808b1fd031ab3469090c0b0c7b1220. Fresh hosted/review and actual receiving report remain required. No change to write/close authority, no paid inference, no new schedule.

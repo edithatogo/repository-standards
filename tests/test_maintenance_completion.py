@@ -1,7 +1,7 @@
 import copy
 import unittest
 
-from maintenance_completion import ROOT, REPO_ID, WORKFLOWS, TRACK, reconcile
+from maintenance_completion import ROOT, REPO_ID, WORKFLOWS, TRACK, Hold, reconcile, reviewed_tree_blob
 
 HEAD, MERGE, MAIN = 'a' * 40, 'b' * 40, 'c' * 40
 TASK = {'id': 'fixture-source', 'issue': 283, 'pr': 284, 'head': HEAD,
@@ -67,6 +67,50 @@ class CompletionTests(unittest.TestCase):
         self.assertFalse(report['write_authorized'])
         self.assertFalse(report['close_authorized'])
         self.assertNotIn(p.issue['body'], str(report))
+
+    def test_historical_reviewed_head_does_not_need_local_git_object(self):
+        p = Provider()
+        del p.blobs[HEAD]
+        remote_tree = {'sha': 'e'*40, 'truncated': False, 'tree': [
+            {'path': 'scripts/fixture.py', 'mode': '100644', 'type': 'blob', 'sha': 'd'*40}]}
+        old = p.get
+        requested = []
+        def get(path):
+            if path == ROOT + '/git/commits/' + HEAD:
+                requested.append(path)
+                return {'sha': HEAD, 'tree': {'sha': 'e'*40}}
+            if path == ROOT + '/git/trees/' + 'e'*40 + '?recursive=1':
+                requested.append(path)
+                return remote_tree
+            return old(path)
+        cache = {}
+        lookup = lambda rev, path: reviewed_tree_blob(get, cache, rev, path)
+        report = reconcile(get, lambda a,b: True, lambda rev,path: p.blobs[rev],
+                           MAIN, [TASK], p.track, reviewed_blob=lookup)
+        self.assertEqual(report['criteria'][0]['outcome'], 'eligible_completion')
+        self.assertEqual(lookup(HEAD, 'scripts/fixture.py'), 'd'*40)
+        self.assertEqual(len(requested), 2)
+        p.blobs[MAIN] = 'f'*40
+        report = reconcile(get, lambda a,b: True, lambda rev,path: p.blobs[rev],
+                           MAIN, [TASK], p.track, reviewed_blob=lookup)
+        self.assertEqual(report['criteria'][0]['outcome'], 'held_source_changed')
+
+    def test_historical_tree_refuses_wrong_identity_incomplete_or_nonregular(self):
+        for scenario in ('wrong_commit', 'wrong_tree', 'truncated', 'duplicate', 'symlink', 'missing'):
+            with self.subTest(scenario=scenario):
+                commit = {'sha': HEAD, 'tree': {'sha': 'e'*40}}
+                entry = {'path': 'scripts/fixture.py', 'mode': '100644', 'type': 'blob', 'sha': 'd'*40}
+                tree = {'sha': 'e'*40, 'truncated': False, 'tree': [entry]}
+                if scenario == 'wrong_commit': commit['sha'] = 'f'*40
+                elif scenario == 'wrong_tree': tree['sha'] = 'f'*40
+                elif scenario == 'truncated': tree['truncated'] = True
+                elif scenario == 'duplicate': tree['tree'].append(dict(entry))
+                elif scenario == 'symlink': entry['mode'] = '120000'
+                else: tree['tree'] = []
+                def get(path):
+                    return commit if '/git/commits/' in path else tree
+                with self.assertRaisesRegex(Hold, 'historical_source_unavailable'):
+                    reviewed_tree_blob(get, {}, HEAD, 'scripts/fixture.py')
 
     def test_recorded_criterion_is_noop(self):
         p = Provider()

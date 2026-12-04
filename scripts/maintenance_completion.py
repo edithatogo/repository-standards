@@ -117,7 +117,30 @@ def task_valid(task):
             and all(k in WORKFLOWS for k in task['pr_checks'] + task['receiving_checks']), 'invalid_criterion')
 
 
-def criterion(get, ancestor, blob, revision, task, track):
+def reviewed_tree_blob(get, cache, revision, path):
+    """Read a historical reviewed blob without requiring its commit in local history."""
+    reason = 'historical_source_unavailable'
+    require(sha(revision), reason)
+    if revision not in cache:
+        commit = get(ROOT + '/git/commits/' + revision)
+        require(isinstance(commit, dict) and commit.get('sha') == revision
+                and isinstance(commit.get('tree'), dict) and sha(commit['tree'].get('sha')), reason)
+        tree_sha = commit['tree']['sha']
+        tree = get(ROOT + '/git/trees/' + tree_sha + '?recursive=1')
+        require(isinstance(tree, dict) and tree.get('sha') == tree_sha
+                and tree.get('truncated') is False and isinstance(tree.get('tree'), list)
+                and len(tree['tree']) <= 10000, reason)
+        entries = tree['tree']
+        require(all(isinstance(entry, dict) and isinstance(entry.get('path'), str) for entry in entries)
+                and len({entry['path'] for entry in entries}) == len(entries), reason)
+        cache[revision] = {entry['path']: entry for entry in entries}
+    entry = cache[revision].get(path)
+    require(isinstance(entry, dict) and entry.get('mode') == '100644'
+            and entry.get('type') == 'blob' and sha(entry.get('sha')), reason)
+    return entry['sha']
+
+
+def criterion(get, ancestor, blob, revision, task, track, *, reviewed_blob=None):
     row = {'id': task['id'], 'issue': task['issue'], 'pr': task['pr']}
     try:
         pr = get(ROOT + f"/pulls/{task['pr']}")
@@ -127,7 +150,7 @@ def criterion(get, ancestor, blob, revision, task, track):
         merge = pr.get('merge_commit_sha')
         require(sha(merge) and ancestor(merge, revision), 'unreceived_pr')
         for path in task['paths']:
-            expected = blob(task['head'], path)
+            expected = (reviewed_blob or blob)(task['head'], path)
             require(sha(expected) and expected == blob(merge, path) == blob(revision, path), 'source_changed')
         runs = checks(get, 'pull_request', task['head'], task['pr_checks'])
         runs += checks(get, 'push', merge, task['receiving_checks'])
@@ -149,7 +172,7 @@ def criterion(get, ancestor, blob, revision, task, track):
     return row
 
 
-def reconcile(get, ancestor, blob, revision, tasks, track):
+def reconcile(get, ancestor, blob, revision, tasks, track, *, reviewed_blob=None):
     report = {'schema_version': 1, 'scope': 'central_source_criteria_only',
               'write_authorized': False, 'close_authorized': False, 'operational_acceptance_verified': False,
               'observation_complete': False, 'all_criteria_verified': False, 'criteria': []}
@@ -160,7 +183,8 @@ def reconcile(get, ancestor, blob, revision, tasks, track):
         require(len({t['id'] for t in tasks}) == len(tasks) and
                 len({t['line'] for t in tasks}) == len(tasks), 'invalid_manifest')
         require(current(get, revision), 'stale_main')
-        rows = [criterion(get, ancestor, blob, revision, task, track) for task in tasks]
+        rows = [criterion(get, ancestor, blob, revision, task, track, reviewed_blob=reviewed_blob)
+                for task in tasks]
         require(current(get, revision), 'stale_main')
         report.update(revision=revision, observation_complete=True, criteria=rows,
                       all_criteria_verified=all(r['outcome'] in ('recorded', 'eligible_completion') for r in rows))
@@ -294,7 +318,9 @@ def main(argv=None):
         track = git('show', revision + ':' + TRACK).decode('utf-8')
         api = API(os.environ.get('GH_TOKEN', ''))
         get = lambda path: api.request('GET', path)
-        report = reconcile(get, ancestor, blob, revision, tasks, track)
+        reviewed_trees = {}
+        report = reconcile(get, ancestor, blob, revision, tasks, track,
+                           reviewed_blob=lambda rev, path: reviewed_tree_blob(get, reviewed_trees, rev, path))
         if args.publish_receipt:
             enabled = (os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
                        and os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
