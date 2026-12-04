@@ -2,6 +2,7 @@
 
 Read-only: propose one exact checkbox change, never close an issue or track.
 """
+import argparse
 import hashlib
 import json
 import os
@@ -170,7 +171,95 @@ def reconcile(get, ancestor, blob, revision, tasks, track):
     return report
 
 
-def main():
+def publish_receipt(get, post, report, tasks, *, enabled=False):
+    """Append one evidence comment from a freshly computed report; never PATCH an issue."""
+    result = {'schema_version': 1, 'scope': 'central_source_receipt_only',
+              'outcome': 'disabled', 'request_attempted': False, 'request_acknowledged': False,
+              'checklist_updated': False, 'track_updated': False, 'close_authorized': False}
+    if enabled is not True:
+        return result
+    try:
+        revision = report['revision']
+        require(report['observation_complete'] is True and sha(revision) and current(get, revision),
+                'stale_or_incomplete_report')
+        require(len(tasks) <= 8 and len(tasks) == len(report['criteria']), 'invalid_manifest')
+        result['outcome'] = 'no_eligible_receipt'
+        for task, row in zip(tasks, report['criteria'], strict=True):
+            task_valid(task)
+            require(all(row.get(k) == task[k] for k in ('id', 'issue', 'pr')), 'criterion_mismatch')
+            if row.get('outcome') != 'eligible_completion' or row.get('issue_change') is None:
+                continue
+            change, merge = row['issue_change'], row['merged_revision']
+            runs = row['evidence_run_ids']
+            require(sha(merge) and isinstance(runs, list) and 1 <= len(runs) <= 16
+                    and all(positive(i) for i in runs) and positive(change.get('issue_id')), 'invalid_receipt')
+            path = ROOT + f"/issues/{task['issue']}"
+            marker = '<!-- maintenance-source-receipt:' + checksum(json.dumps(
+                [task, change['issue_id'], merge], sort_keys=True, separators=(',', ':'))) + ' -->'
+            body = (marker + '\n\nVerified source criterion `' + task['id'] + '` for PR #'
+                    + str(task['pr']) + '. Receiving revision: `' + merge + '`.\n\nNative evidence: '
+                    + ', '.join(f'https://github.com/{REPO}/actions/runs/{i}' for i in runs)
+                    + '.\n\nSource acceptance only. Issue body, Conductor checklist, operational gates and issue state are unchanged.')
+
+            def issue_snapshot(*, after_post=False):
+                issue = get(path)
+                require(issue.get('number') == task['issue'] and issue.get('id') == change['issue_id']
+                        and issue.get('state') == 'open' and 'pull_request' not in issue
+                        and (after_post or issue.get('updated_at') == change['updated_at'])
+                        and checkbox(issue.get('body'), task['line']) == {k: change[k] for k in
+                            ('before', 'after', 'body_sha256')}, 'issue_changed')
+                require(type(issue.get('comments')) is int and 0 <= issue['comments'] <= 100,
+                        'comment_inventory')
+                return issue
+
+            def existing(issue):
+                comments = get(path + '/comments?per_page=100')
+                require(isinstance(comments, list) and len(comments) == issue['comments']
+                        and all(isinstance(c, dict) and positive(c.get('id'))
+                                and isinstance(c.get('body'), str) for c in comments)
+                        and len({c['id'] for c in comments}) == len(comments), 'comment_inventory')
+                matches = [c for c in comments if marker in c['body']]
+                if not matches:
+                    return None
+                require(len(matches) == 1 and matches[0]['body'] == body
+                        and isinstance(matches[0].get('user'), dict)
+                        and matches[0]['user'].get('id') == 41898282
+                        and matches[0]['user'].get('login') == 'github-actions[bot]'
+                        and matches[0]['user'].get('type') == 'Bot', 'receipt_conflict')
+                return matches[0]['id']
+
+            issue = issue_snapshot()
+            seen = existing(issue)
+            require(issue_snapshot() == issue and current(get, revision), 'issue_changed')
+            result.update(criterion=task['id'], issue=task['issue'])
+            if seen is not None:
+                result.update(outcome='already_recorded', comment_id=seen)
+                continue
+            result.pop('comment_id', None)
+            result['request_attempted'] = True
+            try:
+                reply = post(path + '/comments', {'body': body})
+                result['request_acknowledged'] = (isinstance(reply, dict) and positive(reply.get('id'))
+                                                  and reply.get('body') == body)
+            except (ValueError, OSError):
+                pass  # Unknown remote result: read back, never resend the POST.
+            refreshed = issue_snapshot(after_post=True)
+            seen = existing(refreshed)
+            require(seen is not None, 'receipt_unconfirmed')
+            require(issue_snapshot(after_post=True) == refreshed and current(get, revision), 'issue_changed')
+            result.update(outcome='receipt_recorded', comment_id=seen)
+            return result
+    except Hold as error:
+        result['outcome'] = 'held_' + str(error)
+    except (ValueError, KeyError, TypeError, OSError, AttributeError, RecursionError):
+        result['outcome'] = 'held_provider_unavailable'
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--publish-receipt', action='store_true')
+    args = parser.parse_args(argv)
     from bounded_process import ProcessError, run_bounded
     from merge_conflict_github import API, decode
 
@@ -203,13 +292,21 @@ def main():
         tasks = decode(git('show', revision + ':' + MANIFEST))
         track = git('show', revision + ':' + TRACK).decode('utf-8')
         api = API(os.environ.get('GH_TOKEN', ''))
-        report = reconcile(lambda path: api.request('GET', path), ancestor, blob, revision, tasks, track)
+        get = lambda path: api.request('GET', path)
+        report = reconcile(get, ancestor, blob, revision, tasks, track)
+        if args.publish_receipt:
+            enabled = (os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+                       and os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
+                       and os.environ.get('MAINTENANCE_COMPLETION_RECEIPTS_ENABLED') == 'true')
+            report['publication'] = publish_receipt(get, lambda path, payload: api.request('POST', path, payload),
+                                                    report, tasks, enabled=enabled)
     except (ValueError, KeyError, TypeError, OSError, RecursionError):
         report = {'schema_version': 1, 'scope': 'central_source_criteria_only', 'reason': 'invalid_context',
                   'write_authorized': False, 'close_authorized': False, 'operational_acceptance_verified': False,
                   'observation_complete': False, 'all_criteria_verified': False, 'criteria': []}
     print(json.dumps(report, sort_keys=True, indent=2))
-    return 0 if report['observation_complete'] else 2
+    return 0 if (report['observation_complete'] and
+                 not report.get('publication', {}).get('outcome', '').startswith('held')) else 2
 
 
 if __name__ == '__main__':
