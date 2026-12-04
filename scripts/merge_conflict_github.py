@@ -1,8 +1,10 @@
 """GitHub discovery and durable public proposal queue for the F03 controller.
 
-No PR branch writes, PR merges, test execution or inference. The only optional
-remote mutation is this controller's dedicated metadata branch. A repository's
-code and PR payloads are never executed by a credential-bearing runner.
+This controller performs no PR branch writes, PR merges, test execution or
+inference. Its only optional remote mutation is its dedicated metadata branch.
+The shared API transport also exposes a one-attempt mutation primitive for the
+separate fixed synthetic canary. A repository's code and PR payloads are never
+executed by a credential-bearing runner.
 """
 
 import argparse
@@ -54,6 +56,18 @@ class TransportError(ControllerError):
         self.status = status
 
 
+class MutationResponseError(TransportError):
+    """Bounded response retained only for a caller's exact rejection predicate.
+
+    The exception text is fixed. Never print the response or accept an unknown
+    GraphQL error as proof that a mutation's precondition was evaluated.
+    """
+
+    def __init__(self, response):
+        super().__init__('graphql_incomplete', 200)
+        self.response = response
+
+
 def decode(raw):
     def pairs(items):
         result = {}
@@ -83,9 +97,14 @@ class API:
         self.deadline = time.monotonic() + 600
         self.opener = opener or urllib.request.build_opener(NoRedirect())
 
-    def request(self, method, path, payload=None):
+    def request(self, method, path, payload=None, *, read_only_graphql=False):
         if (not path.startswith('/') or path.startswith('//') or '..' in path
-                or method not in ('GET', 'POST', 'PATCH')):
+                or method not in ('GET', 'POST', 'PATCH')
+                or type(read_only_graphql) is not bool
+                or (read_only_graphql and (
+                    method != 'POST' or path != '/graphql' or type(payload) is not dict
+                    or set(payload) != {'query', 'variables'} or type(payload.get('query')) is not str
+                    or re.match(r'\s*(?:query(?=[\s({])|\{)', payload['query']) is None))):
             raise TransportError('invalid_api_request')
         raw = canonical(payload) if payload is not None else None
         request = urllib.request.Request('https://api.github.com' + path, data=raw, method=method,
@@ -94,7 +113,7 @@ class API:
                      'Content-Type': 'application/json'})
         # Reads may retry a bounded transient gateway response. Mutations never
         # do: an ambiguous response must be reconciled against remote truth.
-        attempts = 3 if method == 'GET' or (method == 'POST' and path == '/graphql') else 1
+        attempts = 3 if method == 'GET' or read_only_graphql else 1
         for attempt in range(attempts):
             if self.calls >= MAX_REQUESTS or time.monotonic() >= self.deadline:
                 raise TransportError('api_budget')
@@ -119,9 +138,28 @@ class API:
                 raise TransportError('api_transport_unavailable') from None
 
     def graphql(self, query, variables):
-        response = self.request('POST', '/graphql', {'query': query, 'variables': variables})
+        # Only an explicit query (or GraphQL's anonymous query shorthand) may
+        # use transport retries. Multiple unnamed operations are rejected by
+        # GraphQL; no operationName is forwarded to select a hidden mutation.
+        if type(query) is not str or re.match(r'\s*(?:query(?=[\s({])|\{)', query) is None:
+            raise TransportError('read_query_required')
+        response = self.request('POST', '/graphql', {'query': query, 'variables': variables},
+                                read_only_graphql=True)
         if type(response) is not dict or response.get('errors') or type(response.get('data')) is not dict:
             raise TransportError('graphql_incomplete')
+        return response['data']
+
+    def graphql_mutation(self, query, variables):
+        """One attempt only; a caller must reconcile an ambiguous remote result."""
+        if type(query) is not str or re.match(r'\s*mutation(?=[\s({])', query) is None:
+            raise TransportError('mutation_required')
+        response = self.request('POST', '/graphql', {'query': query, 'variables': variables})
+        if (type(response) is dict and type(response.get('errors')) is list and response['errors']
+                and all(type(error) is dict and error.get('type') == 'FORBIDDEN'
+                        for error in response['errors'])):
+            raise TransportError('graphql_forbidden', 403)
+        if type(response) is not dict or response.get('errors') or type(response.get('data')) is not dict:
+            raise MutationResponseError(response)
         return response['data']
 
 
