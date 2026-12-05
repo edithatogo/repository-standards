@@ -1,0 +1,68 @@
+name: Decision runtime archive canary
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/decision-runtime-archive.yml'
+      - 'scripts/decision_runtime_archive.py'
+      - 'tests/test_decision_runtime_archive.py'
+      - 'scripts/decision_runtime_elf.py'
+      - 'tests/test_decision_runtime_elf.py'
+      - 'scripts/decision_asset_preflight.py'
+      - 'tooling/decision-native-assets.sha256'
+      - 'scripts/nli_asset_snapshot.py'
+      - 'scripts/nli_asset_preflight.py'
+      - 'scripts/integration_model_benchmark.py'
+      - 'tooling/nli-asset-pointers.sha256'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/decision-runtime-archive.yml'
+      - 'scripts/decision_runtime_archive.py'
+      - 'tests/test_decision_runtime_archive.py'
+      - 'scripts/decision_runtime_elf.py'
+      - 'tests/test_decision_runtime_elf.py'
+      - 'scripts/decision_asset_preflight.py'
+      - 'tooling/decision-native-assets.sha256'
+      - 'scripts/nli_asset_snapshot.py'
+      - 'scripts/nli_asset_preflight.py'
+      - 'scripts/integration_model_benchmark.py'
+      - 'tooling/nli-asset-pointers.sha256'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decision-runtime-archive-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: >-
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Verify archive and static ELF dependency inventory without extraction or execution
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            timeout --kill-after=5 150 python -B scripts/decision_runtime_archive.py \
+            --revision "$GITHUB_SHA" > "$RUNNER_TEMP/decision-runtime-archive.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: decision-runtime-archive-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/decision-runtime-archive.json
+          retention-days: 30
+          if-no-files-found: error
