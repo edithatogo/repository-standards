@@ -49,7 +49,8 @@ class DecisionAssetPreflightTests(unittest.TestCase):
 
     def test_model_access_and_format_are_fail_closed(self):
         for key, value in [('sha', 'main'), ('id', 'other/model'), ('gated', 'manual'),
-                           ('private', True), ('disabled', None), ('tags', ['gguf', 'license:mit']),
+                           ('private', True), ('disabled', None), ('disabled', True),
+                           ('disabled', 0), ('tags', ['gguf', 'license:mit']),
                            ('tags', ['gguf', 'license:other', 'custom_code'])]:
             bad = metadata()
             bad[key] = value
@@ -57,7 +58,8 @@ class DecisionAssetPreflightTests(unittest.TestCase):
                 inspect_model(bad, tree())
 
     def test_weight_pointer_and_small_document_identity_are_checked(self):
-        for field, value in [('size', True), ('size', 42), ('oid', 'f' * 40),
+        for field, value in [('size', True), ('size', '1049617728'), ('size', 42),
+                             ('oid', 'f' * 40),
                              ('lfs', {'oid': 'f' * 64, 'size': 1049617728}),
                              ('lfs', {'oid': load_pins()[Q4], 'size': 42})]:
             bad = tree()
@@ -97,8 +99,10 @@ class DecisionAssetPreflightTests(unittest.TestCase):
             # The exact pinned licence/card bytes cannot be substituted.
             return b'not the expected public source'
 
+        github_calls = []
+
         def github(url, limit):
-            self.assertEqual(url, RELEASE_URL)
+            github_calls.append(url)
             return json.dumps(release()).encode()
 
         report = observe(hub, github, revision='b' * 40)
@@ -108,6 +112,7 @@ class DecisionAssetPreflightTests(unittest.TestCase):
         self.assertFalse(report['model_executed'])
         self.assertFalse(report['download_authorized'])
         self.assertFalse(report['write_authorized'])
+        self.assertEqual(github_calls, [RELEASE_URL])
         self.assertTrue(all(url.startswith('https://huggingface.co/') for url in calls))
         self.assertTrue(all(REVISION in url for url in calls))
         self.assertFalse(any('/resolve/' in url for url in calls))
