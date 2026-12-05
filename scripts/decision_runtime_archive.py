@@ -14,6 +14,7 @@ import urllib.request
 
 from decision_asset_preflight import ARCHIVE, AUTHORITY, DOWNLOAD_URL, load_pins
 from nli_asset_snapshot import _make_opener
+from decision_runtime_elf import ElfError, inspect_elf, dependency_inventory
 
 ARCHIVE_BYTES = 22686210
 MAX_INFLATED = 256 * 1024 * 1024
@@ -124,8 +125,8 @@ def _member_name(value):
     return value
 
 
-def _inspect(inflated):
-    entries, folded, prefixes = {}, set(), {}
+def _inspect(inflated, *, with_dependencies=False):
+    entries, folded, prefixes, elf_records = {}, set(), {}, {}
     servers = []
     root_seen = False
     with tarfile.open(fileobj=io.BytesIO(inflated), mode='r:') as tar:
@@ -168,6 +169,11 @@ def _inspect(inflated):
                 _require(total == member.size)
                 entries[name] = {'type': 'regular', 'bytes': total, 'sha256': digest.hexdigest(),
                                  'executable': bool(member.mode & 0o111)}
+                if with_dependencies and first.startswith(b'\x7fELF'):
+                    with tar.extractfile(member) as stream:
+                        elf_bytes = stream.read(member.size + 1)
+                    _require(len(elf_bytes) == member.size)
+                    elf_records[name] = inspect_elf(elf_bytes)
                 if parts[-1] == 'llama-server':
                     _require(len(first) >= 20 and first[:6] == b'\x7fELF\x02\x01'
                              and int.from_bytes(first[18:20], 'little') == 62
@@ -195,13 +201,16 @@ def _inspect(inflated):
     symlinks = sum(row['type'] == 'symlink' for row in entries.values())
     server = servers[0]
     digest = hashlib.sha256(json.dumps(entries, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
-    return {'regular_files': len(regular), 'symlinks': symlinks,
+    report = {'regular_files': len(regular), 'symlinks': symlinks,
             'regular_file_bytes': sum(row['bytes'] for row in regular),
             'server_member': server, 'server_sha256': entries[server]['sha256'],
             'inventory_sha256': digest}
+    if with_dependencies:
+        report['dependency_inventory'] = dependency_inventory(entries, elf_records, server)
+    return report
 
 
-def verify_archive(raw):
+def verify_archive(raw, *, with_dependencies=False):
     """Verify exact compressed bytes and inspect a bounded in-memory inventory."""
     try:
         _require(type(raw) is bytes and len(raw) == ARCHIVE_BYTES, 'archive_size')
@@ -210,7 +219,7 @@ def verify_archive(raw):
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
             inflated = stream.read(MAX_INFLATED + 1)
         _require(0 < len(inflated) <= MAX_INFLATED, 'archive_inflated_budget')
-        inventory = _inspect(inflated)
+        inventory = _inspect(inflated, with_dependencies=with_dependencies)
         return {'schema_version': 1, 'scope': 'public_runtime_archive_only',
                 'runtime_tag': 'b11960', 'archive': ARCHIVE, 'archive_bytes': len(raw),
                 'archive_sha256': digest, 'archive_bytes_verified': True,
@@ -221,6 +230,8 @@ def verify_archive(raw):
                 'licence_approved': False, **AUTHORITY}
     except ArchiveError:
         raise
+    except ElfError:
+        raise ArchiveError('elf_dependency_inventory_unverified') from None
     except (OSError, ValueError, TypeError, EOFError, tarfile.TarError, KeyError, AttributeError, OverflowError):
         raise ArchiveError('archive_inventory_unverified') from None
 
@@ -235,7 +246,7 @@ def main():
     try:
         raw = download_archive()
         downloaded = True
-        report = verify_archive(raw)
+        report = verify_archive(raw, with_dependencies=True)
     except ArchiveError as error:
         report = {'schema_version': 1, 'scope': 'public_runtime_archive_only',
                   'reason': str(error), 'archive_bytes_verified': False,
