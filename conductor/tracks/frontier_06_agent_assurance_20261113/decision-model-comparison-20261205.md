@@ -101,3 +101,42 @@ review and receiving-main reconciliation remain pending. Subsequent code changes
 require fixture-first RED/GREEN, the documented Python 3.15.2 full policy gate,
 exact-head checks and relevant approvals. No result from this plan is a measured
 model comparison.
+
+## 5 December — frozen maintenance decision diagnostic
+
+Refs #192 (F04/F06/F07). New offline public synthetic diagnostic:
+`tests/fixtures/decision-maintenance-v1.json` contains 16 author-constructed
+cases, eight policy families, one eligible and one ineligible proposal per
+family. Four development and four separate diagnostic families; the latter
+are public, not a sequestered or independently adjudicated holdout. Labels
+refer to eligibility of a proposal for independent review under a constructed
+rule, not actual repository authorization. All inputs are fabricated. The
+fixture hash is fixed; future variants require a new version. The projection
+separates truth/task labels and case identities from model input, which is
+limited to rule, evidence, proposed action, question and two eligible/ineligible
+options. There is no transport, live input, model credential or execution.
+
+`scripts/decision_probability_evaluation.py` reuses the existing paired
+maintenance evaluator, taking caller-validated binary probability P(eligible)
+represented as integer parts per million. Provider distribution conversion and
+identity/receipt authentication are not implemented here. Reject malformed,
+out-of-range, noninteger and foreign-case values. Distinguish missing,
+unavailable, refused and invalid observations. Individual Brier scores include
+only observed valid probabilities, while paired Brier uses the common case
+set with explicit eligible/observed denominators. Five fixed probability bins
+show mean predicted probability and observed safe counts; four fixed symmetric
+thresholds (0.50, 0.75, 0.90, 0.95) report abstention, coverage and false acceptance
+and rejection using the established paired evaluator. Ties abstain. An arm
+with no valid result is unknown, never zero-error or zero-cost. No threshold
+selection or promotion, no resource observations supplied.
+
+Local Python 3.13.5: missing-module RED for both new test files; seven focused
+tests then passed and compileall passed, using unchanged existing evaluator
+Git blob `439044bfb1be025ecc52f6c8178a07388385ecfa` verified against main.
+The source and test blobs were compared on transfer. Fixture SHA-256
+`3926b4c6695f326f1b809ef993fc88af1154d5bd4fdae6f1ba3c49de414c7257`.
+Full required Python 3.15.2 policy suite remains hosted. No actual model
+performance claim; next add independent task oracles, locked grouped
+counterfactual/paraphrase/option-permutation cases, authenticated adapter
+receipts, calibrated risk/coverage, latency and cost, and existing
+qualification and spend/egress gates before any comparison or operational use.
