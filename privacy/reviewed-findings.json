@@ -1630,6 +1630,19 @@
         "https://github.com/edithatogo/repository-standards/blob/6ddc31f6adb73b1fb6ed182ac9d0210cd5455bb4/scripts/integration_model_benchmark.py#L12-L19",
         "https://github.com/edithatogo/repository-standards/blob/6ddc31f6adb73b1fb6ed182ac9d0210cd5455bb4/scripts/integration_model_benchmark.py#L36-L44"
       ]
+    },
+    {
+      "commit": "083d70ea2feebd5d526b174463c3cb3dea7d693a",
+      "path": "docs/plans/2026-02-25-rca-skill-implementation.md",
+      "rule_id": "generic-api-key",
+      "line": 2050,
+      "value_sha256": "390352f7ed2b39be5ffaedff2e6b0186d80701d0b8837f62f2ed7de04123ecab",
+      "reason": "The captured value is a Markdown template basename documented in this plan, not a credential. The generic rule begins in reference-placeholder prose and continues onto the next backticked filename. The immutable directory tree contains that exact filename, whose UTF-8 digest is the reviewed value digest.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rcagent/blob/083d70ea2feebd5d526b174463c3cb3dea7d693a/docs/plans/2026-02-25-rca-skill-implementation.md#L2050",
+        "https://github.com/edithatogo/rcagent/tree/083d70ea2feebd5d526b174463c3cb3dea7d693a/skills/rca-investigation/assets/templates/markdown",
+        "https://api.github.com/repos/edithatogo/rcagent/git/trees/ebb81c05423ea46d7243019f7f22056fb69afecb"
+      ]
     }
   ]
 }

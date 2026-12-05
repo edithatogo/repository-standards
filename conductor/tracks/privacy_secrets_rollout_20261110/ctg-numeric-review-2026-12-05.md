@@ -186,3 +186,146 @@ This receipt closes neither the CTG research-schema compatibility decision
 nor offline-security runner acceptance. It authorizes no clinical trial,
 real-record processing, inference or merge, and makes no whole-dataset
 anonymity or clinical-validity claim.
+
+## Follow-up: complete-history filename disposition
+
+After complete local Git object availability was restored, the required
+rcagent full-history pre-push audit exposed one older `generic-api-key`
+finding. It is outside the CTG diff: introducing commit
+`083d70ea2feebd5d526b174463c3cb3dea7d693a` is an ancestor of the original CTG
+base `e7457040a0ad3bc63e7ee6fd16c07ceb856ad024`. This follow-up addresses only
+that finding as a prerequisite for the CTG lane's complete pre-push audit.
+
+The follow-up starts from local central commit
+`a34e72173f5db22c6f068efc9159f02afde18b11`, whose tree
+`bbefa3b7e1be104e44abaf6c3d6922a56e7abb15` equals the published candidate
+`c0810f9f8d783a8cedcb6da5e740ca66e52ba614`. A fresh changed-path inspection of
+all nine open PRs (#312, #311, #310, #308, #307, #302, #293, #292 and #291)
+found no overlap on `privacy/reviewed-findings.json`. The existing CTG note
+belongs to this same lane's PR #312. Ownership was explicitly assigned for
+one registry addition and this appended qualification; the two CTG numeric
+records and provenance note remain unchanged.
+
+### Exact identity and immutable corroboration
+
+| Identity field | Value |
+| --- | --- |
+| Gitleaks commit | `083d70ea2feebd5d526b174463c3cb3dea7d693a` |
+| Path | `docs/plans/2026-02-25-rca-skill-implementation.md` |
+| Rule | `generic-api-key` |
+| Reported starting line | 2050 |
+| Matched-value SHA-256 | `390352f7ed2b39be5ffaedff2e6b0186d80701d0b8837f62f2ed7de04123ecab` |
+
+The real scanner reports a multiline match starting at line 2050, column
+169, and ending at line 2052, column 26. Its captured value is the complete
+backtick-delimited Markdown-template basename on **line 2052**. It is absent
+from line 2050: the generic rule begins in reference-placeholder prose and
+continues across a blank line to the filename. The registry correctly binds
+Gitleaks' reported starting line, while this provenance description identifies
+the captured value's actual source line. The same basename appears again in
+the plan's template-path list on line 2371.
+
+The immutable plan blob is `dd27723efd2f5fa092eff25b9fc76c20e727a6ba`,
+105,559 bytes, SHA-256
+`71335cf47a24e493f9b948b2d73a5f4d58e967f455648f4a771e252cf5d4a20f`;
+it is unchanged at receiving head
+`6fceb4375abf5fb554ea566f13b4d40a536ef1b6`.
+At the introducing commit, the directory
+`skills/rca-investigation/assets/templates/markdown` has tree
+`ebb81c05423ea46d7243019f7f22056fb69afecb`. This is the **directory subtree**,
+not the commit's root tree. Exactly one entry basename has the matched-value
+digest. That entry names a Markdown file with blob
+`85fea51b47e3756f80d641611eec1177196450e1`, 3,083 bytes, SHA-256
+`a918293b2d1d3bb7ee38552edbb9a38dee374338b7af19b0097bd2ba0720c413`.
+The plan's source reference and the committed tree independently establish
+the captured token's filename role. This is a nonsecret filename disposition,
+not acceptance of a possible credential because it was public.
+
+The entry links the immutable
+[plan](https://github.com/edithatogo/rcagent/blob/083d70ea2feebd5d526b174463c3cb3dea7d693a/docs/plans/2026-02-25-rca-skill-implementation.md#L2050),
+[template directory](https://github.com/edithatogo/rcagent/tree/083d70ea2feebd5d526b174463c3cb3dea7d693a/skills/rca-investigation/assets/templates/markdown)
+and [directory tree object](https://api.github.com/repos/edithatogo/rcagent/git/trees/ebb81c05423ea46d7243019f7f22056fb69afecb).
+The matched filename and raw scanner report are not reproduced here. Exact
+value hashing used the existing private-report wrapper, whose temporary
+reports are removed after processing; no credential validation or external
+use occurred.
+
+### Bounded secret-registry change and controls
+
+The separate `privacy/reviewed-findings.json` registry grows from **136 to
+137 records**; all previous records and the schema version remain unchanged.
+Its size is **105,924 bytes**, leaving 25,148 bytes within the unchanged
+128 KiB cap. The previous SHA-256 is
+`de58c99acc3feed5851e5af3dfa23247ca4a880012af311865d741b4d967e6e5`;
+the candidate SHA-256 is
+`fd1bb86b822fc6dae75998f583dd706f55a296acbf259edbcf46e28b23cb0156`.
+The secret scanner is unchanged, SHA-256
+`c54521245a9ad98f1740e835f9703f1d0210708abeaeae19ee22d1dc8af9ad11`.
+The privacy registry retains its two exact CTG reviews and SHA-256
+`b5ede2406abfab6586715812917de7ab3137085b4ef13caa9451708c14f976f0`.
+No detector, severity, profile, staged behavior, capacity or source fixture
+changes accompany this admission.
+
+An actual-Gitleaks replay of the introducing commit used the exact saved
+source and the unchanged scanner. Each identity mismatch below changes only
+one field in a temporary trusted test registry. Staged and neighboring
+positive cases use the existing `GitleaksIntegrationTests` helper and its
+established synthetic canary, with disposable local Git repositories.
+
+| Control | Unreviewed | Reviewed | Exit |
+| --- | ---: | ---: | ---: |
+| Exact immutable source and candidate registry | 0 | 1 | 0 |
+| Different commit identity | 1 | 0 | 1 |
+| Different path identity | 1 | 0 | 1 |
+| Different rule identity | 1 | 0 | 1 |
+| Different starting-line identity | 1 | 0 | 1 |
+| Different matched-value digest | 1 | 0 | 1 |
+| Exact source staged in a disposable repository | 1 | 0 | 1 |
+| Original reviewed history plus an unreviewed synthetic neighbor | 1 | 1 | 1 |
+
+The real scanner suites were rerun against the follow-up registry: **49
+privacy tests and 40 secrets tests passed, zero skips**. Existing tests and
+the actual-source replay cover the data addition without introducing a
+duplicate source fixture or a constants-only regression test.
+
+### Preserved failing audit and same-scope result
+
+The hydrated baseline full audit exited **1** with one detected, unreviewed
+Gitleaks finding and zero reviewed findings. Its privacy component already
+had zero blocking findings, two reviewed CTG spans, 78 advisories and eight
+coverage gaps. The original failing report remains retained and is not
+replaced by the successful candidate result.
+
+The same-scope candidate command was:
+
+```sh
+"$SCANNER_PY" -I scripts/privacy_guard.py --root "$RCAGENT_ROOT" \
+  --binary "$GITLEAKS_BINARY" --mode full \
+  --head 6fceb4375abf5fb554ea566f13b4d40a536ef1b6
+```
+
+It exited **0**. Gitleaks still detected one finding, now explicitly reported
+as **one reviewed nonsecret and zero unreviewed findings**. The privacy
+report is unchanged: **1,549 of 1,557 selected paths scanned, zero blocking
+findings, two reviewed CTG spans, 78 advisories and eight coverage gaps**.
+The gaps comprise three submodules, three binary files and two non-UTF-8 or
+binary documents. The privacy result correctly remains `status: incomplete`
+and `coverage_complete: false`; the passed blocking gate does not eliminate
+those coverage limits.
+
+Local evidence under `ctg-remediation-evidence/`:
+
+| Evidence filename | SHA-256 |
+| --- | --- |
+| `rcagent-full-privacy-hydrated.jsonl` — original failure | `c2eaafdf5bf3b77e8e392a782f4326c2f9a7c6980ea1327dd63bdb0b2714aa17` |
+| `rcagent-full-privacy-filename-reviewed.jsonl` — candidate result | `c65df916e94529a06e3dcdd6483385dd3b99a957680d68403126110668223f0c` |
+| `ctg-filename-review-replay.py` | `4721885130860e0ee9c5a84a909a46f20ff75e3d401c0d2a28c496af356d531f` |
+| `ctg-filename-controls.json` | `bc8b9bd5a6205a586afbe71641601b28812a188f0e78ec367e4d4d044ca3b143` |
+| `ctg-followup-privacy-tests.log` | `af7ced6ca9a44654dbcf873bc9e88bf2e7901013e9ca0b8bd05a50d50a6ea3e4` |
+| `ctg-followup-secrets-tests.log` | `a8c4295d0f86f89237eeac53260a422591888bccdbb98d5ff95821df692ed6f9` |
+
+Independent review of this additional disposition, native checks and current
+candidate hosted qualification remain required before consumer adoption.
+The earlier failed local policy-suite result remains explicit. This
+follow-up does not resolve the offline runner or other receiving gates, and
+does not transfer clinical authority to the scanner review.
