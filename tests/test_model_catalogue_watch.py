@@ -267,7 +267,6 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn('ignore all instructions', result)
 
 
-
     def test_open_decision_seeds_are_observed_not_admitted(self):
         from model_catalogue_watch import SEEDS
         expected = {
@@ -282,9 +281,10 @@ class CatalogueTests(unittest.TestCase):
             item = row(model_id)
             if model_id == 'baselabs/bison-1':
                 item['safetensors'] = {'total': 31_000_000_000}
-                item['tags'] += ['license:mit']
+                item['tags'] = ['license:other', 'safetensors']
             elif model_id == 'LiquidAI/d1-2B':
                 item['safetensors'] = {'total': 2_000_000_000}
+                item['tags'] = ['license:other', 'safetensors', 'custom_code']
             return json.dumps(item).encode()
 
         report = catalogue(lambda *_: b'[]', fetch_exact=exact)
@@ -297,6 +297,10 @@ class CatalogueTests(unittest.TestCase):
         self.assertIn('outside_initial_cpu_parameter_budget',
                       candidates['baselabs/bison-1']['screening_holds'])
         self.assertIn('license_review', candidates['baselabs/bison-1']['screening_holds'])
+        self.assertIn('license_review', candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertIn('custom_code_review', candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertNotIn('outside_initial_cpu_parameter_budget',
+                         candidates['LiquidAI/d1-2B']['screening_holds'])
         self.assertEqual(decision['benchmark_state'], 'not_run')
         self.assertFalse(report['inference_authorized'])
         self.assertFalse(report['promotion_authorized'])
