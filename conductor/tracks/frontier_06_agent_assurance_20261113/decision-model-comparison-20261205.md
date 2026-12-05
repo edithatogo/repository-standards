@@ -227,3 +227,38 @@ not the mistranscribed OID in both source and synthetic fixture. Correct
 both; retain failed receipt, no relaxed identity, size or LFS check.
 The repeated fixture pin error demonstrates why real metadata observation
 is necessary. Fresh full policy and native metadata results required.
+
+### Offline snapshot byte gate — 5 December
+
+Refs #192/#304/#306. #304 merged at
+`540179c4624b531818b450348af5fb8045f319c1`; all four exact-head workflows
+passed. Actual receiving [metadata run 47503548193](https://github.com/edithatogo/repository-standards/actions/runs/47503548193)
+succeeded. Artifact 15925672636 (938 bytes) was independently downloaded,
+SHA-256 `f036b06089e0625872b183b66e5b1a660dd2bf58e09a6ad11b55203d44cf9ff1`
+matches producer, and the receipt binds the receiving revision. Official
+Q4_0 LFS and runtime archive digest match prior StandardFlow pins; actual
+small documents match pinned Git blobs. Q8_0 publisher checksum observed,
+not an independently qualified pin. No weight or runtime archive bytes
+acquired; no authenticated attestation, rights approval or runtime admission.
+
+`scripts/decision_asset_snapshot.py` reuses the existing descriptor-relative
+no-follow path walk, file identity and streaming hash functions. The fixed
+snapshot contains only Q4_0 (1,049,617,728 bytes) and the b11960 Ubuntu x64
+archive (22,686,210 bytes), checked against the same existing manifest.
+Reject symlink ancestors/entries, traversal, hard links, missing/extra
+entries, wrong sizes/hashes, and changes during verification. Reopen the
+directory to check identity. No download, extraction, process launch or
+runtime load. Caller must preserve an exclusively controlled read-only
+view after verification; future mutation, archive member inventory,
+runtime dependency closure and native containment remain separate gates.
+Command for a later already-acquired snapshot:
+`PYTHONPATH=scripts python scripts/decision_asset_snapshot.py --snapshot /trusted/snapshot --revision <exact-source-sha>`.
+Output is value-limited JSON, not an authenticated receipt or grant.
+
+Hosted RED [47503619254/job 145622908496](https://github.com/edithatogo/repository-standards/actions/runs/47503619254/job/145622908496)
+on `890abd940a30e73dd1fcd976f9a2bd7c552560d8`: missing module as intended.
+Six new tests use real small synthetic files and patched test-only sizes/pins;
+actual asset size and SHA-256 verification has not occurred. Fresh full
+policy and review required. No new workflow, model execution, paid spend
+or operational authority; preserve #260 and all independent qualification
+gates.
