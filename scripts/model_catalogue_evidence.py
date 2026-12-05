@@ -347,7 +347,8 @@ def verify_catalogue(get, download, authenticate, *, registry, repository, repos
     try:
         free, free_digest, free_artifact = _verified_archive(get, download, authenticate, **context,
             name='free-router-catalogue', member='free-router-catalogue.json', describe=_free_readiness)
-        free.update(archive_sha256=free_digest, producer_attestation_verified=True, producer_run_verified=True)
+        free = {**free, 'archive_sha256': free_digest, 'producer_attestation_verified': True,
+                'producer_run_verified': True}
     except (ValueError, OSError, TypeError, RecursionError):
         # Preserve verified Hub evidence, but do not substitute unsigned or old free metadata.
         free_artifact = None

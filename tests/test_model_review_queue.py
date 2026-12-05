@@ -83,6 +83,18 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(result['role_comparators']['coding'][0]['advertised_free_on'], ['openrouter'])
         self.assertFalse(result['inference_authorized'])
 
+    def test_each_unavailable_provider_is_held_with_other_provider_eligible(self):
+        for provider in ('openrouter', 'kilo'):
+            for status in ('unavailable', 'invalid_catalogue'):
+                with self.subTest(provider=provider, status=status):
+                    data = free_fixture()
+                    data['providers'][provider] = {'status': status}
+                    data['all_catalogues_eligible'] = False
+                    result = free_router_review(data, started=START, uploaded=END, roles=ROLES)
+                    self.assertEqual(result['status'], 'partial_or_ineligible')
+                    self.assertEqual(result['providers'][provider], {'status': status})
+                    self.assertFalse(result['inference_authorized'])
+
     def test_forged_ambiguous_or_outside_window_report_is_refused(self):
         for mode in ('authority', 'aggregate', 'duplicate', 'paid', 'bool', 'unknown_status', 'window', 'count', 'schema'):
             with self.subTest(mode=mode):
