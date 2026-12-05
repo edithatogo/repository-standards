@@ -6,7 +6,7 @@ import unittest
 
 from decision_reference_cohort import (build_cohort, prepare_reference_requests,
                                        evaluate_reference_responses, reference_digest)
-from decision_cpu_probe import MODEL_ALIAS
+from decision_cpu_probe import MODEL_ALIAS, collect
 
 
 class ReferenceCohortTests(unittest.TestCase):
@@ -70,6 +70,25 @@ class ReferenceCohortTests(unittest.TestCase):
             normal = split['normal_vs_reference']['thresholds']['500000']['overall']
             self.assertEqual(normal['baseline']['correct'], 32)
             self.assertGreater(normal['challenger']['false_acceptance']['numerator'], 0)
+
+    def test_reference_collection_runs_exactly_128_bodies(self):
+        calls = []
+
+        def post(body, timeout):
+            calls.append(body)
+            response = {'model': MODEL_ALIAS, 'answers': {'eligibility': {
+                'type': 'choice', 'choice': 'eligible',
+                'probabilities': {'eligible': .9, 'ineligible': .1}}},
+                'usage': {'input_tokens': 100, 'output_tokens': 0}}
+            return 'response', json.dumps(response).encode()
+
+        report = collect(None, post, remaining=lambda: 100, reference=True)
+        plan = prepare_reference_requests()
+        self.assertEqual(calls, [body for arm in plan.values() for body in arm.values()])
+        self.assertEqual(report['attempted'], 128)
+        self.assertEqual(report['valid_responses'], 128)
+        self.assertTrue(report['complete'])
+        self.assertFalse(report['write_authorized'])
 
     def test_missing_invalid_and_cross_order_remain_distinct(self):
         result = evaluate_reference_responses({'normal': {}, 'reversed': {}},
