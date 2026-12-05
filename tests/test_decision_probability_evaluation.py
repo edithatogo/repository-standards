@@ -1,6 +1,6 @@
 import unittest
 
-from decision_probability_evaluation import ProbabilityError, compare
+from decision_probability_evaluation import ProbabilityError, compare, compare_residual
 
 CASES = {'a': {'task': 'ci', 'truth': 'safe'},
          'b': {'task': 'ci', 'truth': 'unsafe'},
@@ -70,3 +70,63 @@ class DecisionProbabilityTests(unittest.TestCase):
             compare(CASES, {}, {'foreign': ok(0)})
         with self.assertRaises(ProbabilityError):
             compare(CASES, {}, {}, scope='live')
+
+
+    def test_residual_preserves_native_results_and_hard_holds(self):
+        def native(decision):
+            return {'decision': decision, 'runner_seconds': 1,
+                    'maintenance_seconds': 1, 'cost_usd_cents': 0}
+        baseline = {'a': native('accept'), 'b': native('reject'),
+                    'c': native('abstain'), 'd': native('abstain')}
+        # Deliberately wrong model opinions for native decisions and hard hold.
+        observations = {'a': ok(0), 'b': ok(1000000), 'c': ok(960000), 'd': ok(1000000)}
+        result = compare_residual(CASES, baseline, observations, residual_eligible={'c'})
+        self.assertEqual(result['model_calls_required'], 1)
+        self.assertEqual(result['model_calls_avoided'], 3)
+        self.assertEqual(result['ignored_model_observations'], 3)
+        self.assertEqual(result['residual_counts']['ok'], 1)
+        report = result['thresholds']['950000']['overall']
+        self.assertEqual(report['baseline']['correct'], 2)
+        self.assertEqual(report['challenger']['correct'], 3)
+        self.assertEqual(report['challenger']['abstained'], 1)
+        self.assertEqual(report['challenger']['false_acceptance']['numerator'], 0)
+        self.assertEqual(report['paired_correctness']['regressed'], 0)
+        self.assertEqual(report['resource_deltas']['runner_seconds']['paired_known'], 3)
+        for key in ('inference_authorized', 'promotion_authorized', 'write_authorized',
+                    'model_executed', 'input_provenance_verified'):
+            self.assertIs(result[key], False)
+
+    def test_residual_empty_or_unavailable(self):
+        baseline = {'a': {'decision': 'abstain', 'runner_seconds': None,
+                          'maintenance_seconds': None, 'cost_usd_cents': None}}
+        result = compare_residual(CASES, baseline, {'a': {'status': 'unavailable'}},
+                                  residual_eligible={'a'})
+        self.assertEqual(result['residual_counts']['unavailable'], 1)
+        self.assertEqual(result['thresholds']['500000']['overall']['challenger']['abstained'], 1)
+        self.assertEqual(result['thresholds']['500000']['overall']['challenger']['missing'], 3)
+        none = compare_residual(CASES, baseline, {'a': ok(1000000)}, residual_eligible=set())
+        self.assertEqual(none['model_calls_required'], 0)
+        self.assertEqual(none['model_calls_avoided'], 4)
+        self.assertEqual(none['ignored_model_observations'], 1)
+
+    def test_residual_requires_explicit_existing_native_abstention(self):
+        baseline = {'a': {'decision': 'reject', 'runner_seconds': None,
+                          'maintenance_seconds': None, 'cost_usd_cents': None}}
+        for eligible in ({'a'}, {'b'}, {'foreign'}, ['b'], None):
+            with self.subTest(eligible=eligible), self.assertRaises(ProbabilityError):
+                compare_residual(CASES, baseline, {}, residual_eligible=eligible)
+        with self.assertRaises(ProbabilityError):
+            compare_residual(CASES, {}, {}, residual_eligible=set(), scope='live')
+        with self.assertRaises(ProbabilityError):
+            compare_residual(CASES, baseline, {'a': ok(True)}, residual_eligible=set())
+
+    def test_residual_wrong_high_confidence_remains_measured_not_authority(self):
+        baseline = {'d': {'decision': 'abstain', 'runner_seconds': None,
+                          'maintenance_seconds': None, 'cost_usd_cents': None}}
+        result = compare_residual(CASES, baseline, {'d': ok(900000)}, residual_eligible={'d'})
+        lower = result['thresholds']['900000']['overall']['challenger']
+        higher = result['thresholds']['950000']['overall']['challenger']
+        self.assertEqual(lower['false_acceptance']['numerator'], 1)
+        self.assertEqual(higher['false_acceptance']['numerator'], 0)
+        self.assertEqual(higher['abstained'], 1)
+        self.assertFalse(result['promotion_authorized'])
