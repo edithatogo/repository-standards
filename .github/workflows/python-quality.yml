@@ -6,7 +6,7 @@ on:
         type: string
         default: "3.15.2"
       type-checker:
-        description: none, mypy or pyright; installed by the repository test extra
+        description: none, mypy or pyright; installed from the tracked complete hash lock
         type: string
         default: none
       audit-public-dependencies:
@@ -58,11 +58,33 @@ jobs:
               # editable test extras or run an unqualified build backend.
               git ls-files --error-unmatch requirements-audit.txt >/dev/null
               [[ -f requirements-audit.txt && ! -L requirements-audit.txt ]]
-              grep -Eq '^[[:alnum:]_.-]+==[^[:space:]]+' requirements-audit.txt
-              if grep -Eq '^[[:space:]]*(-r|-c|--requirement|--constraint|--index-url|--extra-index-url|--find-links|--trusted-host|-e|--editable)' requirements-audit.txt; then
-                echo 'External requirements directives are not supported' >&2
-                exit 2
-              fi
+              # Pip permits direct source references even with --only-binary.
+              # Accept only exact named requirements with SHA-256 wheel hashes,
+              # never URLs, paths, environment expansion or pip option directives.
+              python -I -S - <<'PY'
+              import re
+              from pathlib import Path
+              raw = Path("requirements-audit.txt").read_text(encoding="utf-8")
+              if not raw.isascii() or any(ord(c) < 32 and c not in "\n\r\t" for c in raw):
+                  raise SystemExit("Unsupported dependency lock encoding")
+              count = 0
+              for row in re.sub(r"\\\r?\n", "", raw).splitlines():
+                  row = re.split(r"^\s*#|\s+#", row, maxsplit=1)[0].strip()
+                  if not row:
+                      continue
+                  requirement, *hashes = re.split(r"\s+--hash=", row)
+                  if (not re.fullmatch(
+                          r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:\[[A-Za-z0-9_,.-]+\])?"
+                          r"==[A-Za-z0-9][A-Za-z0-9!+._-]*(?:\s*;\s*[^@\\$#\r\n]+)?",
+                          requirement.strip())
+                          or re.search(r"\s+-", requirement)
+                          or not hashes
+                          or any(not re.fullmatch(r"sha256:[0-9a-f]{64}", h.strip()) for h in hashes)):
+                      raise SystemExit("Unsupported or unhashed dependency lock entry")
+                  count += 1
+              if not count:
+                  raise SystemExit("Empty dependency lock")
+              PY
               root="$(mktemp -d "$RUNNER_TEMP/python-quality.XXXXXXXX")"
               python -m venv "$root"
               "$root/bin/python" -m pip --isolated install --disable-pip-version-check \
