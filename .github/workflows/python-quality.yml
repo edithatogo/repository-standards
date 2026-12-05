@@ -67,6 +67,9 @@ jobs:
               raw = Path("requirements-audit.txt").read_text(encoding="utf-8")
               if not raw.isascii() or any(ord(c) < 32 and c not in "\n\r\t" for c in raw):
                   raise SystemExit("Unsupported dependency lock encoding")
+              if any(re.search(r"(^|\s)#", line) and line.rstrip().endswith("\\")
+                     for line in raw.splitlines()):
+                  raise SystemExit("Continued comments are not supported in dependency locks")
               count = 0
               for row in re.sub(r"\\\r?\n", "", raw).splitlines():
                   row = re.split(r"^\s*#|\s+#", row, maxsplit=1)[0].strip()
