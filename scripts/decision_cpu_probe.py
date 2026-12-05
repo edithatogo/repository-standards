@@ -11,11 +11,13 @@ import time
 from pathlib import Path
 
 from decision_native_batch import prepare_requests, evaluate_responses
+from decision_reference_cohort import prepare_reference_requests, evaluate_reference_responses
 from decision_native_choice import ChoiceError, MAX_RESPONSE_BYTES, normalize_response
 
 MODEL_ALIAS = 'liquid-d1-q4-research'
 PORT = 18883
 MAX_REQUESTS = 32
+REFERENCE_REQUESTS = 128
 MAX_SECONDS = 420
 EXPECTED_LIBRARIES = frozenset(('ld-linux-x86-64.so.2', 'libc.so.6', 'libcrypto.so.3',
                                'libgcc_s.so.1', 'libgomp.so.1', 'libm.so.6',
@@ -125,10 +127,12 @@ def post_local(body, timeout):
         connection.close()
 
 
-def collect(fixture, post, *, remaining):
-    """Exactly the received #305 request bytes; no adaptive calls or retries."""
-    plan = prepare_requests(fixture)
-    need(sum(map(len, plan.values())) == MAX_REQUESTS, 'fixture_request_budget')
+def collect(fixture, post, *, remaining, reference=False):
+    """Exactly one fixed research cohort; no adaptive calls or retries."""
+    need(type(reference) is bool, 'invalid_research_cohort')
+    plan = prepare_reference_requests() if reference else prepare_requests(fixture)
+    expected = REFERENCE_REQUESTS if reference else MAX_REQUESTS
+    need(sum(map(len, plan.values())) == expected, 'fixture_request_budget')
     records = {arm: {} for arm in plan}
     timings = []
     failures = 0
@@ -154,10 +158,11 @@ def collect(fixture, post, *, remaining):
             records[arm][key] = row
         if remaining() <= 0 or failures >= 3:
             break
-    result = evaluate_responses(fixture, records, expected_model=MODEL_ALIAS)
+    result = (evaluate_reference_responses(records, expected_model=MODEL_ALIAS) if reference
+              else evaluate_responses(fixture, records, expected_model=MODEL_ALIAS))
     valid = sum(row['observation']['status'] == 'ok' for arm in result['receipts'].values()
                 for row in arm.values())
-    return {'attempted': len(timings), 'valid_responses': valid, 'complete': valid == MAX_REQUESTS,
+    return {'attempted': len(timings), 'valid_responses': valid, 'complete': valid == expected,
             'request_elapsed_ms': timings, 'diagnostic': result,
             'promotion_authorized': False, 'write_authorized': False}
 
@@ -181,6 +186,9 @@ def wait_ready(process):
 
 def run(report):
     requirements = json.loads((ROOT / 'requirements.json').read_text())
+    reference = requirements.get('reference_cohort', False)
+    need(type(reference) is bool, 'invalid_research_cohort')
+    report['reference_cohort'] = reference
     report['isolation'] = isolation()
     need(all(report['isolation'].values()), 'isolation_unqualified')
     report['base_libraries'] = check_base(requirements['external_versions'])
@@ -213,7 +221,8 @@ def run(report):
             report['load_elapsed_ms'] = round((time.monotonic() - start) * 1000)
             report['runtime_ready'] = True
             deadline = time.monotonic() + MAX_SECONDS
-            report.update(collect(FIXTURE, post_local, remaining=lambda: deadline - time.monotonic()))
+            report.update(collect(FIXTURE, post_local, remaining=lambda: deadline - time.monotonic(),
+                                  reference=reference))
             report['actual_model_responses_observed'] = report['valid_responses'] > 0
             report['model_executed'] = report['actual_model_responses_observed']
         finally:

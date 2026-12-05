@@ -15,8 +15,10 @@ jobs:
   research:
     if: >-
       github.event.pull_request.head.repo.full_name == github.repository
-      && github.event.pull_request.head.ref == 'codex/f06-liquid-q4-research-20261205'
-      && github.event.label.name == 'run-liquid-q4-research'
+      && ((github.event.pull_request.head.ref == 'codex/f06-liquid-q4-research-20261205'
+      && github.event.label.name == 'run-liquid-q4-research')
+      || (github.event.pull_request.head.ref == 'codex/f06-liquid-reference-research-20261205'
+      && github.event.label.name == 'run-liquid-reference-research'))
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -31,6 +33,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_decision_cpu_research.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_decision_reference_cohort.py -v
       - name: Obtain exact official CPU base image
         run: |
           set -euo pipefail
@@ -38,13 +41,18 @@ jobs:
             timeout --kill-after=5 240 docker pull --platform linux/amd64 \
             docker.io/library/python@sha256:1e779b7cd34cfa31225685e16e8a09af62eebdc4901ad95e9858c4764338b596
       - name: Run one owner-authorised isolated synthetic research experiment
+        shell: bash
+        env:
+          REFERENCE_COHORT: ${{ github.event.label.name == 'run-liquid-reference-research' }}
         run: |
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          args=()
+          if [[ "$REFERENCE_COHORT" == 'true' ]]; then args+=(--reference-cohort); fi
           env -i PATH="$PATH" HOME="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
             timeout --kill-after=10 1180 python -B scripts/decision_cpu_research.py \
-            --revision "$GITHUB_SHA" --owner-research-run \
+            --revision "$GITHUB_SHA" --owner-research-run "${args[@]}" \
             > "$RUNNER_TEMP/liquid-q4-research.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
