@@ -222,3 +222,46 @@ Corrected exact tested blobs:
 Original exact-head CI and no-finding independent review are historical.
 Fresh hosted and independent current-head qualification plus native API
 readback remain necessary. No new authority.
+
+## 5 December 2026 — specialist decision seed increment
+
+Refs #192 and [comparison plan PR #297](https://github.com/edithatogo/repository-standards/pull/297).
+The existing anonymous Hub metadata producer gains two exact source seeds:
+`LiquidAI/d1-2B` and `baselabs/bison-1` for the existing decision role.
+No pinned revision is claimed until observed. Discovery is unqualified;
+Bison's 31B size is outside the initial CPU parameter budget, and the
+combined MIT/Apache-2.0 licence terms require separate review regardless
+of a single metadata tag. Hosted `liquid/d1.3-ultra` is not a Hub model
+identity and must not be substituted into this catalogue or free router.
+The paired hosted development path is separately proposed in
+[standards_check #205](https://github.com/edithatogo/standards_check/pull/205).
+
+Reuse existing bounded GETs, source-disposition accounting and signed
+readiness verifier. Two extra exact metadata requests only; no scheduler,
+workflow, role registry, inference, budget, paid route or mutation change.
+Update producer pins to exact changed source/test blobs; prior receipts
+are historical, and fresh independent review, full exact-head checks and
+receiving-main signed catalogue observation are required. Source:
+https://huggingface.co/LiquidAI/d1-2B ;
+https://huggingface.co/baselabs/bison-1 .
+
+Isolated Python 3.13.5 SEEDS-excerpt regression failed on both absent
+keys and passed after addition; full catalogue fixture regression added
+but not executed locally because the full checkout is unavailable.
+Actual source/test blobs: `4da6e88a2f9bdc446aa80ecefc8289605f20f5ca` and
+`8668a6d805b23acc968ac90aadf857fd5161dbec`. No runtime qualification or model promotion.
+
+### Review correction — 5 December 2026
+
+Hub metadata now directly observed for Bison `bf8350b2c59eb6c36e95d02a2af870aec18724a7`
+and Liquid d1-2B `8d1a2371d74692795ed438fef5c425f2978c80f0` (both licence:other;
+Liquid also custom_code). The signed discovery seed remains deliberately
+unpinned to observe change; admission and execution require independent exact
+revision and rights/runtime evidence. The test now represents the actual
+licence tags and checks both licence holds, Liquid custom-code hold and
+Bison's initial CPU size hold. Bison's publisher LICENSE/NOTICE distinguish
+MIT modifications and Apache-2.0 base; no licence or runtime admission.
+Source unchanged; test blob `20a0e23580d8ad146f464fa939bad186f62a61b3` and verifier updated together.
+Earlier green workflow [47491083639](https://github.com/edithatogo/repository-standards/actions/runs/47491083639)
+is historical; fresh exact-head suite, review and signed receiving evidence
+required. No local full-suite execution or model inference in this correction.
