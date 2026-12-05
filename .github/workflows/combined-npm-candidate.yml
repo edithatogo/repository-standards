@@ -1,0 +1,70 @@
+name: Combined npm security candidate
+on:
+  push:
+    branches: [security/combined-npm-candidate-20261205]
+    paths: ['.github/workflows/combined-npm-candidate.yml', 'security/offline-ai/provision/review_npm_candidate.py', 'security/offline-ai/provision/test_review_npm_candidate.py']
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/combined-npm-candidate-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.1'
+      - name: Generate a single combined public lock candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          provision="$GITHUB_WORKSPACE/security/offline-ai/provision"
+          cd "$provision"
+          python -m unittest -v test_review_npm_candidate
+          root="$RUNNER_TEMP/combined-npm-candidate"
+          mkdir -m 700 "$root"
+          cp promptfoo/package{,-lock}.json "$root/"
+          cd "$root"
+          npm pkg set overrides.mongoose=9.13.2 overrides.cross-spawn=7.1.1 overrides.minimatch=11.0.10
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --omit=dev --registry=https://registry.npmjs.org
+          printf '%s\n' "$GITHUB_SHA" > source-revision.txt
+          node --version > node-version.txt
+          npm --version > npm-version.txt
+          sha256sum package.json package-lock.json > CHECKSUMS.sha256
+          python - "$provision" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, sys.argv[1])
+          import prepare_vendor as prep
+          catalog = prep.read_json(Path(sys.argv[1]) / 'sources.json')
+          prep.validate_npm_lock(Path('package.json'), Path('package-lock.json'), catalog['promptfoo']['integrity'])
+          PY
+          npm ci --dry-run --ignore-scripts --omit=dev --no-audit --no-fund --json --registry=https://registry.npmjs.org > ci-dry-run.json
+          test ! -e node_modules
+          set +e
+          npm audit --omit=dev --ignore-scripts --json --registry=https://registry.npmjs.org > npm-audit.json
+          audit_status=$?
+          set -e
+          printf '%s\n' "$audit_status" > audit-exit.txt
+          sha256sum --check CHECKSUMS.sha256
+          python "$provision/review_npm_candidate.py" "$provision/promptfoo/package-lock.json" package-lock.json package.json > delta-review.json
+      - name: Retain unreviewed candidate even on a review hold
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: combined-npm-candidate
+          path: |
+            ${{ runner.temp }}/combined-npm-candidate/package.json
+            ${{ runner.temp }}/combined-npm-candidate/package-lock.json
+            ${{ runner.temp }}/combined-npm-candidate/*.json
+            ${{ runner.temp }}/combined-npm-candidate/*.txt
+            ${{ runner.temp }}/combined-npm-candidate/CHECKSUMS.sha256
+          if-no-files-found: error
+          retention-days: 7
