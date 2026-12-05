@@ -140,3 +140,40 @@ performance claim; next add independent task oracles, locked grouped
 counterfactual/paraphrase/option-permutation cases, authenticated adapter
 receipts, calibrated risk/coverage, latency and cost, and existing
 qualification and spend/egress gates before any comparison or operational use.
+
+### Native binary decision boundary — 5 December
+
+Refs #192/#300/#301/#303 and [models_lang #13](https://github.com/edithatogo/models_lang/pull/13).
+Prioritise the publisher Liquid d1-2B-GGUF revision
+`4a181094d1b6addfaa3a0956f78e7ab2aa406a0c`, text-only Q4_0 (1,049,617,728
+bytes), native llama.cpp b11960 `/v1/systemone`; reuse existing
+[StandardFlow historical CPU qualification](https://github.com/edithatogo/standards_check/blob/main/conductor/tracks/01-canonical-standard-pack/semantic-reconciliation-qualification.md),
+including run 45754736904/artifact 15087556116 and exact documented
+asset/runtime identities. Historical results were task-specific, not
+maintenance admission. Q8_0 comparison needs independently verified hash
+and quantisation parity. Publisher Joey setup requires CUDA and patched
+OneJev, not established CPU support. Retain it as a distinct candidate;
+do not infer ordinary GGUF or chat-completion equivalence.
+
+`scripts/decision_native_choice.py` is a pure offline request projection
+and native single-answer normalizer, covering the local publisher choice
+shape with optional confidence. Only the existing input view is projected:
+rule/evidence/proposal as JSON state, fixed named options, one question.
+The option permutation preserves label meanings; no truth or case IDs.
+The answer parser rejects duplicate keys, unsupported/extra fields,
+non-finite or out-of-range probabilities, excessive exponent/size,
+incomplete distribution, inconsistent confidence and non-argmax choice.
+A tied distribution is preserved for downstream abstention. Original
+decimal probabilities and raw-answer digest are retained; no renormalization.
+A one-ppm sum/confidence tolerance and round-half-even ppm projection are
+diagnostic choices, not a calibrated operational threshold. The module
+does not authenticate a provider/model or response-to-request association;
+those are required in a later trusted transport receipt. No network,
+credential, download, inference, admission or write authority.
+
+Hosted RED on test-only head `fcff4123f3c8031f3fa794f379fa3920c314935a`,
+[policy gate job 145612700424](https://github.com/edithatogo/repository-standards/actions/runs/47500337388/job/145612700424):
+expected missing-module error. New implementation follows that failing
+test. Require exact-head full policy, review and receiving readback.
+No real model result or new runtime receipt; preserve #260 containment
+and independent rights/runtime/egress/spend gates.
