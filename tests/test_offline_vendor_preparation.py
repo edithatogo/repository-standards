@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "security/offline-ai/provision"
 
@@ -41,6 +43,17 @@ class VendorPreparationTests(unittest.TestCase):
         for relative, expected in catalog["policy_inputs"].items():
             with self.subTest(relative=relative):
                 self.assertEqual(PREP.digest(ROOT / relative), expected)
+
+    def test_reviewed_npm_runtime_matches_both_qualification_paths(self):
+        review = PREP.read_json(HERE / "dependency-review.json")
+        expected = review["npm"]["node"]
+        for name in ("offline-image-qualification.yml", "reusable-ai-sec-pipeline.yml"):
+            with self.subTest(workflow=name):
+                workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
+                versions = [step["with"]["node-version"] for job in workflow["jobs"].values()
+                            for step in job.get("steps", ())
+                            if step.get("uses", "").startswith("actions/setup-node@")]
+                self.assertEqual(versions, [expected])
 
     def test_unqualified_python_patch_is_rejected_before_acquisition(self):
         for version in ((3, 15, 1), (3, 15, 3)):
