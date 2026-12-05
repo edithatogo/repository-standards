@@ -3,7 +3,7 @@ import json
 import unittest
 
 from decision_conflict_cohort import build_cohort, prepare_conflict_requests, evaluate_conflict_responses
-from decision_cpu_probe import MODEL_ALIAS
+from decision_cpu_probe import MODEL_ALIAS, collect
 
 
 class ConflictCohortTests(unittest.TestCase):
@@ -56,6 +56,26 @@ class ConflictCohortTests(unittest.TestCase):
         for field in ('model_executed', 'identity_verified', 'promotion_authorized',
                       'write_authorized', 'independent_labels_verified'):
             self.assertIs(result[field], False)
+
+
+    def test_existing_collector_calls_only_residual_proposals(self):
+        sent = []
+
+        def post(body, timeout):
+            sent.append(body)
+            response = json.dumps({'model': MODEL_ALIAS, 'answers': {'eligibility': {
+                'type': 'choice', 'choice': 'eligible',
+                'probabilities': {'eligible': .9, 'ineligible': .1}}},
+                'usage': {'input_tokens': 32, 'output_tokens': 0}}).encode()
+            return 'response', response
+
+        result = collect(None, post, remaining=lambda: 100, conflict=True)
+        plan = prepare_conflict_requests()
+        self.assertEqual(sent, [body for arm in plan.values() for body in arm.values()])
+        self.assertEqual(result['attempted'], 24)
+        self.assertEqual(result['valid_responses'], 24)
+        self.assertTrue(result['complete'])
+        self.assertFalse(result['write_authorized'])
 
 
 if __name__ == '__main__':
