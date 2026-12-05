@@ -17,7 +17,7 @@ def tree():
     return [
         {'type': 'file', 'path': Q4, 'oid': '00156aa0184e1c1df7136b422813bf672cf718ac',
          'size': 1049617728, 'lfs': {'oid': pins[Q4], 'size': 1049617728}},
-        {'type': 'file', 'path': Q8, 'oid': '49f77dd184a0e5e1261eaba0e839770c4aaa3989',
+        {'type': 'file', 'path': Q8, 'oid': '49f77dd184a0a5e1261eaba0e839770c4aaa3989',
          'size': 1846240576, 'lfs': {'oid': 'a' * 64, 'size': 1846240576}},
         {'type': 'file', 'path': 'README.md', 'oid': '78b682fba047d7c95f0f7a5990a88c58bbe2014e',
          'size': 6994},
