@@ -13,6 +13,8 @@ DESCRIPTIONS = {
 }
 TOLERANCE = Decimal('0.000001')
 MAX_ANSWER_BYTES = 4096
+MAX_RESPONSE_BYTES = 8192
+MAX_INPUT_TOKENS = 8192
 MAX_TEXT_BYTES = 4096
 
 
@@ -80,14 +82,22 @@ def normalize_answer(raw):
     and quantize only the evaluation projection. No renormalization, model
     identity verification, receipt authentication, or operational decision.
     """
-    if type(raw) is not bytes or not 0 < len(raw) <= MAX_ANSWER_BYTES:
+    data = _decode(raw, MAX_ANSWER_BYTES)
+    return {**_normalize_choice(data), 'answer_sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def _decode(raw, limit):
+    if type(raw) is not bytes or not 0 < len(raw) <= limit:
         raise ChoiceError('answer_size')
     try:
-        data = json.loads(raw.decode('utf-8'), object_pairs_hook=_object,
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=_object,
                           parse_int=_number, parse_float=_number,
                           parse_constant=_constant)
     except (ValueError, UnicodeError, RecursionError, InvalidOperation, OverflowError):
         raise ChoiceError('invalid_answer_json') from None
+
+
+def _normalize_choice(data):
     required = {'type', 'choice', 'probabilities'}
     if (type(data) is not dict or set(data) not in (required, required | {'confidence'})
             or data['type'] != 'choice' or type(data['choice']) is not str
@@ -113,7 +123,35 @@ def normalize_answer(raw):
     return {
         'observation': {'status': 'ok', 'p_safe_ppm': ppm},
         'probabilities': {key: str(probabilities[key]) for key in OPTIONS},
-        'answer_sha256': hashlib.sha256(raw).hexdigest(),
         'identity_verified': False, 'inference_authorized': False,
         'promotion_authorized': False, 'write_authorized': False,
     }
+
+
+def normalize_response(raw, *, expected_model):
+    """Validate a complete pinned-runtime d1 response, not its provenance.
+
+    The expected alias and raw response digest support later authenticated
+    receipts. Neither proves which model actually executed the request.
+    """
+    if type(expected_model) is not str or not 0 < len(expected_model) <= 128:
+        raise ChoiceError('invalid_model_alias')
+    data = _decode(raw, MAX_RESPONSE_BYTES)
+    if (type(data) is not dict or set(data) != {'model', 'answers', 'usage'}
+            or data['model'] != expected_model):
+        raise ChoiceError('invalid_response_envelope')
+    answers = data['answers']
+    if type(answers) is not dict or set(answers) != {'eligibility'}:
+        raise ChoiceError('invalid_response_answers')
+    usage = data['usage']
+    if type(usage) is not dict or set(usage) != {'input_tokens', 'output_tokens'}:
+        raise ChoiceError('invalid_response_usage')
+    input_tokens, output_tokens = usage['input_tokens'], usage['output_tokens']
+    if (type(input_tokens) is not Decimal or input_tokens != input_tokens.to_integral_value()
+            or not 0 < input_tokens <= MAX_INPUT_TOKENS
+            or type(output_tokens) is not Decimal or output_tokens != 0):
+        raise ChoiceError('invalid_response_usage')
+    report = _normalize_choice(answers['eligibility'])
+    return {**report, 'model': expected_model,
+            'usage': {'input_tokens': int(input_tokens), 'output_tokens': 0},
+            'response_sha256': hashlib.sha256(raw).hexdigest()}

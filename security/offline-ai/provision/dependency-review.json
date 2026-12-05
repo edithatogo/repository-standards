@@ -2,20 +2,20 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-12-02T06:13:24.214862+00:00",
-  "method": "automated-source-metadata-and-advisory-review",
+  "reviewed_at_utc": "2026-12-05T07:19:37Z",
+  "method": "native-npm-candidate-source-metadata-and-advisory-review",
   "review_scope": {
-    "npm": "Exact retained Promptfoo 0.125.1 root with the three recorded dependency PR deltas and same-major cross-spawn/ws security overrides.",
-    "python": "The unchanged Python/privacy source and advisory observations below are retained from the previous review; no new Python dependency resolution or model execution occurred."
+    "npm": "Combined native lock candidate; reviewed for isolated preparation only. Eight changed identities and three transitive major upgrades.",
+    "python": "Unchanged Python/privacy inputs and historical observations retained."
   },
   "previous_review": {
-    "policy_commit": "c1dbed53db94e0aaa8df1cdce7de886aa878b79c",
+    "policy_commit": "bfa46dff18c0e182e735c199c571f60e6f279087",
     "path": "security/offline-ai/provision/dependency-review.json",
-    "sha256": "b78adc58c61f5aa2eb56ddeb1dd62688e69800f7959f3f828420c1cef02a3197",
-    "git_blob_sha": "9dccd4fc0d98085aef340df8f83cbdd6a9f55d45",
-    "reviewed_at_utc": "2026-11-14T23:26:05+00:00",
-    "source_url": "https://github.com/edithatogo/repository-standards/blob/c1dbed53db94e0aaa8df1cdce7de886aa878b79c/security/offline-ai/provision/dependency-review.json",
-    "historical_evidence": "The previous recovered-candidate and hosted-candidate-confirmation records apply only to that immutable previous review."
+    "sha256": "699f596659598a93f6616ba2bd85bbb5397f86f6a16c7592a65a3dc26aadc2bc",
+    "git_blob_sha": "f9a09e0c2ef5c1f54637b4e7058d876f98df44df",
+    "reviewed_at_utc": "2026-12-02T06:13:24.214862+00:00",
+    "source_url": "https://github.com/edithatogo/repository-standards/blob/bfa46dff18c0e182e735c199c571f60e6f279087/security/offline-ai/provision/dependency-review.json",
+    "historical_evidence": "Previous review applies only to previous bytes."
   },
   "locked_inputs": {
     "security/offline-ai/provision/requirements.extra.lock": {
@@ -24,45 +24,34 @@
       "git_blob_sha": "6ecc9cc85858ac9064da5bf26043b7fc2cba1fb3"
     },
     "security/offline-ai/provision/promptfoo/package.json": {
-      "bytes": 358,
-      "sha256": "4064e55dbd6a150e0ec0bd6064deda7a9369a30a77b86d6eb41e3fd0bc3ead20",
-      "git_blob_sha": "302b46f84c9c9e5b45b5ee4af81570196ddb6098"
+      "bytes": 397,
+      "sha256": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
+      "git_blob_sha": "cd2dd0ee5e92b94fa8de654a804c7f364486943a"
     },
     "security/offline-ai/provision/promptfoo/package-lock.json": {
-      "bytes": 321198,
-      "sha256": "6d4a144fc82044d50c35c25b9d3c1c0508014b2f44e64c581dad83e4f646b281",
-      "git_blob_sha": "8e42e0f4dfd74eed6582802dd096f62b134270c8"
+      "bytes": 321200,
+      "sha256": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
+      "git_blob_sha": "590b999330244ac0954d124a01c120461bc23143"
     }
   },
   "source_pull_requests": [
     {
-      "base_sha": "c1dbed53db94e0aaa8df1cdce7de886aa878b79c",
-      "head_sha": "716dcc8a454cf869fb711ebce81db4b496307448",
-      "patch_sha256": "d66f1d7385af3973367a5449efeccd3bd377d154752a184f9cc541707d227aed",
-      "paths": [
-        "security/offline-ai/provision/promptfoo/package-lock.json",
-        "security/offline-ai/provision/promptfoo/package.json"
-      ],
-      "pr": 258
+      "pr": 291,
+      "base_sha": "6a2bf36a8319015c0db4681c6db22739e08b607f",
+      "head_sha": "22e8781dfa6c2d83e90dce5e1a78f46d4fb166de",
+      "disposition": "Observed security lead; combined lock independently generated, not a replay of moving bot branches."
     },
     {
-      "base_sha": "5b80bd331764d1cdfee3830ab80caeb63f6ac69f",
-      "head_sha": "701b8d506a76c3ccefe70babf2acb025d937bcd1",
-      "patch_sha256": "407493316e1784c9f9a27ddf376d2fc732f86d1311ae24081051eb66f369544a",
-      "paths": [
-        "security/offline-ai/provision/promptfoo/package-lock.json"
-      ],
-      "pr": 261
+      "pr": 292,
+      "base_sha": "368151f3d3537432b5222b243b8c538c1e642a0a",
+      "head_sha": "c80b9e2fffbe49d94af846292e4a9890fdce733f",
+      "disposition": "Observed security lead; combined lock independently generated, not a replay of moving bot branches."
     },
     {
-      "base_sha": "c1dbed53db94e0aaa8df1cdce7de886aa878b79c",
-      "head_sha": "7a407526b0669171380955ff1c2758f74e25dd77",
-      "patch_sha256": "647f2653b0f6c6171affa9a0d5d8820ad4390aea589c5b0c07013d5748eb42f0",
-      "paths": [
-        "security/offline-ai/provision/promptfoo/package-lock.json",
-        "security/offline-ai/provision/promptfoo/package.json"
-      ],
-      "pr": 264
+      "pr": 293,
+      "base_sha": "368151f3d3537432b5222b243b8c538c1e642a0a",
+      "head_sha": "bbf18cf0168e23eec0921b41944b4fef9f1f3069",
+      "disposition": "Observed security lead; combined lock independently generated, not a replay of moving bot branches."
     }
   ],
   "python": {
@@ -192,165 +181,206 @@
     "locked_package_entries": 662,
     "unique_releases": 602,
     "unique_releases_verified": 602,
-    "retained_verified_releases": 598,
-    "retained_identity_basis": "Each retained name/version/archive URL/SHA512 tuple equals the previous hash-bound reviewed lock; these are retained historical source checks, not fresh registry observations.",
+    "retained_verified_releases": 594,
+    "retained_identity_basis": "Exact retained identity and dependency/engine/licence metadata compared to previous reviewed lock; historical source observations retained.",
     "changed_releases_verified": [
       {
         "name": "cross-spawn",
-        "version": "7.1.0",
-        "source": "https://registry.npmjs.org/cross-spawn/7.1.0",
-        "observed_at_utc": "2026-12-02T06:06:34.814914+00:00",
-        "metadata_sha256": "7c5a06206f983084ae58a02ac1c2d910e13c3557c9f8002919ed8d396e6c29f3",
-        "integrity": "sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==",
-        "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
-        "git_head": "515dc55a97592a3d96745b8ed47d084baff00f1f",
+        "version": "7.1.1",
+        "previous_version": "7.1.0",
+        "path": "node_modules/cross-spawn",
+        "source": "https://registry.npmjs.org/cross-spawn/7.1.1",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "5d2b5b3c1c35e79115cb915bb816c407523b241d6d79c5190616099640721cc7",
+        "integrity": "sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==",
+        "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.1.tgz",
+        "license": "MIT",
         "engines": {
           "node": ">= 8"
         },
-        "dependencies": {
-          "which": "^2.0.1",
-          "path-key": "^3.1.0",
-          "shebang-command": "^2.0.0"
-        },
-        "main": "index.js",
-        "exports": null,
-        "license": "MIT",
         "verified": true,
-        "dependency_metadata_checks": {
-          "dependencies": true,
-          "optionalDependencies": true,
-          "peerDependencies": true,
-          "peerDependenciesMeta": true
-        },
-        "license_matches": true,
-        "recorded_engines_match": true
-      },
-      {
-        "name": "engine.io",
-        "version": "6.6.13",
-        "source": "https://registry.npmjs.org/engine.io/6.6.13",
-        "observed_at_utc": "2026-12-02T06:02:18.964569+00:00",
-        "metadata_sha256": "3e1afeb58a8e7530ecb33ab497029fced9f45d5e3a014a410d6819c5bcc99cf1",
-        "integrity": "sha512-KoGsH77uceU1N1dyTEYgHTsEk9aEpwraBlzGtgph/OiCX5v3S27h/uwqKi8K2QLxWNoHDKWE/jW0bWbQrwwSmQ==",
-        "resolved": "https://registry.npmjs.org/engine.io/-/engine.io-6.6.13.tgz",
-        "git_head": "563ba94b2a215fdee71e47e80be1290342dba0e3",
-        "engines": {
-          "node": ">=10.2.0"
-        },
-        "checks": {
-          "name": true,
-          "version": true,
-          "integrity": true,
-          "tarball": true
-        },
-        "verified": true,
-        "dependency_metadata_checks": {
-          "dependencies": true,
-          "optionalDependencies": true,
-          "peerDependencies": true,
-          "peerDependenciesMeta": true
-        },
-        "license_matches": true,
-        "recorded_engines_match": true
-      },
-      {
-        "name": "glob",
-        "version": "14.0.6",
-        "source": "https://registry.npmjs.org/glob/14.0.6",
-        "observed_at_utc": "2026-12-02T06:02:13.752067+00:00",
-        "metadata_sha256": "6534734646cfe087459d0e04a0e5db68d2f9aa24919db28059dcc2d03b40c519",
-        "integrity": "sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==",
-        "resolved": "https://registry.npmjs.org/glob/-/glob-14.0.6.tgz",
-        "git_head": "908e6169a79870d8694124f197f5aa052c6cfe2a",
-        "engines": {
-          "node": "18 || 20 || >=22"
-        },
-        "checks": {
-          "name": true,
-          "version": true,
-          "integrity": true,
-          "tarball": true
-        },
-        "verified": true,
-        "dependency_metadata_checks": {
-          "dependencies": true,
-          "optionalDependencies": true,
-          "peerDependencies": true,
-          "peerDependenciesMeta": true
-        },
-        "license_matches": true,
-        "recorded_engines_match": true
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
       },
       {
         "name": "minimatch",
-        "version": "11.0.8",
-        "source": "https://registry.npmjs.org/minimatch/11.0.8",
-        "observed_at_utc": "2026-12-02T06:02:22.292382+00:00",
-        "metadata_sha256": "67078f6f1d04a5938be67c62c33da19b241f698206af0bc79547884bf40d05f3",
-        "integrity": "sha512-nFQuYSTVrGvysVBps5Ih+0BdnYFN/Cj3C816r6+p7yK+FHrVLGE4O4N9AFwykrlNlvM2HYt+Rad1Uiro6h88Ig==",
-        "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.8.tgz",
-        "git_head": "35c928bb604f2a93fb8ee06bb8db5accefc3facb",
+        "version": "11.0.10",
+        "previous_version": "11.0.8",
+        "path": "node_modules/minimatch",
+        "source": "https://registry.npmjs.org/minimatch/11.0.10",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "400e8c8b3838fb72d61f424b4f78cfa91d350ee12bd49431dc10407251f4bd44",
+        "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+        "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+        "license": "BlueOak-1.0.0",
         "engines": {
           "node": "20 || >=22"
         },
-        "checks": {
-          "name": true,
-          "version": true,
-          "integrity": true,
-          "tarball": true
-        },
         "verified": true,
-        "dependency_metadata_checks": {
-          "dependencies": true,
-          "optionalDependencies": true,
-          "peerDependencies": true,
-          "peerDependenciesMeta": true
-        },
-        "license_matches": true,
-        "recorded_engines_match": true
-      }
-    ],
-    "reverified_retained_releases": [
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
+      },
       {
-        "name": "ws",
-        "version": "8.23.0",
-        "source": "https://registry.npmjs.org/ws/8.23.0",
-        "observed_at_utc": "2026-12-02T06:06:41.226840+00:00",
-        "metadata_sha256": "689697b6d96ccc36f6b216542be0130e90b37067dff0b40fdd6e1c7a9549cfce",
-        "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==",
-        "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.0.tgz",
-        "git_head": "d3872194f8f82e30732e6fbd89ea8cd4014b3474",
+        "name": "mongodb-connection-string-url",
+        "version": "7.0.3",
+        "previous_version": "7.0.2",
+        "path": "node_modules/mongodb-connection-string-url",
+        "source": "https://registry.npmjs.org/mongodb-connection-string-url/7.0.3",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "cf068d5d5fa32b0f56b8d256f2e5c2a05385d33f78221ad98fdeaf60ec65628f",
+        "integrity": "sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==",
+        "resolved": "https://registry.npmjs.org/mongodb-connection-string-url/-/mongodb-connection-string-url-7.0.3.tgz",
+        "license": "Apache-2.0",
         "engines": {
-          "node": ">=10.0.0"
+          "node": ">=20.19.0"
         },
-        "dependencies": null,
-        "main": "index.js",
-        "exports": {
-          ".": {
-            "import": "./wrapper.mjs",
-            "browser": "./browser.js",
-            "require": "./index.js"
-          },
-          "./package.json": "./package.json"
-        },
-        "license": "MIT",
         "verified": true,
-        "dependency_metadata_checks": {
-          "dependencies": true,
-          "optionalDependencies": true,
-          "peerDependencies": true,
-          "peerDependenciesMeta": true
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
+      },
+      {
+        "name": "mongoose",
+        "version": "9.13.2",
+        "previous_version": "9.12.1",
+        "path": "node_modules/mongoose",
+        "source": "https://registry.npmjs.org/mongoose/9.13.2",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "a6eaa46af85d65e63feda31abad2871fb47891d16aa011b5a5aa452acc79d783",
+        "integrity": "sha512-feQdih/gpEsJmbsI/DkC8hHj6Fmh+HAh4ll7nezQx4eiKctKl8Yr6aQnDyQpsWDxCwbA3r/V5mr5vHEWfuwtqA==",
+        "resolved": "https://registry.npmjs.org/mongoose/-/mongoose-9.13.2.tgz",
+        "license": "MIT",
+        "engines": {
+          "node": ">=20.19.0"
         },
-        "license_matches": true,
-        "recorded_engines_match": true
+        "verified": true,
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
+      },
+      {
+        "name": "mongodb",
+        "version": "7.9.1",
+        "previous_version": "7.8.0",
+        "path": "node_modules/mongoose/node_modules/mongodb",
+        "source": "https://registry.npmjs.org/mongodb/7.9.1",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "5194808e22ad5b167e230b546ede79008c6cc8592ea261ea312198dfc59eeaf0",
+        "integrity": "sha512-OWtk/bcf8tx4Qe6lB8OsMksOwGGhC2FH+zl5UNwE+L7uz2VQDhCcnJThAvInEaBrEDaSsUWlMRbuFR4/TjF44w==",
+        "resolved": "https://registry.npmjs.org/mongodb/-/mongodb-7.9.1.tgz",
+        "license": "Apache-2.0",
+        "engines": {
+          "node": ">=20.19.0"
+        },
+        "verified": true,
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
+      },
+      {
+        "name": "tr46",
+        "version": "6.0.0",
+        "previous_version": "5.1.1",
+        "path": "node_modules/tr46",
+        "source": "https://registry.npmjs.org/tr46/6.0.0",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "b84a5d096e47591d7539acd0622c8ea8f51d1e250733e13a24c4ff736748ddf1",
+        "integrity": "sha512-bLVMLPtstlZ4iMQHpFHTR7GAGj2jxi8Dg0s2h2MafAE4uSWF98FC/3MomU51iQAMf8/qDUbKWf5GxuvvVcXEhw==",
+        "resolved": "https://registry.npmjs.org/tr46/-/tr46-6.0.0.tgz",
+        "license": "MIT",
+        "engines": {
+          "node": ">=20"
+        },
+        "verified": true,
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
+      },
+      {
+        "name": "webidl-conversions",
+        "version": "8.0.1",
+        "previous_version": "7.0.0",
+        "path": "node_modules/webidl-conversions",
+        "source": "https://registry.npmjs.org/webidl-conversions/8.0.1",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "ccb22db9602d635b4ff1cc602fd927f18a8b8d32ff01c5f94a8b5694f68788fc",
+        "integrity": "sha512-BMhLD/Sw+GbJC21C/UgyaZX41nPt8bUTg+jWyDeg7e7YN4xOM05YPSIXceACnXVtqyEw/LMClUQMtMZ+PGGpqQ==",
+        "resolved": "https://registry.npmjs.org/webidl-conversions/-/webidl-conversions-8.0.1.tgz",
+        "license": "BSD-2-Clause",
+        "engines": {
+          "node": ">=20"
+        },
+        "verified": true,
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
+      },
+      {
+        "name": "whatwg-url",
+        "version": "15.1.0",
+        "previous_version": "14.2.0",
+        "path": "node_modules/whatwg-url",
+        "source": "https://registry.npmjs.org/whatwg-url/15.1.0",
+        "observed_at_utc": "2026-12-05T07:16:15.057196+00:00",
+        "canonical_metadata_sha256": "f0087944c900a0b4d03c83c95e08a5990cf4588da54a57c1e16201ffa32aae7e",
+        "integrity": "sha512-2ytDk0kiEj/yu90JOAp44PVPUkO9+jVhyf+SybKlRHSDlvOOZhdPIrr7xTH64l4WixO2cP+wQIcgujkGBPPz6g==",
+        "resolved": "https://registry.npmjs.org/whatwg-url/-/whatwg-url-15.1.0.tgz",
+        "license": "MIT",
+        "engines": {
+          "node": ">=20"
+        },
+        "verified": true,
+        "metadata_fields_matched": [
+          "dependencies",
+          "optionalDependencies",
+          "peerDependencies",
+          "peerDependenciesMeta",
+          "engines",
+          "license"
+        ]
       }
     ],
+    "reverified_retained_releases": [],
     "registry_checks": [
-      "exact name and version",
-      "exact dist.integrity SHA512",
-      "exact dist.tarball HTTPS origin",
-      "dependency, optional-dependency and peer metadata",
-      "license and recorded engine metadata"
+      "exact release identity and dist integrity/tarball",
+      "dependencies, optionalDependencies, peerDependencies, peerDependenciesMeta, engines and licence"
     ],
     "source_endpoint": "https://registry.npmjs.org/{name}/{version}",
     "ci_dry_run": {
@@ -360,43 +390,12 @@
       "selected_linux_packages": 598,
       "node_modules_created": false,
       "locked_inputs_unchanged": true,
-      "observed_at_utc": "2026-12-02T06:10:07.858678+00:00",
-      "command": [
-        "npm",
-        "ci",
-        "--dry-run",
-        "--ignore-scripts",
-        "--omit=dev",
-        "--no-audit",
-        "--no-fund",
-        "--json",
-        "--registry=https://registry.npmjs.org"
-      ],
-      "stdout_sha256": "5bb0c5b808f11a0c98edcdc78c16cdd6ee23c817ae0c8fe10a965e61a8f603af",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "stdout_sha256": "d903597b90401fe52558666c863fbf4cf33f5ad371831f889d5a7c906007b76c",
+      "stdout_format": "npm text prefix followed by JSON summary",
+      "include_optional": true
     },
-    "audit_before": {
-      "info": 0,
-      "low": 0,
-      "moderate": 0,
-      "high": 4,
-      "critical": 3,
-      "total": 7
-    },
-    "audit_before_scope": "Combined PRs 258, 261 and 264, before the additional cross-spawn and nested ws fixes; counts are vulnerable package records from two distinct advisories.",
-    "audit_before_evidence": {
-      "observed_at_utc": "2026-12-02T06:03:14.485246+00:00",
-      "command": [
-        "npm",
-        "audit",
-        "--omit=dev",
-        "--ignore-scripts",
-        "--json",
-        "--registry=https://registry.npmjs.org"
-      ],
-      "exit_code": 1,
-      "stdout_sha256": "2c255f4a0e269485e9eac7cdb5f6630c29653021dc5bbf70b7fc7acf6b11b9d7"
-    },
+    "audit_before": null,
+    "audit_before_scope": "No same-run before audit; previous review historical.",
     "audit_after": {
       "info": 0,
       "low": 0,
@@ -406,71 +405,122 @@
       "total": 0
     },
     "audit_after_evidence": {
-      "observed_at_utc": "2026-12-02T06:10:07.859130+00:00",
-      "command": [
-        "npm",
-        "audit",
-        "--omit=dev",
-        "--ignore-scripts",
-        "--json",
-        "--registry=https://registry.npmjs.org"
-      ],
       "exit_code": 0,
-      "certificate_validation": true,
-      "locked_inputs_unchanged": true,
       "stdout_sha256": "66b3aeb409558ba89e2700e01f19002ca31746dbf3a4f6ea8a09cefa737d8f72",
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      "locked_inputs_unchanged": true,
+      "source_run": 47514030006
     },
     "advisory_dispositions": [
       {
-        "name": "cross-spawn",
-        "previous_version": "7.0.6",
-        "pinned_version": "7.1.0",
-        "disposition": "fixed-version-pinned",
+        "name": "mongoose",
+        "previous_version": "9.12.1",
+        "pinned_version": "9.13.2",
+        "disposition": "fixed-version-pinned-for-preparation",
         "advisories": [
-          {
-            "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
-            "title": "cross-spawn: Command injection on Windows when spawning batch files",
-            "severity": "critical"
-          }
+          "https://github.com/advisories/GHSA-25v4-hrwm-qj9f",
+          "https://github.com/advisories/GHSA-xfcm-rmv3-crmq"
         ],
-        "applicability": "The primary advisory excludes non-Windows platforms; the fixed same-major release is pinned without claiming the vulnerable package is fixed merely because the current target is Linux.",
-        "primary_release": "https://github.com/moxystudio/node-cross-spawn/releases/tag/v7.1.0"
+        "fixed_floor": "9.12.2"
       },
       {
-        "name": "ws",
-        "previous_version": "8.21.3",
-        "pinned_version": "8.23.0",
-        "disposition": "fixed-version-pinned-and-vulnerable-nested-copies-removed",
+        "name": "cross-spawn",
+        "previous_version": "7.1.0",
+        "pinned_version": "7.1.1",
+        "disposition": "fixed-version-pinned-for-preparation",
         "advisories": [
-          {
-            "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
-            "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
-            "severity": "high"
-          }
+          "https://github.com/advisories/GHSA-w3gc-668g-rf8f"
         ],
-        "affected_previous_paths": [
-          "node_modules/engine.io-client/node_modules/ws",
-          "node_modules/socket.io-adapter/node_modules/ws"
+        "applicability": "Windows-specific advisory; explicit cross-platform pin."
+      },
+      {
+        "name": "minimatch",
+        "previous_version": "11.0.8",
+        "pinned_version": "11.0.10",
+        "disposition": "maintainer-fixed-version-pinned-for-preparation",
+        "advisories": [
+          "https://github.com/advisories/GHSA-3924-r96c-gp9w"
         ],
-        "primary_release": "https://github.com/websockets/ws/releases/tag/8.23.0"
+        "applicability": "Maintainer advisory may not yet be enumerated by npm audit."
       }
     ],
-    "compatibility_review": "Promptfoo remains 0.125.1. All changed releases stay within their existing major versions, and Node 24 satisfies their published engines. cross-spawn retains its main entry point and dependency set; its documented argument changes concern cmd.exe on Windows, plus a shebang file-descriptor fix. ws retains its main/conditional exports, dependency/peer metadata and Node engine, adding bounded automatic pong buffering. The existing top-level ws 8.23.0 now also serves engine.io-client and socket.io-adapter. Explicit overrides replace @opencode-ai/sdk’s exact cross-spawn 7.0.6 and those parents’ ws ~8.21.0 constraints. The final native script-disabled dry run and advisory audit pass. Actual Promptfoo/native-module/image controls remain required; source review does not qualify their runtime behavior.",
+    "compatibility_review": "Promptfoo stays 0.125.1. Mongoose 9.13.2 requires MongoDB ~7.9; mongodb-connection-string-url 7.0.3 requires whatwg-url ^15.0.1, which requires tr46 ^6 and webidl-conversions ^8. These three transitive major updates need runtime qualification. Original source metadata was reviewed on Node 24.22.1. Exact unchanged manifest/lock dry run and audit independently rechecked on target Node 24.22.3 and npm 11.19.1; 598 selected Linux packages, zero reported advisories, no installation or lifecycle scripts. Both hosted image preparation paths now use this reviewed target Node version. Native structural lock validation, metadata review, dry run and audit passed; image, native modules, SBOM, vulnerability disposition and consumer acceptance remain open.",
     "compatibility_sources": [
-      "https://github.com/moxystudio/node-cross-spawn/compare/v7.0.6...v7.1.0",
-      "https://github.com/websockets/ws/compare/8.21.3...8.23.0",
-      "https://registry.npmjs.org/cross-spawn/7.1.0",
-      "https://registry.npmjs.org/ws/8.23.0",
-      "https://registry.npmjs.org/engine.io/6.6.13",
-      "https://registry.npmjs.org/glob/14.0.6",
-      "https://registry.npmjs.org/minimatch/11.0.8"
-    ]
+      "https://registry.npmjs.org/cross-spawn/7.1.1",
+      "https://registry.npmjs.org/minimatch/11.0.10",
+      "https://registry.npmjs.org/mongodb-connection-string-url/7.0.3",
+      "https://registry.npmjs.org/mongoose/9.13.2",
+      "https://registry.npmjs.org/mongodb/7.9.1",
+      "https://registry.npmjs.org/tr46/6.0.0",
+      "https://registry.npmjs.org/webidl-conversions/8.0.1",
+      "https://registry.npmjs.org/whatwg-url/15.1.0"
+    ],
+    "original_source_review_runtime": {
+      "node": "24.22.1",
+      "npm": "11.19.1",
+      "source_run": 47493095527,
+      "scope": "Original lock generation, registry metadata and dry-run/audit observations",
+      "ci_dry_run": {
+        "passed": true,
+        "scripts_enabled": false,
+        "omit": "dev",
+        "selected_linux_packages": 598,
+        "node_modules_created": false,
+        "locked_inputs_unchanged": true,
+        "stdout_sha256": "077a392addec52977942a7ec2f1f9c263bfcc2e6f9a4981a728ec6d0adb934d0",
+        "stdout_format": "npm text prefix followed by JSON summary"
+      },
+      "audit_after": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "audit_after_evidence": {
+        "exit_code": 0,
+        "stdout_sha256": "66b3aeb409558ba89e2700e01f19002ca31746dbf3a4f6ea8a09cefa737d8f72",
+        "locked_inputs_unchanged": true,
+        "source_run": 47493095527
+      }
+    }
   },
   "qualification": {
     "real_vendor_preparation": false,
     "image": false,
     "model": false,
     "runner": false
+  },
+  "candidate_evidence": {
+    "run_id": 47493095527,
+    "artifact_id": 15920678734,
+    "source_revision": "f8cb95d2951a692059b6e58a02e28e8dda7f57d9",
+    "archive_sha256": "ae6dafd09202a4e272008ab2964af7c79dcf89695350fc8d0452cea50d2b8752",
+    "delta_review_sha256": "8b2fa73c9d33be7e3e4c10c26adb2df4abbbd752a8ef0359ca2398f1c8d2c536",
+    "helper_blob": "89feedc820316d9409bd239bea0a49f75443ad74",
+    "test_blob": "3709688b58f71b47abc988ead2f4d5a428c77d02",
+    "archive_hash_independently_verified": true,
+    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47493095527"
+  },
+  "target_runtime_evidence": {
+    "run_id": 47514030006,
+    "job_id": 145655446368,
+    "run_attempt": 1,
+    "artifact_id": 15929508840,
+    "source_revision": "e356045dad9db9859c5be2798ea688ba705914d9",
+    "candidate_revision": "a1ada42f57d9b9c6ed65253f8eaf897140d75a00",
+    "observed_at_utc": "2026-12-05T11:21:34Z",
+    "archive_sha256": "935c071cf5a294ea829b56ca8eb39a6a599ac6b96ca84f502e34d3d42cc10654",
+    "receipt_sha256": "6603062c6db7602eba59e81bd741df218b96bcb9f747efb761645a4b64556498",
+    "manifest_sha256": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
+    "lock_sha256": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
+    "archive_hash_independently_verified": true,
+    "scope": "Exact lock dry-run/audit only; no source metadata re-review, native installation, image, runner or deployment claim",
+    "prior_failed_probe": {
+      "run_id": 47513883473,
+      "artifact_id": 15930381015,
+      "archive_sha256": "3d9403769242c1890faf63c849dd2ba9e4c57b28769d5b4fdd4be1a36dc48f10",
+      "reason": "npm rejected identical user and global config paths before either check ran"
+    }
   }
 }
