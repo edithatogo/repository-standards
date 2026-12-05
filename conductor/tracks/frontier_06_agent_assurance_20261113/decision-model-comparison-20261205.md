@@ -177,3 +177,96 @@ expected missing-module error. New implementation follows that failing
 test. Require exact-head full policy, review and receiving readback.
 No real model result or new runtime receipt; preserve #260 containment
 and independent rights/runtime/egress/spend gates.
+
+### Exact CPU asset metadata preflight — 5 December
+
+Refs #192/#303/#304 and models_lang #13. Reuse the earlier StandardFlow
+CPU receipt and its two existing reviewed SHA-256 values in
+`tooling/decision-native-assets.sha256`. Observe only the exact publisher
+Hub revision `4a181094d1b6addfaa3a0956f78e7ab2aa406a0c`, the Q4_0 LFS
+pointer and size, the Q8_0 file and pointer metadata, exact README/LICENSE
+Git blob identities and actual bounded small-file bytes, and the official
+llama.cpp b11960 Ubuntu x64 release asset metadata and digest.
+Q8_0 has no independently reviewed SHA-256 pin here: retain any valid
+publisher-advertised digest separately, not as independently pinned or
+verified weight bytes. No fetch of any weight, archive or executable.
+
+Reuse the existing NLI metadata decoder, small-file Git blob verifier and
+bounded public Hub transport, plus bounded fixed-URL anonymous GitHub API
+GET. Strict model/revision/access, format, sizes, LFS identity, document
+identity and archive release/name/URL/digest checks; provider failures
+remain independent and non-passing. Fixed diagnostic codes, no raw
+provider content or credentials in receipts. The path-limited
+`Decision asset metadata preflight` workflow runs only for same-repository
+PRs, relevant main changes or manual main dispatch, ordinary public CPU
+runner, read-only repository permission and scrubbed environment; no
+schedule and no duplicate full unit-suite run in that job.
+
+Hosted RED at `8810412c2658956a06f2c123fba4f2365086ec3a`,
+[policy job 145620268002](https://github.com/edithatogo/repository-standards/actions/runs/47502766219/job/145620268002):
+expected missing-module failure. New implementation and tests follow;
+full exact-head policy and actual native metadata canary remain required.
+A metadata success is not an authenticated artifact receipt, actual bytes,
+licence or runtime clearance. LFM Open License v1.0 is conditional; its
+commercial-use and entity threshold require use-specific review (not
+inferred from public availability or a personal account). No execution,
+admission, paid spend, egress of case content, writer or promotion.
+Preserve #260 containment. Next obtain independently authenticated
+asset/runtime and rights evidence, qualify download-only verification and
+then isolated native load/cleanup/readout parity; do not bypass gates.
+
+Native adverse observation: [metadata run 47503174882](https://github.com/edithatogo/repository-standards/actions/runs/47503174882)
+failed exit 2. Independently downloaded ZIP artifact 15925637200,
+578 bytes, SHA-256
+`093de571bece804eb3df194801868dabe240915a7ecdfd889c85ce2f590aadc0`
+matches the producer. The official b11960 archive metadata independently
+matched the existing digest; observed archive size 22,686,210 bytes.
+The Hub model check held on asset_identity_or_size. Re-read exact publisher
+tree: Q8_0 Git blob OID `49f77dd184a0a5e1261eaba0e839770c4aaa3989`,
+not the mistranscribed OID in both source and synthetic fixture. Correct
+both; retain failed receipt, no relaxed identity, size or LFS check.
+The repeated fixture pin error demonstrates why real metadata observation
+is necessary. Fresh full policy and native metadata results required.
+
+### Offline snapshot byte gate — 5 December
+
+Refs #192/#304/#306. #304 merged at
+`540179c4624b531818b450348af5fb8045f319c1`; all four exact-head workflows
+passed. Actual receiving [metadata run 47503548193](https://github.com/edithatogo/repository-standards/actions/runs/47503548193)
+succeeded. Artifact 15925672636 (938 bytes) was independently downloaded,
+SHA-256 `f036b06089e0625872b183b66e5b1a660dd2bf58e09a6ad11b55203d44cf9ff1`
+matches producer, and the receipt binds the receiving revision. Official
+Q4_0 LFS and runtime archive digest match prior StandardFlow pins; actual
+small documents match pinned Git blobs. Q8_0 publisher checksum observed,
+not an independently qualified pin. No weight or runtime archive bytes
+acquired; no authenticated attestation, rights approval or runtime admission.
+
+`scripts/decision_asset_snapshot.py` reuses the existing descriptor-relative
+no-follow path walk, file identity and streaming hash functions. The fixed
+snapshot contains only Q4_0 (1,049,617,728 bytes) and the b11960 Ubuntu x64
+archive (22,686,210 bytes), checked against the same existing manifest.
+Reject symlink ancestors/entries, traversal, hard links, missing/extra
+entries, wrong sizes/hashes, and changes during verification. Reopen the
+directory to check identity. No download, extraction, process launch or
+runtime load. Caller must preserve an exclusively controlled read-only
+view after verification; future mutation, archive member inventory,
+runtime dependency closure and native containment remain separate gates.
+Command for a later already-acquired snapshot:
+`PYTHONPATH=scripts python scripts/decision_asset_snapshot.py --snapshot /trusted/snapshot --revision <exact-source-sha>`.
+Output is value-limited JSON, not an authenticated receipt or grant.
+
+Hosted RED [47503619254/job 145622908496](https://github.com/edithatogo/repository-standards/actions/runs/47503619254/job/145622908496)
+on `890abd940a30e73dd1fcd976f9a2bd7c552560d8`: missing module as intended.
+Six new tests use real small synthetic files and patched test-only sizes/pins;
+actual asset size and SHA-256 verification has not occurred. Fresh full
+policy and review required. No new workflow, model execution, paid spend
+or operational authority; preserve #260 and all independent qualification
+gates.
+
+### Native response and paired order evaluation — 5 December
+
+Refs #192/#303/#305/#306, with #307 separately owning archive acquisition. #306 merged at `0abaedc7a41712cc4e4d9e78959b155b4142e2b1` after three successful hosted workflows, ten check runs and exact-head automated review without findings. No actual weight-byte verification or runtime admission. #305 original head `e533fbb46685acfe17c6f5b60e3fd3c5cbe4a646` passed three hosted workflows (policy run 47503188447, privacy 47503188449, lint 47503188432). Receive #304/#306 current main with their exact files; preserve the prior response normalizer/test blobs. No overlap with the active #307 path set.
+
+Native b11960 server response format was checked against [the exact runtime source](https://github.com/ggml-org/llama.cpp/blob/b11960/tools/server/server-context.cpp) and [decision implementation](https://github.com/ggml-org/llama.cpp/blob/b11960/tools/server/server-decision.cpp). The complete-envelope parser verifies the expected model alias claim, single answer, bounded positive input-token count, zero output tokens and exact raw envelope digest, without claiming authenticated identity. It reuses the existing decimal choice normalizer. The new batch adapter projects the existing 16 frozen cases into exactly 32 request bodies (normal and reversed criteria order) with preserved wire ordering; no labels or case IDs in the request body. The transport remains external and held. Score only supplied records bound to their exact expected request digest, retain distinct invalid/refused/unavailable/missing dispositions, raw response hash, native probability and reported usage. The digest association is only caller-supplied, not authenticated. Reuse existing probability diagnostics separately by development/diagnostic split, comparing order arms (not a native policy baseline); report paired denominators, flips across 0.5, tie transitions and absolute probability shifts. No inference or promotion. Native runtime must establish whether wire-order changes are actually reflected in its option processing. All resource/cost measures and external provenance stay unverified.
+
+Local Python 3.13.5: exact four dependency source blobs and frozen fixture SHA-256 reproduced; RED missing batch module, GREEN four focused batch tests including real fixture, reversed binding mismatch, incomplete pairs, and failure/identity controls. New tested source/test blobs `21011b8a0f842a44ccd68705715528737c87fc53` and `523428d270421be2a2c48990a6ff4fea68e396bb`. Full required hosted suite, independent review and receiving validation pending. No new workflow, model loading, credential, spend, deployment or source writer. The 16 author-constructed examples are development diagnostics, not independent safety evidence.
