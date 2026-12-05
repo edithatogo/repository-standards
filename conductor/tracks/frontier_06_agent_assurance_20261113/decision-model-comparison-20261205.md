@@ -177,3 +177,40 @@ expected missing-module error. New implementation follows that failing
 test. Require exact-head full policy, review and receiving readback.
 No real model result or new runtime receipt; preserve #260 containment
 and independent rights/runtime/egress/spend gates.
+
+### Exact CPU asset metadata preflight — 5 December
+
+Refs #192/#303/#304 and models_lang #13. Reuse the earlier StandardFlow
+CPU receipt and its two existing reviewed SHA-256 values in
+`tooling/decision-native-assets.sha256`. Observe only the exact publisher
+Hub revision `4a181094d1b6addfaa3a0956f78e7ab2aa406a0c`, the Q4_0 LFS
+pointer and size, the Q8_0 file and pointer metadata, exact README/LICENSE
+Git blob identities and actual bounded small-file bytes, and the official
+llama.cpp b11960 Ubuntu x64 release asset metadata and digest.
+Q8_0 has no independently reviewed SHA-256 pin here: retain any valid
+publisher-advertised digest separately, not as independently pinned or
+verified weight bytes. No fetch of any weight, archive or executable.
+
+Reuse the existing NLI metadata decoder, small-file Git blob verifier and
+bounded public Hub transport, plus bounded fixed-URL anonymous GitHub API
+GET. Strict model/revision/access, format, sizes, LFS identity, document
+identity and archive release/name/URL/digest checks; provider failures
+remain independent and non-passing. Fixed diagnostic codes, no raw
+provider content or credentials in receipts. The path-limited
+`Decision asset metadata preflight` workflow runs only for same-repository
+PRs, relevant main changes or manual main dispatch, ordinary public CPU
+runner, read-only repository permission and scrubbed environment; no
+schedule and no duplicate full unit-suite run in that job.
+
+Hosted RED at `8810412c2658956a06f2c123fba4f2365086ec3a`,
+[policy job 145620268002](https://github.com/edithatogo/repository-standards/actions/runs/47502766219/job/145620268002):
+expected missing-module failure. New implementation and tests follow;
+full exact-head policy and actual native metadata canary remain required.
+A metadata success is not an authenticated artifact receipt, actual bytes,
+licence or runtime clearance. LFM Open License v1.0 is conditional; its
+commercial-use and entity threshold require use-specific review (not
+inferred from public availability or a personal account). No execution,
+admission, paid spend, egress of case content, writer or promotion.
+Preserve #260 containment. Next obtain independently authenticated
+asset/runtime and rights evidence, qualify download-only verification and
+then isolated native load/cleanup/readout parity; do not bypass gates.
