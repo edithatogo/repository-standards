@@ -18,14 +18,13 @@ jobs:
         with:
           node-version: '24.22.3'
       - name: Verify the unchanged reviewed lock on the reusable pipeline Node version
-        env:
-          NPM_CONFIG_USERCONFIG: /dev/null
-          NPM_CONFIG_GLOBALCONFIG: /dev/null
         run: |
           set -euo pipefail
           umask 077
           root="$RUNNER_TEMP/combined-npm-target"
           mkdir "$root"
+          touch "$root/user.npmrc" "$root/global.npmrc"
+          export NPM_CONFIG_USERCONFIG="$root/user.npmrc" NPM_CONFIG_GLOBALCONFIG="$root/global.npmrc"
           cp security/offline-ai/provision/promptfoo/package{,-lock}.json "$root/"
           cd "$root"
           test "$(node --version)" = v24.22.3
