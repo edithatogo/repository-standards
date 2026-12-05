@@ -1,0 +1,103 @@
+# Specialist decisions for estate maintenance — 5 December 2026
+
+**Status:** proposed qualification; no inference, champion, operational
+activation or paid spend. Parent #192; F03/F04/F06/F07 and existing #69 telemetry.
+Reuse the existing decision role in registry/model-roles.json, role-admission
+planner, paired evaluator, model catalogue surveillance, reservations and
+signed evidence. Preserve #260 and the four December free-router extension.
+CareOps and other consumers receive immutable, independently qualified results
+through the existing protected consumer rollout; do not copy the model engine.
+
+## Candidate comparison and source boundaries
+
+Artificial Analysis Decision Index v2.1 reports Liquid d1.3-ultra 76.4, 191 ms,
+USD 133 per million benchmark tasks, and Bison 31B 75.9, 154 ms, USD 345 per
+million benchmark tasks (observed 5 December). The benchmark is not maintenance
+ground truth. Liquid leads document decisions (77.2 vs 73.3); Bison leads
+When2Call (98.4 vs 97.0), workplace judgement (93.5 vs 89.7) and symmetry
+(89.2 vs 86.2). Record per-task calibration and critical failures, not rankings.
+Source: https://artificialanalysis.ai/decision-models/d1-3-ultra ;
+https://benchlm.ai/benchmarks/artificial-analysis-decision-index ;
+https://www.liquid.ai/models ;
+https://huggingface.co/baselabs/bison-1 .
+
+- Liquid d1.3-ultra: hosted candidate; no exact downloadable weights verified.
+  Verify current model ID, endpoint, capability, price, retention and version
+  identity using official documentation before qualification.
+- Base Labs baselabs/bison-1: 31B Gemma 4 derivative, MIT modifications and
+  Apache-2.0 base; verify both licence texts, exact revision, weights and
+  executable dependency closure. Hosted Baseten advertises
+  decision-models/baseten-bison-latest; mutable alias is discovery only, not a
+  pinned challenger. Local BF16 weights alone require about 62 GB; do not
+  infer free-runner fit from quantisation or an unofficial GGUF. Quantised
+  implementations and specialised decision heads require separate parity,
+  rights and resource qualification.
+- Preserve d1.2-ultra as a hosted successor control, local d1-2B, deterministic
+  rules and current free/local baselines. Discover smaller Base Labs candidates
+  (e.g. joey-1) or other maintained compact checkpoints only through existing
+  catalogue and role qualification. No unverified default replacement.
+
+## Decision placements and independent authority
+
+| Role placement | Model may propose | Independent gate |
+| --- | --- | --- |
+| Issue and failure triage | Duplicate candidate, failure class, likely owner | Exact issue/run/head identity, known deterministic taxonomy |
+| Repair eligibility | Safe eligible repair class, abstain or escalate | Existing scope, preimage, risk, privacy, rights and writer policy |
+| Tool routing | One member of caller-supplied allowed set, or no tool | Independent permissions, bounded budget and explicit action contract |
+| CI diagnosis | Candidate cause, targeted test suggestion | Real reproduction and dependency-aware mandatory gates |
+| Merge conflict | Select a bounded semantic repair strategy, not a patch | Native Git, AST/structural invariants, tests and reviewer |
+| Evidence assurance | Sufficiency, contradiction or missing gate | Independently authenticated receipts, mandatory checks and exact-head proof |
+| Candidate review | Suggest promote/hold/reject for a role | F04 oracle, F06 admission, F07 verified evidence, protected merge |
+
+Do not give a model shell/write/merge/approval credentials or allow it to
+reinterpret model output as policy. Never let a decision bypass a mandatory test,
+privacy or security gate, or accept a model's self-certification. A failed,
+unknown or contradictory result is a hold or escalation through the existing
+queue, not a permission grant. No patient, employee, enterprise operational,
+credential, private patch or live PR contents in hosted research.
+
+## Ordered work, existing owners
+
+- [ ] F06: register both identities and capabilities through the existing
+  catalogue/role owner; distinguish hosted and local exact tuples, unknown
+  prices and mutable aliases. Reuse model-role admission, no second registry.
+- [ ] F04: preregister paired text-only frozen synthetic cases, including
+  adversarial injection, unknown and duplicate options, unsafe eligibility,
+  wrong tool, model disagreement, paraphrases and option permutations. Use
+  independent reference or deterministic oracle; keep grouped holdouts locked.
+  Compare native rules, current free/local paths, d1-2B, d1.2-ultra, d1.3-ultra,
+  Bison 31B and a compact challenger. A full pair uses identical evidence and
+  questions; compare cost, reliability and coverage, not just accuracy.
+- [ ] F06: test-first wire capability and schema negotiation; stub only until
+  existing holds clear. Reject unexpected labels, incomplete or non-finite
+  probabilities, malformed results, unexpected identities and oversize input.
+  Preserve provider-native observations, never silently normalize an error.
+- [ ] F03/F07: reserve per-run and aggregate request/token/cost ceilings using
+  existing reservation and receipts; unknown price/cost, expired admission,
+  unavailable model or budget refusal fails closed. Default paid cap is zero;
+  keep openrouter/free then kilo-auto/free then qualified local CPU path
+  unchanged. Explicit separately approved synthetic paid experiment is a
+  distinct manual profile, not a fallback or scheduled job.
+- [ ] F04/F06: qualify on independent matched cases; report critical false
+  eligibility, missed escalations, tool-selection errors, selective
+  accuracy/coverage, Brier and calibration, p50/p95/p99 latency, total verified
+  spend including retries, failure denominators, reviewer burden and delayed
+  rework. Freeze task-specific tolerances and subgroup uncertainty before
+  inference. Zero observed critical failures alone is not proof of safety.
+  Compare single-model, cascade and disagreement escalation without assuming
+  independent errors. Record negative or inconclusive findings.
+- [ ] F07: bind model/provider/version, role, schema, input digest, permissions,
+  budgets, actual usage, validated output, oracle and policy digest to signed
+  receipts; authenticate separately and support invalidation, disable and
+  rollback. Reassess with existing 30-day cadence and material-change trigger.
+- [ ] F01/F03: shadow only on separately approved public inputs after gates;
+  consumer pin update via protected PR; maintain native deterministic control
+  plane. CareOps first as a public engineering consumer; OncoReg and other
+  eligible repositories follow current enrolment and no private deployment
+  work. Domain clinical/governance decisions stay separate from code maintenance.
+
+No new workflow or runtime behavior in this source increment. CI, independent
+review and receiving-main reconciliation remain pending. Subsequent code changes
+require fixture-first RED/GREEN, the documented Python 3.15.2 full policy gate,
+exact-head checks and relevant approvals. No result from this plan is a measured
+model comparison.
