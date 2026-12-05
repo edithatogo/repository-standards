@@ -54,8 +54,22 @@ jobs:
           case "$TYPE_CHECKER" in
             none) echo 'Type checking: N/A by selected profile' ;;
             mypy|pyright)
-              python -m pip install -e '.[test]'
-              python -m "$TYPE_CHECKER" .
+              # Reuse the caller's complete local hash lock. Never resolve
+              # editable test extras or run an unqualified build backend.
+              git ls-files --error-unmatch requirements-audit.txt >/dev/null
+              [[ -f requirements-audit.txt && ! -L requirements-audit.txt ]]
+              grep -Eq '^[[:alnum:]_.-]+==[^[:space:]]+' requirements-audit.txt
+              if grep -Eq '^[[:space:]]*(-r|-c|--requirement|--constraint|--index-url|--extra-index-url|--find-links|--trusted-host|-e|--editable)' requirements-audit.txt; then
+                echo 'External requirements directives are not supported' >&2
+                exit 2
+              fi
+              root="$(mktemp -d "$RUNNER_TEMP/python-quality.XXXXXXXX")"
+              python -m venv "$root"
+              "$root/bin/python" -m pip --isolated install --disable-pip-version-check \
+                --require-hashes --only-binary=:all: --no-deps -r requirements-audit.txt
+              "$root/bin/python" -m pip check
+              "$root/bin/python" -m "$TYPE_CHECKER" .
+              echo "$root/bin" >> "$GITHUB_PATH"
               ;;
             *) echo 'Unsupported type-checker profile' >&2; exit 2 ;;
           esac
