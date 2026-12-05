@@ -86,3 +86,42 @@ def compare(cases, baseline, challenger, *, scope='synthetic'):
                            for t in THRESHOLDS},
             'input_provenance_verified': False, 'promotion_authorized': False,
             'write_authorized': False}
+
+
+def compare_residual(cases, deterministic, challenger, *, residual_eligible, scope='synthetic'):
+    """Replay a native-first policy over existing observations, never call a model.
+
+    Eligibility must be separately screened before replay, not inferred from
+    model confidence, truth labels or missing metadata. Native decisions and
+    non-eligible abstentions remain authoritative. Call counts are hypothetical
+    single-request-per-case counts, not observed spend or actual execution.
+    """
+    try:
+        frozen = evaluate(cases, deterministic, {}, scope=scope)
+    except EvaluationError:
+        raise ProbabilityError('invalid_deterministic_baseline') from None
+    if (type(residual_eligible) is not set or not residual_eligible <= deterministic.keys()
+            or any(deterministic[key]['decision'] != 'abstain' for key in residual_eligible)):
+        raise ProbabilityError('invalid_residual_eligibility')
+    _arm(cases, challenger)
+    residual_cases = {key: row for key, row in cases.items() if key in residual_eligible}
+    scores, counts = _arm(residual_cases, {key: row for key, row in challenger.items()
+                                         if key in residual_eligible})
+    thresholds = {}
+    for threshold in THRESHOLDS:
+        # Reuse native measures only on unchanged routes. Combined residual
+        # resource costs are unknown; do not replace them with assumed zeros.
+        replay = dict(deterministic)
+        fallback = _decisions(scores, threshold)
+        replay.update({key: fallback.get(key, {'decision': 'abstain', **dict.fromkeys(MEASURES)})
+                       for key in residual_cases})
+        thresholds[str(threshold)] = evaluate(cases, deterministic, replay, scope=scope)
+    return {'schema_version': 1, 'scope': scope, 'cohort_sha256': frozen['cohort_sha256'],
+            'method': 'counterfactual_deterministic_first_residual_replay',
+            'model_calls_required': len(residual_cases),
+            'model_calls_avoided': len(cases) - len(residual_cases),
+            'ignored_model_observations': len(challenger.keys() - residual_eligible),
+            'residual_counts': counts, 'thresholds': thresholds,
+            'input_provenance_verified': False, 'model_executed': False,
+            'inference_authorized': False, 'promotion_authorized': False,
+            'write_authorized': False}

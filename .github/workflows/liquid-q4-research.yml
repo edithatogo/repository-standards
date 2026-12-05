@@ -1,0 +1,63 @@
+name: Liquid Q4 research experiment
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liquid-q4-research-20261205
+  cancel-in-progress: false
+
+jobs:
+  research:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && ((github.event.pull_request.head.ref == 'codex/f06-liquid-q4-research-20261205'
+      && github.event.label.name == 'run-liquid-q4-research')
+      || (github.event.pull_request.head.ref == 'codex/f06-liquid-reference-research-20261205'
+      && github.event.label.name == 'run-liquid-reference-research'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Check focused research boundary before asset acquisition
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_decision_cpu_research.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_decision_reference_cohort.py -v
+      - name: Obtain exact official CPU base image
+        run: |
+          set -euo pipefail
+          env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP" \
+            timeout --kill-after=5 240 docker pull --platform linux/amd64 \
+            docker.io/library/python@sha256:1e779b7cd34cfa31225685e16e8a09af62eebdc4901ad95e9858c4764338b596
+      - name: Run one owner-authorised isolated synthetic research experiment
+        shell: bash
+        env:
+          REFERENCE_COHORT: ${{ github.event.label.name == 'run-liquid-reference-research' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          args=()
+          if [[ "$REFERENCE_COHORT" == 'true' ]]; then args+=(--reference-cohort); fi
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" TMPDIR="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            timeout --kill-after=10 1180 python -B scripts/decision_cpu_research.py \
+            --revision "$GITHUB_SHA" --owner-research-run "${args[@]}" \
+            > "$RUNNER_TEMP/liquid-q4-research.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: liquid-q4-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/liquid-q4-research.json
+          retention-days: 30
+          if-no-files-found: error
