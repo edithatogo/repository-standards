@@ -265,3 +265,23 @@ Source unchanged; test blob `20a0e23580d8ad146f464fa939bad186f62a61b3` and verif
 Earlier green workflow [47491083639](https://github.com/edithatogo/repository-standards/actions/runs/47491083639)
 is historical; fresh exact-head suite, review and signed receiving evidence
 required. No local full-suite execution or model inference in this correction.
+
+### Compact Joey decision model — 5 December 2026
+
+Refs #192, #298 and #299. Add one exact Hub metadata seed through the existing
+decision role, not another catalogue or schedule. Public Hub metadata directly
+observed: `baselabs/joey-1`, revision `87eb48acc94c1ed7ebc7bff6c66ca326ce578bf9`,
+2,721,801,024 BF16 parameters, Qwen3.5-2B base, licence tag other. The pinned
+[publisher licence](https://huggingface.co/baselabs/joey-1/blob/87eb48acc94c1ed7ebc7bff6c66ca326ce578bf9/LICENSE)
+states MIT modifications and Apache-2.0 base, both required. Full rights,
+asset/runtime closure, resource and parity qualification remain held.
+No CPU runner support inferred from size; no model downloaded or executed.
+Discovery deliberately observes revision changes; admission requires exact pins.
+
+Hosted RED at `65b9ad744b1206d14c48128df0e43661ce8fa178`,
+[Policy gate job 145590056422](https://github.com/edithatogo/repository-standards/actions/runs/47493098770/job/145590056422):
+missing joey_decision (KeyError), and changed test producer pin refused as
+expected. The subsequent minimal source and matching pin correction binds
+source blob `497ef648ff70e822e85febd0e04f330449deab74` and test blob `ba93ea1bb8eabd600954469a90b52031e70c1af7`. Fresh full policy,
+review and signed receiving-main discovery/readiness remain required.
+No hosted inference, new credential, promotion, write authority or spend.
