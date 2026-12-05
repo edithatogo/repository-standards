@@ -28,6 +28,21 @@ DOCUMENTS = {
 AUTHORITY = {name + '_authorized': False for name in
              ('download', 'inference', 'admission', 'promotion', 'write', 'merge')}
 
+FAILURE_CODES = frozenset((
+    'provider_unavailable', 'unexpected_status', 'invalid_transport',
+    'invalid_metadata_size', 'duplicate_json_key', 'nonfinite_json', 'invalid_json',
+    'small_file_size', 'small_file_identity', 'model_identity_or_access',
+    'licence_or_format_metadata', 'invalid_tree', 'invalid_tree_identity',
+    'asset_identity_or_size', 'asset_pointer_mismatch', 'document_identity',
+    'runtime_release_identity', 'runtime_asset_identity', 'runtime_asset_digest_or_size',
+    'invalid_pin_manifest',
+))
+
+
+def _reason(error, fallback):
+    value = str(error)
+    return value if value in FAILURE_CODES else fallback
+
 
 def _hex(value, length):
     return type(value) is str and re.fullmatch(r'[0-9a-f]{' + str(length) + '}', value) is not None
@@ -146,12 +161,12 @@ def observe(hub, github, *, revision):
             name: _verify_small(hub(f'{raw}/{name}', MAX_METADATA), pin)
             for name, pin in DOCUMENTS.items()
         }
-    except AssetError:
-        model = {'metadata_verified': False, 'reason': 'model_metadata_or_source_unverified'}
+    except AssetError as error:
+        model = {'metadata_verified': False, 'reason': _reason(error, 'model_metadata_or_source_unverified')}
     try:
         runtime = inspect_runtime(decode(github(RELEASE_URL, MAX_METADATA)))
-    except AssetError:
-        runtime = {'metadata_verified': False, 'reason': 'runtime_metadata_unverified'}
+    except AssetError as error:
+        runtime = {'metadata_verified': False, 'reason': _reason(error, 'runtime_metadata_unverified')}
     return {'schema_version': 1, 'scope': 'public_metadata_only', 'source_revision': revision,
             'metadata_verified': model['metadata_verified'] and runtime['metadata_verified'],
             'model': model, 'runtime': runtime, 'weights_downloaded': False,
