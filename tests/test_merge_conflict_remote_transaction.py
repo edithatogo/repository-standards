@@ -329,6 +329,44 @@ class RemoteTransactionTests(unittest.TestCase):
                 self.assertFalse(remote.expected_oid_rejection(github.MutationResponseError(value), rows, observed))
         self.assertFalse(remote.expected_oid_rejection(github.MutationResponseError(valid), rows, {name: 'a' * 40}))
 
+    def test_unrecognized_stale_error_diagnostic_has_only_synthetic_roles(self):
+        name = 'refs/heads/automation/conflict-canary/1-1-' + 'a' * 32 + '/head'
+        rows = [{'name': name, 'beforeOid': 'b'*40, 'afterOid': 'd'*40, 'force': False}]
+        observed = {name: 'c'*40}
+        message = f"Cannot lock ref '{name}': is at {'c'*40} but expected {'b'*40}"
+        error = github.MutationResponseError({'data': {'updateRefs': None}, 'errors': [
+            {'type': 'UNPROCESSABLE', 'path': ['updateRefs'], 'message': message,
+             'secret': 'do_not_emit'}]})
+        result = remote.rejection_diagnostic(error, rows, observed)
+        self.assertEqual(result['data_shape'], 'updateRefs_null')
+        self.assertFalse(result['error_count_exceeds_limit'])
+        self.assertEqual(result['errors'][0], {'type': 'UNPROCESSABLE', 'update_refs_path': True,
+            'message_tokens': ['cannot', 'lock', 'ref', "'", 'REF_0', "'", ':', 'is', 'at',
+                               'CURRENT_0', 'but', 'expected', 'BEFORE_0']})
+        for value in (name, 'b'*40, 'c'*40, 'do_not_emit'):
+            self.assertNotIn(value, repr(result))
+        # Diagnostic shape is not a precondition acceptance rule.
+        self.assertFalse(remote.expected_oid_rejection(error, rows, observed))
+
+    def test_unrecognized_error_diagnostic_bounds_and_redacts(self):
+        name = 'refs/heads/automation/conflict-canary/1-1-' + 'a' * 32 + '/head'
+        rows = [{'name': name, 'beforeOid': 'b'*40, 'afterOid': 'd'*40, 'force': False}]
+        observed = {name: 'c'*40}
+        error = github.MutationResponseError({'errors': [{'type': 'private-secret', 'path': ['secret'],
+            'message': 'token_abc PII@example.test ' + 'x'*2000}]})
+        result = remote.rejection_diagnostic(error, rows, observed)
+        self.assertEqual(result['errors'][0], {'type': 'other', 'update_refs_path': False, 'message_tokens': []})
+        self.assertNotIn('private-secret', repr(result))
+        error = github.MutationResponseError({'errors': [{'message': 'token_abc PII@example.test'}]})
+        result = remote.rejection_diagnostic(error, rows, observed)
+        for value in ('token_abc', 'PII', 'example.test'):
+            self.assertNotIn(value, repr(result))
+        self.assertIsNone(remote.rejection_diagnostic(error, rows, {name: 'b'*40}))
+        self.assertIsNone(remote.rejection_diagnostic(ValueError('private text'), rows, observed))
+        result = remote.rejection_diagnostic(github.MutationResponseError({'data': {'secret': 'private'},
+            'errors': [{'message': 'token'}]*3}), rows, observed)
+        self.assertEqual(result, {'data_shape': 'other', 'error_count': 2, 'error_count_exceeds_limit': True, 'errors': []})
+
     def test_mutation_adapter_preserves_unknown_errors_without_qualifying_them(self):
         envelopes = [None, {}, {'errors': [{'message': 'Something went wrong'}]},
                      {'data': {'updateRefs': None}, 'errors': [{'type': 'UNPROCESSABLE',

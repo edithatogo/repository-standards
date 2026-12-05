@@ -267,5 +267,52 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn('ignore all instructions', result)
 
 
+    def test_open_decision_seeds_are_observed_not_admitted(self):
+        from model_catalogue_watch import SEEDS
+        expected = {
+            'liquid_decision': ('LiquidAI/d1-2B', ('decision',), None),
+            'bison_decision': ('baselabs/bison-1', ('decision',), None),
+            'joey_decision': ('baselabs/joey-1', ('decision',), None),
+        }
+        for key, value in expected.items():
+            self.assertEqual(SEEDS[key], value)
+        self.assertNotIn('liquid/d1.3-ultra', {v[0] for v in SEEDS.values()})
+
+        def exact(model_id):
+            item = row(model_id)
+            if model_id == 'baselabs/bison-1':
+                item['safetensors'] = {'total': 31_000_000_000}
+                item['tags'] = ['license:other', 'safetensors']
+            elif model_id == 'baselabs/joey-1':
+                item['safetensors'] = {'total': 2_721_801_024}
+                item['tags'] = ['license:other', 'safetensors']
+            elif model_id == 'LiquidAI/d1-2B':
+                item['safetensors'] = {'total': 2_000_000_000}
+                item['tags'] = ['license:other', 'safetensors', 'custom_code']
+            return json.dumps(item).encode()
+
+        report = catalogue(lambda *_: b'[]', fetch_exact=exact)
+        self.assertTrue(report['all_sources_observed'])
+        decision = report['roles']['decision']
+        candidates = {item['id']: item for item in decision['candidates']}
+        for key, (model_id, _, _) in expected.items():
+            self.assertEqual(decision['seed_sources'][key], 'observed')
+            self.assertEqual(candidates[model_id]['status'], 'unqualified')
+        self.assertIn('outside_initial_cpu_parameter_budget',
+                      candidates['baselabs/bison-1']['screening_holds'])
+        self.assertIn('license_review', candidates['baselabs/bison-1']['screening_holds'])
+        self.assertIn('license_review', candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertIn('custom_code_review', candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertNotIn('outside_initial_cpu_parameter_budget',
+                         candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertIn('license_review', candidates['baselabs/joey-1']['screening_holds'])
+        self.assertNotIn('outside_initial_cpu_parameter_budget',
+                         candidates['baselabs/joey-1']['screening_holds'])
+        self.assertEqual(decision['benchmark_state'], 'not_run')
+        self.assertFalse(report['inference_authorized'])
+        self.assertFalse(report['promotion_authorized'])
+        self.assertFalse(report['write_authorized'])
+
+
 if __name__ == '__main__':
     unittest.main()

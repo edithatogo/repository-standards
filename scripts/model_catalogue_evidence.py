@@ -15,6 +15,7 @@ from pathlib import Path
 from model_catalogue_watch import QUERIES, ORDERS, SEEDS, LIMIT, MODEL_ID, FORMATS, PERMISSIVE_HINTS, LEGACY_CREATION
 from model_candidate_review import ROLE_METRICS
 from model_role_admission import validate_registry
+from model_review_queue import local_review_queue, free_router_review
 
 
 REPOSITORY = 'edithatogo/repository-standards'
@@ -28,8 +29,8 @@ PRODUCER_PINS = {
     WORKFLOW: 'c6761a05c6c8cdabcf61d85eb7d1d36adc3b9f9d',
     'scripts/free_inference.py': 'd538884c57ce5a548b9320a1c726da876b5dabb5',
     'tests/test_free_inference.py': 'a3bcbe52ebe7d202b2cd49d0db64b883a376e52f',
-    'scripts/model_catalogue_watch.py': 'cb843cd671fb9ae2d82497c5ca2da8156fc6f861',
-    'tests/test_model_catalogue_watch.py': '272cbc87b5264ea4a948c8addad1afcf5d35cce5',
+    'scripts/model_catalogue_watch.py': '497ef648ff70e822e85febd0e04f330449deab74',
+    'tests/test_model_catalogue_watch.py': 'ba93ea1bb8eabd600954469a90b52031e70c1af7',
     'scripts/bounded_process.py': '920ce8ee81d9bd5c15dbb5fa73e95926884c48eb',
     'scripts/model_candidate_review.py': 'dc2efee50d958fc2dc1ea76168bb9e6ac20fb114',
     'scripts/paired_maintenance_evaluation.py': '439044bfb1be025ecc52f6c8178a07388385ecfa',
@@ -153,14 +154,14 @@ def _nonfinite(_):
     raise EvidenceError('nonfinite_json')
 
 
-def _read_archive(raw):
+def _read_archive(raw, filename='model-catalogue.json'):
     _require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_ARCHIVE, 'archive_size')
     try:
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             entries = archive.infolist()
             _require(len(entries) == 1, 'archive_inventory')
             entry = entries[0]
-            _require(entry.filename == 'model-catalogue.json' and not entry.is_dir() and not entry.flag_bits & 1
+            _require(entry.filename == filename and not entry.is_dir() and not entry.flag_bits & 1
                      and 0 < entry.file_size <= MAX_JSON
                      and entry.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED), 'archive_inventory')
             with archive.open(entry) as stream:
@@ -268,9 +269,54 @@ def _readiness(data, registry, *, started, uploaded):
             _require(all(key in candidates[role] and candidates[role][key]['id'] == name
                          and candidates[role][key]['revision'] == state['observed_revision'] for role in assigned),
                      'seed_candidate_mismatch')
+    for role, rows in candidates.items():
+        roles[role]['review_queue'] = local_review_queue(role, list(rows.values()), SEEDS, seeds)
     return {'observed_at': data['observed_at'], 'distinct_candidates': len(global_rows), 'roles': roles,
             'experimental_pin_state': seeds['nli_experimental']['status'],
             'registry_sha256': hashlib.sha256(json.dumps(registry, sort_keys=True, separators=(',', ':')).encode()).hexdigest()}
+
+
+def _verified_archive(get, download, authenticate, *, repository, repository_id, run, rows,
+                      name, member, started, finished, describe):
+    """Authenticate one bounded archive from the already pinned producer run."""
+    run_id = run['id']
+    prefix = f'repos/{repository}/actions'
+    matches = [row for row in rows if row.get('name') == f"{name}-{run_id}-{run['run_attempt']}"]
+    _require(len(matches) == 1, 'catalogue_artifact_missing_or_ambiguous')
+    artifact = matches[0]
+    arun = artifact.get('workflow_run')
+    _require(isinstance(arun, dict) and all(_id(arun.get(k)) for k in ('id', 'repository_id', 'head_repository_id'))
+             and arun['id'] == run_id and arun['repository_id'] == repository_id and arun['head_repository_id'] == repository_id
+             and arun.get('head_branch') == 'main' and arun.get('head_sha') == run['head_sha']
+             and artifact.get('expired') is False and type(artifact.get('size_in_bytes')) is int
+             and 0 < artifact['size_in_bytes'] <= MAX_ARCHIVE and isinstance(artifact.get('digest'), str)
+             and re.fullmatch(r'sha256:[0-9a-f]{64}', artifact['digest']), 'invalid_artifact_identity')
+    uploaded = _time(artifact.get('created_at'))
+    _require(started <= uploaded <= finished, 'invalid_artifact_window')
+    raw = download(f"{prefix}/artifacts/{artifact['id']}/zip", MAX_ARCHIVE)
+    _require(isinstance(raw, bytes) and len(raw) == artifact['size_in_bytes'], 'archive_size')
+    digest = hashlib.sha256(raw).hexdigest()
+    _require(artifact['digest'] == 'sha256:' + digest, 'archive_digest_mismatch')
+    report = describe(_read_archive(raw, member), started=started, uploaded=uploaded)
+    try:
+        verified = authenticate(raw, expected_digest=digest, producer_repository=repository,
+                                producer_revision=run['head_sha'], workflow=WORKFLOW.rsplit('/', 1)[1],
+                                expected_run_id=run_id, expected_run_attempt=run['run_attempt'])
+    except ValueError:
+        raise EvidenceError('catalogue_attestation_unverified') from None
+    _require(isinstance(verified, dict) and verified.get('producer_attestation_verified') is True
+             and verified.get('producer_run_verified') is True and verified.get('artifact_sha256') == digest,
+             'catalogue_attestation_unverified')
+    refreshed_artifact = get(f"{prefix}/artifacts/{artifact['id']}", {})
+    _require(isinstance(refreshed_artifact, dict)
+             and all(artifact.get(k) == refreshed_artifact.get(k) for k in ARTIFACT_FIELDS), 'metadata_changed')
+    return report, digest, artifact
+
+
+def _free_readiness(data, *, started, uploaded):
+    report = free_router_review(data, started=started, uploaded=uploaded, roles=QUERIES)
+    _time(report['observed_at'])
+    return report
 
 
 def verify_catalogue(get, download, authenticate, *, registry, repository, repository_id, run_id, now,
@@ -289,46 +335,40 @@ def verify_catalogue(get, download, authenticate, *, registry, repository, repos
     created, started, finished = (_time(run.get(k)) for k in ('created_at', 'run_started_at', 'updated_at'))
     _require(now - MAX_AGE <= created <= started <= finished <= now, 'stale_or_invalid_run')
     rows = _listing(get(f'{prefix}/runs/{run_id}/artifacts', {'per_page': 100, 'page': 1}), 'artifacts')
-    matches = [row for row in rows if row.get('name') == f"model-catalogue-{run_id}-{run['run_attempt']}"]
-    _require(len(matches) == 1, 'catalogue_artifact_missing_or_ambiguous')
-    artifact = matches[0]
-    arun = artifact.get('workflow_run')
-    _require(isinstance(arun, dict) and all(_id(arun.get(k)) for k in ('id', 'repository_id', 'head_repository_id'))
-             and arun['id'] == run_id and arun['repository_id'] == repository_id and arun['head_repository_id'] == repository_id
-             and arun.get('head_branch') == 'main' and arun.get('head_sha') == run['head_sha']
-             and artifact.get('expired') is False and type(artifact.get('size_in_bytes')) is int
-             and 0 < artifact['size_in_bytes'] <= MAX_ARCHIVE and isinstance(artifact.get('digest'), str)
-             and re.fullmatch(r'sha256:[0-9a-f]{64}', artifact['digest']), 'invalid_artifact_identity')
-    uploaded = _time(artifact.get('created_at'))
-    _require(started <= uploaded <= finished, 'invalid_artifact_window')
     for path, expected in PRODUCER_PINS.items():
         source = get(f'repos/{repository}/contents/{path}', {'ref': run['head_sha']})
         _require(isinstance(source, dict) and source.get('type') == 'file' and source.get('path') == path
                  and source.get('sha') == expected, 'unreviewed_producer')
-    raw = download(f"{prefix}/artifacts/{artifact['id']}/zip", MAX_ARCHIVE)
-    _require(isinstance(raw, bytes) and len(raw) == artifact['size_in_bytes'], 'archive_size')
-    digest = hashlib.sha256(raw).hexdigest()
-    _require(artifact['digest'] == 'sha256:' + digest, 'archive_digest_mismatch')
-    report = _readiness(_read_archive(raw), registry, started=started, uploaded=uploaded)
+    context = dict(repository=repository, repository_id=repository_id, run=run, rows=rows,
+                   started=started, finished=finished)
+    report, digest, artifact = _verified_archive(get, download, authenticate, **context,
+        name='model-catalogue', member='model-catalogue.json',
+        describe=lambda data, **window: _readiness(data, registry, **window))
     try:
-        verified = authenticate(raw, expected_digest=digest, producer_repository=repository,
-                                producer_revision=run['head_sha'], workflow=WORKFLOW.rsplit('/', 1)[1],
-                                expected_run_id=run_id, expected_run_attempt=run['run_attempt'])
-    except ValueError:
-        raise EvidenceError('catalogue_attestation_unverified') from None
-    _require(isinstance(verified, dict) and verified.get('producer_attestation_verified') is True
-             and verified.get('producer_run_verified') is True and verified.get('artifact_sha256') == digest,
-             'catalogue_attestation_unverified')
+        free, free_digest, free_artifact = _verified_archive(get, download, authenticate, **context,
+            name='free-router-catalogue', member='free-router-catalogue.json', describe=_free_readiness)
+        free = {**free, 'archive_sha256': free_digest, 'producer_attestation_verified': True,
+                'producer_run_verified': True}
+    except (ValueError, OSError, TypeError, RecursionError):
+        # Preserve verified Hub evidence, but do not substitute unsigned or old free metadata.
+        free_artifact = None
+        free = {'status': 'held_unverified_free_catalogue', 'producer_attestation_verified': False,
+                'producer_run_verified': False, 'quality_ranked': False, 'inference_authorized': False,
+                'evaluation_authorized': False, 'promotion_authorized': False, 'write_authorized': False}
     refreshed = get(f'{prefix}/runs/{run_id}', {})
     _run_identity(refreshed)
     refreshed_artifact = get(f"{prefix}/artifacts/{artifact['id']}", {})
     _require(isinstance(refreshed_artifact, dict) and all(run.get(k) == refreshed.get(k) for k in RUN_FIELDS)
              and all(artifact.get(k) == refreshed_artifact.get(k) for k in ARTIFACT_FIELDS), 'metadata_changed')
+    if free_artifact is not None:
+        latest_free = get(f"{prefix}/artifacts/{free_artifact['id']}", {})
+        _require(isinstance(latest_free, dict) and all(free_artifact.get(k) == latest_free.get(k)
+                 for k in ARTIFACT_FIELDS), 'metadata_changed')
     return {'schema_version': 1, 'scope': 'signed_discovery_readiness', 'producer_run_id': run_id,
             'producer_run_attempt': run['run_attempt'], 'producer_revision': run['head_sha'],
             'archive_sha256': digest, 'producer_attestation_verified': True, 'producer_run_verified': True,
             'benchmark_executed': False, 'evaluation_authorized': False, 'admission_authorized': False,
-            'promotion_authorized': False, 'write_authorized': False, **report}
+            'promotion_authorized': False, 'write_authorized': False, 'free_router': free, **report}
 
 
 def main(argv=None):

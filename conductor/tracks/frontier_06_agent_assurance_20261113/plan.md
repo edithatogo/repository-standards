@@ -201,3 +201,16 @@ writes, automatic merges, or estate rollout.
 The replacement benchmark #196 merged at 33849dab733aa5826ec64d0e52ef13e300c1d866, and #195 closed superseded. The original plain timeout and enabled acquisition/inference job are still present; the canonical held correction 2572c7b22b9fbd02a5c758e0bf90e59b5ce217c9 was not received. Restore the validation-only hold and native timeout/cleanup under the existing owner; no new inference or promotion before separate security/runtime/rights gates.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## 5 December 2026 — specialist decision model comparison and consumer handoff
+
+Owner direction: evaluate Liquid d1.3-ultra against Base Labs Bison 31B and
+incorporate specialist decisions into shared self-maintenance. This is an
+F03/F04/F06/F07 extension of [#192](https://github.com/edithatogo/repository-standards/issues/192),
+not a new service, scheduler, registry or writer. See
+[comparison and qualification plan](decision-model-comparison-20261205.md).
+The [4 December free-router policy](free-router-fallback-20261204.md) remains
+authoritative: zero-spend default, synthetic-only, #260 containment and
+independent rights, runtime, egress, admission and mutation gates unchanged.
+No champion, paid call, new credential, live PR input or execution is approved
+by this planning increment.
