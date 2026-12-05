@@ -62,32 +62,32 @@ jobs:
               # Accept only exact named requirements with SHA-256 wheel hashes,
               # never URLs, paths, environment expansion or pip option directives.
               python -I -S - <<'PY'
-              import re
-              from pathlib import Path
-              raw = Path("requirements-audit.txt").read_text(encoding="utf-8")
-              if not raw.isascii() or any(ord(c) < 32 and c not in "\n\r\t" for c in raw):
-                  raise SystemExit("Unsupported dependency lock encoding")
-              if any(re.search(r"(^|\s)#", line) and line.rstrip().endswith("\\")
-                     for line in raw.splitlines()):
-                  raise SystemExit("Continued comments are not supported in dependency locks")
-              count = 0
-              for row in re.sub(r"\\\r?\n", "", raw).splitlines():
-                  row = re.split(r"^\s*#|\s+#", row, maxsplit=1)[0].strip()
-                  if not row:
-                      continue
-                  requirement, *hashes = re.split(r"\s+--hash=", row)
-                  if (not re.fullmatch(
-                          r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:\[[A-Za-z0-9_,.-]+\])?"
-                          r"==[A-Za-z0-9][A-Za-z0-9!+._-]*(?:\s*;\s*[^@\\$#\r\n]+)?",
-                          requirement.strip())
-                          or re.search(r"\s+-", requirement)
-                          or not hashes
-                          or any(not re.fullmatch(r"sha256:[0-9a-f]{64}", h.strip()) for h in hashes)):
-                      raise SystemExit("Unsupported or unhashed dependency lock entry")
-                  count += 1
-              if not count:
-                  raise SystemExit("Empty dependency lock")
-              PY
+          import re
+          from pathlib import Path
+          raw = Path("requirements-audit.txt").read_text(encoding="utf-8")
+          if not raw.isascii() or any(ord(c) < 32 and c not in "\n\r\t" for c in raw):
+              raise SystemExit("Unsupported dependency lock encoding")
+          if any(re.search(r"(^|\s)#", line) and line.rstrip().endswith("\\")
+                 for line in raw.splitlines()):
+              raise SystemExit("Continued comments are not supported in dependency locks")
+          count = 0
+          for row in re.sub(r"\\\r?\n", "", raw).splitlines():
+              row = re.split(r"^\s*#|\s+#", row, maxsplit=1)[0].strip()
+              if not row:
+                  continue
+              requirement, *hashes = re.split(r"\s+--hash=", row)
+              if (not re.fullmatch(
+                      r"[A-Za-z0-9][A-Za-z0-9_.-]*(?:\[[A-Za-z0-9_,.-]+\])?"
+                      r"==[A-Za-z0-9][A-Za-z0-9!+._-]*(?:\s*;\s*[^@\\$#\r\n]+)?",
+                      requirement.strip())
+                      or re.search(r"\s+-", requirement)
+                      or not hashes
+                      or any(not re.fullmatch(r"sha256:[0-9a-f]{64}", h.strip()) for h in hashes)):
+                  raise SystemExit("Unsupported or unhashed dependency lock entry")
+              count += 1
+          if not count:
+              raise SystemExit("Empty dependency lock")
+          PY
               root="$(mktemp -d "$RUNNER_TEMP/python-quality.XXXXXXXX")"
               python -m venv "$root"
               "$root/bin/python" -m pip --isolated install --disable-pip-version-check \
