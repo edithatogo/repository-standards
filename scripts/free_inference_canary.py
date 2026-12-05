@@ -151,6 +151,12 @@ def main(argv=None):
         report = run_canary(args.provider, enabled=allowed_context(os.environ),
                             key=os.environ.get('OPENROUTER_API_KEY') or None,
                             unfunded=os.environ.get('MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED') == 'true')
+    except Unavailable:
+        # A deadline outside the transport handler cannot establish delivery.
+        report = {'schema_version': 1, 'scope': 'fixed_synthetic_arithmetic_only',
+                  'provider': args.provider, 'request_attempted': None, 'zero_cost_observed': False,
+                  'answer_validated': False, 'inference_authorized': False, 'write_authorized': False,
+                  'merge_authorized': False, 'outcome': 'held_deadline_unknown_request_state'}
     finally:
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)

@@ -1,11 +1,13 @@
+import contextlib
 import io
 import json
 import unittest
+from unittest.mock import patch
 from http.client import IncompleteRead
 
 from free_inference import ROUTERS, BASE_URLS, Unavailable
 from free_inference_canary import (run_canary, request_payload, post_canary, MAX_RESPONSE,
-                                   PROMPT, NoRedirect, allowed_context)
+                                   PROMPT, NoRedirect, allowed_context, main)
 
 MODEL = 'org/qualified:free'
 
@@ -133,6 +135,16 @@ class CanaryTests(unittest.TestCase):
         self.assertTrue(allowed_context(env))
         for field in env:
             self.assertFalse(allowed_context(dict(env, **{field: 'wrong'})))
+
+    def test_outer_deadline_emits_hold_without_claiming_no_request(self):
+        with patch('free_inference_canary.run_canary', side_effect=Unavailable('private response')), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(['--provider', 'kilo']), 2)
+        receipt = json.loads(output.getvalue())
+        self.assertEqual(receipt['outcome'], 'held_deadline_unknown_request_state')
+        self.assertIsNone(receipt['request_attempted'])
+        self.assertFalse(receipt['inference_authorized'])
+        self.assertNotIn('private response', output.getvalue())
 
     def test_workflow_is_manual_read_only_and_separates_credentials(self):
         from pathlib import Path
