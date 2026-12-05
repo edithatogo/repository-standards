@@ -60,3 +60,50 @@ class PythonQualityProfileTests(unittest.TestCase):
                                             'GENERATE': command},
                         capture_output=True, timeout=15)
                     self.assertEqual(result.returncode == 0, success)
+
+    def test_type_check_install_requires_tracked_hashed_wheel_lock(self):
+        step = next(s for s in DOCUMENT['jobs']['quality']['steps']
+                    if s.get('name') == 'Profile-specific type checking')
+        command = step['run']
+        self.assertNotIn("pip install -e", command)
+        self.assertIn('git ls-files --error-unmatch requirements-audit.txt', command)
+        self.assertIn('[[ -f requirements-audit.txt && ! -L requirements-audit.txt ]]', command)
+        self.assertIn('--require-hashes', command)
+        self.assertIn('--only-binary=:all:', command)
+        self.assertIn('--no-deps', command)
+        self.assertIn('-r requirements-audit.txt', command)
+        self.assertIn('-m pip check', command)
+        self.assertIn('-m venv', command)
+
+    def test_type_check_missing_or_untracked_lock_cannot_install(self):
+        import os
+
+        step = next(s for s in DOCUMENT['jobs']['quality']['steps']
+                    if s.get('name') == 'Profile-specific type checking')
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(['git', 'init', '-q', directory], check=True)
+            # A stub records any Python process, including venv creation.
+            # Missing/untracked input must hold before invoking it.
+            bin_dir = root / 'bin'
+            bin_dir.mkdir()
+            stub = bin_dir / 'python'
+            stub.write_text('#!/bin/sh\nprintf called > "$CALLS"\nexit 99\n')
+            stub.chmod(0o755)
+            calls = root / 'calls'
+            environment = {**os.environ, 'PATH': str(bin_dir) + ':' + os.environ['PATH'],
+                           'RUNNER_TEMP': directory, 'CALLS': str(calls),
+                           'GITHUB_PATH': str(root / 'github-path')}
+            for selection, expected in (('none', True), ('mypy', False), ('pyright', False)):
+                with self.subTest(selection=selection):
+                    result = subprocess.run(['bash', '-euo', 'pipefail', '-c', step['run']],
+                                            cwd=root, env={**environment, 'TYPE_CHECKER': selection},
+                                            capture_output=True, timeout=15)
+                    self.assertEqual(result.returncode == 0, expected)
+                    self.assertFalse(calls.exists())
+            (root / 'requirements-audit.txt').write_text('synthetic==1.0 --hash=sha256:' + 'a' * 64 + '\n')
+            result = subprocess.run(['bash', '-euo', 'pipefail', '-c', step['run']], cwd=root,
+                                    env={**environment, 'TYPE_CHECKER': 'mypy'}, capture_output=True,
+                                    timeout=15)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(calls.exists())
