@@ -175,7 +175,7 @@
     "cpu_torch": "Separately source-bound CPU 2.15.0+cpu wheel; no CUDA dependency resolution."
   },
   "npm": {
-    "node": "24.22.1",
+    "node": "24.22.3",
     "npm": "11.19.1",
     "root_promptfoo": "0.125.1",
     "locked_package_entries": 662,
@@ -390,8 +390,9 @@
       "selected_linux_packages": 598,
       "node_modules_created": false,
       "locked_inputs_unchanged": true,
-      "stdout_sha256": "077a392addec52977942a7ec2f1f9c263bfcc2e6f9a4981a728ec6d0adb934d0",
-      "stdout_format": "npm text prefix followed by JSON summary"
+      "stdout_sha256": "d903597b90401fe52558666c863fbf4cf33f5ad371831f889d5a7c906007b76c",
+      "stdout_format": "npm text prefix followed by JSON summary",
+      "include_optional": true
     },
     "audit_before": null,
     "audit_before_scope": "No same-run before audit; previous review historical.",
@@ -407,7 +408,7 @@
       "exit_code": 0,
       "stdout_sha256": "66b3aeb409558ba89e2700e01f19002ca31746dbf3a4f6ea8a09cefa737d8f72",
       "locked_inputs_unchanged": true,
-      "source_run": 47493095527
+      "source_run": 47514030006
     },
     "advisory_dispositions": [
       {
@@ -442,7 +443,7 @@
         "applicability": "Maintainer advisory may not yet be enumerated by npm audit."
       }
     ],
-    "compatibility_review": "Promptfoo stays 0.125.1. Mongoose 9.13.2 requires MongoDB ~7.9; mongodb-connection-string-url 7.0.3 requires whatwg-url ^15.0.1, which requires tr46 ^6 and webidl-conversions ^8. These three transitive major updates need runtime qualification. Node 24.22.1 satisfies observed engine constraints. Native structural lock validation, metadata review, dry run and audit passed; image, native modules, SBOM, vulnerability disposition and consumer acceptance remain open.",
+    "compatibility_review": "Promptfoo stays 0.125.1. Mongoose 9.13.2 requires MongoDB ~7.9; mongodb-connection-string-url 7.0.3 requires whatwg-url ^15.0.1, which requires tr46 ^6 and webidl-conversions ^8. These three transitive major updates need runtime qualification. Original source metadata was reviewed on Node 24.22.1. Exact unchanged manifest/lock dry run and audit independently rechecked on target Node 24.22.3 and npm 11.19.1; 598 selected Linux packages, zero reported advisories, no installation or lifecycle scripts. Both hosted image preparation paths now use this reviewed target Node version. Native structural lock validation, metadata review, dry run and audit passed; image, native modules, SBOM, vulnerability disposition and consumer acceptance remain open.",
     "compatibility_sources": [
       "https://registry.npmjs.org/cross-spawn/7.1.1",
       "https://registry.npmjs.org/minimatch/11.0.10",
@@ -452,7 +453,37 @@
       "https://registry.npmjs.org/tr46/6.0.0",
       "https://registry.npmjs.org/webidl-conversions/8.0.1",
       "https://registry.npmjs.org/whatwg-url/15.1.0"
-    ]
+    ],
+    "original_source_review_runtime": {
+      "node": "24.22.1",
+      "npm": "11.19.1",
+      "source_run": 47493095527,
+      "scope": "Original lock generation, registry metadata and dry-run/audit observations",
+      "ci_dry_run": {
+        "passed": true,
+        "scripts_enabled": false,
+        "omit": "dev",
+        "selected_linux_packages": 598,
+        "node_modules_created": false,
+        "locked_inputs_unchanged": true,
+        "stdout_sha256": "077a392addec52977942a7ec2f1f9c263bfcc2e6f9a4981a728ec6d0adb934d0",
+        "stdout_format": "npm text prefix followed by JSON summary"
+      },
+      "audit_after": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "audit_after_evidence": {
+        "exit_code": 0,
+        "stdout_sha256": "66b3aeb409558ba89e2700e01f19002ca31746dbf3a4f6ea8a09cefa737d8f72",
+        "locked_inputs_unchanged": true,
+        "source_run": 47493095527
+      }
+    }
   },
   "qualification": {
     "real_vendor_preparation": false,
@@ -470,5 +501,26 @@
     "test_blob": "3709688b58f71b47abc988ead2f4d5a428c77d02",
     "archive_hash_independently_verified": true,
     "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47493095527"
+  },
+  "target_runtime_evidence": {
+    "run_id": 47514030006,
+    "job_id": 145655446368,
+    "run_attempt": 1,
+    "artifact_id": 15929508840,
+    "source_revision": "e356045dad9db9859c5be2798ea688ba705914d9",
+    "candidate_revision": "a1ada42f57d9b9c6ed65253f8eaf897140d75a00",
+    "observed_at_utc": "2026-12-05T11:21:34Z",
+    "archive_sha256": "935c071cf5a294ea829b56ca8eb39a6a599ac6b96ca84f502e34d3d42cc10654",
+    "receipt_sha256": "6603062c6db7602eba59e81bd741df218b96bcb9f747efb761645a4b64556498",
+    "manifest_sha256": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
+    "lock_sha256": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
+    "archive_hash_independently_verified": true,
+    "scope": "Exact lock dry-run/audit only; no source metadata re-review, native installation, image, runner or deployment claim",
+    "prior_failed_probe": {
+      "run_id": 47513883473,
+      "artifact_id": 15930381015,
+      "archive_sha256": "3d9403769242c1890faf63c849dd2ba9e4c57b28769d5b4fdd4be1a36dc48f10",
+      "reason": "npm rejected identical user and global config paths before either check ran"
+    }
   }
 }

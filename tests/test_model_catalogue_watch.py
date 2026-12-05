@@ -272,6 +272,7 @@ class CatalogueTests(unittest.TestCase):
         expected = {
             'liquid_decision': ('LiquidAI/d1-2B', ('decision',), None),
             'bison_decision': ('baselabs/bison-1', ('decision',), None),
+            'joey_decision': ('baselabs/joey-1', ('decision',), None),
         }
         for key, value in expected.items():
             self.assertEqual(SEEDS[key], value)
@@ -281,6 +282,9 @@ class CatalogueTests(unittest.TestCase):
             item = row(model_id)
             if model_id == 'baselabs/bison-1':
                 item['safetensors'] = {'total': 31_000_000_000}
+                item['tags'] = ['license:other', 'safetensors']
+            elif model_id == 'baselabs/joey-1':
+                item['safetensors'] = {'total': 2_721_801_024}
                 item['tags'] = ['license:other', 'safetensors']
             elif model_id == 'LiquidAI/d1-2B':
                 item['safetensors'] = {'total': 2_000_000_000}
@@ -301,6 +305,9 @@ class CatalogueTests(unittest.TestCase):
         self.assertIn('custom_code_review', candidates['LiquidAI/d1-2B']['screening_holds'])
         self.assertNotIn('outside_initial_cpu_parameter_budget',
                          candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertIn('license_review', candidates['baselabs/joey-1']['screening_holds'])
+        self.assertNotIn('outside_initial_cpu_parameter_budget',
+                         candidates['baselabs/joey-1']['screening_holds'])
         self.assertEqual(decision['benchmark_state'], 'not_run')
         self.assertFalse(report['inference_authorized'])
         self.assertFalse(report['promotion_authorized'])

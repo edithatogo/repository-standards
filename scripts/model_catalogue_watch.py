@@ -22,6 +22,7 @@ SEEDS = {
     'coder_qwen': ('Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF', ('coding',), None),
     'liquid_decision': ('LiquidAI/d1-2B', ('decision',), None),
     'bison_decision': ('baselabs/bison-1', ('decision',), None),
+    'joey_decision': ('baselabs/joey-1', ('decision',), None),
     'liquid_instruction': ('LiquidAI/LFM2.5-1.2B-Instruct', ('decision', 'language', 'ci_diagnosis'), None),
     'liquid_reasoning': ('LiquidAI/LFM2.5-1.2B-Thinking-GGUF', ('reasoning', 'verification'), None),
     'gliner': ('urchade/gliner_multi-v2.1', ('privacy_detection',), None),
