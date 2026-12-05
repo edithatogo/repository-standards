@@ -19,7 +19,7 @@ DOWNLOAD_URL = 'https://github.com/ggml-org/llama.cpp/releases/download/b11960/'
 MANIFEST = Path(__file__).resolve().parents[1] / 'tooling/decision-native-assets.sha256'
 WEIGHTS = {
     Q4: (1049617728, '00156aa0184e1c1df7136b422813bf672cf718ac'),
-    Q8: (1846240576, '49f77dd184a0e5e1261eaba0e839770c4aaa3989'),
+    Q8: (1846240576, '49f77dd184a0a5e1261eaba0e839770c4aaa3989'),
 }
 DOCUMENTS = {
     'README.md': (6994, '78b682fba047d7c95f0f7a5990a88c58bbe2014e', None),
