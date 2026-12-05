@@ -17,7 +17,7 @@ def elf(machine=62):
     return bytes(raw)
 
 
-def archive(extra=(), server=None):
+def archive(extra=(), server=None, library=None):
     stream = io.BytesIO()
     with tarfile.open(fileobj=stream, mode='w') as tar:
         def add(name, kind, data=b'', target=''):
@@ -29,7 +29,7 @@ def archive(extra=(), server=None):
             tar.addfile(entry, io.BytesIO(data) if data else None)
         add('bundle', tarfile.DIRTYPE)
         add('bundle/llama-server', tarfile.REGTYPE, elf() if server is None else server)
-        add('bundle/libllama.so.0', tarfile.REGTYPE, elf())
+        add('bundle/libllama.so.0', tarfile.REGTYPE, elf() if library is None else library)
         add('bundle/libllama.so', tarfile.SYMTYPE, target='libllama.so.0')
         for row in extra:
             add(*row)
@@ -54,6 +54,28 @@ class DecisionRuntimeArchiveTests(unittest.TestCase):
                      'inference_authorized', 'admission_authorized', 'promotion_authorized',
                      'write_authorized'):
             self.assertIs(result[flag], False)
+
+    def test_archive_dependency_inventory_uses_verified_bytes(self):
+        from test_decision_runtime_elf import fixture
+
+        raw = archive(server=fixture(needed='libllama.so', version='FIXTURE_1.0'),
+                      library=fixture())
+        with patch.object(runtime, 'ARCHIVE_BYTES', len(raw)), patch.object(
+                runtime, 'load_pins', return_value={ARCHIVE: hashlib.sha256(raw).hexdigest()}):
+            result = runtime.verify_archive(raw, with_dependencies=True)
+            deps = result['dependency_inventory']
+            self.assertTrue(deps['declared_dependency_inventory_verified'])
+            self.assertEqual(deps['elf_files'], 2)
+            self.assertEqual(deps['elf_records']['bundle/llama-server']['bundled_name_candidates'],
+                             {'libllama.so': 'bundle/libllama.so.0'})
+            self.assertFalse(deps['dependency_closure_verified'])
+            self.assertFalse(result['runtime_executed'])
+
+        raw = archive()  # deliberately incomplete ELF program headers
+        with patch.object(runtime, 'ARCHIVE_BYTES', len(raw)), patch.object(
+                runtime, 'load_pins', return_value={ARCHIVE: hashlib.sha256(raw).hexdigest()}):
+            with self.assertRaisesRegex(runtime.ArchiveError, 'elf_dependency_inventory_unverified'):
+                runtime.verify_archive(raw, with_dependencies=True)
 
     def test_wrong_size_or_digest_rejected_before_parsing(self):
         raw = archive()
