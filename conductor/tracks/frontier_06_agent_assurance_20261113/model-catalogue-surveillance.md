@@ -222,3 +222,31 @@ Corrected exact tested blobs:
 Original exact-head CI and no-finding independent review are historical.
 Fresh hosted and independent current-head qualification plus native API
 readback remain necessary. No new authority.
+
+## 5 December 2026 — specialist decision seed increment
+
+Refs #192 and [comparison plan PR #297](https://github.com/edithatogo/repository-standards/pull/297).
+The existing anonymous Hub metadata producer gains two exact source seeds:
+`LiquidAI/d1-2B` and `baselabs/bison-1` for the existing decision role.
+No pinned revision is claimed until observed. Discovery is unqualified;
+Bison's 31B size is outside the initial CPU parameter budget, and the
+combined MIT/Apache-2.0 licence terms require separate review regardless
+of a single metadata tag. Hosted `liquid/d1.3-ultra` is not a Hub model
+identity and must not be substituted into this catalogue or free router.
+The paired hosted development path is separately proposed in
+[standards_check #205](https://github.com/edithatogo/standards_check/pull/205).
+
+Reuse existing bounded GETs, source-disposition accounting and signed
+readiness verifier. Two extra exact metadata requests only; no scheduler,
+workflow, role registry, inference, budget, paid route or mutation change.
+Update producer pins to exact changed source/test blobs; prior receipts
+are historical, and fresh independent review, full exact-head checks and
+receiving-main signed catalogue observation are required. Source:
+https://huggingface.co/LiquidAI/d1-2B ;
+https://huggingface.co/baselabs/bison-1 .
+
+Isolated Python 3.13.5 SEEDS-excerpt regression failed on both absent
+keys and passed after addition; full catalogue fixture regression added
+but not executed locally because the full checkout is unavailable.
+Actual source/test blobs: `4da6e88a2f9bdc446aa80ecefc8289605f20f5ca` and
+`8668a6d805b23acc968ac90aadf857fd5161dbec`. No runtime qualification or model promotion.
