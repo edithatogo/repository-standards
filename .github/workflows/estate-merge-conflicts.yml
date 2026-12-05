@@ -19,7 +19,7 @@ on:
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-acceptance.md'
 
 permissions:
-  contents: write # Only the dedicated public metadata queue branch is written.
+  contents: read
   pull-requests: read
 
 concurrency:
@@ -31,6 +31,9 @@ jobs:
     if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: write # Only the dedicated public metadata queue branch is written.
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
