@@ -138,6 +138,8 @@ class PythonQualityProfileTests(unittest.TestCase):
                 '--no-binary=:all:\n',
                 'demo==1.0 ; python_version > "3" --no-binary=:all: --hash=sha256:' + digest + '\n',
                 '--no-bin\\\nary=:all:\n',
+                '# comment\\\n--no-binary=:all:\n',
+                'demo==1.0 --hash=sha256:' + digest + ' # comment\\\n--no-binary=:all:\n',
                 'demo==$' + '{UNVERIFIED_VERSION} --hash=sha256:' + digest + '\n',
                 'demo==1.0\n',
             ):
