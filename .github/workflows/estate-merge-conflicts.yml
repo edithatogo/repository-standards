@@ -14,6 +14,7 @@ on:
       - 'scripts/merge_conflict_candidate.py'
       - 'scripts/merge_conflict_repair.py'
       - 'scripts/maintenance_completion.py'
+      - 'scripts/maintenance_track_patch.py'
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-criteria.json'
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-acceptance.md'
 

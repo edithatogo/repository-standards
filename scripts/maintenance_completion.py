@@ -8,11 +8,12 @@ import json
 import os
 import re
 
+from maintenance_track_patch import TRACK, build_track_patch
+
 REPO = 'edithatogo/repository-standards'
 REPO_ID = 1318044577
 ROOT = '/repos/' + REPO
 F03 = 'conductor/tracks/frontier_03_managed_remediation_20261113/'
-TRACK = F03 + 'completion-acceptance.md'
 MANIFEST = F03 + 'completion-criteria.json'
 WORKFLOWS = {
     'policy': (324808922, '.github/workflows/policy-gate.yml', ('policy-gate', 'community-standards')),
@@ -321,6 +322,7 @@ def main(argv=None):
         reviewed_trees = {}
         report = reconcile(get, ancestor, blob, revision, tasks, track,
                            reviewed_blob=lambda rev, path: reviewed_tree_blob(get, reviewed_trees, rev, path))
+        report['track_patch'] = build_track_patch(report, tasks, track, revision)
         if args.publish_receipt:
             enabled = (os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
                        and os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
