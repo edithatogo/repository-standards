@@ -214,3 +214,16 @@ admission, paid spend, egress of case content, writer or promotion.
 Preserve #260 containment. Next obtain independently authenticated
 asset/runtime and rights evidence, qualify download-only verification and
 then isolated native load/cleanup/readout parity; do not bypass gates.
+
+Native adverse observation: [metadata run 47503174882](https://github.com/edithatogo/repository-standards/actions/runs/47503174882)
+failed exit 2. Independently downloaded ZIP artifact 15925637200,
+578 bytes, SHA-256
+`093de571bece804eb3df194801868dabe240915a7ecdfd889c85ce2f590aadc0`
+matches the producer. The official b11960 archive metadata independently
+matched the existing digest; observed archive size 22,686,210 bytes.
+The Hub model check held on asset_identity_or_size. Re-read exact publisher
+tree: Q8_0 Git blob OID `49f77dd184a0a5e1261eaba0e839770c4aaa3989`,
+not the mistranscribed OID in both source and synthetic fixture. Correct
+both; retain failed receipt, no relaxed identity, size or LFS check.
+The repeated fixture pin error demonstrates why real metadata observation
+is necessary. Fresh full policy and native metadata results required.
