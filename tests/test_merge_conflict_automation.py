@@ -182,7 +182,10 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(set(workflow['on']), {'schedule', 'workflow_dispatch', 'push'})
         self.assertEqual(workflow['on']['push']['branches'], ['main'])
         self.assertIn("github.ref == 'refs/heads/main'", workflow['jobs']['public-estate']['if'])
-        self.assertEqual(workflow['permissions'], {'contents': 'write', 'pull-requests': 'read'})
+        self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
+        self.assertEqual(workflow['jobs']['public-estate']['permissions'],
+                         {'contents': 'write', 'pull-requests': 'read'})
+        self.assertNotIn('write', workflow['jobs']['completion']['permissions'].values())
         text = (ROOT / '.github/workflows/estate-merge-conflicts.yml').read_text()
         self.assertIn('--public-owner edithatogo', text)
         self.assertNotIn('secrets.', text)
