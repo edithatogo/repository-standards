@@ -1,4 +1,3 @@
-import copy
 import json
 import unittest
 
@@ -122,8 +121,20 @@ class DecisionAssetPreflightTests(unittest.TestCase):
         self.assertFalse(report['model']['metadata_verified'])
         self.assertFalse(report['runtime']['metadata_verified'])
         self.assertFalse(report['promotion_authorized'])
+        self.assertEqual(report['model']['reason'], 'provider_unavailable')
+        self.assertEqual(report['runtime']['reason'], 'provider_unavailable')
         with self.assertRaises(AssetError):
             observe(unavailable, unavailable, revision='main')
+
+
+    def test_unknown_transport_error_text_is_not_retained(self):
+        def unavailable(*args):
+            raise AssetError('untrusted response detail')
+
+        report = observe(unavailable, unavailable, revision='b' * 40)
+        self.assertEqual(report['model']['reason'], 'model_metadata_or_source_unverified')
+        self.assertEqual(report['runtime']['reason'], 'runtime_metadata_unverified')
+        self.assertNotIn('untrusted response detail', json.dumps(report))
 
 
 if __name__ == '__main__':
