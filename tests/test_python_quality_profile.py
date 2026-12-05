@@ -107,3 +107,53 @@ class PythonQualityProfileTests(unittest.TestCase):
                                     timeout=15)
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(calls.exists())
+
+    def test_lock_rejects_direct_sources_and_pip_option_overrides(self):
+        import os
+        import shlex
+        import sys
+
+        step = next(s for s in DOCUMENT['jobs']['quality']['steps']
+                    if s.get('name') == 'Profile-specific type checking')
+        digest = 'a' * 64
+        valid = 'synthetic==1.0 --hash=sha256:' + digest + '\n'
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(['git', 'init', '-q', directory], check=True)
+            bin_dir = root / 'bin'
+            bin_dir.mkdir()
+            stub = bin_dir / 'python'
+            stub.write_text('#!/bin/sh\nif [ "$1" = "-I" ] && [ "$2" = "-S" ] && [ "$3" = "-" ]; then\n'
+                            '  exec ' + shlex.quote(sys.executable) + ' "$@"\nfi\n'
+                            'printf called > "$CALLS"\nexit 99\n')
+            stub.chmod(0o755)
+            calls = root / 'calls'
+            lock = root / 'requirements-audit.txt'
+            env = {**os.environ, 'PATH': str(bin_dir) + ':' + os.environ['PATH'],
+                   'RUNNER_TEMP': directory, 'CALLS': str(calls), 'TYPE_CHECKER': 'mypy',
+                   'GITHUB_PATH': str(root / 'github-path')}
+            for extra in (
+                'demo @ file:///tmp/demo-1.0.tar.gz --hash=sha256:' + digest + '\n',
+                'https://example.invalid/demo-1.0.tar.gz --hash=sha256:' + digest + '\n',
+                '--no-binary=:all:\n',
+                'demo==1.0 ; python_version > "3" --no-binary=:all: --hash=sha256:' + digest + '\n',
+                '--no-bin\\\nary=:all:\n',
+                'demo==$' + '{UNVERIFIED_VERSION} --hash=sha256:' + digest + '\n',
+                'demo==1.0\n',
+            ):
+                with self.subTest(extra=extra):
+                    lock.write_text(valid + extra)
+                    subprocess.run(['git', 'add', 'requirements-audit.txt'], cwd=root, check=True)
+                    result = subprocess.run(['bash', '-euo', 'pipefail', '-c', step['run']],
+                                            cwd=root, env=env, capture_output=True, timeout=15)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(calls.exists(), 'installer reached for unsafe lock')
+            lock.write_text('# pip-compile style lock\n'
+                            'synthetic==1.0 ; python_version >= "3.12" \\\n'
+                            '    --hash=sha256:' + digest + ' \\\n'
+                            '    --hash=sha256:' + 'b' * 64 + '\n')
+            subprocess.run(['git', 'add', 'requirements-audit.txt'], cwd=root, check=True)
+            result = subprocess.run(['bash', '-euo', 'pipefail', '-c', step['run']],
+                                    cwd=root, env=env, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 99)
+            self.assertTrue(calls.exists(), 'valid hash lock did not reach venv setup')
