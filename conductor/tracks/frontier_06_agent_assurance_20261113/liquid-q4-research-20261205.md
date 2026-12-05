@@ -70,3 +70,36 @@ receipt required; do not infer a positive result from source.
 The only enablement is the one-shot research label on this branch. No
 provider key, paid route, default maintenance fallback or scheduled run.
 Record actual failures as holds, not successful inference.
+
+## Actual research receipt and receiving reconciliation
+
+The owner-authorised [run 47516195315](https://github.com/edithatogo/repository-standards/actions/runs/47516195315)
+completed on tested merge `b169cf01e8dcc827e3099729f5468be50f558679` /
+head `4f60772d38f0ecf25ecb5adc8d4a37d3f70cb0e0`. Artifact 15931076767
+(10,379 bytes) was independently checksum-verified:
+`3e97461d904babef9e979db61f09b483af7b4542116d388b151c909827dbf3cf`.
+Exact model/runtime bytes, 8 base libraries and 50 library-version
+requirements, isolated loader, 13 in-container controls, server reap,
+container and temporary asset removal passed. All 32 responses valid;
+16/16 distinct synthetic cases correct in both order arms at .50,
+zero observed unsafe accepts among 8 unsafe cases per arm, no order
+flips; Brier .01665/.01652. Median request 909 ms, peak 1.08 GiB.
+Zero paid calls. These are author-constructed development diagnostics,
+not independently adjudicated or live maintenance qualification.
+Full policy 47516162109: 1,577 pass/39 existing skips.
+The one-shot label was removed. See #192 comment 7437490694.
+
+#310 was merged into this stack at
+`c8db9c81505a89ed07cd3d254dfc0b50970135d7`; the new stack head
+passed policy 47519478017, privacy, Actions lint and archive canary.
+Retarget #308 to main, which has since received #305, #311 and a
+separate security-lock change. All five overlapping #305 blobs were
+compared and match current main verbatim. #307 archive increment is
+included by ancestry, not a separate delivery. No source change to
+the actual measured model, runtime, probe or fixture in this receipt
+append. Fresh combined-head policy and archive observation/review
+required. No promotion, routine inference, paid route, live input
+or writer authorization; #260 remains held. Follow-on reference
+benchmark will use existing deterministic maintenance functions as
+an oracle, separately from model outputs and independent human
+adjudication, with new source/fixture identities.
