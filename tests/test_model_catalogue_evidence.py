@@ -37,10 +37,10 @@ def fixture():
     return report, run, artifact
 
 
-def archive(report, extra=False):
+def archive(report, extra=False, *, member='model-catalogue.json'):
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.writestr('model-catalogue.json', json.dumps(report))
+        z.writestr(member, json.dumps(report))
         if extra:
             z.writestr('extra.json', '{}')
     return stream.getvalue()
@@ -55,19 +55,36 @@ class CatalogueEvidenceTests(unittest.TestCase):
         self.pin_changed = False
         self.extra = False
         self.bad_signature = False
+        self.free_report = None
+        self.bad_free_signature = False
+        self.free_refresh = None
 
     def verify(self, **expected):
         raw = archive(self.report, self.extra)
         self.artifact.update(size_in_bytes=len(raw), digest='sha256:' + hashlib.sha256(raw).hexdigest())
+        free_raw = None
+        free_artifact = None
+        if self.free_report is not None:
+            free_raw = archive(self.free_report, member='free-router-catalogue.json')
+            free_artifact = dict(self.artifact, id=789, name='free-router-catalogue-123-1',
+                                 size_in_bytes=len(free_raw), digest='sha256:' + hashlib.sha256(free_raw).hexdigest())
         def get(path, query):
             if path.endswith('/runs/123'):
                 return copy.deepcopy(self.run)
             if path.endswith('/runs/123/artifacts'):
-                return {'total_count': 1, 'artifacts': [copy.deepcopy(self.artifact)]}
+                artifacts = [copy.deepcopy(self.artifact)]
+                if free_artifact is not None:
+                    artifacts.append(copy.deepcopy(free_artifact))
+                return {'total_count': len(artifacts), 'artifacts': artifacts}
             if path.endswith('/artifacts/456'):
                 result = copy.deepcopy(self.artifact)
                 if self.refresh:
                     result.update(self.refresh)
+                return result
+            if path.endswith('/artifacts/789') and free_artifact is not None:
+                result = copy.deepcopy(free_artifact)
+                if self.free_refresh:
+                    result.update(self.free_refresh)
                 return result
             for name, sha in PRODUCER_PINS.items():
                 if path == f'repos/{REPO}/contents/{name}' and query == {'ref': SHA}:
@@ -75,9 +92,10 @@ class CatalogueEvidenceTests(unittest.TestCase):
             raise AssertionError(path)
         def authenticate(data, **kwargs):
             self.verifications.append(kwargs)
-            return {'producer_attestation_verified': not self.bad_signature,
+            return {'producer_attestation_verified': not (self.bad_free_signature if data == free_raw else self.bad_signature),
                     'producer_run_verified': True, 'artifact_sha256': hashlib.sha256(data).hexdigest()}
-        return verify_catalogue(get, lambda *_: raw, authenticate, registry=self.registry,
+        return verify_catalogue(get, lambda path, _: free_raw if path.endswith('/artifacts/789/zip') else raw,
+                                authenticate, registry=self.registry,
                                 repository=REPO, repository_id=REPO_ID, run_id=123, now=NOW, **expected)
 
     def test_reviewed_producer_pins_match_actual_files(self):
@@ -99,6 +117,39 @@ class CatalogueEvidenceTests(unittest.TestCase):
         self.assertFalse(result['write_authorized'])
         self.assertEqual(self.verifications[0]['expected_run_attempt'], 1)
         self.assertEqual(self.verifications[0]['producer_revision'], SHA)
+
+    def test_signed_free_archive_and_role_review_queues(self):
+        model = 'nvidia/nemotron-3.5-lightning:free'
+        self.free_report = {'schema_version': 1, 'observed_at': '2026-11-29T09:01:00+00:00',
+                            'all_catalogues_eligible': True, 'inference_authorized': False,
+                            'providers': {p: {'status': 'observed', 'model_count': 2,
+                                              'virtual_router_price_zero': True, 'free_candidates': [model]}
+                                          for p in ('openrouter', 'kilo')}}
+        result = self.verify()
+        self.assertTrue(result['free_router']['producer_attestation_verified'])
+        self.assertEqual(result['free_router']['role_comparators']['coding'][0]['id'], model)
+        self.assertEqual(len(self.verifications), 2)
+        self.assertEqual(self.verifications[1]['expected_run_id'], 123)
+        self.assertEqual(self.verifications[1]['expected_run_attempt'], 1)
+        self.assertFalse(result['free_router']['inference_authorized'])
+        self.assertEqual(result['roles']['nli']['review_queue']['comparators'][0]['status'],
+                         'hold_revision_changed')
+        self.assertFalse(result['roles']['nli']['review_queue']['evaluation_authorized'])
+
+    def test_missing_invalid_or_untrusted_free_archive_never_replaces_hub(self):
+        self.assertEqual(self.verify()['free_router']['status'], 'held_unverified_free_catalogue')
+        self.free_report = {'schema_version': 1, 'inference_authorized': True}
+        self.assertEqual(self.verify()['free_router']['status'], 'held_unverified_free_catalogue')
+        self.free_report = {'schema_version': 1, 'observed_at': '2026-11-29T09:01:00Z',
+                            'all_catalogues_eligible': False, 'inference_authorized': False,
+                            'providers': {p: {'status': 'unavailable'} for p in ('openrouter', 'kilo')}}
+        self.bad_free_signature = True
+        result = self.verify()
+        self.assertTrue(result['producer_attestation_verified'])
+        self.assertFalse(result['free_router']['producer_attestation_verified'])
+        self.bad_free_signature = False
+        self.free_refresh = {'expired': True}
+        self.assertEqual(self.verify()['free_router']['status'], 'held_unverified_free_catalogue')
 
     def test_failed_run_refused_even_with_artifact(self):
         self.run['conclusion'] = 'failure'
