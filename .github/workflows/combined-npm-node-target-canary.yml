@@ -1,0 +1,68 @@
+name: Combined npm exact target version canary
+on:
+  push:
+    branches: [security/combined-npm-node-target-canary-20261205]
+    paths: ['.github/workflows/combined-npm-node-target-canary.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/combined-npm-node-target-canary-20261205'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24.22.3'
+      - name: Verify the unchanged reviewed lock on the reusable pipeline Node version
+        env:
+          NPM_CONFIG_USERCONFIG: /dev/null
+          NPM_CONFIG_GLOBALCONFIG: /dev/null
+        run: |
+          set -euo pipefail
+          umask 077
+          root="$RUNNER_TEMP/combined-npm-target"
+          mkdir "$root"
+          cp security/offline-ai/provision/promptfoo/package{,-lock}.json "$root/"
+          cd "$root"
+          test "$(node --version)" = v24.22.3
+          node --version > node-version.txt
+          npm --version > npm-version.txt
+          printf '%s  %s\n' 5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71 package.json 68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6 package-lock.json > CHECKSUMS.sha256
+          sha256sum --check CHECKSUMS.sha256
+          set +e
+          npm ci --dry-run --ignore-scripts --omit=dev --include=optional --no-audit --no-fund --json --registry=https://registry.npmjs.org > ci-dry-run.json
+          ci_status=$?
+          npm audit --omit=dev --ignore-scripts --json --registry=https://registry.npmjs.org > npm-audit.json
+          audit_status=$?
+          set -e
+          test ! -e node_modules
+          sha256sum --check CHECKSUMS.sha256
+          CI_STATUS="$ci_status" AUDIT_STATUS="$audit_status" python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          audit = json.loads(Path('npm-audit.json').read_bytes())
+          report = {'schema_version': 1, 'scope': 'exact_reviewed_public_npm_lock_target_check',
+                    'candidate_revision': 'a1ada42f57d9b9c6ed65253f8eaf897140d75a00',
+                    'source_revision': os.environ['GITHUB_SHA'],
+                    'node': Path('node-version.txt').read_text().strip(),
+                    'npm': Path('npm-version.txt').read_text().strip(),
+                    'ci_exit': int(os.environ['CI_STATUS']), 'audit_exit': int(os.environ['AUDIT_STATUS']),
+                    'vulnerabilities': audit.get('metadata', {}).get('vulnerabilities'),
+                    'input_hashes_verified': True, 'node_modules_created': False,
+                    'lifecycle_scripts_executed': False, 'image_qualified': False, 'deployment_authorized': False}
+          Path('receipt.json').write_text(json.dumps(report, sort_keys=True, indent=2)+'\n')
+          assert report['ci_exit'] == report['audit_exit'] == 0
+          assert type(report['vulnerabilities']['total']) is int and report['vulnerabilities']['total'] == 0
+          PY
+      - name: Retain bounded candidate evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: combined-npm-target-version
+          path: ${{ runner.temp }}/combined-npm-target/
+          if-no-files-found: error
+          retention-days: 7
