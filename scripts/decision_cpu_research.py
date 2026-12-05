@@ -34,7 +34,8 @@ CHUNK = 1024 * 1024
 SOURCE_FILES = ('scripts/decision_cpu_probe.py', 'scripts/decision_native_batch.py',
                 'scripts/decision_native_choice.py', 'scripts/decision_maintenance_cohort.py',
                 'scripts/decision_probability_evaluation.py', 'scripts/paired_maintenance_evaluation.py',
-                'scripts/decision_reference_cohort.py', 'scripts/integration_baseline.py',
+                'scripts/decision_reference_cohort.py', 'scripts/decision_conflict_cohort.py',
+                'scripts/merge_conflict_repair.py', 'scripts/integration_baseline.py',
                 'scripts/validation_scope.py',
                 'tests/fixtures/decision-maintenance-v1.json')
 DOCKER_ENV = {'PATH': '/usr/bin:/bin', 'HOME': '/nonexistent', 'LANG': 'C.UTF-8'}
@@ -295,6 +296,7 @@ def run(report):
             'server_sha256': archive['server_sha256'],
             'model_bytes': WEIGHTS[Q4][0], 'model_sha256': load_pins()[Q4],
             'reference_cohort': report.get('reference_cohort', False),
+            'conflict_cohort': report.get('conflict_cohort', False),
         })
         report['stage'] = 'isolated_cpu_probe'
         try:
@@ -312,7 +314,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--revision', required=True)
     parser.add_argument('--owner-research-run', action='store_true')
-    parser.add_argument('--reference-cohort', action='store_true')
+    cohort = parser.add_mutually_exclusive_group()
+    cohort.add_argument('--reference-cohort', action='store_true')
+    cohort.add_argument('--conflict-cohort', action='store_true')
     args = parser.parse_args()
     if not args.owner_research_run or not re.fullmatch(r'[0-9a-f]{40}', args.revision):
         raise SystemExit(2)
@@ -320,7 +324,7 @@ def main():
               'source_revision': args.revision, 'image': IMAGE, 'image_config': IMAGE_CONFIG,
               'model_id': MODEL_ID, 'model_revision': REVISION, 'quantization': 'Q4_0',
               'owner_research_use_determination': True, 'independent_licence_review': False,
-              'reference_cohort': args.reference_cohort,
+              'reference_cohort': args.reference_cohort, 'conflict_cohort': args.conflict_cohort,
               'model_weight_bytes_verified': False, 'runtime_archive_verified': False,
               'model_executed': False, 'complete': False, 'paid_inference_calls': 0,
               'production_runtime_qualified': False, 'promotion_authorized': False,
