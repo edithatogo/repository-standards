@@ -129,3 +129,24 @@ thus passed native hosted qualification. All authority and general
 consumer suite flags remain false. This is PR test evidence, not a
 receiving-main result. Fresh protected qualification required after
 disjoint F07 #357 main 3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806; no claim of merge.
+
+
+## Actual receiving qualification — 6 December
+
+[#355](https://github.com/edithatogo/repository-standards/pull/355) merged
+at `e6b2826a102e85d261967fe75f661f087eacfa6f` after exact-head
+`436702942e96ca11aabe5c1f7a5dd60adcacbc9f` passed independent review
+and the hosted [policy job 146075291300](https://github.com/edithatogo/repository-standards/actions/runs/47647373285/job/146075291300):
+1,999 selected, 1,960 passed, 39 existing capability skips.
+All seven owned source/test/workflow/Conductor blobs match receiving main.
+The actual [receiving workflow 47647713197](https://github.com/edithatogo/repository-standards/actions/runs/47647713197)
+passed. Downloaded artifact 15987280838 (2,278 bytes, sole
+merge-uv-lockfile-canary.json, ZIP CRC passed) independently matches
+SHA-256 `50707f5be7d5410a648f120d3b3ab91d7bc85a3e84d8782e689728469fe83bb4`.
+The receipt binds the exact receiving revision, source before/after,
+Python 3.15.2/uv 0.10.0, nine task and thirteen isolation controls,
+container configuration and cleanup; all true. Regenerated lock digest
+`81c8fe078aba131027e13deef68ac8fbefb33561abce41293b5e6f780398b4ac`.
+General sandbox, consumer suite, evidence authentication and execution
+authorization flags remain false. See [#192](https://github.com/edithatogo/repository-standards/issues/192#issuecomment-7457175207).
+No promotion or general lock regeneration admission.

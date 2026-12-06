@@ -66,6 +66,28 @@ persistence. The six underway frontier tracks and all seven operational
 acceptance gates remain open. No credential, production writer, model,
 automatic backfill or publication expansion is authorized.
 
+### Serial receiving checkpoint — 6 December 2026
+
+Main `e6b2826a102e85d261967fe75f661f087eacfa6f` receives #362, #358
+and #355 in that order. All three were independently reviewed on
+their exact tested receiving bases. Existing historical checkpoints
+remain valid for their own revisions.
+
+| Owner | Receiving advance | Acceptance still open |
+| --- | --- | --- |
+| F03 | [#358](https://github.com/edithatogo/repository-standards/pull/358) exact source-closure trigger; actual boundary and read-token denial tests passed, but receiving remote repeat-apply classification failed with owned cleanup verified | Native stale expected-OID proof, subsequent compensation, production App and writer scope (#24/#192) |
+| F04 | [#355](https://github.com/edithatogo/repository-standards/pull/355) fixed native uv regeneration on receiving main; all nine task and thirteen isolation controls passed | Actual isolated consumer qualification, independently bound outcome, general execution and release authority |
+| F07 | [#362](https://github.com/edithatogo/repository-standards/pull/362) received; native coverage and isolated signing jobs passed on run 47646827269; exact independently verified archive selected in #363 | Independent native certificate/run verification, durable private historical storage, scheduled recurrence, actual outcomes |
+| Privacy | [#353](https://github.com/edithatogo/repository-standards/pull/353) merged at `d74b16bf4572bfd4e2bed7d81bb304e2a2ad813d` after 13 exact-head checks and independent review; eight offline runtime controls passed | Downstream Typst pin and actual CI (#6); 200 vulnerability matches (59 high, zero critical) remain unreviewed, so scanner release/runner acceptance is not inferred |
+
+F01/F02 authenticated estate credential and protection/lifecycle gates,
+F05 release gate and F06 model admission gates remain unchanged.
+No phase is marked operationally accepted by this receiving checkpoint.
+No live writer, paid service, arbitrary execution or automatic dispatch
+is activated. See the [F03 receiving note](tracks/frontier_03_managed_remediation_20261113/remote-transaction-canary-20261203.md),
+[F04 uv receipt](tracks/frontier_04_verification_harness_20261113/uv-lockfile-canary-20261206.md)
+and [F07 provenance record](tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md).
+
 ## Existing tracks (retained)
 
 - [~] **Scientific ecosystem alignment: ownership, dependencies and build qualification**
