@@ -101,3 +101,25 @@ See [grouped issue-intake diagnostic](systemone-issue-benchmark-20261206.md).
 Frozen public fixture, exact request binding and offline version comparison
 implemented; no independent holdout, provider observations or model admission.
 Receive D01 and D02 first.
+
+## D04 candidate
+
+See [direct hosted capability qualification](systemone-hosted-probe-20261206.md).
+Fixed synthetic probe and offline evidence/cost/observation contract prepared;
+provider console evidence, authenticated spend/egress/identity, live transport
+and actual hosted observations remain held. Receive D01–D03 first.
+
+## D05 early candidate
+
+See [aggregate probe campaign](systemone-probe-campaign-20261206.md).
+Offline manifest, aggregate ceiling and billing-claim reconciliation only;
+existing F03 ledger integration, authenticated receipts and admission remain
+held. Receive D01–D04 first.
+
+## D05 reservation rehearsal
+
+See [consume-once trial ledger](systemone-trial-ledger-20261206.md).
+Synthetic persistence and sequential operation accounting on the existing
+F03 SQLite store; no live dispatch or billing release. Receive prior stack
+first. Actual ledger initialization/coexistence, attestation, protected
+storage and provider-side qualification remain held.
