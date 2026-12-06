@@ -135,3 +135,10 @@ producer provenance only, no provider/owner approval or dispatch.
 See [protected-storage checkpoint rehearsal](systemone-trial-checkpoint-20261206.md).
 Read-only whole trial inventory comparison against an external anchor;
 restore detection only, no trusted latest-anchor or dispatch authority.
+
+## D05/F03/F07 atomic checkpoint transition
+
+See [atomic checkpoint-bound transitions](systemone-anchored-transition-20261206.md).
+Verify the supplied anchor and derive a successor within the same synthetic
+ledger transaction. External latest-anchor authentication and publication,
+provider/spend approval and all transport remain independently held.

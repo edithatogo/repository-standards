@@ -142,65 +142,148 @@ def reserve_campaign(database, *, expected_manifest_sha256, **cfg):
         return _report()
 
 
-def consume_once(database, *, model, operation_key, observed_now, expected_manifest_sha256, **cfg):
-    """Consume the fixture slot durably before a hypothetical send; no actual send."""
+def _consume_transition(db, *, plan, campaign, entries, model, operation_key, observed_now, cfg):
+    rows = _rows(db, campaign, entries)
+    row = _operation(rows, model, operation_key)
+    clock = _utc(observed_now)
+    _require(row[4] == 'reserved' and all(r[4] == 'valid' for r in rows[:row[1]]),
+             'already_consumed_or_prior_not_valid')
+    _require(clock >= _utc(campaign[4]) and all(clock >= _utc(r[6]) for r in rows[:row[1]]),
+             'clock_regressed')
+    current = plan_probe(model=model, evidence=cfg['evidence_by_model'][model],
+                         approved_cap_microusd=plan['models'][model]['available_before_microusd'],
+                         now=observed_now)
+    _require(current['disposition'] == READY and current['evidence_sha256'] ==
+             plan['models'][model]['evidence_sha256'] and
+             current['candidate_reserved_microusd'] == row[3], 'fresh_evidence_required')
+    updated = db.execute('UPDATE systemone_trial_operations SET phase = ?, attempted_at = ? '
+                         'WHERE campaign_id = ? AND operation_key = ? AND phase = ?',
+                         ('attempted', observed_now, campaign[0], operation_key, 'reserved'))
+    _require(updated.rowcount == 1, 'consume_conflict')
+    _rows(db, campaign, entries)
+    return _report('consumed_fixture', 'no_send_authority', operation_key=operation_key,
+                   reserved_microusd=row[3])
+
+
+def _outcome_transition(db, *, plan, campaign, entries, model, operation_key, observed_now,
+                        cfg, observation):
+    rows = _rows(db, campaign, entries)
+    row = _operation(rows, model, operation_key)
+    _require(row[4] == 'attempted' and _utc(observed_now) >= _utc(row[5]), 'not_current_attempt')
+    report = inspect_observation(observation, model=model, evidence=cfg['evidence_by_model'][model],
+                                 approved_cap_microusd=plan['models'][model]['available_before_microusd'],
+                                 now=observed_now)
+    phase = ('valid' if report['qualification_disposition'] == READY and
+             report['status'] == 'valid_contract_observation' and
+             report.get('expected_winners_match') is True and
+             report['estimated_microusd'] is not None and report['estimated_microusd'] <= row[3]
+             else 'held')
+    receipt = hashlib.sha256(json.dumps({'operation_key': operation_key, 'observed_at': observed_now,
+                                         'report': report}, sort_keys=True, separators=(',', ':'),
+                                        allow_nan=False).encode('ascii')).hexdigest()
+    updated = db.execute('UPDATE systemone_trial_operations SET phase = ?, finished_at = ?, outcome_sha256 = ? '
+                         'WHERE campaign_id = ? AND operation_key = ? AND phase = ?',
+                         (phase, observed_now, receipt, campaign[0], operation_key, 'attempted'))
+    _require(updated.rowcount == 1, 'outcome_conflict')
+    _rows(db, campaign, entries)
+    return _report('fixture_' + phase, 'unverified_fixture_observation', operation_key=operation_key,
+                   reserved_microusd=row[3], outcome_sha256=receipt, observation_status=report['status'])
+
+
+def _apply_transition(database, *, transition, model, operation_key, observed_now,
+                      expected_manifest_sha256, cfg, transition_args):
+    """Existing unanchored path remains a synthetic fixture, never a send gate."""
     try:
         plan, campaign, entries = _context(expected_manifest_sha256, cfg)
         with _transaction(database) as db:
-            rows = _rows(db, campaign, entries)
-            row = _operation(rows, model, operation_key)
-            clock = _utc(observed_now)
-            _require(row[4] == 'reserved' and all(r[4] == 'valid' for r in rows[:row[1]]),
-                     'already_consumed_or_prior_not_valid')
-            _require(clock >= _utc(campaign[4]) and all(clock >= _utc(r[6]) for r in rows[:row[1]]),
-                     'clock_regressed')
-            current = plan_probe(model=model, evidence=cfg['evidence_by_model'][model],
-                                 approved_cap_microusd=plan['models'][model]['available_before_microusd'],
-                                 now=observed_now)
-            _require(current['disposition'] == READY and current['evidence_sha256'] ==
-                     plan['models'][model]['evidence_sha256'] and
-                     current['candidate_reserved_microusd'] == row[3], 'fresh_evidence_required')
-            updated = db.execute('UPDATE systemone_trial_operations SET phase = ?, attempted_at = ? '
-                                 'WHERE campaign_id = ? AND operation_key = ? AND phase = ?',
-                                 ('attempted', observed_now, campaign[0], operation_key, 'reserved'))
-            _require(updated.rowcount == 1, 'consume_conflict')
-            _rows(db, campaign, entries)
-        return _report('consumed_fixture', 'no_send_authority', operation_key=operation_key,
-                       reserved_microusd=row[3])
+            result = transition(db, plan=plan, campaign=campaign, entries=entries, model=model,
+                                operation_key=operation_key, observed_now=observed_now,
+                                cfg=cfg, **transition_args)
+        return result
     except TrialHold as error:
         return _report(reason=str(error))
     except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         return _report()
+
+
+def consume_once(database, *, model, operation_key, observed_now, expected_manifest_sha256, **cfg):
+    """Consume the fixture slot durably before a hypothetical send; no actual send."""
+    return _apply_transition(database, transition=_consume_transition, model=model,
+                             operation_key=operation_key, observed_now=observed_now,
+                             expected_manifest_sha256=expected_manifest_sha256,
+                             cfg=cfg, transition_args={})
 
 
 def record_outcome(database, *, model, operation_key, observed_now, observation,
                    expected_manifest_sha256, **cfg):
     """Record a fabricated observation once; keep the entire allocation reserved."""
+    return _apply_transition(database, transition=_outcome_transition, model=model,
+                             operation_key=operation_key, observed_now=observed_now,
+                             expected_manifest_sha256=expected_manifest_sha256,
+                             cfg=cfg, transition_args={'observation': observation})
+
+
+def _anchored_transition(database, *, transition, model, operation_key, observed_now,
+                         expected_manifest_sha256, anchor_raw, expected_checkpoint_sha256,
+                         anchor_context, cfg, transition_args):
+    """Verify and advance a supplied checkpoint in the same SQLite transaction.
+
+    The checkpoint remains an unauthenticated external claim. The successor
+    must be independently retained; failure to do so is a hold, not a retry.
+    """
+    flags = {'latest_anchor_verified': False, 'storage_identity_verified': False,
+             'external_anchor_update_required': False}
     try:
+        # Lazy import: checkpoint shares this module's native schema contract.
+        from systemone_trial_checkpoint import _checkpoint_in_transaction, MAX_CHECKPOINT_BYTES
+        _require(type(anchor_context) is dict and set(anchor_context) ==
+                 {'ledger_id', 'sequence', 'predecessor_sha256', 'captured_at'}, 'anchor_context')
+        _require(type(anchor_raw) is bytes and 0 < len(anchor_raw) <= MAX_CHECKPOINT_BYTES
+                 and _sha(expected_checkpoint_sha256) and
+                 hashlib.sha256(anchor_raw).hexdigest() == expected_checkpoint_sha256,
+                 'anchor_digest_mismatch')
+        _require(_utc(anchor_context['captured_at']) <= _utc(observed_now), 'anchor_clock_regressed')
         plan, campaign, entries = _context(expected_manifest_sha256, cfg)
         with _transaction(database) as db:
-            rows = _rows(db, campaign, entries)
-            row = _operation(rows, model, operation_key)
-            _require(row[4] == 'attempted' and _utc(observed_now) >= _utc(row[5]), 'not_current_attempt')
-            report = inspect_observation(observation, model=model, evidence=cfg['evidence_by_model'][model],
-                                         approved_cap_microusd=plan['models'][model]['available_before_microusd'],
-                                         now=observed_now)
-            phase = ('valid' if report['qualification_disposition'] == READY and
-                     report['status'] == 'valid_contract_observation' and
-                     report.get('expected_winners_match') is True and
-                     report['estimated_microusd'] is not None and report['estimated_microusd'] <= row[3]
-                     else 'held')
-            receipt = hashlib.sha256(json.dumps({'operation_key': operation_key, 'observed_at': observed_now,
-                                                 'report': report}, sort_keys=True, separators=(',', ':'),
-                                                allow_nan=False).encode('ascii')).hexdigest()
-            updated = db.execute('UPDATE systemone_trial_operations SET phase = ?, finished_at = ?, outcome_sha256 = ? '
-                                 'WHERE campaign_id = ? AND operation_key = ? AND phase = ?',
-                                 (phase, observed_now, receipt, campaign[0], operation_key, 'attempted'))
-            _require(updated.rowcount == 1, 'outcome_conflict')
-            _rows(db, campaign, entries)
-        return _report('fixture_' + phase, 'unverified_fixture_observation', operation_key=operation_key,
-                       reserved_microusd=row[3], outcome_sha256=receipt, observation_status=report['status'])
+            _require(_checkpoint_in_transaction(db, **anchor_context) == anchor_raw,
+                     'ledger_checkpoint_mismatch')
+            result = transition(db, plan=plan, campaign=campaign, entries=entries, model=model,
+                                operation_key=operation_key, observed_now=observed_now,
+                                cfg=cfg, **transition_args)
+            successor = _checkpoint_in_transaction(
+                db, ledger_id=anchor_context['ledger_id'], sequence=anchor_context['sequence'] + 1,
+                predecessor_sha256=expected_checkpoint_sha256, captured_at=observed_now)
+            successor_digest = hashlib.sha256(successor).hexdigest()
+            successor_json = successor.decode('ascii')
+        # Return only after successful commit. If successor construction fails,
+        # the context manager rolls back the state transition as well.
+        return {**result, **flags, 'external_anchor_update_required': True,
+                'anchor_before_sha256': expected_checkpoint_sha256,
+                'next_checkpoint_sha256': successor_digest, 'next_checkpoint_json': successor_json}
     except TrialHold as error:
-        return _report(reason=str(error))
-    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
-        return _report()
+        return _report(reason=str(error), **flags)
+    except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, ImportError, OverflowError, RecursionError):
+        return _report(**flags)
+
+
+def consume_anchored_once(database, *, model, operation_key, observed_now,
+                          expected_manifest_sha256, anchor_raw, expected_checkpoint_sha256,
+                          anchor_context, **cfg):
+    """Synthetic atomic checkpoint-bound consume, with no dispatch authority."""
+    return _anchored_transition(database, transition=_consume_transition, model=model,
+                                operation_key=operation_key, observed_now=observed_now,
+                                expected_manifest_sha256=expected_manifest_sha256,
+                                anchor_raw=anchor_raw, expected_checkpoint_sha256=expected_checkpoint_sha256,
+                                anchor_context=anchor_context, cfg=cfg, transition_args={})
+
+
+def record_anchored_outcome(database, *, model, operation_key, observed_now, observation,
+                            expected_manifest_sha256, anchor_raw, expected_checkpoint_sha256,
+                            anchor_context, **cfg):
+    """Synthetic atomic checkpoint-bound terminal recording, with no refund."""
+    return _anchored_transition(database, transition=_outcome_transition, model=model,
+                                operation_key=operation_key, observed_now=observed_now,
+                                expected_manifest_sha256=expected_manifest_sha256,
+                                anchor_raw=anchor_raw, expected_checkpoint_sha256=expected_checkpoint_sha256,
+                                anchor_context=anchor_context, cfg=cfg,
+                                transition_args={'observation': observation})
