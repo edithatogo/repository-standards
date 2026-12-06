@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 import re
 
-from merge_conflict_controller import ControllerError, operation_key
+from merge_conflict_controller import ControllerError, digest, operation_key
 
 from remediation_plan_contract import MAX_PATHS, PlanError, inspect_plan, path_inventory, sha, timestamp
 
@@ -101,6 +101,18 @@ def _recovery_schema(db):
         )''')
     db.execute('''CREATE UNIQUE INDEX IF NOT EXISTS one_active_recovery
                   ON recovery_claims(repository_id) WHERE retired_at IS NULL''')
+    # Additive schema: preserve all existing native recovery columns.
+    db.execute('''CREATE TABLE IF NOT EXISTS recovery_dispatches (
+        fence INTEGER PRIMARY KEY NOT NULL REFERENCES recovery_claims(fence),
+        candidate_tree TEXT NOT NULL, profile_digest TEXT NOT NULL,
+        dispatch_digest TEXT NOT NULL UNIQUE, consumed_at TEXT NOT NULL,
+        finished_at TEXT, outcome_digest TEXT UNIQUE, outcome_kind TEXT, outcome_observer TEXT,
+        CHECK ((finished_at IS NULL AND outcome_digest IS NULL AND outcome_kind IS NULL
+                 AND outcome_observer IS NULL)
+            OR (finished_at IS NOT NULL AND outcome_digest IS NOT NULL
+                AND outcome_kind IN ('completed', 'failed', 'not_started')
+                AND outcome_observer IS NOT NULL))
+        )''')
 
 
 def _recovery_rows(db, repository_id):
@@ -231,6 +243,123 @@ def check_recovery(database, *, snapshot, fresh, policy_digest, claimant, fence,
         return _report()
 
 
+DISPATCH_TERMINALS = frozenset(('completed', 'failed', 'not_started'))
+
+
+def _dispatch_identity(row, candidate_tree, profile_digest, consumed_at):
+    if (not sha(candidate_tree) or candidate_tree == '0' * 40
+            or not _digest(profile_digest)):
+        raise PlanError('invalid_dispatch_identity')
+    timestamp(consumed_at)
+    return digest({'schema_version': 1, 'scope': 'synthetic_recovery_dispatch',
+                   'fence': row[0], 'operation_key': row[1], 'claimant': row[2],
+                   'reservation_evidence_sha256': row[3], 'candidate_tree': candidate_tree,
+                   'profile_sha256': profile_digest, 'consumed_at': consumed_at})
+
+
+def _dispatch_row(db, claim):
+    """Read and validate the exact retained attempt, not an execution receipt."""
+    attempt = db.execute('''SELECT candidate_tree, profile_digest, dispatch_digest,
+                                   consumed_at, finished_at, outcome_digest, outcome_kind,
+                                   outcome_observer FROM recovery_dispatches WHERE fence = ?''',
+                         (claim[0],)).fetchone()
+    if attempt is None:
+        return None
+    tree, profile, key, consumed, finished, outcome, kind, observer = attempt
+    if (key != _dispatch_identity(claim, tree, profile, consumed)
+            or timestamp(consumed) < timestamp(claim[4])):
+        raise PlanError('invalid_dispatch_record')
+    if finished is None:
+        if any(value is not None for value in (outcome, kind, observer)) or claim[5] is not None:
+            raise PlanError('invalid_dispatch_record')
+    elif (timestamp(finished) < timestamp(consumed) or not _digest(outcome)
+          or outcome in (key, claim[3]) or kind not in DISPATCH_TERMINALS
+          or observer != 'independent-verifier'
+          or (claim[5] is not None and (timestamp(claim[5]) < timestamp(finished)
+                                        or claim[6:8] != (outcome, observer)))):
+        raise PlanError('invalid_dispatch_record')
+    return attempt
+
+
+def _dispatch_report(disposition='held', *, reason='dispatch_unavailable', claim=None,
+                     key=None, dispatch=None, consumed=False):
+    return {**_report(disposition, reason=reason, key=key, row=claim),
+            'dispatch_digest': dispatch, 'dispatch_consumed': consumed,
+            'retry_authorized': False, 'dispatch_executed': False}
+
+
+def consume_recovery_dispatch(database, *, snapshot, fresh, policy_digest, claimant, fence,
+                              candidate_tree, profile_digest, now, scope):
+    """Persist one fixture attempt before hypothetical execution; no execution grant.
+
+    Uses the same private ledger and repository-wide claim. Reopening the
+    database or changing the proposed candidate/profile cannot replenish the slot.
+    The caller's evidence, candidate and clock are not independently authenticated.
+    """
+    try:
+        key, clock = _context(snapshot, policy_digest, claimant, now, scope, fresh,
+                              require_fresh=True)
+        with closing(_existing_database(database)) as db, db:
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('BEGIN IMMEDIATE')
+            claim = _find_claim(db, snapshot['repository_id'], key, claimant, fence, clock)
+            if claim[5] is not None:
+                return _dispatch_report(reason='claim_retired')
+            if _dispatch_row(db, claim) is not None:
+                return _dispatch_report(reason='dispatch_already_consumed')
+            dispatch = _dispatch_identity(claim, candidate_tree, profile_digest, now)
+            db.execute('''INSERT INTO recovery_dispatches
+                (fence, candidate_tree, profile_digest, dispatch_digest, consumed_at)
+                VALUES (?, ?, ?, ?, ?)''', (fence, candidate_tree, profile_digest, dispatch, now))
+            _dispatch_row(db, claim)
+        # No positive result is returned until commit succeeds.
+        return _dispatch_report('dispatch_consumed_fixture', reason='advisory_only',
+                                claim=claim, key=key, dispatch=dispatch, consumed=True)
+    except (PlanError, ControllerError, sqlite3.Error, OSError, OverflowError, TypeError, ValueError):
+        return _dispatch_report()
+
+
+def record_recovery_dispatch_outcome(database, *, snapshot, policy_digest, claimant, fence,
+                                     dispatch_digest, outcome_digest, outcome_kind,
+                                     closure_verified, closure_observer, now, scope):
+    """Record a terminal synthetic observation, without releasing the fence.
+
+    An unknown or lost result is not terminal evidence and must remain held.
+    Verified closure is a fixture assertion, never operational authorization.
+    """
+    try:
+        key, clock = _context(snapshot, policy_digest, claimant, now, scope)
+        if (not _digest(dispatch_digest) or not _digest(outcome_digest)
+                or type(outcome_kind) is not str or outcome_kind not in DISPATCH_TERMINALS
+                or closure_verified is not True or closure_observer != 'independent-verifier'):
+            return _dispatch_report(reason='dispatch_outcome_unverified')
+        with closing(_existing_database(database)) as db, db:
+            db.execute('PRAGMA foreign_keys=ON')
+            db.execute('BEGIN IMMEDIATE')
+            claim = _find_claim(db, snapshot['repository_id'], key, claimant, fence, clock)
+            attempt = _dispatch_row(db, claim)
+            if (claim[5] is not None or attempt is None or attempt[2] != dispatch_digest
+                    or outcome_digest in (claim[3], dispatch_digest)
+                    or clock < timestamp(attempt[4] or attempt[3])):
+                return _dispatch_report(reason='dispatch_outcome_identity')
+            if attempt[4] is not None:
+                if attempt[5:8] != (outcome_digest, outcome_kind, closure_observer):
+                    return _dispatch_report(reason='dispatch_outcome_conflict')
+                return _dispatch_report('dispatch_outcome_already_recorded', reason='identical_outcome',
+                                        claim=claim, key=key, dispatch=dispatch_digest)
+            changed = db.execute('''UPDATE recovery_dispatches
+                SET finished_at = ?, outcome_digest = ?, outcome_kind = ?, outcome_observer = ?
+                WHERE fence = ? AND finished_at IS NULL''',
+                (now, outcome_digest, outcome_kind, closure_observer, fence))
+            if changed.rowcount != 1:
+                raise PlanError('dispatch_outcome_conflict')
+            _dispatch_row(db, claim)
+        return _dispatch_report('dispatch_outcome_recorded', reason='fixture_outcome_only',
+                                claim=claim, key=key, dispatch=dispatch_digest)
+    except (PlanError, ControllerError, sqlite3.Error, OSError, OverflowError, TypeError, ValueError):
+        return _dispatch_report()
+
+
 def retire_recovery(database, *, snapshot, policy_digest, claimant, fence,
                     closure_digest, closure_verified, closure_observer, now, scope):
     """Retain a closure record; never automatically release or reset an operation.
@@ -249,6 +378,11 @@ def retire_recovery(database, *, snapshot, policy_digest, claimant, fence,
             row = _find_claim(db, snapshot['repository_id'], key, claimant, fence, clock)
             if closure_digest == row[3]:
                 return _report(reason='closure_not_independent')
+            attempt = _dispatch_row(db, row)
+            if attempt is not None and (attempt[4] is None or clock < timestamp(attempt[4])
+                                        or attempt[5] != closure_digest
+                                        or attempt[7] != closure_observer):
+                return _report(reason='dispatch_closure_unverified')
             if row[5] is not None:
                 if row[6:8] == (closure_digest, closure_observer):
                     return _report('already_retired', reason='identical_closure', key=key, row=row)
