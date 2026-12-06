@@ -87,3 +87,10 @@ https://vercel.com/ai-gateway/models/liquid/d1.3-ultra ;
 https://github.com/ollama/ollama/blob/main/docs/capabilities/decision.mdx .
 No inference, champion, production activation, settings change, new service,
 credential provision, merge authority or paid spend in this increment.
+
+## D02 candidate
+
+See [issue-intake fixture prototype](systemone-issue-triage-20261206.md).
+Synthetic-only preparation and disposition implemented; real acquisition,
+independent cohort, calibrated thresholds, receipt authentication and admission
+remain held. Receive D01 before this stacked increment.
