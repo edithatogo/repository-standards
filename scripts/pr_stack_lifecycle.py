@@ -308,9 +308,10 @@ def observe_stack_retention(*, get, repository, repository_id, default_branch, s
 
     Two identical public repository/open-PR REST projections with empty
     continuation sentinel pages can expose dependency risks. The caller's GET
-    transport must be independently bounded and authenticated before future
-    live use. This adapter accepts synthetic decoded fixtures only; repeated
-    reads are not atomic and cannot prove branch absence or grant permission.
+    transport must be independently bounded. Accept synthetic fixtures, or
+    the explicitly scoped public read-only qualification of Repository
+    Standards itself. Repeated reads are not atomic and cannot authenticate
+    provider evidence, prove branch absence or grant permission.
     """
     report = {'schema_version': 1, 'scope': 'synthetic', 'disposition': 'hold',
               'reason': 'invalid_fixture', 'open_prs': None,
@@ -320,11 +321,16 @@ def observe_stack_retention(*, get, repository, repository_id, default_branch, s
               'retarget_authorized': False, 'write_authorized': False,
               'merge_authorized': False, 'inference_authorized': False}
     try:
-        _require(scope == 'synthetic' and callable(get)
-                 and _positive(repository_id), 'invalid_context')
+        _require(scope in ('synthetic', 'public_read_only_qualification')
+                 and callable(get) and _positive(repository_id), 'invalid_context')
         repository = require_repo(repository)
         _require('..' not in repository, 'invalid_repository')
         default_branch = _branch(default_branch)
+        if scope == 'public_read_only_qualification':
+            _require(repository == 'edithatogo/repository-standards'
+                     and repository_id == 1318044577 and default_branch == 'main',
+                     'invalid_public_qualification_scope')
+            report['scope'] = scope
         root = '/repos/' + repository
         first = _retention_inventory(get, root, repository, repository_id, default_branch)
         fresh = _retention_inventory(get, root, repository, repository_id, default_branch)
@@ -340,7 +346,8 @@ def observe_stack_retention(*, get, repository, repository_id, default_branch, s
                 holds.append({'parent_number': number, 'direct_dependents': direct,
                               'descendants': descendants,
                               'reason': 'dependent_prs_present'})
-        return dict(report, disposition='observed_fixture', reason='bounded_readback_only',
+        return dict(report, disposition=('observed_fixture' if scope == 'synthetic'
+                                         else 'observed_public'), reason='bounded_readback_only',
                     open_prs=len(rows), automatic_deletion_enabled=first['automatic_deletion_enabled'],
                     retention_holds=holds, inventory_sha256=digest(first))
     except StackHold as error:

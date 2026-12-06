@@ -337,3 +337,27 @@ class RetentionObservationTests(unittest.TestCase):
         self.assertIsNone(result['open_prs'])
         self.assertEqual(result['disposition'], 'hold')
         self.assertNotIn('untrusted provider error', repr(result))
+
+    def test_public_qualification_is_explicit_and_fixed_to_central_repository(self):
+        report = self.observe(scope='public_read_only_qualification')
+        self.assertEqual(report['disposition'], 'hold')
+        self.assertEqual(self.calls, [])
+        old_get = self.get
+        self.repo.update(id=1318044577, full_name='edithatogo/repository-standards')
+        for row in self.rows:
+            row['base']['repo']['id'] = 1318044577
+            if row['head']['repo']['id'] == 12:
+                row['head']['repo']['id'] = 1318044577
+
+        def central_get(path):
+            self.assertTrue(path.startswith('/repos/edithatogo/repository-standards'))
+            return old_get(path.replace('/repos/edithatogo/repository-standards',
+                                        '/repos/owner/example', 1))
+
+        result = self.observe(get=central_get, repository='edithatogo/repository-standards',
+                              repository_id=1318044577,
+                              scope='public_read_only_qualification')
+        self.assertEqual(result['scope'], 'public_read_only_qualification')
+        self.assertEqual(result['disposition'], 'observed_public')
+        self.assertEqual(len(result['retention_holds']), 2)
+        self.assertEqual(len(self.calls), 6)

@@ -87,3 +87,39 @@ Test-only head 3c243ba5d82885c96296c74f5dff15f778f58ca2 reproduced
 17 expected missing-function/subtest errors in hosted policy
 47628936755 (1814 tests, 39 skips). Exact-head GREEN and fresh independent
 review remain necessary. No production activation or #24 gate change.
+
+## Manual public advisory qualification candidate
+
+Receiving #335 at 3f5f48c49ec7f9d5e6fd62135dd8ce8dd8e02b10 restored
+the discovery/isolated repository planner to main. Add a separate
+manual-only job to the existing conflict-controller-qualification
+workflow, guarded by explicit qualify_advisories=true, exact repository
+and trusted main. Do not change ordinary discovery or the pinned
+F07 PR integration producer/receipt. No push, schedule or PR event
+runs this extra job. No permission escalation or new writer. Existing
+read-only API budgets and retry rules apply, with an explicit narrow
+GET/query facade over that trusted transport. The facade is not a
+sandbox for arbitrary Python. The public stack-retention adapter is
+restricted to the central public repository's fixed ID/default branch;
+its synthetic scope remains separate. Count retention holds, not
+authorizations. Qualify at least one actual successful scoped recheck,
+with no failed rechecks, and stable complete bounded stack projection;
+unavailable repair snapshots remain accounted and are never repair
+candidates. No queue load/save, candidate preparation, execution,
+retargeting, deletion, model call or remote mutation. Emit only
+aggregate counts and source/run/digest bindings in a separate
+qualification artifact, not the pinned inventory archive. No actual
+provider evidence authentication or production authority is asserted.
+
+The fresh #333 and receiving-main workflows were queued without runner
+execution when this increment began. The local environment cannot
+resolve GitHub and no remote device is connected. The exact new
+qualification wrapper and focused dependency-fixture test files were
+tested in a disposable local Python 3.13.5 directory: missing-module RED
+then 7/7 GREEN. Git blobs 3b4c2bc4345e6d775019992bad4e9e75b9cecca3
+(wrapper) and 74956267f2d60af965a6c981e553704e1997cb16 (tests) match
+those locally tested bytes. This is not full-repository Python 3.15.2
+qualification or a live provider test. The additional fixed-scope adapter
+regression and workflow boundary require hosted full validation and
+fresh independent review. No manual dispatch until protected receipt
+and readiness. Keep #333 serial receiving, #24 and all live writer gates.
