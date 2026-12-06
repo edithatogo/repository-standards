@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import sqlite3
 import zipfile
 import zlib
 
@@ -18,7 +19,8 @@ from attested_evidence import AttestationError, authenticate_bytes
 from inventory_coverage import CoverageError, INTERVAL, _id, _matches, _pages, _time, gh_get, gh_read
 from inventory_ingestion import _producer_pinned, _unchanged
 from inventory_interval_history import (
-    HistoryError, MAX_RECEIPT_BYTES, _bounds, _decode, _pairs, _projection,
+    HistoryError, MAX_RECEIPT_BYTES, MAX_RECEIPTS, _bounds, _decode, _pairs, _projection,
+    assess_intervals,
 )
 from inventory_signed_ingestion import SignedInventoryError, _positive, _negative_controls
 from inventory_snapshot_ledger import MAX_ARCHIVE
@@ -107,7 +109,7 @@ def _member(raw):
         raise CoverageReceiptError("invalid_coverage_archive") from None
 
 
-def verify_coverage_run(get, download, *, repository, repository_id, workflow_id, run_id,
+def _verify_coverage_run(get, download, *, repository, repository_id, workflow_id, run_id,
                         expected_run_attempt, expected_digest, verify=authenticate_bytes):
     """Return public aggregate verification and private JSON bytes/digest.
 
@@ -162,7 +164,7 @@ def verify_coverage_run(get, download, *, repository, repository_id, workflow_id
     except (CoverageError, HistoryError, SignedInventoryError, AttestationError,
             KeyError, TypeError, ValueError, OSError):
         raise CoverageReceiptError("coverage_verification_unavailable") from None
-    return {
+    report = {
         "schema_version": 1, "scope": "explicit_completed_coverage_run",
         "window_start": data["window_start"], "window_end": data["window_end"],
         "interval_status": status, "artifact_metadata_complete": complete,
@@ -170,7 +172,107 @@ def verify_coverage_run(get, download, *, repository, repository_id, workflow_id
         "negative_controls": controls, "durable_storage_verified": False,
         "target_archive_bytes_verified": False, "backfill_dispatch_authorized": False,
         "write_authorized": False,
-    }, (member, digest)
+    }
+    # Private retention context is created only after native verification and
+    # refreshed metadata checks. Public verification retains its old contract.
+    row = (repository_id, workflow_id, run_id, expected_run_attempt,
+           repository, artifact["id"], run["head_sha"], expected_digest,
+           digest, data["window_start"], data["window_end"], status, raw)
+    return report, (member, digest), row
+
+
+def verify_coverage_run(get, download, *, repository, repository_id, workflow_id, run_id,
+                        expected_run_attempt, expected_digest, verify=authenticate_bytes):
+    """Verify one selected run without retaining it or granting authority."""
+    report, member, _ = _verify_coverage_run(
+        get, download, repository=repository, repository_id=repository_id,
+        workflow_id=workflow_id, run_id=run_id, expected_run_attempt=expected_run_attempt,
+        expected_digest=expected_digest, verify=verify)
+    return report, member
+
+
+def ingest_coverage_run(db, get, download, *, repository, repository_id, workflow_id,
+                        run_id, expected_run_attempt, expected_digest,
+                        verify=authenticate_bytes):
+    """Verify now, then atomically retain the exact ZIP in the upgraded store.
+
+    Never accept a caller-supplied result/attestation boolean as a receipt.
+    Provider adapters and verifier remain trusted inputs just as in the
+    existing explicit-run verifier. No persistence service is provisioned.
+    """
+    from inventory_private_store import require_coverage_store
+
+    require_coverage_store(db)
+    report, _, row = _verify_coverage_run(
+        get, download, repository=repository, repository_id=repository_id,
+        workflow_id=workflow_id, run_id=run_id, expected_run_attempt=expected_run_attempt,
+        expected_digest=expected_digest, verify=verify)
+    require_coverage_store(db)
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        existing = db.execute(
+            "SELECT * FROM coverage_receipts WHERE repository_id=? AND workflow_id=? "
+            "AND run_id=? AND attempt=?", row[:4]).fetchone()
+        if existing is not None:
+            _require(tuple(existing) == row, "conflicting_coverage_identity")
+            inserted = False
+        else:
+            db.execute("INSERT INTO coverage_receipts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", row)
+            inserted = True
+        db.execute("COMMIT")
+    except CoverageReceiptError:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise
+    except sqlite3.Error:
+        if db.in_transaction:
+            db.execute("ROLLBACK")
+        raise CoverageReceiptError("coverage_storage_refused") from None
+    return {**report, "inserted": inserted, "local_retention_recorded": True}
+
+
+def coverage_history(db, *, repository, repository_id, workflow_id, start, end):
+    """Assess retained exact member bytes, not re-authenticated provenance.
+
+    The caller supplies the independently approved producer and completed
+    horizon. A retained record is not an externally protected storage anchor.
+    Distinct run/attempt identities are retained; the existing assessor
+    deduplicates member bytes and never replaces contradictory observations.
+    """
+    from inventory_private_store import require_coverage_store
+
+    require_coverage_store(db)
+    _require(_matches(repository, r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+             and _id(repository_id) and _id(workflow_id), "invalid_coverage_context")
+    try:
+        _bounds(start, end)
+        _require(db.execute(
+            "SELECT 1 FROM coverage_receipts WHERE repository_id=? AND workflow_id=? "
+            "AND repository<>? LIMIT 1", (repository_id, workflow_id, repository)).fetchone() is None,
+            "coverage_repository_identity_changed")
+        rows = db.execute(
+            "SELECT archive,archive_sha256,member_sha256,window_start,window_end,interval_status "
+            "FROM coverage_receipts WHERE repository_id=? AND workflow_id=? AND repository=? "
+            "AND window_start>=? AND window_end<=? ORDER BY window_start,run_id,attempt LIMIT ?",
+            (repository_id, workflow_id, repository, start, end, MAX_RECEIPTS + 1)).fetchall()
+        _require(len(rows) <= MAX_RECEIPTS, "coverage_history_budget")
+        observations = []
+        for raw, archive_digest, member_digest, begin, finish, status in rows:
+            _require(type(raw) is bytes and 0 < len(raw) <= MAX_ARCHIVE
+                     and hashlib.sha256(raw).hexdigest() == archive_digest,
+                     "retained_archive_mismatch")
+            member = _member(raw)
+            data = _decode(member, member_digest)
+            _require((data["window_start"], data["window_end"], _projection(data)[0]) ==
+                     (begin, finish, status), "retained_projection_mismatch")
+            observations.append((member, member_digest))
+        result = assess_intervals(observations, start=start, end=end)
+    except CoverageReceiptError:
+        raise
+    except (HistoryError, CoverageError, KeyError, TypeError, ValueError, sqlite3.Error):
+        raise CoverageReceiptError("coverage_history_unavailable") from None
+    return {**result, "retained_observations": len(rows),
+            "stored_receipts_revalidated": True}
 
 
 def read_selection(path):
