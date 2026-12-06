@@ -8,6 +8,7 @@ from merge_conflict_watchdog import assess_health
 NOW = '2026-12-06T02:10:00Z'
 IDENTITY = dict(repository_id=12, workflow_id=34, revision='a' * 40,
                 workflow_sha256='b' * 64, policy_sha256='c' * 64,
+                ref='refs/heads/main',
                 event='schedule')
 
 
@@ -86,7 +87,7 @@ class WatchdogTests(unittest.TestCase):
     def test_identity_drift_and_event_substitution_hold(self):
         for field, value in (('revision', 'd' * 40), ('workflow_sha256', 'd' * 64),
                              ('policy_sha256', 'd' * 64), ('event', 'push'),
-                             ('repository_id', 99), ('workflow_id', 99)):
+                             ('repository_id', 99), ('workflow_id', 99), ('ref', 'refs/heads/other')):
             with self.subTest(field=field):
                 rows = self.failure_pair()
                 rows[1]['identity'][field] = value
@@ -131,3 +132,40 @@ class WatchdogTests(unittest.TestCase):
         row = observation()
         row['override'] = True
         self.assertIsNone(self.assess([row])['health'])
+
+    def test_overdue_pending_and_old_run_are_stale_not_failover(self):
+        row = observation()
+        row['run'].update(updated_at='2026-12-06T01:59:00Z', status='queued',
+                          conclusion=None)
+        report = self.assess([row])
+        self.assertEqual(report['state'], 'stale')
+        self.assertIsNone(report['health'])
+
+    def test_observed_states_remain_distinct(self):
+        for row, expected in ((observation(administrative_state='disabled'), 'disabled'),
+                              (observation(trust='revoked'), 'revoked'),
+                              (observation(provider='unavailable'), 'indeterminate')):
+            with self.subTest(expected=expected):
+                self.assertEqual(self.assess([row])['state'], expected)
+        row = observation()
+        row['run'].update(status='queued', conclusion=None)
+        self.assertEqual(self.assess([row])['state'], 'pending')
+
+    def test_watchdog_projection_reuses_existing_package_verifier(self):
+        # Exercise only the existing synthetic verifier, not a dispatcher.
+        from test_merge_conflict_recovery import RecoveryPackageTests
+        fixture = RecoveryPackageTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        fixture.health['observed_at'] = NOW
+        expected = dict(IDENTITY, revision=fixture.catalogue['current']['revision'])
+        rows = self.failure_pair()
+        for row in rows:
+            row['identity'] = dict(expected)
+        health = self.assess(rows, expected=expected)['health']
+        result = fixture.verify(health=health, now=NOW)
+        self.assertEqual(result['disposition'], 'verified_fixture_fallback', result)
+        self.assertIs(result['execute_authorized'], False)
+        self.assertIs(result['write_authorized'], False)
+        rows[-1]['administrative_state'] = 'disabled'
+        self.assertIsNone(self.assess(rows, expected=expected)['health'])
