@@ -45,27 +45,23 @@ def _digest(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _inventory(database, captured):
-    # Read both trial tables in the same SQLite snapshot. Never initialize,
-    # checkpoint WAL, or hash the physical file (which can omit WAL contents).
-    with closing(sqlite3.connect(Path(database).absolute().as_uri() + '?mode=ro',
-                                 uri=True, timeout=1)) as db:
-        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1024 * 1024)
-        db.execute('PRAGMA query_only=ON')
-        db.execute('PRAGMA trusted_schema=OFF')
-        db.execute('BEGIN')
-        for table, columns in {**NATIVE_COLUMNS, **TRIAL_COLUMNS}.items():
-            kind = db.execute('SELECT type FROM sqlite_master WHERE name = ?', (table,)).fetchall()
-            _require(kind == [('table',)], 'ledger_schema')
-            _require({row[1] for row in db.execute('PRAGMA table_info(' + table + ')')} == columns,
-                     'ledger_schema')
-        campaigns = db.execute('SELECT campaign_id, manifest_sha256, spend_sha256, cap_microusd, '
-                               'planned_at FROM systemone_trial_campaigns ORDER BY campaign_id LIMIT ?',
-                               (MAX_CAMPAIGNS + 1,)).fetchall()
-        operations = db.execute('SELECT campaign_id, model, ordinal, operation_key, reserved_microusd, '
-                                'phase, attempted_at, finished_at, outcome_sha256 '
-                                'FROM systemone_trial_operations ORDER BY campaign_id, ordinal LIMIT ?',
-                                (MAX_OPERATIONS + 1,)).fetchall()
+def _inventory_in_transaction(db, captured):
+    """Read the full logical inventory using the caller's existing transaction."""
+    _require(db.in_transaction, 'transaction_required')
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1024 * 1024)
+    db.execute('PRAGMA trusted_schema=OFF')
+    for table, columns in {**NATIVE_COLUMNS, **TRIAL_COLUMNS}.items():
+        kind = db.execute('SELECT type FROM sqlite_master WHERE name = ?', (table,)).fetchall()
+        _require(kind == [('table',)], 'ledger_schema')
+        _require({row[1] for row in db.execute('PRAGMA table_info(' + table + ')')} == columns,
+                 'ledger_schema')
+    campaigns = db.execute('SELECT campaign_id, manifest_sha256, spend_sha256, cap_microusd, '
+                           'planned_at FROM systemone_trial_campaigns ORDER BY campaign_id LIMIT ?',
+                           (MAX_CAMPAIGNS + 1,)).fetchall()
+    operations = db.execute('SELECT campaign_id, model, ordinal, operation_key, reserved_microusd, '
+                            'phase, attempted_at, finished_at, outcome_sha256 '
+                            'FROM systemone_trial_operations ORDER BY campaign_id, ordinal LIMIT ?',
+                            (MAX_OPERATIONS + 1,)).fetchall()
     _require(0 < len(campaigns) <= MAX_CAMPAIGNS and 0 < len(operations) <= MAX_OPERATIONS,
              'inventory_budget_or_empty')
     grouped, spend, keys = {}, set(), set()
@@ -104,19 +100,31 @@ def _inventory(database, captured):
     return {'campaigns': campaigns, 'operations': operations}
 
 
+def _checkpoint_in_transaction(db, *, ledger_id, sequence, predecessor_sha256, captured_at):
+    """Canonical snapshot bytes within an already-open read or write transaction."""
+    _require(_sha(ledger_id) and type(sequence) is int and 0 < sequence < 2**63
+             and ((sequence == 1 and predecessor_sha256 is None) or
+                  (sequence > 1 and _sha(predecessor_sha256))), 'anchor_context')
+    inventory = _inventory_in_transaction(db, _utc(captured_at))
+    return _canonical({'schema_version': 1, 'scope': 'synthetic_trial_checkpoint',
+                       'ledger_id': ledger_id, 'sequence': sequence,
+                       'predecessor_sha256': predecessor_sha256, 'captured_at': captured_at,
+                       'inventory_sha256': _digest(_canonical(inventory)),
+                       'campaign_count': len(inventory['campaigns']),
+                       'operation_count': len(inventory['operations'])})
+
+
 def build_checkpoint(database, *, ledger_id, sequence, predecessor_sha256, captured_at):
     """Construct a commitment to all trial rows, not to unrelated native rows."""
     try:
-        _require(_sha(ledger_id) and type(sequence) is int and 0 < sequence < 2**63
-                 and ((sequence == 1 and predecessor_sha256 is None) or
-                      (sequence > 1 and _sha(predecessor_sha256))), 'anchor_context')
-        inventory = _inventory(database, _utc(captured_at))
-        return _canonical({'schema_version': 1, 'scope': 'synthetic_trial_checkpoint',
-                           'ledger_id': ledger_id, 'sequence': sequence,
-                           'predecessor_sha256': predecessor_sha256, 'captured_at': captured_at,
-                           'inventory_sha256': _digest(_canonical(inventory)),
-                           'campaign_count': len(inventory['campaigns']),
-                           'operation_count': len(inventory['operations'])})
+        # Read only, never initialize or hash a physical file excluding WAL.
+        with closing(sqlite3.connect(Path(database).absolute().as_uri() + '?mode=ro',
+                                     uri=True, timeout=1)) as db:
+            db.execute('PRAGMA query_only=ON')
+            db.execute('BEGIN')
+            return _checkpoint_in_transaction(db, ledger_id=ledger_id, sequence=sequence,
+                                              predecessor_sha256=predecessor_sha256,
+                                              captured_at=captured_at)
     except CheckpointHold:
         raise
     except (sqlite3.Error, OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
