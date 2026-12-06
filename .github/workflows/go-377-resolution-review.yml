@@ -1,0 +1,111 @@
+name: Reviewed Go dependency resolution probe
+on:
+  push:
+    branches: [security/go-377-resolution-review-20261207]
+    paths: ['.github/workflows/go-377-resolution-review.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/go-377-resolution-review-20261207'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.15.2'
+      - name: Resolve exact Go update with the reviewed pinned toolchain
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          set -euo pipefail
+          umask 077
+          cd security/offline-ai/provision
+          test "$(git hash-object gitleaks_candidate.py)" = 6fa2eff197226bac76acacb6370169b419df73ee
+          python - <<'PY'
+          import hashlib, json, os, tempfile
+          from pathlib import Path
+          from datetime import datetime, timezone
+          import gitleaks_candidate as g
+          out = Path(os.environ['RUNNER_TEMP']) / 'go-377-resolution'
+          out.mkdir(mode=0o700)
+          receipt = dict(schema_version=1, kind='unreviewed_go_resolution_candidate', status='started',
+                         source_revision=os.environ['GITHUB_SHA'], baseline_revision='37f86d58e02eeaab43f991f985aa01fa1a94b6e9',
+                         observed_pr_head='ee146e033cf2b756a1f7195de7dd31a941afb8c9', target='golang.org/x/exp',
+                         version='v0.0.0-20261206190424-7640f1e0f9bf', reviewed=False,
+                         built=False, image_qualified=False, release_qualified=False)
+          def save():
+              (out/'receipt.json').write_bytes(g.json_bytes(receipt))
+          save()
+          try:
+              catalog, catalog_hash = g.load_catalog()
+              receipt['prior_catalog_sha256'] = catalog_hash
+              lock, mod, sums = None, None, None
+              with tempfile.TemporaryDirectory(prefix='go-377-') as temp:
+                  work = Path(temp)
+                  (work/'tmp').mkdir()
+                  env = g.environment(work)
+                  source, toolchain = work/'source', work/'toolchain'
+                  for key, dest in [('source',source),('toolchain',toolchain)]:
+                      arc = work/(key+'.tar.gz')
+                      g.download(catalog[key],arc)
+                      extraction = g.unpack(arc,dest,catalog[key]['prefix'],catalog[key].get('omitted_symlinks',()))
+                      if key == 'source':
+                          assert extraction['regular_files'] == catalog['source']['regular_files']
+                      arc.unlink()
+                  original = g.regular(source/'go.mod')
+                  assert g.git_blob(original) == catalog['source']['original_go_mod_blob_sha1']
+                  assert g.git_blob(g.regular(source/'go.sum')) == catalog['source']['original_go_sum_blob_sha1']
+                  lock, mod, sums = g.locked_inputs(catalog_hash,g.expected_go_mod(original,catalog))
+                  (source/'go.mod').write_bytes(mod)
+                  (source/'go.sum').write_bytes(sums)
+                  go = str(toolchain/'bin/go')
+                  assert g.run([go,'version'],cwd=source,env=env,stage='toolchain').decode().strip() == 'go version go1.27.4 linux/amd64'
+                  before = g.objects(g.run([go,'list','-mod=readonly','-m','-json','all'],cwd=source,env=env,stage='closure'))
+                  assert (source/'go.mod').read_bytes()==mod and (source/'go.sum').read_bytes()==sums
+                  target = receipt['target']+'@'+receipt['version']
+                  g.run([go,'get',target],cwd=source,env=env,stage='resolution')
+                  selected = g.objects(g.run([go,'list','-mod=readonly','-m','-json','all'],cwd=source,env=env,stage='closure'))
+                  downloads = g.objects(g.run([go,'mod','download','-json','all'],cwd=source,env=env,stage='closure'))
+                  g.run([go,'mod','verify'],cwd=source,env=env,stage='closure')
+                  new_mod, new_sum = g.regular(source/'go.mod'),g.regular(source/'go.sum')
+                  old_versions = {row['Path']:row['Version'] for row in before if not row.get('Main')}
+                  versions = {row['Path']:row['Version'] for row in selected if not row.get('Main')}
+                  assert versions[receipt['target']] == receipt['version']
+                  record = next(row for row in downloads if row['Path']==receipt['target'])
+                  assert record['GoModSum'] == 'h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4='
+                  # For this unreviewed candidate, retain the observed graph count and
+                  # exact sumdb-verified new identities. Do not change the reviewed catalog.
+                  candidate = dict(catalog,selected_module_entries=len(selected),
+                      updates=[dict(path=receipt['target'],before=old_versions[receipt['target']],
+                                    after=receipt['version'],requested=True,sum=record['Sum'],go_mod_sum=record['GoModSum'])])
+                  modules, closure = g.module_closure(selected,downloads,work/'modcache',candidate,new_sum)
+                  changes = [dict(path=k,previous=old_versions.get(k),candidate=versions.get(k))
+                             for k in sorted(set(old_versions)|set(versions)) if old_versions.get(k)!=versions.get(k)]
+                  payloads = {'go.mod':new_mod,'go.sum':new_sum,'modules.json':g.json_bytes(modules),
+                              'module-closure.json':g.json_bytes(closure),'delta.json':g.json_bytes(changes)}
+                  for name,data in payloads.items():
+                      assert len(data)<=g.MAX_FILE_BYTES
+                      (out/name).write_bytes(data)
+                  receipt.update(status='candidate_resolved',observed_at=datetime.now(timezone.utc).isoformat(),
+                                 compiler='go1.27.4',baseline_modules=len(before),candidate_modules=len(selected),
+                                 changed_modules=changes,target_sum=record['Sum'],target_go_mod_sum=record['GoModSum'],
+                                 module_closure_verified=True,files=[dict(path=k,**g.file_record(v)) for k,v in payloads.items()])
+                  save()
+                  print('GO_377_RESOLUTION_RECEIPT '+json.dumps(receipt,sort_keys=True,separators=(',',':')))
+          except Exception as exc:
+              receipt.update(status='failed',failure_stage=str(exc) if isinstance(exc,g.CandidateError) else type(exc).__name__)
+              save()
+              raise SystemExit('Go resolution candidate held') from None
+          PY
+      - name: Preserve candidate evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: go-377-resolution-review
+          path: ${{ runner.temp }}/go-377-resolution/
+          if-no-files-found: error
+          retention-days: 7
