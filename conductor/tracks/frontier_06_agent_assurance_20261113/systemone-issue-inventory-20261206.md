@@ -70,3 +70,39 @@ d1.3-ultra dispatch, calibrated decisions, production anchor storage
 and all writes remain held. Vercel budget/routing reads were denied,
 and its soft caps are not hard per-request ceilings; no expenditure
 or permission change.
+
+## Actual receiving-main acceptance — 6 December 2026
+
+[#349](https://github.com/edithatogo/repository-standards/pull/349) received at
+`89cb8e7e00fafede9ef55008a2bca8dcfa6f874b`, tree
+`afd47a80192f9993a9e609d7dfaf2a6ee17aca5f`. Its exact reviewed head
+`e4a8dc58102015a6d8492334c8822652c68fa0f6` passed all ten observed checks
+and independent review. The [policy job](https://github.com/edithatogo/repository-standards/actions/runs/47635213521/job/146036743689)
+ran 1,913 tests: 1,874 passed, 39 existing skips, zero failures; all seven
+new tests passed. Receiving source and test blobs independently matched
+the exact tested identities. All six observed receiving push workflows
+succeeded.
+
+Actual [native canary run 47635462388](https://github.com/edithatogo/repository-standards/actions/runs/47635462388/job/146037458108)
+succeeded (prepare focused tests, observe and artifact upload). Downloaded
+artifact 15981239681, 513 bytes, contained one JSON report. Its archive
+SHA-256 independently matched published
+`ebe26d0d39d28deacf556ee287e84cc2fe19b60715cbc1e50fc1349f3964b1dc`.
+Two agreeing inventories and bracketed count reads reported 58 open
+issues, zero open PRs; both canonical trackers present. 55 targets
+size-eligible, three oversized; 46 candidate issues size-eligible,
+12 oversized. 11 eligible targets had candidate links (33 lexical-title
+links, zero exact-content or exact-title links). These links are directed
+retrieval suggestions, not adjudicated duplicates or recall evidence.
+The output was aggregate-only; classification_complete and
+atomic_snapshot_verified false, model_calls and max_model_requests zero,
+all inference/egress/write/close flags false. This is observed native
+read-only acquisition/retrieval, not a semantic classifier or writer.
+
+Next under #76/#192: independent retrieval recall and false-match
+adjudication, a privacy-cleared exact private per-issue projection, and
+admission before any local semantic use. No bulk creation or closure
+from lexical candidates; #76 remains open. Production provider dispatch,
+anchor storage, DLP evidence, calibration, F03/F04 executor/writer and
+consumer rollout remain separately held. Do not change historical
+fixture or receipt identities.

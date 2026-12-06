@@ -15,6 +15,30 @@ for exact-head evidence, superseded PRs and open gates.
 - [~] **P1 Agent harness, context and change safety** — [Track](tracks/frontier_06_agent_assurance_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
 - [~] **P1 Continuous assurance scorecard and frontier certification** — [Track](tracks/frontier_07_observability_certification_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`, `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`, `frontier_05_release_supplychain_20261113`, `frontier_06_agent_assurance_20261113`.
 
+### Receiving checkpoint — 6 December 2026
+
+The protected main revision `89cb8e7e00fafede9ef55008a2bca8dcfa6f874b`
+contained the corrected [#323 local operator view](tracks/frontier_03_managed_remediation_20261113/local-reconciler-reception-20261206.md)
+and the [#349 actual read-only issue inventory canary](tracks/frontier_06_agent_assurance_20261113/systemone-issue-inventory-20261206.md).
+At this observation there were zero open PRs and 58 open issues. This is
+not completion of the estate programme. Keep the track statuses and their
+existing acceptance dependencies open. Current ordered outstanding gates:
+
+| Owner | Remaining acceptance | Existing issue |
+| --- | --- | --- |
+| F01/F02 | Authorized private/estate inventory; risk and provider permission/protection canaries | #24, #16, #17 |
+| F03/F04 | Isolated consumer verification and lockfile regeneration; durable pre-dispatch reservation; scoped writer and rollback | #192, #24 |
+| F01/F03/F06 | Independent duplicate retrieval adjudication, privacy-cleared issue projection, preflight integration and auditable disposition | #76, #192 |
+| F06 | Exact d1.3-ultra provider/version, rights/retention, restricted credentials, enforceable spend, actual capability trial and paired evaluation | #192 |
+| F07/F03 | Independent protected anchor/storage, authenticated operational evidence and longitudinal outcome measurement | #69, #192 |
+| F03/F06/F07 | Admitted shadow routing, reversible action qualification, then opt-in consumer deployment | #192, #283 |
+
+Source-complete, hosted-test-passed, actual canary, and operational authority
+are distinct states. The native issue canary establishes only its declared
+public read-only scope. No whole-issue closure, model admission, production
+executor or writer activation is claimed. The 30 November checkpoint above
+remains historical evidence.
+
 ## Existing tracks (retained)
 
 - [~] **Scientific ecosystem alignment: ownership, dependencies and build qualification**
