@@ -150,6 +150,29 @@ class FailurePlanTests(unittest.TestCase):
         self.assertEqual(set(r['dispositions'].values()),
                          {'ineligible', 'stale_or_missing_current'})
 
+    def test_fanout_traverses_blocked_passing_intermediate(self):
+        root = row(1, 1)
+        middle = row(2, 1, outcome='passed', depends_on=(key(root),))
+        leaf = row(3, 1, depends_on=(key(middle),))
+        independent = row(4, 1, failure='f')
+        result = self.plan([independent, leaf, middle, root])
+        self.assertEqual(result['clusters'][0]['root_keys'], [key(root)])
+        self.assertEqual(result['clusters'][0]['affected_keys'], sorted([key(root), key(leaf)]))
+        self.assertEqual(result['clusters'][0]['affected_repositories'], 2)
+        self.assertEqual(result['dispositions'][key(middle)], 'blocked_dependency')
+        self.assertEqual(result['dispositions'][key(leaf)], 'blocked_dependency')
+
+    def test_fanout_stops_at_ineligible_or_unknown_intermediate(self):
+        for override in ({'eligibility': 'held'}, {'current': None}, {'outcome': 'unknown'}):
+            with self.subTest(override=override):
+                root = row(1, 1)
+                middle = row(2, 1, outcome='passed', depends_on=(key(root),))
+                middle.update(override)
+                leaf = row(3, 1, depends_on=(key(middle),))
+                result = self.plan([leaf, middle, root])
+                self.assertEqual(result['clusters'][0]['affected_keys'], [key(root)])
+                self.assertEqual(result['dispositions'][key(leaf)], 'blocked_dependency')
+
 
 if __name__ == '__main__':
     unittest.main()
