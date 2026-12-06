@@ -49,3 +49,15 @@ the same failure; evaluate against independently adjudicated replay, measuring
 verified repairs, actual default-branch recovery, regressions, harmful acceptance,
 abstention and cost. Integrate into the existing F03/F04/F07 boundary only after
 evidence; no live model or writer from this increment.
+
+## Independent review refinement
+
+Codex identified the A-failed -> B-passed-but-blocked -> C-failed fan-out
+omission in #322. After receiving #321 at 56664d3426f1590c9f7d592f7127638b010cec5f,
+the test-only head 281e4a5e39f1548ca3470c5dbdae5379f7a57b13 reproduced the
+ranking failure in [hosted RED](https://github.com/edithatogo/repository-standards/actions/runs/47594830890/job/145909260774):
+1,664 tests, one intended failure, 39 existing skips. Traverse blocked,
+otherwise eligible passing intermediates without counting them as failed
+targets; use distinct visited and affected sets. Retain stale, held, unknown
+and cycle boundaries. A separate negative-control test protects those
+boundaries. Fresh full policy and independent review remain required.

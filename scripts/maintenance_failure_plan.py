@@ -174,13 +174,20 @@ def plan_failures(observations, *, policy_digest, scope):
     clusters = []
     for group, roots in groups.items():
         affected = set(roots)
+        visited = set(roots)
         pending = list(roots)
         while pending:
             for child in children[pending.pop()]:
-                if (child not in affected and initial[child] == 'eligible_failure'
-                        and dispositions[child] == 'blocked_dependency'):
+                if (child in visited or dispositions[child] != 'blocked_dependency'
+                        or initial[child] not in ('eligible_failure', 'observed_pass')):
+                    continue
+                # Traverse eligible blocked intermediates independently of
+                # which failed targets count toward the potential blast radius.
+                # A stale, held, unknown or cyclic node remains a boundary.
+                visited.add(child)
+                pending.append(child)
+                if initial[child] == 'eligible_failure':
                     affected.add(child)
-                    pending.append(child)
         targets = {_target(rows[key]['identity']) for key in affected}
         clusters.append({'cluster_key': group, 'root_keys': sorted(roots),
                          'affected_keys': sorted(affected),
