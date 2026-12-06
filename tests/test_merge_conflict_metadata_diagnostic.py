@@ -281,3 +281,157 @@ class UnavailableTargetInventoryTests(unittest.TestCase):
         self.assertEqual(rows[0]['observations'], [])
         self.assertEqual(rows[0]['unavailable_targets'][0]['number'], 1)
         self.assertEqual(len(api.calls), 4)
+
+
+class IsolatedRepositoryPlanTests(unittest.TestCase):
+    def repository(self, number, name, *, unavailable=False, draft=False, count=1):
+        from merge_conflict_controller import normalize
+        repo, pr = fixture()
+        repo.update(databaseId=number, nameWithOwner='owner/' + name)
+        rows = [normalize(repo, dict(pr, number=i + 1, isDraft=draft,
+                                    headRepository={'databaseId': number}))
+                for i in range(count)]
+        held = [{'repository': repo['nameWithOwner'], 'repository_id': number,
+                 'number': count + 1, 'status': 'held',
+                 'reason': 'base_reference_unavailable',
+                 'reference_evidence': 'native_ref_null_named_target_unavailable'}] if unavailable else []
+        return dict(repo, observations=rows, unavailable_targets=held)
+
+    def run_plan(self, repositories, *, changes=None, flags=None, discovery_error=None):
+        calls = []
+        changes = {} if changes is None else changes
+        api = FakeAPI([])
+
+        def discovery(_api, *, repository=None, owner=None, account_unavailable=False):
+            calls.append((repository, owner, account_unavailable))
+            if owner is not None:
+                if discovery_error:
+                    raise discovery_error
+                return copy.deepcopy(repositories)
+            if repository in changes:
+                value = changes[repository]
+                if isinstance(value, Exception):
+                    raise value
+                return copy.deepcopy(value)
+            row = next(r for r in repositories if r['nameWithOwner'] == repository)
+            return [copy.deepcopy(row)]
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'report'
+            argv = ['--public-owner', 'owner', '--isolate-complete-targets',
+                    '--prepare-limit', '0', '--output', str(output)]
+            argv += flags or []
+            with (patch('merge_conflict_github.API', return_value=api),
+                  patch('merge_conflict_github.discover', side_effect=discovery),
+                  patch('merge_conflict_github.source_identity', return_value='a' * 64),
+                  patch('merge_conflict_github.QueueStore') as store,
+                  patch('merge_conflict_github.prepare') as prepare,
+                  patch('merge_conflict_github.reconcile') as reconcile,
+                  redirect_stdout(io.StringIO())):
+                result = main(argv)
+            report = json.loads((output / 'summary.json').read_text()) if output.exists() else None
+            store.assert_not_called()
+            prepare.assert_not_called()
+            reconcile.assert_not_called()
+        return result, report, calls
+
+    def test_isolates_entire_affected_repo_and_rechecks_unaffected_repos(self):
+        repos = [self.repository(12, 'affected', unavailable=True),
+                 self.repository(13, 'healthy', count=2),
+                 self.repository(14, 'draft', draft=True)]
+        code, report, calls = self.run_plan(repos)
+        self.assertEqual(code, 2)
+        self.assertIs(report['enumeration_complete'], True)
+        self.assertIs(report['coverage_complete'], False)
+        self.assertEqual(report['error'], 'repair_snapshot_coverage_incomplete')
+        self.assertEqual(report['results'], [])
+        self.assertIsNone(report['queue_commit'])
+        self.assertNotIn('queue_pruned_items', report)
+        self.assertEqual(calls, [(None, 'owner', True), ('owner/healthy', None, False)])
+        rows = {row['repository']: row for row in report['isolated_targets']}
+        self.assertEqual(rows['owner/affected']['status'], 'held')
+        self.assertEqual(rows['owner/affected']['reason'], 'repository_has_unavailable_target')
+        self.assertEqual(rows['owner/healthy']['status'], 'scoped_recheck_passed')
+        self.assertEqual(rows['owner/healthy']['candidate_number'], 1)
+        self.assertEqual(rows['owner/draft']['reason'], 'no_eligible_target')
+        for flag in ('write_authorized', 'merge_authorized', 'model_execution'):
+            self.assertIs(report[flag], False)
+        self.assertIs(report['isolated_execution_authorized'], False)
+
+    def test_changed_pair_or_inventory_cannot_be_scoped_candidate(self):
+        good = self.repository(13, 'healthy', count=2)
+        for change in ('head', 'base', 'new_pr', 'draft', 'private', 'id'):
+            with self.subTest(change=change):
+                fresh = copy.deepcopy(good)
+                if change == 'head':
+                    fresh['observations'][0]['head_sha'] = 'd' * 40
+                elif change == 'base':
+                    fresh['observations'][0]['base_sha'] = 'd' * 40
+                elif change == 'new_pr':
+                    fresh['observations'].pop()
+                elif change == 'draft':
+                    fresh['observations'][0]['draft'] = True
+                elif change == 'private':
+                    fresh['isPrivate'] = True
+                    fresh['nameWithOwner'] = 'owner/private-fixture-secret'
+                else:
+                    fresh['databaseId'] = 99
+                code, report, _ = self.run_plan(
+                    [self.repository(12, 'affected', unavailable=True), good],
+                    changes={'owner/healthy': [fresh]})
+                self.assertEqual(code, 2)
+                row = report['isolated_targets'][1]
+                self.assertEqual(row['status'], 'held')
+                self.assertIsNone(row['candidate_number'])
+                self.assertNotIn('private-fixture-secret', json.dumps(report))
+
+    def test_unknown_recheck_is_local_hold_and_later_repo_is_checked(self):
+        from merge_conflict_github import TransportError
+        repos = [self.repository(12, 'affected', unavailable=True),
+                 self.repository(13, 'broken'), self.repository(14, 'healthy')]
+        code, report, calls = self.run_plan(
+            repos, changes={'owner/broken': TransportError('api_unavailable', 404)})
+        self.assertEqual(code, 2)
+        self.assertEqual([r['status'] for r in report['isolated_targets']],
+                         ['held', 'held', 'scoped_recheck_passed'])
+        self.assertEqual(calls[-1], ('owner/healthy', None, False))
+
+    def test_rate_limit_or_global_budget_stops_further_rechecks(self):
+        from merge_conflict_github import TransportError
+        repos = [self.repository(12, 'affected', unavailable=True),
+                 self.repository(13, 'a'), self.repository(14, 'b')]
+        for error in (TransportError('api_rate_limited', 429), TransportError('api_budget')):
+            with self.subTest(error=str(error)):
+                _, report, calls = self.run_plan(repos, changes={'owner/a': error})
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(report['isolated_targets'][-1]['status'], 'held')
+
+    def test_recheck_budget_is_four_repositories_not_four_prs_each(self):
+        repos = [self.repository(12, 'affected', unavailable=True)] + [
+            self.repository(n, 'r' + str(n), count=3) for n in range(13, 19)]
+        _, report, calls = self.run_plan(repos)
+        self.assertEqual(len(calls), 5)
+        self.assertEqual(sum(r['status'] == 'scoped_recheck_passed'
+                             for r in report['isolated_targets']), 4)
+
+    def test_incomplete_census_never_reaches_isolation(self):
+        code, report, calls = self.run_plan([], discovery_error=ControllerError('graphql_incomplete'))
+        self.assertEqual(code, 2)
+        self.assertIs(report['enumeration_complete'], False)
+        self.assertEqual(report['isolated_targets'], [])
+        self.assertEqual(len(calls), 1)
+
+    def test_isolation_never_combines_with_prepare_or_persistence(self):
+        for flags in (['--persist-public-queue'], ['--prepare-limit', '1']):
+            with self.subTest(flags=flags):
+                code, report, calls = self.run_plan([], flags=flags)
+                self.assertEqual(code, 2)
+                self.assertEqual(calls, [])
+
+    def test_full_census_does_not_implicitly_execute_any_candidate(self):
+        code, report, calls = self.run_plan([self.repository(13, 'healthy')])
+        self.assertEqual(code, 0)
+        self.assertIs(report['coverage_complete'], True)
+        self.assertEqual(report['results'], [])
+        self.assertEqual(report['isolated_targets'][0]['status'], 'scoped_recheck_passed')
+        self.assertEqual(len(calls), 2)
