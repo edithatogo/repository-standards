@@ -66,3 +66,40 @@ candidate retrieval (D02), no model or write. The actual d1.3-ultra trial
 requires provider version, access, rights/retention, hard spend and latest
 anchor evidence; do not add speculative offline gates or use soft caps as
 hard ceilings. Preserve #260 and routine inference/admission holds.
+
+## Receiving evidence — 6 December 2026
+
+[#323](https://github.com/edithatogo/repository-standards/pull/323) received at
+`607bca1220bc18dc8b21ee8ea12bd9668e1428aa`. Exact reviewed head
+`30458caa79a666e84021228e3e2ccfd56de3f4a2` passed all ten observed checks
+and fresh independent review without findings; all five original threads
+were individually addressed and resolved. The [policy job](https://github.com/edithatogo/repository-standards/actions/runs/47634739805/job/146035160119)
+ran 1,906 tests: 1,867 passed, 39 existing skips, zero failures, including all
+eight new tests against the actual controller/provider modules. The source and
+test Git blobs recorded above were independently read back unchanged on
+receiving main `89cb8e7e00fafede9ef55008a2bca8dcfa6f874b`.
+
+The local interface is observation-only. From a trusted checkout and the
+qualified Python environment, with a separately provisioned read-only
+GitHub credential in the environment:
+
+```sh
+python scripts/local_reconcile.py --repository edithatogo/repository-standards
+python scripts/local_reconcile.py --public-owner edithatogo
+```
+
+No default estate scan, consumer checkout, package execution, retry-state
+reset or writer; the output is advisory, not a command to act. The live NAS
+invocation and independent consumer executor have not been qualified.
+Lockfile regeneration (including package-lock.json), package/tool/cache
+identity, offline frozen verification, pre-dispatch durable attempt
+reservation and exact candidate receipts remain F03/F04 execution gates.
+Never reinstate the old unchecked lockfile or host test/push path.
+
+The independent D02 source lane has now received [#349](https://github.com/edithatogo/repository-standards/pull/349)
+and passed its actual read-only GitHub canary; see the
+[native issue inventory receiving evidence](../frontier_06_agent_assurance_20261113/systemone-issue-inventory-20261206.md).
+This resolves native acquisition/retrieval observation on the central public
+repository, not #76's creation guard or closure authority. #192 B/C/D/E,
+#24, #69 and #76 remain open; no private-estate, model, writer or deployment
+acceptance follows. No paid inference or provider settings changed.
