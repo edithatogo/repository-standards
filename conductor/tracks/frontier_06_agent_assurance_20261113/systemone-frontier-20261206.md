@@ -115,3 +115,11 @@ See [aggregate probe campaign](systemone-probe-campaign-20261206.md).
 Offline manifest, aggregate ceiling and billing-claim reconciliation only;
 existing F03 ledger integration, authenticated receipts and admission remain
 held. Receive D01–D04 first.
+
+## D05 reservation rehearsal
+
+See [consume-once trial ledger](systemone-trial-ledger-20261206.md).
+Synthetic persistence and sequential operation accounting on the existing
+F03 SQLite store; no live dispatch or billing release. Receive prior stack
+first. Actual ledger initialization/coexistence, attestation, protected
+storage and provider-side qualification remain held.
