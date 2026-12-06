@@ -481,6 +481,136 @@ def discover(api, *, repository=None, owner=None, account_unavailable=False):
             return sorted(repos, key=rollout_priority)
 
 
+def _isolated_inventory(repo, owner):
+    """Validate a complete public repository snapshot for advisory comparison."""
+    try:
+        name = require_repo(repo['nameWithOwner'])
+        identity = repo['databaseId']
+        if (type(identity) is not int or not 0 < identity < 2**63
+                or name.split('/')[0].casefold() != owner.casefold()
+                or repo['isPrivate'] is not False
+                or type(repo['isArchived']) is not bool
+                or type(repo['observations']) is not list
+                or len(repo['observations']) > MAX_PRS):
+            raise ControllerError('isolated_inventory_invalid')
+        seen = set()
+        for row in repo['observations']:
+            if (type(row) is not dict or row['repository'] != name
+                    or type(row['repository_id']) is not int or row['repository_id'] != identity
+                    or row['private'] is not False or row['archived'] is not repo['isArchived']
+                    or type(row['number']) is not int or not 0 < row['number'] < 2**63
+                    or row['number'] in seen
+                    or type(row['head_repository_id']) is not int
+                    or not 0 < row['head_repository_id'] < 2**63
+                    or any(type(row[key]) is not bool for key in
+                           ('draft', 'hold_label', 'labels_incomplete'))
+                    or row['mergeable'] not in ('CONFLICTING', 'MERGEABLE', 'UNKNOWN')
+                    or row['merge_state'] not in ('BEHIND', 'BLOCKED', 'CLEAN', 'DIRTY',
+                                                   'DRAFT', 'HAS_HOOKS', 'UNKNOWN', 'UNSTABLE')
+                    or row['review_decision'] not in (None, 'APPROVED', 'CHANGES_REQUESTED',
+                                                      'REVIEW_REQUIRED')
+                    or type(row['base_ref']) is not str
+                    or not 1 <= len(row['base_ref']) <= 255
+                    or any(ord(ch) < 32 for ch in row['base_ref'])):
+                raise ControllerError('isolated_inventory_invalid')
+            for field in ('head_sha', 'head_ref_sha', 'base_sha', 'pr_base_sha'):
+                require_sha(row[field])
+            seen.add(row['number'])
+        held = repo.get('unavailable_targets', [])
+        if type(held) is not list or len(held) + len(seen) > MAX_PRS:
+            raise ControllerError('isolated_inventory_invalid')
+        for row in held:
+            if (type(row) is not dict or row['repository'] != name
+                    or type(row['repository_id']) is not int or row['repository_id'] != identity
+                    or type(row['number']) is not int or not 0 < row['number'] < 2**63
+                    or row['number'] in seen or row['status'] != 'held'
+                    or row['reason'] != 'base_reference_unavailable'
+                    or row['reference_evidence'] != UNAVAILABLE_BASE_EVIDENCE):
+                raise ControllerError('isolated_inventory_invalid')
+            seen.add(row['number'])
+        # Compare exact decoded observations, including all veto metadata.
+        return canonical({'identity': identity, 'name': name,
+                          'archived': repo['isArchived'],
+                          'default_ref': repo.get('defaultBranchRef'),
+                          'observations': sorted(repo['observations'], key=lambda r: r['number'])})
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise ControllerError('isolated_inventory_invalid') from None
+
+
+def isolated_repository_plan(api, repositories, *, owner, policy_digest):
+    """Recheck bounded, unaffected repositories; never execute proposals.
+
+    Complete estate enumeration is a caller precondition. A fresh strict
+    repository census must match the entire initial normalized inventory,
+    not merely a candidate's head/base. This is same-provider readback, not
+    independently authenticated or atomic evidence. No queue load/save,
+    preparer, reconciler, model call or authority follows from this plan.
+    """
+    if (type(owner) is not str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}', owner)
+            or type(repositories) is not list or len(repositories) > MAX_REPOSITORIES
+            or type(policy_digest) is not str
+            or not re.fullmatch(r'[0-9a-f]{64}', policy_digest)):
+        raise ControllerError('invalid_isolation_context')
+    # Validate the full initial scope before making any fresh reads.
+    originals, identities, names = [], set(), set()
+    for repo in repositories:
+        inventory = _isolated_inventory(repo, owner)
+        identity, name = repo['databaseId'], repo['nameWithOwner']
+        if identity in identities or name.casefold() in names:
+            raise ControllerError('isolated_inventory_invalid')
+        identities.add(identity)
+        names.add(name.casefold())
+        originals.append((repo, inventory))
+
+    records = []
+    attempted = 0
+    stopped = False
+    for repo, inventory in originals:
+        record = {'repository': repo['nameWithOwner'], 'repository_id': repo['databaseId'],
+                  'status': 'held', 'reason': None, 'candidate_number': None}
+        records.append(record)
+        if repo.get('unavailable_targets'):
+            record['reason'] = 'repository_has_unavailable_target'
+            continue
+        if repo['isArchived']:
+            record['reason'] = 'repository_archived'
+            continue
+        eligible = sorted((row for row in repo['observations']
+                           if disposition(row)[0] == 'prepare'),
+                          key=lambda row: (row['mergeable'] != 'CONFLICTING', row['number']))
+        if not eligible:
+            record['reason'] = 'no_eligible_target'
+            continue
+        if stopped or attempted >= MAX_PREPARE:
+            record['reason'] = 'isolation_recheck_budget'
+            continue
+        attempted += 1
+        try:
+            fresh = discover(api, repository=record['repository'])
+            if (type(fresh) is not list or len(fresh) != 1
+                    or fresh[0].get('unavailable_targets')
+                    or _isolated_inventory(fresh[0], owner) != inventory):
+                record['reason'] = 'repository_recheck_changed'
+                continue
+        except TransportError as error:
+            record['reason'] = 'repository_recheck_unavailable'
+            if (error.status in (401, 403, 429, 502, 503, 504)
+                    or str(error) in ('api_budget', 'api_bytes_budget', 'api_rate_limited',
+                                      'credential_unavailable', 'api_transport_unavailable')):
+                stopped = True
+            continue
+        except (ControllerError, OSError, KeyError, TypeError, ValueError, AttributeError):
+            record['reason'] = 'repository_recheck_unavailable'
+            continue
+        candidate = eligible[0]
+        record.update(status='scoped_recheck_passed', reason='advisory_recheck_only',
+                      candidate_number=candidate['number'],
+                      head_sha=candidate['head_sha'], base_sha=candidate['base_sha'],
+                      operation_key=operation_key(candidate, policy_digest),
+                      policy_sha256=policy_digest)
+    return records, attempted
+
+
 def observe(api, snapshot):
     owner, name = require_repo(snapshot['repository']).split('/')
     data = api.graphql('query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){'
@@ -763,6 +893,8 @@ def main(argv=None):
     scope.add_argument('--public-owner')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--persist-public-queue', action='store_true')
+    parser.add_argument('--isolate-complete-targets', action='store_true',
+                        help='read-only scoped recheck plan; requires public owner and zero preparation')
     parser.add_argument('--prepare-limit', type=int, default=MAX_PREPARE)
     parser.add_argument('--run-number', type=int)
     parser.add_argument('--wakeup', choices=('pull_request_target', 'push', 'workflow_run',
@@ -782,12 +914,16 @@ def _run(args):
     report = {'schema_version': 1, 'scope': 'repository' if args.repository else 'public_owner',
               'coverage_complete': False, 'enumeration_complete': False,
               'private_estate_coverage': False, 'unavailable_targets': [],
-              'unavailable_target_count': None,
+              'unavailable_target_count': None, 'isolated_targets': [],
+              'isolated_execution_authorized': False,
               'write_authorized': False, 'merge_authorized': False, 'model_execution': False,
               'results': [], 'rollout': [], 'queue_commit': None}
     try:
         if not 0 <= args.prepare_limit <= MAX_PREPARE or (args.persist_public_queue and args.repository):
             raise ControllerError('invalid_scope_or_budget')
+        if (args.isolate_complete_targets
+                and (not args.public_owner or args.persist_public_queue or args.prepare_limit != 0)):
+            raise ControllerError('invalid_isolation_scope')
         if args.output.exists() or args.output.parent.resolve() != args.output.parent:
             raise ControllerError('unsafe_output')
         args.output.mkdir(mode=0o700)
@@ -814,73 +950,83 @@ def _run(args):
                       repair_snapshots_observed=snapshots,
                       unavailable_targets=unavailable,
                       unavailable_target_count=len(unavailable))
+        if args.isolate_complete_targets:
+            targets, attempted = isolated_repository_plan(
+                api, repositories, owner=args.public_owner, policy_digest=policy_digest)
+            report.update(isolated_targets=targets, isolation_rechecks_attempted=attempted,
+                          preparations=0, policy_sha256=policy_digest)
         # A fully enumerated, corroborated held PR is not a full repair
         # snapshot. Preserve the original preparation/publication gate, and
         # leave the entire prior queue (including uncharged history) intact.
         if unavailable:
             raise ControllerError('repair_snapshot_coverage_incomplete')
         report['coverage_complete'] = True
-        if store:
-            # Regenerate only obsolete, unattempted observations. Charged attempts
-            # and results survive head/policy rollbacks and PR reopenings. Full
-            # prior queues also remain immutable parents; existing hard limits stay.
-            active = {operation_key(snapshot, policy_digest) for repo in repositories
-                      if not repo['isArchived'] for snapshot in repo['observations']}
-            previous_count = len(state['items'])
-            state['items'] = {key: item for key, item in state['items'].items()
-                              if key in active or item['attempts'] or item['fingerprints']
-                              or 'prepared_result' in item}
-            report['queue_pruned_items'] = previous_count - len(state['items'])
-        remaining = args.prepare_limit
-        # Central sweeps use at most one preparation per repository, even when
-        # that leaves capacity unused. Repository callers retain their rotation.
-        prepared_repositories = set()
-        def refresh(current):
-            # Retain room for the queue's bounded write/readback transaction.
-            if api.calls >= MAX_REQUESTS - 8:
-                raise ControllerError('sweep_refresh_budget')
-            return observe(api, current)
-        for repo in repositories:
-            if args.public_owner and repo['isPrivate']:
-                raise ControllerError('private_public_report_refused')
-            if repo['isArchived']:
-                continue
-            priority = rollout_priority(repo)[0]
-            report['rollout'].append({'repository': repo['nameWithOwner'],
-                                      'repository_id': repo['databaseId'], 'priority': priority})
-            if args.repository:
-                observations, report['selection'] = repository_order(
-                    repo['observations'], run_number=args.run_number, wakeup=args.wakeup,
-                    focus_pr=args.focus_pr, limit=args.prepare_limit)
-            else:
-                observations = sorted(repo['observations'], key=lambda row: (
-                    row['mergeable'] != 'CONFLICTING', row['number']))
-            for snapshot in observations:
-                def candidate(current):
-                    nonlocal remaining
-                    if remaining == 0 or (args.public_owner and
-                                          current['repository_id'] in prepared_repositories):
-                        # Either capacity limit leaves unprocessed work deferred
-                        # without consuming an attempt or recording a hard hold.
-                        raise ControllerError('sweep_preparation_budget')
-                    remaining -= 1
-                    prepared_repositories.add(current['repository_id'])
-                    return prepare(api, current, args.output)
-                try:
-                    outcome = reconcile(snapshot, observe=refresh,
-                                        prepare=candidate, state=state, policy_digest=policy_digest)
-                except ControllerError as error:
-                    outcome = {'status': 'deferred', 'reason': str(error)}
-                final = outcome.pop('snapshot', snapshot)
-                report['results'].append({'repository': final['repository'], 'number': final['number'],
-                                          'head_sha': final['head_sha'], 'base_sha': final['base_sha'],
-                                          'pr_base_sha': final['pr_base_sha'],
-                                          'initial_head_sha': snapshot['head_sha'],
-                                          'initial_base_sha': snapshot['base_sha'], **outcome})
-        report['preparations'] = args.prepare_limit - remaining
-        report['policy_sha256'] = policy_digest
-        if store:
-            report['queue_commit'] = store.save(state)
+        if args.isolate_complete_targets:
+            if any(row['reason'] in ('repository_recheck_unavailable', 'repository_recheck_changed')
+                   for row in report['isolated_targets']):
+                raise ControllerError('isolated_recheck_incomplete')
+        else:
+            if store:
+                # Regenerate only obsolete, unattempted observations. Charged attempts
+                # and results survive head/policy rollbacks and PR reopenings. Full
+                # prior queues also remain immutable parents; existing hard limits stay.
+                active = {operation_key(snapshot, policy_digest) for repo in repositories
+                          if not repo['isArchived'] for snapshot in repo['observations']}
+                previous_count = len(state['items'])
+                state['items'] = {key: item for key, item in state['items'].items()
+                                  if key in active or item['attempts'] or item['fingerprints']
+                                  or 'prepared_result' in item}
+                report['queue_pruned_items'] = previous_count - len(state['items'])
+            remaining = args.prepare_limit
+            # Central sweeps use at most one preparation per repository, even when
+            # that leaves capacity unused. Repository callers retain their rotation.
+            prepared_repositories = set()
+            def refresh(current):
+                # Retain room for the queue's bounded write/readback transaction.
+                if api.calls >= MAX_REQUESTS - 8:
+                    raise ControllerError('sweep_refresh_budget')
+                return observe(api, current)
+            for repo in repositories:
+                if args.public_owner and repo['isPrivate']:
+                    raise ControllerError('private_public_report_refused')
+                if repo['isArchived']:
+                    continue
+                priority = rollout_priority(repo)[0]
+                report['rollout'].append({'repository': repo['nameWithOwner'],
+                                          'repository_id': repo['databaseId'], 'priority': priority})
+                if args.repository:
+                    observations, report['selection'] = repository_order(
+                        repo['observations'], run_number=args.run_number, wakeup=args.wakeup,
+                        focus_pr=args.focus_pr, limit=args.prepare_limit)
+                else:
+                    observations = sorted(repo['observations'], key=lambda row: (
+                        row['mergeable'] != 'CONFLICTING', row['number']))
+                for snapshot in observations:
+                    def candidate(current):
+                        nonlocal remaining
+                        if remaining == 0 or (args.public_owner and
+                                              current['repository_id'] in prepared_repositories):
+                            # Either capacity limit leaves unprocessed work deferred
+                            # without consuming an attempt or recording a hard hold.
+                            raise ControllerError('sweep_preparation_budget')
+                        remaining -= 1
+                        prepared_repositories.add(current['repository_id'])
+                        return prepare(api, current, args.output)
+                    try:
+                        outcome = reconcile(snapshot, observe=refresh,
+                                            prepare=candidate, state=state, policy_digest=policy_digest)
+                    except ControllerError as error:
+                        outcome = {'status': 'deferred', 'reason': str(error)}
+                    final = outcome.pop('snapshot', snapshot)
+                    report['results'].append({'repository': final['repository'], 'number': final['number'],
+                                              'head_sha': final['head_sha'], 'base_sha': final['base_sha'],
+                                              'pr_base_sha': final['pr_base_sha'],
+                                              'initial_head_sha': snapshot['head_sha'],
+                                              'initial_base_sha': snapshot['base_sha'], **outcome})
+            report['preparations'] = args.prepare_limit - remaining
+            report['policy_sha256'] = policy_digest
+            if store:
+                report['queue_commit'] = store.save(state)
         report['api_requests'] = api.calls
     except (ControllerError, KeyError, TypeError, OSError) as error:
         report['coverage_complete'] = False

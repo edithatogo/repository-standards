@@ -435,3 +435,31 @@ class IsolatedRepositoryPlanTests(unittest.TestCase):
         self.assertEqual(report['results'], [])
         self.assertEqual(report['isolated_targets'][0]['status'], 'scoped_recheck_passed')
         self.assertEqual(len(calls), 2)
+
+    def test_malformed_initial_inventory_prevents_all_scoped_rechecks(self):
+        invalid = self.repository(13, 'invalid')
+        invalid['observations'][0]['review_decision'] = 7
+        code, report, calls = self.run_plan([self.repository(12, 'healthy'), invalid])
+        self.assertEqual(code, 2)
+        self.assertEqual(report['isolated_targets'], [])
+        self.assertIs(report['coverage_complete'], False)
+        self.assertEqual(len(calls), 1)
+
+    def test_duplicate_repo_identity_prevents_all_scoped_rechecks(self):
+        code, report, calls = self.run_plan(
+            [self.repository(12, 'healthy'), self.repository(12, 'duplicate')])
+        self.assertEqual(code, 2)
+        self.assertEqual(report['isolated_targets'], [])
+        self.assertEqual(len(calls), 1)
+
+    def test_recheck_plan_does_not_choose_an_ineligible_pr(self):
+        repo = self.repository(13, 'healthy', count=3)
+        repo['observations'][0]['hold_label'] = True
+        repo['observations'][1]['labels_incomplete'] = True
+        code, report, _ = self.run_plan([repo])
+        self.assertEqual(code, 0)
+        row = report['isolated_targets'][0]
+        self.assertEqual(row['candidate_number'], 3)
+        self.assertEqual(row['head_sha'], repo['observations'][2]['head_sha'])
+        self.assertEqual(row['base_sha'], repo['observations'][2]['base_sha'])
+        self.assertEqual(report['preparations'], 0)
