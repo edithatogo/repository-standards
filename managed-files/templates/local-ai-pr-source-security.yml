@@ -1,0 +1,52 @@
+# PRIVATE COORDINATOR TEMPLATE ONLY; not a consumer PR workflow.
+# Existing F03 event observation dispatches the exact persisted operation key
+# on opened/reopened/synchronize/ready_for_review; scheduled reconciliation
+# recovers missed deliveries. The qualified worker must already be provisioned.
+name: Local PR source security (advisory)
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation_key:
+        description: Existing private F03 operation digest (64 lowercase hex characters)
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  source-security:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      vars.LOCAL_PR_SOURCE_SCAN_ENABLED == 'true'
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - ai-pr-private
+      - offline-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 15
+    concurrency:
+      group: local-pr-source-security-${{ inputs.operation_key }}
+      cancel-in-progress: false
+    steps:
+      - name: Scan pre-staged immutable source as data
+        shell: bash
+        env:
+          OPERATION_KEY: ${{ inputs.operation_key }}
+        run: |
+          set -euo pipefail
+          [[ "$OPERATION_KEY" =~ ^[a-f0-9]{64}$ ]] || exit 2
+          # Proposed host entrypoint: installed by the trusted provisioner only
+          # after F02/F04 qualification. Never load it from a PR checkout.
+          # It verifies operation identity, lease, scope and pinned scanner assets,
+          # scans tracked source without execution and retains a private receipt.
+          # Exit 0: complete (possibly advisory findings); nonzero: incomplete/hold.
+          # No raw findings are emitted. The F03/F04 consumer authenticates the
+          # receipt independently; this step exit code is not merge evidence.
+          env -i PATH=/usr/bin:/bin \
+            /usr/bin/timeout --kill-after=5s 720s \
+            /opt/repository-standards/bin/pr-source-security \
+            --operation-key "$OPERATION_KEY" >/dev/null 2>&1
+          printf '%s\n' 'Worker returned complete; independent receipt verification required'
