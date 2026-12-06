@@ -23,7 +23,10 @@ jobs:
         ${{ github.repository == 'edithatogo/CallTrack'
             && 'a54a64fdd87f6e7e91423bdfff7d82a713118ae5'
             || '77d33d3fb0c452de573262b81b911826c164aa62' }}
-      IMAGE_INDEX: sha256:e4a7036b17f47911b1d2f33652d5c6a84583ce14498055756c987ca8d9e8aefb
+      IMAGE_INDEX: >-
+        ${{ github.repository == 'edithatogo/CallTrack'
+            && 'sha256:d32f6647bb7167eb8d464a279e24644ad8ea44d8fba4ca0c36026c8de6e10f28'
+            || 'sha256:e4a7036b17f47911b1d2f33652d5c6a84583ce14498055756c987ca8d9e8aefb' }}
     steps:
       - name: Verify the offline scanner result for this run and source
         shell: bash
