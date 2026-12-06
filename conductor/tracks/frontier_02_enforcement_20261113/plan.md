@@ -6,6 +6,7 @@
 3. Reconcile consumer privacy PRs and blocked installations via existing rollout track, without treating PR creation as installed or scan configured as executed.
 4. Record admins-only gaps as manual external blockers rather than fabricated successful updates; maintain action-level audit of exceptions and rollback.
 5. Pilot change simulation and conflict-free ruleset activation by risk tiers; then expand in bounded batches.
+6. Receive the scoped offline lifecycle preview, using the existing F01 semantic validator and F03 proposal planner. Bind exact private inventory, audit and lineage/approval records independently; hold missing immutable IDs/heads, stale or contradictory records, and restrict reference/retirement candidates. Require verified origin/approval and private receipt binding plus independent review before any operational caller; do not change passive observation, security checks, or write authority. See [lifecycle preview](lifecycle-preview-20261206.md).
 
 ## Implementation loop and review
 For every numbered increment: define fixtures and negative controls, demonstrate failing tests, implement the minimum coherent change, run focused and full policy checks, perform independent automated security/behavioral review, fix findings, then verify hosted canary and exact-commit evidence. Update track status only after evidence; archive only after documented acceptance. Use scoped PRs, never force-push or bypass required checks.
