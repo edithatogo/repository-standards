@@ -1,0 +1,195 @@
+{
+  "binary_published": false,
+  "build": {
+    "binary_sha256": "19aaade856fc413bd8152ed24f707c5874fdcccef70732451621a182a70fc9bd",
+    "binary_size_bytes": 22863996,
+    "build_settings": [
+      "-buildmode=exe",
+      "-compiler=gc",
+      "-tags=gore2regex",
+      "-trimpath=true",
+      "CGO_ENABLED=0",
+      "DefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0",
+      "GOAMD64=v1",
+      "GOARCH=amd64",
+      "GOOS=linux"
+    ],
+    "cgo_enabled": "0",
+    "compiler": "go1.27.4",
+    "flags": [
+      "-mod=readonly",
+      "-trimpath",
+      "-buildvcs=false",
+      "-tags=gore2regex",
+      "-ldflags=-s -w -buildid= -X=github.com/zricethezav/gitleaks/v8/version.Version=8.30.1"
+    ],
+    "goamd64": "v1",
+    "goarch": "amd64",
+    "goos": "linux",
+    "kind": "local-source-build",
+    "module_versions": {
+      "dario.cat/mergo": "v1.0.1",
+      "github.com/BobuSumisu/aho-corasick": "v1.0.3",
+      "github.com/Masterminds/goutils": "v1.1.1",
+      "github.com/Masterminds/semver/v3": "v3.3.0",
+      "github.com/Masterminds/sprig/v3": "v3.3.0",
+      "github.com/STARRY-S/zip": "v0.2.1",
+      "github.com/andybalholm/brotli": "v1.2.7",
+      "github.com/aymanbagabas/go-osc52/v2": "v2.0.1",
+      "github.com/bodgit/plumbing": "v1.3.0",
+      "github.com/bodgit/sevenzip": "v1.6.0",
+      "github.com/bodgit/windows": "v1.0.1",
+      "github.com/charmbracelet/lipgloss": "v0.5.0",
+      "github.com/dsnet/compress": "v0.0.2-0.20230904184137-39efe44ab707",
+      "github.com/fatih/semgroup": "v1.2.0",
+      "github.com/fsnotify/fsnotify": "v1.8.0",
+      "github.com/gitleaks/go-gitdiff": "v0.9.1",
+      "github.com/google/uuid": "v1.6.0",
+      "github.com/h2non/filetype": "v1.1.3",
+      "github.com/hashicorp/errwrap": "v1.1.0",
+      "github.com/hashicorp/go-multierror": "v1.1.1",
+      "github.com/hashicorp/go-version": "v1.7.0",
+      "github.com/hashicorp/golang-lru/v2": "v2.0.7",
+      "github.com/hashicorp/hcl": "v1.0.0",
+      "github.com/huandu/xstrings": "v1.5.0",
+      "github.com/klauspost/compress": "v1.20.2",
+      "github.com/klauspost/pgzip": "v1.2.6",
+      "github.com/lucasb-eyer/go-colorful": "v1.2.0",
+      "github.com/magiconair/properties": "v1.8.9",
+      "github.com/mattn/go-colorable": "v0.1.14",
+      "github.com/mattn/go-isatty": "v0.0.20",
+      "github.com/mattn/go-runewidth": "v0.0.14",
+      "github.com/mholt/archives": "v0.1.2",
+      "github.com/minio/minlz": "v1.0.0",
+      "github.com/mitchellh/copystructure": "v1.2.0",
+      "github.com/mitchellh/mapstructure": "v1.5.0",
+      "github.com/mitchellh/reflectwalk": "v1.0.2",
+      "github.com/muesli/reflow": "v0.2.1-0.20210115123740-9e1d0d53df68",
+      "github.com/muesli/termenv": "v0.15.1",
+      "github.com/nwaples/rardecode/v2": "v2.2.1",
+      "github.com/pelletier/go-toml/v2": "v2.2.3",
+      "github.com/pierrec/lz4/v4": "v4.1.21",
+      "github.com/rivo/uniseg": "v0.2.0",
+      "github.com/rs/zerolog": "v1.33.0",
+      "github.com/sagikazarmark/slog-shim": "v0.1.0",
+      "github.com/shopspring/decimal": "v1.4.0",
+      "github.com/sorairolake/lzip-go": "v0.3.5",
+      "github.com/spf13/afero": "v1.12.0",
+      "github.com/spf13/cast": "v1.7.1",
+      "github.com/spf13/cobra": "v1.9.1",
+      "github.com/spf13/pflag": "v1.0.6",
+      "github.com/spf13/viper": "v1.19.0",
+      "github.com/subosito/gotenv": "v1.6.0",
+      "github.com/tetratelabs/wazero": "v1.9.0",
+      "github.com/therootcompany/xz": "v1.0.1",
+      "github.com/ulikunitz/xz": "v0.5.15",
+      "github.com/wasilibs/go-re2": "v1.9.0",
+      "github.com/wasilibs/wazero-helpers": "v0.0.0-20240620070341-3dff1577cd52",
+      "go4.org": "v0.0.0-20230225012048-214862532bf5",
+      "golang.org/x/crypto": "v0.59.0",
+      "golang.org/x/exp": "v0.0.0-20261206190424-7640f1e0f9bf",
+      "golang.org/x/sync": "v0.25.0",
+      "golang.org/x/sys": "v0.50.0",
+      "golang.org/x/text": "v0.44.0",
+      "gopkg.in/ini.v1": "v1.67.0",
+      "gopkg.in/yaml.v3": "v3.0.1"
+    },
+    "network_module_lookup": false,
+    "tag": "gore2regex",
+    "version": "8.30.1"
+  },
+  "candidate_policy_commit": "fdb5dda7436f9171e84777ab87720efa43aa4da6",
+  "catalog_sha256": "d20268713ed1e365c87cd0f00622262a2a6a7281fa298c1a3859e2a7d8a35838",
+  "files": [
+    {
+      "git_blob_sha1": "63abe2ad13e9a2405bb4ea1cf32367eec916026b",
+      "path": "go.mod",
+      "sha256": "3dcb18474f01e225fd717b18b7086c8d95c464349bad12b563ce70d5a068c53a",
+      "size_bytes": 3645
+    },
+    {
+      "git_blob_sha1": "e01dfcfe7c8ca9fcf29187c2c1c20574923c92d9",
+      "path": "go.sum",
+      "sha256": "c3957bca993e9b066982ffb5d704830a0fda19a3179128203a4c76580c943b8c",
+      "size_bytes": 61561
+    },
+    {
+      "git_blob_sha1": "7c28c5d382fe398b93c5bc0e136f8deb52bd3488",
+      "path": "modules.json",
+      "sha256": "572479d3bb3023589ac332a2ebdc53ed0ae4a4af53c2de25efcda5e7626189b9",
+      "size_bytes": 43414
+    },
+    {
+      "git_blob_sha1": "cff209ff2183f4db4b4482f1f0f96e4df43f39f9",
+      "path": "module-closure.json",
+      "sha256": "437df90ae5717b17a8b83af1429740c82c561f54e3223b78dfae7fcf958b2a49",
+      "size_bytes": 187041
+    },
+    {
+      "git_blob_sha1": "3c270b36c539ca8fbc4cc1017d3cbb7be1e44bbc",
+      "path": "gitleaks-LICENSE.txt",
+      "sha256": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+      "size_bytes": 1069
+    }
+  ],
+  "fixture": {
+    "kind": "existing-clean-and-canary-git",
+    "status": "passed"
+  },
+  "image_qualified": false,
+  "input_sha256": {
+    "security/offline-ai/.gitleaks.toml": "c78b89dc0da5e5fb49bc36330452eab50bd7f267137982bdf51565f7ee1b5a58",
+    "security/offline-ai/provision/gitleaks-build-sources.json": "d20268713ed1e365c87cd0f00622262a2a6a7281fa298c1a3859e2a7d8a35838",
+    "security/offline-ai/provision/gitleaks_candidate.py": "a68b6042e8910b892ca5846eba361d017cca6ba2d5d18db8a1dead0056842d63",
+    "security/offline-ai/scripts/verify_gitleaks.py": "a56ff972490afb863cfb5422f7c43873f54d944ae222ca2743deeb9194f07e15"
+  },
+  "kind": "unreviewed-gitleaks-build-candidate",
+  "last_stage": "complete",
+  "module_closure_verified": true,
+  "release_qualified": false,
+  "reviewed": false,
+  "runner_registration_qualified": false,
+  "schema_version": 1,
+  "source": {
+    "commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "license": {
+      "path": "LICENSE",
+      "sha256": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+      "size_bytes": 1069
+    },
+    "module": "github.com/zricethezav/gitleaks/v8",
+    "omitted_symlinks": [
+      {
+        "git_blob_sha1": "fd0203d88ba52c0a69fbdb10dc1c4c8a9af947bc",
+        "path": "testdata/repos/symlinks/file_symlink/symlinked_id_ed25519",
+        "target": "../source_file/id_ed25519"
+      }
+    ],
+    "original_go_mod_blob_sha1": "a413f1db7da7392e681cdb5ac561451c07c23efe",
+    "original_go_sum_blob_sha1": "5e9b7d2871d88af6ed5f9e86372793a6a10985d7",
+    "prefix": "gitleaks-83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "provenance_url": "https://api.github.com/repos/gitleaks/gitleaks/git/trees/83d9cd684c87d95d656c1458ef04895a7f1cbd8e?recursive=1",
+    "regular_files": 450,
+    "sha256": "6b2638a733b85619dc80bdf28e84e4fed7e526a761ab5c148fbf67695aea2115",
+    "size_bytes": 306247,
+    "url": "https://codeload.github.com/gitleaks/gitleaks/tar.gz/83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "version": "8.30.1"
+  },
+  "source_extraction": {
+    "expanded_bytes": 1207365,
+    "omitted_symlinks": [
+      "testdata/repos/symlinks/file_symlink/symlinked_id_ed25519"
+    ],
+    "regular_files": 450
+  },
+  "status": "candidate_complete",
+  "toolchain": {
+    "prefix": "go",
+    "provenance_url": "https://go.dev/dl/?mode=json&include=all",
+    "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+    "size_bytes": 70680823,
+    "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
+    "version": "go1.27.4"
+  },
+  "vulnerability_review_qualified": false
+}

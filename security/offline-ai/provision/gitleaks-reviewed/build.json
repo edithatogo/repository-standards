@@ -1,13 +1,13 @@
 {
-  "binary_sha256": "c992bf7f0803564cc124ad8e1761f9ed67f5bc2b7587ff9cddf1338c83cb688f",
+  "binary_sha256": "19aaade856fc413bd8152ed24f707c5874fdcccef70732451621a182a70fc9bd",
   "binary_size_bytes": 22863996,
-  "catalog_sha256": "9fec15d6f4934455a66c59d6ef69fb4ebb0441e8038dba520c17486a47ce5500",
+  "catalog_sha256": "d20268713ed1e365c87cd0f00622262a2a6a7281fa298c1a3859e2a7d8a35838",
   "files": {
-    "gitleaks-LICENSE.txt": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
-    "go.mod": "2a2e2776e3ff378cd9e28d639a6a8af49619463067acf9807aba2784257fae5e",
-    "go.sum": "9f6e25ad1e377a73f5650e53673d89440d81dfd223a94ececcaa4864f60606d6",
-    "module-closure.json": "40f21b627f4c9ae5d3c63814c4ac5f39e9c12c60ee3eb6199b15013516854413",
-    "modules.json": "0e97e9c5b3bf37466bb7e48d2987b30b80b1e34f8ffde3cb246a44ff4b1a16c8"
+    "go.mod": "3dcb18474f01e225fd717b18b7086c8d95c464349bad12b563ce70d5a068c53a",
+    "go.sum": "c3957bca993e9b066982ffb5d704830a0fda19a3179128203a4c76580c943b8c",
+    "modules.json": "572479d3bb3023589ac332a2ebdc53ed0ae4a4af53c2de25efcda5e7626189b9",
+    "module-closure.json": "437df90ae5717b17a8b83af1429740c82c561f54e3223b78dfae7fcf958b2a49",
+    "gitleaks-LICENSE.txt": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6"
   },
   "schema_version": 1,
   "scope": "scanner build inputs and resulting Linux amd64 binary",

@@ -51,7 +51,36 @@ class GitleaksCandidateTests(unittest.TestCase):
         self.assertEqual((rar["before"], rar["after"], rar["requested"]),
                          ("v2.1.0", "v2.2.1", True))
         self.assertNotIn("github.com/mholt/archives", updates)
-        self.assertEqual(catalog["selected_module_entries"], 203)
+        self.assertEqual(catalog["selected_module_entries"], 205)
+
+    def test_reviewed_x_exp_update_binds_exact_build_and_retained_closure(self):
+        catalog, catalog_hash = CANDIDATE.load_catalog()
+        updates = {entry["path"]: entry for entry in catalog["updates"]}
+        self.assertEqual((len(updates), sum(x["requested"] for x in updates.values())), (9, 7))
+        target = updates["golang.org/x/exp"]
+        self.assertEqual(target["after"], "v0.0.0-20261206190424-7640f1e0f9bf")
+        self.assertEqual(target["sum"], "h1:dTySm7R4Y3xsvh1JhRB0uqNeCSfpPCUuHw6BncOPYA8=")
+        self.assertEqual(target["go_mod_sum"], "h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=")
+        lock, _, _ = CANDIDATE.locked_inputs(
+            catalog_hash, (HERE / "gitleaks-reviewed/go.mod").read_bytes())
+        evidence = ROOT / "conductor/tracks/offline_ai_security_rollout_20261111/evidence/go-377-build-20261207"
+        receipt = json.loads((evidence / "candidate-receipt.json").read_bytes())
+        self.assertEqual(receipt["status"], "candidate_complete")
+        self.assertFalse(receipt["binary_published"])
+        self.assertTrue(receipt["module_closure_verified"])
+        self.assertEqual(receipt["fixture"]["status"], "passed")
+        self.assertEqual(receipt["catalog_sha256"], catalog_hash)
+        self.assertEqual(receipt["build"]["binary_sha256"], lock["binary_sha256"])
+        self.assertEqual(receipt["build"]["binary_size_bytes"], lock["binary_size_bytes"])
+        for name in ("modules.json", "module-closure.json"):
+            self.assertEqual(hashlib.sha256((evidence / name).read_bytes()).hexdigest(),
+                             lock["files"][name])
+        self.assertEqual(len(json.loads((evidence / "modules.json").read_bytes())), 205)
+        closure = json.loads((evidence / "module-closure.json").read_bytes())
+        self.assertEqual(len(closure), 204)
+        selected = {item["path"]: item for item in closure}
+        self.assertEqual(selected["golang.org/x/exp"]["version"], target["after"])
+        self.assertEqual(selected["golang.org/x/exp"]["sum"], target["sum"])
 
     def test_reviewed_output_binds_all_metadata_and_compiled_bytes(self):
         payloads = {name: name.encode() for name in CANDIDATE.OUTPUTS[1:]}
