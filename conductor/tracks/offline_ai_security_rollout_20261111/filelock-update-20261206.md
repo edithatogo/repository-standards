@@ -1,0 +1,9 @@
+# Filelock scanner dependency candidate — 6 December 2026
+
+The exact full scanner image from [hosted qualification 47597190214](https://github.com/edithatogo/repository-standards/actions/runs/47597190214) reported 30 previously unreported package/advisory matches for `filelock` 4.2.10 (five Medium, 25 Low), with fixed versions reported by the scanner. They are not counted as 30 proven exploitable vulnerabilities.
+
+The [PyPI release metadata](https://pypi.org/pypi/filelock/4.3.3/json) identified 4.3.3 as the newest stable release at review time, with Python >=3.11 and MIT licensing. The wheel and source archive lengths and SHA-256 values were verified against that metadata and pinned in the privacy lock. The existing scanner wheels state `filelock` compatibility ranges accepting this version. An OSV query for the exact 4.3.3 PyPI package returned no advisory IDs at this checkpoint; that is not proof of absence of vulnerabilities.
+
+A Python 3.15.2, Linux-amd64-targeted `uv pip compile` resolved the full privacy and scanner candidate roots under the updated privacy lock and the unchanged scanner extra lock. The 72 resolved package versions matched the previous scanner lock except for `filelock`; the separately provisioned `torch` and `pyyaml` were excluded by the existing resolver configuration. The preparation catalog binds the updated lock bytes. The exact rebuilt scanner, all functional and isolation controls, full-layer vulnerability disposition and consumer acceptance remain required; this record does not qualify a runner or release.
+
+The 18 vendor-preparation tests and seven privacy-runtime tests passed on the repo-local Python 3.15.2. An isolated install from the verified wheel preserved cross-process mutual exclusion and acquisition after release. These focused results do not replace the hosted Linux image and model controls.
