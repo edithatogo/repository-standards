@@ -129,3 +129,9 @@ storage and provider-side qualification remain held.
 See [trial evidence bundle](systemone-trial-evidence-20261206.md).
 Exact receipt bytes, frozen campaign and run-bound F07 verifier;
 producer provenance only, no provider/owner approval or dispatch.
+
+## D05/F03/F07 storage rehearsal
+
+See [protected-storage checkpoint rehearsal](systemone-trial-checkpoint-20261206.md).
+Read-only whole trial inventory comparison against an external anchor;
+restore detection only, no trusted latest-anchor or dispatch authority.
