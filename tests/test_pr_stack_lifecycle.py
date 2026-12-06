@@ -163,3 +163,39 @@ class StackLifecycleTests(unittest.TestCase):
         self.assertEqual(self.plan(scope='live')['retirement'], 'hold')
         self.snapshot['open_prs'][0]['held'] = None
         self.assertEqual(self.plan()['retirement'], 'hold')
+
+    def test_squash_or_rebase_shape_does_not_establish_receiving_proof(self):
+        squash = self.fixture.commit({'base': b'one', 'parent': b'two'}, self.base)
+        self.git('update-ref', 'refs/heads/main', squash)
+        self.snapshot['default_sha'] = squash
+        self.snapshot['parent']['base_ref_sha'] = squash
+        self.snapshot['receipt']['receiving_commit_sha'] = squash
+        self.snapshot['receipt']['tested_tree_sha'] = self.git('rev-parse', squash + '^{tree}')
+        self.assertFalse(self.plan()['receiving_verified_fixture'])
+
+    def test_recreated_parent_branch_and_changed_historic_base_refuse_candidate(self):
+        self.git('update-ref', 'refs/heads/parent', self.child)
+        self.assertFalse(self.plan()['receiving_verified_fixture'])
+        self.git('update-ref', 'refs/heads/parent', self.parent)
+        self.snapshot['open_prs'][0]['base_sha'] = self.base
+        report = self.plan()
+        self.assertEqual(report['retargets'][0]['status'], 'held')
+        self.assertEqual(report['retargets'][0]['reason'], 'comparison_base_not_preserved')
+
+    def test_receiving_child_already_partially_in_default_changes_comparison_base(self):
+        integrated = self.fixture.commit({'base': b'one', 'parent': b'two',
+                                          'child': b'three'}, self.receiving, self.child)
+        self.git('update-ref', 'refs/heads/main', integrated)
+        self.snapshot['default_sha'] = integrated
+        self.snapshot['parent']['base_ref_sha'] = integrated
+        report = self.plan()
+        self.assertTrue(report['receiving_verified_fixture'])
+        self.assertEqual(report['retargets'][0]['status'], 'held')
+
+    def test_duplicate_numbers_and_missing_native_base_are_not_complete(self):
+        original = copy.deepcopy(self.snapshot)
+        self.snapshot['open_prs'].append(copy.deepcopy(self.child_row))
+        self.assertFalse(self.plan()['receiving_verified_fixture'])
+        self.snapshot = original
+        self.snapshot['open_prs'][1].update(base_ref='missing', base_ref_sha=None)
+        self.assertFalse(self.plan()['receiving_verified_fixture'])
