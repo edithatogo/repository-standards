@@ -2,13 +2,13 @@
 
 ## Frontier control-plane programme (13 November 2026)
 
-[Programme roadmap](frontier-roadmap-20261113.md). F01, F03, F04, F06 and F07 have received source increments; F02 and F05
+[Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05
 retain open track-specific canaries. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for current evidence. Merged source changes are not completed estate
 deployments. See the [2026-11-14 reconciliation](merge-reconciliation-20261114.md)
 for exact-head evidence, superseded PRs and open gates.
 
 - [~] **P0 Fresh inventory and evidence-grade conformance** — [Track](tracks/frontier_01_evidence_inventory_20261113/index.md).
-- [ ] **P0 Risk-tiered enforcement and privacy rollout** — [Track](tracks/frontier_02_enforcement_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `privacy_secrets_rollout_20261110`.
+- [~] **P0 Risk-tiered enforcement and privacy rollout** — [Track](tracks/frontier_02_enforcement_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `privacy_secrets_rollout_20261110`.
 - [~] **P0 Bounded GitHub App remediation control plane** — [Track](tracks/frontier_03_managed_remediation_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`.
 - [~] **P1 Archetype-based verification and scientific reproducibility** — [Track](tracks/frontier_04_verification_harness_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `bounded_execution_merkle_lineage_20261110`.
 - [ ] **P1 Reproducible release and supply-chain evidence** — [Track](tracks/frontier_05_release_supplychain_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
@@ -26,7 +26,7 @@ existing acceptance dependencies open. Current ordered outstanding gates:
 
 | Owner | Remaining acceptance | Existing issue |
 | --- | --- | --- |
-| F01/F02 | Authorized private/estate inventory; risk and provider permission/protection canaries | #24, #16, #17 |
+| F01/F02 | Authorized private/estate inventory; risk and provider permission/protection canaries; immutable lifecycle identity and approval binding | #24, #16, #17, #22 |
 | F03/F04 | Isolated consumer verification and lockfile regeneration; durable pre-dispatch reservation; scoped writer and rollback | #192, #24 |
 | F01/F03/F06 | Independent duplicate retrieval adjudication, privacy-cleared issue projection, preflight integration and auditable disposition | #76, #192 |
 | F06 | Exact d1.3-ultra provider/version, rights/retention, restricted credentials, enforceable spend, actual capability trial and paired evaluation | #192 |

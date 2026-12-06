@@ -91,3 +91,23 @@ and npm report schemas are unchanged. Additional protocol negative test
 awaits hosted validation. Source/test blobs checked against locally
 tested bytes. Fresh hosted exact-head suite, independent review and native
 execution remain required.
+
+## Mounted checker startup correction
+
+Receiving candidate d4e3c451, [run 47640836414](https://github.com/edithatogo/repository-standards/actions/runs/47640836414/job/146054611633):
+Python/npm checks and uv profile tests passed; native uv still failed.
+Downloaded artifact 15983574194 SHA-256
+bec8ae54572b99d48496f6c5c777d4109994dd0b24a89cb4ff4be74650716b27
+matches published digest. Source binding and exact wheel and extracted
+binary SHA-256 passed. Stage container_execution, failure process_unavailable.
+
+The source-owned Python checker is mounted at /check.py, so pathlib's
+parents[1] lookup fails at module load (only one ancestor). Local RED
+reproduced IndexError: 1 by executing the exact module initialization
+with __file__=/check.py and a non-main module identity. Change to
+parent.parent, which is valid at root and unchanged for host checkout
+layout. GREEN all eight focused tests, compileall, Python 3.13.5.
+Exact source/test blobs ec5ce044d43cbfe19190fa2416f7286eb6a068e6 and
+39431c749e6751481f85c137c80ab7550299a4fd. Fresh native hosted execution
+must demonstrate that this corrects the receiving failure; no Docker
+pass inferred. Reconciled disjoint F02 #356 main c7b12a8ffbbba167188d543daf16968656f4c4ed.

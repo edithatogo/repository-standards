@@ -11,6 +11,13 @@ import merge_conflict_uv_canary as uv
 
 
 class UvCanaryTests(unittest.TestCase):
+    def test_root_mounted_checker_imports_before_inside_dispatch(self):
+        source = Path(uv.__file__).read_text()
+        namespace = {'__file__': '/check.py', '__name__': 'mounted_fixture_checker'}
+        exec(compile(source, '/check.py', 'exec'), namespace)
+        self.assertEqual(namespace['ROOT'], Path('/'))
+        self.assertTrue(callable(namespace['inside']))
+
     def test_fixture_and_local_wheels_are_reproducible(self):
         first = uv.fixture_contents()
         self.assertEqual(first, uv.fixture_contents())

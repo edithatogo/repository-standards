@@ -21,7 +21,7 @@ BINARY_SHA256 = '0f5df130fecf3c712e7c67fe1ea635b1d0a8d468242f8caaf4d364ecf31e04e
 BINARY_SIZE = 54791872
 MEMBER = 'uv-0.10.0.data/scripts/uv'
 VERSION = '0.10.0'
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent.parent
 CHECKER = 'scripts/merge_conflict_uv_canary.py'
 CHECKS = ('seed_lock_valid', 'stale_locked_rejected', 'regeneration_succeeded', 'regeneration_repeatable',
           'missing_dependency_rejected', 'locked_install_verified', 'lock_unchanged',
