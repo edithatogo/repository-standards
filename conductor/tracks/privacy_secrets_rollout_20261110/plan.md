@@ -148,3 +148,16 @@ rollout track open. See [its qualification record](limma-numeric-review-2026-11-
   repository checks before integrating or adopting the consumer pin.
 - [ ] Replay Limma's complete receiving scan and strict CI, retaining advisory
   findings and submodule coverage limits in the acceptance evidence.
+
+
+## 6 December 2026 — exact institutional ABN review (#6)
+
+[PR #353](https://github.com/edithatogo/repository-standards/pull/353)
+adds one reviewed nonidentifier for the exact public University of
+Melbourne ABN fragment in the immutable Typst source. See the
+[registry provenance note](../../../privacy/reviewed-privacy-findings.md)
+and [native test-first result](https://github.com/edithatogo/repository-standards/actions/runs/47639049706/job/146048949376).
+The actual recognizer fixture passed before the missing registry assertion;
+the existing 146 entries, 128 KiB bound, scanner and staged/sensitive
+profile controls are unchanged. Keep actual consumer action repin, exact
+receiving scan, full CI and wider estate acceptance open until observed.

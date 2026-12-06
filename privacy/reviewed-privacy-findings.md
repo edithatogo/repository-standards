@@ -76,3 +76,31 @@ or undergo a separate reviewed capacity change.
 
 See the [qualification record](../conductor/tracks/privacy_secrets_rollout_20261110/limma-numeric-review-2026-11-23.md)
 for provenance, commands, evidence hashes and the remaining hosted/receiving gates.
+
+
+## UniMelb institutional ABN — 6 December 2026
+
+A single reviewed AU_TFN span in the public Typst source document is a
+fragment of a publicly registered institutional ABN, not a personal TFN.
+The [immutable source](https://github.com/edithatogo/unimelb-thesis-template-typst/blob/5bad406d03a098e1002aee7cbe776a47158fb77e/docs/source-material/thesis-with-publication.md#L443)
+was independently matched against the [TEQSA provider record](https://www.teqsa.gov.au/provider/university-melbourne)
+and [Australian Business Register](https://abr.business.gov.au/AbnHistory/View?id=84002705224).
+The exact Git blob, canonical path, line, Unicode offsets, span digest and
+repository profile are recorded in the trusted registry. The original
+source is preserved. No generic ABN or TFN exception is introduced.
+
+The [native recognizer test-first run](https://github.com/edithatogo/repository-standards/actions/runs/47639049706/job/146048949376)
+used the locked Presidio runtime: 51 methods, 50 passed, one expected
+missing-registry assertion, no skips. It confirmed the exact recognized
+fragment and that the real registry does not apply to changed bytes,
+a neighboring synthetic TFN remains blocking, and the sensitive profile
+still blocks both. The fixture is disposable and does not claim to be the
+actual source blob. The exact source span was separately acquired from
+the immutable GitHub file and matched to the two public registers.
+
+See [#6](https://github.com/edithatogo/repository-standards/issues/6#issuecomment-7455956446)
+and [PR #353](https://github.com/edithatogo/repository-standards/pull/353).
+Current-head policy, privacy behavior and independent review are required.
+After protected integration, separately repin the Typst caller and inspect
+its actual receiving CI, including skip/coverage evidence. No blanket
+suppression, change in recognition thresholds or historical source edit.
