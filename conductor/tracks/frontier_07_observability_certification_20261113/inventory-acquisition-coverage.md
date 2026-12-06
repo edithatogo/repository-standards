@@ -214,3 +214,44 @@ coverage. Output persists for 30 days only.
    holds. Refresh receiving-base evidence after reviews can be routed.
    No new model inference, live repair replay, writer or promotion
    activation until the respective F03/F04/F06/F07 gates are met.
+
+
+## 6 December 2026 — narrow producer acquisition candidate (#69)
+
+The scheduled [run 47626788134](https://github.com/edithatogo/repository-standards/actions/runs/47626788134)
+failed closed with `run_row_budget`. Downloaded artifact 15977349797 (376 bytes)
+matched SHA-256 `4e65c32114b660134233ed313b514448efad6e77fa641dd473e53a75d68a8c4a`.
+The aggregate ledger records 2,500 repository runs in 48 hours; the validated
+first 100-row page already exceeded the 2,000-row total ceiling. This does not
+establish the number of producer runs or completeness of any other workflow.
+
+The [GitHub workflow-specific runs endpoint](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow)
+allows a narrower observation. PR #352 adds an explicit opt-in mode to the
+existing collector, not a fallback on errors. A separate read of the numeric
+workflow ID and exact canonical path is mandatory even for zero runs and
+counts against the existing 20-request budget. Every returned run must also
+match the workflow ID/path and pass the existing repository, time-window,
+branch, event and attempt checks. Invalid identity or other-workflow rows
+fail closed. Partitioning, counts, row/window budgets, artifact identity and
+byte/time limits are unchanged. The normal CLI mode and existing ingestion
+callers retain the version 1 repository-wide contract.
+
+The narrow report is version 2, with `run_listing_scope: target_workflow`
+and `provider_runs: null` on success. Failures retain the narrow scope and
+do not return a denominator. The scheduled coverage workflow explicitly opts
+in; its prior schedule and permissions are unchanged. The output cannot be
+used as a whole-repository run count, workload or estate-conformance measure.
+Zero producer runs do not establish artifact availability. No archive-byte,
+attestation or write authority follows from either scope.
+
+Test-first hosted RED at `5a8f327cc83cbf19fc42d9ac82f1d07251245f70`:
+[policy job 146046921035](https://github.com/edithatogo/repository-standards/actions/runs/47638422095/job/146046921035)
+selected 1,928 tests, with seven expected errors from the six new test methods
+(including two identity subcases) because the opt-in API/CLI did not yet exist;
+39 existing capability skips and no other failures. The fixture uses only
+synthetic rows and the observed aggregate ceiling failure. Candidate full
+hosted checks, independent review and receiving-main native observation are
+required before accepting this scope. Preserve the separate durable historical
+checkpoint/storage, retention, whole-repository denominators and F07 impact
+evaluation gates. No production writer, retry, new schedule, credentials,
+model inference or budget increase.

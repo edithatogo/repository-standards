@@ -87,12 +87,20 @@ def _target(row, repository, repository_id, workflow_id, start, end):
     return True
 
 
-def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, finish):
+def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, finish, *,
+                 target_workflow_only=False):
     """Partition verified run overflow only; all probes share one finite budget."""
     ledger = {'complete': False, 'requests': 0, 'rows_received': 0, 'windows': [],
               'max_requests': MAX_RUN_REQUESTS, 'max_rows': MAX_RUN_ROWS,
               'max_windows': MAX_RUN_WINDOWS, 'max_rows_per_window': MAX_PAGES * PAGE_SIZE}
     seen = set()
+    workflow_path = f'{prefix}/workflows/{workflow_id}'
+    runs_path = f'{workflow_path}/runs' if target_workflow_only else f'{prefix}/runs'
+
+    def reserve_request():
+        if ledger['requests'] >= MAX_RUN_REQUESTS:
+            raise CoverageError('run_request_budget')
+        ledger['requests'] += 1
 
     def check_sample(sample, by_id, phase):
         # Aggregate fixed categories only: never retain provider IDs or values.
@@ -124,8 +132,8 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
         # Reserve a full page before issuing a request, including probes/rechecks.
         if ledger['rows_received'] + PAGE_SIZE > MAX_RUN_ROWS:
             raise CoverageError('run_row_budget')
-        ledger['requests'] += 1
-        response = get(f'{prefix}/runs', {'created': f'{start}..{end}',
+        reserve_request()
+        response = get(runs_path, {'created': f'{start}..{end}',
                                         'per_page': PAGE_SIZE, 'page': number})
         if not isinstance(response, dict):
             raise CoverageError('invalid_listing')
@@ -145,7 +153,9 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
             if not isinstance(row, dict) or not _id(row.get('id')) or row['id'] in identities:
                 raise CoverageError('invalid_or_duplicate_identity')
             identities.add(row['id'])
-            _target(row, repository, repository_id, workflow_id, lower, upper)
+            is_target = _target(row, repository, repository_id, workflow_id, lower, upper)
+            if target_workflow_only and not is_target:
+                raise CoverageError('workflow_identity_drift')
         return total, batch
 
     def window(lower, upper):
@@ -194,6 +204,14 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
         raise CoverageError('listing_budget')
 
     try:
+        if target_workflow_only:
+            # Identity is verified even when the run listing is empty.
+            # Charge the extra metadata GET against the same request budget.
+            reserve_request()
+            identity = get(workflow_path, {})
+            if (not isinstance(identity, dict) or not _id(identity.get('id'))
+                    or identity['id'] != workflow_id or identity.get('path') != WORKFLOW):
+                raise CoverageError('workflow_identity_drift')
         rows = window(begin, finish)
     except CoverageError as error:
         for entry in ledger['windows']:
@@ -237,16 +255,20 @@ def _artifact_observation(get, prefix, row, repository_id):
     return ('artifact_expired', None) if a['expired'] else ('artifact_available', a)
 
 
-def observe(get, *, repository, repository_id, workflow_id, start, end):
+def observe(get, *, repository, repository_id, workflow_id, start, end,
+            target_workflow_only=False):
     """Return the public report and private candidates from one bounded metadata pass."""
     if (not _matches(repository, r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+')
             or not _id(repository_id) or not _id(workflow_id)):
         raise CoverageError('invalid_trusted_identity')
+    if type(target_workflow_only) is not bool:
+        raise CoverageError('invalid_listing_scope')
     begin, finish = _time(start), _time(end)
     if not timedelta(0) < finish - begin <= timedelta(days=7):
         raise CoverageError('invalid_window')
     prefix = f'repos/{repository}/actions'
-    rows, listing = _run_listing(get, prefix, repository, repository_id, workflow_id, begin, finish)
+    rows, listing = _run_listing(get, prefix, repository, repository_id, workflow_id, begin, finish,
+                                 target_workflow_only=target_workflow_only)
     target = [row for row in rows if _target(row, repository, repository_id, workflow_id, begin, finish)]
     if len(target) > MAX_TARGET_RUNS:
         raise CoverageError('target_run_budget')
@@ -274,11 +296,14 @@ def observe(get, *, repository, repository_id, workflow_id, start, end):
                               'over_nominal_interval': sum(g > INTERVAL for g in gaps), 'missed_schedule_count': None},
             'historical_attempts_complete': False, 'archive_bytes_verified': False,
             'attestation_verified': False, 'write_authorized': False}
+    if target_workflow_only:
+        # Version 2 denotes a different denominator, not an estate census.
+        report.update(schema_version=2, run_listing_scope='target_workflow', provider_runs=None)
     return report, candidates
 
 
 def collect(get, **context):
-    """Collect latest run attempts; public metadata-only contract remains unchanged."""
+    """Collect latest run attempts; scope-specific metadata only, not archive acceptance."""
     return observe(get, **context)[0]
 
 
@@ -312,6 +337,8 @@ def main(argv=None):
     parser.add_argument('--workflow-id', required=True, type=int)
     parser.add_argument('--start')
     parser.add_argument('--end')
+    parser.add_argument('--target-workflow-only', action='store_true',
+                        help='Observe only the identity-verified producer; no repository denominator.')
     args = parser.parse_args(argv)
     now = datetime.now(UTC).replace(microsecond=0)
     try:
@@ -322,10 +349,13 @@ def main(argv=None):
         if _time(end) > now:
             raise CoverageError('future_window')
         report = collect(gh_get, repository=args.repository, repository_id=args.repository_id,
-                         workflow_id=args.workflow_id, start=start, end=end)
+                         workflow_id=args.workflow_id, start=start, end=end,
+                         target_workflow_only=args.target_workflow_only)
     except CoverageError as error:
         report = {'schema_version': 1, 'run_listing_complete': False,
                   'reason': str(error), 'write_authorized': False}
+        if args.target_workflow_only:
+            report.update(schema_version=2, run_listing_scope='target_workflow')
         if hasattr(error, 'run_listing'):
             report['run_listing'] = error.run_listing
         print(json.dumps(report))
