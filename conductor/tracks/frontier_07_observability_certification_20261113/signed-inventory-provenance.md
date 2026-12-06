@@ -298,3 +298,46 @@ Source tests and native receiving qualification are necessary before
 claiming this capability. Historical unsigned reports are not upgraded
 retroactively. Persistent approved private storage, independently retained
 anchors, actual scheduled recurrence and outcome measurement remain open.
+
+
+## 6 December 2026 — first receiving signed coverage selection
+
+[#362](https://github.com/edithatogo/repository-standards/pull/362) merged at
+`d6c1c3195603d91883cd024e7d9abb6974555317`; the exact receiving
+[policy job 146070664911](https://github.com/edithatogo/repository-standards/actions/runs/47645907250/job/146070664911)
+selected 1,984 tests: 1,945 passed, 39 existing capability skips, zero
+failures. Ten observed head checks and independent review passed.
+The actual [producer run 47646827269](https://github.com/edithatogo/repository-standards/actions/runs/47646827269)
+completed both the coverage and isolated signing jobs successfully.
+Separate provider observations confirm repository ID 1318044577,
+workflow ID 434279363, attempt 1, exact receiving revision and main
+source, completed success. All four approved producer blob pins match
+the exact receiving source. Downloaded artifact 15986781074 (655 bytes)
+contains only `inventory-coverage.json`; independent SHA-256
+`64fa2eecbfbf75a988d5fdb0ed0443c63c360814d112411c443d1d3f37f617e1`
+matches metadata and the ZIP CRC passed. Upload time 12:00:58 UTC
+is inside the completed producer run, after the interval end.
+
+The receipt is for 06:00:00–11:59:59 UTC: 25 producer runs, one
+scheduled, 23 available artifacts, two failed runs, zero unavailable
+listings; both listing-completeness flags true, all-target artifact flag
+false. It is an artifact hold, not complete target-archive coverage.
+The two earlier unsigned conflicting receipts for 00:00–05:59:59 UTC
+remain retained and are not upgraded retroactively.
+
+The reviewed [coverage-receipt-selection.json](coverage-receipt-selection.json)
+contains only the independently observed run ID, attempt and archive
+digest. This one evidence PR activates the already merged path-limited
+read-only verifier when received; no workflow, signer, source pin,
+credential, scheduler or dispatch change. Require actual native signature
+verification, run-bound negative control, positive recheck and metadata
+readback. No native verification, durable persistence, full-history,
+recurrence or operational impact acceptance is claimed by this selection.
+
+Integration ordering: receive #353 before this evidence-only PR to avoid
+invalidating the final current-base offline-image qualification. The
+completed [#358](https://github.com/edithatogo/repository-standards/pull/358)
+and [#355](https://github.com/edithatogo/repository-standards/pull/355)
+source integrations do not change this producer selection. The native
+remote stale-OID gate remains held; actual isolated uv fixture passed
+but not generalized consumer execution. No new implementation lane.
