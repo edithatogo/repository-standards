@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/merge-conflict-qualification.yml'
       - 'scripts/merge_conflict_*.py'
+      - 'scripts/merge_conflict_npm_probe.cjs'
       - 'scripts/integration_baseline.py'
       - 'scripts/bounded_process.py'
       - 'scripts/prepare_ci_python.py'
@@ -19,6 +20,7 @@ on:
     paths:
       - '.github/workflows/merge-conflict-qualification.yml'
       - 'scripts/merge_conflict_*.py'
+      - 'scripts/merge_conflict_npm_probe.cjs'
       - 'scripts/integration_baseline.py'
       - 'scripts/bounded_process.py'
       - 'scripts/prepare_ci_python.py'
@@ -40,7 +42,7 @@ concurrency:
 jobs:
   synthetic-repair:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,5 +99,30 @@ jobs:
           path: |
             ${{ runner.temp }}/merge-conflict-canary.json
             ${{ runner.temp }}/merge-conflict-external-check.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Qualify fixed npm profile and receipt boundaries
+        run: |
+          PYTHONPATH=scripts:tests python -m unittest discover -s tests -p 'test_merge_conflict_npm_*.py' -v
+      - name: Prepare the existing pinned Node image
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/merge-npm-docker"
+          timeout 90s env -i PATH="$PATH" HOME="$RUNNER_TEMP/merge-npm-docker" LC_ALL=C \
+            docker --config "$RUNNER_TEMP/merge-npm-docker" pull --platform=linux/amd64 \
+            docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e
+      - name: Exercise offline npm regeneration and fresh frozen verification
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_npm_canary.py \
+            --revision "$(git rev-parse HEAD)" \
+            --output "$RUNNER_TEMP/merge-npm-lockfile-canary.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: merge-npm-lockfile-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/merge-npm-lockfile-canary.json
           if-no-files-found: error
           retention-days: 30
