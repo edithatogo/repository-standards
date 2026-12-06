@@ -271,7 +271,11 @@ def observe(get, *, repository, repository_id, workflow_id, start, end,
                                  target_workflow_only=target_workflow_only)
     target = [row for row in rows if _target(row, repository, repository_id, workflow_id, begin, finish)]
     if len(target) > MAX_TARGET_RUNS:
-        raise CoverageError('target_run_budget')
+        error = CoverageError('target_run_budget')
+        if target_workflow_only:
+            error.budget_diagnostic = {'target_runs_observed': len(target),
+                                       'max_target_runs': MAX_TARGET_RUNS}
+        raise error
     states = dict.fromkeys(STATES, 0)
     available, scheduled, candidates = [], [], []
     for row in target:
@@ -330,6 +334,17 @@ def gh_get(path, query):
         raise CoverageError('provider_unavailable') from None
 
 
+def closed_six_hour_window(now):
+    """Select the last completed, nonoverlapping UTC six-hour interval."""
+    if not isinstance(now, datetime) or now.utcoffset() is None:
+        raise CoverageError('invalid_window')
+    current = now.astimezone(UTC)
+    boundary = current.replace(hour=(current.hour // 6) * 6,
+                               minute=0, second=0, microsecond=0)
+    begin, finish = boundary - timedelta(hours=6), boundary - timedelta(seconds=1)
+    return tuple(value.strftime('%Y-%m-%dT%H:%M:%SZ') for value in (begin, finish))
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repository', required=True)
@@ -339,15 +354,29 @@ def main(argv=None):
     parser.add_argument('--end')
     parser.add_argument('--target-workflow-only', action='store_true',
                         help='Observe only the identity-verified producer; no repository denominator.')
+    parser.add_argument('--closed-six-hour-window', action='store_true',
+                        help='Observe the last complete UTC six-hour interval (target scope only).')
     args = parser.parse_args(argv)
     now = datetime.now(UTC).replace(microsecond=0)
+    validated_window = None
     try:
-        if (args.start is None) != (args.end is None):
+        if ((args.start is None) != (args.end is None)
+                or args.start == '' or args.end == ''
+                or args.closed_six_hour_window and args.start is not None):
             raise CoverageError('invalid_window')
-        start = args.start or (now - timedelta(days=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
-        end = args.end or now.strftime('%Y-%m-%dT%H:%M:%SZ')
-        if _time(end) > now:
+        if args.closed_six_hour_window:
+            if not args.target_workflow_only:
+                raise CoverageError('invalid_listing_scope')
+            start, end = closed_six_hour_window(now)
+        else:
+            start = args.start or (now - timedelta(days=2)).strftime('%Y-%m-%dT%H:%M:%SZ')
+            end = args.end or now.strftime('%Y-%m-%dT%H:%M:%SZ')
+        begin, finish = _time(start), _time(end)
+        if finish > now:
             raise CoverageError('future_window')
+        if not timedelta(0) < finish - begin <= timedelta(days=7):
+            raise CoverageError('invalid_window')
+        validated_window = (start, end)
         report = collect(gh_get, repository=args.repository, repository_id=args.repository_id,
                          workflow_id=args.workflow_id, start=start, end=end,
                          target_workflow_only=args.target_workflow_only)
@@ -356,6 +385,10 @@ def main(argv=None):
                   'reason': str(error), 'write_authorized': False}
         if args.target_workflow_only:
             report.update(schema_version=2, run_listing_scope='target_workflow')
+            if validated_window is not None:
+                report.update(window_start=validated_window[0], window_end=validated_window[1])
+            if hasattr(error, 'budget_diagnostic'):
+                report['budget_diagnostic'] = error.budget_diagnostic
         if hasattr(error, 'run_listing'):
             report['run_listing'] = error.run_listing
         print(json.dumps(report))

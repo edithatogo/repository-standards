@@ -255,3 +255,41 @@ required before accepting this scope. Preserve the separate durable historical
 checkpoint/storage, retention, whole-repository denominators and F07 impact
 evaluation gates. No production writer, retry, new schedule, credentials,
 model inference or budget increase.
+
+
+## 6 December 2026 — completed interval collection after #352
+
+[#352](https://github.com/edithatogo/repository-standards/pull/352) received
+`30126368cb27aa3ff249399440baf1857ed22e6c`. Exact-head policy selected 1,928:
+1,889 passed, 39 existing skips, no failures; six new test methods passed.
+The [independent review](https://github.com/edithatogo/repository-standards/pull/352#issuecomment-7455928264)
+reported no findings. The actual receiving [coverage run 47639100655](https://github.com/edithatogo/repository-standards/actions/runs/47639100655)
+failed closed with `target_run_budget`, not `run_row_budget`. Downloaded
+artifact 15983556064 (266 bytes) matched SHA-256
+`c4d6db659e33b9d82e31a7e5c920a3a8afb4547d0bb737dea65df032b9b4ac38`.
+The exact target count was not retained. Do not claim actual successful
+coverage from the changed failure reason.
+
+PR #354 selects the last completed UTC six-hour interval on the existing
+schedule or main push; the next boundary selects a different disjoint
+inclusive interval. Repeated runs within a block select the same interval,
+so future ingestion must key interval identity and revision rather than
+double-count observations. An explicit manual backfill pair is passed
+as data via environment and an argv array, never interpolated into shell
+source. Malformed, incomplete, future or mutually conflicting windows
+fail closed. Direct CLI and existing ingestion defaults remain unchanged.
+Successful schema-2 reports already include both window endpoints;
+incomplete schema-2 reports now retain independently validated endpoints
+and, for target overflow, aggregate observed count and the unchanged 50
+target cap. No run IDs or partial successful coverage are emitted.
+No global bound, scheduler frequency, permission, archive or write
+authority is expanded. No durable checkpoint or complete rolling 48-hour
+history is asserted; approved retention, signed gap/replay reconciliation,
+backfill outcome, and longitudinal measurement remain open.
+
+Hosted test-first RED at `c32f8ca4a5f1e04227a23fa2e472b230a9872cd1`:
+[policy job 146050263310](https://github.com/edithatogo/repository-standards/actions/runs/47639465013/job/146050263310)
+selected 1,932 tests; the four added methods reproduced missing completed
+interval/diagnostic behavior, with 39 existing skips and no unrelated
+failures. Fresh candidate policy, independent review, actual receiving
+metadata and later scheduled recurrence remain required.
