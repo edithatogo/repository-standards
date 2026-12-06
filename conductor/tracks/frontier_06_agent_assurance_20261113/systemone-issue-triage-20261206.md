@@ -49,3 +49,12 @@ Next: frozen, independently labelled and grouped issue cohort, native form
 parser and lexical candidate retrieval qualification, signed provenance/role
 admission, bounded direct provider capability probe only with approved
 synthetic egress/spend, and integration with existing F03 reservations.
+
+## Review correction
+
+Automated review #332 (CRLF form headings) reproduced locally: the new test
+failed on CRLF and passed on LF. Normalize line endings only for presence
+parsing; original issue bytes remain in the request state and snapshot digest.
+GREEN: nine triage methods and 21 focused stack methods, compileall, Python
+3.13.5. Source/test blobs fe889d9da18990703cbce05f6e614281fe54a12e and
+2c58a636ab58ef14bcbf37d4085cea3240629fe2. Fresh hosted checks and review pending.
