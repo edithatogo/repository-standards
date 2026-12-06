@@ -1,0 +1,114 @@
+name: Exact npm security update review
+on:
+  push:
+    branches: [security/npm-376-exact-review-20261207]
+    paths: ['.github/workflows/npm-376-exact-review.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/npm-376-exact-review-20261207'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.3'
+      - name: Compare reviewed and exact proposed npm inputs without running dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          provision="$GITHUB_WORKSPACE/security/offline-ai/provision"
+          root="$RUNNER_TEMP/npm-376-review"
+          mkdir -m 700 "$root"
+          touch "$root/user.npmrc" "$root/global.npmrc"
+          export NPM_CONFIG_USERCONFIG="$root/user.npmrc" NPM_CONFIG_GLOBALCONFIG="$root/global.npmrc"
+          export NPM_CONFIG_CACHE="$RUNNER_TEMP/npm-376-cache"
+          export NPM_CONFIG_IGNORE_SCRIPTS=true
+          cd "$provision"
+          python -m unittest -v test_review_npm_candidate
+          test "$(git hash-object review_npm_candidate.py)" = 89feedc820316d9409bd239bea0a49f75443ad74
+          git show 706fb29684978d3b88bcea9103eb37ea92e9c307:security/offline-ai/provision/promptfoo/package-lock.json > "$root/previous-lock.json"
+          git show 706fb29684978d3b88bcea9103eb37ea92e9c307:security/offline-ai/provision/promptfoo/package.json > "$root/previous-package.json"
+          cp promptfoo/package{,-lock}.json "$root/"
+          cd "$root"
+          test "$(git hash-object previous-lock.json)" = 590b999330244ac0954d124a01c120461bc23143
+          test "$(git hash-object previous-package.json)" = cd2dd0ee5e92b94fa8de654a804c7f364486943a
+          test "$(git hash-object package.json)" = 4d491263e2917250269fb1b4d0797d6e3a0f1a7c
+          test "$(git hash-object package-lock.json)" = 3af1246677aa1b8ad7e4ff684bf3bc587ed90346
+          test "$(node --version)" = v24.22.3
+          test "$(npm --version)" = 11.19.1
+          node --version > node-version.txt
+          npm --version > npm-version.txt
+          printf '%s\n' "$GITHUB_SHA" > source-revision.txt
+          sha256sum package.json package-lock.json previous-package.json previous-lock.json > CHECKSUMS.sha256
+          python - "$provision" <<'PY'
+          import json, sys, hashlib
+          from datetime import datetime, timezone
+          from pathlib import Path
+          sys.path.insert(0, sys.argv[1])
+          import prepare_vendor as prep
+          from review_npm_candidate import review_delta, fetch_metadata
+          old, new = (json.loads(Path(name).read_bytes()) for name in ('previous-lock.json','package-lock.json'))
+          previous, manifest = (json.loads(Path(name).read_bytes()) for name in ('previous-package.json','package.json'))
+          targets = {'@hono/node-server':'2.1.11','basic-ftp':'6.2.6'}
+          assert previous['overrides'] | targets == manifest['overrides']
+          assert previous | {'overrides':manifest['overrides']} == manifest
+          paths = {'node_modules/@hono/node-server', 'node_modules/basic-ftp'}
+          assert set(old['packages']) == set(new['packages'])
+          assert {p for p in old['packages'] if old['packages'][p] != new['packages'][p]} == paths
+          assert old | {'packages':new['packages']} == new
+          catalog = prep.read_json(Path(sys.argv[1]) / 'sources.json')
+          prep.validate_npm_lock(Path('package.json'), Path('package-lock.json'), catalog['promptfoo']['integrity'])
+          result = review_delta(old, new, targets, fetch_metadata)
+          assert {r['name'] for r in result['changed_releases']} == set(targets)
+          result['observed_at'] = datetime.now(timezone.utc).isoformat()
+          result['files'] = {n:{'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()} for n in ('package.json','package-lock.json','previous-package.json','previous-lock.json') for data in (Path(n).read_bytes(),)}
+          Path('delta-review.json').write_text(json.dumps(result, sort_keys=True, indent=2)+'\n')
+          PY
+          set +e
+          npm ci --dry-run --ignore-scripts --omit=dev --include=optional --no-audit --no-fund --json --registry=https://registry.npmjs.org > ci-dry-run.json
+          ci_status=$?
+          npm audit --omit=dev --ignore-scripts --json --registry=https://registry.npmjs.org > npm-audit.json
+          audit_status=$?
+          set -e
+          test ! -e node_modules
+          sha256sum --check CHECKSUMS.sha256
+          CI_STATUS="$ci_status" AUDIT_STATUS="$audit_status" python - <<'PY'
+          import json, os, hashlib
+          from pathlib import Path
+          from datetime import datetime, timezone
+          raw = Path('ci-dry-run.json').read_text()
+          ci = json.loads(raw[raw.find('{'):])
+          audit = json.loads(Path('npm-audit.json').read_bytes())
+          report = dict(schema_version=1, scope='exact_candidate_public_npm_review',
+              source_revision=os.environ['GITHUB_SHA'], candidate_revision='f1ee10828129eec8c3ab9e9d9d75711cdbb2d60c',
+              reviewed_revision='706fb29684978d3b88bcea9103eb37ea92e9c307', observed_at=datetime.now(timezone.utc).isoformat(),
+              node=Path('node-version.txt').read_text().strip(), npm=Path('npm-version.txt').read_text().strip(),
+              ci_exit=int(os.environ['CI_STATUS']), audit_exit=int(os.environ['AUDIT_STATUS']),
+              dry_run=ci, vulnerabilities=audit.get('metadata',{}).get('vulnerabilities'),
+              input_hashes_verified=True, node_modules_created=False, lifecycle_scripts_executed=False,
+              image_qualified=False, deployment_authorized=False,
+              files={n:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in ('package.json','package-lock.json','delta-review.json','ci-dry-run.json','npm-audit.json')})
+          Path('receipt.json').write_text(json.dumps(report, sort_keys=True, indent=2)+'\n')
+          print('NPM_EXACT_REVIEW_RECEIPT '+json.dumps(report,sort_keys=True,separators=(',',':')))
+          print('NPM_EXACT_DELTA '+Path('delta-review.json').read_text().replace('\n',' '))
+          assert report['ci_exit'] == report['audit_exit'] == 0
+          assert report['vulnerabilities']['total'] == 0
+          PY
+      - name: Preserve review evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: npm-376-exact-review
+          path: ${{ runner.temp }}/npm-376-review/
+          if-no-files-found: error
+          retention-days: 7
