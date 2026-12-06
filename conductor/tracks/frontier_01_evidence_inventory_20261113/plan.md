@@ -6,14 +6,15 @@
 3. Generate bounded redacted JSON/Markdown evidence, attach artifacts and attest audit run provenance; forbid false-green on missing evidence.
 4. Compare registry and live estate with drift issue deduplication and freshness SLA; determine which dashboards should be private.
 5. Backfill historical audit without overwriting original evidence.
+6. Qualify a bounded private lineage observation for one explicitly selected repository ID using existing F01 API transport, exact snapshot digest and repeated metadata/head reads. Keep owner approval, structural audit head/ID binding, signed private receipt and operational caller qualification separate. See [lineage probe](lifecycle-lineage-20261206.md).
 
 ## Implementation loop and review
 For every numbered increment: define fixtures and negative controls, demonstrate failing tests, implement the minimum coherent change, run focused and full policy checks, perform independent automated security/behavioral review, fix findings, then verify hosted canary and exact-commit evidence. Update track status only after evidence; archive only after documented acceptance. Use scoped PRs, never force-push or bypass required checks.
 
 ## Owned paths (reconciled implementation)
-- `scripts/estate_evidence.py` and `scripts/publish_estate_evidence.py`
+- `scripts/estate_evidence.py`, `scripts/estate_lifecycle_lineage.py` and `scripts/publish_estate_evidence.py`
 - `schemas/estate-evidence*.json`
-- `tests/test_estate_evidence*.py` and `tests/evidence_schema_acceptance.py`
+- `tests/test_estate_evidence*.py`, `tests/test_estate_lifecycle_lineage.py` and `tests/evidence_schema_acceptance.py`
 - `tooling/estate-evidence-requirements.txt`
 - `.github/workflows/estate-conformance.yml`
 - `docs/estate-evidence-standard.md`
