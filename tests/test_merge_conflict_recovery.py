@@ -55,6 +55,23 @@ class RecoveryPackageTests(unittest.TestCase):
         manifest.write_bytes(raw)
         manifest.chmod(0o400)
         self.canary = {
+            'schema_version': 1,
+            'checks': dict.fromkeys((
+    'batch_two_candidates', 'batch_both_intents_preserved',
+    'batch_grants_no_authority', 'batch_two_trees_assembled',
+    'batch_full_tree_verified', 'batch_assembly_tree_bound',
+    'batch_verification_grants_no_authority', 'batch_repeat_output_refused',
+    'batch_mixed_hold_accounted', 'batch_refs_unchanged',
+    'native_conflict_observed', 'preview_did_not_mutate_refs',
+    'candidate_input_binding', 'both_intents_preserved',
+    'proposal_grants_no_authority', 'candidate_uses_verified_tree',
+    'candidate_parents_bound', 'transaction_applied',
+    'main_unchanged', 'transaction_preserves_nonconflicting_files',
+    'repeat_apply_refused', 'rollback_restored_tree',
+    'stale_compensation_refused', 'stale_base_refused',
+            ), True),
+            'installed_batch_invocations': 3,
+            'installed_assembly_invocations': 2,
             'scope': 'synthetic_disposable_local_git',
             'source_revision': self.manifest['source_revision'],
             'source_bytes_match_revision': True, 'passed': True,
@@ -63,7 +80,8 @@ class RecoveryPackageTests(unittest.TestCase):
             'installation_payload_files': len(launch.PAYLOAD_PATHS),
             'installation_runtime_binary_sha256': {
                 name: row['sha256'] for name, row in self.manifest['runtime'].items()},
-            'source_sha256': {name: row['sha256'] for name, row in self.manifest['files'].items()},
+            'source_sha256': {'scripts/merge_conflict_install.py': self.manifest['installer_sha256'],
+                              **{name: row['sha256'] for name, row in self.manifest['files'].items()}},
             'write_authorized': False, 'merge_authorized': False,
             'remote_canary_verified': False, 'model_inference_executed': False,
         }
@@ -167,4 +185,25 @@ class RecoveryPackageTests(unittest.TestCase):
         self.assertEqual(self.verify(catalogue_bytes=raw,
                                     expected_catalogue_sha256=sha(raw))['disposition'], 'hold')
         self.catalogue['current']['revision'] = self.catalogue['previous']['revision']
+        self.assertEqual(self.verify()['disposition'], 'hold')
+
+    def test_missing_check_or_wrong_invocation_count_refused(self):
+        for change in ({'checks': {}}, {'installed_batch_invocations': 2},
+                       {'installed_assembly_invocations': True}):
+            with self.subTest(change=change):
+                raw = canonical(dict(self.canary, **change))
+                self.catalogue['previous']['qualification_sha256'] = sha(raw)
+                self.assertEqual(self.verify(qualification_bytes=raw)['disposition'], 'hold')
+
+    def test_symlink_payload_and_substituted_tree_refused(self):
+        self.catalogue['previous']['tree'] = 'f' * 40
+        self.assertEqual(self.verify()['disposition'], 'hold')
+        self.catalogue['previous']['tree'] = self.manifest['source_tree']
+        path = self.previous / launch.PAYLOAD_PATHS[0]
+        raw = path.read_bytes()
+        outside = self.root / 'outside'
+        outside.write_bytes(raw)
+        outside.chmod(0o400)
+        path.unlink()
+        path.symlink_to(outside)
         self.assertEqual(self.verify()['disposition'], 'hold')
