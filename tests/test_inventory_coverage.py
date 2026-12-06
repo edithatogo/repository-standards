@@ -654,3 +654,77 @@ class TargetWorkflowCoverageTests(unittest.TestCase):
         self.assertFalse(result['run_listing_complete'])
         self.assertFalse(result['write_authorized'])
         self.assertNotIn('provider_runs', result)
+
+
+class ClosedInventoryIntervalTests(unittest.TestCase):
+    def test_completed_utc_windows_cover_boundary_seconds_once(self):
+        first = coverage.closed_six_hour_window(coverage._time('2026-12-06T08:13:59Z'))
+        second = coverage.closed_six_hour_window(coverage._time('2026-12-06T12:00:00Z'))
+        midnight = coverage.closed_six_hour_window(coverage._time('2026-12-06T00:00:00Z'))
+        self.assertEqual(first, ('2026-12-06T00:00:00Z', '2026-12-06T05:59:59Z'))
+        self.assertEqual(second, ('2026-12-06T06:00:00Z', '2026-12-06T11:59:59Z'))
+        self.assertEqual(midnight, ('2026-12-05T18:00:00Z', '2026-12-05T23:59:59Z'))
+        self.assertEqual(coverage._time(first[1]) + timedelta(seconds=1),
+                         coverage._time(second[0]))
+        self.assertEqual(coverage.closed_six_hour_window(
+            coverage._time('2026-12-06T11:59:59Z')), first)
+
+    def test_window_selection_must_not_override_explicit_backfill(self):
+        for flags in (['--target-workflow-only', '--closed-six-hour-window',
+                       '--start', START, '--end', END],
+                      ['--closed-six-hour-window']):
+            output = io.StringIO()
+            with patch.object(coverage, 'gh_get', side_effect=AssertionError('provider called')), redirect_stdout(output):
+                code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                      '--workflow-id', str(WID), *flags])
+            self.assertEqual(code, 2)
+            result = json.loads(output.getvalue())
+            self.assertFalse(result['run_listing_complete'])
+            self.assertFalse(result['write_authorized'])
+
+    def test_closed_interval_cli_collects_only_selected_window(self):
+        start, end = '2026-11-26T00:00:00Z', '2026-11-26T05:59:59Z'
+        row = run(1, at='2026-11-26T01:00:00Z')
+        paths = []
+        def get(path, query):
+            paths.append(path)
+            if path.endswith(f'/workflows/{WID}'):
+                return {'id': WID, 'path': PATH}
+            if path.endswith(f'/workflows/{WID}/runs'):
+                self.assertEqual(query['created'], f'{start}..{end}')
+                return {'total_count': 1, 'workflow_runs': [row]}
+            if path.endswith('/runs/1/artifacts'):
+                return {'total_count': 1, 'artifacts': [artifact(row)]}
+            raise AssertionError(path)
+        output = io.StringIO()
+        with patch.object(coverage, 'closed_six_hour_window', return_value=(start, end)), patch.object(
+                coverage, 'gh_get', get), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--target-workflow-only',
+                                  '--closed-six-hour-window'])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual((result['window_start'], result['window_end']), (start, end))
+        self.assertIsNone(result['provider_runs'])
+        self.assertTrue(result['run_listing_complete'])
+        self.assertEqual(result['target_runs'], 1)
+        self.assertEqual(len(paths), 3)
+
+    def test_over_target_budget_retains_aggregate_diagnostic_and_window(self):
+        rows = [run(i + 1) for i in range(51)]
+        get, calls = TargetWorkflowCoverageTests().provider(rows)
+        output = io.StringIO()
+        with patch.object(coverage, 'gh_get', get), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--target-workflow-only',
+                                  '--start', START, '--end', END])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 2)
+        self.assertFalse(result['run_listing_complete'])
+        self.assertEqual(result['reason'], 'target_run_budget')
+        self.assertEqual((result['window_start'], result['window_end']), (START, END))
+        self.assertEqual(result['budget_diagnostic'],
+                         {'target_runs_observed': 51, 'max_target_runs': 50})
+        self.assertNotIn('provider_runs', result)
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(any(path.endswith('/artifacts') for path in calls))
