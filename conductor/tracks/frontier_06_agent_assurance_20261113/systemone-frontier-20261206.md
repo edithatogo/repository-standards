@@ -155,3 +155,10 @@ See [independent checkpoint publication](systemone-anchor-publication-20261206.m
 Native synthetic producer provenance qualified; fixture Git expected-old CAS
 and own-attempt readback prepared. Actual independently protected external
 storage, provider CAS, approval and all transport remain held.
+
+## D02 native issue inventory and retrieval
+
+See [native issue inventory](systemone-issue-inventory-20261206.md).
+Real read-only GitHub acquisition and bounded title candidate retrieval;
+main-only aggregate canary. No model egress, privacy clearance, classification
+or issue mutation. Actual canary and retrieval recall qualification separate.
