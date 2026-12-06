@@ -4,6 +4,15 @@ on:
   schedule:
     - cron: '47 */6 * * *'
   workflow_dispatch:
+    inputs:
+      start:
+        description: Explicit UTC backfill start (inclusive; pair with end)
+        type: string
+        required: false
+      end:
+        description: Explicit UTC backfill end (inclusive; pair with start)
+        type: string
+        required: false
   push:
     branches: [main]
     paths:
@@ -37,13 +46,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY_ID: ${{ github.event.repository.id }}
+          COVERAGE_START: ${{ inputs.start }}
+          COVERAGE_END: ${{ inputs.end }}
         run: |
           set -euo pipefail
+          window=(--closed-six-hour-window)
+          if [[ -n "$COVERAGE_START" || -n "$COVERAGE_END" ]]; then
+            window=(--start "$COVERAGE_START" --end "$COVERAGE_END")
+          fi
           python scripts/inventory_coverage.py \
             --repository "$GITHUB_REPOSITORY" \
             --repository-id "$REPOSITORY_ID" \
             --workflow-id 431362678 \
-            --target-workflow-only \
+            --target-workflow-only "${window[@]}" \
             > "$RUNNER_TEMP/inventory-coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
