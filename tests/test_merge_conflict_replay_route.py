@@ -109,7 +109,7 @@ class ReplayRouteTests(unittest.TestCase):
             self.assertEqual((result['disposition'], count), ('hold', 0))
         result, count = self.stub_calls(
             replay=replay, evidence=dict(self.evidence, verification='verified',
-                                         verified_tree_sha='d' * 40', admission='missing'))
+                                         verified_tree_sha='d' * 40, admission='missing'))
         self.assertEqual((result['disposition'], count), ('deterministic_verified', 0))
 
     def test_protected_path_or_contradictory_residual_holds(self):
