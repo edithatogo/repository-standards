@@ -34,6 +34,7 @@ SOURCE_PATHS = tuple(sorted(set(local.SOURCE_PATHS) | {
     'scripts/merge_conflict_github.py', 'scripts/merge_conflict_controller.py',
     'scripts/merge_conflict_tree.py', 'scripts/merge_conflict_remote_transaction.py',
     'tests/test_merge_conflict_remote_transaction.py', 'tests/test_merge_conflict_github.py',
+    'tests/test_merge_conflict_controller.py', 'tests/test_merge_conflict_remote_workflow_scope.py',
     '.github/workflows/conflict-transaction-qualification.yml',
 }))
 

@@ -12,10 +12,28 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/conflict-transaction-qualification.yml'
-      - 'scripts/merge_conflict_*.py'
-      - 'scripts/integration_baseline.py'
       - 'scripts/bounded_process.py'
-      - 'tests/test_merge_conflict_*.py'
+      - 'scripts/integration_baseline.py'
+      - 'scripts/merge_conflict_batch.py'
+      - 'scripts/merge_conflict_canary.py'
+      - 'scripts/merge_conflict_candidate.py'
+      - 'scripts/merge_conflict_controller.py'
+      - 'scripts/merge_conflict_github.py'
+      - 'scripts/merge_conflict_install.py'
+      - 'scripts/merge_conflict_launch.py'
+      - 'scripts/merge_conflict_remote_transaction.py'
+      - 'scripts/merge_conflict_repair.py'
+      - 'scripts/merge_conflict_tree.py'
+      - 'scripts/merge_conflict_verify.py'
+      - 'tests/test_merge_conflict_batch.py'
+      - 'tests/test_merge_conflict_canary.py'
+      - 'tests/test_merge_conflict_candidate.py'
+      - 'tests/test_merge_conflict_controller.py'
+      - 'tests/test_merge_conflict_github.py'
+      - 'tests/test_merge_conflict_install.py'
+      - 'tests/test_merge_conflict_remote_transaction.py'
+      - 'tests/test_merge_conflict_remote_workflow_scope.py'
+      - 'tests/test_merge_conflict_verify.py'
   workflow_dispatch:
 
 permissions:
