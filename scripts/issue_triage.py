@@ -90,7 +90,8 @@ def _valid(s):
 def _missing(s):
     """Presence only, not substantive form validation; duplicate headings hold."""
     fields = FORMS[s['form_kind']]
-    sections = re.split(r'^### ([^\n]+)\n', s['body'], flags=re.MULTILINE)
+    body = s['body'].replace('\r\n', '\n').replace('\r', '\n')
+    sections = re.split(r'^### ([^\n]+)\n', body, flags=re.MULTILINE)
     found = {}
     for name, body in zip(sections[1::2], sections[2::2]):
         if name in fields:

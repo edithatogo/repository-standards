@@ -53,6 +53,16 @@ class IssueTriageTests(unittest.TestCase):
         self.assertIn('Reproduction', result['missing_fields'])
         self.assertEqual(result['max_fixture_requests'], 0)
 
+    def test_crlf_known_form_preserves_original_state_and_matches_lf(self):
+        body = "\n\n".join('### ' + name + '\n\nSynthetic value' for name in (
+            'Version or commit', 'Environment', 'Reproduction', 'Expected behaviour', 'Actual behaviour'))
+        lf = {**SNAPSHOT, 'form_kind': 'bug', 'body': body}
+        crlf = {**lf, 'body': body.replace('\n', '\r\n')}
+        self.assertEqual(prepare(lf)['disposition'], 'fixture_residual')
+        result = prepare(crlf)
+        self.assertEqual(result['disposition'], 'fixture_residual')
+        self.assertEqual(json.loads(json.loads(result['request'])['state'])['body'], crlf['body'])
+
     def test_residual_request_is_batched_and_untrusted_content_is_only_state(self):
         result = prepare(SNAPSHOT)
         request = json.loads(result['request'])
