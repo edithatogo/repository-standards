@@ -108,3 +108,10 @@ See [direct hosted capability qualification](systemone-hosted-probe-20261206.md)
 Fixed synthetic probe and offline evidence/cost/observation contract prepared;
 provider console evidence, authenticated spend/egress/identity, live transport
 and actual hosted observations remain held. Receive D01–D03 first.
+
+## D05 early candidate
+
+See [aggregate probe campaign](systemone-probe-campaign-20261206.md).
+Offline manifest, aggregate ceiling and billing-claim reconciliation only;
+existing F03 ledger integration, authenticated receipts and admission remain
+held. Receive D01–D04 first.
