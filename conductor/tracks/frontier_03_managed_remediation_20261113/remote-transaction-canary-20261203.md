@@ -91,3 +91,38 @@ Capture a bounded diagnostic for unrecognized stale GraphQL errors in the existi
 ### Diagnostic review correction
 
 The count is capped at two with an explicit `error_count_exceeds_limit` flag, distinguishing a two-error response from overflow without inspecting extra entries. The two changed assertions reproduced failure/error before correction; all four isolated helper tests passed again (Python 3.13.5; exact helper blob f2b46758fe3df9856b510f0d80624bf4f8b47096). Acceptance remains unchanged; fresh hosted checks required.
+
+## Receiving trigger scope and unresolved provider refusal — 6 December 2026
+
+Refs #24/#192/#351/#355. Verified receiving main 2a7088dc from #351:
+[run 47637915853](https://github.com/edithatogo/repository-standards/actions/runs/47637915853)
+read-only denial and native boundary tests passed. Downloaded write
+artifact 15981874145 SHA-256
+75badd8e941d736e5a64bf4b7fcb268a00db685f04acded17f5bba410fd7dfc4
+matches published archive. Namespace creation and candidate application
+passed, repeat-apply was rejected but unrecognised (HTTP 200, data shape
+other, one unclassified error, not the updateRefs path); cleanup
+verified. This does not qualify expected-OID rejection or subsequent
+compensation/stale-base probes. The earlier failure remains unresolved.
+No acceptance-predicate relaxation or raw provider response publication.
+
+The old receiving trigger used all merge_conflict_*.py and test files,
+so unrelated lockfile canaries could repeatedly run the held remote write
+qualification. Restrict main-push paths to the exact existing
+source-binding closure (23 paths), adding the controller fixture
+imported by the provider tests and the new scope regression to that
+receipt closure. Broad PR read-only regression testing, manual dispatch,
+all repository/main/event guards, token scopes, immutable source binding,
+single-attempt mutations and owned cleanup are preserved. No new write
+path, no additional workflow or changes to remote mutation/classification
+logic. The scope change itself is a relevant source change and may
+trigger the existing synthetic canary on receiving main. Its result
+remains a separate observed qualification, not production authorization.
+
+Local static RED reproduced the broad trigger mismatch; GREEN two methods
+with the exact workflow file and extracted SOURCE_PATHS declarations,
+Python 3.13.5/PyYAML 6.0.3. Tested workflow and test Git blobs
+573172cc3c1f0d99d59f9869477b4791bf2cff12 and
+5f64f1d83d28c3310abf8abf57cd8722e3b08a3d. Actual repository import closure,
+full policy, independent review and receiving qualification required.
+No production writer, paid inference, or permission changes.

@@ -53,7 +53,7 @@ def canonical(value):
 
 
 def _runtime(profile):
-    """Only the two fixed, source-owned synthetic checkers are executable."""
+    """Only fixed, source-owned synthetic checkers are executable."""
     if profile == 'python':
         return {'image': IMAGE, 'entrypoint': 'python', 'checker': '/check.py',
                 'args': ['-I', '-S', '-B', '/check.py'], 'environment': CONTAINER_ENV,
@@ -63,6 +63,11 @@ def _runtime(profile):
         return {'image': npm.IMAGE, 'entrypoint': 'node', 'checker': '/check.cjs',
                 'args': ['/check.cjs'], 'environment': ('HOME=/tmp', 'TMPDIR=/tmp'),
                 'checks': npm.CHECKS, 'controls': npm.CONTROLS, 'timeout': 90}
+    if profile == 'uv':
+        import merge_conflict_uv_canary as uv
+        return {'image': uv.IMAGE, 'entrypoint': 'python', 'checker': '/check.py',
+                'args': ['-I', '-S', '-B', '/check.py', '--inside'], 'environment': CONTAINER_ENV,
+                'checks': uv.CHECKS, 'controls': uv.CONTROLS, 'timeout': 90}
     raise ExternalCheckError('runtime_profile')
 
 
@@ -110,6 +115,8 @@ def decoded(raw):
 def _report_fields(profile):
     _runtime(profile)
     fields = {'schema_version', 'tree_sha', 'manifest_sha256', 'check_source_sha256', 'checks', 'controls'}
+    if profile == 'uv':
+        return fields | {'toolchain', 'lockfile_sha256', 'failure'}
     return fields | {'toolchain', 'lockfile_sha256'} if profile == 'npm' else fields
 
 
@@ -129,12 +136,30 @@ def verify_report(report, expected, *, profile='python'):
     require(type(checks) is dict and set(checks) == set(runtime['checks'])
             and all(type(value) is bool for value in checks.values()), 'check_inventory')
     require(type(controls) is dict and set(controls) == set(runtime['controls'])
-            and all(value is True for value in controls.values()), 'container_probe_failed')
+            and all(type(value) is bool for value in controls.values()), 'container_probe_failed')
+    if profile == 'uv' and report['failure'] is not None:
+        import merge_conflict_uv_canary as uv
+        failure = report['failure']
+        require(type(failure) is str and failure in uv.FAILURES
+                and all(value is False for value in checks.values())
+                and report['toolchain'] is None and report['lockfile_sha256'] is None,
+                'uv_report_identity')
+        require((failure == 'controls_unavailable' and not any(controls.values()))
+                or (failure == 'container_controls' and not all(controls.values()))
+                or (failure not in ('controls_unavailable', 'container_controls') and all(controls.values())),
+                'uv_report_identity')
+        return checks
+    require(all(value is True for value in controls.values()), 'container_probe_failed')
     if profile == 'npm':
         import merge_conflict_npm_canary as npm
         require(npm.toolchain_valid(report['toolchain'])
                 and type(report['lockfile_sha256']) is str
                 and re.fullmatch('[0-9a-f]{64}', report['lockfile_sha256']), 'npm_report_identity')
+    if profile == 'uv':
+        import merge_conflict_uv_canary as uv
+        require(uv.toolchain_valid(report['toolchain'])
+                and type(report['lockfile_sha256']) is str
+                and re.fullmatch('[0-9a-f]{64}', report['lockfile_sha256']), 'uv_report_identity')
     return checks
 
 
@@ -249,7 +274,7 @@ def _image(command, *, profile='python'):
     require(type(environment) is list and all(type(row) is str and '=' in row for row in environment)
             and len({row.split('=', 1)[0] for row in environment}) == len(environment), 'runtime_environment')
     environment = dict(row.split('=', 1) for row in environment)
-    if profile == 'python':
+    if profile in ('python', 'uv'):
         require(set(environment) <= {'PATH', 'LANG', 'GPG_KEY', 'PYTHON_VERSION', 'PYTHON_SHA256',
                                      'PYTHON_PIP_VERSION', 'PYTHON_GET_PIP_URL', 'PYTHON_GET_PIP_SHA256'}
                 and environment.get('PYTHON_VERSION') == '3.15.2', 'runtime_environment')
@@ -268,6 +293,13 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
         import merge_conflict_npm_canary as npm
         require(snapshot == npm.build_snapshot(), 'npm_fixture_identity')
         require(check_bytes == (ROOT / npm.CHECKER).read_bytes(), 'npm_checker_identity')
+    if profile == 'uv':
+        import merge_conflict_uv_canary as uv
+        try:
+            require(snapshot == uv.build_snapshot(snapshot['contents']['uv']), 'uv_fixture_identity')
+        except (uv.UvHold, KeyError, TypeError, ValueError):
+            raise ExternalCheckError('uv_fixture_identity') from None
+        require(check_bytes == (ROOT / uv.CHECKER).read_bytes(), 'uv_checker_identity')
     with tempfile.TemporaryDirectory(prefix='merge-external-check-') as directory:
         parent = Path(directory)
         view, checker, config = parent / 'view', parent / runtime['checker'].lstrip('/'), parent / 'docker'
@@ -282,7 +314,7 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
         for path, data in payloads.items():
             with os.fdopen(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o444), 'wb') as stream:
                 stream.write(data)
-            path.chmod(0o444)
+            path.chmod(0o555 if profile == 'uv' and path == view / 'uv' else 0o444)
         view.chmod(0o555)
         if command is None:
             def command(args, *, timeout=15):
@@ -325,6 +357,11 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
                 if profile == 'npm':
                     require(report['toolchain']['node'] == 'v' + image_env['NODE_VERSION'], 'runtime_version_mismatch')
                     result.update(toolchain=report['toolchain'], lockfile_sha256=report['lockfile_sha256'])
+                if profile == 'uv':
+                    if report['failure'] is None:
+                        require(report['toolchain']['python'] == image_env['PYTHON_VERSION'], 'runtime_version_mismatch')
+                    result.update(toolchain=report['toolchain'], lockfile_sha256=report['lockfile_sha256'],
+                                  failure=report['failure'])
             require(all(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
                         and path.read_bytes() == data for path, data in payloads.items()), 'fixture_changed')
             result.update(runtime_image=runtime['image'], runtime_image_id=image_id,
@@ -354,6 +391,11 @@ def source_binding(revision, *, profile='python'):
                                           'scripts/merge_conflict_npm_probe.cjs',
                                           'tests/test_merge_conflict_npm_canary.py',
                                           'tests/test_merge_conflict_npm_profile.py'}))
+    if profile == 'uv':
+        require(catalog['python']['reference'] == runtime['image'], 'runtime_catalog_identity')
+        paths = tuple(sorted(set(paths) | {'scripts/merge_conflict_uv_canary.py',
+                                          'tests/test_merge_conflict_uv_canary.py',
+                                          'tests/test_merge_conflict_uv_profile.py'}))
     result = {}
     for name in paths:
         path = ROOT / name

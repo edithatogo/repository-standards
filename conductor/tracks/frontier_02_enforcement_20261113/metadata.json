@@ -2,9 +2,9 @@
   "track_id": "frontier_02_enforcement_20261113",
   "type": "security",
   "priority": "P0",
-  "status": "new",
+  "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-11-13",
+  "updated_at": "2026-12-06",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "privacy_secrets_rollout_20261110"
@@ -12,5 +12,25 @@
   "implementation_complete": false,
   "hosted_canary_verified": false,
   "estate_rollout_verified": false,
-  "frontier_certified": false
+  "frontier_certified": false,
+  "lifecycle_advisory_receipt": {
+    "pull_request": 343,
+    "head_sha": "2fa7a7d36a12de7d190d84241c2d58d898c06efc",
+    "merge_sha": "3302b98c7c2dda1355c5987b6639a11c0dc9749c",
+    "policy_run_id": 47628868691,
+    "tests_discovered": 1802,
+    "tests_passed": 1763,
+    "tests_skipped": 39,
+    "receiving_run_ids": [
+      47629111986,
+      47629112030,
+      47629111959,
+      47629111973,
+      47629111998
+    ],
+    "scope": "offline advisory only; not track canary or estate acceptance"
+  },
+  "lifecycle_preview_record": "lifecycle-preview-20261206.md",
+  "live_lifecycle_admission_verified": false,
+  "write_activation_authorized": false
 }

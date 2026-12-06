@@ -2,13 +2,13 @@
 
 ## Frontier control-plane programme (13 November 2026)
 
-[Programme roadmap](frontier-roadmap-20261113.md). F01, F03, F04, F06 and F07 have received source increments; F02 and F05
+[Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05
 retain open track-specific canaries. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for current evidence. Merged source changes are not completed estate
 deployments. See the [2026-11-14 reconciliation](merge-reconciliation-20261114.md)
 for exact-head evidence, superseded PRs and open gates.
 
 - [~] **P0 Fresh inventory and evidence-grade conformance** — [Track](tracks/frontier_01_evidence_inventory_20261113/index.md).
-- [ ] **P0 Risk-tiered enforcement and privacy rollout** — [Track](tracks/frontier_02_enforcement_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `privacy_secrets_rollout_20261110`.
+- [~] **P0 Risk-tiered enforcement and privacy rollout** — [Track](tracks/frontier_02_enforcement_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `privacy_secrets_rollout_20261110`.
 - [~] **P0 Bounded GitHub App remediation control plane** — [Track](tracks/frontier_03_managed_remediation_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`.
 - [~] **P1 Archetype-based verification and scientific reproducibility** — [Track](tracks/frontier_04_verification_harness_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `bounded_execution_merkle_lineage_20261110`.
 - [ ] **P1 Reproducible release and supply-chain evidence** — [Track](tracks/frontier_05_release_supplychain_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
@@ -26,7 +26,7 @@ existing acceptance dependencies open. Current ordered outstanding gates:
 
 | Owner | Remaining acceptance | Existing issue |
 | --- | --- | --- |
-| F01/F02 | Authorized private/estate inventory; risk and provider permission/protection canaries | #24, #16, #17 |
+| F01/F02 | Authorized private/estate inventory; risk and provider permission/protection canaries; immutable lifecycle identity and approval binding | #24, #16, #17, #22 |
 | F03/F04 | Isolated consumer verification and lockfile regeneration; durable pre-dispatch reservation; scoped writer and rollback | #192, #24 |
 | F01/F03/F06 | Independent duplicate retrieval adjudication, privacy-cleared issue projection, preflight integration and auditable disposition | #76, #192 |
 | F06 | Exact d1.3-ultra provider/version, rights/retention, restricted credentials, enforceable spend, actual capability trial and paired evaluation | #192 |
@@ -38,6 +38,33 @@ are distinct states. The native issue canary establishes only its declared
 public read-only scope. No whole-issue closure, model admission, production
 executor or writer activation is claimed. The 30 November checkpoint above
 remains historical evidence.
+
+### Further receiving checkpoint — 6 December 2026, 11:48 UTC
+
+Observed main `ab5991e616a2a1245c477c6be016e5134ee148ac`; 53 open
+issues and four open PRs (#353, #355, #358, #362) at this observation.
+The earlier 58-issue checkpoint remains historical. Do not infer
+operational acceptance from the backlog count.
+
+| Owner | Received evidence | Remaining gate |
+| --- | --- | --- |
+| F01/F02 | [#356](https://github.com/edithatogo/repository-standards/pull/356) lifecycle preview and [#360](https://github.com/edithatogo/repository-standards/pull/360) bounded private lineage observer | Authenticated live estate collection (latest scheduled [47585555759](https://github.com/edithatogo/repository-standards/actions/runs/47585555759) failed at credential boundary), actual private lineage and owner approval/permission canaries |
+| F03/F04 | [#351](https://github.com/edithatogo/repository-standards/pull/351) fixed offline npm fixture and [#361](https://github.com/edithatogo/repository-standards/pull/361) consume-once recovery ledger reservation | #355 uv receiving qualification; actual isolated consumer execution, independent closure, protected writer and stale-OID refusal. #358 source-closure scoping is not a writer pass |
+| F05 | Existing supply-chain owners retained | Native release and consumer canaries |
+| F06 | Existing decision qualification and shadow owners retained | Provider/version, rights/retention, hard spend, native capability and paired evaluation; no admission |
+| F07 | [#352](https://github.com/edithatogo/repository-standards/pull/352), [#354](https://github.com/edithatogo/repository-standards/pull/354), [#357](https://github.com/edithatogo/repository-standards/pull/357), [#359](https://github.com/edithatogo/repository-standards/pull/359) received; actual coverage [47644533275](https://github.com/edithatogo/repository-standards/actions/runs/47644533275) listed all 15 target artifacts in the completed slot | #362 coverage provenance candidate; independent native signature verification, conflict-preserving history, private durable retention, scheduled recurrence and actual outcomes |
+| Privacy / offline security | #353 earlier exact head passed scanner and offline image gates | Current-base qualification and actual Typst receiving CI; no scanner or runner-wide acceptance |
+
+F07's two independently checksum-verified coverage archives for the same
+interval disagree (15 available versus 5 available/10 unavailable).
+Actual-input replay against the receiving #357 assessor retains conflict,
+two unique receipts and an exact repeat without double counting.
+See [#69](https://github.com/edithatogo/repository-standards/issues/69#issuecomment-7456817172)
+and the [signed inventory provenance track note](tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md).
+Source qualification is not actual native receipt signing or private
+persistence. The six underway frontier tracks and all seven operational
+acceptance gates remain open. No credential, production writer, model,
+automatic backfill or publication expansion is authorized.
 
 ## Existing tracks (retained)
 

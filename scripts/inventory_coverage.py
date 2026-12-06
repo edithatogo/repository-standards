@@ -21,6 +21,10 @@ MAX_RESPONSE = 16 * 1024 * 1024
 INTERVAL = 6 * 3600
 STATES = ('artifact_available', 'artifact_missing', 'artifact_expired', 'artifact_invalid',
           'artifact_unavailable', 'run_failed', 'run_pending', 'run_unknown')
+ARTIFACT_UNAVAILABLE_REASONS = (
+    'provider_unavailable', 'invalid_listing', 'listing_changed_or_budget',
+    'incomplete_listing', 'invalid_or_duplicate_identity', 'listing_budget',
+)
 
 
 class CoverageError(ValueError):
@@ -223,7 +227,7 @@ def _run_listing(get, prefix, repository, repository_id, workflow_id, begin, fin
     return rows, ledger
 
 
-def _artifact_observation(get, prefix, row, repository_id):
+def _artifact_observation(get, prefix, row, repository_id, *, unavailable_reasons=None):
     status, conclusion = row.get('status'), row.get('conclusion')
     if status != 'completed':
         state = 'run_pending' if status in ('queued', 'in_progress', 'waiting', 'requested', 'pending') and conclusion is None else 'run_unknown'
@@ -234,7 +238,14 @@ def _artifact_observation(get, prefix, row, repository_id):
         return state, None
     try:
         artifacts = _pages(get, f"{prefix}/runs/{row['id']}/artifacts", 'artifacts', {}, 1)
-    except CoverageError:
+    except CoverageError as error:
+        if unavailable_reasons is not None:
+            # Only the collector's fixed error codes may become public keys.
+            # Never persist a provider response, identifier, or raw exception.
+            reason = str(error)
+            if reason not in ARTIFACT_UNAVAILABLE_REASONS:
+                reason = 'other'
+            unavailable_reasons[reason] = unavailable_reasons.get(reason, 0) + 1
         return 'artifact_unavailable', None
     expected = f"pr-integration-plan-{row['id']}-{row['run_attempt']}"
     matches = [a for a in artifacts if a.get('name') == expected]
@@ -277,9 +288,12 @@ def observe(get, *, repository, repository_id, workflow_id, start, end,
                                        'max_target_runs': MAX_TARGET_RUNS}
         raise error
     states = dict.fromkeys(STATES, 0)
+    unavailable_reasons = {}
     available, scheduled, candidates = [], [], []
     for row in target:
-        state, artifact = _artifact_observation(get, prefix, row, repository_id)
+        state, artifact = _artifact_observation(
+            get, prefix, row, repository_id,
+            **({'unavailable_reasons': unavailable_reasons} if target_workflow_only else {}))
         states[state] += 1
         created = _time(row['created_at'])
         if row['event'] == 'schedule':
@@ -302,7 +316,8 @@ def observe(get, *, repository, repository_id, workflow_id, start, end,
             'attestation_verified': False, 'write_authorized': False}
     if target_workflow_only:
         # Version 2 denotes a different denominator, not an estate census.
-        report.update(schema_version=2, run_listing_scope='target_workflow', provider_runs=None)
+        report.update(schema_version=2, run_listing_scope='target_workflow', provider_runs=None,
+                      artifact_unavailable_reasons=unavailable_reasons)
     return report, candidates
 
 
