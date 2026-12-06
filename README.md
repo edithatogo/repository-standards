@@ -18,6 +18,10 @@ The posture is deliberately compatible with one maintainer: zero mandatory human
 
 The scanner reports drift before managed-file synchronisation or ruleset activation. Lifecycle, licence, publication and canonicalisation decisions stay `review_required` until evidence supports them. See [`docs/continuous-conformance-standard.md`](docs/continuous-conformance-standard.md).
 
+## Research experiment evidence
+
+The [research experiment evidence standard](docs/research-experiment-evidence-standard.md) binds versioned inputs, pipeline, attempts, outputs and editable BPMN/Mermaid/ER sources. F04 owns central qualification; consumers adopt by reviewed revision-pinned PRs, not blanket rollout.
+
 ## Scientific/native ecosystem
 
 The [scientific/native profile](docs/scientific-native.md) coordinates ownership,
