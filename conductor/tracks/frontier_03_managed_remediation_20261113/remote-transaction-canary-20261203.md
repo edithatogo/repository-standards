@@ -126,3 +126,28 @@ Python 3.13.5/PyYAML 6.0.3. Tested workflow and test Git blobs
 5f64f1d83d28c3310abf8abf57cd8722e3b08a3d. Actual repository import closure,
 full policy, independent review and receiving qualification required.
 No production writer, paid inference, or permission changes.
+
+
+## Serial receiving result — 6 December
+
+[#358](https://github.com/edithatogo/repository-standards/pull/358) received
+`c77bd36fdfe8140f9c2ad080b872b368284c2d5c`. Exact-head policy job
+[146073769487](https://github.com/edithatogo/repository-standards/actions/runs/47646891791/job/146073769487)
+selected 1,986 tests (1,947 passed, 39 existing skips); both new scope
+tests passed. Independent review passed; all four owned blobs matched
+receiving main. [Native run 47647324030](https://github.com/edithatogo/repository-standards/actions/runs/47647324030)
+passed transaction boundaries and read-token denial, but owned synthetic
+refs failed at repeat_apply_rejected. Independently verified write
+artifact 15986935959 (2,512 bytes, sole receipt.json, ZIP CRC passed),
+SHA-256 `22f2accc6da6badfa2ea57a9f279904dfc0f1a3d933fc88b62202fc3b7215e4b`:
+fresh namespace and atomic application passed, 75 API requests,
+owned cleanup and source binding after true. No expected-OID proof;
+later stale-base and compensation controls not reached. See
+[#24](https://github.com/edithatogo/repository-standards/issues/24#issuecomment-7457123855).
+Do not replay or loosen the classifier.
+
+[#355](https://github.com/edithatogo/repository-standards/pull/355) then
+received at `e6b2826a102e85d261967fe75f661f087eacfa6f`. All six observed
+receiving push workflows passed; the unrelated uv change did not trigger
+the remote transaction workflow. This is direct observed trigger-scope
+evidence, not a successful remote write or general execution receipt.
