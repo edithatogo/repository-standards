@@ -11,6 +11,14 @@
       ],
       "automerge": false,
       "platformAutomerge": false
+    },
+    {
+      "description": "Keep reviewed Promptfoo npm inputs behind coherent dependency and image qualification",
+      "matchFileNames": [
+        "security/offline-ai/provision/promptfoo/**"
+      ],
+      "automerge": false,
+      "platformAutomerge": false
     }
   ]
 }
