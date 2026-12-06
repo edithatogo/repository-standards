@@ -76,6 +76,7 @@ class AnchorPublicationTests(unittest.TestCase):
     def prepare(self, db, result, attempt='b' * 64, **overrides):
         return prepare_publication(db, **{
             'previous_raw': self.anchor, 'expected_previous_sha256': sha(self.anchor),
+            'previous_commit_raw': self.git('cat-file', 'commit', self.old).stdout,
             'expected_old_commit': self.old, 'observed_old_commit': self.head(),
             'transition': result, 'expected_operation_key': self.key,
             'attempt_id': attempt, **overrides})
@@ -155,6 +156,7 @@ class AnchorPublicationTests(unittest.TestCase):
     def test_wrong_anchor_operation_or_current_inventory_cannot_prepare(self):
         result = self.consume(self.db)
         for changes in ({'observed_old_commit': '1' * 40},
+                        {'previous_commit_raw': b'wrong'},
                         {'expected_previous_sha256': '0' * 64},
                         {'expected_operation_key': '0' * 64},
                         {'transition': {**result, 'next_checkpoint_sha256': '0' * 64}},
