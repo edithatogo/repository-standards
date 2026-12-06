@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Research experiment evidence envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "experiment_id", "record_mode", "definition", "run_id", "attempt", "diagrams"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "experiment_id": {"$ref": "#/definitions/identifier"},
+    "record_mode": {"enum": ["prospective", "retrospective"]},
+    "run_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "definition": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "source_revision", "protocol", "inputs", "pipeline", "environment", "parameters"],
+      "properties": {
+        "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+        "source_revision": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+        "protocol": {"$ref": "#/definitions/reference"},
+        "inputs": {"$ref": "#/definitions/inventory"},
+        "pipeline": {"$ref": "#/definitions/reference"},
+        "environment": {"$ref": "#/definitions/reference"},
+        "parameters": {"$ref": "#/definitions/reference"}
+      }
+    },
+    "attempt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "observed_at", "execution_status", "scientific_status", "publication_status", "evidence", "outputs", "limitations"],
+      "properties": {
+        "id": {"$ref": "#/definitions/identifier"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "execution_status": {"enum": ["passed", "failed", "partial", "held", "not_run"]},
+        "scientific_status": {"enum": ["not_assessed", "held", "accepted", "rejected"]},
+        "publication_status": {"enum": ["not_published", "held", "published"]},
+        "evidence": {"$ref": "#/definitions/inventory"},
+        "outputs": {"$ref": "#/definitions/inventory"},
+        "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "diagrams": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bpmn", "mermaid", "erd"],
+      "properties": {
+        "bpmn": {"$ref": "#/definitions/reference"},
+        "mermaid": {"$ref": "#/definitions/reference"},
+        "erd": {"$ref": "#/definitions/reference"}
+      }
+    }
+  },
+  "definitions": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+    "inventory": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/reference"}},
+    "reference": {
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["role", "locator", "revision", "sha256", "retention"],
+          "properties": {
+            "role": {"$ref": "#/definitions/identifier"},
+            "locator": {"type": "string", "minLength": 1},
+            "revision": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "retention": {"enum": ["retained", "external", "ephemeral"]},
+            "expires_at": {"type": "string", "format": "date-time"}
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["role", "retention", "reason"],
+          "properties": {
+            "role": {"$ref": "#/definitions/identifier"},
+            "retention": {"enum": ["held", "withheld", "not_applicable"]},
+            "reason": {"type": "string", "minLength": 1}
+          }
+        }
+      ]
+    }
+  }
+}

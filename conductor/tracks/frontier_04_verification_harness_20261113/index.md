@@ -19,3 +19,5 @@ Existing related tracks remain independently open. Completion requires observed 
 #199/#201/#202/#243 merged. Require actual profile-specific verification and independent artifact/consumer acceptance, not just receipt consistency.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+- [Research experiment evidence contract and rollout](../../../docs/research-experiment-evidence-standard.md) — source candidate; consumer qualification remains open.
