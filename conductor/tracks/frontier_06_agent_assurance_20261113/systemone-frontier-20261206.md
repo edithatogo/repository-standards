@@ -94,3 +94,10 @@ See [issue-intake fixture prototype](systemone-issue-triage-20261206.md).
 Synthetic-only preparation and disposition implemented; real acquisition,
 independent cohort, calibrated thresholds, receipt authentication and admission
 remain held. Receive D01 before this stacked increment.
+
+## D03 candidate
+
+See [grouped issue-intake diagnostic](systemone-issue-benchmark-20261206.md).
+Frozen public fixture, exact request binding and offline version comparison
+implemented; no independent holdout, provider observations or model admission.
+Receive D01 and D02 first.
