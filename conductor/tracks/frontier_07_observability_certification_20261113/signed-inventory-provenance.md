@@ -418,3 +418,42 @@ The pre-migration backup is never replaced or automatically deleted.
 Old binaries cannot open v2; all store clients must upgrade before
 operator activation. The existing native read-only canary does not
 migrate or retain anything. No additional scheduler or authority.
+
+
+## 6 December — receiving storage and actual-input rehearsal
+
+[#365](https://github.com/edithatogo/repository-standards/pull/365)
+received at `69ac5dc0815f119b3a36ab12dcbe1ac6dd5b8159`. The hosted
+test-only [RED](https://github.com/edithatogo/repository-standards/actions/runs/47651854517/job/146089483553)
+selected 2,009 methods with eight intended missing API errors and 40
+existing skips. [GREEN](https://github.com/edithatogo/repository-standards/actions/runs/47652051388/job/146090106531)
+on exact head `4e2e4f2ae8176ba0ff36ec7c1c7a13781ea951f2`: 2,009
+selected, 1,969 passed, 40 existing skips, all eight new real local
+SQLite methods passed with synthetic provider/verifier replies. All ten
+head checks and independent review passed; all four owned blobs read
+back unchanged on receiving main; all five observed receiving push
+workflows succeeded.
+
+[#367](https://github.com/edithatogo/repository-standards/pull/367)
+qualifies actual-input ephemeral retention through the existing
+selected-run native verifier. An explicit CLI rehearsal flag creates
+only owner-only temporary directories; backup v1, atomically upgrade,
+verify the already reviewed selected ZIP and native signature/run
+binding, then ingest and record the exact identity. Restore the
+pre-upgrade v1 backup separately, close/reopen v2, back up and restore
+v2 using the existing digest-bound no-replace path. Require exact
+stored row bytes/identity and aggregate history equality after reopen
+and restoration. No additional network signature calls beyond the
+original four-control verification. Errors refuse success and do not
+publish paths or private data; temporary directories are removed.
+
+The existing main-only workflow retains its read-only permissions,
+manual explicit selection and reviewed selection-file trigger. Add
+only the verifier workflow's own path to its existing push filter for
+this qualification and invoke the explicit rehearsal flag. The sole
+uploaded artifact remains the aggregate verification JSON; no database,
+backup or ZIP is published. No new scheduler or automatic migration
+of an actual private store. Native receiving execution remains
+required. An ephemeral runner backup/recovery pass will not establish
+operator-approved durable storage, external anti-rollback anchoring,
+off-host recovery, full history, measured outcomes or writer authority.
