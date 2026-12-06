@@ -124,6 +124,32 @@ class FailurePlanTests(unittest.TestCase):
         with self.assertRaises(PlanError):
             self.plan([row(1, 1)] * 257)
 
+    def test_conflicting_current_revisions_for_one_pr_rejected(self):
+        a, b = row(1, 1), row(1, 1, check='f')
+        b['identity']['head_sha'] = '3' * 40
+        b['current']['head_sha'] = '3' * 40
+        with self.assertRaises(PlanError):
+            self.plan([a, b])
+
+    def test_held_or_stale_upstream_cannot_clear_dependency(self):
+        upstream = row(1, None, event='push', outcome='passed', current=False)
+        dependent = row(2, 1, depends_on=(key(upstream),))
+        self.assertEqual(self.plan([upstream, dependent])['clusters'], [])
+        upstream['current'] = dict(upstream['identity'])
+        upstream['eligibility'] = 'held'
+        self.assertEqual(self.plan([upstream, dependent])['clusters'], [])
+
+    def test_fork_and_unrelated_current_target_are_not_eligible(self):
+        fork = row(1, 1)
+        fork['identity']['head_repository_id'] = 9
+        fork['current'] = dict(fork['identity'])
+        unrelated = row(2, 1)
+        unrelated['current']['number'] = 2
+        r = self.plan([fork, unrelated])
+        self.assertEqual(r['clusters'], [])
+        self.assertEqual(set(r['dispositions'].values()),
+                         {'ineligible', 'stale_or_missing_current'})
+
 
 if __name__ == '__main__':
     unittest.main()
