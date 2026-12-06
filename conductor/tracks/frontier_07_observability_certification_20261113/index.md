@@ -1,6 +1,6 @@
 # Continuous assurance scorecard and frontier certification
 
-Status: **Synthetic metrics and signed ingestion received; live telemetry/persistence incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-11-30
+Status: **Scoped live coverage and first native signed receipt verified; durable history and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-06
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -49,3 +49,21 @@ ingestion/private SQLite lifecycle remains the owner of durable evidence.
 Caller-side acquisition, identity/attestation, private persistence,
 authorized backfill, retention and independent measurement remain open.
 Artifact availability is not archive verification or an outcome measure.
+
+
+## First native coverage-receipt authentication — 6 December
+
+[#363](https://github.com/edithatogo/repository-standards/pull/363) received
+at `e2bdb1f63b84ede5b1c8049d7b9bbc4ce008a84d`.
+[Native verification 47649096073](https://github.com/edithatogo/repository-standards/actions/runs/47649096073)
+passed. The selected 06:00–11:59:59 UTC coverage receipt is bound to
+producer run 47646827269, attempt 1; independent native signature
+verification, wrong-attempt rejection and positive recheck passed.
+The interval is `artifact_hold`, with 23 available artifacts and
+two failed producer runs among 25 targets. Artifact metadata listing
+is complete, not target archive bytes or historical attempts.
+See [signed provenance](signed-inventory-provenance.md) for exact
+archive digest and receipt controls. Existing unsigned observations
+remain unauthenticated and retained. Persistent history, independently
+retained anchors, actual recurrence, outcomes and estate qualification
+remain open; no track completion or dispatch authority.

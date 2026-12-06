@@ -341,3 +341,39 @@ and [#355](https://github.com/edithatogo/repository-standards/pull/355)
 source integrations do not change this producer selection. The native
 remote stale-OID gate remains held; actual isolated uv fixture passed
 but not generalized consumer execution. No new implementation lane.
+
+
+## Independent native receiving verification — 6 December 2026
+
+[#363](https://github.com/edithatogo/repository-standards/pull/363) merged
+at `e2bdb1f63b84ede5b1c8049d7b9bbc4ce008a84d`; exact candidate
+`ce6c0605581238108430e01c8c5b16b535963858` passed independent
+review, ten observed checks and [policy job 146079776357](https://github.com/edithatogo/repository-standards/actions/runs/47648758575/job/146079776357)
+(2,001 selected; 1,961 passed; 40 existing capability skips).
+All six receiving push workflows passed. The actual path-limited
+[read-only verifier 47649096073](https://github.com/edithatogo/repository-standards/actions/runs/47649096073)
+completed successfully; its artifact 15987122914 is 492 bytes,
+sole member coverage-receipt-verification.json, independently verified
+ZIP CRC and SHA-256
+`0ef2657403406354e6d7da72fd6a999a1bea533b97f516b808b4aaf91f030d69`.
+The selected archive was producer run 47646827269 attempt 1,
+digest 64fa2eecbfbf75a988d5fdb0ed0443c63c360814d112411c443d1d3f37f617e1.
+
+| Exact receipt control | Observed |
+| --- | --- |
+| producer_attestation_verified / producer_run_verified | true / true |
+| wrong_attempt_rejected | true |
+| altered_bytes_not_verified | true |
+| altered_bytes_failure_classified | false |
+| positive_recheck_passed | true |
+| artifact_metadata_complete | true |
+| interval_status | artifact_hold |
+| target_archive_bytes_verified / durable_storage_verified | false / false |
+| backfill_dispatch_authorized / write_authorized | false / false |
+
+This is independent authentication of one actual bounded aggregate
+coverage receipt and its producer run/attempt. It is not a proof of
+all target archive bytes, historical completeness, successful all-target
+coverage, durable private persistence, actual recurrence or production
+authority. Two failed target runs remain counted, earlier conflicting
+unsigned observations remain held. See [#69](https://github.com/edithatogo/repository-standards/issues/69#issuecomment-7457367627).

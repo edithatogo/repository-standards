@@ -38,3 +38,27 @@ missing identities, changed status/conclusion, changed `updated_at`, and other
 metadata changes. Counts can overlap; no IDs or field values are included. The
 existing incomplete result, request budgets and comparison remain unchanged.
 A future successful live observation and the other F07 gates are still required.
+
+
+## 6 December — bounded receiving acceptance
+
+- [x] Qualify target-workflow identity and bounded completed interval
+  acquisition on actual receiving metadata (#352/#354/#359).
+- [x] Preserve conflicting interval observations and exact repeats with
+  the received #357 history assessor, including actual-input replay.
+- [x] Receive #362 signing and explicit selection verifier; independently
+  qualify one actual completed signed coverage run through #363 and
+  [47649096073](https://github.com/edithatogo/repository-standards/actions/runs/47649096073).
+  The authenticated interval retains an artifact hold; no historical
+  unsigned observation is retroactively authenticated.
+- [ ] Bind verified receipt/member bytes and exact producer identity to
+  an approved durable private history using existing storage/recovery
+  ownership; qualify independently retained anchors and rollback/recovery.
+- [ ] Verify scheduled recurrence and backfill/gap reconciliation without
+  discarding conflicts; retain per-attempt and target archive evidence.
+- [ ] Measure independent real repair/outcome labels, time/compute/cost
+  and longitudinal coverage before claiming operational benefit.
+
+The overall F07 hosted canary/implementation/estate certification flags
+remain false because this is one bounded receipt, not full operational
+acceptance. See [signed-inventory-provenance.md](signed-inventory-provenance.md).

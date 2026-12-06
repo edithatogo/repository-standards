@@ -161,3 +161,50 @@ The actual recognizer fixture passed before the missing registry assertion;
 the existing 146 entries, 128 KiB bound, scanner and staged/sensitive
 profile controls are unchanged. Keep actual consumer action repin, exact
 receiving scan, full CI and wider estate acceptance open until observed.
+
+
+## 6 December — receiving central policy and Typst migration
+
+[#353](https://github.com/edithatogo/repository-standards/pull/353)
+received at `d74b16bf4572bfd4e2bed7d81bb304e2a2ad813d`; all five
+owned blobs read back unchanged. Hosted 2,001 tests (1,961 passes,
+40 capability skips), 13 observed checks and independent review
+passed. Receiving standalone privacy and behavior workflows passed.
+The exact image artifact 15987222469 independently matches SHA-256
+`42b95c3251ce6fa052444be048440a0d2780c4ab0105d2ad21fb3e59099cc9c0`;
+eight runtime controls passed, but 921 SBOM packages and 200
+vulnerability matches (59 High, 71 Medium, 14 Low, 56 Negligible;
+zero Critical/ignored) remain unreviewed; release/runner qualification
+false. The standalone action is not an offline image promotion.
+
+[Typst #42](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/42)
+received `0f134304e93a3d11b28d61dd8f4eeddeef990543` with the exact
+central action pin and explicit full-history mode. The candidate
+[privacy job 146080464460](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47648996640/job/146080464460)
+passed: 0 blocking, 28 advisory, one reviewed nonidentifier, 416/633
+scanned, 217 skips, coverage_complete=false. Both owned blobs matched
+receiving main; all applicable PR checks and independent review passed.
+Receiving privacy, compilation, verification and coverage remain
+separate actual execution gates. No closure of #6 or estate-wide privacy
+rollout until the relevant receiving evidence is reconciled.
+
+## Actual receiving template closure — 6 December 2026
+
+Typst receiving main `0f134304e93a3d11b28d61dd8f4eeddeef990543`
+passed all three push workflows: [quality gates 47649341446](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341446),
+[maintenance and coverage 47649341088](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341088)
+and [privacy 47649341073](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341073).
+Eleven observed check records succeeded, two event-dependent checks
+were skipped (not counted as executed). Actual receiving full-history
+privacy repeated the candidate's 0 blocking, 28 advisory, 1 reviewed
+nonidentifier, 416/633 scanned, 217 skipped, coverage incomplete.
+All four compile profiles and repository verification passed.
+The exact central action pin and full-history mode were read back.
+
+LaTeX current main `7b074b88a2aaab1a67a77cfd1cbed9dbee2c34fd`
+has 12 successful observed check records and current scheduled
+[privacy 47645283930](https://github.com/edithatogo/unimelb-thesis-template-latex/actions/runs/47645283930)
+passed. All six bounded workflow verification acceptance criteria
+are now marked complete and [central #6](https://github.com/edithatogo/repository-standards/issues/6#issuecomment-7457436871)
+closed as completed. This does not close broader document, privacy
+coverage, offline release or estate rollout requirements.
