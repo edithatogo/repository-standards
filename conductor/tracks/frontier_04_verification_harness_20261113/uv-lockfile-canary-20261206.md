@@ -111,3 +111,21 @@ Exact source/test blobs ec5ce044d43cbfe19190fa2416f7286eb6a068e6 and
 39431c749e6751481f85c137c80ab7550299a4fd. Fresh native hosted execution
 must demonstrate that this corrects the receiving failure; no Docker
 pass inferred. Reconciled disjoint F02 #356 main c7b12a8ffbbba167188d543daf16968656f4c4ed.
+
+## Successful native uv qualification on reviewed candidate
+
+Exact source head 76945bc7 with tested merge
+ad05590e8da01c02210adf03ab20bbe4c0c365e4:
+[hosted run 47641386046](https://github.com/edithatogo/repository-standards/actions/runs/47641386046)
+passed the complete Python/npm/uv qualification workflow. Independently
+downloaded artifact 15984595575 (2,277 bytes) matched SHA-256
+5e56fdf45fb451a5c1af85f605bcf33c9a8d244175da5ed8963c9cb828fe9b0a.
+Python 3.15.2 / uv 0.10.0, all nine task checks and thirteen containment
+controls true, container configuration/cleanup and before/after source
+binding verified, exact wheel and binary digests matched. Regenerated
+lockfile SHA-256 81c8fe078aba131027e13deef68ac8fbefb33561abce41293b5e6f780398b4ac
+matches the earlier local experiment. The root-mount import correction
+thus passed native hosted qualification. All authority and general
+consumer suite flags remain false. This is PR test evidence, not a
+receiving-main result. Fresh protected qualification required after
+disjoint F07 #357 main 3325f4911ecbcfaa1a8b3ee0fe7c457f2862e806; no claim of merge.
