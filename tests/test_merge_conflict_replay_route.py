@@ -16,7 +16,8 @@ class ReplayRouteTests(unittest.TestCase):
         self.evidence = dict(operation_key=operation_key(self.snapshot, POLICY),
                              evidence='pass', mandatory_checks='pass', paths='pass',
                              policy='pass', permission='pass',
-                             verification='not_applicable', admission='fixture_admitted',
+                             verification='not_applicable', verified_tree_sha=None,
+                             admission='fixture_admitted',
                              calls_used=0)
 
     def evaluate(self, **overrides):
@@ -41,7 +42,7 @@ class ReplayRouteTests(unittest.TestCase):
         result, count = self.stub_calls(
             replay=dict(self.replay, disposition='candidate_tree', hold_category=None,
                         reason=None, candidate_tree_sha='d' * 40),
-            evidence=dict(self.evidence, verification='verified'))
+            evidence=dict(self.evidence, verification='verified', verified_tree_sha='d' * 40))
         self.assertEqual(result['disposition'], 'deterministic_verified')
         self.assertEqual(count, 0)
 
@@ -97,6 +98,29 @@ class ReplayRouteTests(unittest.TestCase):
             self.assertEqual(self.stub_calls(evidence=dict(self.evidence, calls_used=used))[1], 0)
         self.assertEqual(self.stub_calls(scope='live')[1], 0)
         self.assertEqual(self.stub_calls(scope=None)[1], 0)
+
+    def test_deterministic_verification_is_bound_to_the_exact_tree(self):
+        replay = dict(self.replay, disposition='candidate_tree', hold_category=None,
+                      reason=None, candidate_tree_sha='d' * 40)
+        for tree in (None, 'f' * 40):
+            result, count = self.stub_calls(
+                replay=replay,
+                evidence=dict(self.evidence, verification='verified', verified_tree_sha=tree))
+            self.assertEqual((result['disposition'], count), ('hold', 0))
+        result, count = self.stub_calls(
+            replay=replay, evidence=dict(self.evidence, verification='verified',
+                                         verified_tree_sha='d' * 40', admission='missing'))
+        self.assertEqual((result['disposition'], count), ('deterministic_verified', 0))
+
+    def test_protected_path_or_contradictory_residual_holds(self):
+        for change in ({'protected_changed_paths': ['.github/workflows/ci.yml']},
+                       {'requires_protected_path_review': True},
+                       {'candidate_tree_sha': 'd' * 40},
+                       {'reason': []}):
+            with self.subTest(change=change):
+                self.assertEqual(self.stub_calls(replay=dict(self.replay, **change))[1], 0)
+        self.assertEqual(self.stub_calls(evidence=dict(self.evidence, verification='failed'))[1], 0)
+        self.assertEqual(self.stub_calls(evidence=dict(self.evidence, verified_tree_sha='d' * 40))[1], 0)
 
 
 if __name__ == '__main__':

@@ -279,3 +279,72 @@ def reconcile(initial, *, observe, prepare, state, policy_digest, max_passes=MAX
                 'history': history, 'deduplicated': reused, 'snapshot': item['snapshot']}
     return {'status': 'deferred', 'reason': 'recursion_budget', 'history': history,
             'key': operation_key(snapshot, policy_digest), 'snapshot': snapshot}
+
+def replay_model_route(*, snapshot, fresh, policy_digest, replay, evidence, scope):
+    """Synthetic acceptance oracle for replay-first proposal routing, never a dispatcher.
+
+    Caller-supplied fixture evidence is not authenticated admission or verification.
+    A positive budget permits one simulated proposal in a test, not inference.
+    Production must retain independent verification, F06 admission, and the
+    durable shared reservation before any separately qualified dispatch.
+    """
+    def result(status='hold', reason='invalid_fixture', calls=0):
+        return {'disposition': status, 'reason': reason, 'max_model_calls': calls,
+                'evidence_authenticated': False, 'inference_authorized': False,
+                'write_authorized': False, 'merge_authorized': False,
+                'acceptance_authorized': False}
+
+    if scope != 'synthetic':
+        return result(reason='unsupported_scope')
+    required = {'operation_key', 'evidence', 'mandatory_checks', 'paths', 'policy',
+                'permission', 'verification', 'verified_tree_sha', 'admission', 'calls_used'}
+    if (type(snapshot) is not dict or type(fresh) is not dict or type(replay) is not dict
+            or type(evidence) is not dict or set(evidence) != required
+            or type(evidence['calls_used']) is not int or evidence['calls_used'] not in (0, 1)):
+        return result()
+    try:
+        for observation in (snapshot, fresh):
+            for field in ('head_sha', 'base_sha', 'head_ref_sha'):
+                require_sha(observation[field])
+        key = operation_key(snapshot, policy_digest)
+        if (key != operation_key(fresh, policy_digest) or key != evidence['operation_key']
+                or replay.get('head_sha') != snapshot['head_sha']
+                or replay.get('base_sha') != snapshot['base_sha']):
+            return result(reason='identity_mismatch')
+        if disposition(snapshot)[0] != 'prepare' or disposition(fresh)[0] != 'prepare':
+            return result(reason='ineligible_observation')
+    except (ControllerError, KeyError, TypeError, ValueError):
+        return result()
+    for gate in ('evidence', 'mandatory_checks', 'paths', 'policy', 'permission'):
+        if evidence[gate] != 'pass':
+            return result(reason=gate + '_hold')
+    if (replay.get('protected_changed_paths', []) != []
+            or replay.get('requires_protected_path_review', False) is not False):
+        return result(reason='paths_hold')
+    if replay.get('disposition') == 'candidate_tree':
+        try:
+            candidate = require_sha(replay.get('candidate_tree_sha'))
+        except ControllerError:
+            return result(reason='invalid_candidate')
+        if (replay.get('hold_category') is not None or replay.get('reason') is not None
+                or evidence['verification'] != 'verified'
+                or evidence['verified_tree_sha'] != candidate):
+            return result(reason='verification_hold')
+        return result('deterministic_verified', 'fixture_verification_passed')
+    # The tree assembler's explicit semantic reason allowlist is canonical.
+    # A failed check, ambiguous preimage, unknown result or other hard refusal
+    # cannot be transformed into a model request by changing a category label.
+    from merge_conflict_tree import SEMANTIC_REASONS
+    reason = replay.get('reason')
+    if (replay.get('disposition') != 'hold' or replay.get('hold_category') != 'semantic'
+            or type(reason) is not str or reason not in SEMANTIC_REASONS
+            or replay.get('candidate_tree_sha') is not None
+            or evidence['verification'] != 'not_applicable'
+            or evidence['verified_tree_sha'] is not None):
+        return result(reason='no_eligible_residual')
+    if evidence['admission'] != 'fixture_admitted':
+        return result(reason='admission_hold')
+    if evidence['calls_used'] != 0:
+        return result(reason='model_call_budget')
+    return result('fixture_proposal', 'eligible_unresolved_residual', 1)
+

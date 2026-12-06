@@ -46,3 +46,43 @@ Direct PR-target [47516195582](https://github.com/edithatogo/repository-standard
 Primary references: [GitHub token event semantics](https://docs.github.com/en/actions/concepts/security/github_token), [event and scheduling semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [reusable workflow configuration](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations), [workflow disablement](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
 
 This document is a scope extension, not implementation evidence. Preserve the existing gates and concurrent F06 work. Implement each behavior fixture-first, run the canonical Python 3.15.2 policy suite and independently verify hosted receiving evidence before marking acceptance.
+
+## Deterministic replay-first decision and acceptance rule — 6 December
+
+This is a mandatory future dispatch invariant, not model admission. Reuse the
+existing F03 controller, tree assembler, independent verification and F06
+admission/reservation boundaries. Do not introduce another writer.
+
+- Establish exact repository/PR/head/base/policy identity and fresh eligibility.
+  Replay the qualified deterministic repair methods first.
+- A deterministic candidate independently verified against its exact tree
+  receives zero model calls. A candidate with missing, contradictory or failed
+  verification is held, never escalated to a model.
+- Missing evidence, failed mandatory checks, stale identity, blocked paths,
+  owner holds, policy or permission denial, acquisition failures, and ambiguous
+  or malformed inputs are hard holds. A model cannot decide to override them.
+- Only an eligible unresolved conflict with a canonical semantic residual and
+  no safe deterministic candidate may reach the read-only Liquid proposal path,
+  after independently authenticated F06 admission and the existing durable
+  call reservation. At most one bounded call per eligible operation identity;
+  no retry or alternate model after a hold or exhausted budget. Proposal output
+  requires independent acceptance and cannot authorize writes or merge itself.
+- `replay_model_route` is an offline synthetic acceptance oracle in the existing
+  controller module. It returns a simulated call budget and explicitly false
+  authority fields; it does not authenticate fixture evidence, allocate a live
+  reservation, dispatch inference, execute patches, or alter the live observer.
+  Keep the tests and public/synthetic replay evaluation distinct from live
+  routing and the separate #313 policy-oracle and #316 residual research.
+- Verify the zero-call and one-call bounds with fixtures, including fresh
+  identity, exact candidate-tree verification, failed/missing gates, protected
+  paths, contradictory results, absent admission and exhausted budgets. F06
+  coordinates admission; F04 verifies acceptance; F07 measures unsafe acceptance,
+  post-merge regressions, abstention, cost, verified repairs and default-branch
+  recoveries, not merely flags or drafts. No production enablement or authority
+  change in this increment.
+
+The test-only PR #321 baseline at `5dd43cce3149ded6937579526c7abb68daaca376`
+[failed as intended](https://github.com/edithatogo/repository-standards/actions/runs/47592696442/job/145902485006):
+the full policy run reported the missing replay route import, one error across
+1,641 tests with 39 existing skips. Corrected-head qualification and independent
+review remain separate requirements.
