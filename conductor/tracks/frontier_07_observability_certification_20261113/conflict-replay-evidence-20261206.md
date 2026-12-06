@@ -42,3 +42,16 @@ missing-function import error in [hosted policy RED](https://github.com/edithato
 independent review remain required. No change to the existing writer,
 scheduler, production permissions, #323 owner paths, live routing, model
 execution, release or consumer deployment.
+
+## Reviewed producer-pin preservation
+
+The first implemented head 3754cabd32dd635103b059496a7c780e1bc9e488 ran
+1,660 tests in [policy CI](https://github.com/edithatogo/repository-standards/actions/runs/47595316361):
+one failure, 39 existing skips. The catalogue evidence test correctly refused
+the changed pinned producer blob. The estate-conformance validation run
+47595316336 failed the same check. Preserve the reviewed core evaluator
+blob 439044bfb1be025ecc52f6c8178a07388385ecfa byte-for-byte and relocate the
+replay-specific adapter to scripts/conflict_replay_evidence.py, which imports
+and calls the existing evaluator. No pin refresh, changed producer semantics,
+or policy exemption. Receive #322 main 1f8b6c2d4dc51a5e6c9a3d8966565b81af4e2ae0
+and require fresh exact-head qualification and review.

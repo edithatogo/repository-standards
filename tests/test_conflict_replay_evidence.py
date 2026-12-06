@@ -3,7 +3,8 @@
 import copy
 import unittest
 
-from paired_maintenance_evaluation import EvaluationError, evaluate_conflict_replay
+from paired_maintenance_evaluation import EvaluationError
+from conflict_replay_evidence import evaluate_conflict_replay
 from merge_conflict_controller import digest
 
 
