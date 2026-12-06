@@ -26,6 +26,21 @@ CHECKER = 'scripts/merge_conflict_uv_canary.py'
 CHECKS = ('seed_lock_valid', 'stale_locked_rejected', 'regeneration_succeeded', 'regeneration_repeatable',
           'missing_dependency_rejected', 'locked_install_verified', 'lock_unchanged',
           'independent_test_passed', 'negative_test_rejected')
+FAILURES = frozenset(('container_controls', 'controls_unavailable', 'tool_binary_identity',
+                      'tool_version', 'command_result', 'command_timeout', 'command_unavailable',
+                      'seed_lock_failed', 'lockfile_size', 'locked_sync_failed', 'fixture_execution_failed'))
+HOST_FAILURES = FAILURES | frozenset(('source_revision_mismatch', 'immutable_revision_required',
+                                    'runtime_catalog_identity', 'unsafe_source', 'check_source_changed',
+                                    'tool_archive_size', 'tool_archive_identity', 'tool_member_identity',
+                                    'uv_fixture_identity', 'uv_checker_identity', 'uv_fixture_failed',
+                                    'source_changed', 'runtime_image_identity', 'runtime_environment',
+                                    'container_ownership', 'container_identity', 'container_controls',
+                                    'container_command_or_environment', 'container_mounts',
+                                    'container_exit', 'container_state', 'container_cleanup_failed',
+                                    'container_probe_failed', 'invalid_native_report',
+                                    'invalid_check_report', 'check_binding', 'check_inventory',
+                                    'uv_report_identity', 'runtime_version_mismatch',
+                                    'fixture_changed', 'process_unavailable', 'process_timeout'))
 CONTROLS = ('python_runtime', 'nonroot', 'no_capabilities', 'no_new_privileges', 'seccomp',
             'private_pid_namespace', 'readonly_mounts', 'network_denied', 'credential_environment_absent',
             'memory_limit', 'swap_limit', 'pid_limit', 'cpu_limit')
@@ -209,6 +224,7 @@ def run_fixture(tool, scratch):
                        and b'fixture-alpha==2.0.0' in absent.stderr and read_lock(missing) == old)
     fresh = workspace('fresh', 'after.toml', regenerated[0])
     synced = command(fresh, 'sync', '--locked', '--no-install-project')
+    require(synced.returncode == 0, 'locked_sync_failed')
     assertion = ('import fixture_alpha,sys;from importlib.metadata import version;'
                  'assert fixture_alpha.VERSION==version("fixture-alpha")==sys.argv[1]')
     installed_python = str(fresh / '.venv/bin/python')
@@ -231,7 +247,8 @@ def qualify_outcome(observed, tree_sha):
             and type(observed.get('runtime_image_id')) is str
             and re.fullmatch(r'sha256:[0-9a-f]{64}', observed['runtime_image_id']) is not None
             and observed.get('container_configuration_verified') is True
-            and observed.get('container_removed') is True and toolchain_valid(observed.get('toolchain'))
+            and observed.get('container_removed') is True and 'failure' in observed and observed['failure'] is None
+            and toolchain_valid(observed.get('toolchain'))
             and type(observed.get('lockfile_sha256')) is str
             and re.fullmatch(r'[0-9a-f]{64}', observed['lockfile_sha256']) is not None
             and all(type(observed.get(group)) is dict and set(observed[group]) == set(keys)
@@ -257,36 +274,79 @@ def controls():
         (group / 'pids.max').read_text().strip() == '32', quota == period and period > 0)))
 
 
+def safe_fixture_failure(error):
+    if isinstance(error, UvHold) and str(error) in FAILURES:
+        return str(error)
+    if isinstance(error, subprocess.TimeoutExpired):
+        return 'command_timeout'
+    if isinstance(error, OSError):
+        return 'command_unavailable'
+    return 'fixture_execution_failed'
+
+
+def observe_inside(view, checker):
+    # Bind the report before any tool execution. A corrupt input cannot produce
+    # a coherent receipt. Release the large validated binary before subprocesses.
+    snapshot, expected = read_snapshot(view, checker)
+    del snapshot
+    observed = dict.fromkeys(CONTROLS, False)
+    failure = None
+    result = {'toolchain': None, 'lockfile_sha256': None, 'checks': dict.fromkeys(CHECKS, False)}
+    try:
+        observed = controls()
+        require(set(observed) == set(CONTROLS) and all(type(v) is bool for v in observed.values()),
+                'controls_unavailable')
+    except (ValueError, OSError, KeyError, TypeError):
+        observed = dict.fromkeys(CONTROLS, False)
+        failure = 'controls_unavailable'
+    if failure is None:
+        if not all(observed.values()):
+            failure = 'container_controls'
+        else:
+            try:
+                with tempfile.TemporaryDirectory(dir='/tmp', prefix='uv-fixture-') as directory:
+                    result = run_fixture(view / 'uv', Path(directory))
+            except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+                failure = safe_fixture_failure(error)
+    # Exit 0 denotes a completed *observation* protocol, not acceptance.
+    # A bound failure has no asserted toolchain, lock, or passing task checks.
+    return {'schema_version': 1, **expected, **result, 'controls': observed, 'failure': failure}
+
+
 def inside():
-    observed = controls()
-    require(all(observed.values()), 'container_controls')
-    _, expected = read_snapshot(Path('/candidate'), Path(__file__))
-    with tempfile.TemporaryDirectory(dir='/tmp', prefix='uv-fixture-') as directory:
-        result = run_fixture(Path('/candidate/uv'), Path(directory))
-    print(json.dumps({'schema_version': 1, **expected, **result, 'controls': observed}, sort_keys=True))
+    print(json.dumps(observe_inside(Path('/candidate'), Path(__file__)), sort_keys=True))
     return 0
 
 
 def run(revision, wheel):
     import merge_conflict_external_check as external
     report = {'schema_version': 1, 'scope': 'fixed_synthetic_uv_lockfile', 'source_revision': revision,
-              'passed': False, 'failure': None, 'consumer_suite_verified': False, 'sandbox_qualified': False,
+              'passed': False, 'failure': None, 'stage': 'source_binding',
+              'source_binding_verified_before': False, 'source_binding_verified_after': False,
+              'consumer_suite_verified': False, 'sandbox_qualified': False,
               'evidence_authenticated': False, 'lockfile_regeneration_authorized': False,
               'write_authorized': False, 'merge_authorized': False, 'model_inference_executed': False}
     try:
         sources = external.source_binding(revision, profile='uv')
         checker = (ROOT / CHECKER).read_bytes()
         require(sha(checker) == sources[CHECKER], 'check_source_changed')
-        snapshot = build_snapshot(extract_tool(wheel))
+        report.update(source_sha256=sources, source_binding_verified_before=True, stage='tool_extraction')
+        binary = extract_tool(wheel)
+        report.update(tool_wheel_sha256=WHEEL_SHA256, tool_binary_sha256=BINARY_SHA256,
+                      stage='fixture_materialization')
+        snapshot = build_snapshot(binary)
+        report['stage'] = 'container_execution'
         observed = external.execute(snapshot, checker, profile='uv')
+        report.update(stage='outcome_verification', observation=observed)
         require(qualify_outcome(observed, snapshot['tree_sha']), 'uv_fixture_failed')
+        report['stage'] = 'receiving_source_binding'
         require(external.source_binding(revision, profile='uv') == sources, 'source_changed')
-        report.update(passed=True, source_sha256=sources, source_binding_verified_before=True,
-                      source_binding_verified_after=True, tool_wheel_sha256=WHEEL_SHA256,
-                      tool_binary_sha256=BINARY_SHA256, observation=observed)
+        report.update(passed=True, source_binding_verified_after=True, stage='completed')
     except (external.ExternalCheckError, external.bounded_process.ProcessError, UvHold, OSError,
-            ValueError, KeyError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile):
-        report['failure'] = 'uv_synthetic_qualification_failed'
+            ValueError, KeyError, TypeError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+        report['failure'] = (str(error) if isinstance(error, (external.ExternalCheckError,
+                              external.bounded_process.ProcessError, UvHold)) and str(error) in HOST_FAILURES
+                             else 'uv_synthetic_qualification_failed')
     return report
 
 

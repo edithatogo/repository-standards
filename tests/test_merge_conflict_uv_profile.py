@@ -32,7 +32,7 @@ class UvDocker(DockerFixture):
                                'checks': dict.fromkeys(uv.CHECKS, True),
                                'controls': dict.fromkeys(uv.CONTROLS, True),
                                'toolchain': {'python': '3.15.2', 'uv': uv.VERSION},
-                               'lockfile_sha256': 'a' * 64}).encode()
+                               'lockfile_sha256': 'a' * 64, 'failure': None}).encode()
         return super().__call__(args, **kwargs)
 
 
@@ -85,7 +85,7 @@ class UvProfileTests(unittest.TestCase):
         expected = {'tree_sha': 'a' * 40, 'manifest_sha256': 'b' * 64, 'check_source_sha256': 'c' * 64}
         report = {**expected, 'schema_version': 1, 'checks': dict.fromkeys(uv.CHECKS, True),
                   'controls': dict.fromkeys(uv.CONTROLS, True),
-                  'toolchain': {'python': '3.15.2', 'uv': uv.VERSION}, 'lockfile_sha256': 'd' * 64}
+                  'toolchain': {'python': '3.15.2', 'uv': uv.VERSION}, 'lockfile_sha256': 'd' * 64, 'failure': None}
         self.assertEqual(external.verify_report(report, expected, profile='uv'), report['checks'])
         with self.assertRaises(external.ExternalCheckError):
             external.verify_report(report, expected)
@@ -93,6 +93,21 @@ class UvProfileTests(unittest.TestCase):
                         {**report, 'controls': {**report['controls'], 'network_denied': False}}):
             with self.assertRaises(external.ExternalCheckError):
                 external.verify_report(changed, expected, profile='uv')
+
+
+    def test_failed_receipt_requires_exact_failure_union_and_cannot_pass(self):
+        expected = {'tree_sha': 'a' * 40, 'manifest_sha256': 'b' * 64, 'check_source_sha256': 'c' * 64}
+        report = {**expected, 'schema_version': 1, 'checks': dict.fromkeys(uv.CHECKS, False),
+                  'controls': dict.fromkeys(uv.CONTROLS, True),
+                  'toolchain': None, 'lockfile_sha256': None, 'failure': 'locked_sync_failed'}
+        self.assertEqual(external.verify_report(report, expected, profile='uv'), report['checks'])
+        self.assertFalse(uv.qualify_outcome(report, expected['tree_sha']))
+        for change in ({'failure': 'raw provider text'}, {'failure': ['locked_sync_failed']},
+                       {'checks': {**report['checks'], uv.CHECKS[0]: True}},
+                       {'toolchain': {'python': '3.15.2', 'uv': uv.VERSION}},
+                       {'lockfile_sha256': 'd' * 64}, {'failure': 'container_controls'}):
+            with self.subTest(change=change), self.assertRaises(external.ExternalCheckError):
+                external.verify_report({**report, **change}, expected, profile='uv')
 
 
 if __name__ == '__main__':

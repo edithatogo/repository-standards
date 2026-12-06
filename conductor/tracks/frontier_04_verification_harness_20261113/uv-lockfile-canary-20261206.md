@@ -66,3 +66,28 @@ the prior recorded failure, not a new reason to loosen the verifier or
 retry a mutation. Preserve #24 writer hold and independently resolve
 provider behavior before qualification. No actual production consumer
 execution, writer, admission or paid inference in this increment.
+
+## First hosted failure and diagnostic correction
+
+PR #355 exact head 88a2c231: [run 47640118478](https://github.com/edithatogo/repository-standards/actions/runs/47640118478/job/146052347523)
+passed the existing Python and npm native checks and all eight new uv
+unit/protocol methods. Published wheel download and SHA-256 check passed.
+The uv native step exited 2 after 1.34 seconds. Downloaded artifact
+15983433717 matches SHA-256 7c4894ad24b011201af077c3967a77e0e23b707116affcff0ee313e19f071505.
+The original report records only uv_synthetic_qualification_failed; the
+actual failing stage is not yet established. Preserve the original
+receipt and do not infer the binary or isolation was qualified.
+
+Local regression: three errors for missing diagnostic behaviour and
+one false acceptance of a failure-marked observation. Seven focused
+tests now pass, compileall, Python 3.13.5. A bound failed observation
+must have only false task checks, no asserted toolchain or lock digest,
+and an explicit fixed failure code; control failures never execute uv.
+The existing supervisor retains verified source/container identity and
+cleanup for these failed observations but never marks them accepted.
+Host report records the failed stage and only allowlisted codes; unknown
+errors remain generic, no raw command/provider output. Existing Python
+and npm report schemas are unchanged. Additional protocol negative test
+awaits hosted validation. Source/test blobs checked against locally
+tested bytes. Fresh hosted exact-head suite, independent review and native
+execution remain required.

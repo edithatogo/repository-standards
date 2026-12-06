@@ -115,7 +115,9 @@ def decoded(raw):
 def _report_fields(profile):
     _runtime(profile)
     fields = {'schema_version', 'tree_sha', 'manifest_sha256', 'check_source_sha256', 'checks', 'controls'}
-    return fields | {'toolchain', 'lockfile_sha256'} if profile in ('npm', 'uv') else fields
+    if profile == 'uv':
+        return fields | {'toolchain', 'lockfile_sha256', 'failure'}
+    return fields | {'toolchain', 'lockfile_sha256'} if profile == 'npm' else fields
 
 
 def decode_report(raw, *, profile='python'):
@@ -134,7 +136,20 @@ def verify_report(report, expected, *, profile='python'):
     require(type(checks) is dict and set(checks) == set(runtime['checks'])
             and all(type(value) is bool for value in checks.values()), 'check_inventory')
     require(type(controls) is dict and set(controls) == set(runtime['controls'])
-            and all(value is True for value in controls.values()), 'container_probe_failed')
+            and all(type(value) is bool for value in controls.values()), 'container_probe_failed')
+    if profile == 'uv' and report['failure'] is not None:
+        import merge_conflict_uv_canary as uv
+        failure = report['failure']
+        require(type(failure) is str and failure in uv.FAILURES
+                and all(value is False for value in checks.values())
+                and report['toolchain'] is None and report['lockfile_sha256'] is None,
+                'uv_report_identity')
+        require((failure == 'controls_unavailable' and not any(controls.values()))
+                or (failure == 'container_controls' and not all(controls.values()))
+                or (failure not in ('controls_unavailable', 'container_controls') and all(controls.values())),
+                'uv_report_identity')
+        return checks
+    require(all(value is True for value in controls.values()), 'container_probe_failed')
     if profile == 'npm':
         import merge_conflict_npm_canary as npm
         require(npm.toolchain_valid(report['toolchain'])
@@ -343,8 +358,10 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
                     require(report['toolchain']['node'] == 'v' + image_env['NODE_VERSION'], 'runtime_version_mismatch')
                     result.update(toolchain=report['toolchain'], lockfile_sha256=report['lockfile_sha256'])
                 if profile == 'uv':
-                    require(report['toolchain']['python'] == image_env['PYTHON_VERSION'], 'runtime_version_mismatch')
-                    result.update(toolchain=report['toolchain'], lockfile_sha256=report['lockfile_sha256'])
+                    if report['failure'] is None:
+                        require(report['toolchain']['python'] == image_env['PYTHON_VERSION'], 'runtime_version_mismatch')
+                    result.update(toolchain=report['toolchain'], lockfile_sha256=report['lockfile_sha256'],
+                                  failure=report['failure'])
             require(all(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
                         and path.read_bytes() == data for path, data in payloads.items()), 'fixture_changed')
             result.update(runtime_image=runtime['image'], runtime_image_id=image_id,
