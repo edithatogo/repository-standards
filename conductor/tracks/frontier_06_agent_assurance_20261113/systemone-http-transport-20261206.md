@@ -63,3 +63,28 @@ approval, and verify actual endpoint version, retention, price and hard
 billable ceiling. Then qualify the admitted TLS collector and exact
 provider observations through the existing gates, not this loopback
 fixture. Actual trial/benchmark and live issue/PR actions remain held.
+
+## Review correction and deployment observation
+
+Review #347 reproduced permissive http.client chunk delimiters and incomplete
+terminal trailers. Local RED on Python 3.13.5: all three new malformed-wire
+subcases incorrectly returned valid_fixture_response. Replace the chunked
+body read with a bounded explicit CRLF parser supporting a conservative
+subset without extensions or trailers, retaining byte and subprocess deadline
+limits. GREEN nine HTTP methods and eight native Git/SQLite anchor methods
+(17 total, 3.347s), compileall; exact source/test blobs
+83d9ec35731b7887bd0e82206b7f56bb7ac6ceaa and
+55fe2ed2fe8bd951d7c8f673e61906bc4c3b118f. Exact relevant source and primary
+test blobs reconstructed; three imported fixture helpers were extracted
+from existing test files, not a full checkout. Full hosted suite and exact
+review remain required. No new provider route or writer authority.
+
+Actual Vercel connector discovery: live catalogue liquid/d1.3-ultra, one
+Liquid endpoint, input USD 0.042/M tokens, zero output price, context 65536,
+ZDR and no-training flags false. Account connection can list its team but
+budget and routing-rule reads are denied HTTP 403; no available local Vercel
+CLI or connected NAS device. Do not change team-wide routing or spending
+settings or infer a protected budget. The gateway decision tool is billable
+and its envelope differs from direct System One; no call was made. Retain
+separate provider qualification and the operational stop rule. No secrets,
+paid model call, actual billing, storage provisioning or admission.

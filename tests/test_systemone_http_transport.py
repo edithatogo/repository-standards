@@ -95,6 +95,18 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(rehearse_loopback(port)['transport_status'], 'valid_fixture_response')
         self.assertEqual(len(requests), 1)
 
+    def test_chunk_delimiters_and_terminal_line_are_strict(self):
+        body = fixture_response()
+        prefix = f'{len(body):x}\r\n'.encode() + body
+        headers = [('Content-Type', 'application/json'), ('Transfer-Encoding', 'chunked')]
+        for suffix in (b'XX0\r\n\r\n', b'\r\n0\r\n', b'\r\n0\r\nX-Trailer: value\r\n\r\n'):
+            with self.subTest(suffix=suffix):
+                port, requests = self.server(body=prefix + suffix, headers=headers)
+                result = rehearse_loopback(port)
+                self.assertEqual(result['transport_status'], 'invalid_response')
+                self.assertEqual(len(requests), 1)
+                self.assert_denied(result)
+
     def test_redirect_refused_without_second_request_or_location_disclosure(self):
         port, requests = self.server(status=307, body=b'raw private error',
                                      headers=[('Location', 'http://127.0.0.1:1/private'), ('Content-Length', '17')])

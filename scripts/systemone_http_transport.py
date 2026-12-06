@@ -42,6 +42,31 @@ def _port(value):
     return type(value) is int and 1 <= value <= 65535
 
 
+def _strict_chunked_body(response):
+    """Bounded chunk subset: hexadecimal sizes, CRLF, and no extensions/trailers."""
+    # HTTPResponse.read() accepts malformed chunk delimiters and incomplete
+    # trailer termination on some Python versions. Read the raw body stream
+    # after headers instead, and validate every delimiter explicitly.
+    stream = response.fp
+    if stream is None:
+        return None
+    body = bytearray()
+    for _ in range(4096):
+        line = stream.readline(11)
+        if re.fullmatch(rb'[0-9A-Fa-f]{1,8}\r\n', line) is None:
+            return None
+        size = int(line[:-2], 16)
+        if size == 0:
+            return bytes(body) if body and stream.read(2) == b'\r\n' else None
+        if size > MAX_BYTES - len(body):
+            return None
+        chunk = stream.read(size)
+        if len(chunk) != size or stream.read(2) != b'\r\n':
+            return None
+        body.extend(chunk)
+    return None
+
+
 def _framed_body(response):
     """Accept only bounded JSON, with unambiguous length or chunked framing."""
     def values(name):
@@ -58,7 +83,7 @@ def _framed_body(response):
     if transfers:
         if lengths or len(transfers) != 1 or transfers[0].strip().lower() != 'chunked' or not response.chunked:
             return None
-        expected = None
+        return _strict_chunked_body(response)
     else:
         if len(lengths) != 1 or re.fullmatch(r'[0-9]{1,8}', lengths[0].strip()) is None:
             return None
