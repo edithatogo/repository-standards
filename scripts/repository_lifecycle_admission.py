@@ -57,8 +57,11 @@ def assess(observation, approved, *, now):
     if visibility not in ('public', 'private', 'internal') or visibility != approved.get('expected_visibility'):
         return hold
     origin = approved.get('origin')
-    upstream = approved.get('upstream_id')
-    live_upstream = observation.get('upstream_id')
+    # Unknown lineage is not evidence that an upstream is absent.
+    if 'upstream_id' not in approved or 'upstream_id' not in observation:
+        return hold
+    upstream = approved['upstream_id']
+    live_upstream = observation['upstream_id']
     if origin == 'fork':
         if not _positive_id(upstream) or upstream == repo_id:
             return hold

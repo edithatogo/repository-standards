@@ -51,3 +51,25 @@ denies write, model and exemption authority.
 This is a focused local result, not Python 3.15.2/full-suite or hosted
 qualification. The receiving PR must satisfy existing validation and
 review; do not mark F02 complete or change the live policy on this basis.
+
+## Follow-up source review and receiving-head qualification
+
+The initial draft head `64463d09510161b7b1b262cb4327caf50f4acdcc`
+passed the hosted [policy gate](https://github.com/edithatogo/repository-standards/actions/runs/47625813177):
+1,773 tests, 1,734 passed, 39 existing capability skips; all eight lifecycle
+tests executed successfully. [Privacy](https://github.com/edithatogo/repository-standards/actions/runs/47625813233)
+and [Actions security lint](https://github.com/edithatogo/repository-standards/actions/runs/47625813239)
+also passed. These runs qualify only the initial tested source, not later
+changes or the receiving tree.
+
+Source review found that omitted upstream identity could be interpreted as an
+explicit null. Added a negative control first: isolated discovery on Python
+3.13.5 ran nine tests with one expected failure (restriction instead of hold
+for an omitted observation field). Require the upstream identity key in both
+records, with explicit null where appropriate. After the fix, all nine focused
+tests passed; no capability skips. The test also checks missing lineage for an
+active owned product and missing approval-side lineage. The helper remains
+advisory-only. Refresh against the receiving main revision
+`f6c55a31cfdd2db34861739d6a9d510ae3832726`; require fresh hosted qualification
+and review before receiving. This does not authenticate lifecycle evidence
+or activate any production policy.

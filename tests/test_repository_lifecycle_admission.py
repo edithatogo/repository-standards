@@ -73,6 +73,15 @@ class RepositoryLifecycleAdmissionTests(unittest.TestCase):
             with self.subTest(live=live, approved=approved):
                 self.check(live, approved, 'hold')
 
+    def test_missing_upstream_field_is_not_explicit_null(self):
+        live = observation()
+        del live['upstream_id']
+        self.check(live, decision(), 'hold')
+        owned = decision(disposition='active_owned_product', origin='owned', upstream_id=None)
+        self.check(live, owned, 'hold')
+        del owned['upstream_id']
+        self.check(observation(), owned, 'hold')
+
     def test_unavailable_or_malformed_observation_holds(self):
         for live in (None, observation(archived=True), observation(disabled=True),
                      observation(fork='false'), observation(repository_id=True),
