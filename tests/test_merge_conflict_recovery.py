@@ -207,3 +207,40 @@ class RecoveryPackageTests(unittest.TestCase):
         path.unlink()
         path.symlink_to(outside)
         self.assertEqual(self.verify()['disposition'], 'hold')
+
+    def test_real_retained_installation_matches_native_canary_receipt(self):
+        # Execute only the existing trusted local-Git synthetic canary.
+        # The recovery verifier itself must not execute any retained payload.
+        import shutil
+        import subprocess
+        import merge_conflict_canary as canary
+        import merge_conflict_install as installer
+
+        source = Path(installer.__file__).absolute().parents[1]
+        native_git = Path(shutil.which('git')).resolve()
+        revision = subprocess.check_output(
+            [str(native_git), '-C', str(source), 'rev-parse', 'HEAD'],
+            env=canary._environment(), text=True, timeout=10).strip()
+        binding = canary.source_binding(revision)
+        self.assertTrue(binding['source_bytes_match_revision'])
+        receipt = canary.run_installed_canary(revision)
+        receipt.update(binding)
+        self.assertTrue(receipt['installed_form_verified'], receipt)
+        self.assertTrue(receipt['installation_released'])
+        # Retain the same qualified bytes separately from the canary's
+        # ephemeral installation, rather than restoring the primary.
+        retained = self.root / 'retained-real'
+        installation = installer.install(source_root=source, revision=revision,
+                                         destination=retained, git_path=native_git)
+        self.assertEqual(installation['manifest_sha256'],
+                         receipt['installation_manifest_sha256'])
+        receipt_bytes = canonical(receipt)
+        self.catalogue['previous'].update(
+            revision=revision, tree=installation['source_tree'],
+            manifest_sha256=installation['manifest_sha256'],
+            qualification_sha256=sha(receipt_bytes))
+        # The fixture's current revision is not an actual primary deployment.
+        self.assertNotEqual(self.catalogue['current']['revision'], revision)
+        report = self.verify(previous_root=retained, qualification_bytes=receipt_bytes)
+        self.assertEqual(report['disposition'], 'verified_fixture_fallback', report)
+        self.assertEqual(report['selected_revision'], revision)

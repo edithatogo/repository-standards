@@ -54,3 +54,16 @@ select a recovery host with owner approval, qualify independent native
 watchdog observation and fault injection. Never bypass #24 transaction,
 F01/F02 credential, F06 admission or required-check gates. No production
 enablement, permissions change, unattended writer or release.
+
+## Native retained-installation fixture and base reconciliation
+
+The test suite additionally invokes the existing installed-form native
+synthetic Git canary at the exact checked-out commit, verifies source
+binding, creates a second private retained installation from the same
+trusted source/runtime, and compares its installation manifest digest
+against the actual canary receipt. The recovery adapter must select those
+verified bytes on the synthetic confirmed-failure event without executing
+the retained installation or requiring the failing primary. All fixture
+repositories and installations are temporary; this is not a deployed
+fallback or a production qualification. Refreshed on #324 receiving main
+6105b20b1a7e22e33f8167cd0d354bc58257ebec, with no overlapping paths.
