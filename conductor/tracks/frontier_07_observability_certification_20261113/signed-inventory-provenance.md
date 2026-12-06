@@ -377,3 +377,44 @@ all target archive bytes, historical completeness, successful all-target
 coverage, durable private persistence, actual recurrence or production
 authority. Two failed target runs remain counted, earlier conflicting
 unsigned observations remain held. See [#69](https://github.com/edithatogo/repository-standards/issues/69#issuecomment-7457367627).
+
+
+## 6 December — private coverage archive retention candidate (#365)
+
+Receiving [#364](https://github.com/edithatogo/repository-standards/pull/364)
+at `6d098b91bd0e3810f95b0d727220c2278e45bdfb` closes the documentation
+reconciliation, with all five observed receiving workflows successful.
+Native #363 verification is the starting evidence, not storage
+qualification. The existing owner-only Linux SQLite inventory store
+gains a deliberately explicit v1-to-v2 migration: a committed managed v1
+connection is validated and backed up to an absent destination under
+the existing exclusive lock before an atomic additive schema change.
+Opening an old store does not migrate it. Existing snapshot rows, v1
+schema/backup/restore, file modes, sidecar refusal and 16 MiB maximum
+remain; the v2 archive table has an independent 1,000-row ceiling.
+Unknown schemas and failed backup/migration remain holds. No competing
+database, silent pruning or storage-service provisioning.
+
+The existing native run-bound verifier is reused in the ingestion call;
+no externally supplied success boolean or unsigned fallback is admitted.
+Only after positive, negative and refreshed metadata controls can the
+same verified ZIP be committed, keyed by exact repository/workflow/run/
+attempt, with artifact ID, producer revision, archive/member digests
+and interval projection. Exact repeat is idempotent; changed identity
+or reused artifact is refused; distinct conflicting observations remain
+retained. Existing public verification API/CLI and producer pins are
+unchanged. The existing interval assessor reads bounded stored ZIPs,
+revalidates hashes and projection, and preserves conflict/duplicate/
+missing distinctions. The returned aggregate history does not expose
+private bytes or identities or claim fresh signature verification or
+rollback-resistant storage.
+
+Test-first hosted regression covers real local private SQLite migration,
+backup, reopen, conflict, tamper, replay and restore using synthetic
+provider/verifier replies. A separate native actual-input retention
+rehearsal and operator-approved persistent directory/independent
+backup digest, off-host recovery and protected anchor remain required.
+The pre-migration backup is never replaced or automatically deleted.
+Old binaries cannot open v2; all store clients must upgrade before
+operator activation. The existing native read-only canary does not
+migrate or retain anything. No additional scheduler or authority.
