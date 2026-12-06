@@ -81,5 +81,28 @@ class EvidenceCanaryTests(unittest.TestCase):
                         verify(expected_digest=digest(raw), **CONTEXT)
 
 
+    def test_workflow_has_only_main_signer_and_read_only_verifier(self):
+        from pathlib import Path
+        import yaml
+        root = Path(__file__).resolve().parents[1]
+        source = (root / '.github/workflows/systemone-evidence-canary.yml').read_text()
+        workflow = yaml.load(source, Loader=yaml.BaseLoader)
+        self.assertEqual(set(workflow['on']), {'push', 'workflow_dispatch'})
+        self.assertEqual(workflow['on']['push']['branches'], ['main'])
+        self.assertEqual(workflow['permissions'], {'contents': 'read'})
+        self.assertEqual(set(workflow['jobs']), {'prepare', 'attest', 'verify'})
+        for job in workflow['jobs'].values():
+            self.assertEqual(job['if'], "github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'")
+        self.assertEqual(workflow['jobs']['prepare']['permissions'], {'contents': 'read'})
+        attest = workflow['jobs']['attest']
+        self.assertEqual(attest['needs'], 'prepare')
+        self.assertEqual(attest['permissions'], {'contents': 'read', 'id-token': 'write', 'attestations': 'write'})
+        self.assertEqual(len(attest['steps']), 1)
+        self.assertEqual(attest['steps'][0]['uses'], 'actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8')
+        self.assertEqual(workflow['jobs']['verify']['permissions'], {'contents': 'read', 'attestations': 'read'})
+        self.assertEqual(workflow['jobs']['verify']['needs'], ['prepare', 'attest'])
+        self.assertNotIn('secrets.', source)
+
+
 if __name__ == '__main__':
     unittest.main()
