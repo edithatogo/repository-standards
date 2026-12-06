@@ -1,0 +1,211 @@
+"""Coverage evidence may authenticate an incomplete observation, not promote it."""
+
+import hashlib
+import io
+import json
+from pathlib import Path
+import unittest
+import zipfile
+
+import yaml
+
+import inventory_coverage as coverage
+import inventory_coverage_receipt as receipt
+from attested_evidence import AttestationError
+from test_inventory_interval_history import BOUNDS, observation, failure
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "example/project"
+RID = 7
+WID = 8
+RUN = 10
+ATTEMPT = 2
+REV = "a" * 40
+ART = 12
+ATTEST_ACTION = "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8"
+
+
+def archive(report, name="inventory-coverage.json"):
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as z:
+        z.writestr(name, json.dumps(report))
+    return stream.getvalue()
+
+
+def provider(raw, *, conclusion="success", change=None, after_change=None):
+    run = {"id": RUN, "run_attempt": ATTEMPT, "workflow_id": WID,
+           "path": ".github/workflows/inventory-telemetry-coverage.yml",
+           "event": "push", "head_branch": "main", "head_sha": REV,
+           "repository": {"id": RID, "full_name": REPO},
+           "head_repository": {"id": RID}, "status": "completed",
+           "conclusion": conclusion, "created_at": "2026-12-06T06:01:00Z",
+           "run_started_at": "2026-12-06T06:02:00Z",
+           "updated_at": "2026-12-06T06:05:00Z"}
+    artifact = {"id": ART, "name": f"inventory-coverage-{RUN}-{ATTEMPT}",
+                "expired": False, "size_in_bytes": len(raw),
+                "digest": "sha256:" + hashlib.sha256(raw).hexdigest(),
+                "created_at": "2026-12-06T06:03:00Z",
+                "workflow_run": {"id": RUN, "repository_id": RID,
+                                 "head_repository_id": RID, "head_branch": "main",
+                                 "head_sha": REV}}
+    if change:
+        change(run, artifact)
+    calls = []
+    prefix = f"repos/{REPO}/actions"
+    def get(path, query):
+        calls.append(path)
+        if path == f"{prefix}/runs/{RUN}":
+            result = dict(run)
+            if after_change and calls.count(path) > 1:
+                after_change(result)
+            return result
+        if path == f"{prefix}/runs/{RUN}/artifacts":
+            return {"total_count": 1, "artifacts": [artifact]}
+        if path == f"{prefix}/artifacts/{ART}":
+            return dict(artifact)
+        if path.startswith(f"repos/{REPO}/contents/"):
+            name = path.split("/contents/", 1)[1]
+            return {"type": "file", "path": name, "sha": receipt.PRODUCER_PINS[name]}
+        raise AssertionError(path)
+    def download(path, limit):
+        calls.append(path)
+        if path != f"{prefix}/artifacts/{ART}/zip" or len(raw) > limit:
+            raise AssertionError("unexpected download")
+        return raw
+    def verify(value, **ctx):
+        calls.append("verify")
+        if ctx["expected_run_attempt"] != ATTEMPT:
+            raise AttestationError("attestation_run_mismatch")
+        if value != raw:
+            raise AttestationError("attestation_unverified")
+        if ctx["expected_digest"] != hashlib.sha256(value).hexdigest():
+            raise AssertionError("digest mismatch")
+        return {"artifact_sha256": ctx["expected_digest"],
+                "producer_attestation_verified": True, "producer_run_verified": True}
+    return get, download, verify, calls
+
+
+def inspect(raw, **kwargs):
+    get, download, verify, calls = provider(raw, **kwargs)
+    result, member = receipt.verify_coverage_run(
+        get, download, verify=verify, repository=REPO, repository_id=RID,
+        workflow_id=WID, run_id=RUN)
+    return result, member, calls
+
+
+class CoverageReceiptTests(unittest.TestCase):
+    def test_success_is_bound_to_run_and_exact_archive(self):
+        raw = archive(observation(0))
+        result, (member, digest), calls = inspect(raw)
+        self.assertTrue(result["producer_attestation_verified"])
+        self.assertTrue(result["producer_run_verified"])
+        self.assertTrue(result["artifact_metadata_complete"])
+        self.assertEqual(result["interval_status"], "observed")
+        self.assertEqual(digest, hashlib.sha256(member).hexdigest())
+        self.assertEqual(json.loads(member), observation(0))
+        self.assertFalse(result["durable_storage_verified"])
+        self.assertFalse(result["write_authorized"])
+        self.assertEqual(calls.count("verify"), 4)
+
+    def test_signed_failure_is_not_successful_collection(self):
+        result, _, _ = inspect(archive(failure(0)), conclusion="failure")
+        self.assertTrue(result["producer_run_verified"])
+        self.assertEqual(result["interval_status"], "incomplete")
+        self.assertFalse(result["artifact_metadata_complete"])
+        self.assertFalse(result["write_authorized"])
+        with self.assertRaises(receipt.CoverageReceiptError):
+            inspect(archive(failure(0)), conclusion="success")
+
+    def test_incomplete_artifact_listing_cannot_be_promoted(self):
+        data = observation(0, state="artifact_unavailable")
+        result, _, _ = inspect(archive(data), conclusion="failure")
+        self.assertEqual(result["interval_status"], "incomplete")
+        self.assertFalse(result["artifact_metadata_complete"])
+
+    def test_untrusted_producer_or_artifact_metadata_rejected(self):
+        for change in (lambda r, a: r.update(workflow_id=9),
+                       lambda r, a: r.update(head_branch="topic"),
+                       lambda r, a: r.update(status="in_progress"),
+                       lambda r, a: r.update(conclusion="cancelled"),
+                       lambda r, a: a.update(expired=True),
+                       lambda r, a: a.update(name="other"),
+                       lambda r, a: a.update(digest="sha256:" + "0" * 64),
+                       lambda r, a: a["workflow_run"].update(id=99)):
+            with self.subTest(change=change), self.assertRaises(receipt.CoverageReceiptError):
+                inspect(archive(observation(0)), change=change)
+
+    def test_changed_attempt_and_future_slot_are_rejected(self):
+        with self.assertRaises(receipt.CoverageReceiptError):
+            inspect(archive(observation(0)), after_change=lambda r: r.update(run_attempt=3))
+        with self.assertRaises(receipt.CoverageReceiptError):
+            inspect(archive(observation(1)))
+
+    def test_archive_layout_refused_and_failure_does_not_emit_raw_values(self):
+        with self.assertRaises(receipt.CoverageReceiptError):
+            inspect(archive(observation(0), name="../inventory-coverage.json"))
+        with self.assertRaises(receipt.CoverageReceiptError):
+            inspect(archive(observation(0, write_authorized=True)))
+
+    def test_source_pin_refused_before_verification(self):
+        raw = archive(observation(0))
+        get, download, verify, calls = provider(raw)
+        def changed(path, query):
+            result = get(path, query)
+            if "/contents/" in path:
+                result["sha"] = "0" * 40
+            return result
+        with self.assertRaises(receipt.CoverageReceiptError):
+            receipt.verify_coverage_run(changed, download, verify=verify,
+                repository=REPO, repository_id=RID, workflow_id=WID, run_id=RUN)
+        self.assertNotIn("verify", calls)
+
+
+class CoverageProvenanceWorkflowTests(unittest.TestCase):
+    def test_coverage_signer_is_separate_and_digest_bound(self):
+        path = ROOT / ".github/workflows/inventory-telemetry-coverage.yml"
+        workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        jobs = workflow["jobs"]
+        collector = jobs["coverage"]
+        self.assertTrue(all(v in ("read", "none") for v in
+            collector.get("permissions", workflow["permissions"]).values()))
+        signer = jobs["attest"]
+        self.assertEqual(signer["needs"], "coverage")
+        self.assertEqual(signer["permissions"], {"contents": "read",
+            "id-token": "write", "attestations": "write"})
+        self.assertIn("refs/heads/main", signer["if"])
+        self.assertIn("always()", signer["if"])
+        self.assertIn("needs.coverage.outputs.archive-digest", signer["if"])
+        self.assertEqual(len(signer["steps"]), 1)
+        step = signer["steps"][0]
+        self.assertEqual(step["uses"], ATTEST_ACTION)
+        self.assertNotIn("run", step)
+        self.assertEqual(step["with"]["subject-digest"],
+            "sha256:${{ needs.coverage.outputs.archive-digest }}")
+        self.assertEqual(step["with"]["subject-name"],
+            "inventory-coverage-${{ github.run_id }}-${{ github.run_attempt }}.zip")
+        self.assertEqual(collector["outputs"]["archive-digest"],
+            "${{ steps.coverage_archive.outputs.artifact-digest }}")
+
+    def test_pins_are_exact_committed_workflow_and_source_bytes(self):
+        for path, expected in receipt.PRODUCER_PINS.items():
+            raw = (ROOT / path).read_bytes()
+            self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode()
+                             + b"\0" + raw, usedforsecurity=False).hexdigest(), expected)
+
+    def test_consumer_has_completed_event_and_read_only_authority(self):
+        path = ROOT / ".github/workflows/inventory-coverage-receipt-canary.yml"
+        workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(set(workflow["on"]), {"workflow_run"})
+        trigger = workflow["on"]["workflow_run"]
+        self.assertEqual(trigger["workflows"], ["Inventory telemetry coverage"])
+        self.assertEqual(trigger["types"], ["completed"])
+        self.assertEqual(trigger["branches"], ["main"])
+        self.assertTrue(all(v == "read" for v in workflow["permissions"].values()))
+        job = workflow["jobs"]["receipt"]
+        self.assertIn("refs/heads/main", job["if"])
+        self.assertIn("head_repository.full_name", job["if"])
+        for step in job["steps"]:
+            if step.get("uses", "").startswith("actions/checkout@"):
+                self.assertNotIn("ref", step["with"])
+                self.assertEqual(step["with"]["persist-credentials"], "false")
