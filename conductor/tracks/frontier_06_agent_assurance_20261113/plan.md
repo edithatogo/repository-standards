@@ -1,5 +1,11 @@
 # Execution plan — Agent harness, context and change safety
 
+## 5 December 2026 — proposed local PR automation increment
+
+See the [local PR automation handoff](local-ai-pr-review-20261205.md). It extends
+F03/F04/F06/F07 contracts without adding a competing writer or enabling inference.
+The local-only PR lane does not use the separately scoped hosted research routes.
+
 ## 2 December 2026 — current conflict-model implementation increment
 
 The [F03/F06 increment](../frontier_03_managed_remediation_20261113/merge-conflict-workflow-20261202.md)

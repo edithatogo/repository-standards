@@ -26,6 +26,10 @@ Read the relevant track before editing owned paths. Use one writer for each path
 reconcile the actual current base, and never overwrite another active branch's
 changes. Keep private inputs and reports out of public artifacts.
 
+For local AI PR review use the [proposed lane contract](docs/local-ai-pr-review-standard.md).
+It is shadow-only: no cloud inference, model self-approval, admission shortcut,
+new writer or autonomous merge authority is granted. Existing gates prevail.
+
 ## Development and validation
 
 Install the hash-verified policy tooling using the Python 3.15.2 commands in

@@ -1,0 +1,66 @@
+# PRIVATE COORDINATOR TEMPLATE ONLY. Do not distribute to public consumer repos.
+# Provision a one-job, private, isolated runner from the trusted host controller.
+# This preflight makes no inference requests and never consumes PR content.
+name: Local AI PR inference preflight
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: local-ai-pr-inference-preflight
+  cancel-in-progress: false
+
+jobs:
+  readiness:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      vars.LOCAL_AI_PR_PREFLIGHT_ENABLED == 'true'
+    runs-on:
+      - self-hosted
+      - linux
+      - x64
+      - ai-pr-private
+      - offline-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 3
+    steps:
+      - name: Check the pre-provisioned loopback daemon (metadata only)
+        shell: bash
+        env:
+          EXPECTED_MODEL_ID: ${{ vars.LOCAL_AI_PR_EXPECTED_MODEL_ID }}
+        run: |
+          set -euo pipefail
+          env -i PATH=/usr/bin:/bin EXPECTED_MODEL_ID="$EXPECTED_MODEL_ID" \
+            /usr/bin/timeout --kill-after=5s 40s \
+            /opt/repository-standards/python/bin/python3.15 -I -S -B - <<'PY'
+          import http.client
+          import json
+          import os
+          import sys
+          assert sys.version_info[:3] == (3, 15, 2), 'unqualified interpreter'
+          expected = os.environ['EXPECTED_MODEL_ID']
+          if not expected or len(expected) > 200:
+              raise SystemExit('missing expected local model identity')
+          connection = http.client.HTTPConnection('127.0.0.1', 8000, timeout=10)
+          try:
+              connection.request('GET', '/v1/models', headers={'Accept': 'application/json'})
+              response = connection.getresponse()
+              if response.status != 200:
+                  raise SystemExit('local daemon not ready')
+              raw = response.read(262145)
+              if len(raw) > 262144:
+                  raise SystemExit('oversized model inventory')
+              data = json.loads(raw)
+              models = data.get('data', []) if isinstance(data, dict) else []
+              if not isinstance(models, list) or sum(
+                  isinstance(item, dict) and item.get('id') == expected for item in models
+              ) != 1:
+                  raise SystemExit('expected model not uniquely advertised')
+          except (OSError, ValueError, http.client.HTTPException):
+              raise SystemExit('local readiness failed') from None
+          finally:
+              connection.close()
+          print('Local model advertised; not an admission, warm-residency or inference receipt')
+          PY
