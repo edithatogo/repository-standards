@@ -1,6 +1,6 @@
 # Continuous assurance scorecard and frontier certification
 
-Status: **Scoped live coverage and first native signed receipt verified; durable history and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-06
+Status: **Native signed coverage retention and local recovery verified; durable deployment and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-06
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -67,3 +67,21 @@ archive digest and receipt controls. Existing unsigned observations
 remain unauthenticated and retained. Persistent history, independently
 retained anchors, actual recurrence, outcomes and estate qualification
 remain open; no track completion or dispatch authority.
+
+
+## Native actual-input retention and recovery — 6 December
+
+[#365](https://github.com/edithatogo/repository-standards/pull/365)
+adds explicit backed-up v2 storage, and
+[#367](https://github.com/edithatogo/repository-standards/pull/367)
+received `ee21698627c4d138fc5aad7032a15cc9a09d12fa`.
+[Actual receiving rehearsal 47654624692](https://github.com/edithatogo/repository-standards/actions/runs/47654624692)
+passed authentication, migration, retention, v1 recovery, v2 reopen
+and v2 backup/restore. One observation retained in ephemeral runner
+scope. The authenticated interval remains `artifact_hold`; metadata
+listing completeness does not establish target archive bytes or
+successful all-target coverage. Exact receipt SHA-256 and controls
+are recorded in [signed-inventory-provenance.md](signed-inventory-provenance.md).
+The bounded local mechanism is qualified; actual operator-approved
+private persistence, independent anchor and off-host restore,
+scheduled recurrence and real outcomes remain unqualified.

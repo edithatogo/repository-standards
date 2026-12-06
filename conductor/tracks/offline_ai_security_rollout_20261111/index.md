@@ -399,3 +399,47 @@ Refs #180, #72, #291–#293. [Native generation and metadata review](https://git
 ### Exact target runtime reconciliation — 5 December
 
 Refs #302 #180 #72. The earlier sibling-pin review finding was already corrected: `a1ada42f57d9b9c6ed65253f8eaf897140d75a00` has sole parent `ef139390fb70161e460f79a201af911057da6984`, the immutable workflow pin. [Actual image-controls job 145593814541](https://github.com/edithatogo/repository-standards/actions/runs/47494294121/job/145593814541) passed policy selection, preparation, inventory and vulnerability collection on Node 24.22.1. This is historical source/image evidence, not acceptance of the reusable pipeline's Node 24.22.3 target or all vulnerabilities. The first exact target probe 47513883473 failed at npm version resolution because the two empty config paths coincided; independently checksum-verified artifact 15930381015 preserves the failure and unchanged lock. No dependency check occurred. Correct only that configuration defect. [Corrected target probe 47514030006/job 145655446368](https://github.com/edithatogo/repository-standards/actions/runs/47514030006/job/145655446368) succeeded: Node 24.22.3/npm 11.19.1, 598 selected Linux packages, no node_modules or lifecycle scripts, exact unchanged manifest/lock SHA256, audit exit 0 and zero reported advisories. Downloaded artifact 15929508840 matched SHA256 935c071cf5a294ea829b56ca8eb39a6a599ac6b96ca84f502e34d3d42cc10654; receipt SHA256 6603062c6db7602eba59e81bd741df218b96bcb9f747efb761645a4b64556498. Preserve prior source review on 24.22.1; do not relabel its metadata observations. Bind the new target check and source review hash; align the image qualification workflow with existing reusable Node pin. Add a structural regression ensuring the two image preparation paths match the reviewed target. No new permanent workflow or schedule; the disposable probe branch is not integrated. The required current-source full image and vulnerability evidence must be collected again on Node 24.22.3. No suppression, release or consumer activation. Reconcile current main 76e91844da9eeeacd773c045b7b27b0989528cd6, construct the immutable source commit, then a separate descendant changing only its workflow pin; retain the strict existing policy selector.
+
+
+## Reviewed Go dependency hold — 6 December 2026
+
+Renovate [#368](https://github.com/edithatogo/repository-standards/pull/368)
+proposes `golang.org/x/exp v0.0.0-20261204235906-32bfc6760be1` in
+the reviewed Gitleaks inputs. Exact failed head
+`95a67b72d4893ca9087dea13e517b574b2a17399` on main
+`2ef661a26849c8eef0df808146a448542cf9cc32` failed
+[policy 146092795590](https://github.com/edithatogo/repository-standards/actions/runs/47652926293/job/146092795590)
+(two errors and one failed assertion in reviewed-build/catalog
+binding; 2,009 selected, 40 existing skips) and
+[image 146092795637](https://github.com/edithatogo/repository-standards/actions/runs/47652926322/job/146092795637)
+at immutable runtime policy selection. This is intended fail-closed
+behavior, not a reason to weaken the policy or rerun it unchanged.
+
+The successful [unreviewed candidate workflow 47652926310](https://github.com/edithatogo/repository-standards/actions/runs/47652926310)
+produced artifact 15989296459 (99,427 bytes), ZIP CRC checked and
+SHA-256 `9674c1c6149a56110b639ecd806975c1c17af07c72d3423cd1846eb26a73007e`
+independently verified. Its actual closure and binary still use
+`golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa`,
+binary SHA-256 `c992bf7f0803564cc124ad8e1761f9ed67f5bc2b7587ff9cddf1338c83cb688f`.
+The existing builder consumes its source catalog rather than the edited
+reviewed go.mod. The unrelated Python/npm candidate archive 15989057038
+also matched its API digest, but cannot qualify the Go update.
+The bot change only adds a new go.mod checksum, not the module ZIP sum.
+
+The [exact upstream revision](https://github.com/golang/exp/commit/32bfc6760be1e31a807892a8b1b87f87ce282a17)
+is independently confirmed. Its [go.mod](https://github.com/golang/exp/blob/32bfc6760be1e31a807892a8b1b87f87ce282a17/go.mod)
+requires Go 1.26, x/mod v0.43.0, x/tools
+v0.53.1-0.20261126161324-9b1bd87ef490, and x/sync v0.25.0.
+Exact module content checksum acquisition from the Go checksum database
+was unavailable in the current environment. These requirements are
+not a resolved Gitleaks module closure or a vulnerability disposition.
+Retain #368 as a lead, not a qualified update. See its
+[review note](https://github.com/edithatogo/repository-standards/pull/368#issuecomment-7458118645).
+Use the existing source-catalog candidate process: independently
+acquire exact module and go.mod sums, resolve the full selected
+closure, review changed versions and dependency/source metadata,
+verify the resulting binary and fixtures, and only then promote
+the reviewed locks, catalog hashes, and immutable image source together
+through protected CI. No broad Renovate policy change, exception,
+or release authorization. The prior 200 vulnerability matches and
+runner acceptance remain separate #180 holds.

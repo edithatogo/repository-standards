@@ -120,6 +120,37 @@ release promotion is accepted. F01 credential, F03 remote stale
 rejection, F04 actual consumer dispatch, F05 release, F06 provider/model
 and remaining F07 outcome/retention gates stay open.
 
+### Native retention and dependency receiving checkpoint — 6 December 2026
+
+Central main `ee21698627c4d138fc5aad7032a15cc9a09d12fa` receives
+[#365](https://github.com/edithatogo/repository-standards/pull/365),
+Renovate [#366](https://github.com/edithatogo/repository-standards/pull/366)
+and [#367](https://github.com/edithatogo/repository-standards/pull/367).
+52 issues remain open. The [actual F07 retention rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/47654624692)
+passed exact receipt authentication, pre-upgrade backup/migration,
+verified insertion, reopen, backup and restoration of the upgraded
+store in one disposable runner. All six receiving push workflows
+passed. See the [F07 provenance and operator boundary](tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md).
+Durable private placement, independently protected anchors, off-host
+recovery, scheduled recurrence and actual outcomes remain open.
+The observed interval retains its artifact hold.
+
+Renovate #366's fuzz-builder digest was received; its native receipt
+boundary fuzzing passed. One observer run was cancelled; no failure
+or success inferred from that cancellation. The unrelated
+[#368](https://github.com/edithatogo/repository-standards/pull/368)
+Go module proposal remains held because the reviewed-lock/catalog
+and immutable image checks failed, and its green candidate actually
+rebuilt the old module version. See the
+[offline security track](tracks/offline_ai_security_rollout_20261111/index.md).
+Do not count a generic candidate success as qualification of the
+proposed dependency. No release promotion or new bot policy.
+
+F01 private estate credentials, F02 native protection/lifecycle,
+F03 remote stale-OID proof, F04 actual consumer execution, F05 release
+and F06 model/provider qualification remain held as previously
+recorded. All seven operational frontier gates remain open.
+
 ## Existing tracks (retained)
 
 - [~] **Scientific ecosystem alignment: ownership, dependencies and build qualification**
