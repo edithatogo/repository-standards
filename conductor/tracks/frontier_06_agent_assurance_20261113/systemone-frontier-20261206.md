@@ -148,3 +148,10 @@ provider/spend approval and all transport remain independently held.
 See [native run-bound synthetic evidence canary](systemone-evidence-canary-20261206.md).
 Only fixed invented bundle digest signing and read-only run-bound verification;
 no provider or owner truth, latest anchor, paid inference or dispatch authority.
+
+## D05/F03/F07 independent anchor publication rehearsal
+
+See [independent checkpoint publication](systemone-anchor-publication-20261206.md).
+Native synthetic producer provenance qualified; fixture Git expected-old CAS
+and own-attempt readback prepared. Actual independently protected external
+storage, provider CAS, approval and all transport remain held.
