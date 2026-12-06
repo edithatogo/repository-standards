@@ -44,3 +44,13 @@ Pin automation actions/hooks to reviewed immutable revisions and retain updater 
 ## Logging and security boundaries
 
 Library diagnostics use module logging; application entry points own root logging configuration. Do not log credentials or raw secret configuration/validation payloads. Authentication adapters must deny when no trusted credential verifier is supplied, revoke stale principals on failed switches and retain separate web/session integration qualification. Sensitive configuration needs authenticated encryption and explicit key custody/migration; a reversible encoding is not encryption. Preserve existing files and keys until migration is authorized and verified.
+
+## Research experiment evidence and dataset preservation
+
+For substantive research and method-qualification runs, apply the single
+[research experiment evidence standard](research-experiment-evidence-standard.md),
+coordinated in [#370](https://github.com/edithatogo/repository-standards/issues/370).
+Reuse local manifests and verification receipts; preserve eligible inputs and
+outputs with immutable Hugging Face dataset references and independently
+verified transfer receipts. Retain source rights, privacy, scientific and
+consumer acceptance gates. No automatic publication or replacement schema.

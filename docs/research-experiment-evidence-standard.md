@@ -57,6 +57,44 @@ not a second central schema to force on other consumers.
   same-bundle object use a content-version label and verified file digest;
   later record the receiving commit externally.
 
+## Dataset preservation on Hugging Face
+
+For relevant research experiments, Hugging Face is the default durable
+destination for **both eligible input datasets and derived output datasets**.
+Preservation is part of the evidence lifecycle, not optional manuscript cleanup.
+Use the existing canonical dataset repository and dataset-estate registry;
+reuse already-preserved identical source objects by exact immutable reference.
+Do not create a repository or duplicate a snapshot solely for a new attempt.
+Preserve original source bytes (Bronze), qualified derived tables and
+transformation manifests (Silver), and approved analytical results, tables
+and aggregate evidence (Gold), according to the consumer's existing storage
+contract. Small manifests, code, diagram sources and paper-claim links also
+remain versioned in Git.
+
+Each evidence reference records the dataset repository, exact commit (not a
+mutable branch or tag alone), file path, SHA-256 of original bytes, source
+edition, rights and retention disposition. For derived outputs also retain
+the originating run/attempt, pipeline and input identity; link the existing
+local manifests rather than duplicate their schemas. Maintain immutable
+historical versions, including negative or failed results when approved for
+preservation. Verify the source-specific licence, data classification and
+permitted destination visibility before a transfer; use a scoped authorised
+credential, expected-parent commit and no unreviewed overwrite. Verify
+read-back of exact remote objects and record the resulting commit and
+transfer receipt before claiming preservation. A local or expiring CI file,
+a dataset card, or an attempted upload is not durable preservation.
+
+If rights, privacy, storage or authorised write access prevent Hub storage,
+record an explicit hold and an approved alternative durable location when
+available. Do not publish restricted clinical data, identifying source
+digests, private manifests or unqualified results; use the existing withheld
+disposition and retain permitted private evidence separately. Never change
+visibility, weaken access restrictions or bypass a failed transfer. This
+requirement does not grant scientific admission, journal publication or a
+new automatic writer. The existing envelope schema and verifier remain the
+common interface; consumer-specific release manifests and transfer receipts
+supply the additional source and storage details.
+
 ## Diagrams
 
 Every material analysis pipeline should retain editable diagram source:
@@ -109,8 +147,7 @@ regeneration rather than replacing historical diagram evidence.
 
 ## Delivery and acceptance
 
-F04 owns central evidence/renderer qualification; #21 and #65 remain the
-existing governance/reproducibility issues. Initial candidate consumers:
+F04 owns central evidence/renderer qualification. [Issue #370](https://github.com/edithatogo/repository-standards/issues/370) is the canonical coordination and rollout record; #21, #65, #19 and #118 retain their existing complementary scopes. [PR #371](https://github.com/edithatogo/repository-standards/pull/371) received the single central envelope/renderer; source receipt does not complete the wider issue's rendered-export, claim-to-result, historical-witness or consumer-acceptance gates. Initial candidate consumers:
 Rare Venomics (actual public engineering qualification), OncoReg-NLP (reuse
 synthetic T15), Iatonoesis (existing experiment records), map-racma-hhs
 (existing registry/provenance and figure manifests). Check current repo state

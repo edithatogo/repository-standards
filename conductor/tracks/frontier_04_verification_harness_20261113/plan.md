@@ -99,3 +99,27 @@ See [F03 A02 native recovery](../frontier_03_managed_remediation_20261113/native
 ## 6 December — research experiment evidence contract
 
 Owner requests versioned experiment inputs, analysis pipelines, attempts and outputs for later papers, with BPMN 2.0, Mermaid and ER source diagrams. Reuse OncoReg-NLP T15 at 2f809f7da3286ce1f4dc257bd75d337543ea5bec and existing F04/two-tier lineage and research governance; no competing local experiment engine. [Standard](../../../docs/research-experiment-evidence-standard.md), [schema](../../../schemas/research-evidence-run.schema.json), [offline renderer/verifier](../../../scripts/research_evidence.py) and focused tests are a bounded central increment. Local Python 3.13.5 / fastjsonschema 2.21.2 RED import failure then 6/6 test methods passed, including tamper/withheld/missing diagram/duplicate JSON and graph cycle/identity cases. Exact tested blobs schema 2ff1768199004e1eed3ec912cf796f32fe82ea83, verifier 30895c12141120b407f42a925e98475a9b8499d8, tests 4829bb8368263dabdea8dc9f23995be5f5b81964. Full central hosted policy/receiving gate pending. Consumer rollout starts with Rare Venomics, OncoReg-NLP, Iatonoesis and map-racma-hhs; preserve their existing registries, versioned run histories, rights and scientific gates. No blanket enforcement or remote-writer activation; no claims of rollout or scientific acceptance. Refs #21 and #65. Exact pin and observed receiving evidence for every consumer remain outstanding.
+
+## 6 December — duplicate-work reconciliation and preservation requirement
+
+Canonical [issue #370](https://github.com/edithatogo/repository-standards/issues/370)
+was identified on readback. [#371](https://github.com/edithatogo/repository-standards/pull/371)
+merged at `ac97bd72f449b82c1b9b8f82e6ce9f16d0bede92`; exact policy/schema/
+verifier/test blobs remain present on current main `4bb0d01e413b74e9b60a61d2964e4ab5cbe81c9e`. Its hosted
+policy, privacy, zizmor and CodeQL checks passed; unrelated estate publication
+was skipped on the PR as intended. Inspect open PR #372 and recently merged
+#365/#367/#368/#369: no overlapping standard paths. Retention work #365/#367
+is complementary operational coverage evidence, not a second research standard.
+Do not duplicate #370, its F04 ownership, or the received v1 envelope.
+The owner additionally requires preservation of eligible input AND output
+datasets on Hugging Face with immutable object revisions, hashes and verified
+read-back. Extend the existing standard by reference from the scientific/native
+and result-contract docs. Existing source/rights/identity/attempt controls apply;
+no new writer, schema, workflow or dependency. The Rare Venomics canonical Hub
+parent remains `3f1cb8e64d8e31e7e40773441ba6266714569d05`; prior write attempt
+was denied, and the rechecked file inventory shows no new release. Keep this
+consumer's transfer explicitly held, not published. #370 remains open for
+render/export qualification, claim-to-result mapping, exact archived witnesses,
+consumer PR/receiving evidence and broader applicability. No blanket rollout
+or claim of completed preservation. This is a documentation-only follow-up;
+require current-base policy/privacy checks and normal protected integration.
