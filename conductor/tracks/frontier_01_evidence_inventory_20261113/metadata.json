@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-06",
   "dependencies": [],
   "implementation_complete": false,
   "hosted_canary_verified": false,
@@ -70,12 +70,14 @@
   "acceptance_record": "acceptance-20261114.md",
   "reconciliation_record": "../../merge-reconciliation-20261114.md",
   "latest_live_execution_receipt": {
-    "run_id": 46426817332,
-    "job_id": 141876221931,
-    "source_sha": "e3ff1926406d798fab044017b216db9d362f7d89",
+    "run_id": 47585555759,
+    "job_id": 145879984814,
+    "source_sha": "d78dbd7a8c7ed3f5f80541a629d2b4d4cb503e33",
     "status": "blocked",
     "reason": "estate_credential_unavailable",
     "inventory_collected": false,
     "publication": "skipped"
-  }
+  },
+  "lifecycle_lineage_record": "lifecycle-lineage-20261206.md",
+  "lifecycle_lineage_native_canary_verified": false
 }

@@ -9,6 +9,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-11-30.
 - [Implementation status](implementation-status.md)
 - [Acceptance evidence and remaining credential gate](acceptance-20261114.md)
 - [Execution ledger](execution-ledger-20261114.md)
+- [Bounded lifecycle lineage probe and 6 December receiving checkpoint](lifecycle-lineage-20261206.md)
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
