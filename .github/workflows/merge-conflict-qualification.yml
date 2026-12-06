@@ -42,7 +42,7 @@ concurrency:
 jobs:
   synthetic-repair:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -124,5 +124,34 @@ jobs:
         with:
           name: merge-npm-lockfile-canary-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/merge-npm-lockfile-canary.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Qualify fixed uv profile and receipt boundaries
+        run: |
+          PYTHONPATH=scripts:tests python -m unittest discover -s tests -p 'test_merge_conflict_uv_*.py' -v
+      - name: Acquire exact uv wheel without execution
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -m 700 "$RUNNER_TEMP/merge-uv-tool"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP/merge-uv-tool" LC_ALL=C \
+            curl -q --proto '=https' --tlsv1.2 --fail --silent --show-error \
+            --max-time 60 --max-filesize 26214400 \
+            --output "$RUNNER_TEMP/merge-uv-tool/uv.whl" \
+            'https://files.pythonhosted.org/packages/f3/f8/5c152350b1a6d0af019801f91a1bdeac854c33deb36275f6c934f0113cb5/uv-0.10.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl'
+          printf '%s  %s\n' '82b46db718763bf742e986ebbc7a30ca33648957a0dcad34382970b992f5e900' "$RUNNER_TEMP/merge-uv-tool/uv.whl" | sha256sum -c -
+      - name: Exercise offline uv regeneration and locked verification
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_uv_canary.py \
+            --revision "$(git rev-parse HEAD)" \
+            --tool-wheel "$RUNNER_TEMP/merge-uv-tool/uv.whl" \
+            --output "$RUNNER_TEMP/merge-uv-lockfile-canary.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: merge-uv-lockfile-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/merge-uv-lockfile-canary.json
           if-no-files-found: error
           retention-days: 30
