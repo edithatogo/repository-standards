@@ -96,3 +96,59 @@ class MetadataDiagnosticTests(unittest.TestCase):
                              'headRepository')
             prepare.assert_not_called()
             store.return_value.save.assert_not_called()
+
+    def point_recheck(self, direct_change=None, target=None, second_change=None):
+        repo, pr = fixture()
+        initial = dict(pr, baseRef=None)
+        direct = dict(initial, state='OPEN', baseRefName='main')
+        direct.update(direct_change or {})
+        second = copy.deepcopy(direct)
+        second.update(second_change or {})
+        api = FakeAPI([
+            {'user': {'repositories': connection([
+                dict(repo, pullRequests=connection([initial]))])}},
+            {'repository': dict(repo, pullRequest=direct)},
+            {'repository': dict(repo, pullRequest=second, namedTarget=target)},
+        ])
+        with self.assertRaisesRegex(ControllerError, 'incomplete_provider_metadata'):
+            discover(api, owner='owner')
+        fault = api.discovery_progress['metadata_fault']
+        self.assertEqual(fault, {'field': 'baseRef', 'problem': 'null', 'origin': 'nested_pr'})
+        return api
+
+    def test_null_base_ref_point_read_and_missing_named_target_stay_held(self):
+        api = self.point_recheck()
+        self.assertEqual(len(api.calls), 3)
+        self.assertEqual(api.discovery_progress['base_ref_recheck'],
+                         'native_ref_null_named_target_unavailable')
+        self.assertEqual(api.calls[1][1], {'owner': 'owner', 'name': 'project', 'number': 1})
+        self.assertEqual(api.calls[2][1]['qualifiedName'], 'refs/heads/main')
+
+    def test_named_target_alone_cannot_replace_null_native_ref(self):
+        api = self.point_recheck(target={'name': 'main', 'target': {'oid': 'c' * 40}})
+        self.assertEqual(api.discovery_progress['base_ref_recheck'],
+                         'native_ref_null_named_target_present')
+        self.assertEqual(len(api.calls), 3)
+        self.assertNotIn('owner/project', json.dumps(api.discovery_progress))
+        self.assertNotIn('c' * 40, json.dumps(api.discovery_progress))
+
+    def test_complete_corroborated_point_read_is_diagnostic_not_admission(self):
+        _, pr = fixture()
+        api = self.point_recheck(direct_change={'baseRef': pr['baseRef']},
+                                 target={'name': 'main', 'target': {'oid': 'c' * 40}})
+        self.assertEqual(api.discovery_progress['base_ref_recheck'],
+                         'native_ref_and_named_target_present')
+        self.assertEqual(len(api.calls), 3)
+
+    def test_point_identity_change_stops_without_a_target_read(self):
+        api = self.point_recheck(direct_change={'headRefOid': 'd' * 40})
+        self.assertEqual(api.discovery_progress['base_ref_recheck'], 'identity_changed')
+        self.assertEqual(len(api.calls), 2)
+
+    def test_target_read_drift_never_reports_corroboration(self):
+        _, pr = fixture()
+        api = self.point_recheck(direct_change={'baseRef': pr['baseRef']},
+                                 target={'name': 'main', 'target': {'oid': 'c' * 40}},
+                                 second_change={'headRefOid': 'd' * 40})
+        self.assertEqual(api.discovery_progress['base_ref_recheck'], 'identity_changed')
+        self.assertEqual(len(api.calls), 3)
