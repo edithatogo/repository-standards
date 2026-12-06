@@ -9,7 +9,8 @@ import unittest
 from merge_conflict_controller import digest
 from merge_conflict_recovery_drill import prepare_fixture_recovery
 from remediation_ledger import check_recovery, retire_recovery
-from test_merge_conflict_recovery import RecoveryPackageTests as PackageFixture, canonical, sha
+import test_merge_conflict_recovery as package_fixture
+from test_merge_conflict_recovery import canonical, sha
 from test_merge_conflict_watchdog_provider import ProviderFixture, EXPECTED, PATH
 
 NOW = '2026-12-06T02:10:00Z'
@@ -44,7 +45,7 @@ class TimedProvider(ProviderFixture):
 
 class ComposedRecoveryTests(unittest.TestCase):
     def setUp(self):
-        package = PackageFixture()
+        package = package_fixture.RecoveryPackageTests()
         self.addCleanup(package.doCleanups)
         package.setUp()
         self.package = package
@@ -172,3 +173,58 @@ class ComposedRecoveryTests(unittest.TestCase):
         self.assertEqual(self.prepare(scope='live')['disposition'], 'hold')
         self.assertEqual(self.prepare(samples + [samples[-1]])['disposition'], 'hold')
         self.assertFalse(self.database.exists())
+
+    def test_corruption_during_final_provider_read_refuses_reservation(self):
+        from merge_conflict_launch import PAYLOAD_PATHS
+        _, samples = self.samples()
+        original_get = samples[-1]['get']
+        path = self.package.previous / PAYLOAD_PATHS[0]
+
+        def corrupt_on_read(endpoint):
+            path.chmod(0o600)
+            path.write_bytes(b'changed during fresh observation')
+            path.chmod(0o400)
+            return original_get(endpoint)
+
+        samples[-1]['get'] = corrupt_on_read
+        self.assertEqual(self.prepare(samples)['disposition'], 'hold')
+        self.assertFalse(self.database.exists())
+
+    def test_committed_claim_survives_abrupt_child_process_exit(self):
+        import json
+        from pathlib import Path
+        import subprocess
+        import sys
+
+        root = Path(__file__).resolve().parents[1]
+        raw = canonical(self.package.catalogue)
+        context = dict(expected=self.expected, repository='owner/example', workflow_path=PATH,
+                       catalogue_bytes=raw.hex(), expected_catalogue_sha256=sha(raw),
+                       expected_runtime_contract_sha256=self.package.catalogue['runtime_contract_sha256'],
+                       previous_root=str(self.package.previous),
+                       qualification_bytes=self.package.receipt.hex(),
+                       database=str(self.database), claimant='primary', now=NOW, scope='synthetic')
+        script = (
+            'import json,os,sys\n'
+            'sys.path.extend(sys.argv[1:])\n'
+            'from test_merge_conflict_recovery_drill import TimedProvider, STAMPS\n'
+            'from merge_conflict_recovery_drill import prepare_fixture_recovery\n'
+            'context=json.loads(sys.stdin.read())\n'
+            'for key in ("catalogue_bytes","qualification_bytes"): '
+            'context[key]=bytes.fromhex(context[key])\n'
+            'providers=[TimedProvider(context["expected"],stamp) for stamp in STAMPS]\n'
+            'context["samples"]=[dict(get=p.get,observed_at=s,trust="valid",'
+            'permission="allowed",watchdog="healthy",heartbeat=None) '
+            'for p,s in zip(providers,STAMPS)]\n'
+            'result=prepare_fixture_recovery(**context)\n'
+            'os._exit(17 if result["disposition"]=="reserved_fixture" else 2)\n'
+        )
+        child = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', script,
+                                str(root / 'scripts'), str(root / 'tests')],
+                               input=json.dumps(context), text=True, capture_output=True,
+                               cwd=self.package.root, timeout=30)
+        self.assertEqual(child.returncode, 17, child.stderr)
+        resumed = self.prepare()
+        self.assertEqual(resumed['disposition'], 'already_reserved_fixture', resumed)
+        self.assertEqual(self.check(resumed['claim'])['disposition'], 'current_advisory_claim')
+        self.assertEqual(self.prepare(claimant='standby')['disposition'], 'hold')
