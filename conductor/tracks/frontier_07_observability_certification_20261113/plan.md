@@ -51,9 +51,15 @@ A future successful live observation and the other F07 gates are still required.
   [47649096073](https://github.com/edithatogo/repository-standards/actions/runs/47649096073).
   The authenticated interval retains an artifact hold; no historical
   unsigned observation is retroactively authenticated.
-- [ ] Bind verified receipt/member bytes and exact producer identity to
-  an approved durable private history using existing storage/recovery
-  ownership; qualify independently retained anchors and rollback/recovery.
+- [x] Bind verified receipt/member bytes and exact producer identity to
+  the existing private store (#365), then qualify native actual-input
+  retention, backed-up v1→v2 migration, close/reopen and local recovery
+  (#367; [47654624692](https://github.com/edithatogo/repository-standards/actions/runs/47654624692)).
+  Ephemeral runner scope only; one actual signed observation.
+- [ ] Authorize the actual persistent destination and retention owner;
+  retain a separately protected backup digest/identity anchor and
+  qualify independent off-host restore and stale/rollback refusal.
+  No same-store hash is sufficient as independent rollback protection.
 - [ ] Verify scheduled recurrence and backfill/gap reconciliation without
   discarding conflicts; retain per-attempt and target archive evidence.
 - [ ] Measure independent real repair/outcome labels, time/compute/cost
