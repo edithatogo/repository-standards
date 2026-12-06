@@ -107,9 +107,12 @@ at `0f134304e93a3d11b28d61dd8f4eeddeef990543`. Full-history
 PR scan passed with zero blocking, 28 advisories, one reviewed
 nonidentifier, 416/633 scanned and 217 skipped, coverage incomplete.
 All applicable PR checks and independent review passed. Actual
-receiving-main quality, privacy and coverage workflows remain to
-be observed before closing #6. LaTeX current-main compile and
-scheduled privacy checks succeeded. The shared offline image remains
+receiving-main quality, privacy and coverage workflows all passed;
+11 successful checks and two event-dependent skips. LaTeX current-main
+all 12 observed checks succeeded, including scheduled privacy.
+[#6 closed as completed](https://github.com/edithatogo/repository-standards/issues/6#issuecomment-7457436871)
+for the bounded workflow acceptance only; selected-scope privacy
+coverage and wider document/runner acceptance remain open. The shared offline image remains
 unqualified for release (59 high matches require review).
 
 No whole-estate gate, writer, model admission, persistent storage or

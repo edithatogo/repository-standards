@@ -187,3 +187,24 @@ receiving main; all applicable PR checks and independent review passed.
 Receiving privacy, compilation, verification and coverage remain
 separate actual execution gates. No closure of #6 or estate-wide privacy
 rollout until the relevant receiving evidence is reconciled.
+
+## Actual receiving template closure — 6 December 2026
+
+Typst receiving main `0f134304e93a3d11b28d61dd8f4eeddeef990543`
+passed all three push workflows: [quality gates 47649341446](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341446),
+[maintenance and coverage 47649341088](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341088)
+and [privacy 47649341073](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341073).
+Eleven observed check records succeeded, two event-dependent checks
+were skipped (not counted as executed). Actual receiving full-history
+privacy repeated the candidate's 0 blocking, 28 advisory, 1 reviewed
+nonidentifier, 416/633 scanned, 217 skipped, coverage incomplete.
+All four compile profiles and repository verification passed.
+The exact central action pin and full-history mode were read back.
+
+LaTeX current main `7b074b88a2aaab1a67a77cfd1cbed9dbee2c34fd`
+has 12 successful observed check records and current scheduled
+[privacy 47645283930](https://github.com/edithatogo/unimelb-thesis-template-latex/actions/runs/47645283930)
+passed. All six bounded workflow verification acceptance criteria
+are now marked complete and [central #6](https://github.com/edithatogo/repository-standards/issues/6#issuecomment-7457436871)
+closed as completed. This does not close broader document, privacy
+coverage, offline release or estate rollout requirements.
