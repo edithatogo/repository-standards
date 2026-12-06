@@ -1,5 +1,13 @@
 # Execution plan — Agent harness, context and change safety
 
+## 6 December 2026 — System One frontier increment
+
+See [System One frontier extension](systemone-frontier-20261206.md).
+Prefer d1.3-ultra as the hosted candidate, with predecessor and deterministic
+comparators; retain the existing local-only PR contract and all admission,
+egress, spend, evidence and writer gates. D01 is offline contract source only;
+D02–D10 remain staged acceptance increments, not operational activation.
+
 ## 5 December 2026 — proposed local PR automation increment
 
 See the [local PR automation handoff](local-ai-pr-review-20261205.md). It extends
