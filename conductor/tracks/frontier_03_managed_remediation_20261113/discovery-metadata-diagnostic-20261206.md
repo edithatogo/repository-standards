@@ -26,3 +26,28 @@ an incomplete queue to clear the gate. Use the resulting bounded diagnostic to
 decide the next verified remediation. Exact-head qualification and independent
 review remain required. No new credentials, provider calls, permissions,
 release, model execution or remote writer.
+
+## Exact live finding and bounded readback
+
+Diagnostic head daabb2c6051f6ec21cd5d8a9286aade289c9dcc4 passed all six
+regressions and 1686 of 1725 policy tests (39 existing skips) in run
+47606723224. Live run 47606723258 artifact 15969617615 was downloaded;
+actual ZIP size 5008 and SHA-256
+b53ab8c57d4e4d89f59805b12b91645512adc0e8fcbfce283e217baa79b7a9da
+match provider metadata. It identifies baseRef=null in an initial nested PR
+row, with eight repository responses, no page reduction, incomplete coverage,
+no results, no rollout and no queue publication. The separate immutable
+queue load succeeded. This establishes the deficient field, not branch deletion.
+
+Test-only head dacf8eee4f54461c78a957c576e777e490d1c70d reproduced five
+readback gaps (one failure, four errors; 1730 tests and 39 existing skips) in
+policy run 47607121367 job 145948165367. Two bounded read-only point queries
+now distinguish whether the exact open PR still has a null baseRef and
+whether the qualified named target is visible, while rejecting changed
+repository/PR/head/base metadata and changed confirmation. The shared API
+request, byte and time budgets apply. This remains diagnostic only: an
+unavailable named target does not prove deletion, a same-name ref does not
+substitute for a missing native binding, and even a complete corroborated
+point read does not admit the original incomplete inventory. No data values,
+repository/PR identifiers, branch names or hashes are emitted by the recheck.
+All existing refusal and publication gates remain unchanged.

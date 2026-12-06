@@ -263,6 +263,74 @@ def _metadata_fault(repository, pr):
     return {'field': 'unknown', 'problem': 'unclassified'}
 
 
+def _base_ref_recheck(api, repository, pr):
+    """Bounded diagnostic-only readback of an explicitly null native baseRef.
+
+    The independently named ref is not a substitute for the PR's native
+    binding (it could have been recreated). Even complete corroboration
+    leaves the original incomplete inventory refused in this increment.
+    """
+    repo_keys = ('databaseId', 'nameWithOwner', 'isPrivate', 'isArchived')
+    extras = ('state', 'baseRefName')
+    try:
+        owner, name = require_repo(repository['nameWithOwner']).split('/')
+        number = pr['number']
+        if type(number) is not int or number < 1:
+            return 'invalid_point_metadata'
+        require_sha(pr['headRefOid'])
+        require_sha(pr['baseRefOid'])
+        require_sha(pr['headRef']['target']['oid'])
+        if type(pr['headRepository']['databaseId']) is not int or pr['headRepository']['databaseId'] < 1:
+            return 'invalid_point_metadata'
+        repo_identity = canonical({key: repository[key] for key in repo_keys})
+        initial_identity = canonical({key: value for key, value in pr.items() if key != 'baseRef'})
+        variables = {'owner': owner, 'name': name, 'number': number}
+        point_fields = ' pullRequest(number:$number){' + PR_FIELDS + ' state baseRefName}'
+        query = ('query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){'
+                 + REPO_FIELDS + point_fields + '}}')
+        point = api.graphql(query, variables)['repository']
+        direct = point['pullRequest']
+        if (canonical({key: point[key] for key in repo_keys}) != repo_identity
+                or direct['state'] != 'OPEN'
+                or canonical({key: value for key, value in direct.items()
+                              if key != 'baseRef' and key not in extras}) != initial_identity):
+            return 'identity_changed'
+        # GraphQL variables bind the qualified ref; never interpolate a
+        # provider-supplied branch into a query or a transport URL.
+        base_name = direct['baseRefName']
+        if (type(base_name) is not str or not 1 <= len(base_name) <= 255
+                or not re.fullmatch(r'[A-Za-z0-9_./-]+', base_name)
+                or '..' in base_name
+                or any(not part or part.startswith('.') or part.endswith('.lock')
+                       for part in base_name.split('/'))
+                or base_name.endswith('.')):
+            return 'invalid_point_metadata'
+        query = ('query($owner:String!,$name:String!,$number:Int!,$qualifiedName:String!){'
+                 'repository(owner:$owner,name:$name){' + REPO_FIELDS + point_fields
+                 + ' namedTarget:ref(qualifiedName:$qualifiedName){name target{oid}}}}')
+        confirmation = api.graphql(query, {**variables, 'qualifiedName': 'refs/heads/' + base_name})['repository']
+        if (canonical({key: confirmation[key] for key in repo_keys}) != repo_identity
+                or canonical(confirmation['pullRequest']) != canonical(direct)):
+            return 'identity_changed'
+        target = confirmation['namedTarget']
+        if target is None:
+            return ('native_ref_null_named_target_unavailable' if direct['baseRef'] is None
+                    else 'named_target_inconsistent')
+        if target['name'] != base_name:
+            return 'named_target_inconsistent'
+        target_sha = require_sha(target['target']['oid'])
+        if direct['baseRef'] is None:
+            return 'native_ref_null_named_target_present'
+        normalized = normalize(point, direct)
+        return ('native_ref_and_named_target_present'
+                if normalized['base_ref'] == base_name and normalized['base_sha'] == target_sha
+                else 'named_target_inconsistent')
+    except TransportError:
+        return 'recheck_unavailable'
+    except (ControllerError, KeyError, TypeError, ValueError, AttributeError):
+        return 'invalid_point_metadata'
+
+
 def _pull_pages(api, repository, first=None):
     owner, name = require_repo(repository['nameWithOwner']).split('/')
     cursor, seen, observations, numbers = None, set(), [], set()
@@ -284,8 +352,10 @@ def _pull_pages(api, repository, first=None):
                 row = normalize(repository, node)
             except ControllerError as error:
                 if str(error) == 'incomplete_provider_metadata':
-                    api.discovery_progress['metadata_fault'] = {
-                        **_metadata_fault(repository, node), 'origin': origin}
+                    fault = _metadata_fault(repository, node)
+                    api.discovery_progress['metadata_fault'] = {**fault, 'origin': origin}
+                    if fault == {'field': 'baseRef', 'problem': 'null'}:
+                        api.discovery_progress['base_ref_recheck'] = _base_ref_recheck(api, repository, node)
                 raise
             if row['number'] in numbers:
                 raise ControllerError('duplicate_pull_request')
