@@ -33,6 +33,8 @@ jobs:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      archive-digest: ${{ steps.coverage_archive.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -61,9 +63,29 @@ jobs:
             --target-workflow-only "${window[@]}" \
             > "$RUNNER_TEMP/inventory-coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: coverage_archive
         if: always()
         with:
           name: inventory-coverage-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/inventory-coverage.json
           retention-days: 30
           if-no-files-found: error
+
+  attest:
+    if: >-
+      always() && !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.coverage.result == 'success' || needs.coverage.result == 'failure') &&
+      needs.coverage.outputs.archive-digest != ''
+    needs: coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.coverage.outputs.archive-digest }}
+          subject-name: inventory-coverage-${{ github.run_id }}-${{ github.run_attempt }}.zip
+          create-storage-record: false
