@@ -1,248 +1,145 @@
 #!/usr/bin/env python3
-"""Deterministic-first PR/CI reconciler backed by repository-standards core."""
+"""Read-only local operator view of the existing public F03 proposal queue.
 
+No consumer checkout, package execution, candidate preparation, local retry
+ledger, queue mutation, model or PR publication. Existing F03 workers retain
+all preparation and attempt ownership; this view cannot grant a dispatch.
+"""
+
+import argparse
 import json
-import subprocess
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
+import os
+import re
 
-STANDARDS_SCRIPTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(STANDARDS_SCRIPTS))
-from merge_conflict_controller import (
-    HOLD_LABELS,
-    MAX_ATTEMPTS,
-    MAX_PASSES,
-    require_repo,
-)
+import merge_conflict_github as github
+from merge_conflict_controller import (ControllerError, MAX_ATTEMPTS, PREPARED,
+                                       disposition, operation_key, require_repo,
+                                       require_sha, validate_state)
 
-STATE_PATH = Path("/var/lib/hermesagent/hermes/state/reconcile_state.json")
-REPOS_DIR = Path("/Volume1/AppData/hermesagent/repos")
-LOCKFILES = {"uv.lock", "pnpm-lock.yaml", "package-lock.json", "Cargo.lock"}
+OWNER = 'edithatogo'
 
 
-def run(cmd, cwd=None, check=True):
-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check)
+class ReadOnlyAPI(github.API):
+    """Constrain the existing transport to native metadata reads."""
+
+    def request(self, method, path, payload=None, *, read_only_graphql=False):
+        if not ((method == 'GET' and payload is None and read_only_graphql is False)
+                or (method == 'POST' and path == '/graphql' and read_only_graphql is True
+                    and type(payload) is dict and set(payload) == {'query', 'variables'}
+                    and type(payload['query']) is str
+                    and re.match(r'\s*(?:query(?=[\s({])|\{)', payload['query']))):
+            raise ControllerError('local_writer_refused')
+        return super().request(method, path, payload, read_only_graphql=read_only_graphql)
 
 
-def load_state():
-    if STATE_PATH.exists():
-        return json.loads(STATE_PATH.read_text())
-    return {"items": {}, "rule_stats": {}}
+def _report(status='hold', reason='local_observation_unavailable', **extra):
+    return {'schema_version': 1, 'scope': 'public_local_advisory', 'disposition': status,
+            'reason': reason, 'items': [], 'queue_commit': None, 'policy_sha256': None,
+            'preparation_attempts': 0, 'write_authorized': False, 'merge_authorized': False,
+            'execute_authorized': False, 'inference_authorized': False,
+            'consumer_suite_verified': False, 'freshness_verified': False,
+            'queue_write_authorized': False, **extra}
 
 
-def save_state(state):
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(state, indent=2, sort_keys=True))
+def _repo_name(value):
+    name = require_repo(value)
+    if name.split('/')[0].casefold() != OWNER:
+        raise ControllerError('local_scope_refused')
+    return name
 
 
-def record_rule(state, rule, ok):
-    st = state["rule_stats"].setdefault(rule, {"ok": 0, "fail": 0})
-    st["ok" if ok else "fail"] += 1
+def inspect_queue(repositories, state, *, queue_commit, policy_digest):
+    """Project the canonical eligibility and exact recorded operation history.
+
+    A provider observation and immutable queue read are not an atomic snapshot.
+    No route is an authorization or a substitute for fresh central revalidation.
+    Never mutate, prune, increment or save the caller's existing queue.
+    """
+    try:
+        validate_state(state)
+        if (type(repositories) is not list or len(repositories) > github.MAX_REPOSITORIES
+                or type(policy_digest) is not str or not re.fullmatch(r'[0-9a-f]{64}', policy_digest)):
+            raise ControllerError('invalid_local_context')
+        if queue_commit is not None:
+            require_sha(queue_commit)
+        elif state['items']:
+            raise ControllerError('queue_identity_missing')
+        items, identities, names = [], set(), set()
+        for repo in repositories:
+            github._isolated_inventory(repo, OWNER)
+            identity = repo['databaseId']
+            name = repo['nameWithOwner']
+            if identity in identities or name.casefold() in names or repo['unavailable_targets']:
+                raise ControllerError('local_inventory_incomplete')
+            identities.add(identity)
+            names.add(name.casefold())
+            for row in repo['observations']:
+                status, reason = disposition(row)
+                key = operation_key(row, policy_digest)
+                previous = state['items'].get(key)
+                attempts = None if queue_commit is None else previous['attempts'] if previous else 0
+                if status == 'prepare':
+                    if queue_commit is None:
+                        status, reason = 'hold_queue_unobserved', 'queue_identity_missing'
+                    elif previous and (previous.get('prepared_result') or (
+                            previous['status'] in PREPARED and disposition(previous['snapshot'])[0] == 'prepare')):
+                        status, reason = 'inspect_recorded_result', 'central_revalidation_required'
+                    elif attempts >= MAX_ATTEMPTS:
+                        status, reason = 'hold_attempt_budget', 'attempt_budget'
+                    else:
+                        status, reason = 'central_preparation_required', 'central_revalidation_required'
+                items.append({'repository': name, 'repository_id': identity, 'number': row['number'],
+                              'head_sha': row['head_sha'], 'base_sha': row['base_sha'],
+                              'operation_key': key, 'recorded_attempts': attempts,
+                              'route': status, 'reason': reason})
+                if len(items) > github.MAX_PRS:
+                    raise ControllerError('local_inventory_budget')
+        return _report('observed', 'advisory_only', queue_commit=queue_commit,
+                       policy_sha256=policy_digest,
+                       items=sorted(items, key=lambda row: (row['repository'], row['number'])))
+    except (ControllerError, ValueError, KeyError, TypeError, AttributeError, OSError, RecursionError):
+        return _report()
 
 
-def ranked_rules(state):
-    """Self-improvement heuristic: order deterministic rules by historical success rate."""
-    defaults = ["clean_merge", "lockfile_regen", "ruff_format"]
-
-    def score(r):
-        st = state.get("rule_stats", {}).get(r, {"ok": 1, "fail": 0})
-        return (st["ok"] + 1) / (st["ok"] + st["fail"] + 2)
-
-    return sorted(defaults, key=score, reverse=True)
-
-
-def should_skip(state, key, head_sha, labels):
-    if any(l in HOLD_LABELS for l in labels):
-        return True, "held_label"
-    entry = state["items"].get(key)
-    if (
-        entry
-        and entry.get("head_sha") == head_sha
-        and entry.get("attempts", 0) >= MAX_ATTEMPTS
-    ):
-        return True, "max_attempts_reached"
-    return False, None
+def collect(api, *, repository=None, owner=None):
+    """Reuse existing native discovery and immutable central queue loading only."""
+    try:
+        if (repository is None) == (owner is None) or (owner is not None and owner != OWNER):
+            raise ControllerError('local_scope_refused')
+        if repository is not None:
+            _repo_name(repository)
+        rows = github.discover(api, repository=repository, owner=owner, account_unavailable=True)
+        if repository is not None and (len(rows) != 1 or
+                rows[0]['nameWithOwner'].casefold() != repository.casefold()):
+            raise ControllerError('local_scope_refused')
+        store = github.QueueStore(api, github.CENTRAL)
+        state = store.load()
+        return inspect_queue(rows, state, queue_commit=store.head,
+                             policy_digest=github.source_identity())
+    except (ControllerError, OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return _report()
 
 
-def bump_attempt(state, key, head_sha, outcome):
-    entry = state["items"].get(key, {})
-    attempts = (
-        (entry.get("attempts", 0) + 1) if entry.get("head_sha") == head_sha else 1
-    )
-    state["items"][key] = {
-        "head_sha": head_sha,
-        "attempts": attempts,
-        "outcome": outcome,
-        "updated_at": datetime.now(timezone.utc).isoformat(),  # noqa: UP017,
-    }
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    scope = parser.add_mutually_exclusive_group(required=True)
+    scope.add_argument('--repository', help='Explicit public repository owned by edithatogo')
+    scope.add_argument('--public-owner', choices=[OWNER])
+    parser.add_argument('--dry-run', action='store_true', help='Compatibility flag; all invocations are read-only')
+    args = parser.parse_args(argv)
+    if args.repository:
+        try:
+            _repo_name(args.repository)
+        except ControllerError:
+            parser.error('repository must be in the explicit public owner scope')
+    try:
+        result = collect(ReadOnlyAPI(os.environ.get('GH_TOKEN', '')), repository=args.repository,
+                         owner=args.public_owner)
+    except (ControllerError, ValueError, OSError):
+        result = _report()
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    return 0 if result['disposition'] == 'observed' else 2
 
 
-def ensure_repo(repo):
-    require_repo(repo)
-    dst = REPOS_DIR / repo.split("/")[1]
-    if not (dst / ".git").is_dir():
-        run(["gh", "repo", "clone", repo, str(dst)])
-    else:
-        run(["git", "fetch", "--all", "--prune"], cwd=dst)
-    return dst
-
-
-def run_repo_tests(repo_dir):
-    if (repo_dir / "pyproject.toml").exists() and (repo_dir / "tests").is_dir():
-        r = run(["uv", "run", "--frozen", "pytest", "-q"], cwd=repo_dir, check=False)
-        return r.returncode == 0, r.stderr[-400:]
-    if (repo_dir / "package.json").exists():
-        r = run(["pnpm", "test", "--if-present"], cwd=repo_dir, check=False)
-        return r.returncode == 0, r.stderr[-400:]
-    if (repo_dir / "Cargo.toml").exists():
-        r = run(["cargo", "test", "--quiet"], cwd=repo_dir, check=False)
-        return r.returncode == 0, r.stderr[-400:]
-    return True, "no_local_suite"
-
-
-def try_deterministic_pr(state, repo, pr):
-    """Bounded deterministic merge/lockfile/format reconciliation (max MAX_PASSES)."""
-    branch = pr["headRefName"]
-    base = pr["baseRefName"]
-    if branch in {"main", "master", "production"}:
-        return False, "protected_branch"
-    repo_dir = ensure_repo(repo)
-    run(["git", "checkout", "-B", branch, f"origin/{branch}"], cwd=repo_dir)
-
-    for _pass in range(MAX_PASSES):
-        m = run(
-            ["git", "merge", "--no-edit", f"origin/{base}"], cwd=repo_dir, check=False
-        )
-        if m.returncode == 0:
-            record_rule(state, "clean_merge", True)
-            ok, msg = run_repo_tests(repo_dir)
-            if ok:
-                run(["git", "push", "origin", branch], cwd=repo_dir)
-                return True, "clean_merge"
-            return False, f"tests_failed_after_merge: {msg}"
-
-        conflicts = set(
-            run(
-                ["git", "diff", "--name-only", "--diff-filter=U"], cwd=repo_dir
-            ).stdout.splitlines()
-        )
-        if conflicts and conflicts.issubset(LOCKFILES):
-            for lf in conflicts:
-                run(["git", "checkout", "--theirs", lf], cwd=repo_dir)
-                if lf == "uv.lock":
-                    run(["uv", "lock"], cwd=repo_dir, check=False)
-                elif lf == "pnpm-lock.yaml":
-                    run(
-                        ["pnpm", "install", "--lockfile-only"],
-                        cwd=repo_dir,
-                        check=False,
-                    )
-                elif lf == "Cargo.lock":
-                    run(["cargo", "generate-lockfile"], cwd=repo_dir, check=False)
-            run(["git", "add", *conflicts], cwd=repo_dir)
-            run(["git", "commit", "--no-edit"], cwd=repo_dir)
-            record_rule(state, "lockfile_regen", True)
-            ok, msg = run_repo_tests(repo_dir)
-            if ok:
-                run(["git", "push", "origin", branch], cwd=repo_dir)
-                return True, "lockfile_regen"
-            return False, f"tests_failed_after_lockfile: {msg}"
-
-        run(["git", "merge", "--abort"], cwd=repo_dir, check=False)
-        record_rule(state, "clean_merge", False)
-        break
-    return False, "code_conflict_requires_ai"
-
-
-def self_test():
-    st = {
-        "items": {},
-        "rule_stats": {
-            "lockfile_regen": {"ok": 5, "fail": 1},
-            "clean_merge": {"ok": 1, "fail": 3},
-        },
-    }
-    assert ranked_rules(st)[0] == "lockfile_regen"
-    assert should_skip(st, "r#1", "a" * 40, ["hold"]) == (True, "held_label")
-    bump_attempt(st, "r#2", "b" * 40, "fail")
-    assert should_skip(st, "r#2", "b" * 40, []) == (False, None)
-    bump_attempt(st, "r#2", "b" * 40, "fail")
-    assert should_skip(st, "r#2", "b" * 40, []) == (True, "max_attempts_reached")
-    assert should_skip(st, "r#2", "c" * 40, []) == (False, None)
-    print("SELF_TEST_OK")
-
-
-def main():
-    if "--self-test" in sys.argv:
-        return self_test()
-    state = load_state()
-    repos = run(
-        [
-            "gh",
-            "repo",
-            "list",
-            "edithatogo",
-            "--no-archived",
-            "--limit",
-            "50",
-            "--json",
-            "nameWithOwner",
-            "-q",
-            ".[].nameWithOwner",
-        ]
-    ).stdout.splitlines()
-    agent_items = []
-    pr_budget = 2
-
-    for repo in repos:
-        if pr_budget <= 0:
-            break
-        prs_raw = run(
-            [
-                "gh",
-                "pr",
-                "list",
-                "-R",
-                repo,
-                "--state",
-                "open",
-                "--json",
-                "number,title,headRefName,baseRefName,headRefOid,mergeable,labels,url",
-            ],
-            check=False,
-        ).stdout
-        if not prs_raw:
-            continue
-        for pr in json.loads(prs_raw):
-            if pr_budget <= 0:
-                break
-            if pr.get("mergeable") != "CONFLICTING":
-                continue
-            num = pr["number"]
-            key = f"{repo}#pr-{num}"
-            labels = [l["name"] for l in pr.get("labels", [])]
-            skip, _ = should_skip(state, key, pr["headRefOid"], labels)
-            if skip:
-                continue
-            pr_budget -= 1
-            if "--dry-run" in sys.argv:
-                agent_items.append(
-                    f"DRY_RUN PR {key} ({pr.get('headRefName')} -> {pr.get('baseRefName')}): {pr.get('title')} | {pr.get('url')}"
-                )
-                continue
-            ok, detail = try_deterministic_pr(state, repo, pr)
-            bump_attempt(state, key, pr["headRefOid"], detail)
-            if not ok:
-                agent_items.append(
-                    f"AGENT_REQUIRED {key} ({detail}): {pr.get('title')} | {pr.get('url')}"
-                )
-
-    if "--dry-run" not in sys.argv:
-        save_state(state)
-    if agent_items:
-        print("\n".join(agent_items))
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    raise SystemExit(main())

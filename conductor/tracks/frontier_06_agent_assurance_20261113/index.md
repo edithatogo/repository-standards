@@ -4,6 +4,8 @@ Status: **Containment and MiniLM load-only qualification received; inference and
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [System One frontier extension (6 December)](systemone-frontier-20261206.md)
+- [Local reconciler reception and remaining execution gates](../frontier_03_managed_remediation_20261113/local-reconciler-reception-20261206.md)
 - [Free hosted inference and runner-local fallback](free-router-fallback-20261204.md)
 - [Track metadata](metadata.json)
 - [Synthetic runtime preflight](synthetic-runtime-preflight.md)
