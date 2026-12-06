@@ -331,7 +331,52 @@ def _base_ref_recheck(api, repository, pr):
         return 'invalid_point_metadata'
 
 
-def _pull_pages(api, repository, first=None):
+UNAVAILABLE_BASE_EVIDENCE = 'native_ref_null_named_target_unavailable'
+
+
+def _unavailable_target_record(repository, pr):
+    """Account for one corroborated unavailable ref, never fabricate a snapshot.
+
+    Called only after the native PR and named-ref readbacks agree. Other
+    malformed or ambiguous fields cannot become an enumerated exception.
+    The record intentionally lacks head/base pair and operation-key fields.
+    """
+    def positive(value):
+        return type(value) is int and 0 < value < 2**63
+
+    try:
+        labels = pr['labels']
+        if (pr['baseRef'] is not None
+                or not all(positive(value) for value in
+                           (repository['databaseId'], pr['number'],
+                            pr['headRepository']['databaseId']))
+                or type(repository['isPrivate']) is not bool
+                or repository['isArchived'] is not False
+                or type(pr['isDraft']) is not bool
+                or type(labels['nodes']) is not list
+                or len(labels['nodes']) > 50
+                or labels['pageInfo']['hasNextPage'] is not False
+                or any(type(label) is not dict or type(label.get('name')) is not str
+                       or not label['name'] for label in labels['nodes'])
+                or pr['mergeable'] not in ('CONFLICTING', 'MERGEABLE', 'UNKNOWN')
+                or pr['mergeStateStatus'] not in ('BEHIND', 'BLOCKED', 'CLEAN', 'DIRTY',
+                                                  'DRAFT', 'HAS_HOOKS', 'UNKNOWN', 'UNSTABLE')
+                or pr['reviewDecision'] not in (None, 'APPROVED', 'CHANGES_REQUESTED',
+                                                 'REVIEW_REQUIRED')):
+            raise ControllerError('unavailable_target_metadata_invalid')
+        head = require_sha(pr['headRefOid'])
+        if require_sha(pr['headRef']['target']['oid']) != head:
+            raise ControllerError('unavailable_target_head_stale')
+        require_sha(pr['baseRefOid'])
+        return {'repository': require_repo(repository['nameWithOwner']),
+                'repository_id': repository['databaseId'], 'number': pr['number'],
+                'status': 'held', 'reason': 'base_reference_unavailable',
+                'reference_evidence': UNAVAILABLE_BASE_EVIDENCE}
+    except (KeyError, TypeError, AttributeError):
+        raise ControllerError('unavailable_target_metadata_invalid') from None
+
+
+def _pull_pages(api, repository, first=None, *, unavailable_targets=None):
     owner, name = require_repo(repository['nameWithOwner']).split('/')
     cursor, seen, observations, numbers = None, set(), [], set()
     while True:
@@ -348,27 +393,51 @@ def _pull_pages(api, repository, first=None):
             connection = data['repository']['pullRequests']
         nodes, cursor = _connection(connection, seen)
         for node in nodes:
+            unavailable = False
             try:
                 row = normalize(repository, node)
             except ControllerError as error:
+                corroboration = None
                 if str(error) == 'incomplete_provider_metadata':
                     fault = _metadata_fault(repository, node)
                     api.discovery_progress['metadata_fault'] = {**fault, 'origin': origin}
                     if fault == {'field': 'baseRef', 'problem': 'null'}:
-                        api.discovery_progress['base_ref_recheck'] = _base_ref_recheck(api, repository, node)
-                raise
+                        corroboration = _base_ref_recheck(api, repository, node)
+                        api.discovery_progress['base_ref_recheck'] = corroboration
+                if unavailable_targets is None or corroboration != UNAVAILABLE_BASE_EVIDENCE:
+                    raise
+                row = _unavailable_target_record(repository, node)
+                unavailable = True
             if row['number'] in numbers:
                 raise ControllerError('duplicate_pull_request')
             numbers.add(row['number'])
-            observations.append(row)
-            if len(observations) > MAX_PRS:
+            if unavailable:
+                unavailable_targets.append(row)
+            else:
+                observations.append(row)
+            if len(numbers) > MAX_PRS:
                 raise ControllerError('pull_request_budget')
         if cursor is None:
             return observations
 
 
-def discover(api, *, repository=None, owner=None):
-    """No search endpoint or 1,000-search-result assumption. All pages accounted."""
+def discover(api, *, repository=None, owner=None, account_unavailable=False):
+    """Enumerate the requested scope; strict callers require full snapshots.
+
+    Explicit accounting mode separates corroborated unavailable references
+    from normal observations. It does not confer repair-snapshot coverage,
+    eligibility, or permission to prune/publish. All other failures hold.
+    """
+    if type(account_unavailable) is not bool:
+        raise ControllerError('invalid_discovery_accounting_mode')
+
+    def pull_observations(repo, first=None):
+        unavailable = [] if account_unavailable else None
+        rows = _pull_pages(api, repo, first, unavailable_targets=unavailable)
+        if account_unavailable:
+            repo['unavailable_targets'] = unavailable
+        return rows
+
     if repository is not None:
         org, name = require_repo(repository).split('/')
         data = api.graphql('query($owner:String!,$name:String!){repository(owner:$owner,name:$name){'
@@ -376,7 +445,7 @@ def discover(api, *, repository=None, owner=None):
         repo = data['repository']
         if not repo or repo['nameWithOwner'].casefold() != repository.casefold():
             raise ControllerError('repository_unavailable')
-        repo['observations'] = _pull_pages(api, repo)
+        repo['observations'] = pull_observations(repo)
         return [repo]
     if type(owner) is not str or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9-]{0,38}', owner):
         raise ControllerError('invalid_owner')
@@ -398,8 +467,13 @@ def discover(api, *, repository=None, owner=None):
                 raise ControllerError('repository_scope_mismatch')
             ids.add(repo['databaseId'])
             first = repo.pop('pullRequests')
-            repo['observations'] = [] if repo['isArchived'] else _pull_pages(api, repo, first)
-            total += len(repo['observations'])
+            if repo['isArchived']:
+                repo['observations'] = []
+                if account_unavailable:
+                    repo['unavailable_targets'] = []
+            else:
+                repo['observations'] = pull_observations(repo, first)
+            total += len(repo['observations']) + len(repo.get('unavailable_targets', []))
             repos.append(repo)
             if len(repos) > MAX_REPOSITORIES or total > MAX_PRS:
                 raise ControllerError('discovery_budget')
@@ -706,7 +780,9 @@ def _run(args):
     created_output = False
     api = None
     report = {'schema_version': 1, 'scope': 'repository' if args.repository else 'public_owner',
-              'coverage_complete': False, 'private_estate_coverage': False,
+              'coverage_complete': False, 'enumeration_complete': False,
+              'private_estate_coverage': False, 'unavailable_targets': [],
+              'unavailable_target_count': None,
               'write_authorized': False, 'merge_authorized': False, 'model_execution': False,
               'results': [], 'rollout': [], 'queue_commit': None}
     try:
@@ -725,9 +801,24 @@ def _run(args):
         store = QueueStore(api, CENTRAL) if args.persist_public_queue else None
         state = store.load() if store else empty_state()
         policy_digest = source_identity()
-        repositories = discover(api, repository=args.repository, owner=args.public_owner)
-        report['repositories_observed'] = len(repositories)
-        report['open_prs_observed'] = sum(len(repo['observations']) for repo in repositories)
+        repositories = discover(api, repository=args.repository, owner=args.public_owner,
+                                account_unavailable=True)
+        if args.public_owner and any(repo['isPrivate'] is not False for repo in repositories):
+            raise ControllerError('private_public_report_refused')
+        unavailable = [row for repo in repositories for row in repo.get('unavailable_targets', [])]
+        unavailable.sort(key=lambda row: (row['repository_id'], row['number']))
+        snapshots = sum(len(repo['observations']) for repo in repositories)
+        report.update(enumeration_complete=True, repositories_observed=len(repositories),
+                      archived_repositories_observed=sum(repo['isArchived'] for repo in repositories),
+                      open_prs_observed=snapshots + len(unavailable),
+                      repair_snapshots_observed=snapshots,
+                      unavailable_targets=unavailable,
+                      unavailable_target_count=len(unavailable))
+        # A fully enumerated, corroborated held PR is not a full repair
+        # snapshot. Preserve the original preparation/publication gate, and
+        # leave the entire prior queue (including uncharged history) intact.
+        if unavailable:
+            raise ControllerError('repair_snapshot_coverage_incomplete')
         report['coverage_complete'] = True
         if store:
             # Regenerate only obsolete, unattempted observations. Charged attempts
@@ -810,7 +901,10 @@ def _run(args):
     counts = {}
     for item in report['results']:
         counts[item['status']] = counts.get(item['status'], 0) + 1
-    print(json.dumps({'coverage_complete': report['coverage_complete'], 'counts': counts,
+    print(json.dumps({'coverage_complete': report['coverage_complete'],
+                      'enumeration_complete': report['enumeration_complete'],
+                      'unavailable_target_count': report['unavailable_target_count'],
+                      'counts': counts,
                       'error': report.get('error'), 'http_status': report.get('http_status'),
                       'api_requests': report.get('api_requests'), 'queue_commit': report['queue_commit']}))
     return 0 if report['coverage_complete'] else 2

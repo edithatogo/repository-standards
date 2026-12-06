@@ -51,3 +51,45 @@ substitute for a missing native binding, and even a complete corroborated
 point read does not admit the original incomplete inventory. No data values,
 repository/PR identifiers, branch names or hashes are emitted by the recheck.
 All existing refusal and publication gates remain unchanged.
+
+## Separate enumeration from repair-snapshot coverage
+
+The eleven diagnostic/recheck tests passed at 024de5248752fc4dade009bc147bf7adc9ed51d4
+(policy 47607339070: 1730 tests, 1691 passed, 39 existing skips). The live
+readback artifact 15969518917 (5050 bytes, SHA-256
+969028a9bb8c96cf780746367c5ae48fa8d6fb0c015642171be23cd64ad95786) corroborates
+native_ref_null_named_target_unavailable on the exact observed open PR,
+not definitive deletion. Queue integrity was independent and passed.
+
+An explicitly null native base ref, stable exact point reads and absent
+named target are now the sole exceptional census disposition. Require
+valid remaining metadata, complete labels, exact head readback and a valid
+historic base SHA; never synthesize a current base, operation identity or
+repair snapshot. A separate held record retains only scoped repository
+identity, PR number, fixed reason and corroboration code. Public owner
+reports contain only public owned repository identifiers; diagnostics remain
+source-free. The duplicate and PR budgets count both observations and held
+records. A later unknown/malformed row still refuses the entire inventory.
+Strict discover callers retain their original refusal. No base restoration,
+retargeting, closing, preparation, model call or queue mutation follows.
+
+The existing CLI can finish the scoped census (public active-repository PRs,
+archived repositories still excluded from that PR census) and distinguish
+enumeration_complete from coverage_complete. Record total enumerated PRs,
+complete repair snapshots and explicit unavailable targets separately.
+Any unavailable target still returns exit 2, coverage_complete=false,
+repair_snapshot_coverage_incomplete before reconciliation, pruning or
+publication. This is read-only diagnostic progress, not a relaxed existing
+repair gate or proof of independent authentication. Preserve every previous
+queue item even if uncharged. A failure elsewhere cannot report a partial
+inventory as complete.
+
+Test-only head 28db9edbd37dd849b1f515efc8306090c341088d first stopped at
+a generated continuation syntax error (47607883477). Corrected test-only
+head f343357003da3789a62846d6ffbf7d9dbb6484fc reproduced sixteen expected
+behavioral/subtest errors in policy 47607992752 (1745 tests, 39 existing
+skips). Receive the disjoint F06 changes through main
+0fc2e08667bc69a803da5edcc0121b39ea1cc462 and qualify current exact bytes.
+No change to workflow permissions, trust, remote transaction or existing
+coverage-required exit code. #333 remains held pending its own receiving
+qualification and the operational coverage gate.
