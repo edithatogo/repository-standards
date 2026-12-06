@@ -101,3 +101,10 @@ See [grouped issue-intake diagnostic](systemone-issue-benchmark-20261206.md).
 Frozen public fixture, exact request binding and offline version comparison
 implemented; no independent holdout, provider observations or model admission.
 Receive D01 and D02 first.
+
+## D04 candidate
+
+See [direct hosted capability qualification](systemone-hosted-probe-20261206.md).
+Fixed synthetic probe and offline evidence/cost/observation contract prepared;
+provider console evidence, authenticated spend/egress/identity, live transport
+and actual hosted observations remain held. Receive D01–D03 first.
