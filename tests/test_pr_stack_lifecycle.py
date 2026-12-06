@@ -199,3 +199,122 @@ class StackLifecycleTests(unittest.TestCase):
         self.snapshot = original
         self.snapshot['open_prs'][1].update(base_ref='missing', base_ref_sha=None)
         self.assertFalse(self.plan()['receiving_verified_fixture'])
+
+
+class RetentionObservationTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = dict(id=12, full_name='owner/example', private=False,
+                         archived=False, disabled=False, default_branch='main',
+                         delete_branch_on_merge=True)
+        self.rows = [self.pr(10, 'parent', 'main'),
+                     self.pr(11, 'child', 'parent', draft=True),
+                     self.pr(12, 'grandchild', 'child', fork=True),
+                     self.pr(13, 'independent', 'main')]
+        self.calls = []
+        self.overrides = {}
+
+    def pr(self, number, head, base, *, draft=False, fork=False):
+        return dict(number=number, state='open', draft=draft,
+                    head=dict(repo={'id': 99 if fork else 12}, ref=head, sha='a' * 40),
+                    base=dict(repo={'id': 12}, ref=base, sha='b' * 40))
+
+    def get(self, path):
+        self.calls.append(path)
+        if path == '/repos/owner/example':
+            response = self.repo
+        elif path == ('/repos/owner/example/pulls?state=open&sort=created&direction=asc'
+                      '&per_page=100&page=1'):
+            response = self.rows
+        elif path == ('/repos/owner/example/pulls?state=open&sort=created&direction=asc'
+                      '&per_page=100&page=2'):
+            response = []
+        else:
+            raise AssertionError('unexpected provider endpoint')
+        return copy.deepcopy(self.overrides.get(len(self.calls), response))
+
+    def observe(self, **kw):
+        from pr_stack_lifecycle import observe_stack_retention
+        args = dict(get=self.get, repository='owner/example', repository_id=12,
+                    default_branch='main', scope='synthetic')
+        args.update(kw)
+        result = observe_stack_retention(**args)
+        for key in ('evidence_authenticated', 'remote_freshness_verified',
+                    'delete_authorized', 'retarget_authorized', 'write_authorized',
+                    'merge_authorized', 'inference_authorized'):
+            self.assertIs(result[key], False)
+        return result
+
+    def test_exact_stable_inventory_flags_parent_and_transitive_dependents(self):
+        result = self.observe()
+        self.assertEqual(result['disposition'], 'observed_fixture', result)
+        self.assertEqual(result['open_prs'], 4)
+        self.assertEqual(result['automatic_deletion_enabled'], True)
+        rows = {r['parent_number']: r for r in result['retention_holds']}
+        self.assertEqual(set(rows), {10, 11})
+        self.assertEqual(rows[10]['direct_dependents'], [11])
+        self.assertEqual(rows[10]['descendants'], [11, 12])
+        self.assertEqual(rows[11]['direct_dependents'], [12])
+        self.assertEqual(len(self.calls), 6)
+        self.assertNotIn('owner/example', repr(result))
+
+    def test_disabled_automatic_deletion_still_reports_dependency_holds(self):
+        self.repo['delete_branch_on_merge'] = False
+        result = self.observe()
+        self.assertIs(result['automatic_deletion_enabled'], False)
+        self.assertEqual(len(result['retention_holds']), 2)
+
+    def test_no_dependencies_does_not_authorize_retirement(self):
+        self.rows = [self.pr(10, 'parent', 'main')]
+        result = self.observe()
+        self.assertEqual(result['disposition'], 'observed_fixture')
+        self.assertEqual(result['retention_holds'], [])
+
+    def test_missing_tail_or_changed_inventory_is_not_complete(self):
+        for index, replacement in ((3, [self.pr(15, 'more', 'main')]),
+                                   (5, self.rows[:-1]),
+                                   (4, dict(self.repo, delete_branch_on_merge=False)),
+                                   (6, None)):
+            with self.subTest(index=index):
+                self.calls.clear()
+                self.overrides = {index: replacement}
+                result = self.observe()
+                self.assertEqual(result['disposition'], 'hold')
+                self.assertEqual(result['retention_holds'], [])
+                self.assertIsNone(result['open_prs'])
+
+    def test_malformed_or_cross_target_metadata_never_yields_inventory(self):
+        original = copy.deepcopy(self.rows)
+        for field, value in (('head', None), ('base', {'repo': {'id': 99},
+                            'ref': 'parent', 'sha': 'b' * 40}),
+                            ('number', True), ('draft', None), ('state', 'closed')):
+            with self.subTest(field=field):
+                self.calls.clear()
+                self.rows = copy.deepcopy(original)
+                self.rows[0][field] = value
+                self.assertEqual(self.observe()['disposition'], 'hold')
+
+    def test_cycles_duplicate_identity_and_reused_local_head_hold(self):
+        original = copy.deepcopy(self.rows)
+        for rows in (original + [original[0]],
+                     original + [self.pr(99, 'parent', 'main')],
+                     [self.pr(10, 'parent', 'child'), self.pr(11, 'child', 'parent')]):
+            with self.subTest(rows=len(rows)):
+                self.calls.clear()
+                self.rows = rows
+                self.assertEqual(self.observe()['disposition'], 'hold')
+
+    def test_private_or_invalid_context_refused_without_disclosure(self):
+        self.repo['private'] = True
+        self.assertEqual(self.observe()['disposition'], 'hold')
+        self.calls.clear()
+        self.assertEqual(self.observe(scope='live')['disposition'], 'hold')
+        self.assertEqual(self.calls, [])
+        self.assertEqual(self.observe(repository='owner/../private')['disposition'], 'hold')
+        self.assertEqual(self.calls, [])
+
+    def test_fork_head_name_is_not_local_parent_identity(self):
+        self.rows = [self.pr(10, 'parent', 'main', fork=True),
+                     self.pr(11, 'child', 'parent')]
+        result = self.observe()
+        self.assertEqual(result['disposition'], 'observed_fixture')
+        self.assertEqual(result['retention_holds'], [])
