@@ -318,3 +318,22 @@ class RetentionObservationTests(unittest.TestCase):
         result = self.observe()
         self.assertEqual(result['disposition'], 'observed_fixture')
         self.assertEqual(result['retention_holds'], [])
+
+    def test_exact_inventory_ceiling_and_missing_head_repository_hold(self):
+        self.rows = [self.pr(n, 'branch-' + str(n), 'main') for n in range(1, 101)]
+        self.assertEqual(self.observe()['open_prs'], 100)
+        self.calls.clear()
+        self.rows.append(self.pr(101, 'overflow', 'main'))
+        self.assertEqual(self.observe()['disposition'], 'hold')
+        self.calls.clear()
+        self.rows = [self.pr(10, 'parent', 'main')]
+        self.rows[0]['head']['repo'] = None
+        self.assertEqual(self.observe()['disposition'], 'hold')
+
+    def test_provider_failure_cannot_become_empty_complete_inventory(self):
+        def unavailable(_):
+            raise OSError('untrusted provider error')
+        result = self.observe(get=unavailable)
+        self.assertIsNone(result['open_prs'])
+        self.assertEqual(result['disposition'], 'hold')
+        self.assertNotIn('untrusted provider error', repr(result))

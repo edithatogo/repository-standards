@@ -9,7 +9,8 @@ store and decoded fixture observations; equality is not authentication.
 import re
 
 from merge_conflict_candidate import CandidateError, _Git, _store
-from merge_conflict_controller import ControllerError, canonical, operation_key, require_sha
+from merge_conflict_controller import (ControllerError, canonical, digest, operation_key,
+                                       require_repo, require_sha)
 from pr_integration_plan import MAX_INPUT_BYTES, MAX_PRS
 
 ROW_FIELDS = frozenset(('number', 'head_repository_id', 'head_ref', 'head_sha',
@@ -85,6 +86,12 @@ def _dependents(parent, rows, repository_id):
     else:
         _require(number not in all_rows, 'merged_parent_still_open')
         all_rows[number] = parent
+    children = _dependency_graph(all_rows, repository_id)
+    direct, downstream = _descendants(children, number)
+    return all_rows, direct, downstream
+
+
+def _dependency_graph(all_rows, repository_id):
     producers = {}
     for row in all_rows.values():
         if row['head_repository_id'] != repository_id:
@@ -109,6 +116,10 @@ def _dependents(parent, rows, repository_id):
             if indegree[child] == 0:
                 ready.append(child)
     _require(visited == len(all_rows), 'stack_cycle')
+    return children
+
+
+def _descendants(children, number):
     direct = sorted(children[number])
     downstream = set(direct)
     pending = list(direct)
@@ -117,7 +128,7 @@ def _dependents(parent, rows, repository_id):
             if child not in downstream:
                 downstream.add(child)
                 pending.append(child)
-    return all_rows, direct, sorted(downstream)
+    return direct, sorted(downstream)
 
 
 def _native_receiving(git, snapshot, parent):
@@ -245,5 +256,95 @@ def plan_stack_lifecycle(*, repo, snapshot, fresh, policy_digest, scope):
     except StackHold as error:
         return dict(report, reason=str(error))
     except (CandidateError, ControllerError, OSError, KeyError, TypeError, ValueError,
+            AttributeError, OverflowError, RecursionError):
+        return report
+
+def _retention_inventory(get, root, repository, repository_id, default_branch):
+    """Project only identity and dependency fields from a bounded REST census."""
+    metadata = get(root)
+    _require(type(metadata) is dict and _positive(metadata.get('id'))
+             and metadata['id'] == repository_id
+             and type(metadata.get('full_name')) is str
+             and metadata['full_name'].casefold() == repository.casefold()
+             and metadata.get('private') is False
+             and metadata.get('archived') is False
+             and metadata.get('disabled') is False
+             and metadata.get('default_branch') == default_branch
+             and type(metadata.get('delete_branch_on_merge')) is bool,
+             'repository_context_changed')
+    query = root + '/pulls?state=open&sort=created&direction=asc&per_page=100&page='
+    page = get(query + '1')
+    tail = get(query + '2')
+    _require(type(page) is list and len(page) <= MAX_PRS
+             and type(tail) is list and not tail
+             and len(canonical(page)) <= MAX_INPUT_BYTES,
+             'inventory_incomplete_or_oversized')
+    rows = {}
+    for item in page:
+        _require(type(item) is dict and _positive(item.get('number'))
+                 and item['number'] not in rows
+                 and item.get('state') == 'open'
+                 and type(item.get('draft')) is bool, 'invalid_pr_identity')
+        base, head = item['base'], item['head']
+        _require(type(base) is dict and type(head) is dict
+                 and type(base.get('repo')) is dict and type(head.get('repo')) is dict
+                 and _positive(base['repo'].get('id'))
+                 and base['repo']['id'] == repository_id
+                 and _positive(head['repo'].get('id')), 'invalid_pr_repository')
+        number = item['number']
+        rows[number] = {'number': number, 'draft': item['draft'],
+                        'head_repository_id': head['repo']['id'],
+                        'head_ref': _branch(head['ref']),
+                        'head_sha': require_sha(head['sha']),
+                        'base_ref': _branch(base['ref']),
+                        'base_sha': require_sha(base['sha'])}
+    return {'repository_id': repository_id, 'default_branch': default_branch,
+            'automatic_deletion_enabled': metadata['delete_branch_on_merge'],
+            'rows': [rows[number] for number in sorted(rows)]}
+
+
+def observe_stack_retention(*, get, repository, repository_id, default_branch, scope):
+    """Bounded read-only preflight for stack retention, separate from pinned producer.
+
+    Two identical public repository/open-PR REST projections with empty
+    continuation sentinel pages can expose dependency risks. The caller's GET
+    transport must be independently bounded and authenticated before future
+    live use. This adapter accepts synthetic decoded fixtures only; repeated
+    reads are not atomic and cannot prove branch absence or grant permission.
+    """
+    report = {'schema_version': 1, 'scope': 'synthetic', 'disposition': 'hold',
+              'reason': 'invalid_fixture', 'open_prs': None,
+              'automatic_deletion_enabled': None, 'retention_holds': [],
+              'inventory_sha256': None, 'evidence_authenticated': False,
+              'remote_freshness_verified': False, 'delete_authorized': False,
+              'retarget_authorized': False, 'write_authorized': False,
+              'merge_authorized': False, 'inference_authorized': False}
+    try:
+        _require(scope == 'synthetic' and callable(get)
+                 and _positive(repository_id), 'invalid_context')
+        repository = require_repo(repository)
+        _require('..' not in repository, 'invalid_repository')
+        default_branch = _branch(default_branch)
+        root = '/repos/' + repository
+        first = _retention_inventory(get, root, repository, repository_id, default_branch)
+        fresh = _retention_inventory(get, root, repository, repository_id, default_branch)
+        _require(canonical(first) == canonical(fresh), 'inventory_changed')
+        rows = {row['number']: row for row in first['rows']}
+        graph = _dependency_graph(rows, repository_id)
+        holds = []
+        for number in sorted(rows):
+            if rows[number]['head_repository_id'] != repository_id:
+                continue
+            direct, descendants = _descendants(graph, number)
+            if descendants:
+                holds.append({'parent_number': number, 'direct_dependents': direct,
+                              'descendants': descendants,
+                              'reason': 'dependent_prs_present'})
+        return dict(report, disposition='observed_fixture', reason='bounded_readback_only',
+                    open_prs=len(rows), automatic_deletion_enabled=first['automatic_deletion_enabled'],
+                    retention_holds=holds, inventory_sha256=digest(first))
+    except StackHold as error:
+        return dict(report, reason=str(error))
+    except (ControllerError, OSError, KeyError, TypeError, ValueError,
             AttributeError, OverflowError, RecursionError):
         return report
