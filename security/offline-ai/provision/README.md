@@ -20,7 +20,7 @@ Preparation and installation both require each replacement to be strictly newer
 under Debian's version ordering. Schemas 1–3 retain their disjoint package rule.
 
 Before installation, the base verifies the entire original package inventory,
-configured status and `dpkg --audit`. It installs the five locked archives from
+configured status and `dpkg --audit`. It installs the eight locked archives from
 a read-only mount with no network access, then checks the entire expected
 90-package inventory, configured status and audit again. Extra packages,
 unapproved replacements and downgrades fail closed. The preparation and
