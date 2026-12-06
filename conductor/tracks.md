@@ -88,6 +88,35 @@ is activated. See the [F03 receiving note](tracks/frontier_03_managed_remediatio
 [F04 uv receipt](tracks/frontier_04_verification_harness_20261113/uv-lockfile-canary-20261206.md)
 and [F07 provenance record](tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md).
 
+### Native verification and consumer integration — 6 December 2026
+
+[#353](https://github.com/edithatogo/repository-standards/pull/353) and
+[#363](https://github.com/edithatogo/repository-standards/pull/363) have
+received in order; observed central main
+`e2bdb1f63b84ede5b1c8049d7b9bbc4ce008a84d`.
+All six receiving push workflows passed. The first independently
+authenticated [coverage receipt](https://github.com/edithatogo/repository-standards/actions/runs/47649096073)
+retains the artifact hold, not complete archive coverage. The F07
+[provenance record](tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md)
+now distinguishes observed native signature verification from durable
+private history, recurrence and measured impact.
+
+The standalone shared privacy action was adopted in
+[Typst #42](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/42)
+at `0f134304e93a3d11b28d61dd8f4eeddeef990543`. Full-history
+PR scan passed with zero blocking, 28 advisories, one reviewed
+nonidentifier, 416/633 scanned and 217 skipped, coverage incomplete.
+All applicable PR checks and independent review passed. Actual
+receiving-main quality, privacy and coverage workflows remain to
+be observed before closing #6. LaTeX current-main compile and
+scheduled privacy checks succeeded. The shared offline image remains
+unqualified for release (59 high matches require review).
+
+No whole-estate gate, writer, model admission, persistent storage or
+release promotion is accepted. F01 credential, F03 remote stale
+rejection, F04 actual consumer dispatch, F05 release, F06 provider/model
+and remaining F07 outcome/retention gates stay open.
+
 ## Existing tracks (retained)
 
 - [~] **Scientific ecosystem alignment: ownership, dependencies and build qualification**
