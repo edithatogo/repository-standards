@@ -457,3 +457,64 @@ of an actual private store. Native receiving execution remains
 required. An ephemeral runner backup/recovery pass will not establish
 operator-approved durable storage, external anti-rollback anchoring,
 off-host recovery, full history, measured outcomes or writer authority.
+
+
+## Native retention and recovery receiving result — 6 December
+
+[#367](https://github.com/edithatogo/repository-standards/pull/367)
+merged at `ee21698627c4d138fc5aad7032a15cc9a09d12fa`.
+The test-only [RED 47652600215](https://github.com/edithatogo/repository-standards/actions/runs/47652600215/job/146091790445)
+selected 2,013 tests, with two intended workflow assertion failures,
+three missing rehearsal API errors and 40 existing skips.
+Candidate `cca02efe7826e9cedafd0da29e702f6bc2d91a98` passed
+1,973 tests and 40 skips. Renovate #366 received a disjoint fuzz
+Docker digest; all five source/test/workflow/note blobs were carried
+forward unchanged. Final exact head `4f5a4bcdbd976b81d7bfe311f6b5bff40d1a9648`
+passed independent review, ten checks and
+[policy job 146097363571](https://github.com/edithatogo/repository-standards/actions/runs/47654388368/job/146097363571)
+(2,013 selected, 1,973 passed, 40 existing skips, no failures).
+All five owned blobs matched receiving main. All six observed
+receiving push workflows passed.
+
+Actual [native rehearsal 47654624692](https://github.com/edithatogo/repository-standards/actions/runs/47654624692/job/146098088386)
+succeeded. Downloaded verification artifact 15989567223 (578 bytes,
+sole member coverage-receipt-verification.json) independently matched
+ZIP CRC and SHA-256
+`9d12bb304d02bb970349432767319db29c9095ade3a1863f8920cc592e4c94d5`.
+
+| Receipt control | Observed |
+| --- | --- |
+| producer_attestation_verified / producer_run_verified | true / true |
+| wrong_attempt_rejected / positive_recheck_passed | true / true |
+| altered_bytes_not_verified / altered_bytes_failure_classified | true / false |
+| inserted / local_retention_recorded | true / true |
+| migration_verified / pre_upgrade_restore_verified | true / true |
+| reopen_verified / backup_restore_verified | true / true |
+| retained_observations / recovery scope | 1 / ephemeral_runner |
+| interval_status / artifact_metadata_complete | artifact_hold / true |
+| durable_storage_verified / target_archive_bytes_verified | false / false |
+| backfill_dispatch_authorized / write_authorized | false / false |
+
+The actual selected signed interval is 06:00–11:59:59 UTC on 6 December;
+no historical unsigned observation is promoted. This qualifies the
+existing storage mechanism with one actual signed archive, not an
+operational persistence service or independently protected anchor.
+See [#69](https://github.com/edithatogo/repository-standards/issues/69#issuecomment-7458131611).
+
+### Operator boundary
+
+The existing managed private store now supports v1 and explicitly
+upgraded v2. Deployment must use an operator-approved existing absolute
+owner-only Linux directory; no path is provisioned or assumed here.
+Preserve separate absent backup and recovery destinations; retain
+the pre-upgrade backup digest outside the store's trust domain.
+All store clients must be on compatible reviewed code. Use the existing
+`open_store`, `enable_coverage_history`, `ingest_coverage_run`,
+`coverage_history`, `backup_store` and `restore_store` interfaces;
+do not initialize a competing store. A local rehearsal's in-process
+expected digest cannot prove off-host independent retention or resist
+rollback of both data and digest. A receiving deployment needs approved
+retention/capacity monitoring, independently held expected backup
+identity/digest, and actual restoration from that external source
+into a fresh private destination. No automatic migration, scheduler,
+writer or dispatch is enabled by this record.
