@@ -1,6 +1,6 @@
 {
   "schema_version": 4,
-  "recorded_on": "2026-12-02",
+  "recorded_on": "2026-12-06",
   "distribution": "trixie",
   "architecture": "amd64",
   "base_image": "docker.io/library/python@sha256:3c5426211a36454d7a58b31e306cfefaac2c63b016e9f1a067b652ec602a4d15",
@@ -26,10 +26,10 @@
     {
       "name": "trixie-security",
       "release_url": "https://deb.debian.org/debian-security/dists/trixie-security/InRelease",
-      "release_sha256": "e678ffeaf57ed012f96c44b226d11dbe4c10f94a3b72a3a0604e8e1d9fa3d76e",
+      "release_sha256": "15053a31b739b69a7319abd0891e210e46f7e66a42075d110391d3dce4fe2414",
       "packages_url": "https://deb.debian.org/debian-security/dists/trixie-security/main/binary-amd64/Packages.xz",
-      "packages_sha256": "ede80d5286ef01a575b127ec0b5d3f7f4a081a8a14cee65479ebfe60b4c7e736",
-      "packages_size_bytes": 312776
+      "packages_sha256": "bb9c0715a28d6e85ce607e1489b46f50e167185f10778f78a60a91a413ca97ca",
+      "packages_size_bytes": 315892
     },
     {
       "name": "trixie-updates",
@@ -133,7 +133,10 @@
   "base_upgrades": {
     "libzstd1": "1.5.7+dfsg-1",
     "login.defs": "1:4.17.4-2",
-    "passwd": "1:4.17.4-2"
+    "passwd": "1:4.17.4-2",
+    "libssl3t64": "3.5.9-1~deb13u1",
+    "openssl": "3.5.9-1~deb13u1",
+    "openssl-provider-legacy": "3.5.9-1~deb13u1"
   },
   "packages": [
     {
@@ -190,6 +193,39 @@
       "sha256": "e7f364ab275542ba9cfdf0c6bec9276fbac3ef6fe27d3a65674bd29ba3d32096",
       "source_index": "trixie-security",
       "provenance_url": "https://security-tracker.debian.org/tracker/DSA-6661-1"
+    },
+    {
+      "name": "libssl3t64",
+      "version": "3.5.10-1~deb13u1",
+      "architecture": "amd64",
+      "filename": "libssl3t64_3.5.10-1~deb13u1_amd64.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/libssl3t64_3.5.10-1~deb13u1_amd64.deb",
+      "size_bytes": 2472404,
+      "sha256": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031",
+      "source_index": "trixie-security",
+      "provenance_url": "https://security-tracker.debian.org/tracker/DSA-6682-1"
+    },
+    {
+      "name": "openssl",
+      "version": "3.5.10-1~deb13u1",
+      "architecture": "amd64",
+      "filename": "openssl_3.5.10-1~deb13u1_amd64.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/openssl_3.5.10-1~deb13u1_amd64.deb",
+      "size_bytes": 1524276,
+      "sha256": "e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890",
+      "source_index": "trixie-security",
+      "provenance_url": "https://security-tracker.debian.org/tracker/DSA-6682-1"
+    },
+    {
+      "name": "openssl-provider-legacy",
+      "version": "3.5.10-1~deb13u1",
+      "architecture": "amd64",
+      "filename": "openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb",
+      "url": "https://deb.debian.org/debian-security/pool/updates/main/o/openssl/openssl-provider-legacy_3.5.10-1~deb13u1_amd64.deb",
+      "size_bytes": 325656,
+      "sha256": "15c713d20c7a6793d71cd1fc701410d4dd263ca4dd993361387dce1d48bb0bda",
+      "source_index": "trixie-security",
+      "provenance_url": "https://security-tracker.debian.org/tracker/DSA-6682-1"
     }
   ],
   "git_source": {

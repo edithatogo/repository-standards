@@ -123,3 +123,35 @@ Synthetic persistence and sequential operation accounting on the existing
 F03 SQLite store; no live dispatch or billing release. Receive prior stack
 first. Actual ledger initialization/coexistence, attestation, protected
 storage and provider-side qualification remain held.
+
+## D05/F07 evidence bundle
+
+See [trial evidence bundle](systemone-trial-evidence-20261206.md).
+Exact receipt bytes, frozen campaign and run-bound F07 verifier;
+producer provenance only, no provider/owner approval or dispatch.
+
+## D05/F03/F07 storage rehearsal
+
+See [protected-storage checkpoint rehearsal](systemone-trial-checkpoint-20261206.md).
+Read-only whole trial inventory comparison against an external anchor;
+restore detection only, no trusted latest-anchor or dispatch authority.
+
+## D05/F03/F07 atomic checkpoint transition
+
+See [atomic checkpoint-bound transitions](systemone-anchored-transition-20261206.md).
+Verify the supplied anchor and derive a successor within the same synthetic
+ledger transaction. External latest-anchor authentication and publication,
+provider/spend approval and all transport remain independently held.
+
+## D05/F07 native synthetic provenance canary
+
+See [native run-bound synthetic evidence canary](systemone-evidence-canary-20261206.md).
+Only fixed invented bundle digest signing and read-only run-bound verification;
+no provider or owner truth, latest anchor, paid inference or dispatch authority.
+
+## D05/F03/F07 independent anchor publication rehearsal
+
+See [independent checkpoint publication](systemone-anchor-publication-20261206.md).
+Native synthetic producer provenance qualified; fixture Git expected-old CAS
+and own-attempt readback prepared. Actual independently protected external
+storage, provider CAS, approval and all transport remain held.

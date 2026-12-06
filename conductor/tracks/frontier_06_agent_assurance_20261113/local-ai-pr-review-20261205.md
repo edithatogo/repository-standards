@@ -37,3 +37,9 @@ See [local AI PR review standard](../../../docs/local-ai-pr-review-standard.md).
 
 No changes to active workflow permissions, managed-file manifest enrolment, policy
 admission, remote writer, free-inference research approvals or model champions.
+
+## 6 December 2026 — offline response validator
+
+Stacked on #319. `scripts/local_ai_pr_review.py` performs bounded strict JSON decoding, canonical role and schema checks, relative path and exact unique head-hunk preimage validation. Inputs are caller-supplied synthetic head hunks, not authenticated Git evidence. An anchored proposal is not a verified defect, an approval, or a patch. DLP, full head/base binding, independent materiality verification, deduplication, summary/triage/tool semantics and runtime admission remain open; no live caller or network access is added.
+
+Local RED: missing module. GREEN: eight new synthetic test methods and six existing static contract methods passed (Python 3.13.5, fastjsonschema 2.21.2); compileall passed on reconstructed files. Exact tested blobs: script `7ce5b834c8cc531ec34d70303f27ca6ccddc4a55`, tests `25bf124cd8d14e7d1a293c96b5e00ffa66546c42`. Full 3.15.2 policy suite, independent review, and receiving-main qualification remain required. On #319 the existing `pull_request_target` observer again returned startup_failure (run 47588858583, zero jobs); root cause and F03 remediation remain with the existing owner.
