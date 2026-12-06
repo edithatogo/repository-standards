@@ -52,6 +52,20 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
 
 
+def _runtime(profile):
+    """Only the two fixed, source-owned synthetic checkers are executable."""
+    if profile == 'python':
+        return {'image': IMAGE, 'entrypoint': 'python', 'checker': '/check.py',
+                'args': ['-I', '-S', '-B', '/check.py'], 'environment': CONTAINER_ENV,
+                'checks': CHECKS, 'controls': CONTROLS, 'timeout': 30}
+    if profile == 'npm':
+        import merge_conflict_npm_canary as npm
+        return {'image': npm.IMAGE, 'entrypoint': 'node', 'checker': '/check.cjs',
+                'args': ['/check.cjs'], 'environment': ('HOME=/tmp', 'TMPDIR=/tmp'),
+                'checks': npm.CHECKS, 'controls': npm.CONTROLS, 'timeout': 90}
+    raise ExternalCheckError('runtime_profile')
+
+
 def capture(tree_sha, files, read_blob):
     """Consume only the verifier's bounded immutable view, never consumer commands."""
     require(type(tree_sha) is str and re.fullmatch('[0-9a-f]{40}', tree_sha)
@@ -93,29 +107,40 @@ def decoded(raw):
         raise ExternalCheckError('invalid_native_report') from None
 
 
-def decode_report(raw):
+def _report_fields(profile):
+    _runtime(profile)
+    fields = {'schema_version', 'tree_sha', 'manifest_sha256', 'check_source_sha256', 'checks', 'controls'}
+    return fields | {'toolchain', 'lockfile_sha256'} if profile == 'npm' else fields
+
+
+def decode_report(raw, *, profile='python'):
     report = decoded(raw)
-    require(type(report) is dict and set(report) == {
-        'schema_version', 'tree_sha', 'manifest_sha256', 'check_source_sha256', 'checks', 'controls'},
-        'invalid_check_report')
+    require(type(report) is dict and set(report) == _report_fields(profile), 'invalid_check_report')
     return report
 
 
-def verify_report(report, expected):
-    require(type(report) is dict and set(report) == {
-        'schema_version', 'tree_sha', 'manifest_sha256', 'check_source_sha256', 'checks', 'controls'}
+def verify_report(report, expected, *, profile='python'):
+    runtime = _runtime(profile)
+    require(type(report) is dict and set(report) == _report_fields(profile)
             and type(report.get('schema_version')) is int
             and report['schema_version'] == 1
             and all(report.get(key) == value for key, value in expected.items()), 'check_binding')
     checks, controls = report.get('checks'), report.get('controls')
-    require(type(checks) is dict and set(checks) == set(CHECKS)
+    require(type(checks) is dict and set(checks) == set(runtime['checks'])
             and all(type(value) is bool for value in checks.values()), 'check_inventory')
-    require(type(controls) is dict and set(controls) == set(CONTROLS)
+    require(type(controls) is dict and set(controls) == set(runtime['controls'])
             and all(value is True for value in controls.values()), 'container_probe_failed')
+    if profile == 'npm':
+        import merge_conflict_npm_canary as npm
+        require(npm.toolchain_valid(report['toolchain'])
+                and type(report['lockfile_sha256']) is str
+                and re.fullmatch('[0-9a-f]{64}', report['lockfile_sha256']), 'npm_report_identity')
     return checks
 
 
-def container_args(name, owner, view, checker, *, deadline=False):
+def container_args(name, owner, view, checker, *, deadline=False, profile='python'):
+    runtime = _runtime(profile)
+    require(not deadline or profile == 'python', 'unsupported_deadline_profile')
     require(re.fullmatch(r'merge-check-[a-z0-9-]{1,64}', name) is not None
             and re.fullmatch('[0-9a-f]{32}', owner) is not None, 'container_identity')
     args = ['create', '--name', name, '--label', OWNER_LABEL + '=' + owner,
@@ -124,12 +149,12 @@ def container_args(name, owner, view, checker, *, deadline=False):
             '--pids-limit=32', '--memory=256m', '--memory-swap=256m', '--cpus=1',
             '--ipc=none', '--log-driver=none',
             '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777']
-    for value in CONTAINER_ENV:
+    for value in runtime['environment']:
         args += ['--env', value]
-    for source, target in [(view, '/candidate'), (checker, '/check.py')]:
+    for source, target in [(view, '/candidate'), (checker, runtime['checker'])]:
         require(source.is_absolute() and source.resolve() == source, 'unsafe_fixture_path')
         args += ['--mount', f'type=bind,src={source},dst={target},readonly']
-    return args + ['--entrypoint', 'python', IMAGE, '-I', '-S', '-B', '/check.py'] + (
+    return args + ['--entrypoint', runtime['entrypoint'], runtime['image'], *runtime['args']] + (
         ['--deadline'] if deadline else [])
 
 
@@ -145,7 +170,9 @@ def owned(value, identifier, name, owner):
 
 
 def inspect_container(value, *, identifier, name, owner, view, checker, image_id,
-                      image_env, phase, deadline=False):
+                      image_env, phase, deadline=False, profile='python'):
+    runtime = _runtime(profile)
+    require(not deadline or profile == 'python', 'unsupported_deadline_profile')
     item = owned(value, identifier, name, owner)
     host, config, state = (item.get(key, {}) for key in ('HostConfig', 'Config', 'State'))
     require(all(type(value) is dict for value in (host, config, state)), 'container_shape')
@@ -154,9 +181,9 @@ def inspect_container(value, *, identifier, name, owner, view, checker, image_id
     require(type(environment) is list and all(type(row) is str and '=' in row for row in environment)
             and len({row.split('=', 1)[0] for row in environment}) == len(environment)
             and dict(row.split('=', 1) for row in environment)
-            == dict(image_env, **dict(row.split('=', 1) for row in CONTAINER_ENV))
-            and config.get('Entrypoint') == ['python']
-            and config.get('Cmd') == ['-I', '-S', '-B', '/check.py'] + (['--deadline'] if deadline else []),
+            == dict(image_env, **dict(row.split('=', 1) for row in runtime['environment']))
+            and config.get('Entrypoint') == [runtime['entrypoint']]
+            and config.get('Cmd') == runtime['args'] + (['--deadline'] if deadline else []),
             'container_command_or_environment')
     require(host.get('NetworkMode') == 'none' and host.get('ReadonlyRootfs') is True
             and host.get('Privileged') is False and host.get('CapDrop') == ['ALL']
@@ -170,7 +197,7 @@ def inspect_container(value, *, identifier, name, owner, view, checker, image_id
             and type(host.get('LogConfig')) is dict and host['LogConfig'].get('Type') == 'none'
             and host.get('Tmpfs') == {'/tmp': 'rw,noexec,nosuid,nodev,size=16m,mode=1777'}
             and config.get('User') == '65534:65534', 'container_controls')
-    expected = {'/candidate': str(view), '/check.py': str(checker)}
+    expected = {'/candidate': str(view), runtime['checker']: str(checker)}
     mounts = item.get('Mounts')
     require(type(mounts) is list and len(mounts) == 2
             and len({row.get('Destination') for row in mounts if type(row) is dict}) == 2
@@ -207,30 +234,43 @@ def recover_remove(name, owner, *, command):
         raise ExternalCheckError('container_cleanup_failed') from None
 
 
-def _image(command):
-    value = decoded(command(['image', 'inspect', '--format', '{{json .}}', IMAGE]))
+def _image(command, *, profile='python'):
+    runtime = _runtime(profile)
+    image = runtime['image']
+    value = decoded(command(['image', 'inspect', '--format', '{{json .}}', image]))
     require(type(value) is dict and type(value.get('Id')) is str
             and re.fullmatch(r'sha256:[0-9a-f]{64}', value['Id'])
             and type(value.get('RepoDigests')) is list
-            and any(type(ref) is str and ref.split('@')[-1] == IMAGE.split('@')[-1]
-                    and ref.split('@')[0] in ('python', 'docker.io/library/python')
+            and any(type(ref) is str and ref.split('@')[-1] == image.split('@')[-1]
+                    and ref.split('@')[0] in (runtime['entrypoint'], image.split('@')[0])
                     for ref in value['RepoDigests']), 'runtime_image_identity')
     require(type(value.get('Config')) is dict, 'runtime_environment')
     environment = value['Config'].get('Env')
     require(type(environment) is list and all(type(row) is str and '=' in row for row in environment)
             and len({row.split('=', 1)[0] for row in environment}) == len(environment), 'runtime_environment')
     environment = dict(row.split('=', 1) for row in environment)
-    require(set(environment) <= {'PATH', 'LANG', 'GPG_KEY', 'PYTHON_VERSION', 'PYTHON_SHA256',
-                                 'PYTHON_PIP_VERSION', 'PYTHON_GET_PIP_URL', 'PYTHON_GET_PIP_SHA256'}
-            and environment.get('PYTHON_VERSION') == '3.15.2', 'runtime_environment')
+    if profile == 'python':
+        require(set(environment) <= {'PATH', 'LANG', 'GPG_KEY', 'PYTHON_VERSION', 'PYTHON_SHA256',
+                                     'PYTHON_PIP_VERSION', 'PYTHON_GET_PIP_URL', 'PYTHON_GET_PIP_SHA256'}
+                and environment.get('PYTHON_VERSION') == '3.15.2', 'runtime_environment')
+    else:
+        require(set(environment) <= {'PATH', 'NODE_VERSION', 'YARN_VERSION'}
+                and re.fullmatch(r'24\.\d+\.\d+', environment.get('NODE_VERSION', '')),
+                'runtime_environment')
     return value['Id'], environment
 
 
-def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.monotonic):
+def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.monotonic, profile='python'):
     """One private materialization and owned container; no caller-supplied command CLI."""
+    runtime = _runtime(profile)
+    require(not deadline or profile == 'python', 'unsupported_deadline_profile')
+    if profile == 'npm':
+        import merge_conflict_npm_canary as npm
+        require(snapshot == npm.build_snapshot(), 'npm_fixture_identity')
+        require(check_bytes == (ROOT / npm.CHECKER).read_bytes(), 'npm_checker_identity')
     with tempfile.TemporaryDirectory(prefix='merge-external-check-') as directory:
         parent = Path(directory)
-        view, checker, config = parent / 'view', parent / 'check.py', parent / 'docker'
+        view, checker, config = parent / 'view', parent / runtime['checker'].lstrip('/'), parent / 'docker'
         view.mkdir(); config.mkdir(mode=0o700)
         manifest = {'schema_version': 1, 'tree_sha': snapshot['tree_sha'], 'files': snapshot['files'],
                     'check_source_sha256': sha(check_bytes)}
@@ -253,16 +293,16 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
         try:
             require(not command(['ps', '-aq', '--no-trunc', '--filter', 'name=^/' + name + '$']).strip(),
                     'container_name_in_use')
-            image_id, image_env = _image(command)
+            image_id, image_env = _image(command, profile=profile)
             attempted = True
-            identifier_raw = command(container_args(name, owner, view, checker, deadline=deadline))
+            identifier_raw = command(container_args(name, owner, view, checker, deadline=deadline, profile=profile))
             candidate = identifier_raw.strip().decode('ascii')
             require(re.fullmatch('[0-9a-f]{64}', candidate) is not None, 'container_identity')
             observed = decoded(command(['inspect', candidate]))
             owned(observed, candidate, name, owner)
             identifier = candidate
             identity = dict(identifier=identifier, name=name, owner=owner, view=view, checker=checker,
-                            image_id=image_id, image_env=image_env, deadline=deadline)
+                            image_id=image_id, image_env=image_env, deadline=deadline, profile=profile)
             inspect_container(observed, **identity, phase='created')
             if deadline:
                 start = clock()
@@ -276,15 +316,18 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
                 inspect_container(decoded(command(['inspect', identifier])), **identity, phase='running')
                 result = {**expected, 'deadline_cutoff_observed': True, 'elapsed_seconds': elapsed}
             else:
-                raw_report = command(['start', '--attach', identifier], timeout=30)
-                report = decode_report(raw_report)
+                raw_report = command(['start', '--attach', identifier], timeout=runtime['timeout'])
+                report = decode_report(raw_report, profile=profile)
                 inspect_container(decoded(command(['inspect', identifier])), **identity, phase='exited')
-                checks = verify_report(report, expected)
+                checks = verify_report(report, expected, profile=profile)
                 result = {**expected, 'checks': checks, 'controls': report['controls'],
                           'report_sha256': sha(raw_report)}
+                if profile == 'npm':
+                    require(report['toolchain']['node'] == 'v' + image_env['NODE_VERSION'], 'runtime_version_mismatch')
+                    result.update(toolchain=report['toolchain'], lockfile_sha256=report['lockfile_sha256'])
             require(all(path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1
                         and path.read_bytes() == data for path, data in payloads.items()), 'fixture_changed')
-            result.update(runtime_image=IMAGE, runtime_image_id=image_id,
+            result.update(runtime_image=runtime['image'], runtime_image_id=image_id,
                           container_configuration_verified=True, container_removed=True)
             return result
         finally:
@@ -297,13 +340,22 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
                 view.chmod(0o700)
 
 
-def source_binding(revision):
+def source_binding(revision, *, profile='python'):
+    runtime = _runtime(profile)
     require(type(revision) is str and re.fullmatch('[0-9a-f]{40}', revision), 'immutable_revision_required')
     catalog = json.loads((ROOT / 'security/offline-ai/provision/base-images.json').read_bytes())
     require(catalog['python']['reference'] == IMAGE and catalog['python']['expected_version'] == '3.15.2',
             'runtime_catalog_identity')
+    paths = SOURCE_PATHS
+    if profile == 'npm':
+        require(catalog['node']['reference'] == runtime['image'] and catalog['node']['expected_major'] == 24,
+                'runtime_catalog_identity')
+        paths = tuple(sorted(set(paths) | {'scripts/merge_conflict_npm_canary.py',
+                                          'scripts/merge_conflict_npm_probe.cjs',
+                                          'tests/test_merge_conflict_npm_canary.py',
+                                          'tests/test_merge_conflict_npm_profile.py'}))
     result = {}
-    for name in SOURCE_PATHS:
+    for name in paths:
         path = ROOT / name
         require(stat.S_ISREG(path.lstat().st_mode) and path.stat().st_nlink == 1, 'unsafe_source')
         raw = path.read_bytes()

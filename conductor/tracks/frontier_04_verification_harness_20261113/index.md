@@ -4,6 +4,7 @@ Status: **Receipt consistency, attestation and advisory validation source receiv
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [Fixed npm regeneration and isolated frozen verification (6 December)](npm-lockfile-canary-20261206.md)
 - [Track metadata](metadata.json)
 - [Independent attestation binding](attestation-binding.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
