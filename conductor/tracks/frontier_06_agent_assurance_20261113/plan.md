@@ -7,6 +7,9 @@ Prefer d1.3-ultra as the hosted candidate, with predecessor and deterministic
 comparators; retain the existing local-only PR contract and all admission,
 egress, spend, evidence and writer gates. D01 is offline contract source only;
 D02–D10 remain staged acceptance increments, not operational activation.
+See [native HTTP transport rehearsal](systemone-http-transport-20261206.md)
+for the fixed loopback exchange, observed provider/credential blockers and
+stop rule against further offline expansion instead of actual qualification.
 
 ## 5 December 2026 — proposed local PR automation increment
 
