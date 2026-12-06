@@ -4,6 +4,7 @@ Status: **Read-only inventory and offline proposals received; candidate assembly
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [Consume-once execution reservation (6 December)](consume-once-execution-reservation-20261206.md)
 - [Local reconciler reception and remaining execution gates (6 December)](local-reconciler-reception-20261206.md)
 - [Native CI recovery and receiving evidence (4 December)](native-ci-recovery-20261204.md)
 - [Track metadata](metadata.json)
