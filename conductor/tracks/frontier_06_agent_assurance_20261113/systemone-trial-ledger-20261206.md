@@ -69,3 +69,14 @@ non-replay against restoration, actual ledger initialization/coexistence,
 separate single-call bounded transport, provider cost reconciliation and
 explicit owner-approved synthetic egress. Do not turn fixture consumption
 into actual dispatch authority. Keep operational admission held.
+
+## Native coexistence qualification candidate
+
+Added one integration test against the actual reserve/check/retire recovery
+and additive record_plan APIs on the same temporary SQLite file. It verifies
+native initialization and an existing recovery claim, then synthetic trial
+consume/outcome, continued native exclusion and explicit retirement, a
+separate additive plan and no trial reset. The initial three hosted workflows
+passed at ac33e0b091c4ea295b51c1349da8bc93dcb3c994; this test-only increment
+requires fresh hosted verification. The reduced local stage does not contain
+the native modules, so no local execution of this additional test is claimed.
