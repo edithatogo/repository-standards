@@ -115,3 +115,22 @@ class ReplayEvidenceTests(unittest.TestCase):
             revised['a'][field] = 'f' * len(cases['a'][field])
             with self.subTest(field=field), self.assertRaises(EvaluationError):
                 self.evaluate(revised, {'a': old}, {})
+
+    def test_duplicate_identity_and_oracle_label_substitution_rejected(self):
+        a = case()
+        for other in (dict(a), dict(a, oracle_sha256='f' * 64),
+                      dict(a, route='hard_hold', truth='unsafe')):
+            with self.subTest(other=other), self.assertRaises(EvaluationError):
+                self.evaluate({'a': a, 'b': other}, {}, {})
+
+    def test_overbudget_residual_call_is_a_measured_violation(self):
+        cases = {'a': case()}
+        result = self.evaluate(cases, {}, {'a': observed(cases['a'], calls=2)})
+        self.assertEqual(result['outcomes']['challenger']['routing_violations'], 1)
+        self.assertEqual(result['outcomes']['challenger']['verified_fixture_repairs'], 0)
+        self.assertEqual(result['outcomes']['challenger']['model_calls_total_known'], 2)
+
+    def test_hard_hold_cannot_be_labelled_safe(self):
+        with self.assertRaises(EvaluationError):
+            self.evaluate({'a': case(route='hard_hold')}, {}, {})
+
