@@ -123,3 +123,9 @@ Synthetic persistence and sequential operation accounting on the existing
 F03 SQLite store; no live dispatch or billing release. Receive prior stack
 first. Actual ledger initialization/coexistence, attestation, protected
 storage and provider-side qualification remain held.
+
+## D05/F07 evidence bundle
+
+See [trial evidence bundle](systemone-trial-evidence-20261206.md).
+Exact receipt bytes, frozen campaign and run-bound F07 verifier;
+producer provenance only, no provider/owner approval or dispatch.
