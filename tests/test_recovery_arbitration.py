@@ -47,6 +47,7 @@ class ArbitrationTests(unittest.TestCase):
         args = dict(snapshot=snapshot(), policy_digest=POLICY,
                     claimant=claim['claimant'], fence=claim['fence'],
                     closure_digest='f' * 64, closure_verified=True,
+                    closure_observer='independent-verifier',
                     now=NOW, scope='synthetic')
         args.update(kw)
         return retire_recovery(self.database, **args)
@@ -92,6 +93,7 @@ class ArbitrationTests(unittest.TestCase):
     def test_retirement_requires_exact_claim_and_independent_fixture_evidence(self):
         a = self.reserve()
         for change in ({'claimant': 'standby'}, {'fence': a['fence'] + 1},
+                       {'closure_observer': 'primary'}, {'closure_digest': EVIDENCE},
                        {'closure_verified': False}, {'closure_digest': None}):
             with self.subTest(change=change):
                 self.assertEqual(self.retire(a, **change)['disposition'], 'held')
@@ -147,3 +149,24 @@ class ArbitrationTests(unittest.TestCase):
         a = self.reserve()
         self.assertEqual(self.check(a, fresh=snapshot(base_sha='f' * 40))['disposition'], 'held')
         self.assertEqual(self.check(a, claimant='standby')['disposition'], 'held')
+
+    def test_clock_regression_and_unknown_database_do_not_authorize_claim(self):
+        absent = dict(claimant='primary', fence=1)
+        self.assertEqual(self.check(absent)['disposition'], 'held')
+        self.assertFalse(self.database.exists())
+        a = self.reserve()
+        earlier = '2026-12-06T01:59:59Z'
+        self.assertEqual(self.check(a, now=earlier)['disposition'], 'held')
+        self.assertEqual(self.retire(a, now=earlier)['disposition'], 'held')
+        self.assertEqual(self.reserve(now=earlier)['disposition'], 'held')
+
+    def test_retired_operation_remains_blocked_after_new_generation(self):
+        a = self.reserve()
+        self.retire(a)
+        new = snapshot(base_sha='d' * 40)
+        b = self.reserve(snapshot=new, fresh=new, claimant='standby')
+        self.assertEqual(b['disposition'], 'reserved')
+        self.assertEqual(self.reserve()['disposition'], 'held')
+        self.assertEqual(self.retire(a, closure_digest='1' * 64)['disposition'], 'held')
+        self.assertEqual(self.check(b, snapshot=new, fresh=new)['disposition'],
+                         'current_advisory_claim')
