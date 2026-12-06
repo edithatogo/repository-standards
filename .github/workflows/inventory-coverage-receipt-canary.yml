@@ -1,10 +1,24 @@
 name: Inventory coverage receipt canary
 
 on:
-  workflow_run:
-    workflows: [Inventory telemetry coverage]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - 'conductor/tracks/frontier_07_observability_certification_20261113/coverage-receipt-selection.json'
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: Independently observed completed coverage run ID
+        required: true
+        type: string
+      run-attempt:
+        description: Independently observed exact run attempt
+        required: true
+        type: string
+      archive-sha256:
+        description: Independently observed coverage ZIP SHA-256
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -12,17 +26,12 @@ permissions:
   attestations: read
 
 concurrency:
-  group: inventory-coverage-receipt-${{ github.event.workflow_run.id }}
+  group: inventory-coverage-receipt
   cancel-in-progress: false
 
 jobs:
   receipt:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      (github.event.workflow_run.conclusion == 'success' ||
-      github.event.workflow_run.conclusion == 'failure')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -36,15 +45,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY_ID: ${{ github.event.repository.id }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ inputs.run-id }}
+          RUN_ATTEMPT: ${{ inputs.run-attempt }}
+          ARCHIVE_SHA256: ${{ inputs.archive-sha256 }}
         run: |
           set -euo pipefail
           umask 077
+          if [[ "$EVENT_NAME" == push ]]; then
+            selected=(--selection conductor/tracks/frontier_07_observability_certification_20261113/coverage-receipt-selection.json)
+          else
+            selected=(--run-id "$RUN_ID" --run-attempt "$RUN_ATTEMPT" --archive-sha256 "$ARCHIVE_SHA256")
+          fi
           python scripts/inventory_coverage_receipt.py \
             --repository "$GITHUB_REPOSITORY" \
             --repository-id "$REPOSITORY_ID" \
-            --workflow-id 434279363 \
-            --run-id "$RUN_ID" \
+            --workflow-id 434279363 "${selected[@]}" \
             > "$RUNNER_TEMP/coverage-receipt-verification.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

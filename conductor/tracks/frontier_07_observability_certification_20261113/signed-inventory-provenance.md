@@ -267,9 +267,17 @@ archive, preserving the existing schedule and collector permissions.
 The isolated main-only signer has only the existing pinned attestation
 action, receives the actual uploaded ZIP digest, and can sign an available
 incomplete receipt without converting the collector's failure to success.
-It has no checkout or command step. The completion-only verifier never
-executes producer-revision code and uses contents/actions/attestations
-read only; no additional periodic scheduler or mutation authority.
+It has no checkout or command step. The independently invoked verifier
+never executes producer-revision code and uses contents/actions/attestations
+read only. The initial workflow_run trigger was rejected by Zizmor; no
+suppression. The corrected workflow is main-only explicit dispatch or
+path-limited push of one reviewed selection under this F07 track. No
+additional periodic scheduler, automatic dispatch or mutation authority.
+Both modes independently bind the selected run ID, exact attempt and ZIP
+digest before any download or signature verification. The reviewed selection
+file is deliberately absent until the first actual signed producer receipt
+can be independently retrieved; its eventual addition requires a separate
+protected evidence PR.
 
 The verifier binds one explicitly selected completed coverage run to
 repository ID/name, workflow ID/path, exact attempt, revision, main source,

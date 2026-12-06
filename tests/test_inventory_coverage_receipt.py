@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 from pathlib import Path
+import tempfile
 import unittest
 import zipfile
 
@@ -90,7 +91,8 @@ def inspect(raw, **kwargs):
     get, download, verify, calls = provider(raw, **kwargs)
     result, member = receipt.verify_coverage_run(
         get, download, verify=verify, repository=REPO, repository_id=RID,
-        workflow_id=WID, run_id=RUN)
+        workflow_id=WID, run_id=RUN, expected_run_attempt=ATTEMPT,
+        expected_digest=hashlib.sha256(raw).hexdigest())
     return result, member, calls
 
 
@@ -147,6 +149,37 @@ class CoverageReceiptTests(unittest.TestCase):
         with self.assertRaises(receipt.CoverageReceiptError):
             inspect(archive(observation(0, write_authorized=True)))
 
+    def test_explicit_selection_is_bound_before_download(self):
+        raw = archive(observation(0))
+        for attempt, digest in ((ATTEMPT + 1, hashlib.sha256(raw).hexdigest()),
+                                (ATTEMPT, "0" * 64)):
+            get, download, verify, calls = provider(raw)
+            with self.assertRaises(receipt.CoverageReceiptError):
+                receipt.verify_coverage_run(get, download, verify=verify,
+                    repository=REPO, repository_id=RID, workflow_id=WID, run_id=RUN,
+                    expected_run_attempt=attempt, expected_digest=digest)
+            self.assertNotIn("verify", calls)
+            self.assertFalse(any(path.endswith("/zip") for path in calls))
+
+    def test_reviewed_selection_is_strict_and_bounded(self):
+        expected = {"run_id": RUN, "run_attempt": ATTEMPT, "archive_sha256": "a" * 64}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "selection.json"
+            path.write_text(json.dumps(expected))
+            self.assertEqual(receipt.read_selection(path), expected)
+            for value in (expected | {"run_id": True}, expected | {"untrusted": True},
+                          expected | {"archive_sha256": "invalid"},
+                          expected | {"run_attempt": 0}):
+                path.write_text(json.dumps(value))
+                with self.assertRaises(receipt.CoverageReceiptError):
+                    receipt.read_selection(path)
+            path.write_text('{"run_id":1,"run_id":2}')
+            with self.assertRaises(receipt.CoverageReceiptError):
+                receipt.read_selection(path)
+            path.write_bytes(b" " * (receipt.SELECTION_LIMIT + 1))
+            with self.assertRaises(receipt.CoverageReceiptError):
+                receipt.read_selection(path)
+
     def test_source_pin_refused_before_verification(self):
         raw = archive(observation(0))
         get, download, verify, calls = provider(raw)
@@ -157,7 +190,8 @@ class CoverageReceiptTests(unittest.TestCase):
             return result
         with self.assertRaises(receipt.CoverageReceiptError):
             receipt.verify_coverage_run(changed, download, verify=verify,
-                repository=REPO, repository_id=RID, workflow_id=WID, run_id=RUN)
+                repository=REPO, repository_id=RID, workflow_id=WID, run_id=RUN, expected_run_attempt=ATTEMPT,
+        expected_digest=hashlib.sha256(raw).hexdigest())
         self.assertNotIn("verify", calls)
 
 
@@ -193,18 +227,19 @@ class CoverageProvenanceWorkflowTests(unittest.TestCase):
             self.assertEqual(hashlib.sha1(b"blob " + str(len(raw)).encode()
                              + b"\0" + raw, usedforsecurity=False).hexdigest(), expected)
 
-    def test_consumer_has_completed_event_and_read_only_authority(self):
+    def test_consumer_only_uses_reviewed_selection_or_explicit_dispatch(self):
         path = ROOT / ".github/workflows/inventory-coverage-receipt-canary.yml"
         workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
-        self.assertEqual(set(workflow["on"]), {"workflow_run"})
-        trigger = workflow["on"]["workflow_run"]
-        self.assertEqual(trigger["workflows"], ["Inventory telemetry coverage"])
-        self.assertEqual(trigger["types"], ["completed"])
-        self.assertEqual(trigger["branches"], ["main"])
+        self.assertEqual(set(workflow["on"]), {"push", "workflow_dispatch"})
+        self.assertEqual(workflow["on"]["push"], {
+            "branches": ["main"],
+            "paths": ["conductor/tracks/frontier_07_observability_certification_20261113/coverage-receipt-selection.json"]})
         self.assertTrue(all(v == "read" for v in workflow["permissions"].values()))
+        for name in ("run-id", "run-attempt", "archive-sha256"):
+            self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"][name]["required"],
+                             "true")
         job = workflow["jobs"]["receipt"]
-        self.assertIn("refs/heads/main", job["if"])
-        self.assertIn("head_repository.full_name", job["if"])
+        self.assertEqual(job["if"], "github.ref == 'refs/heads/main'")
         for step in job["steps"]:
             if step.get("uses", "").startswith("actions/checkout@"):
                 self.assertNotIn("ref", step["with"])

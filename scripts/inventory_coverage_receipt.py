@@ -10,19 +10,23 @@ import argparse
 import hashlib
 import io
 import json
+from pathlib import Path
 import zipfile
 import zlib
 
 from attested_evidence import AttestationError, authenticate_bytes
 from inventory_coverage import CoverageError, INTERVAL, _id, _matches, _pages, _time, gh_get, gh_read
 from inventory_ingestion import _producer_pinned, _unchanged
-from inventory_interval_history import HistoryError, MAX_RECEIPT_BYTES, _bounds, _decode, _projection
+from inventory_interval_history import (
+    HistoryError, MAX_RECEIPT_BYTES, _bounds, _decode, _pairs, _projection,
+)
 from inventory_signed_ingestion import SignedInventoryError, _positive, _negative_controls
 from inventory_snapshot_ledger import MAX_ARCHIVE
 
 
 WORKFLOW = ".github/workflows/inventory-telemetry-coverage.yml"
 MEMBER = "inventory-coverage.json"
+SELECTION_LIMIT = 2048
 PRODUCER_PINS = {
     ".github/workflows/inventory-telemetry-coverage.yml": "ccdd8f6979d72e960dac57c962dd000e50a6f614",
     "scripts/inventory_coverage.py": "86b5442179f513358dbc33c7f7fb6564c6919dda",
@@ -104,7 +108,7 @@ def _member(raw):
 
 
 def verify_coverage_run(get, download, *, repository, repository_id, workflow_id, run_id,
-                        verify=authenticate_bytes):
+                        expected_run_attempt, expected_digest, verify=authenticate_bytes):
     """Return public aggregate verification and private JSON bytes/digest.
 
     Successful verification establishes exact source, artifact and producer
@@ -112,18 +116,22 @@ def verify_coverage_run(get, download, *, repository, repository_id, workflow_id
     Metadata is re-read after all native controls; no unsigned fallback.
     """
     _require(_matches(repository, r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
-             and all(_id(v) for v in (repository_id, workflow_id, run_id)),
+             and all(_id(v) for v in (repository_id, workflow_id, run_id, expected_run_attempt))
+             and _matches(expected_digest, r"[0-9a-f]{64}"),
              "invalid_coverage_context")
     prefix = f"repos/{repository}/actions"
     try:
         run = get(f"{prefix}/runs/{run_id}", {})
         _run_identity(run, repository, repository_id, workflow_id, run_id)
+        _require(run["run_attempt"] == expected_run_attempt, "selected_attempt_mismatch")
         artifacts = _pages(get, f"{prefix}/runs/{run_id}/artifacts", "artifacts", {}, 1)
         name = f"inventory-coverage-{run_id}-{run['run_attempt']}"
         matches = [a for a in artifacts if a.get("name") == name]
         _require(len(matches) == 1, "coverage_artifact_unavailable")
         artifact = matches[0]
         _artifact_identity(artifact, run, repository_id)
+        _require(artifact["digest"] == "sha256:" + expected_digest,
+                 "selected_archive_digest_mismatch")
         _require(_producer_pinned(get, repository, run["head_sha"], PRODUCER_PINS),
                  "coverage_producer_unverified")
         raw = download(f"{prefix}/artifacts/{artifact['id']}/zip", MAX_ARCHIVE)
@@ -165,18 +173,48 @@ def verify_coverage_run(get, download, *, repository, repository_id, workflow_id
     }, (member, digest)
 
 
+def read_selection(path):
+    """A reviewed explicit selection, not discovery or permission to dispatch."""
+    try:
+        with Path(path).open("rb") as stream:
+            raw = stream.read(SELECTION_LIMIT + 1)
+        _require(0 < len(raw) <= SELECTION_LIMIT, "invalid_coverage_selection")
+        value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs)
+        _require(type(value) is dict and set(value) == {
+                     "run_id", "run_attempt", "archive_sha256"}
+                 and _id(value["run_id"]) and _id(value["run_attempt"])
+                 and _matches(value["archive_sha256"], r"[0-9a-f]{64}"),
+                 "invalid_coverage_selection")
+        return value
+    except CoverageReceiptError:
+        raise
+    except (OSError, UnicodeError, ValueError, RecursionError):
+        raise CoverageReceiptError("invalid_coverage_selection") from None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repository", required=True)
     parser.add_argument("--repository-id", required=True, type=int)
     parser.add_argument("--workflow-id", required=True, type=int)
-    parser.add_argument("--run-id", required=True, type=int)
+    parser.add_argument("--run-id", type=int)
+    parser.add_argument("--run-attempt", type=int)
+    parser.add_argument("--archive-sha256")
+    parser.add_argument("--selection")
     args = parser.parse_args(argv)
     try:
+        explicit = (args.run_id, args.run_attempt, args.archive_sha256)
+        if args.selection is not None:
+            _require(all(v is None for v in explicit), "invalid_coverage_selection")
+            selected = read_selection(args.selection)
+        else:
+            selected = dict(zip(("run_id", "run_attempt", "archive_sha256"), explicit))
         result, _ = verify_coverage_run(
             gh_get, lambda path, limit: gh_read(path, {}, limit),
             repository=args.repository, repository_id=args.repository_id,
-            workflow_id=args.workflow_id, run_id=args.run_id)
+            workflow_id=args.workflow_id, run_id=selected["run_id"],
+            expected_run_attempt=selected["run_attempt"],
+            expected_digest=selected["archive_sha256"])
     except CoverageReceiptError as error:
         print(json.dumps({"schema_version": 1, "reason": str(error),
                           "producer_attestation_verified": False,
