@@ -152,3 +152,132 @@ class MetadataDiagnosticTests(unittest.TestCase):
                                  second_change={'headRefOid': 'd' * 40})
         self.assertEqual(api.discovery_progress['base_ref_recheck'], 'identity_changed')
         self.assertEqual(len(api.calls), 3)
+
+
+class UnavailableTargetInventoryTests(unittest.TestCase):
+    def responses(self, *, change=None, target=None, second_change=None, tail=None):
+        repo, pr = fixture()
+        missing = dict(pr, baseRef=None)
+        if change:
+            missing.update(change)
+        direct = dict(missing, state='OPEN', baseRefName='missing-target')
+        confirmed = copy.deepcopy(direct)
+        confirmed.update(second_change or {})
+        later = dict(repo, databaseId=13, nameWithOwner='owner/later',
+                     pullRequests=connection([dict(pr, number=2,
+                                                   headRepository={'databaseId': 13})]))
+        return [
+            {'user': {'repositories': connection([
+                dict(repo, pullRequests=connection([missing], 'more-prs'))], 'more-repos')}},
+            {'repository': dict(repo, pullRequest=direct)},
+            {'repository': dict(repo, pullRequest=confirmed, namedTarget=target)},
+            {'repository': {'pullRequests': connection(
+                [dict(pr, number=3)] if tail is None else tail)}},
+            {'user': {'repositories': connection([later])}},
+        ]
+
+    def test_verified_unavailable_is_separate_from_repair_snapshot(self):
+        api = FakeAPI(self.responses())
+        rows = discover(api, owner='owner', account_unavailable=True)
+        by_id = {row['databaseId']: row for row in rows}
+        self.assertEqual(set(by_id), {12, 13})
+        self.assertEqual([row['number'] for row in by_id[12]['observations']], [3])
+        self.assertEqual([row['number'] for row in by_id[13]['observations']], [2])
+        self.assertEqual(by_id[12]['unavailable_targets'], [
+            {'repository': 'owner/project', 'repository_id': 12, 'number': 1,
+             'status': 'held', 'reason': 'base_reference_unavailable',
+             'reference_evidence': 'native_ref_null_named_target_unavailable'}])
+        self.assertEqual(by_id[13]['unavailable_targets'], [])
+        self.assertEqual(len(api.calls), 5)
+        self.assertNotIn('owner/project', json.dumps(api.discovery_progress))
+
+    def test_strict_caller_still_refuses_before_enumerating_later_pages(self):
+        api = FakeAPI(self.responses())
+        with self.assertRaisesRegex(ControllerError, 'incomplete_provider_metadata'):
+            discover(api, owner='owner')
+        self.assertEqual(len(api.calls), 3)
+
+    def test_corroboration_does_not_admit_other_malformed_metadata(self):
+        for change in ({'number': True}, {'mergeable': 'bogus'}, {'mergeable': None},
+                       {'isDraft': None}, {'headRepository': {'databaseId': True}},
+                       {'headRef': {'target': {'oid': 'd' * 40}}},
+                       {'labels': {'nodes': [], 'pageInfo': {'hasNextPage': True}}},
+                       {'reviewDecision': 7}, {'baseRefOid': 'invalid'}):
+            with self.subTest(change=change), self.assertRaises(ControllerError):
+                discover(FakeAPI(self.responses(change=change)), owner='owner',
+                         account_unavailable=True)
+
+    def test_unknown_or_inconsistent_recheck_still_fails_whole_inventory(self):
+        for responses in (self.responses(target={'name': 'missing-target',
+                                                 'target': {'oid': 'c' * 40}}),
+                          self.responses(second_change={'headRefOid': 'f' * 40})):
+            with self.subTest(responses=responses), self.assertRaises(ControllerError):
+                discover(FakeAPI(responses), owner='owner', account_unavailable=True)
+
+    def test_duplicates_and_budget_include_non_actionable_rows(self):
+        _, pr = fixture()
+        with self.assertRaisesRegex(ControllerError, 'duplicate_pull_request'):
+            discover(FakeAPI(self.responses(tail=[pr])), owner='owner',
+                     account_unavailable=True)
+        with patch('merge_conflict_github.MAX_PRS', 2):
+            with self.assertRaisesRegex(ControllerError, 'discovery_budget'):
+                discover(FakeAPI(self.responses()), owner='owner', account_unavailable=True)
+
+    def run_report(self, responses):
+        api = FakeAPI(responses)
+        state = {'items': {'preserve-me': {'attempts': 0}}}
+        before = copy.deepcopy(state)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'report'
+            with patch('merge_conflict_github.API', return_value=api), \\
+                    patch('merge_conflict_github.source_identity', return_value='a' * 64), \\
+                    patch('merge_conflict_github.QueueStore') as store, \\
+                    patch('merge_conflict_github.prepare') as prepare, \\
+                    patch('merge_conflict_github.reconcile') as reconcile, \\
+                    redirect_stdout(io.StringIO()):
+                store.return_value.load.return_value = state
+                result = main(['--public-owner', 'owner', '--persist-public-queue',
+                               '--prepare-limit', '4', '--output', str(output)])
+            report = json.loads((output / 'summary.json').read_text())
+        self.assertEqual(result, 2)
+        self.assertIs(report['coverage_complete'], False)
+        self.assertIsNone(report['queue_commit'])
+        self.assertEqual(report['results'], [])
+        self.assertEqual(report['rollout'], [])
+        self.assertEqual(state, before)
+        self.assertNotIn('queue_pruned_items', report)
+        prepare.assert_not_called()
+        reconcile.assert_not_called()
+        store.return_value.save.assert_not_called()
+        return report
+
+    def test_census_completes_but_existing_preparation_publication_gate_holds(self):
+        report = self.run_report(self.responses())
+        self.assertIs(report['enumeration_complete'], True)
+        self.assertEqual(report['repositories_observed'], 2)
+        self.assertEqual(report['open_prs_observed'], 3)
+        self.assertEqual(report['repair_snapshots_observed'], 2)
+        self.assertEqual(report['unavailable_target_count'], 1)
+        self.assertEqual(report['unavailable_targets'][0]['number'], 1)
+        self.assertEqual(report['error'], 'repair_snapshot_coverage_incomplete')
+
+    def test_later_unknown_response_cannot_report_complete_enumeration(self):
+        _, pr = fixture()
+        bad = dict(pr, number=3, headRepository=None)
+        report = self.run_report(self.responses(tail=[bad]))
+        self.assertIs(report['enumeration_complete'], False)
+        self.assertEqual(report['unavailable_targets'], [])
+        self.assertNotIn('open_prs_observed', report)
+
+    def test_single_repository_census_reports_unavailable_target(self):
+        repo, pr = fixture()
+        missing = dict(pr, baseRef=None)
+        direct = dict(missing, state='OPEN', baseRefName='missing-target')
+        api = FakeAPI([{'repository': repo},
+                       {'repository': {'pullRequests': connection([missing])}},
+                       {'repository': dict(repo, pullRequest=direct)},
+                       {'repository': dict(repo, pullRequest=direct, namedTarget=None)}])
+        rows = discover(api, repository='owner/project', account_unavailable=True)
+        self.assertEqual(rows[0]['observations'], [])
+        self.assertEqual(rows[0]['unavailable_targets'][0]['number'], 1)
+        self.assertEqual(len(api.calls), 4)
