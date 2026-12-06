@@ -142,3 +142,9 @@ See [atomic checkpoint-bound transitions](systemone-anchored-transition-20261206
 Verify the supplied anchor and derive a successor within the same synthetic
 ledger transaction. External latest-anchor authentication and publication,
 provider/spend approval and all transport remain independently held.
+
+## D05/F07 native synthetic provenance canary
+
+See [native run-bound synthetic evidence canary](systemone-evidence-canary-20261206.md).
+Only fixed invented bundle digest signing and read-only run-bound verification;
+no provider or owner truth, latest anchor, paid inference or dispatch authority.
