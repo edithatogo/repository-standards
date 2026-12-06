@@ -1,0 +1,59 @@
+name: Exact Go scanner build candidate
+on:
+  push:
+    branches: [security/go-377-build-review-20261207]
+    paths: ['.github/workflows/go-377-build-review.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/go-377-build-review-20261207'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.15.2'
+      - name: Prove the revised exact catalogue gate and build the unreviewed candidate
+        run: |
+          set -euo pipefail
+          umask 077
+          provision="$GITHUB_WORKSPACE/security/offline-ai/provision"
+          git show 37f86d58e02eeaab43f991f985aa01fa1a94b6e9:security/offline-ai/provision/gitleaks_candidate.py > "$RUNNER_TEMP/original-gitleaks-candidate.py"
+          cd "$provision"
+          python - "$RUNNER_TEMP/original-gitleaks-candidate.py" <<'PY'
+          import importlib.util, sys
+          from pathlib import Path
+          import gitleaks_candidate as current
+          spec = importlib.util.spec_from_file_location('previous',sys.argv[1])
+          previous = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(previous)
+          previous.HERE = Path.cwd()
+          try:
+              previous.load_catalog()
+          except previous.CandidateError as exc:
+              assert str(exc) == 'inputs'
+              print('RED: previous exact update-count gate rejected the new nine-entry catalogue')
+          else:
+              raise AssertionError('Expected original gate rejection')
+          catalog, digest = current.load_catalog()
+          assert len(catalog['updates']) == 9 and sum(x['requested'] is True for x in catalog['updates']) == 7
+          assert catalog['selected_module_entries'] == 205
+          assert next(x for x in catalog['updates'] if x['path']=='golang.org/x/exp')['sum']=='h1:dTySm7R4Y3xsvh1JhRB0uqNeCSfpPCUuHw6BncOPYA8='
+          print('GREEN: exact new catalogue, requested count and module checksum accepted')
+          PY
+          python -I gitleaks_candidate.py --destination "$RUNNER_TEMP/go-377-build"
+      - name: Preserve public candidate metadata only
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: go-377-build-review
+          path: ${{ runner.temp }}/go-377-build/
+          if-no-files-found: error
+          retention-days: 7

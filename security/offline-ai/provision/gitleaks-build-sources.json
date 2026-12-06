@@ -37,7 +37,7 @@
   },
   "go_minimum_before": "1.24.11",
   "go_minimum_after": "1.26.0",
-  "selected_module_entries": 203,
+  "selected_module_entries": 205,
   "updates": [
     {
       "path": "github.com/andybalholm/brotli",
@@ -104,6 +104,16 @@
       "source_commit": "f7e277c6af6687be8060df536663de270f30070d",
       "provenance_url": "https://github.com/nwaples/rardecode/commit/f7e277c6af6687be8060df536663de270f30070d",
       "resolution_url": "https://github.com/edithatogo/repository-standards/actions/runs/46422312726/job/141860331151"
+    },
+    {
+      "path": "golang.org/x/exp",
+      "before": "v0.0.0-20250218142911-aa4b98e5adaa",
+      "after": "v0.0.0-20261206190424-7640f1e0f9bf",
+      "requested": true,
+      "sum": "h1:dTySm7R4Y3xsvh1JhRB0uqNeCSfpPCUuHw6BncOPYA8=",
+      "go_mod_sum": "h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=",
+      "reason": "Exact #377 resolution on Go 1.27.4; five selected graph changes, independently verified module content and go.mod sums; build and fixture separate.",
+      "resolution_url": "https://github.com/edithatogo/repository-standards/actions/runs/47708231990/job/146267600376"
     }
   ],
   "build": {
@@ -121,8 +131,18 @@
     "toolchain_version_command_passed": true,
     "exact_go_get_passed": true,
     "module_list_passed": true,
-    "full_closure_verification_observed": false,
+    "full_closure_verification_observed": true,
     "build_observed": false,
-    "fixture_execution_observed": false
+    "fixture_execution_observed": false,
+    "resolution_candidate": {
+      "run_id": 47708231990,
+      "job_id": 146267600376,
+      "artifact_id": 16012172282,
+      "archive_sha256": "dcee2a630a04f742b7e343821b4620a2e1e43188ff82a52b88198d5f6ca2a5f1",
+      "receipt_sha256": "30cca816bfb30bdde82b073f3f6fb68059ac4da38e0d795196bad3cd8fa6e9e0",
+      "source_revision": "56aff7e6d0f42c9155eba551a38aad0e51a563c6",
+      "module_closure_sha256": "437df90ae5717b17a8b83af1429740c82c561f54e3223b78dfae7fcf958b2a49",
+      "archive_independently_verified": true
+    }
   }
 }
