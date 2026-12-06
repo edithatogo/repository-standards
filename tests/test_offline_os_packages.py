@@ -460,10 +460,19 @@ class OSPackageTests(unittest.TestCase):
         self.assertEqual(catalog["base_image"], bases["python"]["reference"])
         self.assertIn("slim-trixie", bases["python"]["source"])
         names = {p["name"] for p in catalog["packages"]}
-        self.assertEqual(names, {"libatomic1", "libgomp1", "libzstd1", "login.defs", "passwd"})
+        self.assertEqual(names, {
+            "libatomic1", "libgomp1", "libzstd1", "login.defs", "passwd",
+            "libssl3t64", "openssl", "openssl-provider-legacy",
+        })
         self.assertEqual(catalog["schema_version"], 4)
         self.assertEqual(catalog["base_upgrades"], {
-            "libzstd1": "1.5.7+dfsg-1", "login.defs": "1:4.17.4-2", "passwd": "1:4.17.4-2"})
+            "libzstd1": "1.5.7+dfsg-1", "login.defs": "1:4.17.4-2", "passwd": "1:4.17.4-2",
+            "libssl3t64": "3.5.9-1~deb13u1", "openssl": "3.5.9-1~deb13u1",
+            "openssl-provider-legacy": "3.5.9-1~deb13u1"})
+        for package in catalog["packages"]:
+            if package["name"] in {"libssl3t64", "openssl", "openssl-provider-legacy"}:
+                self.assertEqual(package["version"], "3.5.10-1~deb13u1")
+                self.assertEqual(package["source_index"], "trixie-security")
         self.assertFalse(any(n.startswith("libcurl") for n in catalog["required_base"]))
         self.assertEqual(catalog["git_source"]["version"], "2.56.1")
         self.assertIn("3.15.2-trixie", bases["git_builder"]["source"])
