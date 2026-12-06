@@ -244,3 +244,57 @@ Operational and unrelated activation gates remain separate:
    impact estimates. Signed inventory counts do not establish those outcomes.
 5. F01/F02/F03/F04/F06/F07 activation and frontier certification remain bounded
    by their own observed acceptance evidence. No unknown is recorded as passed.
+
+
+## 6 December 2026 — run-bound coverage observation provenance (#69)
+
+[#359](https://github.com/edithatogo/repository-standards/pull/359) received
+`a2145d41b35b3f05ac3187310903ffb7a75bde5e`, with 1,955 hosted tests
+(1,916 passed, 39 existing capability skips). The actual receiving
+[coverage run 47644533275](https://github.com/edithatogo/repository-standards/actions/runs/47644533275)
+succeeded. Downloaded artifact 15985557372 (652 bytes) matched SHA-256
+`387ff50e56bbc34f99c08947ef32652a3a37c4f5312c105df741b0399efec59f`
+and the sole member/CRC checks. The completed 00:00–05:59:59 UTC slot
+contains 15/15 available artifact metadata observations, two run-list
+requests, no unavailable reasons, zero scheduled observations and no
+whole-repository denominator. Both this report and the earlier incomplete
+#354 report for the same slot remain historical observations; #357 must
+not silently select the later favourable receipt. The earlier failure
+cause remains unknown. See [#69](https://github.com/edithatogo/repository-standards/issues/69#issuecomment-7456717861).
+
+PR #362 extends the existing signed-producer pattern to the coverage
+archive, preserving the existing schedule and collector permissions.
+The isolated main-only signer has only the existing pinned attestation
+action, receives the actual uploaded ZIP digest, and can sign an available
+incomplete receipt without converting the collector's failure to success.
+It has no checkout or command step. The independently invoked verifier
+never executes producer-revision code and uses contents/actions/attestations
+read only. The initial workflow_run trigger was rejected by Zizmor; no
+suppression. The corrected workflow is main-only explicit dispatch or
+path-limited push of one reviewed selection under this F07 track. No
+additional periodic scheduler, automatic dispatch or mutation authority.
+Both modes independently bind the selected run ID, exact attempt and ZIP
+digest before any download or signature verification. The reviewed selection
+file is deliberately absent until the first actual signed producer receipt
+can be independently retrieved; its eventual addition requires a separate
+protected evidence PR.
+
+The verifier binds one explicitly selected completed coverage run to
+repository ID/name, workflow ID/path, exact attempt, revision, main source,
+artifact name/digest/size and independently read timestamps. The reviewed
+producer workflow, collector, transport and focused tests are pinned by
+Git blob. Validate the bounded single ZIP member and aligned completed
+six-hour interval using #357's existing validation; require the observed
+collection-completeness state to agree with the producer conclusion.
+Reuse the existing native certificate run/attempt and subject verifier,
+wrong-attempt/altered-byte controls and positive recheck. Reread provider
+metadata after the probes. No unsigned fallback, public per-run identities,
+private payload publication, replay dispatch, database migration or new
+storage service. A verified incomplete report is authenticated evidence of
+an incomplete observation, not successful coverage or actual verification
+of the target archive bytes.
+
+Source tests and native receiving qualification are necessary before
+claiming this capability. Historical unsigned reports are not upgraded
+retroactively. Persistent approved private storage, independently retained
+anchors, actual scheduled recurrence and outcome measurement remain open.
