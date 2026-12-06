@@ -1,4 +1,16 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>edithatogo/renovate-config"]
+  "extends": [
+    "github>edithatogo/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Keep reviewed Gitleaks build inputs behind coherent source and binary qualification",
+      "matchFileNames": [
+        "security/offline-ai/provision/gitleaks-reviewed/**"
+      ],
+      "automerge": false,
+      "platformAutomerge": false
+    }
+  ]
 }
