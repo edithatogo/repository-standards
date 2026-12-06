@@ -1,0 +1,55 @@
+name: Native System One issue inventory canary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/systemone-issue-inventory.yml'
+      - 'scripts/systemone_issue_inventory.py'
+      - 'scripts/inventory_coverage.py'
+      - 'scripts/bounded_process.py'
+      - 'scripts/duplicate_issue_report.py'
+      - 'scripts/tracker_preflight.py'
+      - 'tests/test_systemone_issue_inventory.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systemone-native-issue-inventory
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Check native observation contract
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_systemone_issue_inventory.py -v
+      - name: Observe public issue inventory without model or writer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -B scripts/systemone_issue_inventory.py > "$RUNNER_TEMP/systemone-issue-inventory.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: systemone-issue-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/systemone-issue-inventory.json
+          retention-days: 30
+          if-no-files-found: error
