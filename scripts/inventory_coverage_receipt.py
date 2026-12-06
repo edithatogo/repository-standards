@@ -12,6 +12,7 @@ import io
 import json
 from pathlib import Path
 import sqlite3
+import tempfile
 import zipfile
 import zlib
 
@@ -275,6 +276,88 @@ def coverage_history(db, *, repository, repository_id, workflow_id, start, end):
             "stored_receipts_revalidated": True}
 
 
+def retention_rehearsal(get, download, *, repository, repository_id, workflow_id,
+                        run_id, expected_run_attempt, expected_digest,
+                        verify=authenticate_bytes):
+    """Qualify one selected signed archive in a disposable private store.
+
+    The normal verifier remains read-only unless this explicit rehearsal is
+    selected. Existing Linux store ownership, backup and restore controls are
+    reused. Only aggregate success is returned; no DB or archive is published.
+    This is not durable production storage, an anchor, or dispatch authority.
+    """
+    from inventory_private_store import (
+        BACKUP_NAME, SCHEMA_VERSION, COVERAGE_SCHEMA_VERSION, StoreError,
+        open_store, enable_coverage_history, backup_store, restore_store,
+    )
+    from inventory_snapshot_ledger import SnapshotError, snapshot_history
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="coverage-retention-") as temporary:
+            root = Path(temporary).resolve(strict=True)
+            live, legacy, legacy_restored, saved, restored = (
+                root / name for name in ("live", "legacy", "legacy-restored", "saved", "restored"))
+            for directory in (live, legacy, legacy_restored, saved, restored):
+                directory.mkdir(mode=0o700)
+
+            def identity(db):
+                rows = db.execute(
+                    "SELECT * FROM coverage_receipts WHERE repository_id=? AND workflow_id=? "
+                    "AND run_id=? AND attempt=? LIMIT 2",
+                    (repository_id, workflow_id, run_id, expected_run_attempt)).fetchall()
+                _require(len(rows) == 1 and rows[0][4] == repository
+                         and rows[0][7] == expected_digest,
+                         "retention_identity_mismatch")
+                return tuple(rows[0])
+
+            with open_store(live) as db:
+                _require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION,
+                         "retention_initial_schema")
+                legacy_history = snapshot_history(db, repository_id=repository_id)
+                old_backup = enable_coverage_history(db, legacy)
+                _require(db.execute("PRAGMA user_version").fetchone()[0] == COVERAGE_SCHEMA_VERSION
+                         and snapshot_history(db, repository_id=repository_id) == legacy_history,
+                         "retention_migration_mismatch")
+                result = ingest_coverage_run(
+                    db, get, download, repository=repository, repository_id=repository_id,
+                    workflow_id=workflow_id, run_id=run_id,
+                    expected_run_attempt=expected_run_attempt, expected_digest=expected_digest,
+                    verify=verify)
+                _require(result["inserted"] is True and result["local_retention_recorded"] is True,
+                         "retention_insert_mismatch")
+                context = dict(repository=repository, repository_id=repository_id,
+                               workflow_id=workflow_id, start=result["window_start"],
+                               end=result["window_end"])
+                expected = coverage_history(db, **context)
+                _require(expected["retained_observations"] == 1
+                         and expected["intervals"][0]["status"] == result["interval_status"],
+                         "retention_history_mismatch")
+                row = identity(db)
+                backup = backup_store(db, saved)
+            restore_store(legacy / BACKUP_NAME, legacy_restored, old_backup["sha256"])
+            with open_store(legacy_restored) as db:
+                _require(db.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
+                         and snapshot_history(db, repository_id=repository_id) == legacy_history,
+                         "retention_pre_upgrade_restore_mismatch")
+            with open_store(live) as db:
+                _require(coverage_history(db, **context) == expected and identity(db) == row,
+                         "retention_reopen_mismatch")
+            restore_store(saved / BACKUP_NAME, restored, backup["sha256"])
+            with open_store(restored) as db:
+                _require(coverage_history(db, **context) == expected and identity(db) == row,
+                         "retention_restore_mismatch")
+            result["local_recovery"] = {
+                "scope": "ephemeral_runner", "migration_verified": True,
+                "pre_upgrade_restore_verified": True, "reopen_verified": True,
+                "backup_restore_verified": True, "retained_observations": 1,
+            }
+        return result
+    except CoverageReceiptError:
+        raise
+    except (StoreError, SnapshotError, sqlite3.Error, OSError, ValueError, TypeError, KeyError):
+        raise CoverageReceiptError("retention_rehearsal_unavailable") from None
+
+
 def read_selection(path):
     """A reviewed explicit selection, not discovery or permission to dispatch."""
     try:
@@ -303,6 +386,8 @@ def main(argv=None):
     parser.add_argument("--run-attempt", type=int)
     parser.add_argument("--archive-sha256")
     parser.add_argument("--selection")
+    parser.add_argument("--retention-rehearsal", action="store_true",
+                        help="Qualify ephemeral private retention and recovery; not deployment.")
     args = parser.parse_args(argv)
     try:
         explicit = (args.run_id, args.run_attempt, args.archive_sha256)
@@ -311,12 +396,15 @@ def main(argv=None):
             selected = read_selection(args.selection)
         else:
             selected = dict(zip(("run_id", "run_attempt", "archive_sha256"), explicit))
-        result, _ = verify_coverage_run(
-            gh_get, lambda path, limit: gh_read(path, {}, limit),
-            repository=args.repository, repository_id=args.repository_id,
-            workflow_id=args.workflow_id, run_id=selected["run_id"],
-            expected_run_attempt=selected["run_attempt"],
-            expected_digest=selected["archive_sha256"])
+        context = dict(repository=args.repository, repository_id=args.repository_id,
+                       workflow_id=args.workflow_id, run_id=selected["run_id"],
+                       expected_run_attempt=selected["run_attempt"],
+                       expected_digest=selected["archive_sha256"])
+        download = lambda path, limit: gh_read(path, {}, limit)
+        if args.retention_rehearsal:
+            result = retention_rehearsal(gh_get, download, **context)
+        else:
+            result, _ = verify_coverage_run(gh_get, download, **context)
     except CoverageReceiptError as error:
         print(json.dumps({"schema_version": 1, "reason": str(error),
                           "producer_attestation_verified": False,

@@ -233,7 +233,8 @@ class CoverageProvenanceWorkflowTests(unittest.TestCase):
         self.assertEqual(set(workflow["on"]), {"push", "workflow_dispatch"})
         self.assertEqual(workflow["on"]["push"], {
             "branches": ["main"],
-            "paths": ["conductor/tracks/frontier_07_observability_certification_20261113/coverage-receipt-selection.json"]})
+            "paths": ["conductor/tracks/frontier_07_observability_certification_20261113/coverage-receipt-selection.json",
+                      ".github/workflows/inventory-coverage-receipt-canary.yml"]})
         self.assertTrue(all(v == "read" for v in workflow["permissions"].values()))
         for name in ("run-id", "run-attempt", "archive-sha256"):
             self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"][name]["required"],
@@ -244,3 +245,17 @@ class CoverageProvenanceWorkflowTests(unittest.TestCase):
             if step.get("uses", "").startswith("actions/checkout@"):
                 self.assertNotIn("ref", step["with"])
                 self.assertEqual(step["with"]["persist-credentials"], "false")
+
+    def test_native_retention_uses_only_ephemeral_storage_and_aggregate_upload(self):
+        path = ROOT / ".github/workflows/inventory-coverage-receipt-canary.yml"
+        workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(set(workflow["on"]), {"push", "workflow_dispatch"})
+        self.assertTrue(all(value == "read" for value in workflow["permissions"].values()))
+        steps = workflow["jobs"]["receipt"]["steps"]
+        command = next(step["run"] for step in steps if "inventory_coverage_receipt.py" in step.get("run", ""))
+        self.assertIn("--retention-rehearsal", command)
+        self.assertNotIn("--store", command)
+        uploads = [step for step in steps if step.get("uses", "").startswith("actions/upload-artifact@")]
+        self.assertEqual(len(uploads), 1)
+        self.assertEqual(uploads[0]["with"]["path"],
+                         "${{ runner.temp }}/coverage-receipt-verification.json")
