@@ -229,11 +229,11 @@ class UnavailableTargetInventoryTests(unittest.TestCase):
         before = copy.deepcopy(state)
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / 'report'
-            with patch('merge_conflict_github.API', return_value=api), \\
-                    patch('merge_conflict_github.source_identity', return_value='a' * 64), \\
-                    patch('merge_conflict_github.QueueStore') as store, \\
-                    patch('merge_conflict_github.prepare') as prepare, \\
-                    patch('merge_conflict_github.reconcile') as reconcile, \\
+            with patch('merge_conflict_github.API', return_value=api), \
+                    patch('merge_conflict_github.source_identity', return_value='a' * 64), \
+                    patch('merge_conflict_github.QueueStore') as store, \
+                    patch('merge_conflict_github.prepare') as prepare, \
+                    patch('merge_conflict_github.reconcile') as reconcile, \
                     redirect_stdout(io.StringIO()):
                 store.return_value.load.return_value = state
                 result = main(['--public-owner', 'owner', '--persist-public-queue',
