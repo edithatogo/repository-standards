@@ -728,3 +728,67 @@ class ClosedInventoryIntervalTests(unittest.TestCase):
         self.assertNotIn('provider_runs', result)
         self.assertFalse(result['write_authorized'])
         self.assertFalse(any(path.endswith('/artifacts') for path in calls))
+
+
+class ArtifactListingDiagnosticsTests(unittest.TestCase):
+    def test_narrow_report_reconciles_aggregate_unavailable_reasons(self):
+        # Model the observed fifteen-run receiving report using fictional rows.
+        rows = [run(i) for i in range(1, 16)]
+        reasons = ["provider_unavailable"] * 4 + ["listing_changed_or_budget"] * 3 + [
+            "incomplete_listing", "invalid_or_duplicate_identity", "PRIVATE_MARKER"]
+        get, calls = TargetWorkflowCoverageTests().provider(rows)
+
+        def provider(path, query):
+            if path.endswith("/artifacts"):
+                identifier = int(path.split("/")[-2])
+                if identifier > 5:
+                    calls.append(path)
+                    raise CoverageError(reasons[identifier - 6])
+            return get(path, query)
+
+        result = collect(provider, repository=REPO, repository_id=RID, workflow_id=WID,
+                         start=START, end=END, target_workflow_only=True)
+        self.assertTrue(result["run_listing_complete"])
+        self.assertFalse(result["artifact_listing_complete"])
+        self.assertEqual(result["states"]["artifact_unavailable"], 10)
+        self.assertEqual(result["states"]["artifact_available"], 5)
+        self.assertEqual(result["artifact_unavailable_reasons"], {
+            "provider_unavailable": 4, "listing_changed_or_budget": 3,
+            "incomplete_listing": 1, "invalid_or_duplicate_identity": 1,
+            "other": 1})
+        self.assertNotIn("PRIVATE_MARKER", repr(result))
+        self.assertEqual(sum(result["artifact_unavailable_reasons"].values()), 10)
+        self.assertEqual(len(calls), 17)
+        self.assertFalse(result["write_authorized"])
+
+    def test_actual_malformed_artifact_listing_classified_without_raw_values(self):
+        rows = [run(1), run(2), run(3)]
+        get, _ = TargetWorkflowCoverageTests().provider(rows)
+
+        def provider(path, query):
+            if path.endswith("/runs/1/artifacts"):
+                return {"total_count": 101, "artifacts": []}
+            if path.endswith("/runs/2/artifacts"):
+                return {"total_count": 2, "artifacts": [artifact(rows[1])]}
+            if path.endswith("/runs/3/artifacts"):
+                return {"total_count": 2, "artifacts": [
+                    artifact(rows[2]), artifact(rows[2], name="PRIVATE_MARKER")]}
+            return get(path, query)
+
+        result = collect(provider, repository=REPO, repository_id=RID, workflow_id=WID,
+                         start=START, end=END, target_workflow_only=True)
+        self.assertEqual(result["artifact_unavailable_reasons"], {
+            "listing_changed_or_budget": 1, "incomplete_listing": 1,
+            "invalid_or_duplicate_identity": 1})
+        self.assertNotIn("PRIVATE_MARKER", repr(result))
+
+    def test_narrow_success_and_legacy_contract_preserve_distinctions(self):
+        get, _ = TargetWorkflowCoverageTests().provider([run(1)])
+        result = collect(get, repository=REPO, repository_id=RID, workflow_id=WID,
+                         start=START, end=END, target_workflow_only=True)
+        self.assertEqual(result["artifact_unavailable_reasons"], {})
+        self.assertTrue(result["artifact_listing_complete"])
+        legacy = report([run(1)], {1: CoverageError("provider_unavailable")})
+        self.assertNotIn("artifact_unavailable_reasons", legacy)
+        self.assertEqual(legacy["states"]["artifact_unavailable"], 1)
+        self.assertFalse(legacy["artifact_listing_complete"])

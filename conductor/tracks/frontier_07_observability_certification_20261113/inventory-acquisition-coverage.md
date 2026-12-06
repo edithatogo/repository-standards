@@ -293,3 +293,26 @@ selected 1,932 tests; the four added methods reproduced missing completed
 interval/diagnostic behavior, with 39 existing skips and no unrelated
 failures. Fresh candidate policy, independent review, actual receiving
 metadata and later scheduled recurrence remain required.
+
+
+## 6 December 2026 — artifact-listing failure classification (#69)
+
+The actual [#354 receiving report](https://github.com/edithatogo/repository-standards/actions/runs/47640456536)
+completed the scoped run listing: 15 producer rows, two requests, five
+available artifacts, ten unavailable listings, no other states. Artifact
+15982894887 (642 bytes) matched SHA-256
+`28296043013540b94dbddea0803253b0f3b2b136e0b96d8f2766dbc0f4fc1c25`.
+The old aggregate could not distinguish why the ten listing observations
+were unavailable. No retry or cause is inferred from this receipt.
+
+PR #359 retains a sparse fixed-vocabulary reason histogram in scoped
+schema-2 reports. Counts cover only `artifact_unavailable` states and must
+reconcile to that count. Unknown exception codes collapse to `other`.
+No run IDs, raw provider errors or bodies enter public reports. The
+schema-1 contract, private ingestion interface, per-run GET cap,
+fail-closed exit and existing metadata/attestation boundaries are
+unchanged. No partial result is recast as success. The synthetic regression
+reproduces the aggregate 15/5/10 shape without assuming the actual cause;
+additional controls exercise real malformed pagination and identity
+responses. Fresh source qualification and an actual receiving report
+are required before diagnosing the original artifact acquisition failure.
