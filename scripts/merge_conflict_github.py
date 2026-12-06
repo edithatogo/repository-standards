@@ -202,10 +202,72 @@ def _discovery_page(api, query, variables, *, phase, shapes):
             return data
 
 
+def _metadata_fault(repository, pr):
+    """Describe an observed shape defect without exporting provider values.
+
+    Called only after the existing normalizer refused incomplete metadata.
+    Paths and categories are fixed literals, not exception text, label values,
+    repository names, PR numbers or other provider-controlled identifiers.
+    This is diagnostic only; it does not repair or accept the observation.
+    """
+    def shape(root, path, expected, *, prefix=''):
+        value = root
+        traversed = prefix
+        for key in path:
+            traversed = f'{traversed}.{key}' if traversed else key
+            if type(value) is not dict:
+                return {'field': traversed, 'problem': 'wrong_shape'}
+            if key not in value:
+                return {'field': traversed, 'problem': 'missing'}
+            value = value[key]
+            if value is None:
+                return {'field': traversed, 'problem': 'null'}
+        if type(value) is not expected:
+            return {'field': traversed, 'problem': 'wrong_shape'}
+        return None
+
+    if type(pr) is not dict:
+        return {'field': 'pullRequest', 'problem': 'null' if pr is None else 'wrong_shape'}
+    if type(repository) is not dict:
+        return {'field': 'repository', 'problem': 'null' if repository is None else 'wrong_shape'}
+
+    for path, expected in (
+            (('labels',), dict), (('labels', 'nodes'), list)):
+        fault = shape(pr, path, expected)
+        if fault is not None:
+            return fault
+    for label in pr['labels']['nodes']:
+        if type(label) is not dict:
+            return {'field': 'labels.nodes', 'problem': 'null' if label is None else 'wrong_shape'}
+        fault = shape(label, ('name',), str, prefix='labels.nodes')
+        if fault is not None:
+            return fault
+    for path, expected in (
+            (('labels', 'pageInfo'), dict), (('labels', 'pageInfo', 'hasNextPage'), bool),
+            (('baseRef',), dict), (('baseRef', 'name'), str),
+            (('baseRef', 'target'), dict), (('baseRef', 'target', 'oid'), str),
+            (('headRef',), dict), (('headRef', 'target'), dict),
+            (('headRef', 'target', 'oid'), str),
+            (('headRepository',), dict), (('headRepository', 'databaseId'), int),
+            (('headRefOid',), str), (('baseRefOid',), str),
+            (('number',), int), (('isDraft',), bool),
+            (('mergeable',), str), (('mergeStateStatus',), str)):
+        fault = shape(pr, path, expected)
+        if fault is not None:
+            return fault
+    for key, expected in (('nameWithOwner', str), ('databaseId', int),
+                          ('isPrivate', bool), ('isArchived', bool)):
+        fault = shape(repository, (key,), expected, prefix='repository')
+        if fault is not None:
+            return fault
+    return {'field': 'unknown', 'problem': 'unclassified'}
+
+
 def _pull_pages(api, repository, first=None):
     owner, name = require_repo(repository['nameWithOwner']).split('/')
     cursor, seen, observations, numbers = None, set(), [], set()
     while True:
+        origin = 'nested_pr' if first is not None else 'paged_pr'
         if first is not None:
             connection, first = first, None
         else:
@@ -218,7 +280,13 @@ def _pull_pages(api, repository, first=None):
             connection = data['repository']['pullRequests']
         nodes, cursor = _connection(connection, seen)
         for node in nodes:
-            row = normalize(repository, node)
+            try:
+                row = normalize(repository, node)
+            except ControllerError as error:
+                if str(error) == 'incomplete_provider_metadata':
+                    api.discovery_progress['metadata_fault'] = {
+                        **_metadata_fault(repository, node), 'origin': origin}
+                raise
             if row['number'] in numbers:
                 raise ControllerError('duplicate_pull_request')
             numbers.add(row['number'])
