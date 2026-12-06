@@ -188,3 +188,42 @@ class PrivateCoverageHistoryTests(unittest.TestCase):
             with self.assertRaises(receipt.CoverageReceiptError):
                 self.history(db, start=BOUNDS[1][0])
             self.assertEqual(self.history(db)["retained_observations"], 1)
+
+
+    def test_ephemeral_rehearsal_qualifies_recovery_without_claiming_deployment(self):
+        get, download, verify, calls = provider(self.raw)
+        result = receipt.retention_rehearsal(
+            get, download, verify=verify, repository=REPO, repository_id=RID,
+            workflow_id=WID, run_id=RUN, expected_run_attempt=ATTEMPT,
+            expected_digest=hashlib.sha256(self.raw).hexdigest())
+        self.assertTrue(result["producer_attestation_verified"])
+        self.assertTrue(result["producer_run_verified"])
+        self.assertTrue(result["local_retention_recorded"])
+        self.assertEqual(result["local_recovery"], {
+            "scope": "ephemeral_runner", "migration_verified": True,
+            "pre_upgrade_restore_verified": True, "reopen_verified": True,
+            "backup_restore_verified": True, "retained_observations": 1})
+        self.assertFalse(result["durable_storage_verified"])
+        self.assertFalse(result["write_authorized"])
+        self.assertFalse(result["backfill_dispatch_authorized"])
+        self.assertEqual(calls.count("verify"), 4)
+        self.assertNotIn(hashlib.sha256(self.raw).hexdigest(), repr(result))
+
+    def test_ephemeral_rehearsal_fails_closed_if_native_verification_fails(self):
+        get, download, _, calls = provider(self.raw)
+        def deny(value, **ctx):
+            raise AttestationError("attestation_unverified")
+        with self.assertRaises(receipt.CoverageReceiptError):
+            receipt.retention_rehearsal(
+                get, download, verify=deny, repository=REPO, repository_id=RID,
+                workflow_id=WID, run_id=RUN, expected_run_attempt=ATTEMPT,
+                expected_digest=hashlib.sha256(self.raw).hexdigest())
+
+    def test_ephemeral_rehearsal_cannot_report_success_after_restore_failure(self):
+        get, download, verify, _ = provider(self.raw)
+        with patch.object(store, "restore_store", side_effect=store.StoreError("restore_failed")):
+            with self.assertRaises(receipt.CoverageReceiptError):
+                receipt.retention_rehearsal(
+                    get, download, verify=verify, repository=REPO, repository_id=RID,
+                    workflow_id=WID, run_id=RUN, expected_run_attempt=ATTEMPT,
+                    expected_digest=hashlib.sha256(self.raw).hexdigest())
