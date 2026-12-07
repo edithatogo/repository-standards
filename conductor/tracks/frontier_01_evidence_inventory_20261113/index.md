@@ -61,3 +61,7 @@ Published [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overvi
 ## Connector population and public registry admission — 7 December 2026
 
 [Bounded connector reconciliation](connector-inventory-admission-20261207.md): 319 visible owned IDs; 149 additional names partition into 99 forks, 12 archived private and 38 non-archived originals (13 confirmed public non-disabled, 25 private eligibility held). Seven public software rows proposed; six public applicability reviews and private classification remain. F01 credential and provider scope/entitlement held.
+
+## Remaining public applicability and private eligibility — 7 December 2026
+
+[Classification and private aggregate checkpoint](inventory-classification-20261207.md): six additional public originals classified; proposed total 183 registry rows. All 25 new private originals directly eligibility-checked, 23 complete structural inventories; private identity/provider/coverage review and F01 remain held. Historical evidence and archives retained; no automatic application or publication.
