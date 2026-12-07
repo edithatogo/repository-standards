@@ -265,11 +265,17 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "repository_config_detected",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/arxiv-paper-template/issues/28",
+          "dashboard_updated_at": "2026-12-07T03:26:45Z",
+          "scope": "positive public provider activity; error #16 closed by Renovate after #25; shared preset inheritance not verified"
+        }
       },
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
@@ -2500,9 +2506,12 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "fd18ff057618373b0ac9f3b59296751556dc6a9e",
+        "receiving_main_qualified": true,
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md"
       },
       "quality_issue": "https://github.com/edithatogo/microcosting_healthworkforce/issues/31",
       "policy_version": 1,
@@ -2636,9 +2645,12 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "43bfb619965c024cbe413528f26a172a185bc9ec",
+        "receiving_main_qualified": true,
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md"
       },
       "quality_issue": "https://github.com/edithatogo/new-drug-reimbursement-game/issues/14",
       "policy_version": 1,
