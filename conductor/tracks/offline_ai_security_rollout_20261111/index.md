@@ -455,3 +455,7 @@ runner acceptance remain separate #180 holds.
 ## Received Go scanner and image applicability — 7 December 2026
 
 [#379 receiving evidence](reviewed-go-candidate-20261207.md); [image vulnerability triage and static file inventory](image-vulnerability-triage-20261207.md). Runtime observation separate; all vulnerability dispositions, release and runner registration remain held.
+
+## Runtime applicability and receiving ancestry — 7 December 2026
+
+[Actual SQLite runtime observation and #380 receiving correction](sqlite-runtime-applicability-20261207.md). No release or VEX authorization.

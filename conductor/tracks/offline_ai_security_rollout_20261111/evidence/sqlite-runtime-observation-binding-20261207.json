@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "kind": "runtime-applicability-receiving-evidence-not-vex",
+  "source_revision": "efa8cf50ad5b2a67731438bf180e5fc3dde88644",
+  "policy_commit": "2daa9536900f00cf4a21ea10eef67b714d98d9e9",
+  "observation_image": "localhost/offline-ai-security@sha256:8ae0d5c7af4de83b4ac1a4f6fdf24ce7bc48b4c706fb48d951fed23d8f9f3da8",
+  "previous_qualified_image": "localhost/offline-ai-security@sha256:0fbd91f023ed63fbc94bcdd9d27b7d8606db435672619091b31c38af0c1445a2",
+  "asset_manifest_sha256": "a1e53f158c11353c45ded3fd75f8970b73908d2d270907fce75d54772fe1452a",
+  "artifact": {
+    "id": 16019723560,
+    "run": 47727309051,
+    "job": 146328436630,
+    "bytes": 5159,
+    "sha256": "15f7048a0521fa597b44d218d811ac76dd7c2cf4aaab119b6866a230b00db878",
+    "zip_crc_verified": true,
+    "files": {
+      "runtime-observation.json": {
+        "bytes": 9495,
+        "sha256": "e0b498006a727b44aa52ee69cc5024fe085e0188d403a38802237fd543b015eb",
+        "git_blob_sha": "ff79acdbe4f31d6a8f8e4d2c9348f0fc388973e6"
+      },
+      "qualification.json": {
+        "bytes": 1056,
+        "sha256": "f45d8c29bab0ef235691fa0eac2020037f6b86f5fc591dfc28159c4cce2df16d"
+      },
+      "preparation.json": {
+        "bytes": 3555,
+        "sha256": "e01393a52428d62051b1ca69bf69e7dfc5256f4944756475c0cefb828c0de6ef"
+      },
+      "hosted-execution.json": {
+        "bytes": 441,
+        "sha256": "e73a8850f79d4d905d4d61d4b0fb00b0949d4d849bdc93e92cd6c868db5c60d5"
+      }
+    }
+  },
+  "receiving_380": {
+    "merge": "a4c5e7979e324d6f839586c753ae2788d1837ac6",
+    "pr_head": "4e4423c03d05da673947c6211a4f7c6d3565d12b",
+    "tree": "7544e4e25078a6a6a504b0d7610f902e3585cc22",
+    "pin": "2c7ae36dbd58856151a5fc9229f6c60b05c1409f",
+    "pin_ancestor": false,
+    "artifact_id": 16020143654,
+    "run_id": 47727624786,
+    "job_id": 146329435690,
+    "archive_sha256": "be72abeb3235e6f6a27b452cf4b12c6e5b20e2d607ac1c0beaadcba33225624f",
+    "archive_bytes": 16380703,
+    "image": "localhost/offline-ai-security@sha256:e13a58235cb2a57dcbfbabaf4a4c6ffeb94505f965d09bdb7c23d06e9d1f8700",
+    "qualification_sha256": "806ec293cd7889dbddeb9a98196093c9acbc5d683790bf6eba5630423b38b2a8",
+    "sbom_sha256": "d090b5fbb379870fd794a31dce1f24ed65e631ccd05288bd1226f53e12cfbb98",
+    "grype_sha256": "8e994763b946f95642d275524177b71de5f788e42389d0fd4e4444f876859c12",
+    "vulnerability_receipt_sha256": "2613546bed8e038bc4f27db3b0031331428adf6e6eb3738d17caf1fa41688d06",
+    "archive_crc_members_manifest_verified": true,
+    "offline_controls": 8,
+    "comparison_to_379": {
+      "matches": 200,
+      "added": 0,
+      "removed": 0,
+      "distinct_cves": 85
+    }
+  },
+  "release_qualified": false,
+  "vulnerability_review_qualified": false,
+  "approved_suppressions": 0
+}
