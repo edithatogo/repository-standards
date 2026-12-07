@@ -451,3 +451,7 @@ runner acceptance remain separate #180 holds.
 ## Reviewed Go candidate — 7 December 2026
 
 [Exact #377 resolution/build and proposed reception](reviewed-go-candidate-20261207.md). Separate from the npm update; no image or release admission.
+
+## Received Go scanner and image applicability — 7 December 2026
+
+[#379 receiving evidence](reviewed-go-candidate-20261207.md); [image vulnerability triage and static file inventory](image-vulnerability-triage-20261207.md). Runtime observation separate; all vulnerability dispositions, release and runner registration remain held.
