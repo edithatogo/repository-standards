@@ -447,3 +447,7 @@ runner acceptance remain separate #180 holds.
 ## Reviewed npm updates — 7 December 2026
 
 [#376 recovery and receiving evidence](reviewed-npm-recovery-20261207.md); [#378 exact cross-spawn review](reviewed-cross-spawn-20261207.md). No automatic admission or release. Go candidate remains separately held.
+
+## Reviewed Go candidate — 7 December 2026
+
+[Exact #377 resolution/build and proposed reception](reviewed-go-candidate-20261207.md). Separate from the npm update; no image or release admission.
