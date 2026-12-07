@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "kind": "received-image-delta-and-static-file-inventory-not-vex",
+  "receiving_commit": "0388aa9d2a99abeba94f4494ffaaeac2e9fcf97f",
+  "qualified_head": "92655f9c30ee25bb7547d624a49599ee3dd2bbf2",
+  "policy_commit": "2daa9536900f00cf4a21ea10eef67b714d98d9e9",
+  "receiving_tree": "f4fa45bf6cc12df73cc9e4a892a8cacf6088ba10",
+  "image": "localhost/offline-ai-security@sha256:0fbd91f023ed63fbc94bcdd9d27b7d8606db435672619091b31c38af0c1445a2",
+  "artifact": {
+    "id": 16018569652,
+    "run": 47725637565,
+    "job": 146323152822,
+    "bytes": 16380707,
+    "sha256": "7ed2ce7d70970007c0ab0c5d748142db137f4262cd65c4d821145a4fca2dfb18",
+    "qualification_sha256": "b11c989c35a3e05ecddddb82532814a862dec2baa1b721cd86137253a836956b",
+    "asset_manifest_sha256": "a1e53f158c11353c45ded3fd75f8970b73908d2d270907fce75d54772fe1452a",
+    "sbom_sha256": "1e6b54439ca32373a6b186630266407b060879fe23d0a613aef6d9f21973e48d",
+    "grype_sha256": "1633f3aa080dd605c703f325ca8c8208459567b05afa35c4263868eb266ca213",
+    "vulnerability_receipt_sha256": "f239e2d9f986751969129bc40e667ee021435a0ee3e42d9c60be57a567ca7d61",
+    "database_sha256": "e1f1808797f657a130814a41124a5c4ae7e5e24a42bdbcf882444032b3e1abc1",
+    "archive_crc_member_and_manifest_verified": true
+  },
+  "gitleaks_binary_sha256": "19aaade856fc413bd8152ed24f707c5874fdcccef70732451621a182a70fc9bd",
+  "comparison": {
+    "baseline_artifact_id": 16013010566,
+    "baseline_database_sha256": "5eb19460ecdba22c9b870997d9829d5131422f817d0e3c0fb6304db897b3b911",
+    "key": "CVE, exact package URL, severity, fix state, ordered fix versions",
+    "matches": 200,
+    "added": 0,
+    "removed": 0,
+    "final_sbom_purl_matches": 200,
+    "distinct_cves": 85
+  },
+  "static_inventory": {
+    "method": "Join exact Grype High-match package PURL to a unique SPDX package, then follow explicit CONTAINS edges to file records; deduplicate file IDs. Count SHA256-bearing nonzero digest records, not verified execution or affected functions.",
+    "high_matches": 59,
+    "high_binary_packages": 23,
+    "high_source_packages": 7,
+    "distinct_contains_file_ids": 1171,
+    "packages": [
+      {
+        "name": "bsdutils",
+        "version": "1:2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 13,
+        "contains_files_with_sha256": 13,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "gcc-14-base",
+        "version": "14.2.0-19",
+        "source": "gcc-14",
+        "high_matches": 2,
+        "spdx_contains_files": 1,
+        "contains_files_with_sha256": 1,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libacl1",
+        "version": "2.3.2-2+b1",
+        "source": "acl",
+        "high_matches": 2,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libatomic1",
+        "version": "14.2.0-19",
+        "source": "gcc-14",
+        "high_matches": 2,
+        "spdx_contains_files": 1,
+        "contains_files_with_sha256": 1,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libblkid1",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libc-bin",
+        "version": "2.41-12+deb13u5",
+        "source": "glibc",
+        "high_matches": 1,
+        "spdx_contains_files": 31,
+        "contains_files_with_sha256": 31,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libc6",
+        "version": "2.41-12+deb13u5",
+        "source": "glibc",
+        "high_matches": 1,
+        "spdx_contains_files": 278,
+        "contains_files_with_sha256": 278,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libgcc-s1",
+        "version": "14.2.0-19",
+        "source": "gcc-14",
+        "high_matches": 2,
+        "spdx_contains_files": 1,
+        "contains_files_with_sha256": 1,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libgomp1",
+        "version": "14.2.0-19",
+        "source": "gcc-14",
+        "high_matches": 2,
+        "spdx_contains_files": 1,
+        "contains_files_with_sha256": 1,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "liblastlog2-2",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libmount1",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libncursesw6",
+        "version": "6.5+20250216-2",
+        "source": "ncurses",
+        "high_matches": 1,
+        "spdx_contains_files": 4,
+        "contains_files_with_sha256": 4,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libsmartcols1",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libsqlite3-0",
+        "version": "3.46.1-7+deb13u2",
+        "source": "sqlite3",
+        "high_matches": 3,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libstdc++6",
+        "version": "14.2.0-19",
+        "source": "gcc-14",
+        "high_matches": 2,
+        "spdx_contains_files": 6,
+        "contains_files_with_sha256": 6,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libtinfo6",
+        "version": "6.5+20250216-2",
+        "source": "ncurses",
+        "high_matches": 1,
+        "spdx_contains_files": 3,
+        "contains_files_with_sha256": 3,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "libuuid1",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 2,
+        "contains_files_with_sha256": 2,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "login",
+        "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 6,
+        "contains_files_with_sha256": 6,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "mount",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 11,
+        "contains_files_with_sha256": 11,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "ncurses-base",
+        "version": "6.5+20250216-2",
+        "source": "ncurses",
+        "high_matches": 1,
+        "spdx_contains_files": 47,
+        "contains_files_with_sha256": 47,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "ncurses-bin",
+        "version": "6.5+20250216-2",
+        "source": "ncurses",
+        "high_matches": 1,
+        "spdx_contains_files": 8,
+        "contains_files_with_sha256": 8,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "perl-base",
+        "version": "5.40.1-6+deb13u1",
+        "source": "perl",
+        "high_matches": 2,
+        "spdx_contains_files": 618,
+        "contains_files_with_sha256": 618,
+        "disposition": "review_pending"
+      },
+      {
+        "name": "util-linux",
+        "version": "2.41.5-0+deb13u1",
+        "source": "util-linux",
+        "high_matches": 4,
+        "spdx_contains_files": 128,
+        "contains_files_with_sha256": 128,
+        "disposition": "review_pending"
+      }
+    ],
+    "selected_files": [
+      {
+        "path": "usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6",
+        "sha256": "317d80bf5d592f98a71e14d2330591d6a339f631f37c5977835af748a1f26715",
+        "basis": "sbom_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/lib/x86_64-linux-gnu/libc.so.6",
+        "sha256": "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662",
+        "basis": "sbom_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+        "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+        "basis": "sbom_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302",
+        "sha256": "3c03774961231d8485a4dba36ec359a95939a84719799c58cd26173e44bbde90",
+        "basis": "sbom_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/local/lib/python3.15/lib-dynload/_sqlite3.cpython-315-x86_64-linux-gnu.so",
+        "sha256": null,
+        "basis": "sbom_presence_only",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "opt/promptfoo/node_modules/@libsql/linux-x64-gnu/index.node",
+        "sha256": "f6c322c857c99e43e13c31e7289044d4e0d64528bae4e23ae03f6524afe02d5e",
+        "basis": "bound_asset_manifest_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/local/bin/node",
+        "sha256": "a7ec1b37e6ff9d187e4198c5b6df9a4eb1c74dd31804fb3bac55cc4ceca1ac01",
+        "basis": "sbom_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/local/bin/gitleaks",
+        "sha256": "19aaade856fc413bd8152ed24f707c5874fdcccef70732451621a182a70fc9bd",
+        "basis": "sbom_and_bound_asset_manifest_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      },
+      {
+        "path": "usr/local/bin/opengrep",
+        "sha256": "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0",
+        "basis": "bound_asset_manifest_sha256",
+        "loaded": "not_observed",
+        "reachability": "not_assessed"
+      }
+    ]
+  },
+  "release_qualified": false,
+  "vulnerability_review_qualified": false,
+  "approved_suppressions": 0,
+  "runtime_probe": {
+    "source_revision": "efa8cf50ad5b2a67731438bf180e5fc3dde88644",
+    "run_ids": [
+      47727309051
+    ],
+    "scope": "New local build from previously qualified immutable policy; not historical image execution. Await actual observed result and compare asset/native identities."
+  }
+}
