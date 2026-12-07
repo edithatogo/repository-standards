@@ -1,0 +1,183 @@
+name: SQLite runtime applicability observation
+on:
+  push:
+    branches: [security/sqlite-runtime-applicability-probe-20261207]
+    paths: ['.github/workflows/sqlite-runtime-applicability-probe.yml']
+permissions:
+  contents: read
+jobs:
+  observe:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/security/sqlite-runtime-applicability-probe-20261207'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      UV_NO_CACHE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      PROMPTFOO_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '24.22.3'
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: '0.13.8'
+          enable-cache: false
+      - name: Select the exact previously received policy
+        id: policy
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/replay-checkout" 92655f9c30ee25bb7547d624a49599ee3dd2bbf2
+          python -I "$RUNNER_TEMP/replay-checkout/security/offline-ai/provision/select_policy.py" "$RUNNER_TEMP/replay-checkout" "$RUNNER_TEMP" "$GITHUB_OUTPUT"
+      - name: Rebuild and qualify the exact policy without exporting the image
+        id: qualify
+        env:
+          POLICY_ROOT: ${{ steps.policy.outputs.path }}
+          POLICY_SHA: ${{ steps.policy.outputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$POLICY_SHA" = 2daa9536900f00cf4a21ea10eef67b714d98d9e9
+          bash "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh" "$POLICY_ROOT" "$RUNNER_TEMP/sqlite-runtime"
+      - name: Observe actual SQLite runtime and mapped native libraries using synthetic memory databases
+        env:
+          POLICY_ROOT: ${{ steps.policy.outputs.path }}
+          QUALIFIED_IMAGE: ${{ steps.qualify.outputs.image }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I - <<'PY'
+          import argparse, hashlib, importlib.util, json, os, uuid
+          from pathlib import Path
+          from datetime import datetime, timezone
+          root = Path(os.environ["POLICY_ROOT"])
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "sqlite-runtime/evidence"
+          image = os.environ["QUALIFIED_IMAGE"]
+          qualification = json.loads((evidence/"qualification.json").read_bytes())
+          manifest = hashlib.sha256((evidence/"asset-manifest.json").read_bytes()).hexdigest()
+          assert qualification["status"] == "passed" and qualification["image"] == image
+          assert qualification["policy_commit"] == "2daa9536900f00cf4a21ea10eef67b714d98d9e9" and qualification["asset_manifest_sha256"] == manifest
+          assert len(qualification["stages"]) == 8 and all(s["status"] == "passed" for s in qualification["stages"])
+          spec = importlib.util.spec_from_file_location("qualification", root/"security/offline-ai/docker/qualify_image.py")
+          q = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(q)
+          args = argparse.Namespace(image=image,policy_sha="2daa9536900f00cf4a21ea10eef67b714d98d9e9",manifest_sha256=manifest,receipt=str(evidence/"runtime-observation.json"),stage_timeout=300)
+          output, docker, environment = q.preflight(args)
+          # Only fixed in-memory SQL and known public image library paths. No
+          # user data, exploit payloads, credentials, addresses, or raw /proc dumps.
+          inside = r'''
+          import hashlib, json, os, re, sqlite3, subprocess, sys
+          from pathlib import Path
+          import _sqlite3
+          def files_for(paths):
+              result = []
+              for path in sorted(set(paths)):
+                  real = Path(path).resolve(strict=True)
+                  if not any(real.is_relative_to(root) for root in (Path("/usr/lib"), Path("/lib"), Path("/usr/local"), Path("/opt/promptfoo"))):
+                      raise ValueError("unexpected-library-origin")
+                  if not real.is_file() or real.stat().st_size > 512*1024*1024:
+                      raise ValueError("native-file-bound")
+                  with real.open("rb") as f:
+                      result.append({"path":str(real),"sha256":hashlib.file_digest(f,"sha256").hexdigest(),"bytes":real.stat().st_size})
+              return result
+          def mapped_paths(raw):
+              selected = set()
+              for line in raw.splitlines():
+                  fields = line.split(None,5)
+                  if len(fields) != 6 or not fields[5].startswith("/"):
+                      continue
+                  path = fields[5]
+                  name = Path(path).name
+                  if re.fullmatch(r"(?:lib(?:sqlite3|stdc\+\+|gcc_s|c|acl|mount|ncursesw?|tinfo|python3\.15)\.so(?:\.[0-9]+)*|_sqlite3[^/]*\.so|[^/]+\.node)",name):
+                      selected.add(path)
+              if len(selected)>64:
+                  raise ValueError("map-bound")
+              return sorted(selected)
+          assert mapped_paths("1-2 r-xp 0 00:00 1 /usr/lib/libsqlite3.so.0\n2-3 r-xp 0 00:00 1 /usr/lib/libc.so.6\n3-4 rw-p 0 00:00 1 [heap]\n4-5 r-xp 0 00:00 1 /tmp/secret.txt") == ["/usr/lib/libc.so.6","/usr/lib/libsqlite3.so.0"]
+          assert hashlib.sha256(Path("/opt/offline-ai/manifest.json").read_bytes()).hexdigest() == sys.argv[1]
+          assert os.getuid() == 65534 and sys.version_info[:3] == (3,15,2)
+          db = sqlite3.connect(":memory:")
+          assert db.execute("select 42").fetchone()[0] == 42
+          py = {"runtime":sys.version.split()[0],"version":db.execute("select sqlite_version()").fetchone()[0],
+                "source_id":db.execute("select sqlite_source_id()").fetchone()[0],
+                "compile_options":sorted(row[0] for row in db.execute("pragma compile_options")),
+                "mapped_native_files":files_for(mapped_paths(Path("/proc/self/maps").read_text())),
+                "extension":files_for([_sqlite3.__file__]),"synthetic_query_passed":True}
+          db.close()
+          node_common = """
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const maps = () => fs.readFileSync('/proc/self/maps','utf8').split('\\n').map(l=>l.trim().split(/\\s+/,6)[5]).filter(p=>p && p.startsWith('/') && /(?:lib(?:sqlite3|stdc\\+\\+|gcc_s|c|acl|mount|ncursesw?|tinfo)\\.so(?:\\.[0-9]+)*|[^/]+\\.node)$/.test(p));
+          """
+          programs = {
+              "node_builtin": node_common + """
+          import {DatabaseSync} from 'node:sqlite';
+          const db = new DatabaseSync(':memory:');
+          assert.equal(db.prepare('select 42 as value').get().value,42);
+          const row=db.prepare('select sqlite_version() as version, sqlite_source_id() as source_id').get();
+          console.log(JSON.stringify({...row,runtime:process.versions.node,compile_options:db.prepare('pragma compile_options').all().map(r=>Object.values(r)[0]).sort(),paths:maps(),synthetic_query_passed:true}));
+          db.close();
+          """,
+              "promptfoo_libsql": node_common + """
+          import {createClient} from '@libsql/client/node';
+          const db = createClient({url:'file::memory:'});
+          try {
+            const check=await db.execute('select 42 as value');
+            assert.equal(check.rows[0].value,42);
+            const result=await db.execute('select sqlite_version() as version, sqlite_source_id() as source_id');
+            const opts=await db.execute('pragma compile_options');
+            console.log(JSON.stringify({version:result.rows[0].version,source_id:result.rows[0].source_id,runtime:process.versions.node,compile_options:opts.rows.map(r=>r[0]).sort(),paths:maps(),synthetic_query_passed:true}));
+          } finally {db.close();}
+          """
+          }
+          result = {"python_stdlib":py}
+          for label, program in programs.items():
+              child = subprocess.run(["/usr/local/bin/node","--input-type=module","-e",program],cwd="/opt/promptfoo",stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=60,check=True)
+              if len(child.stdout)>32768:
+                  raise ValueError("node-output-bound")
+              row = json.loads(child.stdout)
+              assert row["runtime"]=="24.22.3" and row["synthetic_query_passed"] is True
+              row["mapped_native_files"]=files_for(row.pop("paths"))
+              result[label]=row
+          print(json.dumps(result,sort_keys=True,separators=(",",":")))
+          '''
+          # Remove YAML block's common indentation from the literal program.
+          import textwrap
+          inside = textwrap.dedent(inside)
+          name = "offline-runtime-observation-" + uuid.uuid4().hex
+          with q.policy_snapshot(args.policy_sha) as snapshot:
+              try:
+                  raw=q.execute(q.container_command(docker,image,name,["python","-I","-B","-c",inside,manifest],snapshot),"runtime-observation",capture=True,timeout=300,env=environment)
+              except BaseException:
+                  try: q.execute(docker+["rm","--force",name],"runtime-observation-cleanup",env=environment)
+                  except Exception: pass
+                  raise
+          observed=json.loads(raw)
+          assert set(observed)=={"python_stdlib","node_builtin","promptfoo_libsql"}
+          assert all(row["synthetic_query_passed"] is True for row in observed.values())
+          receipt={"schema_version":1,"kind":"sqlite-runtime-observation-not-vex","source_revision":os.environ["GITHUB_SHA"],"policy_commit":args.policy_sha,"image":image,
+                   "asset_manifest_sha256":manifest,"qualification_sha256":hashlib.sha256((evidence/"qualification.json").read_bytes()).hexdigest(),
+                   "observed_at":datetime.now(timezone.utc).isoformat(),"observations":observed,
+                   "scope":"Synthetic in-memory queries and actually mapped native file identities, not vulnerable-operation reachability or absence.",
+                   "vulnerability_review_qualified":False,"release_qualified":False,"image_exported":False}
+          q.write_receipt(output,receipt)
+          print("SQLITE_RUNTIME_OBSERVATION "+json.dumps(receipt,sort_keys=True,separators=(",",":")))
+          PY
+      - name: Retain bounded runtime evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: sqlite-runtime-applicability
+          path: |
+            ${{ runner.temp }}/sqlite-runtime/evidence/runtime-observation.json
+            ${{ runner.temp }}/sqlite-runtime/evidence/qualification.json
+            ${{ runner.temp }}/sqlite-runtime/evidence/preparation.json
+            ${{ runner.temp }}/sqlite-runtime/evidence/hosted-execution.json
+          if-no-files-found: warn
+          retention-days: 14
