@@ -27,3 +27,7 @@ closing the full specification's acceptance gates.
 Run [46426817332](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931) failed with estate_credential_unavailable; aggregate publication skipped. Secure read-only credential and verify actual scoped inventory/attestation.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## Provider rollout — 7 December 2026
+
+[Bounded public provider checkpoint (#1/#2/#3/#4)](provider-rollout-checkpoint-20261207.md). Central verified; complete authenticated F01 scope and provider acceptance remain held.

@@ -3682,11 +3682,21 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "activate_via_inherited_config",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/repository-standards/issues/115",
+          "dashboard_updated_at": "2026-12-07T01:08:54Z",
+          "merged_dependency_prs": [
+            376,
+            378
+          ],
+          "scope": "positive central provider activity only"
+        }
       },
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
