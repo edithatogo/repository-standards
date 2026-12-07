@@ -5348,6 +5348,276 @@
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
       "exceptions": []
+    },
+    {
+      "repository": "edithatogo/pelican-bench",
+      "repository_id": 1318907000,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "hosted_app_verified",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/pelican-bench/issues/178",
+          "dashboard_updated_at": "2026-12-07T03:43:45Z",
+          "scope": "Positive public dashboard only; no entitlement or effective-policy claim"
+        }
+      },
+      "codecov": {
+        "current": "active_oidc_upload_verified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "975ee688f2e0c685d6e4b88b63ff89eef09a243e",
+        "receiving_main_qualified": true,
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+      },
+      "quality_issue": "https://github.com/edithatogo/pelican-bench/issues/84",
+      "policy_version": 1,
+      "profile": "python",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "baseline",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+    },
+    {
+      "repository": "edithatogo/aegisworkbench",
+      "repository_id": 1357780061,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "migrate_from_dependabot_after_renovate_first_run",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": true,
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/aegisworkbench/issues/2",
+          "dashboard_updated_at": "2026-12-06T18:31:59Z",
+          "scope": "Positive dashboard with competing config; migration held"
+        }
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
+      "policy_version": 1,
+      "profile": "generic-software",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+    },
+    {
+      "repository": "edithatogo/atlas-health-policy-anz",
+      "repository_id": 1357898128,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "hosted_app_verified",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/atlas-health-policy-anz/issues/21",
+          "dashboard_updated_at": "2026-12-06T15:40:48Z",
+          "scope": "Positive public dashboard only; no entitlement or effective-policy claim"
+        }
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
+      "policy_version": 1,
+      "profile": "data-pipeline",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+    },
+    {
+      "repository": "edithatogo/CallTrack",
+      "repository_id": 1431030250,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "hosted_app_verified",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/CallTrack/issues/91",
+          "dashboard_updated_at": "2026-12-07T00:39:50Z",
+          "scope": "Positive public dashboard only; no entitlement or effective-policy claim"
+        }
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
+      "policy_version": 1,
+      "profile": "android",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+    },
+    {
+      "repository": "edithatogo/mailweft",
+      "repository_id": 1450183374,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "activate_via_inherited_config",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run"
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
+      "policy_version": 1,
+      "profile": "rust",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+    },
+    {
+      "repository": "edithatogo/dioryx",
+      "repository_id": 1458628341,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "hosted_app_verified",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/dioryx/issues/7",
+          "dashboard_updated_at": "2026-12-05T19:19:44Z",
+          "scope": "Positive public dashboard only; no entitlement or effective-policy claim"
+        }
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
+      "policy_version": 1,
+      "profile": "rust",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "baseline",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+    },
+    {
+      "repository": "edithatogo/rare-venomics",
+      "repository_id": 1467227964,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "migrate_from_dependabot_after_renovate_first_run",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "github>edithatogo/renovate-config",
+        "dependabot_detected": true,
+        "removal_gate": "Renovate first successful run",
+        "hosted_observation": {
+          "observed_on": "2026-12-07",
+          "dashboard": "https://github.com/edithatogo/rare-venomics/issues/18",
+          "dashboard_updated_at": "2026-12-07T01:50:09Z",
+          "scope": "Positive dashboard with competing config; migration held"
+        }
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage"
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
+      "policy_version": 1,
+      "profile": "python",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
     }
   ],
   "schema_version": 1,
