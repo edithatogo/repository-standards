@@ -2,19 +2,19 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-12-06T14:36:32.451621+00:00",
+  "reviewed_at_utc": "2026-12-06T22:07:52.624957+00:00",
   "method": "exact-npm-lock-native-metadata-delta-and-target-runtime-review",
   "review_scope": {
-    "npm": "Two changed releases compared with immutable previously reviewed lock. Native metadata, dry-run and audit for exact candidate; preparation only.",
+    "npm": "One changed release compared with immutable #376 reviewed lock. Native metadata, dry-run and audit for exact candidate; preparation only.",
     "python": "Unchanged Python/privacy inputs and prior source observations retained."
   },
   "previous_review": {
-    "policy_commit": "706fb29684978d3b88bcea9103eb37ea92e9c307",
+    "policy_commit": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
     "path": "security/offline-ai/provision/dependency-review.json",
-    "sha256": "fe5eca1d3a51ee3e91c4e0dcbdbc4ffe2ec74f7655bbf060a77ca3cb8063b4a1",
-    "git_blob_sha": "ac623b7baf4394a4b062a6445eacb9f36c8865f1",
-    "reviewed_at_utc": "2026-12-05T07:19:37Z",
-    "source_url": "https://github.com/edithatogo/repository-standards/blob/706fb29684978d3b88bcea9103eb37ea92e9c307/security/offline-ai/provision/dependency-review.json",
+    "sha256": "668222679d741ceaeb936fb7e66e6214d2b6d93c674856ddd09750d1554601c6",
+    "git_blob_sha": "d524f948bbe60050499420dcd48b7249a181ab13",
+    "reviewed_at_utc": "2026-12-06T14:36:32.451621+00:00",
+    "source_url": "https://github.com/edithatogo/repository-standards/blob/37f86d58e02eeaab43f991f985aa01fa1a94b6e9/security/offline-ai/provision/dependency-review.json",
     "historical_evidence": "Prior source review and target-runtime evidence remain at this immutable revision."
   },
   "locked_inputs": {
@@ -25,27 +25,21 @@
     },
     "security/offline-ai/provision/promptfoo/package.json": {
       "bytes": 398,
-      "sha256": "ea4df77b3237d9bd442807c78da3389dd532c20447512145ad2fc14a35e56054",
-      "git_blob_sha": "4d491263e2917250269fb1b4d0797d6e3a0f1a7c"
+      "sha256": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+      "git_blob_sha": "d4bfd65f0ab17d93de2313faa1895dc8d49c2877"
     },
     "security/offline-ai/provision/promptfoo/package-lock.json": {
       "bytes": 321202,
-      "sha256": "9af680f5bdde9d6069e853a156d6bd50fc7dc6df9ba7171a49588a9f30a20f83",
-      "git_blob_sha": "3af1246677aa1b8ad7e4ff684bf3bc587ed90346"
+      "sha256": "fadd38079c1a3fabe8af9aa7f975c70e2ccee531e7fa017756947e6a96dacf6f",
+      "git_blob_sha": "2f7ba893a909dc49a5dea3e551c63cf57abedf9b"
     }
   },
   "source_pull_requests": [
     {
-      "pr": 375,
-      "base_sha": "706fb29684978d3b88bcea9103eb37ea92e9c307",
-      "head_sha": "2a901663e75f414d38123c21daa9086965ecc5d9",
-      "disposition": "Merged source lead, now reviewed as part of combined candidate; prior merge did not qualify."
-    },
-    {
-      "pr": 376,
-      "base_sha": "d7dd05bbd832987daa1ad8dc3eabc7312758dd12",
-      "head_sha": "f1ee10828129eec8c3ab9e9d9d75711cdbb2d60c",
-      "disposition": "Exact inputs independently reviewed together."
+      "pr": 378,
+      "base_sha": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
+      "head_sha": "e0861d68b4e9ea5ace57dcb1621cad41d27cb4d7",
+      "disposition": "Exact single-release candidate reviewed after receiving #376."
     }
   ],
   "python": {
@@ -175,47 +169,23 @@
     "locked_package_entries": 662,
     "unique_releases": 602,
     "unique_releases_verified": 602,
-    "retained_verified_releases": 600,
-    "retained_identity_basis": "600 unchanged exact identities and metadata inherit the previous immutable source review; two new metadata observations. No repeat registry query for retained releases.",
+    "retained_verified_releases": 601,
+    "retained_identity_basis": "601 unchanged identities and metadata inherit the previous immutable review; one new registry observation. No repeat registry query for retained releases.",
     "changed_releases_verified": [
       {
-        "name": "@hono/node-server",
-        "version": "2.1.11",
-        "previous_version": "2.1.6",
-        "path": "node_modules/@hono/node-server",
-        "source": "https://registry.npmjs.org/%40hono%2Fnode-server/2.1.11",
-        "canonical_metadata_sha256": "47bde90b3401634e5c8e8a2b5d75b81196462377784b2cf5577aa4d8c642a8b3",
-        "integrity": "sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==",
-        "resolved": "https://registry.npmjs.org/@hono/node-server/-/node-server-2.1.11.tgz",
-        "engines": {
-          "node": ">=20"
-        },
+        "name": "cross-spawn",
+        "version": "7.1.2",
+        "previous_version": "7.1.1",
+        "path": "node_modules/cross-spawn",
+        "source": "https://registry.npmjs.org/cross-spawn/7.1.2",
+        "observed_at_utc": "2026-12-06T22:07:50.543497+00:00",
+        "canonical_metadata_sha256": "cef7a5143be74e7ab8deaedd7d694a43feecaca8b65dfebc6b5286c26ec681f1",
+        "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
+        "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
         "license": "MIT",
-        "observed_at_utc": "2026-12-06T14:36:30.564014+00:00",
-        "verified": true,
-        "metadata_fields_matched": [
-          "dependencies",
-          "optionalDependencies",
-          "peerDependencies",
-          "peerDependenciesMeta",
-          "engines",
-          "license"
-        ]
-      },
-      {
-        "name": "basic-ftp",
-        "version": "6.2.6",
-        "previous_version": "6.2.4",
-        "path": "node_modules/basic-ftp",
-        "source": "https://registry.npmjs.org/basic-ftp/6.2.6",
-        "canonical_metadata_sha256": "afc328dfe78ba695709f53d9b199cccdd42d867960d16b218ad48a043ab4bcd3",
-        "integrity": "sha512-0EjZCaodOz6yiokv2JA1VyKGNdGxULZ+GGlPgG9tm4d+T/bHtX1hUch8CumDneBfpIbiSdn7TaCGwpM+gwsOlw==",
-        "resolved": "https://registry.npmjs.org/basic-ftp/-/basic-ftp-6.2.6.tgz",
         "engines": {
-          "node": ">=10.0.0"
+          "node": ">= 8"
         },
-        "license": "MIT",
-        "observed_at_utc": "2026-12-06T14:36:30.564014+00:00",
         "verified": true,
         "metadata_fields_matched": [
           "dependencies",
@@ -240,12 +210,12 @@
       "selected_linux_packages": 598,
       "node_modules_created": false,
       "locked_inputs_unchanged": true,
-      "stdout_sha256": "25423607bfb5fa248138016f7e234b3967e8d393f7ff9d4a1cec90e3971fa910",
+      "stdout_sha256": "bfc9177547b9ba546427245128504fff9df4de94d239086000280c4f0d995c9c",
       "stdout_format": "npm text prefix followed by JSON summary",
       "include_optional": true
     },
     "audit_before": null,
-    "audit_before_scope": "No same-run before audit; previous review historical.",
+    "audit_before_scope": "No same-run before audit; prior review historical.",
     "audit_after": {
       "critical": 0,
       "high": 0,
@@ -258,35 +228,12 @@
       "exit_code": 0,
       "stdout_sha256": "66b3aeb409558ba89e2700e01f19002ca31746dbf3a4f6ea8a09cefa737d8f72",
       "locked_inputs_unchanged": true,
-      "source_run": 47661814278
+      "source_run": 47708129437
     },
-    "advisory_dispositions": [
-      {
-        "name": "basic-ftp",
-        "previous_version": "6.2.4",
-        "pinned_version": "6.2.6",
-        "disposition": "Source-reported security patch; registry metadata and audit verified for preparation.",
-        "source_pr": 376,
-        "advisories": [
-          "https://github.com/patrickjuchli/basic-ftp/security/advisories/GHSA-2w5v-vj22-jp27"
-        ]
-      },
-      {
-        "name": "@hono/node-server",
-        "previous_version": "2.1.6",
-        "pinned_version": "2.1.11",
-        "disposition": "Source-reported security patches; registry metadata and audit verified for preparation.",
-        "source_pr": 375,
-        "advisories": [
-          "https://github.com/honojs/node-server/security/advisories/GHSA-qhm2-7mpr-ghjp",
-          "https://github.com/honojs/node-server/security/advisories/GHSA-8wcc-wqxr-28qp"
-        ]
-      }
-    ],
-    "compatibility_review": "Promptfoo stays 0.125.1. Exact lock dry run and audit on Node 24.22.3/npm 11.19.1 passed with 598 selected Linux packages, no lifecycle scripts, no node_modules and zero reported npm advisories. Only two package paths and matching overrides changed. Exploit-specific behavior and native image qualification are untested.",
+    "advisory_dispositions": [],
+    "compatibility_review": "Promptfoo stays 0.125.1. Only cross-spawn changed from 7.1.1 to 7.1.2; previous basic-ftp and Hono updates retained. Exact lock dry-run/audit passed on Node 24.22.3/npm 11.19.1, 598 selected Linux packages, no lifecycle scripts or node_modules. Zero reported npm advisories; no claim of exploit-specific tests or actual installation.",
     "compatibility_sources": [
-      "https://registry.npmjs.org/%40hono%2Fnode-server/2.1.11",
-      "https://registry.npmjs.org/basic-ftp/6.2.6"
+      "https://registry.npmjs.org/cross-spawn/7.1.2"
     ]
   },
   "qualification": {
@@ -296,45 +243,45 @@
     "runner": false
   },
   "candidate_evidence": {
-    "run_id": 47661814278,
-    "job_id": 146120817710,
+    "run_id": 47708129437,
+    "job_id": 146267272203,
     "run_attempt": 1,
-    "artifact_id": 15992532556,
-    "source_revision": "9e2185fbeab9cd83a963bb5657009f08ba87e1f2",
-    "candidate_revision": "f1ee10828129eec8c3ab9e9d9d75711cdbb2d60c",
-    "reviewed_revision": "706fb29684978d3b88bcea9103eb37ea92e9c307",
-    "observed_at_utc": "2026-12-06T14:36:32.451621+00:00",
-    "archive_sha256": "971e4e6d597d46cfdf4c07f56fbf291777c2ff11f3a70f493f1c2e237620e065",
-    "archive_bytes": 169259,
+    "artifact_id": 16011527672,
+    "source_revision": "47d54b92b52c83f56b8f4998d0ee48943fe6f18e",
+    "candidate_revision": "e0861d68b4e9ea5ace57dcb1621cad41d27cb4d7",
+    "reviewed_revision": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
+    "observed_at_utc": "2026-12-06T22:07:52.624957+00:00",
+    "archive_sha256": "1c673a16c1e695fe6bbd8250fa110f89ec152154b36f80f2376ce6a87427aa32",
+    "archive_bytes": 169094,
     "archive_hash_independently_verified": true,
     "zip_crc_verified": true,
-    "receipt_sha256": "3ed6fc9e4b23af3767b3227f31e7f9cef20a453b1757aef8901157c27eaeaf8b",
-    "delta_review_sha256": "dce17b41f7d4a0bdefb3261d3b484836ffe90efd01719e092f9d1d5d016cc20d",
+    "receipt_sha256": "b4d56aaf378e1a8d8c1fd2a2ab63846bf129aefca1fa05e1a98ac8dc1c861aa7",
+    "delta_review_sha256": "e92a9ba0e6f697626dba39ac34e9782e756397cf596534ee6d67674267f91521",
     "helper_blob": "89feedc820316d9409bd239bea0a49f75443ad74",
     "test_blob": "3709688b58f71b47abc988ead2f4d5a428c77d02",
-    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47661814278",
+    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47708129437",
     "scope": "Exact public npm metadata delta, script-disabled dry-run and npm audit only; no native installation, image, vulnerability disposition, model, runner or release approval."
   },
   "target_runtime_evidence": {
-    "run_id": 47661814278,
-    "job_id": 146120817710,
+    "run_id": 47708129437,
+    "job_id": 146267272203,
     "run_attempt": 1,
-    "artifact_id": 15992532556,
-    "source_revision": "9e2185fbeab9cd83a963bb5657009f08ba87e1f2",
-    "candidate_revision": "f1ee10828129eec8c3ab9e9d9d75711cdbb2d60c",
-    "reviewed_revision": "706fb29684978d3b88bcea9103eb37ea92e9c307",
-    "observed_at_utc": "2026-12-06T14:36:32.451621+00:00",
-    "archive_sha256": "971e4e6d597d46cfdf4c07f56fbf291777c2ff11f3a70f493f1c2e237620e065",
-    "archive_bytes": 169259,
+    "artifact_id": 16011527672,
+    "source_revision": "47d54b92b52c83f56b8f4998d0ee48943fe6f18e",
+    "candidate_revision": "e0861d68b4e9ea5ace57dcb1621cad41d27cb4d7",
+    "reviewed_revision": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
+    "observed_at_utc": "2026-12-06T22:07:52.624957+00:00",
+    "archive_sha256": "1c673a16c1e695fe6bbd8250fa110f89ec152154b36f80f2376ce6a87427aa32",
+    "archive_bytes": 169094,
     "archive_hash_independently_verified": true,
     "zip_crc_verified": true,
-    "receipt_sha256": "3ed6fc9e4b23af3767b3227f31e7f9cef20a453b1757aef8901157c27eaeaf8b",
-    "delta_review_sha256": "dce17b41f7d4a0bdefb3261d3b484836ffe90efd01719e092f9d1d5d016cc20d",
+    "receipt_sha256": "b4d56aaf378e1a8d8c1fd2a2ab63846bf129aefca1fa05e1a98ac8dc1c861aa7",
+    "delta_review_sha256": "e92a9ba0e6f697626dba39ac34e9782e756397cf596534ee6d67674267f91521",
     "helper_blob": "89feedc820316d9409bd239bea0a49f75443ad74",
     "test_blob": "3709688b58f71b47abc988ead2f4d5a428c77d02",
-    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47661814278",
+    "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/47708129437",
     "scope": "Exact public npm metadata delta, script-disabled dry-run and npm audit only; no native installation, image, vulnerability disposition, model, runner or release approval.",
-    "manifest_sha256": "ea4df77b3237d9bd442807c78da3389dd532c20447512145ad2fc14a35e56054",
-    "lock_sha256": "9af680f5bdde9d6069e853a156d6bd50fc7dc6df9ba7171a49588a9f30a20f83"
+    "manifest_sha256": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
+    "lock_sha256": "fadd38079c1a3fabe8af9aa7f975c70e2ccee531e7fa017756947e6a96dacf6f"
   }
 }
