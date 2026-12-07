@@ -53,3 +53,7 @@ Public consumer work retains its own issue and exact acceptance receipts: [arXiv
 Published [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overview/) permits unlimited public/private repositories on its free plan; [Codecov pricing](https://about.codecov.io/pricing/) distinguishes unlimited public uploads and a bounded private Developer allowance. These are public offering facts, not observed account entitlement or installation scope.
 
 #384 also repairs the #382 immutable policy source discrepancy via a final pin-only commit: the exact immediately preceding source commit must be an ancestor of the final head and receiving main; the only tree difference permitted by the existing selector is that one workflow SHA. Require actual hosted image and policy gates and a normal merge; no selector, risk, runner, provider or release acceptance change.
+
+## Further receiving evidence — 7 December 2026
+
+[Public provider and migration receiving checkpoint](provider-receiving-20261207.md): three integrated PRs, one exact duplicate dependency PR disposed, two stale coverage entries corrected, three historical removal commits identified without accepting removal chronology. Live F01 and provider account scope/entitlement remain held.
