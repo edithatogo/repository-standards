@@ -57,3 +57,7 @@ Published [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overvi
 ## Further receiving evidence — 7 December 2026
 
 [Public provider and migration receiving checkpoint](provider-receiving-20261207.md): three integrated PRs, one exact duplicate dependency PR disposed, two stale coverage entries corrected, three historical removal commits identified without accepting removal chronology. Live F01 and provider account scope/entitlement remain held.
+
+## Connector population and public registry admission — 7 December 2026
+
+[Bounded connector reconciliation](connector-inventory-admission-20261207.md): 319 visible owned IDs; 149 additional names partition into 99 forks, 12 archived private and 38 non-archived originals (13 confirmed public non-disabled, 25 private eligibility held). Seven public software rows proposed; six public applicability reviews and private classification remain. F01 credential and provider scope/entitlement held.
