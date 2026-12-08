@@ -1643,6 +1643,30 @@
         "https://github.com/edithatogo/rcagent/tree/083d70ea2feebd5d526b174463c3cb3dea7d693a/skills/rca-investigation/assets/templates/markdown",
         "https://api.github.com/repos/edithatogo/rcagent/git/trees/ebb81c05423ea46d7243019f7f22056fb69afecb"
       ]
+    },
+    {
+      "commit": "0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 185,
+      "value_sha256": "9fbfe8207152bfd2a144d0b0cc754dc0fc2499e66542fabe3c2b5b4c07823a59",
+      "reason": "Immutable revision of the public optimum-intel-internal-testing/tiny-random-lfm3 tokenizer snapshot. An unauthenticated publisher API response resolves the recorded revision to that model with tokenizer files present; this is a source revision identifier, not an authentication token.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L185",
+        "https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957"
+      ]
+    },
+    {
+      "commit": "0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 276,
+      "value_sha256": "26f07475e4a6a392403a0a49d8c519b3508b9bc43fb7f14522d885713d9d84b0",
+      "reason": "SHA-256 of the recorded synthetic tokenized training input. Recomputing json.dumps(table.to_pydict(), sort_keys=True).encode() for six generated rows produces the recorded digest from 833 bytes; the input contains only token IDs and sequence lengths, not a credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L276",
+        "https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957"
+      ]
     }
   ]
 }

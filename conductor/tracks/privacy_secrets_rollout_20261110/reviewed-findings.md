@@ -84,3 +84,79 @@ languages. Receiving main then advanced through PRs #130, #77 and #78 to
 The combined candidate receives fresh complete-policy and hosted verification
 before its guarded merge. The consumer handoff records the resulting source
 commit and exact adopted pin.
+
+## Liquid research provenance candidate — 8 December 2026
+
+This local candidate is based on central main
+`7c1d806b338d5b0e5dab5b4a1c06e6bf36471c51`. The 10:40–10:42 UTC refresh found
+zero open central PRs and no matching Liquid admission among 137 registry
+entries. Its scope is two registry additions, one focused real-Gitleaks
+regression and this existing follow-through note. Publication and consumer
+adoption remain separate, uncompleted gates.
+
+The failed [Liquid receiving job](https://github.com/edithatogo/liquid-finetune/actions/runs/48033639898/job/147364725728)
+used source `0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1` and central tooling
+`b30b07bcdaa6aebad2c6a57a4d0adc3616dabfe4`. A fresh, complete clone of the public
+repository reproduced exactly two `generic-api-key` findings in
+`fork-harness/experiments.json`, at original lines 185 and 276. The raw scanner
+identified that same introducing commit for both. The checkout's tree was
+`44cd9a389a9e630e5167d49071c88649c42ab860`; the local full-history replay included
+289 commits reachable from its fetched public refs. That ref snapshot is newer
+than the hosted run and is not claimed to reproduce its historical ref inventory.
+No private working-clone history was used.
+
+Independent verification confirmed the two distinct roles recorded in the
+[immutable source](https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L182-L277):
+
+- The tokenizer identifier resolves through the publisher's unauthenticated
+  model API to the exact recorded public, ungated revision, with tokenizer
+  files present. This is a source revision, not an access token.
+- The training identifier is reproduced by SHA-256 over
+  `json.dumps(table.to_pydict(), sort_keys=True).encode()` for the existing
+  synthetic Arrow cache: 833 serialized bytes, six rows, `input_ids` and `length`
+  columns, and every length 20. Its immutable generator describes only synthetic
+  key/color messages. The 1,296-byte Arrow object's SHA-256 is
+  `5b993bedc7d7a63c9361e732d0313da1ab165358b474d51fc6d8d3acc80a9069`.
+
+The [earlier public verification receipt](https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957)
+corroborates both identities. The registry stores the actual matched-value
+SHA-256s and exact coordinates; it does not admit these field names or generic
+hashes. During reproduction, the existing wrapper kept raw reports at `0600`
+inside `0700` directories, discarded scanner streams and removed the reports.
+Deletion was verified. Raw matches and scanner reports are not retained here.
+
+Local validation uses Python 3.15.2, the existing hash-locked policy/scanner
+requirements and checksum-verified Gitleaks 8.30.1. The local installer was the
+already available uv 0.13.9; no workflow or installer pin is changed.
+
+- Both the deployed `b30b07b` tooling and unmodified current central main report
+  two detected, zero reviewed and two blocking findings on that public ref set.
+- The local candidate reports two detected, two reviewed and zero blocking.
+  The focused regression exercises both provenance field shapes, each of the
+  five identity mismatches and an additional neighboring hexadecimal credential.
+  Mismatches and the unreviewed credential continue to block.
+- The real secret suite passes 41 tests and the real privacy suite passes 51,
+  with no skips in either suite. The complete policy command ran 2,038 tests
+  in 83.124 seconds, with two failures, one error and 27 capability skips. All
+  three failures concern existing Unix-domain socket tests: this executor
+  rejects socket creation with `PermissionError(1)`. The unchanged central base
+  reproduces those same failures in its six-test socket module. That environment
+  limitation remains a validation hold; no tests or security behavior are changed.
+- Ruff 0.14.10 lint and Git whitespace checks pass. Whole-file formatting still
+  identifies three unchanged baseline regions; the added regression is formatted
+  without rewriting those regions.
+- The complete candidate privacy wrapper exits zero locally: two reviewed
+  Gitleaks findings, zero blocking Presidio findings and 85 advisory instances.
+  Current-text coverage remains 259 of 260 files; `banner.png` is skipped as
+  binary. This is not complete content coverage or a historical PII audit.
+
+The first draft of the new regression expected three findings but detected
+four: appending a JSON field also changed the previous line's comma, creating a
+second, unreviewed historical occurrence. The fixture now reserves that field
+before replacing its empty value, preserving the intended three-identity test.
+Two timing-wrapper attempts and one malformed local test invocation did not
+execute suites; the successful invocations above provide the test evidence.
+
+Independent review, current-head hosted central checks, central publication and
+a separately reviewed Liquid pin update with a receiving replay remain open.
+The existing failed hosted Liquid result is unchanged by this local candidate.
