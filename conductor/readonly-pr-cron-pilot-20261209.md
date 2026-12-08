@@ -3,8 +3,12 @@
 Extends the existing pull-request integration planner through a separate,
 advisory canary. It does not change the F07 workflow, receipts, or any live
 integration or remediation owner. At minutes 03, 13, 23, 33, 43, and 53 UTC
-after integration, GitHub-hosted Actions observes three fixed public repositories.
+after integration, GitHub-hosted Actions observes the owning public repository.
 A same-repository PR run qualifies the candidate before the cron is active.
+The Mac CLI can also observe two fixed external public canaries. Initial hosted
+run 48159230141 verified the owning repository but could not complete the other
+two with the built-in token. The hosted mode makes no estate-coverage claim.
+Cross-repository hosted reads remain a separate qualification gate.
 
 Inventory caps, changed metadata, unresolved reviews, unknown provider evidence
 and unsupported repositories are not treated as readiness. Exact observations

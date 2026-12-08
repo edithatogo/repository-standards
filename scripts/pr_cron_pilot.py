@@ -105,11 +105,11 @@ def snapshot(repo):
     return report
 
 
-def run(revision):
+def run(revision, *, home_only=False):
     if not SHA.fullmatch(revision):
         raise ValueError("invalid scanner revision")
     results, incomplete = [], []
-    for repo in PILOT_REPOS:
+    for repo in (PILOT_REPOS[:1] if home_only else PILOT_REPOS):
         try:
             results.append(snapshot(repo))
         except (subprocess.SubprocessError, ValueError, KeyError, TypeError, OSError):
@@ -124,8 +124,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--home-only", action="store_true",
+                        help="Observe only the repository that owns this workflow")
     args = parser.parse_args()
-    report = run(args.revision)
+    report = run(args.revision, home_only=args.home_only)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Read-only canaries: {len(report['repositories'])} complete, "
           f"{len(report['incomplete_repositories'])} incomplete; no GitHub writes.")

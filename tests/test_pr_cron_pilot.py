@@ -56,3 +56,10 @@ class PilotTest(unittest.TestCase):
             pilot, "get", return_value={"commit": {"sha": row["base_sha"]}}
         ):
             self.assertEqual(pilot.inspect(pilot.PILOT_REPOS[0], "main", row), "review_or_hold")
+
+
+    def test_hosted_scope_is_only_the_owning_repository(self):
+        with patch.object(pilot, "snapshot", return_value={}) as snapshot:
+            result = pilot.run("a" * 40, home_only=True)
+        snapshot.assert_called_once_with(pilot.PILOT_REPOS[0])
+        self.assertIs(result["write_authorized"], False)
