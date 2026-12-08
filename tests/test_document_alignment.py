@@ -81,3 +81,33 @@ class DocumentAlignmentTests(unittest.TestCase):
                 assess_release_card({**snapshot(data), **changes}, data)
         with self.assertRaises(ValueError):
             assess_release_card(snapshot(data), b'x' * 131073)
+
+    def test_embedded_inventory_is_never_a_deterministic_finding(self):
+        for release in ('new-release', 'old-release'):
+            for opening, closing in (
+                    (b'```markdown\n', b'```\n'),
+                    (b'  ~~~~md\n', b'  ~~~~\n'),
+                    (b'```\n', b''),
+                    (b'<!--\n', b'-->\n'),
+                    (b'<pre>\n', b'</pre>\n')):
+                with self.subTest(release=release, opening=opening):
+                    data = opening + card(release) + closing
+                    result = assess_release_card(snapshot(data), data)
+                    self.assertEqual(result['status'], 'semantic_review_required')
+                    self.assertEqual(result['route'], 'local_agent_candidate')
+                    self.assertFalse(result['inference_authorized'])
+                    self.assertFalse(result['write_authorized'])
+
+    def test_literal_heading_does_not_admit_a_hidden_table(self):
+        for opening, closing in ((b'```md\n', b'```\n'), (b'<!--\n', b'-->\n')):
+            data = card('new-release').replace(
+                b'| Release |', opening + b'| Release |', 1).replace(
+                b'\n\n## History', b'\n\n' + closing + b'\n## History', 1)
+            with self.subTest(opening=opening):
+                result = assess_release_card(snapshot(data), data)
+                self.assertEqual(result['status'], 'semantic_review_required')
+                self.assertFalse(result['write_authorized'])
+
+    def test_later_example_does_not_invalidate_plain_current_inventory(self):
+        data = card('new-release') + b'\n```text\nHistorical example only.\n```\n'
+        self.assertEqual(assess_release_card(snapshot(data), data)['status'], 'aligned')

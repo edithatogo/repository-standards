@@ -31,11 +31,18 @@ def _release_rows(data):
     heading = '## Release inventory'
     if lines.count(heading) != 1:
         return None
+    start = lines.index(heading)
     section = []
-    for line in lines[lines.index(heading) + 1:]:
+    for line in lines[start + 1:]:
         if line.startswith('## '):
             break
         section.append(line)
+    # ponytail: abstain on ambiguous markup in the candidate context; qualify
+    # a real Markdown parser only if this conservative boundary loses utility.
+    if any(line.lstrip().startswith('<')
+           or any(marker in line for marker in ('```', '~~~', '<!--', '-->'))
+           for line in lines[:start] + section):
+        return None
     if section.count(HEADER) != 1:
         return None
     table = section[section.index(HEADER) + 1:]

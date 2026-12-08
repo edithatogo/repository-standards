@@ -45,3 +45,34 @@ Use the existing admitted role registry and private, protected coordinator. Infe
 - F07: record missed-event recovery, stale/repeated proposals, accepted changes, receiving publication, reversal and longitudinal false positives. Unknown outcomes remain unknown. Only then opt in one bounded public repository; actual device/runner registration, verified isolation and write permissions remain explicit blockers.
 
 Local focused RED (missing module) and GREEN (six methods passed) executed on Python 3.13.5 with no new dependency. Exact tested source Git blob b624837a416b0c6901e9c237c12ab7307a90c3c7; tests blob 24b400fd650e5d1b7671d5554f64ebb2a055982f; RED log SHA256 7f3a49d50bb74ea11b7eaea2b071de0f2d611302975073dad0d8ca03a1406a60, GREEN log d16c44bad45d295ec9d8c666578fa41b5a19c7c50d939fff82b1d526b2c6e8e2. Full pinned policy, independent review and actual receiving pending. No model execution or worker installation observed; Desktop Commander currently reports no connected devices. No live authority granted.
+
+
+## Review correction — 9 December 2026
+
+Codex's exact-head review of PR #393 found that the literal inventory
+parser could treat fenced examples as rendered current content. Reproduced
+against original source `b624837a416b0c6901e9c237c12ab7307a90c3c7` and
+original tests `24b400fd650e5d1b7671d5554f64ebb2a055982f`. The original six
+methods passed. Test-first RED: nine methods selected, twelve subtest
+failures for aligned/old inventory in fenced, commented or raw HTML
+examples and hidden tables under an otherwise literal heading. RED log
+SHA-256 `4c47c4b200b46922516be1177a8de7613fbded7103827ba67881d619a37bc578`.
+GREEN: all nine methods passed, no skips, log SHA-256
+`dc743515d05f07f336821509bf688430cbfceb4db307d93b6e5eb0a9031bf0df`.
+Isolated Python 3.13.5; actual command
+`PYTHONPATH=scripts python -m unittest discover -s tests -v` in the
+two-file reconstruction. Exact corrected source and test blobs
+`b63bf1ff7912e6811d0abc89aeca69a3802141e4` and
+`3f5162ace731d752032c1487031d2f92bf4a5645` matched the local tested bytes.
+
+The intentionally narrow literal-table contract now abstains when fence
+markers, comment markers or a raw-HTML-opening line occur before or within
+the candidate section. This is conservative even for a closed earlier
+example. A later unrelated example after the next section does not itself
+invalidate a plain current table. Ambiguous cases remain semantic review
+candidates, not model dispatch or deterministic edits. No Markdown engine
+or new dependency, no new inference/write authority. This is not a general
+Markdown renderer. Prior Rare Venomics metadata observation remains
+historical, not a fresh execution of the corrected detector. Full pinned
+hosted checks and fresh review of this revision remain required; no Hub or
+source publication change.
