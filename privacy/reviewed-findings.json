@@ -1667,6 +1667,32 @@
         "https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L276",
         "https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957"
       ]
+    },
+    {
+      "commit": "0b8f558ce9aff3609de544bc3fea8abbb9d5207b",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 195,
+      "value_sha256": "9fbfe8207152bfd2a144d0b0cc754dc0fc2499e66542fabe3c2b5b4c07823a59",
+      "reason": "Merge-diff occurrence of the independently reviewed public tiny-random-lfm3 tokenizer revision. Its UTF-8 bytes exactly match the source revision at the previously reviewed commit and line; the public publisher verification remains applicable. This entry binds only the distinct merge commit and line.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/0b8f558ce9aff3609de544bc3fea8abbb9d5207b/fork-harness/experiments.json#L195",
+        "https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L185",
+        "https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957"
+      ]
+    },
+    {
+      "commit": "0b8f558ce9aff3609de544bc3fea8abbb9d5207b",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 286,
+      "value_sha256": "26f07475e4a6a392403a0a49d8c519b3508b9bc43fb7f14522d885713d9d84b0",
+      "reason": "Merge-diff occurrence of the independently recomputed six-row synthetic tokenized-input digest. Its UTF-8 bytes exactly match the digest at the previously reviewed commit and line; the recorded 833-byte serialization contains token IDs and sequence lengths. This entry binds only the distinct merge commit and line.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/0b8f558ce9aff3609de544bc3fea8abbb9d5207b/fork-harness/experiments.json#L286",
+        "https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L276",
+        "https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957"
+      ]
     }
   ]
 }
