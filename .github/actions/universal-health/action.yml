@@ -4,6 +4,9 @@ inputs:
   working-directory:
     description: Git working tree to inspect
     default: .
+  reviewed-gitlink:
+    description: Explicit reviewed external gitlink path@40-hex-object ID; its contents remain unscanned
+    default: ''
 runs:
   using: composite
   steps:
@@ -20,6 +23,7 @@ runs:
       shell: bash
       env:
         HEALTH_ROOT: ${{ inputs.working-directory }}
+        HEALTH_REVIEWED_GITLINK: ${{ inputs.reviewed-gitlink }}
       run: |
         cd -- "$HEALTH_ROOT"
         bash "$GITHUB_ACTION_PATH/check.sh"

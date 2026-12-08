@@ -5,6 +5,7 @@ on:
       - '.github/actions/universal-health/**'
       - '.github/workflows/universal-health-canary.yml'
       - 'tests/test_universal_health.py'
+      - 'tests/test_universal_health_gitlink.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,6 +45,27 @@ jobs:
       - uses: ./.github/actions/universal-health
         with:
           working-directory: ${{ runner.temp }}/universal-health-fixture
+      - name: Qualify the exact reviewed external gitlink boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/universal-health-fixture"
+          cd "$fixture"
+          mkdir -p vendor/dependency
+          pin=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          git update-index --add --cacheinfo "160000,$pin,vendor/dependency"
+          check="$GITHUB_WORKSPACE/.github/actions/universal-health/check.sh"
+          if bash "$check"; then
+            echo 'undeclared gitlink unexpectedly passed' >&2
+            exit 1
+          fi
+          HEALTH_REVIEWED_GITLINK="vendor/dependency@$pin" bash "$check"
+          if HEALTH_REVIEWED_GITLINK="vendor/dependency@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" bash "$check"; then
+            echo 'wrong gitlink object unexpectedly passed' >&2
+            exit 1
+          fi
+          git update-index --force-remove vendor/dependency
+          rmdir vendor/dependency vendor
       - name: Reject a known shell lint failure
         shell: bash
         run: |

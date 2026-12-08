@@ -22,7 +22,7 @@ class UniversalHealthTests(unittest.TestCase):
         self.assertIn('lychee --offline --no-progress', script)
         self.assertIn('yamllint --strict', script)
         self.assertIn('set -euo pipefail', script)
-        self.assertIn('git ls-files -z', script)
+        self.assertIn('git ls-files --stage -z', script)
         self.assertIn('cd "$scratch/markdown" && markdownlint-cli2 --no-globs', script)
         self.assertIn('cp -- "$path" "$scratch/markdown/$path"', script)
         canary = (ROOT / '.github/workflows/universal-health-canary.yml').read_text()
