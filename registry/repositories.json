@@ -5602,22 +5602,31 @@
         }
       },
       "codecov": {
-        "current": "public_unverified",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "86a7d71d249248b64411e62ab713aa3b294b4543",
+        "receiving_main_qualified": true,
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/rare-venomics-assurance-20261209.md"
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,
-      "profile": "python",
+      "profile": "data-pipeline",
       "support_status": "review_required",
       "maintenance_tier": "review_required",
       "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "canonical_status": "canonical",
       "supply_chain_profile": "high_risk",
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
       "exceptions": [],
-      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/rare-venomics-assurance-20261209.md",
+      "fair_software": {
+        "enabled": true,
+        "assessment_status": "requested",
+        "evidence": "https://github.com/edithatogo/rare-venomics/pull/170",
+        "notes": "Owner-directed advisory assessment requested 2026-12-09; mixed research data pipeline with reusable software components. No FAIR score, ARDC review, registry entry, DOI or scientific acceptance claimed."
+      }
     },
     {
       "repository": "edithatogo/nsw-organ-donation-sources",

@@ -65,3 +65,5 @@ Published [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overvi
 ## Remaining public applicability and private eligibility — 7 December 2026
 
 [Classification and private aggregate checkpoint](inventory-classification-20261207.md): six additional public originals classified; proposed total 183 registry rows. All 25 new private originals directly eligibility-checked, 23 complete structural inventories; private identity/provider/coverage review and F01 remain held. Historical evidence and archives retained; no automatic application or publication.
+
+- [9 December Rare Venomics assurance and classification reconciliation](rare-venomics-assurance-20261209.md)
