@@ -21,3 +21,5 @@ Existing related tracks remain independently open. Completion requires observed 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
 
 - [Research experiment evidence contract and rollout](../../../docs/research-experiment-evidence-standard.md) — source candidate; consumer qualification remains open.
+
+- [Optional Colab qualification preflight](../../../docs/optional-colab-qualification.md) — proposed opt-in, credential-free replay of pinned fork contract tests; hosted replay and any protected live consumer remain separately unqualified. Refs #19, #21; no estate rollout or new spend authority.
