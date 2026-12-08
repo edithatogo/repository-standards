@@ -160,3 +160,53 @@ execute suites; the successful invocations above provide the test evidence.
 Independent review, current-head hosted central checks, central publication and
 a separately reviewed Liquid pin update with a receiving replay remain open.
 The existing failed hosted Liquid result is unchanged by this local candidate.
+
+## Liquid merge-coordinate follow-through — 8 December 2026
+
+The prior two-identity change merged through [PR #390](https://github.com/edithatogo/repository-standards/pull/390)
+at `e741eac136357241582eb059de755d9da7ea64b4`, after its required hosted checks.
+This separate local candidate starts from that receiving source on
+`fix/liquid-merge-provenance-review`. Its three owned paths are the registry,
+the existing secret-scanner regression and this note. Fresh central metadata
+showed 53 branches, zero open PRs and 49 open issues; the newest 100 closed/recent
+PRs and issue updates contained no overlapping follow-up.
+
+A fresh full wrapper replay on public Liquid head
+`72d08bee4c84aae626e85617c4d88c8ce3c4e364`, tree
+`4df36faf642d3f6e3c6bf8f40c7950821dd8a3eb`, found four secret-scanner identities:
+two reviewed and two still blocking. This complete public clone has 329 commits
+reachable from 14 fetched refs. The additional identities belong to merge
+`0b8f558ce9aff3609de544bc3fea8abbb9d5207b`, at
+[`fork-harness/experiments.json` lines 195 and 286](https://github.com/edithatogo/liquid-finetune/blob/0b8f558ce9aff3609de544bc3fea8abbb9d5207b/fork-harness/experiments.json#L195-L286).
+Each value's UTF-8 bytes and SHA-256 exactly match the previously reviewed
+tokenizer revision and synthetic-input digest at `0b4ce06`, lines 185 and 276.
+The existing immutable publisher and synthetic-input evidence remains applicable;
+the distinct merge commit and line require their own exact registry bindings.
+
+The candidate adds only those two bindings. The existing real-Gitleaks test now
+constructs a side-branch provenance commit and a merge with shifted lines. It
+proves 4 detected / 2 reviewed / 2 blocking before adding merge identities and
+4 / 4 / 0 afterward. Each of the five identity-field mismatches still blocks;
+an additional neighboring credential produces 5 / 4 / 1. No scanner logic,
+pattern allowance, exclusion, dependency, workflow, image pin or consumer changes.
+
+Using the unchanged Python 3.15.2 tooling and Gitleaks 8.30.1, the real secret
+suite passed 41 tests in 16.893 seconds and the real privacy suite passed 51 in
+4.591 seconds, both without skips. The full candidate wrapper then exited zero
+on that same public head and unchanged ref inventory: 4 detected / 4 reviewed /
+0 blocking. Presidio remained at zero blocking, 86 advisory instances and
+260 of 261 files scanned, with one binary skip and incomplete coverage. Raw
+scanner streams were suppressed and no raw scanner report was retained. Ruff
+lint and whitespace checks passed; three unrelated baseline formatting regions
+remain unchanged.
+
+The complete policy command ran 2,038 tests in 88.080 seconds, with two failures,
+one error and 27 capability skips. The failures are the same three Unix-domain
+socket cases previously reproduced on the unchanged baseline: this executor
+denies socket creation. Those test and implementation bytes are unchanged.
+Current-head hosted policy execution remains a validation hold.
+
+This is local candidate evidence. New publication authority, independent review,
+current-head hosted checks and a separately reviewed Liquid consumer pin with
+actual receiving checks remain required. The prior offline-image source-selection
+hold is unchanged; this candidate does not qualify an image or broader rollout.

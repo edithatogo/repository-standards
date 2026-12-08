@@ -621,7 +621,7 @@ class GitleaksIntegrationTests(RepositoryCase):
         for value in values:
             self.assertNotIn(value, json.dumps(summary))
 
-    def test_research_provenance_fields_require_exact_review(self) -> None:
+    def test_research_provenance_merge_occurrences_require_exact_review(self) -> None:
         fields = {
             "tokenizer_revision": hashlib.sha1(
                 b"synthetic-tokenizer-revision"
@@ -630,6 +630,8 @@ class GitleaksIntegrationTests(RepositoryCase):
                 b"synthetic-token-rows"
             ).hexdigest(),
         }
+        original_branch = self.git("branch", "--show-current")
+        self.git("checkout", "--quiet", "-b", "provenance")
         source = self.root / "fork-harness" / "experiments.json"
         source.parent.mkdir()
         source.write_text(json.dumps(fields | {"api_key": ""}, indent=2) + "\n")
@@ -663,6 +665,37 @@ class GitleaksIntegrationTests(RepositoryCase):
         code, summary = scan_with_reviews(entries)
         self.assertEqual((code, summary["status"]), (0, "reviewed_nonsecret"))
         self.assertEqual(summary["reviewed_nonsecret_count"], 2)
+
+        self.git("checkout", "--quiet", original_branch)
+        (self.root / "main.txt").write_text("Main branch changes.\n")
+        self.git("add", "main.txt")
+        self.git("commit", "--quiet", "-m", "Synthetic receiving branch")
+        self.git("merge", "--quiet", "--no-ff", "--no-commit", "provenance")
+        source.write_text("\n" * 10 + source.read_text())
+        self.git("add", "fork-harness/experiments.json")
+        self.git("commit", "--quiet", "-m", "Synthetic provenance merge")
+        merge_commit = self.git("rev-parse", "HEAD")
+        code, summary = scan_with_reviews(entries)
+        self.assertEqual(code, 1)
+        self.assertEqual(summary["detected_finding_count"], 4)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 2)
+        self.assertEqual(summary["finding_count"], 2)
+        entries += [
+            dict(
+                entry,
+                commit=merge_commit,
+                line=entry["line"] + 10,
+                evidence_urls=[
+                    "https://github.com/example/project/commit/" + merge_commit
+                ],
+            )
+            for entry in entries
+        ]
+        code, summary = scan_with_reviews(entries)
+        self.assertEqual((code, summary["status"]), (0, "reviewed_nonsecret"))
+        self.assertEqual(summary["detected_finding_count"], 4)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 4)
+        self.assertEqual(summary["finding_count"], 0)
         for field, replacement in (
             ("commit", "f" * 40),
             ("path", "other/experiments.json"),
@@ -672,20 +705,20 @@ class GitleaksIntegrationTests(RepositoryCase):
         ):
             with self.subTest(mismatched_field=field):
                 changed = [dict(entry) for entry in entries]
-                changed[0][field] = replacement
+                changed[2][field] = replacement
                 code, summary = scan_with_reviews(changed)
                 self.assertEqual(code, 1)
-                self.assertEqual(summary["reviewed_nonsecret_count"], 1)
+                self.assertEqual(summary["reviewed_nonsecret_count"], 3)
                 self.assertEqual(summary["finding_count"], 1)
 
         fields["api_key"] = hashlib.sha256(b"unreviewed-research-neighbor").hexdigest()
-        source.write_text(json.dumps(fields, indent=2) + "\n")
+        source.write_text("\n" * 10 + json.dumps(fields, indent=2) + "\n")
         self.git("add", "fork-harness/experiments.json")
         self.git("commit", "--quiet", "-m", "Unreviewed neighboring credential fixture")
         code, summary = scan_with_reviews(entries)
         self.assertEqual(code, 1)
-        self.assertEqual(summary["detected_finding_count"], 3)
-        self.assertEqual(summary["reviewed_nonsecret_count"], 2)
+        self.assertEqual(summary["detected_finding_count"], 5)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 4)
         self.assertEqual(summary["finding_count"], 1)
         for value in fields.values():
             self.assertNotIn(value, json.dumps(summary))
