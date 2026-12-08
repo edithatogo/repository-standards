@@ -621,6 +621,75 @@ class GitleaksIntegrationTests(RepositoryCase):
         for value in values:
             self.assertNotIn(value, json.dumps(summary))
 
+    def test_research_provenance_fields_require_exact_review(self) -> None:
+        fields = {
+            "tokenizer_revision": hashlib.sha1(
+                b"synthetic-tokenizer-revision"
+            ).hexdigest(),
+            "tokenized_train_sha256": hashlib.sha256(
+                b"synthetic-token-rows"
+            ).hexdigest(),
+        }
+        source = self.root / "fork-harness" / "experiments.json"
+        source.parent.mkdir()
+        source.write_text(json.dumps(fields | {"api_key": ""}, indent=2) + "\n")
+        self.git("add", "fork-harness/experiments.json")
+        self.git("commit", "--quiet", "-m", "Synthetic research provenance fixture")
+        commit = self.git("rev-parse", "HEAD")
+        code, summary = self.scan(full_history=True, binary=GITLEAKS_BINARY)
+        self.assertEqual((code, summary["finding_count"]), (1, 2))
+
+        entries = [
+            {
+                "commit": commit,
+                "path": "fork-harness/experiments.json",
+                "rule_id": "generic-api-key",
+                "line": line,
+                "value_sha256": hashlib.sha256(value.encode()).hexdigest(),
+                "reason": "Reviewed synthetic provenance identifier in a temporary fixture.",
+                "evidence_urls": [
+                    "https://github.com/example/project/commit/" + commit
+                ],
+            }
+            for line, value in enumerate(fields.values(), start=2)
+        ]
+        registry = self.directory / "reviewed.json"
+
+        def scan_with_reviews(reviews):
+            registry.write_text(json.dumps({"schema_version": 1, "findings": reviews}))
+            with patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", registry):
+                return self.scan(full_history=True, binary=GITLEAKS_BINARY)
+
+        code, summary = scan_with_reviews(entries)
+        self.assertEqual((code, summary["status"]), (0, "reviewed_nonsecret"))
+        self.assertEqual(summary["reviewed_nonsecret_count"], 2)
+        for field, replacement in (
+            ("commit", "f" * 40),
+            ("path", "other/experiments.json"),
+            ("rule_id", "github-pat"),
+            ("line", 999),
+            ("value_sha256", "0" * 64),
+        ):
+            with self.subTest(mismatched_field=field):
+                changed = [dict(entry) for entry in entries]
+                changed[0][field] = replacement
+                code, summary = scan_with_reviews(changed)
+                self.assertEqual(code, 1)
+                self.assertEqual(summary["reviewed_nonsecret_count"], 1)
+                self.assertEqual(summary["finding_count"], 1)
+
+        fields["api_key"] = hashlib.sha256(b"unreviewed-research-neighbor").hexdigest()
+        source.write_text(json.dumps(fields, indent=2) + "\n")
+        self.git("add", "fork-harness/experiments.json")
+        self.git("commit", "--quiet", "-m", "Unreviewed neighboring credential fixture")
+        code, summary = scan_with_reviews(entries)
+        self.assertEqual(code, 1)
+        self.assertEqual(summary["detected_finding_count"], 3)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 2)
+        self.assertEqual(summary["finding_count"], 1)
+        for value in fields.values():
+            self.assertNotIn(value, json.dumps(summary))
+
     def verify_exact_admission(self, value: str) -> None:
         source = self.root / "inventory.json"
         source.write_text(
