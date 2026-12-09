@@ -41,7 +41,7 @@ writer, enroll repositories or admit a model for inference.
 ## Automatic PR branch updates
 
 [Auto-Update PR Branches](.github/workflows/auto-update-prs.yml) runs every
-30 minutes and enumerates **all open, non-draft PRs in all owned repositories
+30 minutes (at minutes 7 and 37, away from the top of the hour) and enumerates **all open, non-draft PRs in all owned repositories
 visible to `GH_PAT`**, including private repositories and owned forks. It uses
 [`gh api --paginate`](https://cli.github.com/manual/gh_api) for both the
 authenticated account's repository list and each repository's PR list.
@@ -60,23 +60,28 @@ update; existing repository protections still determine merge eligibility.
 - **Dependabot:** posts `@dependabot rebase`; skips the request when the latest
   comment is already exactly that command. Dependabot performs the later rebase.
 - **Renovate:** runs `gh pr update-branch --rebase` to preserve linear history.
-- **Other authors:** runs `gh pr update-branch` to merge the base into the PR branch.
+- **Other authors:** uses the native GitHub REST branch-update endpoint with the
+  observed expected head SHA to reject stale-head writes (equivalent to the
+  normal merge-based `gh pr update-branch` operation).
 
 Runs cannot overlap, stop after ten minutes, and log each update method or skip
-reason. Malformed metadata and individual inspection, comment or update failures
+reason. Jobs run only in this repository on the default branch. Native API
+calls have a 45-second timeout, a 50-request quota preflight and stop on explicit
+rate-limit responses; ambiguous writes are never automatically retried. Malformed metadata and individual inspection, comment or update failures
 warn and continue with the next PR. A missing token or failed repository inventory
 fails the run. A failed PR-list page discards that repository's partial list,
 continues with other repositories, and marks the sweep incomplete with a failed
 run. No matching PRs is a successful no-op.
 
-The Actions summary checkpoints repository and PR counts, completed updates,
-Dependabot requests, skips and failures, retaining incomplete coverage until
-enumeration finishes. Complete enumeration is separate from
-successful PR inspection or update; check the failure counts as well. The
-ten-minute timeout still applies: a timed-out or cancelled run is incomplete,
-and each later run starts a new sweep. There is no persistent resume cursor.
-If sweeps regularly exceed this budget, increase the timeout or partition the
-work before relying on full coverage; merely raising a search limit is not enough.
+The Actions summary separates attempted and successful inspections, eligible PRs,
+accepted update requests, confirmed base ancestry, pending confirmation,
+Dependabot requests, skips and failures. A successful command alone is not
+confirmation. Confirmed means a changed head containing the previously observed
+base, not proof of causality or CI success. Enumeration completion and inspection
+coverage are reported separately. A timed-out or cancelled sweep is incomplete.
+Repository order rotates using the native Actions run number to reduce repeated
+starvation. This is not a persistent resume cursor; approved private inventory
+storage and shared-controller integration remain separate F01/F03/F07 work.
 
 Public PRs are logged by URL; private or unverified repository identities use a
 stable redacted PR identifier (the first 12 characters of the PR URL's SHA-256).
@@ -88,7 +93,19 @@ Offline regression tests exercise the workflow with a simulated GitHub CLI:
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_auto_update_prs_workflow.py -v
 ```
 
-Once the workflow is on the default branch, trigger it manually through
+**Commissioning defaults to dry-run.** Scheduled and manual runs do not mutate
+PRs unless explicitly enabled. First qualify a read-only run and check complete
+coverage, failures and private check visibility. Use the optional `repository`
+input for a single owned repository. Once the applicable credential and scoped
+native-write qualification is approved, set the repository Actions variable
+`PR_BRANCH_UPDATE_MODE` to `canary` for manual scoped apply only. Dispatch with
+the owned `repository` and `apply=true` inputs. Set the variable to `apply` only
+after rollout acceptance to enable scheduled estate updates. Remove the variable
+to return to dry-run. These controls do not authorize custom conflict repair or
+override existing protections; keep the PAT restricted to trusted workflow
+execution.
+
+Once the workflow is on the default branch, trigger a read-only run through
 **Actions → Auto-Update PR Branches → Run workflow**, or run:
 
 ```sh
@@ -127,11 +144,11 @@ on private-repository coverage.
 - In **public** repositories, GitHub [disables scheduled workflows after 60 days
   without repository activity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
   Re-enable this workflow from the Actions tab if the repository goes quiet.
-- Keep `*/30 * * * *` to reduce private-repository usage and monitor the account's
+- Keep `7,37 * * * *` to reduce private-repository usage and monitor the account's
   included minutes or compute budget; cadence alone does not guarantee staying
   within the free allowance. For public repositories, the standard
   `ubuntu-latest` runner has [free, unlimited execution minutes](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
-  so the cron can be changed to `*/15 * * * *`. CI triggered in target private
+  so the cron can be changed to `7,22,37,52 * * * *`. CI triggered in target private
   repositories still counts against their applicable allowance.
 
 ## Optional FAIR research software assessment

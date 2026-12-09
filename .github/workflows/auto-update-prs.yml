@@ -3,9 +3,18 @@ name: Auto-Update PR Branches
 on:
   schedule:
     # Every 30 minutes limits private-repository Actions usage; monitor the budget.
-    # For a public repository, this can be changed to '*/15 * * * *'.
-    - cron: '*/30 * * * *'
+    # Public repositories can use '7,22,37,52 * * * *' for 15-minute runs.
+    - cron: '7,37 * * * *'
   workflow_dispatch:
+    inputs:
+      repository:
+        description: Optional owned owner/repo for a scoped sweep
+        type: string
+        required: false
+      apply:
+        description: Request scoped updates after commissioning
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -15,6 +24,9 @@ concurrency:
 
 jobs:
   update-prs:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,6 +34,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           PR_OWNER: ${{ github.repository_owner }}
+          PR_SCOPE: ${{ inputs.repository || '' }}
+          PR_APPLY_REQUESTED: ${{ inputs.apply == true }}
+          PR_APPLY: ${{ (github.event_name == 'schedule' && vars.PR_BRANCH_UPDATE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply && inputs.repository != '' && (vars.PR_BRANCH_UPDATE_MODE == 'canary' || vars.PR_BRANCH_UPDATE_MODE == 'apply')) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -29,9 +44,16 @@ jobs:
           repositories_discovered=0
           repositories_scanned=0
           prs_discovered=0
+          attempted=0
           inspected=0
+          inspection_failures=0
+          planned=0
+          accepted=0
           updated=0
+          pending=0
           requested=0
+          apply=false
+          if [[ "${PR_APPLY:-false}" == true ]]; then apply=true; fi
           skipped=0
           failed=0
           listing_failures=0
@@ -39,14 +61,17 @@ jobs:
 
           write_summary() {
             if [[ "${1:-}" != progress ]]; then
-              echo "Summary: repositories=$repositories_scanned/$repositories_discovered; PRs discovered=$prs_discovered; inspected=$inspected; updated=$updated; rebase requests=$requested; skipped=$skipped; failed=$failed; listing failures=$listing_failures; complete=$complete"
+              echo "Summary: repositories=$repositories_scanned/$repositories_discovered; PRs discovered=$prs_discovered; attempted=$attempted; inspected=$inspected; inspection failures=$inspection_failures; eligible=$planned; accepted=$accepted; confirmed=$updated; pending=$pending; rebase requests=$requested; skipped=$skipped; failed=$failed; listing failures=$listing_failures; complete=$complete; apply=$apply"
             fi
             if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
               {
                 echo '## Auto-Update PR Branches'
                 echo
-                if [[ "$complete" == true ]]; then
-                  echo 'Coverage: complete enumeration of the repositories visible to GH_PAT.'
+                echo "Mode: $([[ "$apply" == true ]] && echo apply || echo dry-run). Scope: $([[ -n "${PR_SCOPE:-}" ]] && echo single-repository || echo estate)."
+                if [[ "$complete" == true && "$inspection_failures" == 0 ]]; then
+                  echo 'Coverage: enumeration and PR inspection complete within the selected scope visible to GH_PAT.'
+                elif [[ "$complete" == true ]]; then
+                  echo 'Coverage: enumeration complete; PR inspection incomplete.'
                 else
                   echo 'Coverage: incomplete; do not treat this run as an account-wide sweep.'
                 fi
@@ -56,8 +81,13 @@ jobs:
                 echo "| Repositories discovered | $repositories_discovered |"
                 echo "| Repositories scanned | $repositories_scanned |"
                 echo "| PRs discovered | $prs_discovered |"
+                echo "| PR inspections attempted | $attempted |"
                 echo "| PRs inspected | $inspected |"
-                echo "| Branches updated | $updated |"
+                echo "| PR inspections failed | $inspection_failures |"
+                echo "| Eligible PRs | $planned |"
+                echo "| Branch update requests accepted | $accepted |"
+                echo "| Branches updated (base ancestry observed) | $updated |"
+                echo "| Accepted updates awaiting confirmation | $pending |"
                 echo "| Dependabot rebase requests | $requested |"
                 echo "| PRs skipped | $skipped |"
                 echo "| PR operations failed | $failed |"
@@ -75,27 +105,70 @@ jobs:
             exit 1
           fi
 
+          if [[ "${PR_APPLY_REQUESTED:-false}" == true && "$apply" != true ]]; then
+            echo '::error::Scoped apply requires an owned repository input and the commissioning variable.'
+            exit 1
+          fi
+
+          # Keep CLI stdout and stderr separate; do not emit raw remote errors.
+          # Bound calls and never retry a mutation with an uncertain outcome.
+          gh_call() {
+            local err
+            if err=$(timeout --kill-after=2s 45s gh "$@" 2>&1 >&3); then
+              return 0
+            fi
+            case "${err,,}" in
+              *"rate limit"*|*"http 429"*|*"too many requests"*) return 75 ;;
+            esac
+            return 1
+          } 3>&1
+
+          stop_if_rate_limited() {
+            if [[ "$1" == 75 ]]; then
+              echo '::error::GitHub API rate limit reached; stopping this sweep.'
+              exit 1
+            fi
+          }
+
+          if ! remaining=$(gh_call api --method GET rate_limit --jq '[.resources.core.remaining, .resources.graphql.remaining] | min') ||
+            [[ ! "$remaining" =~ ^[0-9]+$ ]] || (( remaining < 50 )); then
+            echo '::error::GitHub API quota is unavailable or below the 50-request reserve.'
+            exit 1
+          fi
+
           # REST pagination avoids both the old 100-PR cap and Search API limits.
           # Use /user/repos: /users/{owner}/repos lists public repositories only.
-          if ! repository_records=$(gh api --method GET --paginate \
+          if ! repository_records=$(gh_call api --method GET --paginate \
             'user/repos?affiliation=owner&visibility=all&per_page=100&sort=full_name&direction=asc' \
             --jq '.[] | {full_name, owner: .owner.login, private}' 2>/dev/null); then
             echo '::error::Could not enumerate every repository page; no PRs were updated.'
             exit 1
           fi
-          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" '
+          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" '
             if any(.[];
               type != "object" or (.full_name | type) != "string"
               or (.owner | type) != "string"
             ) then error("Invalid repository metadata")
             else [ .[] | select((.owner | ascii_downcase) == ($owner | ascii_downcase)) ]
-              | unique_by(.full_name)
+              | unique_by(.full_name | ascii_downcase)
+              | map(select($scope == "" or (.full_name | ascii_downcase) == ($scope | ascii_downcase)))
             end
           ' <<< "$repository_records" 2>/dev/null); then
             echo '::error::Invalid repository inventory; no PRs were updated.'
             exit 1
           fi
           repositories_discovered=$(jq 'length' <<< "$repositories")
+          if [[ -n "${PR_SCOPE:-}" && "$repositories_discovered" != 1 ]]; then
+            echo '::error::Requested scope is not a visible owned repository.'
+            exit 1
+          fi
+          # ponytail: rotate starts with native run numbers rather than introducing
+          # a private-state dependency before F01/F07 storage qualification.
+          rotation="${GITHUB_RUN_NUMBER:-0}"
+          [[ "$rotation" =~ ^(0|[1-9][0-9]*)$ ]] || rotation=0
+          repositories=$(jq -c --argjson rotation "$rotation" '
+            if length == 0 then . else ($rotation % length) as $n | .[$n:] + .[:$n] end
+          ' <<< "$repositories")
           echo "Discovered $repositories_discovered owned repositories; enumerating all PR pages."
 
           while IFS= read -r repository_record; do
@@ -110,9 +183,12 @@ jobs:
             fi
 
             # Finish pagination before writes can auto-merge PRs and shift pages.
-            if ! pr_urls=$(gh api --method GET --paginate \
+            if pr_urls=$(gh_call api --method GET --paginate \
               "repos/$repository/pulls?state=open&per_page=100&sort=created&direction=asc" \
               --jq '.[] | select(.draft == false) | .html_url' 2>/dev/null); then
+              :
+            else
+              stop_if_rate_limited "$?"
               listing_failures=$((listing_failures + 1))
               echo "::warning::SKIP $repository_label: PR pagination failed; partial results were discarded."
               continue
@@ -127,7 +203,7 @@ jobs:
             while IFS= read -r url; do
               [[ -n "$url" ]] || continue
               write_summary progress
-              inspected=$((inspected + 1))
+              attempted=$((attempted + 1))
               if [[ "$is_private" == false ]]; then
                 pr_label=$url
               else
@@ -135,7 +211,18 @@ jobs:
                 pr_label="redacted PR ${pr_identifier:0:12}"
               fi
 
-              if ! pr=$(gh pr view "$url" --json author,mergeable,mergeStateStatus,autoMergeRequest,statusCheckRollup,comments,state,isDraft 2>/dev/null); then
+              number=${url##*/}
+              if [[ ! "$number" =~ ^[1-9][0-9]*$ || "${url,,}" != "https://github.com/${repository,,}/pull/$number" ]]; then
+                inspection_failures=$((inspection_failures + 1))
+                failed=$((failed + 1))
+                echo '::warning::SKIP: invalid pull-request identity.'
+                continue
+              fi
+              if pr=$(gh_call pr view "$url" --json author,mergeable,mergeStateStatus,autoMergeRequest,statusCheckRollup,comments,state,isDraft,headRefOid,baseRefOid 2>/dev/null); then
+                :
+              else
+                stop_if_rate_limited "$?"
+                inspection_failures=$((inspection_failures + 1))
                 failed=$((failed + 1))
                 echo "::warning::SKIP $pr_label: unable to inspect PR metadata or status checks."
                 continue
@@ -150,13 +237,15 @@ jobs:
                 elif (.autoMergeRequest | type) != "object" then error("Invalid auto-merge metadata")
                 elif .mergeable != "MERGEABLE" then "skip:PR is not mergeable or mergeability is unknown"
                 elif .mergeStateStatus != "BEHIND" then "skip:merge state is not BEHIND"
-                elif (.statusCheckRollup | type) != "array" then "skip:status check information is unavailable"
+                elif (.statusCheckRollup | type) != "array" then error("Status check information unavailable")
                 elif any(.statusCheckRollup[];
                   if type != "object" then true
                   elif .status != null then .status != "COMPLETED"
                   else .state as $state | ["SUCCESS", "FAILURE", "ERROR"] | index($state) == null
                   end
                 ) then "skip:checks are active, waiting, or unknown"
+                elif (.headRefOid | type) != "string" or (.baseRefOid | type) != "string" then error("Revision unavailable")
+                elif (.headRefOid | test("^[0-9a-f]{40}$") | not) or (.baseRefOid | test("^[0-9a-f]{40}$") | not) then error("Invalid revision")
                 elif (.author | type) != "object" then error("Author is unavailable")
                 elif (.author.login | type) != "string" or .author.login == "" then error("Invalid author")
                 elif (.comments | type) != "array" then error("Comments are unavailable")
@@ -171,48 +260,81 @@ jobs:
                     end
                 end
               ' <<< "$pr" 2>/dev/null); then
+                inspection_failures=$((inspection_failures + 1))
                 failed=$((failed + 1))
                 echo "::warning::SKIP $pr_label: invalid or unavailable PR metadata."
                 continue
               fi
 
+              inspected=$((inspected + 1))
+              if [[ "$decision" == skip:* ]]; then
+                skipped=$((skipped + 1))
+                echo "SKIP $pr_label: ${decision#skip:}."
+                continue
+              fi
+              planned=$((planned + 1))
+              if [[ "$apply" != true ]]; then
+                echo "WOULD UPDATE $pr_label: $decision."
+                continue
+              fi
+
+              old_head=$(jq -r '.headRefOid' <<< "$pr")
+              old_base=$(jq -r '.baseRefOid' <<< "$pr")
+              sleep 1
               case "$decision" in
-                skip:*)
-                  skipped=$((skipped + 1))
-                  echo "SKIP $pr_label: ${decision#skip:}."
-                  ;;
                 dependabot)
-                  if gh pr comment "$url" --body "@dependabot rebase" >/dev/null 2>&1; then
+                  if gh_call pr comment "$url" --body "@dependabot rebase" >/dev/null; then
                     requested=$((requested + 1))
-                    echo "REQUESTED $pr_label: Dependabot rebase via @dependabot rebase comment."
+                    echo "REQUESTED $pr_label: Dependabot rebase comment accepted."
                   else
+                    stop_if_rate_limited "$?"
                     failed=$((failed + 1))
                     echo "::warning::SKIP $pr_label: Dependabot rebase comment failed; continuing."
                   fi
+                  continue
                   ;;
                 renovate)
-                  if gh pr update-branch "$url" --rebase >/dev/null 2>&1; then
-                    updated=$((updated + 1))
-                    echo "UPDATED $pr_label: Renovate branch rebased."
-                  else
-                    failed=$((failed + 1))
-                    echo "::warning::SKIP $pr_label: Renovate rebase failed; continuing."
-                  fi
+                  command_args=(pr update-branch "$url" --rebase)
                   ;;
                 merge)
-                  if gh pr update-branch "$url" >/dev/null 2>&1; then
-                    updated=$((updated + 1))
-                    echo "UPDATED $pr_label: base branch merged into the PR branch."
-                  else
-                    failed=$((failed + 1))
-                    echo "::warning::SKIP $pr_label: branch update failed; continuing."
-                  fi
+                  # Native REST update rejects a moved head atomically.
+                  command_args=(api --method PUT "repos/$repository/pulls/$number/update-branch" -f "expected_head_sha=$old_head")
                   ;;
                 *)
                   failed=$((failed + 1))
                   echo "::warning::SKIP $pr_label: unrecognised eligibility result."
+                  continue
                   ;;
               esac
+              if gh_call "${command_args[@]}" >/dev/null; then
+                accepted=$((accepted + 1))
+                pending=$((pending + 1))
+                echo "ACCEPTED $pr_label: $decision branch update request."
+              else
+                stop_if_rate_limited "$?"
+                failed=$((failed + 1))
+                echo "::warning::SKIP $pr_label: branch update failed; continuing."
+                continue
+              fi
+
+              # A successful command can be asynchronous; verify observed ancestry.
+              if new_head=$(gh_call pr view "$url" --json headRefOid --jq '.headRefOid'); then
+                if [[ "$new_head" =~ ^[0-9a-f]{40}$ && "$new_head" != "$old_head" ]]; then
+                  if ancestry=$(gh_call api --method GET "repos/$repository/compare/$old_base...$new_head" --jq '.status'); then
+                    if [[ "$ancestry" == ahead || "$ancestry" == identical ]]; then
+                      pending=$((pending - 1))
+                      updated=$((updated + 1))
+                      echo "CONFIRMED $pr_label: observed changed head containing the inspected base."
+                      continue
+                    fi
+                  else
+                    stop_if_rate_limited "$?"
+                  fi
+                fi
+              else
+                stop_if_rate_limited "$?"
+              fi
+              echo "PENDING $pr_label: update accepted; base ancestry not yet confirmed."
             done <<< "$pr_urls"
           done < <(jq -c '.[]' <<< "$repositories")
 
@@ -221,6 +343,9 @@ jobs:
             exit 1
           fi
           complete=true
+          if (( inspection_failures > 0 )); then
+            echo '::warning::PR inspection coverage is incomplete; inspect the aggregate failure counts.'
+          fi
           if (( prs_discovered == 0 )); then
             echo 'No open, non-draft pull requests found.'
           fi
