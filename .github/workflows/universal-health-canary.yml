@@ -6,6 +6,9 @@ on:
       - '.github/workflows/universal-health-canary.yml'
       - 'tests/test_universal_health.py'
       - 'tests/test_universal_health_gitlink.py'
+      - 'tests/test_universal_health_markdown.py'
+      - 'scripts/health_immutable_markdown.py'
+      - 'schemas/health-immutable-markdown.schema.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -66,6 +69,50 @@ jobs:
           fi
           git update-index --force-remove vendor/dependency
           rmdir vendor/dependency vendor
+      - name: Qualify exact immutable Markdown applicability
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/universal-health-fixture"
+          cd "$fixture"
+          check="$GITHUB_WORKSPACE/.github/actions/universal-health/check.sh"
+          printf '#Retained original notice\n' > retained.md
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          path = Path('retained.md')
+          declaration = {'schema_version': 1, 'files': [
+              {'path': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+          ]}
+          Path('health-immutable-markdown.json').write_text(json.dumps(declaration) + '\n')
+          PY
+          git add retained.md health-immutable-markdown.json
+          if bash "$check"; then
+            echo 'undeclared invalid Markdown unexpectedly passed' >&2
+            exit 1
+          fi
+          export HEALTH_REVIEWED_IMMUTABLE_MARKDOWN=health-immutable-markdown.json
+          bash "$check"
+          printf '#Unexpected change to retained notice\n' > retained.md
+          git add retained.md
+          if bash "$check" > "$RUNNER_TEMP/immutable-wrong-hash.log" 2>&1; then
+            echo 'changed immutable bytes unexpectedly passed' >&2
+            exit 1
+          fi
+          grep -F 'SHA256 differs' "$RUNNER_TEMP/immutable-wrong-hash.log"
+          printf '#Retained original notice\n' > retained.md
+          git add retained.md
+          printf '#Invalid undeclared document\n' > active.md
+          git add active.md
+          if bash "$check"; then
+            echo 'invalid active Markdown unexpectedly passed' >&2
+            exit 1
+          fi
+          git update-index --force-remove retained.md health-immutable-markdown.json active.md
+          rm retained.md health-immutable-markdown.json active.md
+          unset HEALTH_REVIEWED_IMMUTABLE_MARKDOWN
+          bash "$check"
       - name: Reject a known shell lint failure
         shell: bash
         run: |
