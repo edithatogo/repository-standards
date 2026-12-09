@@ -284,9 +284,37 @@ validation or scientific acceptance.
   invokes CLI argument parsing during bootstrap and raises SystemExit.
   Keep the error distinct, not a kill or pardon. Do not change the separate
   existing 24/24 release-admission mutation gate.
-- [Actual-suite expansion](https://github.com/edithatogo/rcagent/actions/runs/48322573888)
-  remains a separate qualification-only observation; final actual-suite
-  job receipt has not yet been read.
+- [Actual-suite expansion](https://github.com/edithatogo/rcagent/actions/runs/48322573888/job/148368830706)
+  retained a negative result at `9d7a32622f4a3d192734859ba53e15a76810fc82`:
+  unfiltered baseline exit zero (173.858s); Testmon instrumented baseline
+  exit one (586.001s; 4,605 passed, one failed, one skipped).
+  Hypothesis reported a 239.09ms execution against its 200ms deadline in
+  `test_label_changes_preserve_topology_and_inputs`. No selection attempt
+  occurred, so no full-suite selection coverage or missed-fault rate can
+  be inferred. This is an instrumented timing failure, not evidence of
+  an invalid AcciMap scientific assertion. Preserve the ordinary deadline.
+- [Fixed real-test cohort comparison](https://github.com/edithatogo/rcagent/actions/runs/48327905663/job/148387963543)
+  succeeded at `ffe0c52859744396b35321d20483fe40b16c4f7e`.
+  The same pinned Python/pytest/selector versions and the new receiving
+  metamorphic test bytes ran a fixed five-file cohort (104 node identities):
+  Docling synthetic evaluation, evidence core, release admission, release
+  source and absolute process deadline tests. Clean baseline passed in
+  6.415s; Testmon seeding passed in 17.997s with exact phase parity.
+  No Hypothesis deadline change. Three disposable edits produced two
+  failing nodes each; the unfiltered oracle ran all 104 each time.
+
+  | Edit | Unfiltered time (s) | Testmon nodes/time (s) | Static nodes/time (s) |
+  | --- | ---: | --- | --- |
+  | Docling diagnostic | 5.357 | 13 / 1.809 | 13 / 3.851 |
+  | Static JSON receipt | 5.464 | invalid empty-success / 1.740 | 104 / 7.722 |
+  | Release inventory diagnostic | 5.417 | 16 / 1.833 | 16 / 3.990 |
+
+  For the two source edits both selectors recorded zero omitted failures
+  and no outcome or inventory mismatches. The static JSON edit was routed
+  to full validation; Testmon emitted exit zero with an invalid native
+  receipt again, so no selected-only acceptance. Preserve the independent
+  oracle; compare amortised costs rather than counting nodes. This is a
+  bounded representative cohort, not the complete rcagent test suite.
 - [Per-test signature canary](https://github.com/edithatogo/rcagent/actions/runs/48324805162/job/148376855239)
   succeeded on `e27866b97046b6d019f7770e8671efb1cb59af4a` after preserving
   the [first missing-context failure](https://github.com/edithatogo/rcagent/actions/runs/48324231949/job/148374816861).
@@ -301,6 +329,55 @@ validation or scientific acceptance.
   verdicts. Preserve the three separate input-shape assertions despite
   matching measured signatures; these are inexpensive boundary tests.
   No test deletion, broad equivalence or protected acceptance authorised.
+
+- [Independent runner pyperf repetitions](https://github.com/edithatogo/rcagent/actions/runs/48327905663):
+  exact pyperf 2.11.0, same synthetic workload/fixture, eight workers
+  with six values each (48 measurements per batch), three warmups and
+  minimum-time 0.25s. On AMD EPYC 9V74 (four logical CPUs), 30.4 +/- 0.6ms
+  and 30.4 +/- 0.4ms; on AMD EPYC 9V45 (four logical CPUs), 25.5 +/- 0.6ms
+  and 25.3 +/- 0.7ms. All batches retained warnings that 95% certainty
+  of less than 1% variation was not established. Within-runner differences
+  were not significant. Different hardware models explain why these
+  cannot be a single cross-runner latency budget; prefer paired same-host
+  comparisons with recorded CPU/OS/runtime metadata and practical
+  thresholds. No code-speed improvement claimed. Raw archives
+  [16295729225](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16295729225)
+  and [16295959234](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16295959234)
+  have reported SHA-256 values
+  `a8501184665c12cc3d921a041dc3ab19d66fdaa0f0b4709e0b0f9ff1e10ca9c8`
+  and `3b378cad789d25dd0a3fc5e9ef172f069a29d85d14cfe538b3b835272f221983`,
+  with 14-day retention.
+- [Evidence-core mutation expansion](https://github.com/edithatogo/rcagent/actions/runs/48327905663/job/148387963144)
+  at the same qualification head: 54 focused tests passed, 72 mutants,
+  65 killed, seven survived, zero errors. [rcagent PR #261](https://github.com/edithatogo/rcagent/pull/261)
+  adds typed-reference permutation, metadata-only public projection,
+  audit-chain prefix/order, release inventory completeness/order and
+  translated deadline relations. The updated receiving test commit
+  `986783db8c430f34640ca52a7493e815b5fe2a30` strengthens all seven
+  survivor locations without changing production source. The follow-up
+  [run 48328662567](https://github.com/edithatogo/rcagent/actions/runs/48328662567/job/148390704790)
+  succeeded at `f8843f65ab84791ab3deaee39b4895e4b20767f2` using the
+  exact receiving test blob `fe6c36fbe58deabd40f59877fcf50d60dba5591b`:
+  58 focused tests passed, 72/72 mutants killed, zero survivors, errors,
+  timeouts or pardons. All seven previously surviving mutants were killed.
+  Same evidence-core source, operator inventory and no coverage filtering;
+  no changed production source or global mutation threshold. Follow-up
+  archive [16296039727](https://github.com/edithatogo/rcagent/actions/runs/48328662567/artifacts/16296039727),
+  reported SHA-256
+  `80eb3b9e2490e0ed40231e8b80d63f062649b308a091992631009b9a202892ba`,
+  14-day retention. The consumer PR's full protected validation and
+  review remain separately required.
+  Baseline archive [16298045718](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16298045718),
+  reported SHA-256
+  `bab52255828b92f7698a6c99d83c0a909d1fcdd482b9b12f1bd4479c8ea74719`,
+  14-day retention.
+- Independently reproduced the Docling entrypoint mutant on Python
+  3.13.5 in a disposable directory with source bytes matching Git blob
+  `0ffdc6c054c41868f85a5f22559d83183840c297`. With a stub for the
+  unused imported helper, original import exits zero; changing the
+  module guard from equality to inequality invokes argparse during import
+  and exits two. This distinguishes the mutant independently but does
+  not change pytest-gremlins' instrumentation-error verdict.
 
 Operational decision: Testmon remains the preferred **advisory** dynamic
 candidate for larger suites with reviewed dependencies; the static
