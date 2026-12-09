@@ -123,3 +123,7 @@ render/export qualification, claim-to-result mapping, exact archived witnesses,
 consumer PR/receiving evidence and broader applicability. No blanket rollout
 or claim of completed preservation. This is a documentation-only follow-up;
 require current-base policy/privacy checks and normal protected integration.
+
+## 9 December — language-aware maintenance and assurance
+
+Refs #19, #63, #69 and #192. [Adoption standard](../../../docs/language-maintenance-assurance.md) consolidates earlier library assessments with the owner preference for pytest-gremlins, native/Hypothesis metamorphic relations, Scalene diagnostics and unprofiled pyperf regression measurement. Existing F04/F07 receipt, research evidence and scientific/native contracts remain authoritative. Initial executable scope is a new dependency-free synthetic metamorphic test module; preserve existing pinned producer and tests. Runtime/library, resource, independent review and consumer canaries remain open. No changes to existing required checks, write authority, dependency locks or scheduling. See the standard for acceptance sequence.
