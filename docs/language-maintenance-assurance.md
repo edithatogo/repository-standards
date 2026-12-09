@@ -236,6 +236,71 @@ This is native CLI evidence only, not Testmon, static-selector or 3.15.2
 qualification. The executor cannot resolve PyPI or GitHub for installation;
 reuse the existing isolated consumer pilot when package access is available.
 
+### Observed rcagent qualification (9 December 2026 UTC)
+
+The receiving [PR #400](https://github.com/edithatogo/repository-standards/pull/400)
+is merged at `a396ba8926889e76471e4938ce382d394c28a20e`. These consumer
+observations refine the proposed adoption sequence, not the existing mandatory
+validation or scientific acceptance.
+
+- [Original Testmon full-suite pilot](https://github.com/edithatogo/rcagent/actions/runs/46403328515):
+  8 of 3,320 tests selected on one diagnostic regression, 0.647s selected
+  versus 89.111s full; dependency seeding took 299.747s. Exact failing node
+  was detected by both arms. One selected-only case is not generalisation.
+- [Synthetic selector comparison](https://github.com/edithatogo/rcagent/actions/runs/48319113895/job/148356458622),
+  revision `5ccb507729cbabba1f5f9de6a7630c3bd2034083`: Python 3.15.2,
+  pytest 9.2.0, Testmon 2.4.1 and pytest-impacted 0.47.2 installed from
+  isolated hash-verified wheel overlays. Six seeded failing nodes across
+  six independent change cases; each selector detected 4/6. Testmon missed
+  static JSON and subprocess changes; pytest-impacted missed computed
+  imports and subprocess changes. Both emitted exit zero for certain
+  empty selections. The independent full oracle detected all six.
+  The union would detect 5/6, not 6/6. Post-change aggregate elapsed times
+  on the tiny cohort were 5.045s full, 6.316s dynamic, 10.548s static;
+  dynamic seeding additionally cost 7.144s. Do not infer speed from test
+  count alone. Preserve the earlier failed dependency and invalid-receipt
+  attempts.
+- [Receiving rcagent PR #260](https://github.com/edithatogo/rcagent/pull/260)
+  adds six permanent regressions for empty-success receipt and independent
+  full-oracle omission; local exact-source tests passed and the
+  [hosted focused follow-up](https://github.com/edithatogo/rcagent/actions/runs/48323666340/job/148372755810)
+  passed all 19 cases, including expanded Docling tests. The native receipt
+  parser is unchanged. The PR has its own full protected checks.
+- [Pyperf and mutation baseline](https://github.com/edithatogo/rcagent/actions/runs/48322573888/job/148368830947)
+  used exact-wheel pyperf 2.11.0 on the existing synthetic schema-validation
+  and provenance workload, two same-runner independent 24-value batches:
+  30.7 +/- 0.2ms and 30.7 +/- 0.3ms per round-trip; the second batch carried
+  an instability warning. No performance gate or demonstrated improvement.
+  Artifact [16293664940](https://github.com/edithatogo/rcagent/actions/runs/48322573888/artifacts/16293664940)
+  has reported archive SHA-256 `4360209bf59246772826edd3f7c6f12a7a9a580770684e4350bc1402c7abdfee`
+  and 14-day retention; log-derived aggregates persist here, raw artifact
+  durable retention is not established.
+- Same Docling validator and pytest-gremlins 1.13.2: 25 mutants, initial
+  21 killed, 3 survived, 1 error (8 tests); follow-up 24 killed, zero
+  survivors, 1 error (13 tests). Added precise invalid-object, missing
+  class, deterministic serialization and case-permutation/hash-binding
+  assertions. The error is the module entrypoint comparison mutant
+  `docling_synthetic_evaluation_de0c_g025` at line 102: the changed guard
+  invokes CLI argument parsing during bootstrap and raises SystemExit.
+  Keep the error distinct, not a kill or pardon. Do not change the separate
+  existing 24/24 release-admission mutation gate.
+- [Actual-suite expansion](https://github.com/edithatogo/rcagent/actions/runs/48322573888)
+  and [bounded per-node branch/mutation-signature comparison](https://github.com/edithatogo/rcagent/actions/runs/48324231949)
+  are qualification-only. The latter uses coverage.py per-test contexts
+  and exact mutant identities, at most two equal-arc groups/six test nodes.
+  Equal arcs or even identical observed mutant verdicts do not establish
+  logical, scientific or boundary equivalence; no test deletion authorised.
+  Read final job evidence separately before recording results.
+
+Operational decision: Testmon remains the preferred **advisory** dynamic
+candidate for larger suites with reviewed dependencies; the static
+challenger has no demonstrated net benefit on this cohort. For unknown
+resource, fixture, dynamic dispatch, subprocess/native, lock or environment
+changes, use the full route. Missing or empty-success evidence is invalid
+for acceptance, not a successful no-op. No baseline tests, required checks,
+normal lockfiles, scheduling or consumer-wide selection policy changed.
+Reconcile under F04 #19 and rcagent Track 13 #125.
+
 ## Additional pytest plugins by capability
 
 These are proposed opt-in profile capabilities, not universal dependencies.
