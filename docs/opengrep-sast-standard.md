@@ -1,5 +1,29 @@
 # OpenGrep SAST pilot standard (20 November 2026)
 
+## 9 December 2026: WARNING and ERROR coverage candidate
+
+The staged registry gate now explicitly selects both `--severity WARNING` and
+`--severity ERROR`, with both blocking severities recorded in the pilot profile.
+OpenGrep 1.33.1 treats repeated severity options as an inclusion set; the earlier
+WARNING-only command excluded ERROR rules. This is a bounded extension of the
+historical gate, not a claim that its previous receipts covered ERROR rules.
+
+The existing explicit-target canary now runs the existing contract-test module
+with the digest-verified 1.33.1 executable. Two repository-authored rules match
+inert assignment markers at WARNING and ERROR. The test observes the historical
+WARNING-only omission, requires each configured severity to be detected, and
+requires an ordinary unmatched assignment to pass. These source files are
+scanned as text and never executed. Local runs without the executable explicitly
+skip this runtime test; that skip is not scanner acceptance. Exact-head hosted
+canary, full policy checks and independent review remain required before receiving.
+
+The binary, mutable `p/python` registry alias, selected source directory,
+read-only permissions, no-upload policy and separate Qodana supplement remain
+unchanged. Production logs retain aggregate counts only; the control uses
+invented rules and source, not real findings. Per-rule provenance, parser/skip
+inventory and consumer finding disposition remain separate qualification holds.
+Consumers adopt only the accepted immutable commit after their own review.
+
 ## 30 November 2026: pinned Qodana Python supplement
 
 The current candidate adds the 68 Python rules from Qodana commit

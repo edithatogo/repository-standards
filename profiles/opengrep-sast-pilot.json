@@ -18,6 +18,7 @@
     "nonempty_scan_required": true,
     "strict": true,
     "block_warning": true,
+    "block_error": true,
     "upload_results": false,
     "upload_source": false
   },
