@@ -148,7 +148,7 @@ jobs:
           mkdir -m 755 "$RUNNER_TEMP/colab-probe"
           cp scripts/colab_runtime_probe.py scripts/nli_runtime_import_probe.py "$RUNNER_TEMP/colab-probe/"
           chmod a+r "$RUNNER_TEMP/colab-probe/"*.py
-          (ulimit -f 128; timeout --kill-after=5 90 docker run --rm --name "$name" --pull=never --platform linux/amd64 \
+          if ! (ulimit -f 128; timeout --kill-after=5 90 docker run --rm --name "$name" --pull=never --platform linux/amd64 \
             --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
             --user=65534:65534 --pids-limit=64 --memory=1g --memory-swap=1g --cpus=1 --ipc=none \
             --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m,mode=1777 \
@@ -157,7 +157,12 @@ jobs:
             --mount "type=bind,src=$RUNNER_TEMP/colab-probe,dst=/probe,readonly" \
             --mount "type=bind,src=$GITHUB_WORKSPACE/tooling/colab-cli-0.8.1-linux-amd64-py312-candidate.lock,dst=/candidate.lock,readonly" \
             --entrypoint python "$IMAGE" -I -S -B /probe/colab_runtime_probe.py probe --root /installed --lock /candidate.lock \
-            > "$RUNNER_TEMP/colab-cli-raw.json" 2> "$RUNNER_TEMP/colab-cli-stderr.txt")
+            > "$RUNNER_TEMP/colab-cli-raw.json" 2> "$RUNNER_TEMP/colab-cli-stderr.txt"); then
+            python -B scripts/colab_runtime_probe.py verify-hold --root "$RUNNER_TEMP/colab-installed" \
+              --lock tooling/colab-cli-0.8.1-linux-amd64-py312-candidate.lock \
+              --report "$RUNNER_TEMP/colab-cli-raw.json" > "$RUNNER_TEMP/colab-evidence/cli-smoke.json"
+            exit 2
+          fi
           test -z "$(docker ps -aq --filter "name=^/$name$")"
           python -B scripts/colab_runtime_probe.py inventory --root "$RUNNER_TEMP/colab-installed" \
             --lock tooling/colab-cli-0.8.1-linux-amd64-py312-candidate.lock > "$RUNNER_TEMP/colab-tree-after.json"
@@ -173,7 +178,7 @@ jobs:
           inputs: tooling/colab-cli-0.8.1-linux-amd64-py312-candidate.lock
           no-deps: true
           require-hashes: true
-          internal-be-careful-extra-flags: --strict
+          internal-be-careful-extra-flags: --strict --disable-pip
       - name: Record bounded audit disposition
         if: always()
         shell: bash

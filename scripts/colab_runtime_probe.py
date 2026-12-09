@@ -22,6 +22,37 @@ FLAGS = ('isolated', 'site_disabled', 'nonroot', 'root_readonly',
          'installed_readonly', 'network_isolated', 'credential_names_absent',
          'core_origin_verified', 'help_verified', 'version_verified')
 
+HOLD_REASONS = frozenset((
+    'probe_exception', 'lock_identity', 'lock_inventory', 'cli_output_budget',
+    'cli_version_output_mismatch', 'cli_help_output_mismatch', 'cli_receipt_mismatch',
+    'cli_origin_mismatch', 'invalid_lock_size', 'invalid_lock_line', 'duplicate_pin',
+    'invalid_distribution', 'distribution_mismatch', 'distribution_inventory',
+    'invalid_tree_root', 'inventory_unavailable', 'entry_budget', 'invalid_directory',
+    'invalid_installed_file', 'byte_budget', 'empty_installation', 'report_budget',
+    'duplicate_json_key', 'failure_receipt_mismatch',
+    *(f'boundary_{flag}' for flag in FLAGS),
+    *(f'cli_{command}_{reason}' for command in ('version', 'help')
+      for reason in ('import_failed', 'permission_failed', 'command_failed', 'timeout')),
+))
+
+
+def failure_receipt(error):
+    reason = str(error) if isinstance(error, ProbeError) else 'probe_exception'
+    if reason not in HOLD_REASONS:
+        reason = 'probe_exception'
+    return {'qualification': 'held', 'reason': reason, 'runtime_qualified': False,
+            'provider_allocation_authorized': False, 'write_authorized': False}
+
+
+def verified_failure(report):
+    if (not isinstance(report, dict) or not isinstance(report.get('reason'), str)
+            or report['reason'] not in HOLD_REASONS
+            or report != failure_receipt(ProbeError(report['reason']))
+            or any(report[key] is not False for key in ('runtime_qualified',
+                   'provider_allocation_authorized', 'write_authorized'))):
+        raise ProbeError('failure_receipt_mismatch')
+    return report
+
 
 def lock_pins(raw):
     if hashlib.sha256(raw).hexdigest() != LOCK_SHA256:
@@ -37,9 +68,10 @@ def validate_cli(version, help_text):
     if len(version) > 1024 or len(help_text) > 65536:
         raise ProbeError('cli_output_budget')
     plain = re.sub(rb'\x1b\[[0-?]*[ -/]*[@-~]', b'', help_text)
-    if (version.strip() != b'Version: 0.8.1'
-            or not all(token in plain for token in (b'Colab CLI', b'--auth', b'sessions', b'stop', b'new'))):
-        raise ProbeError('cli_output_mismatch')
+    if version.strip() != b'Version: 0.8.1':
+        raise ProbeError('cli_version_output_mismatch')
+    if not all(token in plain for token in (b'Colab CLI', b'--auth', b'sessions', b'stop', b'new')):
+        raise ProbeError('cli_help_output_mismatch')
     return True
 
 
@@ -76,8 +108,9 @@ def probe(root, raw):
              'credential_names_absent': os.environ.get('HOME') == '/tmp' and not any(
                  any(marker in key.upper() for marker in ('TOKEN', 'SECRET', 'PASSWORD', 'API_KEY',
                      'CREDENTIAL', 'COLAB_', 'GOOGLE_')) for key in os.environ)}
-    if not all(flags.values()):
-        raise ProbeError('cli_boundary_unqualified')
+    for flag, passed in flags.items():
+        if not passed:
+            raise ProbeError(f'boundary_{flag}')
     tree = inventory(root)
     rows = [(d.metadata['Name'], d.version) for d in importlib.metadata.distributions(path=[str(root)])]
     check_distributions(pins, rows)
@@ -92,12 +125,21 @@ def probe(root, raw):
     command = [sys.executable, '-I', '-S', '-B', '-c',
                'import sys; sys.path.append("/installed"); from colab_cli.cli import main; main()']
     outputs = []
-    for argument in ('version', '--help'):
-        completed = subprocess.run([*command, argument], capture_output=True, timeout=25,
-                                   env={'PATH': os.defpath, 'HOME': '/tmp', 'NO_COLOR': '1',
-                                        'TERM': 'dumb', 'COLUMNS': '120'}, check=False)
+    for label, argument in (('version', 'version'), ('help', '--help')):
+        try:
+            completed = subprocess.run([*command, argument], capture_output=True, timeout=25,
+                                       env={'PATH': os.defpath, 'HOME': '/tmp', 'NO_COLOR': '1',
+                                            'TERM': 'dumb', 'COLUMNS': '120'}, check=False)
+        except subprocess.TimeoutExpired:
+            raise ProbeError(f'cli_{label}_timeout') from None
         if completed.returncode or len(completed.stderr) > 65536:
-            raise ProbeError('cli_command_failed')
+            # Only fixed diagnostic categories; never publish exception text.
+            reason = 'command_failed'
+            if b'ModuleNotFoundError:' in completed.stderr or b'ImportError:' in completed.stderr:
+                reason = 'import_failed'
+            elif b'PermissionError:' in completed.stderr:
+                reason = 'permission_failed'
+            raise ProbeError(f'cli_{label}_{reason}')
         outputs.append(completed.stdout)
     validate_cli(*outputs)
     flags.update(help_verified=True, version_verified=True)
@@ -108,7 +150,7 @@ def probe(root, raw):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('inventory', 'probe', 'verify'))
+    parser.add_argument('mode', choices=('inventory', 'probe', 'verify', 'verify-hold'))
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--lock', type=Path, required=True)
     parser.add_argument('--report', type=Path)
@@ -126,13 +168,15 @@ def main():
             if len(payload) > 8192:
                 raise ProbeError('report_budget')
             result = json.loads(payload, object_pairs_hook=unique_pairs)
-            verify_receipt(result, raw, inventory(args.root))
+            if args.mode == 'verify-hold':
+                result = verified_failure(result)
+            else:
+                verify_receipt(result, raw, inventory(args.root))
         print(json.dumps(result, sort_keys=True, indent=2))
         return 0
-    except Exception:
+    except Exception as error:
         # Package output and provider-controlled diagnostics are not receipts.
-        print(json.dumps({'qualification': 'held', 'runtime_qualified': False,
-                          'provider_allocation_authorized': False, 'write_authorized': False}))
+        print(json.dumps(failure_receipt(error), sort_keys=True))
         return 2
 
 

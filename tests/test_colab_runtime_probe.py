@@ -5,7 +5,7 @@ import unittest
 import yaml
 
 from colab_runtime_probe import (LOCK_SHA256, FLAGS, lock_pins, make_receipt,
-                                 validate_cli, verify_receipt)
+                                 validate_cli, verify_receipt, failure_receipt, verified_failure)
 from nli_runtime_import_probe import ProbeError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +43,20 @@ class RuntimeProbeTests(unittest.TestCase):
             verify_receipt(report, RAW, {**TREE, 'sha256': 'b' * 64})
 
 
+    def test_failure_diagnostics_are_bounded_and_never_grant_authority(self):
+        held = failure_receipt(ProbeError('cli_version_import_failed'))
+        self.assertEqual(held['reason'], 'cli_version_import_failed')
+        self.assertEqual(verified_failure(held), held)
+        self.assertFalse(held['runtime_qualified'])
+        self.assertFalse(held['provider_allocation_authorized'])
+        self.assertEqual(failure_receipt(ProbeError('untrusted package diagnostic'))['reason'],
+                         'probe_exception')
+        for change in ({'reason': 'untrusted package diagnostic'}, {'write_authorized': True},
+                       {'extra': 'untrusted package output'}):
+            with self.subTest(change=change), self.assertRaises(ProbeError):
+                verified_failure({**held, **change})
+
+
     def test_hosted_runtime_and_audit_boundaries(self):
         path = ROOT / '.github/workflows/colab-wheel-lock-canary.yml'
         text = path.read_text()
@@ -70,7 +84,7 @@ class RuntimeProbeTests(unittest.TestCase):
         self.assertEqual(audit['uses'], 'pypa/gh-action-pip-audit@1220774d901786e6f652ae159f7b6bc8fea6d266')
         self.assertEqual(audit['with'], {'inputs': str(PINS_PATH.relative_to(ROOT)),
                                         'no-deps': 'true', 'require-hashes': 'true',
-                                        'internal-be-careful-extra-flags': '--strict'})
+                                        'internal-be-careful-extra-flags': '--strict --disable-pip'})
         self.assertIn("steps.closure.outcome == 'success'", audit['if'])
         self.assertNotIn('secrets.', text)
         self.assertNotIn('actions: write', text)

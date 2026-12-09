@@ -244,3 +244,46 @@ shared NLI helpers, rcagent #240 or #256–259. Independent review,
 vulnerability dispositions, publisher/rights evidence, actual protected
 receiving and the separate provider resource/credential/teardown
 qualification remain open.
+
+
+### Hosted failure and bounded diagnostic correction
+
+Run [48235842022](https://github.com/edithatogo/repository-standards/actions/runs/48235842022)
+at 6e6ef233d56ec8777845801455fbbe24e202db94 passed fixed public
+binary acquisition, registry/hash comparison, offline native resolution
+and installation of all 59 wheels. The separate informational CLI
+probe exited 2; its original generic held receipt did not distinguish
+the underlying failure. Do not infer a CLI compatibility defect, a
+boundary defect or a successful smoke result from this observation.
+The independent pip-audit 2.10.1 stage failed before advisory
+collection because its Python 3.15.2 resolver selected a cp315 cffi
+wheel against the already verified cp312-only hash lock. No vulnerability
+result or package tampering established. Preserve both failures.
+
+Reuse the exact previously verified lock, the same image and all
+existing isolation controls. The audit adds --disable-pip to
+--strict, retaining no-deps and require-hashes. The actual
+pip-audit v2.10.1 requirement source supports this pre-resolved
+mode: it checks pinned versions and hash presence without running a
+second platform-inappropriate pip resolution. Native target-image
+wheel acquisition, hash verification and offline resolution remain
+prerequisites; the advisory lookup is not a second wheel-byte verifier.
+Do not accept unknown or ignored advisories.
+
+Add only fixed, allowlisted failure categories to the CLI probe and
+a host-side verifier for held receipts. No raw package stdout/stderr,
+exception messages, external commands, provider credentials or
+additional authority. A probe failure still exits 2; diagnostics never
+convert it to a pass. Local test-first RED missing diagnostic API
+(exit 1; log SHA-256
+310cc1e5a671748626741de46fe7f003726db7d6ffa7bdb7e4665ba6b99024ed).
+Five focused methods GREEN, zero skips (log SHA-256
+5558383e5c4d87b2e8170b63902dc63dd2b7453edea378c7d9f08ae33fcc7261);
+all six shell blocks passed Bash syntax. Exact corrected local
+probe/test/workflow blobs ae1b5f5b6e3fadb3ec393627d95070a4340e64a3,
+f404c9d07644448998dad3c74bc19b2b6fec1f87 and
+3db19a38783b2770bfd8e8792c604ebaed937a44 match remotely. No local
+installation/import or full pinned suite executed; fresh hosted
+validation and actual diagnostic/advisory outcomes required. Keep
+the lock, original successful closure evidence, protected
+receiving, independent review and live-provider holds unchanged.
