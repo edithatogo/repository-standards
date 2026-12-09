@@ -75,7 +75,7 @@ jobs:
           set -euo pipefail
           set +e
           "$RUNNER_TEMP/opengrep-sast/opengrep" scan --json --strict --error \
-            --config p/python --severity WARNING "$SCAN_SOURCE_PATH" \
+            --config p/python --severity WARNING --severity ERROR "$SCAN_SOURCE_PATH" \
             > "$RUNNER_TEMP/opengrep-sast/report.json" \
             2> "$RUNNER_TEMP/opengrep-sast/diagnostics.txt"
           scanner_exit=$?
