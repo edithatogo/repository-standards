@@ -1,11 +1,14 @@
 import hashlib
+from importlib.machinery import ModuleSpec, PathFinder
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import yaml
 
 from colab_runtime_probe import (LOCK_SHA256, FLAGS, lock_pins, make_receipt,
-                                 validate_cli, verify_receipt, failure_receipt, verified_failure)
+                                 validate_cli, verify_receipt, failure_receipt, verified_failure,
+                                 check_package_origin)
 from nli_runtime_import_probe import ProbeError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +18,29 @@ TREE = {'files': 12, 'bytes': 100, 'sha256': 'a' * 64}
 
 
 class RuntimeProbeTests(unittest.TestCase):
+    def test_origin_accepts_only_single_owned_regular_or_namespace_package(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            package = root / 'colab_cli'
+            package.mkdir()
+            (package / 'cli.py').write_text('pass\n')
+            spec = PathFinder.find_spec('colab_cli', [str(root)])
+            self.assertIsNone(spec.origin)
+            self.assertTrue(check_package_origin(spec, root, 'colab_cli'))
+            (package / '__init__.py').write_text('pass\n')
+            spec = PathFinder.find_spec('colab_cli', [str(root)])
+            self.assertTrue(check_package_origin(spec, root, 'colab_cli'))
+            bad = ModuleSpec('colab_cli', None, is_package=True)
+            bad.submodule_search_locations = [str(package), str(root / 'unowned')]
+            with self.assertRaises(ProbeError):
+                check_package_origin(bad, root, 'colab_cli')
+            bad.submodule_search_locations = [str(package)]
+            bad.origin = str(root / 'unowned.py')
+            with self.assertRaises(ProbeError):
+                check_package_origin(bad, root, 'colab_cli')
+            with self.assertRaises(ProbeError):
+                check_package_origin(None, root, 'colab_cli')
+
     def test_only_exact_observed_lock_is_accepted(self):
         pins = lock_pins(RAW)
         self.assertEqual(len(pins), 59)

@@ -97,6 +97,22 @@ def verify_receipt(report, raw, tree):
     return True
 
 
+def check_package_origin(spec, root, name):
+    """Accept regular and namespace packages only in one owned install path."""
+    package = root / name
+    if (spec is None or spec.name != name or not package.is_dir()
+            or package.resolve() != package or spec.submodule_search_locations is None
+            or [Path(path).resolve() for path in spec.submodule_search_locations] != [package]):
+        raise ProbeError('cli_origin_mismatch')
+    # PEP 420 namespaces have no origin file. Their only allowed search path
+    # is the same hash-verified, read-only installed package directory.
+    if spec.origin is not None:
+        origin = Path(spec.origin).resolve()
+        if not origin.is_file() or not origin.is_relative_to(package):
+            raise ProbeError('cli_origin_mismatch')
+    return True
+
+
 def probe(root, raw):
     pins = lock_pins(raw)
     flags = {'isolated': sys.flags.isolated == 1 and sys.flags.ignore_environment == 1,
@@ -116,9 +132,7 @@ def probe(root, raw):
     check_distributions(pins, rows)
     sys.path.append(str(root))
     for name in ('colab_cli', 'jupyter_kernel_client'):
-        spec = importlib.util.find_spec(name)
-        if spec is None or spec.origin is None or not Path(spec.origin).resolve().is_relative_to(root):
-            raise ProbeError('cli_origin_mismatch')
+        check_package_origin(importlib.util.find_spec(name), root, name)
     flags['core_origin_verified'] = True
     # Only fixed informational commands. No auth, runtime creation or arbitrary
     # caller arguments. Separate processes avoid shared CLI callback state.

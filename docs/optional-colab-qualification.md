@@ -287,3 +287,41 @@ installation/import or full pinned suite executed; fresh hosted
 validation and actual diagnostic/advisory outcomes required. Keep
 the lock, original successful closure evidence, protected
 receiving, independent review and live-provider holds unchanged.
+
+
+### Namespace-origin correction and successful advisory lookup
+
+Run [48236514735](https://github.com/edithatogo/repository-standards/actions/runs/48236514735)
+again passed exact acquisition, registry/hash checks, offline resolution
+and installation. The strict pre-resolved advisory audit passed. The
+actual artifact 16251049460 (8,807 bytes; SHA-256
+0080370752f75ec4ce63296a049d5fcf0afba9ed2ddff88923456fdd81eb2819)
+was independently downloaded, all ZIP member CRCs passed and the
+exact original lock digest matched. Its bounded CLI receipt reports
+cli_origin_mismatch, with all authority flags false. The audit receipt
+reports success, not publisher or residual-risk acceptance.
+
+The official v0.8.1 source tree at
+e8c602a92302388b72ee2af14549ece191826757 contains src/colab_cli/cli.py
+(blob 27cceafefca0db7ad3a382aa4c53ef02f0d728cb) but no package
+__init__.py. The former guard incorrectly required an origin file for
+every package. Python namespace packages can legitimately have
+spec.origin=None. Accept such a package only when its entire search
+location list is the single expected, resolved directory inside the
+already hash-bound installation. Regular packages must additionally
+have a real origin file inside that same package directory. Refuse
+missing specs, multiple paths, unowned directories or origin files.
+No relaxation of the lock, inventory, isolation or receipt checks.
+
+Actual local Python 3.13.5 test-first RED (missing origin helper,
+exit 1, SHA-256
+086b0c67153d482fb46aa4a3cb701d4380140d5fd0bb96c0b743bde24b10d31e),
+then all six focused methods GREEN, no skips (log SHA-256
+359dd309d9e97bc8bed2dc82ed15b9a1db7d1d2f1760dd94f1d3f191ff469555).
+The new regression uses real PathFinder specs for regular and
+namespace packages and rejects extra search paths, foreign origins
+and absent specs. Exact tested probe/test blobs cccf595e3f1894563a4f9b1876b1175404e210de
+and fdfa97496053fa1e1f916aec93b3cef35874dba7 matched remotely.
+The existing workflow, audit flags and exact 59-wheel lock are
+unchanged. Fresh hosted smoke and full policy checks remain required;
+no provider admission, credential use, allocation or merge.
