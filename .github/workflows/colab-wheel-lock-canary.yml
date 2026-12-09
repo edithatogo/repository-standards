@@ -1,0 +1,111 @@
+name: Colab public wheel lock candidate
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/colab-wheel-lock-canary.yml'
+      - 'scripts/colab_wheel_lock_candidate.py'
+      - 'tests/test_colab_wheel_lock_candidate.py'
+      - 'tooling/colab-cli-0.8.1-observed-pins.txt'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: colab-wheel-lock-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.base_ref == 'main' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE: docker.io/library/python@sha256:1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d
+    steps:
+      - name: Audit runner egress
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Acquire fixed public binary closure without installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 022
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/colab-input/wheels" "$RUNNER_TEMP/colab-evidence"
+          cp tooling/colab-cli-0.8.1-observed-pins.txt "$RUNNER_TEMP/colab-input/pins.txt"
+          printf 'revision=%s\nrun=%s\nattempt=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/colab-evidence/runtime.txt"
+          sha256sum tooling/colab-cli-0.8.1-observed-pins.txt >> "$RUNNER_TEMP/colab-evidence/runtime.txt"
+          printf '%s\n' '{"candidate_only":true,"offline_resolution_verified":false,"runtime_qualified":false,"provider_allocation_authorized":false,"write_authorized":false}' > "$RUNNER_TEMP/colab-evidence/status.json"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" python -B -c 'import sys; sys.path.insert(0, "scripts"); from colab_wheel_lock_candidate import read_pins; from pathlib import Path; read_pins(Path("tooling/colab-cli-0.8.1-observed-pins.txt"))'
+          timeout --kill-after=5 150 docker pull --platform linux/amd64 "$IMAGE"
+          identity=$(docker image inspect --format '{{.Id}} {{.Os}} {{.Architecture}}' "$IMAGE")
+          test "$identity" = 'sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23 linux amd64'
+          printf 'image=%s\n%s\n' "$IMAGE" "$identity" >> "$RUNNER_TEMP/colab-evidence/runtime.txt"
+          name="colab-acquire-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          timeout --kill-after=5 300 docker run --rm --name "$name" --pull=never --platform linux/amd64 \
+            --network=bridge --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --user "$(id -u):$(id -g)" --pids-limit=64 --memory=1g --memory-swap=1g --cpus=1 --ipc=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777 \
+            --env HOME=/tmp --env PIP_CONFIG_FILE=/dev/null --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
+            --mount "type=bind,src=$RUNNER_TEMP/colab-input/pins.txt,dst=/pins.txt,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/colab-input/wheels,dst=/wheels" \
+            --entrypoint python "$IMAGE" -I -m pip --isolated download --only-binary=:all: \
+            --no-cache-dir --index-url https://pypi.org/simple --timeout 10 --retries 0 \
+            --constraint /pins.txt --dest /wheels google-colab-cli==0.8.1
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+      - name: Match public release metadata and create the candidate lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 022
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            timeout --kill-after=5 300 python -B scripts/colab_wheel_lock_candidate.py prepare \
+              --pins tooling/colab-cli-0.8.1-observed-pins.txt --root "$RUNNER_TEMP/colab-input" \
+              --receipt "$RUNNER_TEMP/colab-evidence/acquisition.json"
+          chmod -R a+rX "$RUNNER_TEMP/colab-input"
+          cp "$RUNNER_TEMP/colab-input/requirements.lock" "$RUNNER_TEMP/colab-input/wheel-manifest.json" "$RUNNER_TEMP/colab-evidence/"
+      - name: Verify exact wheel closure offline without installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          name="colab-resolve-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
+          timeout --kill-after=5 120 docker run --rm --name "$name" --pull=never --platform linux/amd64 \
+            --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            --user=65534:65534 --pids-limit=64 --memory=1g --memory-swap=1g --cpus=1 --ipc=none \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777 \
+            --env HOME=/tmp --env PIP_CONFIG_FILE=/dev/null --env PIP_DISABLE_PIP_VERSION_CHECK=1 \
+            --mount "type=bind,src=$RUNNER_TEMP/colab-input,dst=/input,readonly" \
+            --entrypoint python "$IMAGE" -I -m pip --isolated install --dry-run --ignore-installed \
+            --no-cache-dir --require-hashes --no-index --only-binary=:all: --find-links /input/wheels \
+            --quiet --report - -r /input/requirements.lock > "$RUNNER_TEMP/colab-input/resolution.json"
+          test -z "$(docker ps -aq --filter "name=^/$name$")"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" PYTHONNOUSERSITE=1 \
+            python -B scripts/colab_wheel_lock_candidate.py verify \
+              --pins tooling/colab-cli-0.8.1-observed-pins.txt --root "$RUNNER_TEMP/colab-input" \
+              --receipt "$RUNNER_TEMP/colab-evidence/status.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: colab-wheel-lock-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/colab-evidence/
+          retention-days: 30
+          if-no-files-found: error

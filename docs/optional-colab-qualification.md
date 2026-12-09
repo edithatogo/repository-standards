@@ -109,3 +109,78 @@ security/quality findings before merge. A subsequent explicit manual
 dispatch is needed to qualify actual hosted replay; neither PR checks
 nor a source merge prove it. Live portability remains held. No upstream
 posting or other campaign ownership change is authorized.
+
+
+## 9 December — published wheel closure candidate
+
+Refs [#21 evidence handoff](https://github.com/edithatogo/repository-standards/issues/21#issuecomment-7535560252),
+[#389](https://github.com/edithatogo/repository-standards/pull/389) and
+[rcagent #240](https://github.com/edithatogo/rcagent/pull/240). Keep the
+manual credential-free preflight unchanged. The new
+[PR-only canary](../.github/workflows/colab-wheel-lock-canary.yml) is a
+separate bounded dependency-acquisition experiment, not a live Colab
+provider job. It has no default-branch push, schedule or manual activation,
+no new required check, credentials or write authority. Use the existing
+hosted infrastructure once to address the local resolver's unavailable
+Python 3.12, package cache and network. No parallel scheduler, model
+runtime, dependency manager or wheel-verification implementation.
+
+The official v0.8.1 tag at e8c602a92302388b72ee2af14549ece191826757
+declares jupyter-kernel-client==0.9.0 but its development lock
+c9dcd2465fc287370cf49ef80ca620dbcd2fed63 records Git-sourced 0.8.0.
+The historical CPU and T4 installation logs (jobs 146597384491 and
+146838451926) contain identical 59 installed versions. The pure
+[observed pins file](../tooling/colab-cli-0.8.1-observed-pins.txt)
+is the prior constraints candidate with the four explanatory comment
+lines removed. It is not yet a complete dependency graph or admitted
+hash lock. Its SHA-256 is
+4988395f2c718d4d24b299de0af4c9a740852df5c9eda4a089fc394d7cb6d0cd.
+
+Resolve the published CLI root with native pip binary-only download and
+these fixed version constraints in the existing qualified Linux/amd64
+Python 3.12.16 image (manifest
+1475c4f5b6bcb7d35e57661d6f5d7429ec4041275633c15f2b49350ac898276d,
+configuration f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23).
+Acquisition permits public registry network access, with no secrets or
+provider authentication passed into the container. The read-only root,
+nonroot UID, dropped capabilities, bounded memory/PIDs/CPU/scratch and
+timeouts follow the existing NLI canary. Egress auditing is not network
+isolation. No package installation or import. Reuse unchanged
+`scripts/nli_wheel_lock_candidate.py` (blob
+df9d85dfdb4cb3c613b8d30285b8bf17ad712a14) for exact wheel inventory,
+byte/size/SHA-256 matching against separately acquired PyPI release
+metadata, yanked-file refusal and native resolver report verification.
+Hold any difference from the historical 59-pin inventory; do not
+silently add missing or remove unexpected dependencies. A separate
+network-disabled read-only container performs the native hash-required,
+no-index, binary-only dry run against the acquired wheelhouse.
+No runtime imports, GPU/TPU allocation, clinical data, secrets,
+publication, model or production qualification. Artifact contains
+candidate lock, safe wheel metadata and stage receipts, not wheel
+payloads or raw provider reports. A passing acquisition/resolution
+receipt is not independent publisher attestation, vulnerability/rights
+acceptance or live consumer qualification.
+
+Local test-first RED: missing new module, exit 1, log SHA-256
+40188eeaf94d3a620c6acd326301c7c89f7df2632d8831f4283889afe2718919.
+GREEN: three focused methods passed, including 59 synthetic wheel
+fixtures with fake public release metadata, rejection of changed
+pins, tampered lock, incomplete report and missing wheel, plus static
+workflow boundary and Bash syntax checks. Python 3.13.5; existing
+shared helper reconstructed byte-for-byte, command
+`PYTHONPATH=scripts python -m unittest discover -s tests -v` in the
+isolated reconstruction. GREEN log SHA-256
+2b475d68f4550d651577c2d06856ab12d6a9daf7b9d9357fa6e27e2c734bb8fe.
+No actual wheel acquisition, Docker run or full locked suite locally.
+Exact tested new source/test/workflow/pins blobs:
+0ab8bc64dc13e41b01c80f8688e7a8571cc344b5,
+1ebc1b791b1e3d952472b0cf0a724b9c8b593fe1,
+501b4957a4119b1a0c358d22a85fdd70dee44437,
+cadb26aa0fbd4d6dd288c7bb7e9d217a8caf9365.
+Full hosted policy/security and actual canary receipt, independent
+review, publisher provenance and vulnerability dispositions remain
+separate gates. No changes to existing Colab preflight or NLI paths.
+All five other open central PRs have disjoint file inventories at this
+base. The candidate is intentionally limited to this one public
+published-wheel environment; reuse the shared verifier for any later
+reviewed environment rather than generalising this historical experiment.
