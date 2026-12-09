@@ -355,8 +355,18 @@ validation or scientific acceptance.
   translated deadline relations. The updated receiving test commit
   `986783db8c430f34640ca52a7493e815b5fe2a30` strengthens all seven
   survivor locations without changing production source. The follow-up
-  [run 48328662567](https://github.com/edithatogo/rcagent/actions/runs/48328662567)
-  is separately qualified; no improved score claimed until readback.
+  [run 48328662567](https://github.com/edithatogo/rcagent/actions/runs/48328662567/job/148390704790)
+  succeeded at `f8843f65ab84791ab3deaee39b4895e4b20767f2` using the
+  exact receiving test blob `fe6c36fbe58deabd40f59877fcf50d60dba5591b`:
+  58 focused tests passed, 72/72 mutants killed, zero survivors, errors,
+  timeouts or pardons. All seven previously surviving mutants were killed.
+  Same evidence-core source, operator inventory and no coverage filtering;
+  no changed production source or global mutation threshold. Follow-up
+  archive [16296039727](https://github.com/edithatogo/rcagent/actions/runs/48328662567/artifacts/16296039727),
+  reported SHA-256
+  `80eb3b9e2490e0ed40231e8b80d63f062649b308a091992631009b9a202892ba`,
+  14-day retention. The consumer PR's full protected validation and
+  review remain separately required.
   Baseline archive [16298045718](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16298045718),
   reported SHA-256
   `bab52255828b92f7698a6c99d83c0a909d1fcdd482b9b12f1bd4479c8ea74719`,
