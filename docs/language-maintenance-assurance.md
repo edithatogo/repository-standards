@@ -285,12 +285,22 @@ validation or scientific acceptance.
   Keep the error distinct, not a kill or pardon. Do not change the separate
   existing 24/24 release-admission mutation gate.
 - [Actual-suite expansion](https://github.com/edithatogo/rcagent/actions/runs/48322573888)
-  and [bounded per-node branch/mutation-signature comparison](https://github.com/edithatogo/rcagent/actions/runs/48324231949)
-  are qualification-only. The latter uses coverage.py per-test contexts
-  and exact mutant identities, at most two equal-arc groups/six test nodes.
-  Equal arcs or even identical observed mutant verdicts do not establish
-  logical, scientific or boundary equivalence; no test deletion authorised.
-  Read final job evidence separately before recording results.
+  remains a separate qualification-only observation; final actual-suite
+  job receipt has not yet been read.
+- [Per-test signature canary](https://github.com/edithatogo/rcagent/actions/runs/48324805162/job/148376855239)
+  succeeded on `e27866b97046b6d019f7770e8671efb1cb59af4a` after preserving
+  the [first missing-context failure](https://github.com/edithatogo/rcagent/actions/runs/48324231949/job/148374816861).
+  Locked coverage.py 7.15.2 with the default sysmon core silently loses
+  dynamic contexts; [upstream 7.15.3 changelog](https://coverage.readthedocs.io/en/7.15.4/changes.html)
+  documents that limitation. Explicit diagnostic-only pytrace restored
+  exact per-node arc evidence, without changing normal coverage or locks.
+  All 13 Docling nodes had nonempty signatures. One equal-arc group of
+  three invalid-object cases (null, array, non-string-keyed dictionary)
+  was investigated independently against the same 25 mutants. Every node
+  killed g001/g004/g005, with the same g025 error and identical observed
+  verdicts. Preserve the three separate input-shape assertions despite
+  matching measured signatures; these are inexpensive boundary tests.
+  No test deletion, broad equivalence or protected acceptance authorised.
 
 Operational decision: Testmon remains the preferred **advisory** dynamic
 candidate for larger suites with reviewed dependencies; the static
