@@ -34,7 +34,7 @@ GH_STUB = r'''import json, os, sys
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 args = sys.argv[1:]
-scenario = json.loads(Path(os.environ['FIXTURE_SCENARIO']).read_text())
+scenario = json.loads(os.environ['FIXTURE_SCENARIO_JSON'])
 with Path(os.environ['FIXTURE_CALLS']).open('a') as log:
     log.write(json.dumps(args) + '\n')
 if args[:1] == ['api']:
@@ -134,7 +134,6 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             stub = root / 'gh'
             stub.write_text(f'#!{sys.executable}\n' + GH_STUB)
             stub.chmod(0o700)
-            (root / 'scenario.json').write_text(json.dumps(scenario))
             env = {
                 'PATH': f'{root}:/usr/bin:/bin',
                 'LANG': 'C.UTF-8',
@@ -142,7 +141,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 'PR_OWNER': OWNER,
                 'GITHUB_STEP_SUMMARY': str(root / 'summary.md'),
                 'RUNNER_TEMP': str(root),
-                'FIXTURE_SCENARIO': str(root / 'scenario.json'),
+                'FIXTURE_SCENARIO_JSON': json.dumps(scenario),
                 'FIXTURE_CALLS': str(root / 'calls.jsonl'),
             }
             result = subprocess.run(
