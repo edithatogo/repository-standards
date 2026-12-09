@@ -86,7 +86,7 @@ class WorkflowTests(unittest.TestCase):
             'github.event.pull_request.head.repo.full_name == github.repository',
             "github.base_ref == 'main'", 'github.run_attempt == 1'])
         self.assertEqual(job['runs-on'], 'ubuntu-24.04')
-        self.assertEqual(job['timeout-minutes'], '20')
+        self.assertEqual(job['timeout-minutes'], '25')
         self.assertNotIn('environment', job)
         self.assertNotIn('permissions', job)
         for step in job['steps']:

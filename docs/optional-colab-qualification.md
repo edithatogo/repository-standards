@@ -184,3 +184,63 @@ All five other open central PRs have disjoint file inventories at this
 base. The candidate is intentionally limited to this one public
 published-wheel environment; reuse the shared verifier for any later
 reviewed environment rather than generalising this historical experiment.
+
+
+## 9 December — installed CLI smoke and advisory audit continuation
+
+The original [#397 wheel-only run](https://github.com/edithatogo/repository-standards/actions/runs/48196341270)
+passed all four workflows at a5f2b62574573cc198bf6d4c4dbdb8acf7927d11;
+the 59-wheel artifact 16232977538 was independently checked. Preserve
+that historical evidence: it did not install or execute the target
+packages. The exact 5,817-byte candidate lock from that artifact is
+now retained in
+[tooling](../tooling/colab-cli-0.8.1-linux-amd64-py312-candidate.lock)
+with SHA-256 2af19707cf2b664792c6fe5366a45c81d2257c22ff096a74c864260f9eaaa8a5
+and Git blob 89ed373b4aab51d1b6bf406542423eca57dd17ab.
+Acquisition now requires the previously observed wheel hashes, not a
+new unconstrained resolution. Recreate and compare the lock byte-for-byte,
+repeat the offline native resolution, and install only from that exact
+wheelhouse into a temporary fixture with networking disabled.
+
+Extend the same PR-only canary (25-minute ceiling, no scheduler or
+provider secrets). Reuse the existing inventory/lock/distribution
+functions in scripts/nli_runtime_import_probe.py, unchanged blob
+4e4985b3740364a444a4d595f47ea98e71161da5. A separate read-only,
+network-disabled nonroot container with bounded resources, no host
+credentials and Python -I -S -B tests only the fixed version and --help
+CLI commands; verify package origins and all 59 distribution versions.
+Compare the complete installed tree before and after, and independently
+check the bounded receipt. No authentication, runtime creation, user
+code, private data, model execution or production runtime approval.
+Use the existing pinned public dependency audit action from
+python-quality.yml against the exact hash lock, no-deps, require-hashes
+and strict; record its outcome separately even if the CLI fixture fails
+after closure verification. No ignored findings or failure suppression.
+An advisory scan is not complete supply-chain clearance. PyPI lists
+the kernel-client 0.9.0 upload as not using Trusted Publishing; publisher
+attestation, rights, and residual-risk acceptance remain open, independent
+of the wheel hash or smoke results.
+
+Actual isolated local Python 3.13.5: test-first missing-module RED
+(exit 1, log SHA-256
+6e6c96ea4f66ebf1dfc23d11697da052fccdce9066d94f331f88f0602a47ecd0).
+Three focused receipt/lock/output methods then passed. After adding the
+workflow boundary test, all four methods passed without skips, log
+SHA-256 524e9a4bb7dd8473c4f42f94a680561d6e269332937cf15c5162b6c8e30085aa.
+All six shell blocks passed bash -n. Exact shared helper reconstructed
+byte-for-byte; new probe/test/workflow/lock blobs verified against the
+locally tested bytes. No local Docker or actual package execution.
+The existing static workflow test's timeout expectation changes from
+20 to 25 minutes; fresh full hosted policy checks remain required.
+
+An ancestry-preserving synchronisation receives central main
+ccd7c9f6f047fef149dafc0636b41e2725298209 into the existing #397 draft,
+retaining its previous head as first parent. Only three unrelated
+privacy-review paths changed on main; retain all three. Other open
+central PRs are disjoint. Preserve the original workflow/receipt
+historical revision; this is a new hosted experiment, not reuse of the
+old passing result. No change to the original optional preflight,
+shared NLI helpers, rcagent #240 or #256–259. Independent review,
+vulnerability dispositions, publisher/rights evidence, actual protected
+receiving and the separate provider resource/credential/teardown
+qualification remain open.
