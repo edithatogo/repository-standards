@@ -629,6 +629,12 @@ class GitleaksIntegrationTests(RepositoryCase):
             "tokenized_train_sha256": hashlib.sha256(
                 b"synthetic-token-rows"
             ).hexdigest(),
+            "pretrained_tokenizer_revision": hashlib.sha1(
+                b"synthetic-pretrained-tokenizer-revision"
+            ).hexdigest(),
+            "tests/numerics/test_token_count_mixin.py": hashlib.sha256(
+                b"synthetic-public-regression-source"
+            ).hexdigest(),
         }
         original_branch = self.git("branch", "--show-current")
         self.git("checkout", "--quiet", "-b", "provenance")
@@ -639,7 +645,7 @@ class GitleaksIntegrationTests(RepositoryCase):
         self.git("commit", "--quiet", "-m", "Synthetic research provenance fixture")
         commit = self.git("rev-parse", "HEAD")
         code, summary = self.scan(full_history=True, binary=GITLEAKS_BINARY)
-        self.assertEqual((code, summary["finding_count"]), (1, 2))
+        self.assertEqual((code, summary["finding_count"]), (1, 4))
 
         entries = [
             {
@@ -664,7 +670,7 @@ class GitleaksIntegrationTests(RepositoryCase):
 
         code, summary = scan_with_reviews(entries)
         self.assertEqual((code, summary["status"]), (0, "reviewed_nonsecret"))
-        self.assertEqual(summary["reviewed_nonsecret_count"], 2)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 4)
 
         self.git("checkout", "--quiet", original_branch)
         (self.root / "main.txt").write_text("Main branch changes.\n")
@@ -677,9 +683,9 @@ class GitleaksIntegrationTests(RepositoryCase):
         merge_commit = self.git("rev-parse", "HEAD")
         code, summary = scan_with_reviews(entries)
         self.assertEqual(code, 1)
-        self.assertEqual(summary["detected_finding_count"], 4)
-        self.assertEqual(summary["reviewed_nonsecret_count"], 2)
-        self.assertEqual(summary["finding_count"], 2)
+        self.assertEqual(summary["detected_finding_count"], 8)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 4)
+        self.assertEqual(summary["finding_count"], 4)
         entries += [
             dict(
                 entry,
@@ -693,8 +699,8 @@ class GitleaksIntegrationTests(RepositoryCase):
         ]
         code, summary = scan_with_reviews(entries)
         self.assertEqual((code, summary["status"]), (0, "reviewed_nonsecret"))
-        self.assertEqual(summary["detected_finding_count"], 4)
-        self.assertEqual(summary["reviewed_nonsecret_count"], 4)
+        self.assertEqual(summary["detected_finding_count"], 8)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 8)
         self.assertEqual(summary["finding_count"], 0)
         for field, replacement in (
             ("commit", "f" * 40),
@@ -708,7 +714,7 @@ class GitleaksIntegrationTests(RepositoryCase):
                 changed[2][field] = replacement
                 code, summary = scan_with_reviews(changed)
                 self.assertEqual(code, 1)
-                self.assertEqual(summary["reviewed_nonsecret_count"], 3)
+                self.assertEqual(summary["reviewed_nonsecret_count"], 7)
                 self.assertEqual(summary["finding_count"], 1)
 
         fields["api_key"] = hashlib.sha256(b"unreviewed-research-neighbor").hexdigest()
@@ -717,8 +723,8 @@ class GitleaksIntegrationTests(RepositoryCase):
         self.git("commit", "--quiet", "-m", "Unreviewed neighboring credential fixture")
         code, summary = scan_with_reviews(entries)
         self.assertEqual(code, 1)
-        self.assertEqual(summary["detected_finding_count"], 5)
-        self.assertEqual(summary["reviewed_nonsecret_count"], 4)
+        self.assertEqual(summary["detected_finding_count"], 9)
+        self.assertEqual(summary["reviewed_nonsecret_count"], 8)
         self.assertEqual(summary["finding_count"], 1)
         for value in fields.values():
             self.assertNotIn(value, json.dumps(summary))
