@@ -1,0 +1,226 @@
+name: Auto-Update PR Branches
+
+on:
+  schedule:
+    # Every 30 minutes limits private-repository Actions usage; monitor the budget.
+    # For a public repository, this can be changed to '*/15 * * * *'.
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: auto-update-prs
+  cancel-in-progress: false
+
+jobs:
+  update-prs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Update eligible PR branches
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          PR_OWNER: ${{ github.repository_owner }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          repositories_discovered=0
+          repositories_scanned=0
+          prs_discovered=0
+          inspected=0
+          updated=0
+          requested=0
+          skipped=0
+          failed=0
+          listing_failures=0
+          complete=false
+
+          write_summary() {
+            if [[ "${1:-}" != progress ]]; then
+              echo "Summary: repositories=$repositories_scanned/$repositories_discovered; PRs discovered=$prs_discovered; inspected=$inspected; updated=$updated; rebase requests=$requested; skipped=$skipped; failed=$failed; listing failures=$listing_failures; complete=$complete"
+            fi
+            if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+              {
+                echo '## Auto-Update PR Branches'
+                echo
+                if [[ "$complete" == true ]]; then
+                  echo 'Coverage: complete enumeration of the repositories visible to GH_PAT.'
+                else
+                  echo 'Coverage: incomplete; do not treat this run as an account-wide sweep.'
+                fi
+                echo
+                echo '| Outcome | Count |'
+                echo '| --- | ---: |'
+                echo "| Repositories discovered | $repositories_discovered |"
+                echo "| Repositories scanned | $repositories_scanned |"
+                echo "| PRs discovered | $prs_discovered |"
+                echo "| PRs inspected | $inspected |"
+                echo "| Branches updated | $updated |"
+                echo "| Dependabot rebase requests | $requested |"
+                echo "| PRs skipped | $skipped |"
+                echo "| PR operations failed | $failed |"
+                echo "| Repository listings failed | $listing_failures |"
+              } > "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not write the Actions summary.'
+            fi
+          }
+          trap write_summary EXIT
+          trap 'exit 130' INT
+          trap 'exit 143' TERM
+          write_summary progress
+
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            echo '::error::Configure the GH_PAT repository secret before running this workflow.'
+            exit 1
+          fi
+
+          # REST pagination avoids both the old 100-PR cap and Search API limits.
+          # Use /user/repos: /users/{owner}/repos lists public repositories only.
+          if ! repository_records=$(gh api --method GET --paginate \
+            'user/repos?affiliation=owner&visibility=all&per_page=100&sort=full_name&direction=asc' \
+            --jq '.[] | {full_name, owner: .owner.login, private}' 2>/dev/null); then
+            echo '::error::Could not enumerate every repository page; no PRs were updated.'
+            exit 1
+          fi
+          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" '
+            if any(.[];
+              type != "object" or (.full_name | type) != "string"
+              or (.owner | type) != "string"
+            ) then error("Invalid repository metadata")
+            else [ .[] | select((.owner | ascii_downcase) == ($owner | ascii_downcase)) ]
+              | unique_by(.full_name)
+            end
+          ' <<< "$repository_records" 2>/dev/null); then
+            echo '::error::Invalid repository inventory; no PRs were updated.'
+            exit 1
+          fi
+          repositories_discovered=$(jq 'length' <<< "$repositories")
+          echo "Discovered $repositories_discovered owned repositories; enumerating all PR pages."
+
+          while IFS= read -r repository_record; do
+            write_summary progress
+            repository=$(jq -r '.full_name' <<< "$repository_record")
+            is_private=$(jq -r '.private != false' <<< "$repository_record")
+            if [[ "$is_private" == false ]]; then
+              repository_label=$repository
+            else
+              repository_identifier=$(printf '%s' "$repository" | sha256sum)
+              repository_label="redacted repository ${repository_identifier:0:12}"
+            fi
+
+            # Finish pagination before writes can auto-merge PRs and shift pages.
+            if ! pr_urls=$(gh api --method GET --paginate \
+              "repos/$repository/pulls?state=open&per_page=100&sort=created&direction=asc" \
+              --jq '.[] | select(.draft == false) | .html_url' 2>/dev/null); then
+              listing_failures=$((listing_failures + 1))
+              echo "::warning::SKIP $repository_label: PR pagination failed; partial results were discarded."
+              continue
+            fi
+            repositories_scanned=$((repositories_scanned + 1))
+            if [[ -z "$pr_urls" ]]; then
+              continue
+            fi
+            pr_count=$(printf '%s\n' "$pr_urls" | wc -l)
+            prs_discovered=$((prs_discovered + pr_count))
+
+            while IFS= read -r url; do
+              [[ -n "$url" ]] || continue
+              write_summary progress
+              inspected=$((inspected + 1))
+              if [[ "$is_private" == false ]]; then
+                pr_label=$url
+              else
+                pr_identifier=$(printf '%s' "$url" | sha256sum)
+                pr_label="redacted PR ${pr_identifier:0:12}"
+              fi
+
+              if ! pr=$(gh pr view "$url" --json author,mergeable,mergeStateStatus,autoMergeRequest,statusCheckRollup,comments,state,isDraft 2>/dev/null); then
+                failed=$((failed + 1))
+                echo "::warning::SKIP $pr_label: unable to inspect PR metadata or status checks."
+                continue
+              fi
+
+              # Parse and route inside one guarded jq call; bad metadata affects one PR.
+              if ! decision=$(jq -er '
+                if type != "object" then error("Invalid PR metadata")
+                elif .state != "OPEN" then "skip:PR is no longer open or its state is unavailable"
+                elif .isDraft != false then "skip:PR is a draft or its draft state is unavailable"
+                elif .autoMergeRequest == null then "skip:auto-merge is not enabled"
+                elif (.autoMergeRequest | type) != "object" then error("Invalid auto-merge metadata")
+                elif .mergeable != "MERGEABLE" then "skip:PR is not mergeable or mergeability is unknown"
+                elif .mergeStateStatus != "BEHIND" then "skip:merge state is not BEHIND"
+                elif (.statusCheckRollup | type) != "array" then "skip:status check information is unavailable"
+                elif any(.statusCheckRollup[];
+                  if type != "object" then true
+                  elif .status != null then .status != "COMPLETED"
+                  else .state as $state | ["SUCCESS", "FAILURE", "ERROR"] | index($state) == null
+                  end
+                ) then "skip:checks are active, waiting, or unknown"
+                elif (.author | type) != "object" then error("Author is unavailable")
+                elif (.author.login | type) != "string" or .author.login == "" then error("Invalid author")
+                elif (.comments | type) != "array" then error("Comments are unavailable")
+                elif any(.comments[]; type != "object" or (.body | type) != "string") then error("Invalid comments")
+                else .author.login as $author
+                  | if (["dependabot[bot]", "app/dependabot", "dependabot"] | index($author)) != null then
+                      if (.comments[-1].body // "") == "@dependabot rebase" then
+                        "skip:the most recent comment already requests @dependabot rebase"
+                      else "dependabot" end
+                    elif (["renovate[bot]", "app/renovate", "renovate"] | index($author)) != null then "renovate"
+                    else "merge"
+                    end
+                end
+              ' <<< "$pr" 2>/dev/null); then
+                failed=$((failed + 1))
+                echo "::warning::SKIP $pr_label: invalid or unavailable PR metadata."
+                continue
+              fi
+
+              case "$decision" in
+                skip:*)
+                  skipped=$((skipped + 1))
+                  echo "SKIP $pr_label: ${decision#skip:}."
+                  ;;
+                dependabot)
+                  if gh pr comment "$url" --body "@dependabot rebase" >/dev/null 2>&1; then
+                    requested=$((requested + 1))
+                    echo "REQUESTED $pr_label: Dependabot rebase via @dependabot rebase comment."
+                  else
+                    failed=$((failed + 1))
+                    echo "::warning::SKIP $pr_label: Dependabot rebase comment failed; continuing."
+                  fi
+                  ;;
+                renovate)
+                  if gh pr update-branch "$url" --rebase >/dev/null 2>&1; then
+                    updated=$((updated + 1))
+                    echo "UPDATED $pr_label: Renovate branch rebased."
+                  else
+                    failed=$((failed + 1))
+                    echo "::warning::SKIP $pr_label: Renovate rebase failed; continuing."
+                  fi
+                  ;;
+                merge)
+                  if gh pr update-branch "$url" >/dev/null 2>&1; then
+                    updated=$((updated + 1))
+                    echo "UPDATED $pr_label: base branch merged into the PR branch."
+                  else
+                    failed=$((failed + 1))
+                    echo "::warning::SKIP $pr_label: branch update failed; continuing."
+                  fi
+                  ;;
+                *)
+                  failed=$((failed + 1))
+                  echo "::warning::SKIP $pr_label: unrecognised eligibility result."
+                  ;;
+              esac
+            done <<< "$pr_urls"
+          done < <(jq -c '.[]' <<< "$repositories")
+
+          if (( listing_failures > 0 )); then
+            echo '::error::Some repositories could not be fully listed; this sweep is incomplete.'
+            exit 1
+          fi
+          complete=true
+          if (( prs_discovered == 0 )); then
+            echo 'No open, non-draft pull requests found.'
+          fi
