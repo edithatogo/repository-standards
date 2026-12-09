@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The same one-command entry point for local and hosted validation.
 set -euo pipefail
+checker_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$(git rev-parse --show-toplevel)"
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
@@ -10,6 +11,13 @@ git ls-files --stage -z > "$inventory"
 mapfile -d '' -t entries < "$inventory"
 reviewed="${HEALTH_REVIEWED_GITLINK:-}"
 reviewed_seen=0
+immutable_markdown=()
+if [[ -n "${HEALTH_REVIEWED_IMMUTABLE_MARKDOWN:-}" ]]; then
+    python -I "$checker_dir/../../../scripts/health_immutable_markdown.py" \
+        --root "$checkout" --inventory "$inventory" \
+        --declaration "$HEALTH_REVIEWED_IMMUTABLE_MARKDOWN" > "$scratch/immutable-markdown"
+    mapfile -d '' -t immutable_markdown < "$scratch/immutable-markdown"
+fi
 workflows=() markdown=() shell=() yaml=() links=() spelling=()
 for entry in "${entries[@]}"; do
     [[ "$entry" == *$'\t'* ]] || { echo "invalid index inventory"; exit 2; }
@@ -41,7 +49,14 @@ for entry in "${entries[@]}"; do
         .github/workflows/*.yml|.github/workflows/*.yaml) workflows+=("$path") ;;
     esac
     case "$file" in
-        *.md|*.markdown) markdown+=("$path"); links+=("$path") ;;
+        *.md|*.markdown)
+            links+=("$path")
+            immutable=0
+            for retained in "${immutable_markdown[@]}"; do
+                if [[ "$file" == "$retained" ]]; then immutable=1; break; fi
+            done
+            if [[ "$immutable" == 0 ]]; then markdown+=("$path"); fi
+            ;;
         *.html|*.rst) links+=("$path") ;;
         *.sh|*.bash) shell+=("$path") ;;
     esac
@@ -52,6 +67,8 @@ done
 [[ -z "$reviewed" || "$reviewed_seen" == 1 ]] || { echo "reviewed gitlink absent"; exit 2; }
 
 if (( ${#workflows[@]} )); then actionlint "${workflows[@]}"; else echo 'actionlint: N/A (no workflows)'; fi
+printf 'markdownlint coverage: %s scanned, %s reviewed immutable (not linted)\n' \
+    "${#markdown[@]}" "${#immutable_markdown[@]}"
 if (( ${#markdown[@]} )); then
     # Markdown lint can automatically execute JavaScript configuration.
     # Provide only the tracked Markdown bytes in an isolated directory.
@@ -62,7 +79,7 @@ if (( ${#markdown[@]} )); then
     done
     (cd "$scratch/markdown" && markdownlint-cli2 --no-globs "${markdown[@]}")
 else
-    echo 'markdownlint: N/A (no Markdown)'
+    echo 'markdownlint: N/A (no applicable Markdown)'
 fi
 if (( ${#shell[@]} )); then shellcheck "${shell[@]}"; else echo 'shellcheck: N/A (no .sh or .bash files)'; fi
 if (( ${#spelling[@]} )); then typos "${spelling[@]}"; else echo 'typos: N/A (no tracked files)'; fi
