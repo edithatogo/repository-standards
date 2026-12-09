@@ -125,6 +125,144 @@ measurement is inconclusive, not a pass. Start advisory; promote a gate only
 after repeatability, sensitivity, costs and per-consumer budget are approved.
 No profiling in every PR by default.
 
+## Parsimonious Python test execution
+
+Use the existing [advisory validation scope contract](advisory-validation-scope.md)
+and [rcagent shadow pilot](https://github.com/edithatogo/rcagent/blob/38444f42d6d28e971fbd0b8af5c7f09d3c61c61f/quality/validation-pilot.md).
+Do not introduce a second selector/orchestrator or migrate the central
+unittest policy suite merely to install pytest plugins.
+
+Distinguish selection (fewer tests), prioritisation (earlier failure),
+scheduling (less elapsed time), and minimisation (fewer genuinely redundant
+tests). Native pytest node IDs, markers, cacheprovider, `--lf`, `--ff`,
+`--stepwise`, `-x` and `--durations` come first.
+
+| Candidate | Role | Disposition |
+| --- | --- | --- |
+| [pytest-testmon](https://www.testmon.org/local/) | Dynamic coverage-based affected-test selection with prior-failure replay | Preferred local selector; qualify the existing pinned pilot first. |
+| [pytest-impacted](https://pypi.org/project/pytest-impacted/) | Git diff, transitive AST/import graph, fixture and config invalidation; no historic coverage database required | Primary static challenger for cold CI. Beta; qualify indirect imports and resource fallbacks. |
+| [pytest-impacted-rs](https://pypi.org/project/pytest-impacted-rs/) | Optional Rust import parser acceleration | Only after a measured parsing bottleneck and exact wheel/parser parity. |
+| [pytest-impact](https://pypi.org/project/pytest-impact/) | Fixture-aware static impact selection | Alpha comparator; defer unless it beats the primary static candidate. |
+| [pytest-picked](https://pypi.org/project/pytest-picked/) | Run or prioritise changed test files from Git | Useful while editing tests; not a source dependency selector. |
+| [pytest-imply](https://pypi.org/project/pytest-imply/) | Explicit test implication; omit a weaker test after a declared stronger test passes | Research-only minimisation candidate. Implication requires independent proof; documented xdist limitation and protocol-hook interactions. Never use to skip required safety/numerical checks. |
+| [pytest-regsmart](https://pypi.org/project/pytest-regsmart/) | Regression test prioritisation and selection | Exploratory; verify source, algorithm, runtime and safety before use. |
+| [pytest-coverage-impact](https://pypi.org/project/pytest-coverage-impact/) | Coverage impact analysis | Alpha exploratory comparator, not an acceptance selector. |
+| [pytest-xdist](https://pytest-xdist.readthedocs.io/en/latest/distribution.html) | Bounded parallel workers and fixture grouping | Retain where qualified; use loadscope/loadfile/loadgroup for costly shared fixtures. |
+| [pytest-split](https://github.com/jerry-git/pytest-split) | Duration-balanced shards | Optional for large suites only; sharding does not reduce test obligations. |
+
+Compare static and dynamic selection as independent challengers, not
+intersected filters. The union can be evaluated conservatively if it adds
+measurable fault recall, but prefer one admitted selector over layered
+complexity. Testmon tracks executed Python code, selected environment
+identities and installed versions; static assets and external services
+are explicitly outside its tracked dependency scope. Static graphs
+also cannot prove every dynamic dispatch, native extension, subprocess
+or data dependency. A no-selection baseline must run and pass before
+reusing its dependency evidence. Keep local caches private, environment-
+and baseline-bound; no testmon.net, shared untrusted caches, or upload.
+Do not persist results from untrusted PR code as authoritative evidence.
+
+Illustrative commands in a qualified pytest-based consumer:
+
+```sh
+# Fast debugging; never an acceptance result.
+python -m pytest --lf
+python -m pytest --ff -x
+
+# After admitting the pinned testmon overlay; advisory only.
+python -m pytest --testmon-noselect
+python -m pytest --testmon
+
+# Native unfiltered oracle in the normal locked consumer environment.
+python -m pytest --cache-clear
+```
+
+The final command is unfiltered only when the acceptance environment has
+no selectors in addopts, environment variables, wrappers or autoloaded
+plugins; independently compare the full collected test identities and
+outcomes. If testmon is installed in that environment, explicitly disable
+it with --no-testmon. Never set last-failed-no-failures=none for acceptance.
+An empty or all-deselected run is not an acceptance pass. Use a no-selection
+oracle and existing required checks on the exact candidate/receiving
+revision. Do not alter global addopts or silently combine selection with
+coverage, mutation, profiling or test-order plugins.
+
+Always choose full validation for a missing/invalid/stale cache or inventory,
+unreviewed paths, added/deleted/renamed files, shared fixtures, conftest,
+dynamic plugin registration, dependency/lock/interpreter/CI changes,
+native/FFI/subprocesses, schemas, datasets, configuration, resources,
+security, scientific acceptance or other ambiguous effects. A reviewed
+static selector may eventually handle more cases only after demonstrated
+negative controls; protected acceptance remains unchanged.
+
+### Qualification and genuine test minimisation
+
+Reuse F04/F07 paired evidence. Freeze an independent full test inventory,
+candidate/base revision, interpreter, lock, fixture digests and test
+environment. For each seeded change, run each candidate independently
+against the same-revision full oracle; preserve collected/selected/
+deselected/executed identities, actual per-node outcomes, exits, missed
+failures, timing, runner time, cache seeding/restore cost and resource use.
+Include direct and transitive imports, new tests, dynamic imports, altered
+fixtures, static files, native bindings, subprocesses, schema/lock edits,
+multiple simultaneous edits, stale/corrupt/empty cache, skips/xfails and
+flaky results. Do not infer an empty failure cache or skipped check is green.
+Zero observed missed failures on the bounded cohort is necessary, not
+proof of completeness. Estimate recall only with a nonzero denominator;
+missing evidence is inconclusive. Retain full-suite milestone gates.
+Compare repeated timing including setup and selection overhead; no speed
+claim without measured net savings.
+
+For permanent suite minimisation, use per-test branch coverage and
+pytest-gremlins kill signatures as advisory evidence to identify duplicate
+tests. Equal coverage is not logical equivalence. Require preserved
+assertions/oracles, fault detection, boundary cases and domain requirements
+before deleting or subsuming tests. A small candidate covering equivalent
+code but weaker invariants is not equivalent. Never delete tests based
+only on a set-cover score, model recommendation or pytest-imply marker.
+
+### Native negative-control observation (9 December 2026)
+
+A disposable three-test fixture was exercised with installed Python 3.13.5,
+pytest 9.0.2 and plugin autoload disabled. Initial full execution failed
+test_known and passed two tests. After fixing it and introducing a failure
+in test_other, --lf ran only test_known and returned zero; the full oracle
+ran all three and failed. --ff ran test_other first, detected the failure
+and still ran all three. After fixing both, an empty-cache --lf with
+--lfnf=all ran all three successfully. Five expected observations passed.
+Two initial harness attempts had assertion/variable errors, corrected
+before the final observation; they were not test-selection defects.
+This is native CLI evidence only, not Testmon, static-selector or 3.15.2
+qualification. The executor cannot resolve PyPI or GitHub for installation;
+reuse the existing isolated consumer pilot when package access is available.
+
+## Additional pytest plugins by capability
+
+These are proposed opt-in profile capabilities, not universal dependencies.
+Check the actual consumer lock and existing installations first.
+
+| Capability | Preferred or conditional candidates |
+| --- | --- |
+| Execution and isolation | pytest-xdist, pytest-cov, pytest-randomly, pytest-timeout, pytest-socket; pytest-repeat for targeted flake reproduction, pytest-rerunfailures only for explicitly classified quarantined failures. |
+| Scientific regression | pytest-regressions first for numerical/array/dataframe comparisons; Syrupy only where a separate snapshot format is needed; pytest-cases/datadir if native parametrisation and tmp_path are insufficient; nbval or nbmake for applicable notebook contracts. |
+| Resources | pytest-memray for allocation budgets, pytest-benchmark for microbenchmarks when already appropriate; CodSpeed optional only after free entitlement and privacy qualification; pytest-crap as a prioritisation heuristic, not defect risk or acceptance. Retain Scalene for diagnosis and pyperf for unprofiled measurement. |
+| API contracts | Schemathesis for OpenAPI/GraphQL property-based tests, one of pytest-httpx/RESPX/responses matching the HTTP client, pytest-asyncio or AnyIO per actual backend. |
+| Integration | pytest-subprocess/pytest-console-scripts for appropriate CLI boundaries, time-machine for clock tests, Testcontainers for scoped real services, pytest-playwright for browser consumers. Preserve native disposable Git and actual service acceptance. |
+| Evidence | Built-in JUnit XML where adequate; pytest-reportlog for event-level records, pytest-metadata for redacted environment, optional JSON-report/harvest/html only for a distinct reporting need; pytest-bdd/checkdocs when behaviour specifications or package docs warrant them. |
+
+Record random seeds, limit xdist workers, verify fixture and RNG isolation,
+keep retries zero by default, and do not mistake pytest-socket for OS
+network containment. Golden updates require independent reference evidence.
+Profile, benchmark, mutation and coverage lanes remain separately qualified.
+Never install all listed plugins automatically. Pin exact compatible releases,
+hash closure, check license and runtime; no hidden network service, secrets
+or private report publication.
+
+Priority: qualify the existing testmon pilot and pytest-impacted challenger;
+then pytest-regressions, pytest-randomly, pytest-memray, pytest-reportlog,
+pytest-subprocess and Schemathesis where applicable. Use existing F04/F07
+receipts and profile-specific canaries for observed adoption and rollout.
+
 ## Candidate catalogue and existing-tool reuse
 
 The order is deterministic transformation, compatibility, resource efficiency,
