@@ -125,6 +125,55 @@ measurement is inconclusive, not a pass. Start advisory; promote a gate only
 after repeatability, sensitivity, costs and per-consumer budget are approved.
 No profiling in every PR by default.
 
+### Advisory hardware-conditioned latency budgets
+
+`scripts/paired_performance_budget.py` is a small standard-library policy
+evaluator. It consumes summaries from pyperf or an already qualified native
+benchmark, not raw timing streams. No benchmark runner, scheduler, automatic
+gate or replacement for the F04 receipt/F07 assessment is introduced.
+
+Before observing results, declare a relative practical slowdown budget
+in basis points (100 basis points = one percent), exact workload and correctness
+oracle, benchmark procedure and independent matched-runner pair count
+(maximum 256). A single comparison stratum binds the CPU/GPU model,
+hardware allocation, OS/runtime, dependency lock, thread/affinity settings,
+fixture, cache/warm-up protocol, measurement version and units by canonical
+SHA-256. Within each independently assigned runner block, measure baseline
+and candidate on the same host with balanced/randomized order and matched
+conditions. Summarize each arm using a predeclared stable per-operation
+latency statistic in positive integer nanoseconds. Multiple samples in one
+runner are not independent runner blocks. Keep opaque unique pair IDs and
+the complete predeclared pair inventory in the existing source-bound
+receipt; a digest or ID supplied to the evaluator does not authenticate
+hardware, independence or provenance.
+
+The evaluator uses exact integer ratio comparisons against the declared
+budget and an exact binomial sign test, one-sided 0.025 per direction for a
+single predeclared comparison (ties count as non-evidence). At least six
+independent pairs are required, and the declared pair count must be present.
+Missing, mismatched, unstable or incorrect-output pairs make the result
+inconclusive rather than being silently dropped. Malformed inputs and
+duplicate IDs raise fixed errors. The reported classification is only
+`regression_signal`, `within_budget_signal` or `inconclusive`; no output
+grants acceptance or authenticates evidence. This tests directional
+consistency relative to a practical threshold, not a mean speedup or a
+universal cross-runner threshold. Independence and frozen cohort membership
+are externally verified prerequisites, not inferred from unique strings.
+For multiple benchmarks/strata predeclare multiplicity handling and
+separate consumer decisions. Power depends on the true effect and
+dispersion; six is a lower bound, not a general sample-size recommendation.
+The illustrative 5% budget in the tests is not a universal policy.
+
+The prior rcagent repeated observations on two different CPU models cannot
+populate this paired cohort: the workload was unchanged, benchmark warnings
+remain and there are insufficient independent pairs. Treat them as
+inconclusive, not a measured regression or a calibrated acceptance threshold.
+Nine new synthetic unit tests pass locally on Python 3.13.5 following the
+expected initial missing-module failure. Pinned Python 3.15.2/full hosted
+qualification is separate. The pure evaluator is opt-in and advisory until
+a consumer's exact receipt adapter, repeated benchmark execution and
+threshold have been qualified.
+
 ## Parsimonious Python test execution
 
 Use the existing [advisory validation scope contract](advisory-validation-scope.md)
@@ -387,6 +436,69 @@ changes, use the full route. Missing or empty-success evidence is invalid
 for acceptance, not a successful no-op. No baseline tests, required checks,
 normal lockfiles, scheduling or consumer-wide selection policy changed.
 Reconcile under F04 #19 and rcagent Track 13 #125.
+
+### Cross-consumer receiving evidence (10 December AEST)
+
+- [Voiage #1450](https://github.com/edithatogo/voiage/pull/1450) corrects
+  the advisory Testmon wrapper by separating source/database no-op identity
+  from cache invalidation. Ten synthetic cases: eight fail on old source,
+  ten pass on corrected source. Exact current head
+  `c6e4cf9c4d9141241baf9501d8a8e7b425333e9b` has 37 successful checks and
+  two conditional skips. GitHub reports blocked and the head is unsigned;
+  do not override repository protection or assert a specific inaccessible
+  ruleset requirement.
+- [Voiage paired mutation comparison](https://github.com/edithatogo/voiage/actions/runs/48333926815)
+  on Python 3.15.2/pytest 9.2.0/Mutmut 3.8.1/Gremlins 1.15.0:
+  critical 40/40 versus 11/11 killed, 2.333s versus 5.231s;
+  broad 51/65 versus 6/9, 16.851s versus 49.351s. Different generated
+  inventories are not interchangeable.
+- [Follow-up run](https://github.com/edithatogo/voiage/actions/runs/48426232416)
+  at `4ddd38281ed1d31af2a6d44539aa0630a390ba8a` and
+  [PR #1451](https://github.com/edithatogo/voiage/pull/1451) five added
+  behavioral assertions: broad Mutmut 58/65 and Gremlins 8/9. Critical
+  remained 40/40 and 11/11. Across both cohorts native Mutmut differences
+  cover 105 IDs; extra assignment, argument, membership and string
+  mutations prevent substitution based on percentages. Gremlins guided
+  versus unfiltered verdicts match all 20 identities; reported selection
+  obligations 59/286 critical and 49/423 broad (not observed execution
+  counts), times 5.968/6.005s and 37.569/38.117s respectively. One paired
+  observation per cohort, no established net performance benefit.
+  Broad strict-zip, fallback-text and byte-order survivors are retained,
+  not declared equivalent or excluded. Raw archive IDs
+  [16345147541](https://github.com/edithatogo/voiage/actions/runs/48426232416/artifacts/16345147541)
+  and [16343948984](https://github.com/edithatogo/voiage/actions/runs/48426232416/artifacts/16343948984),
+  SHA-256 c7dc3289c077e433d76e0d7790fabb401728e5c116fcb7323b925944ab57a4b4
+  and be5ec80819951fe16e75492e3bad470c760249c254eb1f133eb9bd7dd2046132.
+  Current receiving #1451 head `13a090b76f6b408cf49fc828efbee2290268dad5`
+  differs by assertion wrapping and has 37 successful checks/two conditional
+  skips; protected integration remains blocked. Keep mandatory Mutmut
+  gates and their independent reviewed baselines. Prefer Gremlins for new
+  diagnostic testing only where the generated fault classes are suitable.
+- [MCHS #435](https://github.com/edithatogo/mchs/pull/435), head
+  `c7fe7ed10ca1b65a9f7b81e8b18a321d2d859a6a`, passed installed Julia
+  Linux 1.11.9, macOS 1.13.4 and Windows 1.13.4 configurations for
+  synthetic native ED batch permutation, partition/reassembly, duplicate
+  preservation, scalar parity and input nonmutation. Overall checks
+  failed dependency audit: old stack filelock 4.2.4 and serde_json 1.0.150.
+  [Parent #428](https://github.com/edithatogo/mchs/pull/428) was reconciled
+  to current master at d718224a3d3a1257b35bf8cc4a6f64c5baef7a1f,
+  preserving master's filelock 4.3.0, registry evidence and remaining
+  migration criteria, and the Windows-capable qualification.
+  [#436](https://github.com/edithatogo/mchs/pull/436) proposes the
+  patched serde_json 1.0.157 lock entry with native locked validation
+  required. These are proposed changes, not completed security fixes.
+  Refresh #428, #430, #431 and #435 serially against receiving revisions;
+  do not repin or release the legacy/registered wrapper.
+- rcagent #260 and #261 each have 20/22 successful checks; the two
+  remaining offline-security jobs per PR are queued. Restore the
+  authorized dedicated runner and retain full security checks.
+
+Remaining gates: exact-head protected integration of the consumer PRs;
+same-hardware paired performance observations and receipt binding;
+additional larger-cohort mutation guidance, surviving fault-class review
+and measured replacement decision; staged Python and native profile
+propagation. Keep optional tools optional. Do not automatically install all
+catalogue entries or claim universal adoption from a few qualified slices.
 
 ## Additional pytest plugins by capability
 
