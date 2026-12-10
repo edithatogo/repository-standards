@@ -64,3 +64,61 @@ that throws if executed; it must remain inert. Central default Markdown rules
 apply; repository-specific config is not silently executed. Consumer-specific
 exceptions still need a separately validated data-only policy. Requalify the
 changed head, including the actual positive/negative canary.
+
+## 9 December — exact external gitlink applicability
+
+Rare Venomics #170 first [health run 48102398024 job 147604942436](https://github.com/edithatogo/rare-venomics/actions/runs/48102398024/job/147604942436) installed all six tools successfully, then failed at tracked directory: review submodule applicability. The complete Git tree shows exactly one external gitlink .agents/plugins/conductor at 6e8f9a860bcdd6a2c423473c12e745200688c633, no tracked symlinks. Default remains fail closed; the caller may explicitly supply one reviewed gitlink path@40-hex-index-object via reviewed-gitlink. Scan only regular stage-zero tracked source, log the exact unscanned external object, reject unmerged/unknown index entries, missing/extra/wrong declarations, symlinks and arbitrary directories. No submodule content is opened, cloned, scanned or executed. This is a scope disposition, not full third-party scan coverage or a security gate waiver. Keep original source and failed provider evidence. Adopt in consumer only after central actual qualification and independent review; no existing gate change.
+
+Local RED on exact prior check.sh blob 1e9becef842d9e908fed11054b82a097d8d376d1: expected exact reviewed link still failed, exit 1 (test log SHA256 adad6621fc3e19b301c6f019b0866f61fda525708da8894999df6754931e4648). GREEN one focused method covering default refusal, exact pin acceptance/regular source scanned, extra/wrong/absent pin rejection and existing symlink refusal, using actual Git index and stub linters, exit 0 (SHA256 b0a98498c65c96fae015542c5e41bd1aa85a5262e14c623240ad70d05b99081d); bash -n passed. Tested shell blob a6020ce0547ee8f0dff491571a5e134efe1c1ab6, tests blob 74a8874dc168a8f02deddc04e32f7fb8f3644b16. Full hosted policy and actual six-tool positive/negative canary still required. No new dependency, permission, waiver, or automatic consumer adoption.
+
+## 10 December — proposed immutable Markdown applicability
+
+Rare Venomics #185's actual health run 48324175465, job 148374614046,
+reached Markdown after the reviewed gitlink and actionlint passed. The pinned
+Markdown CLI reported 5,058 findings across 227 of 258 Markdown files.
+Independent source readback found 22 failing release Markdown objects whose
+current sizes and SHA256 values match existing immutable release manifests;
+they account for 191 findings. Reformatting those objects would change the
+published or retained bytes. The remaining findings still need their own
+source correction or reviewed applicability evidence; an archived directory
+name alone does not establish an exception.
+
+This candidate adds the optional `reviewed-immutable-markdown` action input.
+It names one regular tracked JSON data file conforming to
+[the versioned contract](../schemas/health-immutable-markdown.schema.json):
+
+```json
+{
+  "schema_version": 1,
+  "files": [
+    {"path": "release/NOTICE.md", "sha256": "64 lowercase hex characters"}
+  ]
+}
+```
+
+The example's digest is explanatory, not a valid declaration. A consumer must
+independently review the immutable-artifact classification and retain its
+manifest/release evidence before supplying the input. No file is discovered
+or excluded automatically. Every path is an exact canonical relative literal.
+The declaration and each object must be a stage-zero regular tracked file,
+with no symlink components and identical current/index bytes. Each object's
+SHA256 must match. Duplicate keys/paths, unknown fields or schema versions,
+missing/untracked/non-Markdown files, malformed digests, patterns and changed
+bytes fail closed. The helper uses Python's standard library; no repository
+configuration is loaded or executed and no rule overrides are accepted.
+
+Only Markdown style lint omits those reviewed bytes. The log identifies every
+retained path/hash and reports scanned and immutable counts separately;
+immutable means not linted, never passed. All other applicable tools continue
+to receive these files. Current source documentation remains subject to the
+unchanged central rules. Default behavior without the input is unchanged.
+
+The local regression fails against accepted `check.sh` blob
+`a6020ce0547ee8f0dff491571a5e134efe1c1ab6` before this implementation.
+Tests cover exact acceptance, undeclared invalid active Markdown, stale
+digests, staged/worktree disagreement and malformed/duplicate/unsafe paths.
+The canary adds actual installed-tool correct-object, undeclared-object and
+wrong-current-hash controls. Full current-source policy, native privacy hook,
+independent review and actual hosted canary/receiving remain required before
+central acceptance. No consumer input, #185 source, release object or
+required-check setting is changed by this proposal.

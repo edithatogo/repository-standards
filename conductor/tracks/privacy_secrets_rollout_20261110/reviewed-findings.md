@@ -210,3 +210,58 @@ This is local candidate evidence. New publication authority, independent review,
 current-head hosted checks and a separately reviewed Liquid consumer pin with
 actual receiving checks remain required. The prior offline-image source-selection
 hold is unchanged; this candidate does not qualify an image or broader rollout.
+
+## Liquid pretrained-evidence follow-through — 9 December 2026
+
+This separate candidate starts from receiving `32e2544bd6097713662168dd97ba19c784e5bde0`
+after [PR #391](https://github.com/edithatogo/repository-standards/pull/391). Its
+three owned paths remain the exact registry, existing secret-scanner regression
+and this note. A fresh central review covered all 59 branches and six open PRs,
+plus the newest 100 closed PRs and updated issue records. None of the open PR
+patches overlaps these paths; the historical collections remain bounded.
+
+The [Liquid PR #9 job](https://github.com/edithatogo/liquid-finetune/actions/runs/48204449698/job/147964670229)
+reported 8 detected / 4 reviewed / 4 blocking findings. Independent reproduction
+bound the four new identities to `ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e`,
+`fork-harness/experiments.json`, lines 24084, 24169, 24507 and 24705. Subsequent
+public evidence commit `5456eaad8e0fb2ec95970f7d1820a5d13778cdca` adds eight
+identities: `fork-harness/PLAN.md` line 1092 and `fork-harness/experiments.json`
+lines 3070, 26980, 27065, 27403, 27601, 27815 and 29723. Four existing provenance
+lines reappear in that commit's patch: unchanged value bytes do not reuse an
+earlier commit/line admission. The registry adds exactly these 12 identities and
+preserves all 141 earlier entries.
+
+The tokenizer values independently resolve through the publisher's
+unauthenticated API to the exact public, ungated LiquidAI/LFM2.5-230M and
+LiquidAI/LFM3-1.7B revisions, each with tokenizer files. The source-test digest
+was independently recomputed from the immutable public file at
+`55c18fea97454f442b7f7c1730e05f18ec0373c0`. The remaining digest was recomputed
+from the retained sanitized auth/inventory receipt for run 48201646594. These
+are source identifiers and content checksums. The registry retains only exact
+matched-value digests and immutable evidence links; no field name, hash pattern,
+path or entire rule is admitted. Raw scanner reports were private, streams were
+discarded and report deletion was verified.
+
+Before/after replay used the same complete public clone at
+`14501fdc07f3c38ebca6dda7df43c2445118e581`, tree
+`8588d570698f9c3d0335e5b87abe74e49a83e843`: 372 commits reachable from 13 fetched
+branch refs. The unchanged central wrapper reported 16 / 4 / 12; the local
+candidate reported 16 / 16 / 0. Presidio was unchanged: zero blocking findings,
+95 advisory instances, 263 of 264 current-text files scanned and one binary
+`banner.png` skip. Those advisories are not centrally reviewed admissions, and
+this incomplete current-text coverage is not a historical PII audit.
+
+Using Python 3.15.2, unchanged hash-locked requirements and checksum-verified
+Gitleaks 8.30.1, the real secret suite passed 41 tests in 18.096 seconds and the
+real privacy suite passed 51 in 4.028 seconds, with no skips. The existing real
+regression now includes a second tokenizer revision and a source-file digest.
+It proves 8 / 4 / 4 before merge-coordinate review and 8 / 8 / 0 afterward;
+each identity-field mismatch still blocks (8 / 7 / 1), as does an additional
+neighboring credential (9 / 8 / 1). The observed local installer is uv 0.13.13;
+no installer, dependency, workflow, image, scanner or consumer pin is changed.
+
+The complete policy suite and staged privacy guard remain separate validation
+gates, with their actual results and any capability limitations retained in the
+review packet. New publication review, current-head hosted checks and separate
+consumer-pin adoption with receiving checks are required. Existing failed Liquid
+jobs and the offline-image source-selection hold remain historical evidence.
