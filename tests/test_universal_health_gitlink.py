@@ -1,6 +1,7 @@
 """Exact index gitlink scope tests; tool stubs do not qualify the linters."""
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +21,15 @@ class GitlinkScopeTests(unittest.TestCase):
                 tool = tools / name
                 tool.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$CALLS"\n')
                 tool.chmod(0o700)
+            (tools / 'typos').write_text(
+                f'#!{sys.executable}\nimport json, os, sys\n'
+                'with open(os.environ["CALLS"], "a") as stream:\n'
+                '    stream.write("\\n".join(sys.argv[1:]) + "\\n")\n'
+                'if "--files" in sys.argv:\n'
+                '    for path in sys.argv[1:]:\n'
+                '        if path.startswith("./"):\n'
+                '            print(json.dumps({"type": "file", "path": path}))\n'
+            )
             subprocess.run(['git', 'init', '-q', str(repo)], check=True)
 
             def git(*args):

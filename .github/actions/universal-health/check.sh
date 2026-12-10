@@ -82,7 +82,16 @@ else
     echo 'markdownlint: N/A (no applicable Markdown)'
 fi
 if (( ${#shell[@]} )); then shellcheck "${shell[@]}"; else echo 'shellcheck: N/A (no .sh or .bash files)'; fi
-if (( ${#spelling[@]} )); then typos "${spelling[@]}"; else echo 'typos: N/A (no tracked files)'; fi
+if (( ${#spelling[@]} )); then
+    # Native binary handling must not make tracked paths disappear through ignores.
+    typos --force-exclude --no-ignore --hidden --files --format json \
+        "${spelling[@]}" > "$scratch/spelling-census.jsonl"
+    python -I "$checker_dir/../../../scripts/health_spelling_inventory.py" \
+        --inventory "$inventory" --census "$scratch/spelling-census.jsonl"
+    typos --force-exclude --no-ignore --hidden "${spelling[@]}"
+else
+    echo 'typos: N/A (no tracked files)'
+fi
 # Never transmit private repository URLs to an external link service.
 if (( ${#links[@]} )); then lychee --offline --no-progress "${links[@]}"; else echo 'lychee: N/A (no documentation links)'; fi
 if (( ${#yaml[@]} )); then
