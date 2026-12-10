@@ -190,3 +190,9 @@ recorded. All seven operational frontier gates remain open.
 - [~] **Offline AI security** — [Track](tracks/offline_ai_security_rollout_20261111/index.md); central source and bounded image execution received, vulnerability disposition and runner/consumer qualification open.
 - [~] **OpenGrep SAST** — [Track](tracks/opengrep_sast_20261120/index.md); pinned supplement received and benign target controls passed; consumer rollout and parser/coverage qualification remain open.
 - [~] **Grype** — [Track](tracks/grype_rollout_20261120/index.md); source/receipts received, consumer release qualification separate.
+## Work-package delivery increment
+
+The [work-package context contract](tracks/work-packages-20261210/index.md)
+groups policy, deterministic validation, scoped context and the rare-venomics
+consumer pilot under one acceptance boundary. Its plan records executed checks
+and outstanding receiving outcomes; it does not replace other track statuses.
