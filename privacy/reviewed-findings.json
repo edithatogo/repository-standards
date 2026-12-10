@@ -1837,6 +1837,102 @@
         "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L29723",
         "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
       ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 165,
+      "value_sha256": "f81bdcf14cd6ac64d37fa7060cac7eb2deb3712eefc47cc93d9af5c85c586521",
+      "reason": "Categorical evidence label naming the PR200 publication receiving record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L165-L171",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 200,
+      "value_sha256": "a93b6b2bcc6df3907a13427dc73d776df1cfad0a73c6b55068b01e55e3349975",
+      "reason": "Categorical evidence label naming the T09 source-delivery completion record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L200-L206",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 207,
+      "value_sha256": "9b59d997d109bc570b3594cdb944523232bc68e6b38b693bfe197b0c6a8e2263",
+      "reason": "Categorical evidence label naming the canonical PR201 source comparison record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L207-L213",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 225,
+      "value_sha256": "cf4f1e86a58bb447aa733a701d2ac394254b76e7b776deb4f799080c9ff7c759",
+      "reason": "Categorical evidence label naming the PR195 receiving-main qualification record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L225-L231",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 308,
+      "value_sha256": "f81bdcf14cd6ac64d37fa7060cac7eb2deb3712eefc47cc93d9af5c85c586521",
+      "reason": "Categorical evidence label naming the PR200 publication receiving record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L308-L314",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 343,
+      "value_sha256": "a93b6b2bcc6df3907a13427dc73d776df1cfad0a73c6b55068b01e55e3349975",
+      "reason": "Categorical evidence label naming the T09 source-delivery completion record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L343-L349",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 350,
+      "value_sha256": "9b59d997d109bc570b3594cdb944523232bc68e6b38b693bfe197b0c6a8e2263",
+      "reason": "Categorical evidence label naming the canonical PR201 source comparison record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L350-L356",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 368,
+      "value_sha256": "cf4f1e86a58bb447aa733a701d2ac394254b76e7b776deb4f799080c9ff7c759",
+      "reason": "Categorical evidence label naming the PR195 receiving-main qualification record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L368-L374",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
     }
   ]
 }
