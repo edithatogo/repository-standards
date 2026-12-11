@@ -3,7 +3,8 @@ import io
 import json
 import unittest
 from unittest.mock import patch
-from http.client import IncompleteRead
+from http.client import HTTPException, IncompleteRead
+from urllib.error import HTTPError, URLError
 
 from free_inference import ROUTERS, BASE_URLS, Unavailable
 from free_inference_canary import (run_canary, request_payload, post_canary, MAX_RESPONSE,
@@ -204,11 +205,157 @@ class CanaryTests(unittest.TestCase):
             raise Unavailable('private raw error')
         result = run_canary('kilo', enabled=True, fetch=catalogue, send=fail)
         self.assertEqual(result['outcome'], 'held_transport_unavailable')
+        self.assertEqual(result['transport_reason'], 'unavailable')
+        self.assertIsNone(result['transport_http_status'])
         self.assertEqual(len(sent), 1)
         self.assertNotIn('private raw error', repr(result))
         for raw in (b'{"model":"x","model":"y"}', b'not-json', b' ' * (MAX_RESPONSE+1)):
             result = run_canary('kilo', enabled=True, fetch=catalogue, send=lambda *_: raw)
             self.assertEqual(result['outcome'], 'held_response_invalid')
+
+    def test_transport_failure_receipt_contains_only_finite_diagnostics(self):
+        cases = (
+            (TimeoutError('private-exception-marker'), 'timeout'),
+            (URLError(TimeoutError('private-exception-marker')), 'timeout'),
+            (URLError('private-url-marker'), 'url_error'),
+            (IncompleteRead(b'private-partial-body-marker'), 'incomplete_response'),
+            (HTTPException('private-protocol-marker'), 'http_protocol_error'),
+            (OSError('private-os-marker'), 'connection_error'),
+            (ValueError('private-value-marker'), 'invalid_response'),
+            (Unavailable('private-unavailable-marker'), 'unavailable'),
+        )
+        for error, reason in cases:
+            with self.subTest(reason=reason):
+                calls = []
+                class Opener:
+                    def open(self, request, timeout):
+                        calls.append(timeout)
+                        raise error
+                result = run_canary('kilo', enabled=True, fetch=catalogue,
+                    send=lambda provider, key: post_canary(provider, key, opener=Opener()))
+                self.assertEqual(result['outcome'], 'held_transport_unavailable')
+                self.assertEqual(result['transport_reason'], reason)
+                self.assertIsNone(result['transport_http_status'])
+                self.assertEqual(calls, [10])
+                self.assertTrue(result['request_attempted'])
+                self.assertFalse(result['inference_authorized'])
+                self.assertFalse(result['write_authorized'])
+                self.assertFalse(result['merge_authorized'])
+                self.assertNotIn('private-', json.dumps(result))
+
+    def test_http_failure_redacts_url_headers_key_body_and_message(self):
+        for status, expected in ((401, 401), (403, 403), (429, 429), (500, 500),
+                                 (True, None), (700, None), ('private-status-marker', None)):
+            with self.subTest(status=status):
+                body = io.BytesIO(b'private-body-marker')
+                error = HTTPError('https://private-url.invalid/?key=synthetic-key', status,
+                                  'private-message-marker',
+                                  {'Authorization': 'Bearer synthetic-key',
+                                   'Location': 'https://private-redirect.invalid',
+                                   'X-Private': 'private-header-marker'}, body)
+                calls = []
+                class Opener:
+                    def open(self, request, timeout):
+                        calls.append(request)
+                        raise error
+                result = run_canary('openrouter', enabled=True, key='synthetic-key', unfunded=True,
+                    fetch=catalogue,
+                    send=lambda provider, key: post_canary(provider, key, opener=Opener()))
+                self.assertEqual(result['outcome'], 'held_transport_unavailable')
+                self.assertEqual(result['transport_reason'], 'http_status')
+                self.assertEqual(result['transport_http_status'], expected)
+                self.assertTrue(body.closed)
+                self.assertEqual(len(calls), 1)
+                self.assertTrue(result['request_attempted'])
+                self.assertFalse(result['inference_authorized'])
+                self.assertFalse(result['write_authorized'])
+                self.assertFalse(result['merge_authorized'])
+                serialized = json.dumps(result)
+                self.assertNotIn('private-', serialized)
+                self.assertNotIn('synthetic-key', serialized)
+                self.assertNotIn('Authorization', serialized)
+
+    def test_native_response_failures_and_redirect_keep_single_request_bound(self):
+        for status, raw, reason in ((503, b'private-body-marker', 'http_status'),
+                                    (200, b'', 'empty_response'),
+                                    (200, b'x' * (MAX_RESPONSE + 1), 'response_too_large')):
+            with self.subTest(status=status, reason=reason):
+                calls = []
+                class Response(io.BytesIO):
+                    pass
+                class Opener:
+                    def open(self, request, timeout):
+                        calls.append(timeout)
+                        reply = Response(raw)
+                        reply.status = status
+                        return reply
+                result = run_canary('kilo', enabled=True, fetch=catalogue,
+                    send=lambda provider, key: post_canary(provider, key, opener=Opener()))
+                self.assertEqual(result['outcome'], 'held_transport_unavailable')
+                self.assertEqual(result['transport_reason'], reason)
+                self.assertEqual(result['transport_http_status'], 503 if status == 503 else None)
+                self.assertEqual(calls, [10])
+                self.assertNotIn('private-', json.dumps(result))
+        class RedirectOpener:
+            def open(self, request, timeout):
+                NoRedirect().redirect_request(request, None, 302, 'private-message-marker',
+                                              {'Location': 'https://private.invalid'},
+                                              'https://private.invalid')
+        result = run_canary('kilo', enabled=True, fetch=catalogue,
+            send=lambda provider, key: post_canary(provider, key, opener=RedirectOpener()))
+        self.assertEqual(result['outcome'], 'held_transport_unavailable')
+        self.assertEqual(result['transport_reason'], 'redirect_refused')
+        self.assertEqual(result['transport_http_status'], 302)
+        self.assertNotIn('private-', json.dumps(result))
+
+    def test_invalid_body_diagnostics_do_not_publish_raw_response(self):
+        for raw, reason in ((b'private-body-marker', 'malformed_json'),
+                            (b'[]', 'invalid_response'),
+                            (b'{"model":"x","model":"y"}', 'invalid_response'),
+                            ('private-string-marker', 'invalid_response_type'),
+                            (b'', 'empty_response'),
+                            (b'x' * (MAX_RESPONSE + 1), 'response_too_large')):
+            with self.subTest(reason=reason):
+                result = run_canary('kilo', enabled=True, fetch=catalogue, send=lambda *_: raw)
+                self.assertEqual(result['outcome'], 'held_response_invalid')
+                self.assertEqual(result['transport_reason'], reason)
+                self.assertIsNone(result['transport_http_status'])
+                self.assertTrue(result['request_attempted'])
+                self.assertFalse(result['inference_authorized'])
+                self.assertFalse(result['write_authorized'])
+                self.assertFalse(result['merge_authorized'])
+                self.assertNotIn('private-', json.dumps(result))
+
+    def test_untyped_exception_diagnostic_attributes_are_not_trusted(self):
+        error = Unavailable('private-message-marker')
+        error.reason = 'private-reason-marker'
+        error.http_status = 'private-status-marker'
+        def send(*_):
+            raise error
+        result = run_canary('kilo', enabled=True, fetch=catalogue, send=send)
+        self.assertEqual(result['transport_reason'], 'unavailable')
+        self.assertIsNone(result['transport_http_status'])
+        self.assertNotIn('private-', json.dumps(result))
+
+    def test_mutated_typed_diagnostic_is_revalidated_before_publication(self):
+        from free_inference_canary import TransportUnavailable
+        for reason, status, expected_reason, expected_status in (
+                ('private-reason-marker', 401, 'unavailable', None),
+                (['private-reason-marker'], 401, 'unavailable', None),
+                ('http_status', 'private-status-marker', 'http_status', None),
+                ('http_status', True, 'http_status', None),
+                ('http_status', 700, 'http_status', None),
+                ('timeout', 401, 'timeout', None)):
+            with self.subTest(reason=reason, status=status):
+                error = TransportUnavailable('http_status', 429)
+                error.reason, error.http_status = reason, status
+                def send(*_):
+                    raise error
+                result = run_canary('kilo', enabled=True, fetch=catalogue, send=send)
+                self.assertEqual(result['outcome'], 'held_transport_unavailable')
+                self.assertEqual(result['transport_reason'], expected_reason)
+                self.assertEqual(result['transport_http_status'], expected_status)
+                self.assertNotIn('private-', json.dumps(result))
 
     def test_native_transport_separates_credentials_and_rejects_redirect(self):
         class Response(io.BytesIO):
