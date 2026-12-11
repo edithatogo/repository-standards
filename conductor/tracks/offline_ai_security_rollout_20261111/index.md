@@ -1147,3 +1147,24 @@ ten package-version changes observed in the earlier local image. The 45
 package files are checksum-pinned, and an isolated offline install matched all
 50 expected installed versions. Fresh complete-image controls and vulnerability
 review remain necessary; the host runner is not registered by this work.
+
+The new Gitleaks source build and report-permission fixtures passed in
+[run 48886976879](https://github.com/edithatogo/repository-standards/actions/runs/48886976879).
+[Image run 48895117787](https://github.com/edithatogo/repository-standards/actions/runs/48895117787)
+passed all eight isolated controls and retained an SPDX inventory. Its all-layer
+Grype scan had three CPython matches and zero ignored matches. The exact package
+version and installed backport files were checked against the reviewed source
+hashes; all three matches are verified backports. No finding was suppressed.
+
+An independently rebuilt Apple Container image, index
+`sha256:e0ee156884f4e348a6a6a78374049d8496679f06d33d7fb90f8a05efbb0a9674`,
+passed the same eight controls, exact Gitleaks and CPython/glibc file readback,
+a separate SPDX inventory, and an all-layer scan with the same three verified
+backports and zero ignored matches. Its vendor files were compared with the
+hosted preparation and the earlier independently rebuilt PyYAML wheel proof.
+The complete offline policy then passed on CallTrack PR #242's synthetic merge
+`6c003d5e579f017c1f48368c2a88c76711e7fd61` with base
+`c4eccbe5ab43fb128a6d8b4e8c1014390d95a823`; the local scan log SHA-256 is
+`a944d368e19a26e2e69b48d738265b685deaef891b59e25000e18acd90d21a90`.
+The local consumer proof is not a GitHub job receipt. Runner registration and
+exact-run GitHub checks remain to be qualified separately.
