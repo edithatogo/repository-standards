@@ -36,6 +36,30 @@ class PilotTest(unittest.TestCase):
         self.assertEqual(receipt["repositories"], [])
         self.assertIs(receipt["write_authorized"], False)
 
+    def test_missing_optional_settings_preserves_observation_as_unverified(self):
+        repo = pilot.PILOT_REPOS[0]
+        metadata = dict(full_name=repo, private=False, visibility="public",
+                        archived=False, default_branch="main")
+        row = dict(number=1, isDraft=False, isCrossRepository=False,
+                   baseRefName="main", baseRefOid="a" * 40, headRefOid="b" * 40,
+                   labels=[], reviewDecision="", mergeable="MERGEABLE",
+                   statusCheckRollup=[{"status": "COMPLETED", "conclusion": "SUCCESS"}])
+        for state in ("CLEAN", "BEHIND"):
+            for settings in ({}, {"delete_branch_on_merge": False}, {"allow_squash_merge": True}):
+                with self.subTest(state=state, settings=settings), patch.object(
+                    pilot, "get", return_value={**metadata, **settings}
+                ), patch.object(pilot, "gh", return_value=json.dumps([
+                    {**row, "mergeStateStatus": state}
+                ]).encode()), patch.object(pilot, "inspect") as inspect:
+                    receipt = pilot.run("c" * 40, home_only=True)
+                    self.assertEqual(receipt["incomplete_repositories"], [])
+                    observed = receipt["repositories"][0]
+                    self.assertEqual(observed["repository"], repo)
+                    self.assertEqual(observed["pull_requests"][0]["exact_disposition"],
+                                     "branch_preservation_or_squash_unverified")
+                    self.assertIs(receipt["write_authorized"], False)
+                    inspect.assert_not_called()
+
     def test_stale_base_requires_no_further_reads(self):
         row = {"number": 1, "head_sha": "a" * 40, "base_sha": "b" * 40}
         with patch.object(pilot, "gh") as gh, patch.object(

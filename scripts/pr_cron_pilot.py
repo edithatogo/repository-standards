@@ -94,7 +94,7 @@ def snapshot(repo):
     for row in report["pull_requests"]:
         if row["disposition"] not in ("inspect_merge_candidate", "inspect_base_update"):
             continue
-        if meta["delete_branch_on_merge"] is not False or meta["allow_squash_merge"] is not True:
+        if meta.get("delete_branch_on_merge") is not False or meta.get("allow_squash_merge") is not True:
             row["exact_disposition"] = "branch_preservation_or_squash_unverified"
         elif remaining == 0:
             row["exact_disposition"] = "inspection_budget"

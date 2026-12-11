@@ -349,3 +349,7 @@ jobs:
           if (( prs_discovered == 0 )); then
             echo 'No open, non-draft pull requests found.'
           fi
+          if (( failed > 0 )); then
+            echo '::error::One or more PR inspections or updates failed; completed work is retained.'
+            exit 1
+          fi

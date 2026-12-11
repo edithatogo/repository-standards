@@ -260,7 +260,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         ]
         scenario, urls = scenario_for([(REPO, change, {}) for change in changes] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
     def test_nonterminal_unknown_or_malformed_ci_is_skipped(self):
@@ -272,7 +272,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         scenario, urls = scenario_for(
             [(REPO, {'statusCheckRollup': check}, {}) for check in checks] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
     def test_terminal_checks_need_not_have_passed_to_update_the_branch(self):
@@ -290,7 +290,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                     for comments in (None, {}, ['unexpected'], [{'body': 1}], [{}])]
         scenario, urls = scenario_for([(REPO, change, {}) for change in changes] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
     def test_invalid_json_and_failed_inspection_continue_to_the_next_pr(self):
@@ -298,7 +298,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         controls += [{'view_error': True}]
         scenario, urls = scenario_for([(REPO, {}, control) for control in controls] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
         self.assertIn('::warning::', result.stdout)
 
@@ -310,10 +310,21 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                             (REPO, {}, {})])
         scenario, urls = scenario_for(entries)
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(len(mutations), len(entries))
         self.assertEqual(mutations[-1], ['pr', 'update-branch', urls[-1]])
         self.assertIn('::warning::', result.stdout)
+
+    def test_failed_update_cannot_report_a_successful_run(self):
+        scenario, urls = scenario_for([(REPO, {}, {'mutation_error': True})])
+        result, _, mutations, summary = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertIn('complete=true', result.stdout)
+        self.assertIn('::error::', result.stdout)
+        self.assertIn('| Branch update requests accepted | 0 |', summary)
+        self.assertIn('| Branches updated (base ancestry observed) | 0 |', summary)
+        self.assertIn('| PR operations failed | 1 |', summary)
 
     def test_private_or_unknown_visibility_never_reveals_raw_cli_details(self):
         confidential = f'{OWNER}/confidential-repo'
@@ -375,7 +386,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         ]
         scenario, _ = scenario_for(entries)
         result, _, _, summary = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         rows = {}
         for line in summary.splitlines():
             cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
