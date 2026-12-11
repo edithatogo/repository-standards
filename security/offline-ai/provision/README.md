@@ -224,7 +224,7 @@ Continue with the existing offline Docker build and `docker/qualify_image.py`. S
 ## Gitleaks rebuild candidate
 
 The existing upstream candidate workflow has a separate bounded Gitleaks job.
-It starts from the exact upstream 8.30.1 source and a checksum-pinned Go 1.27.4
+It starts from the exact upstream 8.30.1 source and a checksum-pinned Go 1.27.5
 toolchain. The catalog binds the report-permissions patch for CVE-2026-124039
 and both versions of the patched Go file. The builder verifies the complete
 module closure and disables dependency lookup during compilation. It runs the

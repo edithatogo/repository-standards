@@ -90,8 +90,8 @@ def load_catalog():
     require(re.fullmatch(r"[0-9a-f]{40}", source["commit"]) is not None, "inputs")
     require(source["url"] == "https://codeload.github.com/gitleaks/gitleaks/tar.gz/"
             + source["commit"] and source["prefix"] == "gitleaks-" + source["commit"], "inputs")
-    require(toolchain["version"] == "go1.27.4" and toolchain["prefix"] == "go"
-            and toolchain["url"] == "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz", "inputs")
+    require(toolchain["version"] == "go1.27.5" and toolchain["prefix"] == "go"
+            and toolchain["url"] == "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz", "inputs")
     for record in (source, toolchain, source["license"]):
         require(type(record["size_bytes"]) is int and record["size_bytes"] > 0
                 and re.fullmatch(r"[0-9a-f]{64}", record["sha256"]) is not None, "inputs")
@@ -423,7 +423,7 @@ def candidate(destination, *, local_binary=None):
             receipt["last_stage"] = "toolchain"
             go = str(toolchain / "bin/go")
             actual = run([go, "version"], cwd=source, env=env, stage="toolchain", timeout=30)
-            require(actual.decode().strip() == "go version go1.27.4 linux/amd64", "toolchain")
+            require(actual.decode().strip() == "go version go1.27.5 linux/amd64", "toolchain")
             receipt["last_stage"] = "resolution"
             run([go, "get", *[x["path"] + "@" + x["after"] for x in catalog["updates"]
                              if x["requested"]]], cwd=source, env=env, stage="resolution")
@@ -456,7 +456,7 @@ def candidate(destination, *, local_binary=None):
             require(version == "8.30.1", "build")
             details = run([go, "version", "-m", str(binary)], cwd=source, env=offline,
                           stage="build", timeout=30).decode()
-            require(details.splitlines()[0].endswith(": go1.27.4"), "build")
+            require(details.splitlines()[0].endswith(": go1.27.5"), "build")
             fields = [line.strip().split("\t") for line in details.splitlines()[1:]]
             compiled = {x[1]: x[2] for x in fields if len(x) >= 3 and x[0] == "dep"}
             settings = {x[1] for x in fields if len(x) >= 2 and x[0] == "build"}
@@ -465,7 +465,7 @@ def candidate(destination, *, local_binary=None):
                     <= settings, "build")
             with binary.open("rb") as stream:
                 binary_digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            receipt["build"] = {**catalog["build"], "compiler": "go1.27.4", "flags": flags,
+            receipt["build"] = {**catalog["build"], "compiler": "go1.27.5", "flags": flags,
                                 "binary_sha256": binary_digest,
                                 "binary_size_bytes": binary.stat().st_size,
                                 "module_versions": compiled,

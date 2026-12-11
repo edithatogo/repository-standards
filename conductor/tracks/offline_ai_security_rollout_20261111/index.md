@@ -1109,3 +1109,14 @@ a canonical temporary directory fixed those affected cases. A targeted rerun
 still had five failures and 26 errors in the Linux-only image collectors, whose
 platform guard correctly rejects macOS. Preserve both logs in the local
 qualification directory and run the full suite on Linux for policy acceptance.
+
+## CallTrack scanner maintenance — 2026-12-12
+
+Chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834` owns the CallTrack-specific
+policy update in `/Users/doughnut/.codex/worktrees/calltrack-scanner-policy-20261212/repository-standards`.
+Its scope is the Gitleaks source-build catalog and checks, the associated image
+candidate and hosted-review locks, and this handoff. The native scope is an
+isolated Linux amd64 scanner build and exact-run CallTrack security checks.
+The next operation is to rebuild Gitleaks with security-fixed Go 1.27.5,
+reconcile the immutable evidence locks, and qualify the resulting image.
+Existing controls remain required; the old image is not qualified by this edit.
