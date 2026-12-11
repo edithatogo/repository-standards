@@ -1,6 +1,6 @@
 # Bounded GitHub App remediation control plane
 
-Status: **Public observation and bounded proposals running; estate credentials and remote repair/merge qualification incomplete** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-11
+Status: **Public observation and bounded proposals running; estate credentials and remote repair/merge qualification incomplete** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -23,11 +23,11 @@ Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcemen
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
 
-## Operational checkpoint — 11 December 2026
+## Operational checkpoint — 12 December 2026
 
 The deterministic controller is operating as an observer and proposal producer.
 It does not yet provide an end-to-end autonomous repair-and-merge service.
-The [public estate observation](https://github.com/edithatogo/repository-standards/actions/runs/48673425120)
+The previously verified [public estate observation](https://github.com/edithatogo/repository-standards/actions/runs/48673425120)
 classified 1,395 PRs: 289 held, 572 clear and 534 deferred. `clear` describes
 conflict status, not permission or readiness to merge; deferred work includes
 the bounded preparation budget. Retained queue history is not the current PR
@@ -35,11 +35,13 @@ denominator. The configured cron cadence is not proof of observed recurrence.
 
 | Component | Observed state | Remaining action |
 | --- | --- | --- |
-| Estate audit | [Run 48752174529](https://github.com/edithatogo/repository-standards/actions/runs/48752174529) stopped at `estate_credential_unavailable` | Configure and qualify the existing scoped `ESTATE_AUDIT_TOKEN`; obtain actual authenticated coverage |
-| Native branch updater | [Run 48635706615](https://github.com/edithatogo/repository-standards/actions/runs/48635706615) stopped because `GH_PAT` was absent, before inspecting PRs; apply was false | Qualify a credentialed dry-run, then the existing scoped commissioning controls; incomplete operations must fail the run while retaining completed work |
-| Planner evidence | [Run 48751716076, attempt 2](https://github.com/edithatogo/repository-standards/actions/runs/48751716076/attempts/2) produced its archive successfully but attestation again failed with an upstream transparency-log HTTP 500 | Recover after the provider is healthy; rerun producer and dependent signer together so archive, digest and attempt remain bound |
-| Remote transaction | [Qualification run 47647324030](https://github.com/edithatogo/repository-standards/actions/runs/47647324030) applied a synthetic candidate and verified cleanup, but the stale-ref refusal remained unclassified | Obtain actual expected-OID rejection and compensation evidence; do not accept a generic provider error as proof |
-| Model fallback | Existing deterministic-first proposal routing is implemented; live model fallback remains unadmitted | Complete the existing isolated execution, model and verification gates before using a model on eligible unresolved work |
+| Estate audit | [Receiving run 48775779165](https://github.com/edithatogo/repository-standards/actions/runs/48775779165) passed source validation but collection stopped at `estate_credential_unavailable` | Install and qualify the [scoped read-only App](../../../docs/estate-audit-app-setup.md) received in #411, or the existing audit token; obtain actual authenticated coverage |
+| Native branch updater | [Run 48760882539](https://github.com/edithatogo/repository-standards/actions/runs/48760882539) stopped because `GH_PAT` was absent, before inspecting PRs; apply was false | Qualify a credentialed dry-run, then a single-PR native update with its expected head; a repository-wide canary cannot establish that only the intended PR is changed |
+| Planner evidence | [Receiving planner and attestation 48778952233](https://github.com/edithatogo/repository-standards/actions/runs/48778952233) and [snapshot 48779012266](https://github.com/edithatogo/repository-standards/actions/runs/48779012266) succeeded on `fa22732357e6e796e1f925867268856ea3a0369f` | Earlier transparency-log failures did not recur on this reception; this establishes signed snapshot execution, not production persistence or write authority |
+| Public PR pilot | [Run 48777866964](https://github.com/edithatogo/repository-standards/actions/runs/48777866964) verified safe merge settings with the existing read-only token during #412 qualification; changed target state remained held | Scheduled pilot runs still numbered zero at 00:18 Brisbane on 12 December; enabled configuration and manual execution do not establish recurrence |
+| Reconciliation wakeups | [Run 48779747356](https://github.com/edithatogo/repository-standards/actions/runs/48779747356) failed before creating jobs because GitHub's default public-repository event policy blocks `pull_request_target`; [workflow-run wakeup 48778811964](https://github.com/edithatogo/repository-standards/actions/runs/48778811964) succeeded on trusted default-main source | Remove the redundant blocked trigger from the central caller and future generated callers; retain completed-CI, push, schedule and manual wakeups without changing the provider policy |
+| Remote transaction | [Qualification run 48777136569](https://github.com/edithatogo/repository-standards/actions/runs/48777136569) applied a synthetic candidate and verified cleanup, but the stale-ref refusal remained unclassified | Obtain actual expected-OID rejection and compensation evidence; do not accept a generic provider error as proof |
+| Model fallback | [Kilo run 48779448446](https://github.com/edithatogo/repository-standards/actions/runs/48779448446) observed a zero-cost response but held before candidate/oracle evaluation; OpenRouter preflight failed the free-tier prerequisite | Use the existing [F06 commissioning record](../frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md); response diagnostics and source tests do not admit a production model |
 
 Existing native dependency automation is a separate working capability:
 [Renovate PR #366](https://github.com/edithatogo/repository-standards/pull/366)
@@ -48,9 +50,22 @@ PR repair or custom-controller merge execution. The updater only refreshes
 eligible behind branches whose native auto-merge is already enabled.
 
 The missing credentials are configuration blockers. Repeatedly rerunning those
-workflows without correcting their configuration will not repair them. No
-credential value is recorded here. Existing protections, zero mandatory human
+workflows without correcting their configuration will not repair them. The
+latest repository-wide scheduled run remained 48760882539 at 20:09 Brisbane on
+11 December when checked at 00:18 on 12 December; no cause for the gap is
+established. Do not rewrite cron or add a second scheduler on that evidence.
+No credential value is recorded here. Existing protections, zero mandatory human
 approvals, deterministic-first routing and separate consumer gates remain.
+
+GitHub's [default event policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
+is the observed cause of the PR-target startup failures, not the unexplained
+scheduled-run gap. The existing `workflow_run` route already works with its
+read-only token and never consumes triggering-run code or artifacts. Direct
+PR open/edit/label/close events will not wake this observer; conflicted PRs with
+no completed CI need a target push, schedule or manual run. Existing consumer
+callers need their own normal pinned delivery; changing the renderer is not an
+estate rollout. Keep the legacy parser support for callers still using the old
+trigger, and do not substitute PR-merge source for trusted central code.
 
 ## Current working increment — 3 December 2026
 

@@ -50,6 +50,13 @@ or PR count cap and no Search API result ceiling. Each repository's full PR list
 is collected before updating branches so this workflow's own auto-merges cannot
 shift the remaining pagination offsets.
 
+Manual runs can select one owned `repository` and optionally one `pull_request`
+number. A PR number always requires its repository. The workflow finishes listing
+that repository before selecting the exact PR; it never substitutes an eligible
+neighbor when the selected PR is missing, closed or draft. Duplicate appearances
+of the selected URL are processed once. An optional `expected_head` must be a
+40-character lowercase commit SHA paired with that repository and PR.
+
 The workflow rechecks that each PR is open and not a draft, with auto-merge
 already enabled, `MERGEABLE` mergeability and `BEHIND` merge state. Check runs
 must be `COMPLETED`; legacy statuses must be `SUCCESS`, `FAILURE` or `ERROR`.
@@ -89,6 +96,9 @@ storage and shared-controller integration remain separate F01/F03/F07 work.
 Public PRs are logged by URL; private or unverified repository identities use a
 stable redacted PR identifier (the first 12 characters of the PR URL's SHA-256).
 Raw CLI output is suppressed so public logs do not disclose private PR details.
+Dispatch selectors are read from `GITHUB_EVENT_PATH` rather than placed in the
+step's rendered environment preamble; private repository names and expected
+head values are not printed by the workflow.
 
 Offline regression tests exercise the workflow with a simulated GitHub CLI:
 
@@ -99,14 +109,49 @@ PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_auto_u
 **Commissioning defaults to dry-run.** Scheduled and manual runs do not mutate
 PRs unless explicitly enabled. First qualify a read-only run and check complete
 coverage, failures and private check visibility. Use the optional `repository`
-input for a single owned repository. Once the applicable credential and scoped
-native-write qualification is approved, set the repository Actions variable
-`PR_BRANCH_UPDATE_MODE` to `canary` for manual scoped apply only. Dispatch with
-the owned `repository` and `apply=true` inputs. Set the variable to `apply` only
-after rollout acceptance to enable scheduled estate updates. Remove the variable
-to return to dry-run. These controls do not authorize custom conflict repair or
-override existing protections; keep the PAT restricted to trusted workflow
-execution.
+input for one owned repository, or pair it with `pull_request` for a single-PR
+dry-run. For an otherwise eligible PR, supplying `expected_head` also checks that
+the observed PR head matches the selected commit; a mismatch fails without a
+mutation.
+
+Once the applicable credential and scoped native-write qualification is
+approved, set the repository Actions variable `PR_BRANCH_UPDATE_MODE` to
+`canary`. A manual canary write requires all four inputs: `repository`,
+`pull_request`, `expected_head` and `apply=true`. The selected PR must still pass
+every existing eligibility and check-state gate. Canary writes use only the
+native merge-based update route, whose `expected_head_sha` rejects a moved head
+atomically. Dependabot comment and Renovate CLI-rebase routes remain held in
+canary mode because those existing commands cannot bind the operator's expected
+head in the same way. A failed or ambiguous request is not retried.
+A canary apply run fails unless exactly one native update is accepted and its
+changed head is observed to contain the inspected base. An ineligible target,
+zero operation or accepted update still awaiting ancestry confirmation does not
+qualify commissioning. The counts remain visible; no second write is attempted.
+
+| Commissioning mode | Scheduled run | Manual run with `apply=true` |
+| --- | --- | --- |
+| Variable absent or unrecognized | Dry-run | Refused |
+| `canary` | Dry-run | One selected PR and expected head; native update route only |
+| `apply` | Estate apply | Owned repository required; optional single-PR selector |
+
+Using reviewed values in `TARGET_REPOSITORY`, `PR_NUMBER` and
+`EXPECTED_HEAD_SHA`, request the bounded canary with:
+
+```sh
+gh workflow run auto-update-prs.yml --repo edithatogo/repository-standards \
+  -f repository="$TARGET_REPOSITORY" \
+  -f pull_request="$PR_NUMBER" \
+  -f expected_head="$EXPECTED_HEAD_SHA" \
+  -f apply=true
+```
+
+Set the variable to `apply` only after rollout acceptance to enable scheduled
+estate updates, including the established bot routes. Remove it to return to
+dry-run. A canary source test or accepted native update is not general rollout,
+CI success, auto-merge enrollment or custom conflict-repair authorization.
+Existing protections prevail; keep the PAT restricted to trusted workflow
+execution. Source qualification does not configure the missing `GH_PAT` secret
+or perform a live write.
 
 Once the workflow is on the default branch, trigger a read-only run through
 **Actions → Auto-Update PR Branches → Run workflow**, or run:

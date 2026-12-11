@@ -11,6 +11,17 @@ on:
         description: Optional owned owner/repo for a scoped sweep
         type: string
         required: false
+        default: ''
+      pull_request:
+        description: Optional PR number within repository; required for canary apply
+        type: string
+        required: false
+        default: ''
+      expected_head:
+        description: Expected PR head SHA; required for canary apply
+        type: string
+        required: false
+        default: ''
       apply:
         description: Request scoped updates after commissioning
         type: boolean
@@ -34,9 +45,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           PR_OWNER: ${{ github.repository_owner }}
-          PR_SCOPE: ${{ inputs.repository || '' }}
           PR_APPLY_REQUESTED: ${{ inputs.apply == true }}
-          PR_APPLY: ${{ (github.event_name == 'schedule' && vars.PR_BRANCH_UPDATE_MODE == 'apply') || (github.event_name == 'workflow_dispatch' && inputs.apply && inputs.repository != '' && (vars.PR_BRANCH_UPDATE_MODE == 'canary' || vars.PR_BRANCH_UPDATE_MODE == 'apply')) }}
+          PR_UPDATE_MODE: ${{ vars.PR_BRANCH_UPDATE_MODE || '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -53,7 +63,9 @@ jobs:
           pending=0
           requested=0
           apply=false
-          if [[ "${PR_APPLY:-false}" == true ]]; then apply=true; fi
+          PR_SCOPE=''
+          PR_NUMBER=''
+          PR_EXPECTED_HEAD=''
           skipped=0
           failed=0
           listing_failures=0
@@ -67,7 +79,10 @@ jobs:
               {
                 echo '## Auto-Update PR Branches'
                 echo
-                echo "Mode: $([[ "$apply" == true ]] && echo apply || echo dry-run). Scope: $([[ -n "${PR_SCOPE:-}" ]] && echo single-repository || echo estate)."
+                local scope_label=estate
+                if [[ -n "$PR_NUMBER" ]]; then scope_label=single-PR
+                elif [[ -n "$PR_SCOPE" ]]; then scope_label=single-repository; fi
+                echo "Mode: $([[ "$apply" == true ]] && echo apply || echo dry-run). Scope: $scope_label."
                 if [[ "$complete" == true && "$inspection_failures" == 0 ]]; then
                   echo 'Coverage: enumeration and PR inspection complete within the selected scope visible to GH_PAT.'
                 elif [[ "$complete" == true ]]; then
@@ -105,8 +120,44 @@ jobs:
             exit 1
           fi
 
+          # Read private selectors from the native event file, not the step's
+          # rendered env preamble. Reject malformed inputs before any API call.
+          if [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]]; then
+            if ! selection=$(jq -ce '
+              def field($name; $limit):
+                (if has($name) then .[$name] else "" end)
+                | if type == "string" and length <= $limit
+                    and (test("[[:cntrl:]]") | not)
+                  then . else error("Invalid dispatch field") end;
+              .inputs | if type != "object" then error("Invalid dispatch inputs")
+              else {repository: field("repository"; 256),
+                    pull_request: field("pull_request"; 19),
+                    expected_head: field("expected_head"; 40)} end
+            ' "${GITHUB_EVENT_PATH:-}" 2>/dev/null); then
+              echo '::error::Invalid dispatch selection; no PRs were updated.'
+              exit 1
+            fi
+            PR_SCOPE=$(jq -r '.repository' <<< "$selection")
+            PR_NUMBER=$(jq -r '.pull_request' <<< "$selection")
+            PR_EXPECTED_HEAD=$(jq -r '.expected_head' <<< "$selection")
+          fi
+          if [[ -n "$PR_NUMBER" && ( -z "$PR_SCOPE" || ! "$PR_NUMBER" =~ ^[1-9][0-9]{0,18}$ ) ]]; then
+            echo '::error::A PR selector requires an owned repository and a positive PR number.'
+            exit 1
+          fi
+          if [[ -n "$PR_EXPECTED_HEAD" && ( -z "$PR_NUMBER" || ! "$PR_EXPECTED_HEAD" =~ ^[0-9a-f]{40}$ ) ]]; then
+            echo '::error::An expected head requires a scoped PR and an exact commit SHA.'
+            exit 1
+          fi
+          if [[ "${GITHUB_EVENT_NAME:-}" == schedule && "${PR_UPDATE_MODE:-}" == apply ]]; then
+            apply=true
+          elif [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch && "${PR_APPLY_REQUESTED:-false}" == true && -n "$PR_SCOPE" ]]; then
+            if [[ "${PR_UPDATE_MODE:-}" == apply || ( "${PR_UPDATE_MODE:-}" == canary && -n "$PR_NUMBER" && -n "$PR_EXPECTED_HEAD" ) ]]; then
+              apply=true
+            fi
+          fi
           if [[ "${PR_APPLY_REQUESTED:-false}" == true && "$apply" != true ]]; then
-            echo '::error::Scoped apply requires an owned repository input and the commissioning variable.'
+            echo '::error::Scoped apply requires the commissioning variable; canary apply also requires one PR and its expected head.'
             exit 1
           fi
 
@@ -194,6 +245,18 @@ jobs:
               continue
             fi
             repositories_scanned=$((repositories_scanned + 1))
+            if [[ -n "$PR_NUMBER" ]]; then
+              target_url="https://github.com/$repository/pull/$PR_NUMBER"
+              if ! pr_urls=$(jq -Rrs --arg target "${target_url,,}" '
+                split("\n") | map(select(ascii_downcase == $target))
+                | unique_by(ascii_downcase) | .[]
+              ' <<< "$pr_urls" 2>/dev/null) || [[ -z "$pr_urls" ]]; then
+                inspection_failures=$((inspection_failures + 1))
+                failed=$((failed + 1))
+                echo "::warning::HOLD $repository_label: selected open, non-draft PR was not observed; no other PR selected."
+                continue
+              fi
+            fi
             if [[ -z "$pr_urls" ]]; then
               continue
             fi
@@ -272,13 +335,25 @@ jobs:
                 echo "SKIP $pr_label: ${decision#skip:}."
                 continue
               fi
+              old_head=$(jq -r '.headRefOid' <<< "$pr")
+              if [[ -n "$PR_EXPECTED_HEAD" && "$old_head" != "$PR_EXPECTED_HEAD" ]]; then
+                skipped=$((skipped + 1))
+                failed=$((failed + 1))
+                echo "::warning::HOLD $pr_label: selected PR head changed."
+                continue
+              fi
+              if [[ "$apply" == true && "${PR_UPDATE_MODE:-}" == canary && "$decision" != merge ]]; then
+                skipped=$((skipped + 1))
+                failed=$((failed + 1))
+                echo "::warning::HOLD $pr_label: canary route lacks atomic expected-head enforcement."
+                continue
+              fi
               planned=$((planned + 1))
               if [[ "$apply" != true ]]; then
                 echo "WOULD UPDATE $pr_label: $decision."
                 continue
               fi
 
-              old_head=$(jq -r '.headRefOid' <<< "$pr")
               old_base=$(jq -r '.baseRefOid' <<< "$pr")
               sleep 1
               case "$decision" in
@@ -348,6 +423,11 @@ jobs:
           fi
           if (( prs_discovered == 0 )); then
             echo 'No open, non-draft pull requests found.'
+          fi
+          if [[ "$apply" == true && "${PR_UPDATE_MODE:-}" == canary ]] &&
+            (( accepted != 1 || updated != 1 || pending != 0 || requested != 0 )); then
+            echo '::error::Canary qualification held: exactly one confirmed native update is required.'
+            exit 1
           fi
           if (( failed > 0 )); then
             echo '::error::One or more PR inspections or updates failed; completed work is retained.'

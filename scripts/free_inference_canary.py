@@ -244,26 +244,50 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
             return result('held_token_accounting')
         report.update(zip(('prompt_tokens', 'completion_tokens', 'total_tokens'), counts, strict=True))
         choices = data.get('choices')
+        report['response_finish_reason'] = 'unavailable'
         if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
+            report['answer_validation'] = 'invalid_choices'
             return result('held_answer_invalid')
         choice = choices[0]
+        finish = choice.get('finish_reason')
+        if 'finish_reason' in choice:
+            # Provider text is untrusted; retain only this fixed vocabulary.
+            report['response_finish_reason'] = (
+                finish if isinstance(finish, str) and finish in ('stop', 'length')
+                else 'other' if isinstance(finish, str) else 'invalid')
         message = choice.get('message')
-        if (choice.get('finish_reason') != 'stop' or not isinstance(message, dict)
-                or message.get('role') != 'assistant' or message.get('tool_calls')
-                or message.get('function_call') or not isinstance(message.get('content'), str)):
+        if finish != 'stop':
+            invalid = 'finish_not_stop'
+        elif not isinstance(message, dict):
+            invalid = 'invalid_message'
+        elif message.get('role') != 'assistant':
+            invalid = 'invalid_role'
+        elif message.get('tool_calls') or message.get('function_call'):
+            invalid = 'tool_call_present'
+        elif not isinstance(message.get('content'), str):
+            invalid = 'invalid_content'
+        else:
+            invalid = None
+        if invalid is not None:
+            report['answer_validation'] = invalid
             return result('held_answer_invalid')
         if scenario == 'arithmetic':
             if message['content'].strip() != '42':
+                report['answer_validation'] = 'arithmetic_mismatch'
                 return result('held_answer_invalid')
         else:
             from decision_conflict_cohort import _oracle
+            # Record the attempted validation stage; existing outcomes report failure.
+            report['answer_validation'] = 'conflict_json'
             proposal = json.loads(message['content'], object_pairs_hook=unique, parse_constant=_reject_constant)
+            report['answer_validation'] = 'conflict_oracle'
             passed = _oracle(source, proposal, expected)
             report['candidate_binding_validated'] = True
             if not passed:
                 return result('held_candidate_oracle')
             report['independent_oracle_passed'] = True
         report['answer_validated'] = True
+        report['answer_validation'] = 'validated'
         return result('validated_synthetic' if scenario == 'arithmetic' else 'validated_synthetic_conflict')
     except json.JSONDecodeError:
         report.update(transport_diagnostic('malformed_json'))
