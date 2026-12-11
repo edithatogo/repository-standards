@@ -68,8 +68,11 @@ Runs cannot overlap, stop after ten minutes, and log each update method or skip
 reason. Jobs run only in this repository on the default branch. Native API
 calls have a 45-second timeout, a 50-request quota preflight and stop on explicit
 rate-limit responses; ambiguous writes are never automatically retried. Malformed metadata and individual inspection, comment or update failures
-warn and continue with the next PR. A missing token or failed repository inventory
-fails the run. A failed PR-list page discards that repository's partial list,
+warn and continue with the next PR, then fail the run after the sweep while
+retaining completed updates. Enumeration can be complete even when inspections
+or updates failed. Accepted updates still awaiting confirmation remain pending
+and do not by themselves fail the run. A missing token or failed repository
+inventory fails the run. A failed PR-list page discards that repository's partial list,
 continues with other repositories, and marks the sweep incomplete with a failed
 run. No matching PRs is a successful no-op.
 
