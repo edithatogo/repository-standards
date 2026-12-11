@@ -1137,3 +1137,13 @@ four changed GitHub-generated CPython patch archives. The downloaded patches
 were applied to the unchanged, hash-verified Wolfi package inputs; each result
 matched its already reviewed output hash. Only the archive hashes were refreshed.
 The patched interpreter and complete scanner image still require a fresh run.
+
+The hosted all-layer scan then reported 127 matches with zero ignored. The
+image was not qualified: its old Wolfi package inventory and older Promptfoo
+and filelock locks differed from the previously reviewed local candidate.
+The scanner preparation locks now receive the exact reviewed inputs from
+`67f55932e99e5c3e4efbf33a352cc93806540aaa`; the Wolfi inventory receives the
+ten package-version changes observed in the earlier local image. The 45
+package files are checksum-pinned, and an isolated offline install matched all
+50 expected installed versions. Fresh complete-image controls and vulnerability
+review remain necessary; the host runner is not registered by this work.

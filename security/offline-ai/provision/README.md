@@ -37,7 +37,7 @@ the committed approved locks and rejects missing or changed input bytes.
 ## Execute
 
 Use a clean checkout of the exact policy commit on an isolated Linux x64 host
-with Docker, Python 3.15.2, Node 24.22.1, uv 0.13.8 and sufficient
+with Docker, Python 3.15.2, Node 24.22.3, uv 0.13.8 and sufficient
 disk space.
 The local Docker daemon must enforce cgroup v2 memory, process and CPU limits.
 Port 80 on host loopback must be available for the temporary local registry.

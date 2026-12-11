@@ -54,14 +54,14 @@
     }
   },
   "policy_inputs": {
-    "privacy/requirements.lock": "7c40a1210834013a3cfabf36ddf355671313f6a5a3da59afc8d6755947a0d3f4",
+    "privacy/requirements.lock": "ef97c7145cabfe4fc1c9b170e885fd4aab58adc6648e0ca5b40ca5e6523f8cd1",
     "privacy/build-requirements.lock": "ce050323fbcce580de7c1bf25e4ac88833aaec79789cbeeb8460ee037d523cef",
     "scripts/build_privacy_wheels.py": "150e7a72bbcd00215a0b26e5a5fa5020f467e72e98b0819fa836b4401426987c",
     "scripts/install_gitleaks.py": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
-    "security/offline-ai/provision/promptfoo/package.json": "57619aa529d4e5d3d2bb8589b21f74558fad323c469384dfb6714ebd6141365e",
+    "security/offline-ai/provision/promptfoo/package.json": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
     "security/offline-ai/provision/requirements.extra.lock": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
-    "security/offline-ai/provision/promptfoo/package-lock.json": "28794c2307783f00db6d389b1a89824f0f1f4ca38f70e4a27a4c9aa24132447b",
-    "security/offline-ai/provision/dependency-review.json": "b78adc58c61f5aa2eb56ddeb1dd62688e69800f7959f3f828420c1cef02a3197",
+    "security/offline-ai/provision/promptfoo/package-lock.json": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
+    "security/offline-ai/provision/dependency-review.json": "fe5eca1d3a51ee3e91c4e0dcbdbc4ffe2ec74f7655bbf060a77ca3cb8063b4a1",
     "privacy/licenses/presidio-MIT.txt": "f3e86ee59a49bcfb0d9a9547484d55224ea7b2d04f95b1947b4d18d17f6de535"
   },
   "qualification": {

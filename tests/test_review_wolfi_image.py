@@ -73,7 +73,7 @@ class WolfiReviewTests(unittest.TestCase):
     def test_only_verified_exact_package_findings_are_resolved(self):
         catalog = json.loads(REVIEW.CPYTHON.read_bytes())
         match = {
-            "vulnerability": {"id": "CVE-2026-103995", "severity": "Low"},
+            "vulnerability": {"id": "CVE-2026-115559", "severity": "Medium"},
             "artifact": {"name": "python-3.15", "version": catalog["package_version"]},
         }
         self.write_scan([match])
