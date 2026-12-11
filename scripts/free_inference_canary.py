@@ -5,6 +5,7 @@ import json
 import os
 import re
 import signal
+import subprocess
 from decimal import Decimal, InvalidOperation
 from http.client import HTTPException
 from urllib.error import HTTPError
@@ -18,8 +19,35 @@ MAX_TOKENS = 64
 PROMPT = 'Return only the integer result of 17 + 25.'
 
 
-def request_payload(provider):
-    payload = {'model': ROUTERS[provider], 'messages': [{'role': 'user', 'content': PROMPT}],
+def _conflict_source():
+    from decision_conflict_cohort import FIXTURES, _inputs
+    family, ancestor, head, base, rule, _proposals, expected = FIXTURES[0]
+    if family != 'features':
+        raise ValueError('fixture_changed')
+    source = _inputs(*({'value': value} for value in (ancestor, head, base)))
+    prompt = ('Resolve this fixed synthetic JSON conflict. Return only the resolved JSON object, '
+              'without Markdown, commands, or explanation. Trusted requirement: ' + rule + '\n' +
+              '\n'.join(role + ': ' + source[role].decode('ascii').strip()
+                        for role in ('ancestor', 'head', 'base')))
+    return source, {'value': expected}, prompt
+
+
+def conflict_fixture():
+    """Replay existing native/structural controls before any provider operation."""
+    from decision_conflict_cohort import build_cohort, SEMANTIC
+    cohort = build_cohort()
+    residual = cohort['native_dispositions']['features']
+    if residual not in SEMANTIC:
+        raise ValueError('fixture_not_residual')
+    source, expected, _prompt = _conflict_source()
+    return source, expected, cohort['controls'], residual, cohort['fixture_sha256']
+
+
+def request_payload(provider, scenario='arithmetic'):
+    if scenario not in ('arithmetic', 'conflict'):
+        raise Unavailable()
+    prompt = PROMPT if scenario == 'arithmetic' else _conflict_source()[2]
+    payload = {'model': ROUTERS[provider], 'messages': [{'role': 'user', 'content': prompt}],
                'max_tokens': MAX_TOKENS, 'stream': False}
     if provider == 'openrouter':
         payload.update(provider={'max_price': dict(prompt=0, completion=0, request=0, image=0),
@@ -39,16 +67,7 @@ class NoRedirect(HTTPRedirectHandler):
         raise Unavailable()
 
 
-def post_canary(provider, key, *, opener=None):
-    """Only the fixed payload and endpoint are selectable, with no proxy or redirect."""
-    if not credential_ok(provider, key):
-        raise Unavailable()
-    headers = {'Content-Type': 'application/json', 'Accept': 'application/json',
-               'Accept-Encoding': 'identity'}
-    if provider == 'openrouter':
-        headers['Authorization'] = 'Bearer ' + key
-    request = Request(BASE_URLS[provider] + '/chat/completions',
-                      data=json.dumps(request_payload(provider)).encode(), headers=headers, method='POST')
+def _request(request, opener):
     try:
         with (opener or build_opener(ProxyHandler({}), NoRedirect())).open(request, timeout=10) as response:
             if response.status != 200:
@@ -64,8 +83,64 @@ def post_canary(provider, key, *, opener=None):
         raise Unavailable() from None
 
 
+def get_key_metadata(key, *, opener=None):
+    """One fixed authenticated GET; callers must not retain its raw response."""
+    if not credential_ok('openrouter', key):
+        raise Unavailable()
+    request = Request(BASE_URLS['openrouter'] + '/key', method='GET', headers={
+        'Authorization': 'Bearer ' + key, 'Accept': 'application/json', 'Accept-Encoding': 'identity'})
+    return _request(request, opener)
+
+
+def key_preflight(key, *, fetch=get_key_metadata):
+    """Project live key metadata to booleans; never attest BYOK or auto-top-up settings."""
+    result = dict.fromkeys(('metadata_observed', 'free_tier_observed',
+                           'non_management_key_observed', 'zero_recorded_spend',
+                           'zero_recorded_byok', 'free_request_available', 'eligible'), False)
+    if not credential_ok('openrouter', key):
+        return result
+    try:
+        raw = fetch(key)
+        if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_RESPONSE:
+            return result
+        value = json.loads(raw, object_pairs_hook=unique, parse_float=Decimal,
+                           parse_constant=_reject_constant)
+        data = value.get('data') if isinstance(value, dict) else None
+        if not isinstance(data, dict):
+            return result
+        result.update(metadata_observed=True,
+                      free_tier_observed=data.get('is_free_tier') is True,
+                      non_management_key_observed=data.get('is_management_key') is False,
+                      zero_recorded_spend=zero(data.get('usage')),
+                      zero_recorded_byok=zero(data.get('byok_usage')))
+        quota = data.get('free_model_daily_requests')
+        if isinstance(quota, dict):
+            used, limit, remaining = (quota.get(k) for k in ('used', 'limit', 'remaining'))
+            result['free_request_available'] = (
+                all(type(n) is int and 0 <= n <= 1_000_000 for n in (used, limit, remaining))
+                and remaining > 0 and used + remaining == limit)
+        result['eligible'] = all(value for key, value in result.items() if key != 'eligible')
+    except (ValueError, OSError, RecursionError, TypeError, InvalidOperation):
+        pass
+    return result
+
+
+def post_canary(provider, key, *, opener=None, scenario='arithmetic'):
+    """Only fixed synthetic payloads and endpoint, with no proxy or redirect."""
+    if not credential_ok(provider, key):
+        raise Unavailable()
+    headers = {'Content-Type': 'application/json', 'Accept': 'application/json',
+               'Accept-Encoding': 'identity'}
+    if provider == 'openrouter':
+        headers['Authorization'] = 'Bearer ' + key
+    request = Request(BASE_URLS[provider] + '/chat/completions',
+                      data=json.dumps(request_payload(provider, scenario)).encode(),
+                      headers=headers, method='POST')
+    return _request(request, opener)
+
+
 def run_canary(provider, *, enabled=False, key=None, unfunded=False,
-               fetch=fetch_catalogue, send=post_canary):
+               fetch=fetch_catalogue, send=post_canary, scenario='arithmetic'):
     report = {'schema_version': 1, 'scope': 'fixed_synthetic_arithmetic_only',
               'request_attempted': False, 'zero_cost_observed': False, 'answer_validated': False,
               'inference_authorized': False, 'write_authorized': False, 'merge_authorized': False}
@@ -73,11 +148,19 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
     def result(outcome):
         return {**report, 'outcome': outcome}
 
-    if enabled is not True or provider not in ROUTERS:
+    if enabled is not True or provider not in ROUTERS or scenario not in ('arithmetic', 'conflict'):
         return result('held_disabled_or_unknown_provider')
     report['provider'] = provider
     if not credential_ok(provider, key) or (provider == 'openrouter' and unfunded is not True):
         return result('held_credential_or_spend_precondition')
+    if scenario == 'conflict':
+        report.update(scope='fixed_synthetic_conflict_only', candidate_binding_validated=False,
+                      independent_oracle_passed=False)
+        try:
+            source, expected, controls, residual, digest = conflict_fixture()
+            report.update(deterministic_controls=controls, residual_reason=residual, fixture_sha256=digest)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            return result('held_deterministic_fixture')
     try:
         rows = _rows(fetch(provider))
         candidates = _free_candidates(rows, 4096)
@@ -87,7 +170,7 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
         return result('held_catalogue_unavailable')
     report['request_attempted'] = True
     try:
-        raw = send(provider, key)
+        raw = send(provider, key) if scenario == 'arithmetic' else send(provider, key, scenario=scenario)
     except (ValueError, OSError):
         return result('held_transport_unavailable')
     try:
@@ -120,11 +203,21 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
         message = choice.get('message')
         if (choice.get('finish_reason') != 'stop' or not isinstance(message, dict)
                 or message.get('role') != 'assistant' or message.get('tool_calls')
-                or message.get('function_call') or not isinstance(message.get('content'), str)
-                or message['content'].strip() != '42'):
+                or message.get('function_call') or not isinstance(message.get('content'), str)):
             return result('held_answer_invalid')
+        if scenario == 'arithmetic':
+            if message['content'].strip() != '42':
+                return result('held_answer_invalid')
+        else:
+            from decision_conflict_cohort import _oracle
+            proposal = json.loads(message['content'], object_pairs_hook=unique, parse_constant=_reject_constant)
+            passed = _oracle(source, proposal, expected)
+            report['candidate_binding_validated'] = True
+            if not passed:
+                return result('held_candidate_oracle')
+            report['independent_oracle_passed'] = True
         report['answer_validated'] = True
-        return result('validated_synthetic')
+        return result('validated_synthetic' if scenario == 'arithmetic' else 'validated_synthetic_conflict')
     except (ValueError, InvalidOperation, RecursionError, TypeError):
         return result('held_response_invalid')
 
@@ -139,6 +232,7 @@ def allowed_context(env):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--provider', choices=tuple(ROUTERS), required=True)
+    parser.add_argument('--scenario', choices=('arithmetic', 'conflict', 'preflight'), default='arithmetic')
     args = parser.parse_args(argv)
 
     def deadline(_signum, _frame):
@@ -148,9 +242,21 @@ def main(argv=None):
     previous = signal.signal(signal.SIGALRM, deadline)
     signal.alarm(40)
     try:
-        report = run_canary(args.provider, enabled=allowed_context(os.environ),
-                            key=os.environ.get('OPENROUTER_API_KEY') or None,
-                            unfunded=os.environ.get('MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED') == 'true')
+        enabled = allowed_context(os.environ)
+        key = os.environ.get('OPENROUTER_API_KEY') or None
+        preflight = key_preflight(key) if enabled and args.provider == 'openrouter' else None
+        if args.scenario == 'preflight':
+            report = {'schema_version': 1, 'scope': 'credential_metadata_only',
+                      'request_attempted': False, 'inference_authorized': False,
+                      'write_authorized': False, 'merge_authorized': False,
+                      'outcome': 'validated_credential_metadata' if preflight and preflight['eligible']
+                      else 'held_credential_metadata'}
+        else:
+            report = run_canary(args.provider, enabled=enabled, key=key, scenario=args.scenario,
+                               unfunded=(os.environ.get('MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED') == 'true'
+                                         and preflight is not None and preflight['eligible']))
+        if preflight is not None:
+            report['credential_preflight'] = preflight
     except Unavailable:
         # A deadline outside the transport handler cannot establish delivery.
         report = {'schema_version': 1, 'scope': 'fixed_synthetic_arithmetic_only',
@@ -161,7 +267,8 @@ def main(argv=None):
         signal.alarm(0)
         signal.signal(signal.SIGALRM, previous)
     print(json.dumps(report, sort_keys=True, indent=2))
-    return 0 if report['outcome'] == 'validated_synthetic' else 2
+    return 0 if report['outcome'] in ('validated_synthetic', 'validated_synthetic_conflict',
+                                    'validated_credential_metadata') else 2
 
 
 if __name__ == '__main__':
