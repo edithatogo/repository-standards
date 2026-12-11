@@ -132,23 +132,26 @@ The original #295 policy, privacy and Actions security workflows passed. Unavail
 
 ## Current commissioning checkpoint — 12 December 2026
 
-Received [#410](https://github.com/edithatogo/repository-standards/pull/410) at
-`2a076ac1dcff55b7c93ff773a81590204bb0f61d`. The integrated PR policy run
-[48776195115](https://github.com/edithatogo/repository-standards/actions/runs/48776195115)
-executed 2,167 tests: 2,122 passed, 45 optional-tool skips, zero failures.
+Received [#414](https://github.com/edithatogo/repository-standards/pull/414) at
+`3992143597183b232fa9f3ab74c5750543e73adc`. Its final PR policy run
+[48804555377](https://github.com/edithatogo/repository-standards/actions/runs/48804555377)
+executed 2,189 tests: 2,144 passed, 45 optional-tool skips, zero failures.
 All four CodeQL analyses, privacy/secrets, Actions lint, synthetic repair,
 transaction boundary tests and live public discovery passed. The earlier
 mixed-batch failure did not recur; its underlying cause remains unproved.
 
-That received main was used for two manual, first-attempt runs at
-21:53 Brisbane time. The enable variable was explicitly set for commissioning;
-the OpenRouter unfunded-account attestation remained unset.
+The earlier #410 main `2a076ac1dcff55b7c93ff773a81590204bb0f61d` was
+used for the first two manual, first-attempt runs at 21:53 Brisbane on
+11 December. Later changed-source runs are identified separately below.
+The enable variable was explicitly set for commissioning; the OpenRouter
+unfunded-account attestation remained unset.
 
 | Run | Actual result | Interpretation |
 | --- | --- | --- |
 | [Kilo conflict 48777208174](https://github.com/edithatogo/repository-standards/actions/runs/48777208174) | `held_transport_unavailable`; one request attempted | Native and structural controls passed; protected and malformed inputs were refused. The fixed semantic residual reached the provider request, but there is no validated model answer, observed cost, binding or independent-oracle pass. |
 | [OpenRouter preflight 48777256744](https://github.com/edithatogo/repository-standards/actions/runs/48777256744) | `held_credential_metadata`; no inference request | Authenticated metadata was observed. Non-management key, zero recorded spend/BYOK and available free-request quota were observed; `free_tier_observed` was false. The existing key does not satisfy this canary's strict free-account condition. |
 | [Kilo conflict 48779448446](https://github.com/edithatogo/repository-standards/actions/runs/48779448446) | `held_answer_invalid`; one request attempted on `fa22732357e6e796e1f925867268856ea3a0369f` | Native/structural controls passed. The response resolved `nvidia/nemotron-3-ultra-550b-a55b:free`, with provider-reported zero cost and 94 prompt / 64 completion / 158 total tokens. Answer-envelope validation refused it before candidate binding and the independent oracle were reached. |
+| [Kilo conflict 48805670264](https://github.com/edithatogo/repository-standards/actions/runs/48805670264) | `held_answer_invalid`, `response_finish_reason=length`, `answer_validation=finish_not_stop`; first attempt on received #414 main at 00:44 Brisbane on 12 December | The response resolved `nvidia/nemotron-3.5-super-vl:free`, with provider-reported zero cost and 94 prompt / 64 completion / 158 total tokens. The actual non-stop finish held this run before candidate binding and oracle evaluation. Deterministic controls passed. |
 
 The downloaded artifact archives matched GitHub's published SHA-256 digests:
 
@@ -156,8 +159,10 @@ The downloaded artifact archives matched GitHub's published SHA-256 digests:
   `d44296408ed890436924751f513dee2a34c187c2acd04efe5dfc537d80be8f7c`.
 - OpenRouter artifact `16518272780`:
   `605911a592d6c41a9dd7a5912125614fbe27868bfa17626ea20c81b08766f549`.
-- Final Kilo artifact `16518244800`:
+- Earlier Kilo artifact `16518244800`:
   `7c348dabfe00e0b6b7bffc6790db43c256208c19e38c8fee6e0766668041966d`.
+- Latest Kilo artifact `16534352540`:
+  `f0b5548ce29b6b7296decf11ebda2bda91cf9e6b7f37f963e5ae6688912fadf1`.
 
 The first Kilo receipt discarded the transport category. #413 added finite
 transport diagnostics without changing request bounds; its exact-source hosted
@@ -167,7 +172,7 @@ the first run's transport failure. Its answer-envelope hold could mean a
 non-stop finish, malformed choice/message shape, wrong role, tool call or
 non-string content. Reaching 64 completion tokens does not prove truncation.
 
-The refinement retains only fixed `response_finish_reason` and
+Received #414 retains only fixed `response_finish_reason` and
 `answer_validation` values, distinguishing envelope refusal, conflict JSON
 validation and oracle evaluation. Private provider text, content, tool names
 and unexpected finish values are not copied into receipts. A valid answer at
@@ -179,8 +184,51 @@ None of these results qualifies production model inference, repair publication o
 autonomous merging. All authority flags remain false. A valid OpenRouter key
 does not establish a dedicated unfunded account, absent BYOK, or disabled
 auto-top-up. Do not set the operator attestation merely to override the
-observed metadata. The enable variable was still `true` when inspected on
-12 December. Restoring it to `false` is prepared but GitHub account verification
-has prevented the save; this is an outstanding setting, not completed cleanup.
-The workflow remains manual-only. No new provider request or production
+observed metadata. Account verification initially prevented restoring the
+enable variable, but the saved variables table subsequently confirmed `false`
+on 12 December, completing that cleanup. The workflow remains manual-only. No production
 activation is implied by these diagnostics.
+
+### Explicit Kilo instant qualification
+
+The new separately selected `kilo-nemotron-instant` scenario tests the same
+fixed conflict fixture using only `nvidia/nemotron-3.5-super-vl:free`. It does
+not replace the existing Auto Free default or change the routing policy.
+It is invalid with OpenRouter and refuses that combination before credential
+metadata access, catalogue discovery or inference.
+
+At public upstream commit `0e129759de2c9893a22686ca66e309c2328186ad`,
+Kilo's [Auto Free resolver](https://github.com/Kilo-Org/cloud/blob/0e129759de2c9893a22686ca66e309c2328186ad/packages/web-shared/src/lib/ai-gateway/auto-model/resolution.ts)
+selects model/reasoning settings and `applyResolvedModel` replaces the caller's
+`reasoning` object and removes chat-completion `reasoning_effort`.
+The [model handler](https://github.com/Kilo-Org/cloud/blob/0e129759de2c9893a22686ca66e309c2328186ad/packages/web-shared/src/lib/ai-gateway/handlers/llm-proxy-model-resolution.ts)
+passes direct model IDs through unchanged. An offline replay of the actual
+request transformation confirmed the override; it made no provider request.
+Public source is supporting evidence, not proof of deployed configuration or
+the reason for every previous held response. Hiding returned reasoning does
+not establish that the provider stopped generating it.
+
+The [current Kilo catalogue](https://ai-gateway.kilo.ai/api/v1/models) advertises
+the fixed free model's instant variant with `reasoning.enabled=false` and
+`reasoning.effort=none`. Each execution requires fresh zero-price text-candidate
+eligibility, advertised `max_tokens` and `reasoning` support, and that exact
+instant configuration. Missing, repriced or changed capabilities hold before
+the request. The payload uses the fixed ID and those reasoning settings; the
+response must name that same ID. The receipt records `requested_model` without
+claiming the provider obeyed the reasoning configuration.
+
+Preserve one request, no retries, 64 completion tokens, existing deadlines,
+explicit zero-cost accounting, deterministic controls, strict JSON, binding
+and the independent content oracle. All authority flags remain false.
+The author's 47 focused/adjacent tests passed on Python 3.15.2 in 0.583 seconds;
+independent review passed 30 canary tests in 0.437 seconds with no blocking
+findings. Integrated full-suite, hosted and received-source evidence belongs
+on the delivery PR; these local tests do not qualify live provider behavior.
+
+After source qualification and reception, enable the existing variable for
+one bounded run on `main` with `provider=kilo` and
+`scenario=kilo-nemotron-instant`, then restore it to `false`. Verify the actual
+archive digest, requested/resolved identity, zero-cost and token observations,
+finish reason, binding and independent-oracle result. Even a complete success
+qualifies only this fixed synthetic fixture. Production model admission,
+paired repair-quality evaluation and remote writer qualification remain open.

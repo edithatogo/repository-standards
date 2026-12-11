@@ -16,6 +16,8 @@ from free_inference import (BASE_URLS, ROUTERS, Unavailable, _free_candidates, _
 
 MAX_RESPONSE = 256 * 1024
 MAX_TOKENS = 64
+KILO_INSTANT_SCENARIO = 'kilo-nemotron-instant'
+KILO_INSTANT_MODEL = 'nvidia/nemotron-3.5-super-vl:free'
 PROMPT = 'Return only the integer result of 17 + 25.'
 TRANSPORT_REASONS = frozenset({
     'unavailable', 'timeout', 'url_error', 'connection_error', 'http_protocol_error',
@@ -65,16 +67,36 @@ def conflict_fixture():
 
 
 def request_payload(provider, scenario='arithmetic'):
-    if scenario not in ('arithmetic', 'conflict'):
+    instant = scenario == KILO_INSTANT_SCENARIO
+    if (scenario not in ('arithmetic', 'conflict', KILO_INSTANT_SCENARIO)
+            or (instant and provider != 'kilo')):
         raise Unavailable()
     prompt = PROMPT if scenario == 'arithmetic' else _conflict_source()[2]
     payload = {'model': ROUTERS[provider], 'messages': [{'role': 'user', 'content': prompt}],
                'max_tokens': MAX_TOKENS, 'stream': False}
+    if instant:
+        payload.update(model=KILO_INSTANT_MODEL, reasoning={'enabled': False, 'effort': 'none'})
     if provider == 'openrouter':
         payload.update(provider={'max_price': dict(prompt=0, completion=0, request=0, image=0),
                                  'allow_fallbacks': False, 'require_parameters': True},
                        usage={'include': True})
     return payload
+
+
+def kilo_instant_supported(row):
+    """Require the fixed model's currently advertised instant variant, not a router promise."""
+    if not isinstance(row, dict):
+        return False
+    parameters = row.get('supported_parameters')
+    options = row.get('opencode')
+    variants = options.get('variants') if isinstance(options, dict) else None
+    instant = variants.get('instant') if isinstance(variants, dict) else None
+    reasoning = instant.get('reasoning') if isinstance(instant, dict) else None
+    return (isinstance(parameters, list) and all(isinstance(item, str) for item in parameters)
+            and {'max_tokens', 'reasoning'} <= set(parameters)
+            and isinstance(instant, dict) and set(instant) == {'reasoning'}
+            and isinstance(reasoning, dict) and set(reasoning) == {'enabled', 'effort'}
+            and reasoning['enabled'] is False and reasoning['effort'] == 'none')
 
 
 def credential_ok(provider, key):
@@ -186,12 +208,17 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
     def result(outcome):
         return {**report, 'outcome': outcome}
 
-    if enabled is not True or provider not in ROUTERS or scenario not in ('arithmetic', 'conflict'):
+    instant = scenario == KILO_INSTANT_SCENARIO
+    if (enabled is not True or provider not in ROUTERS
+            or scenario not in ('arithmetic', 'conflict', KILO_INSTANT_SCENARIO)
+            or (instant and provider != 'kilo')):
         return result('held_disabled_or_unknown_provider')
     report['provider'] = provider
+    if instant:
+        report['requested_model'] = KILO_INSTANT_MODEL
     if not credential_ok(provider, key) or (provider == 'openrouter' and unfunded is not True):
         return result('held_credential_or_spend_precondition')
-    if scenario == 'conflict':
+    if scenario != 'arithmetic':
         report.update(scope='fixed_synthetic_conflict_only', candidate_binding_validated=False,
                       independent_oracle_passed=False)
         try:
@@ -202,7 +229,13 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
     try:
         rows = _rows(fetch(provider))
         candidates = _free_candidates(rows, 4096)
-        if not candidates or ROUTERS[provider] not in rows or not _price_zero(rows[ROUTERS[provider]]):
+        if instant:
+            eligible = (KILO_INSTANT_MODEL in candidates
+                        and kilo_instant_supported(rows.get(KILO_INSTANT_MODEL)))
+        else:
+            eligible = (candidates and ROUTERS[provider] in rows
+                        and _price_zero(rows[ROUTERS[provider]]))
+        if not eligible:
             return result('held_catalogue_ineligible')
     except (ValueError, OSError, RecursionError):
         return result('held_catalogue_unavailable')
@@ -227,7 +260,8 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
             report.update(transport_diagnostic('invalid_response'))
             return result('held_response_invalid')
         model = data.get('model')
-        if not isinstance(model, str) or model not in candidates:
+        if (not isinstance(model, str) or model not in candidates
+                or (instant and model != KILO_INSTANT_MODEL)):
             return result('held_resolved_model_unknown')
         report['resolved_model'] = model
         usage = data.get('usage')
@@ -307,7 +341,8 @@ def allowed_context(env):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--provider', choices=tuple(ROUTERS), required=True)
-    parser.add_argument('--scenario', choices=('arithmetic', 'conflict', 'preflight'), default='arithmetic')
+    parser.add_argument('--scenario', choices=('arithmetic', 'conflict', 'preflight',
+                                               KILO_INSTANT_SCENARIO), default='arithmetic')
     args = parser.parse_args(argv)
 
     def deadline(_signum, _frame):
@@ -319,7 +354,8 @@ def main(argv=None):
     try:
         enabled = allowed_context(os.environ)
         key = os.environ.get('OPENROUTER_API_KEY') or None
-        preflight = key_preflight(key) if enabled and args.provider == 'openrouter' else None
+        preflight = (key_preflight(key) if enabled and args.provider == 'openrouter'
+                     and args.scenario != KILO_INSTANT_SCENARIO else None)
         if args.scenario == 'preflight':
             report = {'schema_version': 1, 'scope': 'credential_metadata_only',
                       'request_attempted': False, 'inference_authorized': False,

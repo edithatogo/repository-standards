@@ -11,6 +11,7 @@ from free_inference_canary import (run_canary, request_payload, post_canary, MAX
                                    PROMPT, NoRedirect, allowed_context, main)
 
 MODEL = 'org/qualified:free'
+INSTANT_MODEL = 'nvidia/nemotron-3.5-super-vl:free'
 
 
 def catalogue(provider, *, price='0', candidate=True):
@@ -24,6 +25,15 @@ def catalogue(provider, *, price='0', candidate=True):
 def response(**changes):
     return {'model': MODEL, 'choices': [{'finish_reason': 'stop', 'message': {'role': 'assistant', 'content': '42'}}],
             'usage': {'cost': 0, 'prompt_tokens': 12, 'completion_tokens': 1, 'total_tokens': 13}} | changes
+
+
+def instant_catalogue(provider, *, changes=None):
+    value = json.loads(catalogue(provider))
+    value['data'].append({**value['data'][1], 'id': INSTANT_MODEL,
+        'supported_parameters': ['max_tokens', 'reasoning'],
+        'opencode': {'variants': {'instant': {'reasoning': {'enabled': False, 'effort': 'none'}}}},
+        **(changes or {})})
+    return json.dumps(value).encode()
 
 
 class CanaryTests(unittest.TestCase):
@@ -178,15 +188,169 @@ class CanaryTests(unittest.TestCase):
                 self.assertNotIn('private-', json.dumps(receipt))
 
     def test_conflict_deterministic_failure_never_fetches_or_infers(self):
-        with patch('free_inference_canary.conflict_fixture', side_effect=ValueError('fixture drift')), \
-                patch('free_inference_canary.fetch_catalogue') as fetch:
-            sent = []
-            result = run_canary('kilo', enabled=True, fetch=fetch,
-                                send=lambda *args, **kwargs: sent.append(args), scenario='conflict')
-        self.assertEqual(result['outcome'], 'held_deterministic_fixture')
-        self.assertFalse(result['request_attempted'])
+        for scenario in ('conflict', 'kilo-nemotron-instant'):
+            with self.subTest(scenario=scenario), \
+                    patch('free_inference_canary.conflict_fixture', side_effect=ValueError('fixture drift')), \
+                    patch('free_inference_canary.fetch_catalogue') as fetch:
+                sent = []
+                result = run_canary('kilo', enabled=True, fetch=fetch,
+                                    send=lambda *args, **kwargs: sent.append(args), scenario=scenario)
+            self.assertEqual(result['outcome'], 'held_deterministic_fixture')
+            self.assertFalse(result['request_attempted'])
+            fetch.assert_not_called()
+            self.assertFalse(sent)
+
+    def test_kilo_instant_uses_one_fixed_request_then_the_existing_conflict_oracle(self):
+        requests = []
+        value = response(model=INSTANT_MODEL,
+                         usage={'cost': 0, 'prompt_tokens': 94, 'completion_tokens': 64,
+                                'total_tokens': 158})
+        value['choices'][0]['message']['content'] = '{"value":["core","metrics","audit"]}'
+        class Response(io.BytesIO):
+            status = 200
+        class Opener:
+            def open(self, request, timeout):
+                requests.append((request, timeout))
+                return Response(json.dumps(value).encode())
+        receipt = run_canary('kilo', enabled=True, fetch=instant_catalogue,
+            send=lambda provider, key, *, scenario: post_canary(
+                provider, key, opener=Opener(), scenario=scenario), scenario='kilo-nemotron-instant')
+        self.assertEqual(receipt['outcome'], 'validated_synthetic_conflict')
+        self.assertEqual(receipt['scope'], 'fixed_synthetic_conflict_only')
+        self.assertEqual(receipt['requested_model'], INSTANT_MODEL)
+        self.assertEqual(receipt['resolved_model'], INSTANT_MODEL)
+        self.assertTrue(receipt['candidate_binding_validated'])
+        self.assertTrue(receipt['independent_oracle_passed'])
+        self.assertEqual(len(requests), 1)
+        request, timeout = requests[0]
+        self.assertEqual(request.full_url, BASE_URLS['kilo'] + '/chat/completions')
+        self.assertEqual(request.get_method(), 'POST')
+        self.assertIsNone(request.get_header('Authorization'))
+        self.assertEqual(timeout, 10)
+        payload = json.loads(request.data)
+        self.assertEqual(payload, {
+            **request_payload('kilo', 'conflict'), 'model': INSTANT_MODEL,
+            'reasoning': {'enabled': False, 'effort': 'none'}})
+        self.assertEqual(payload['max_tokens'], 64)
+        self.assertFalse(payload['stream'])
+        self.assertEqual(receipt['residual_reason'], 'json_array_conflict')
+        self.assertFalse(receipt['inference_authorized'])
+        self.assertFalse(receipt['write_authorized'])
+        self.assertFalse(receipt['merge_authorized'])
+
+    def test_kilo_instant_requires_current_zero_price_and_exact_instant_capability(self):
+        changes = (
+            {'id': 'org/other:free'}, {'pricing': {'prompt': '1', 'completion': '0'}},
+            {'supported_parameters': None}, {'supported_parameters': ['max_tokens']},
+            {'supported_parameters': ['reasoning']},
+            {'supported_parameters': ['max_tokens', 'reasoning', {}]},
+            {'opencode': None}, {'opencode': {}}, {'opencode': {'variants': []}},
+            {'opencode': {'variants': {'instant': None}}},
+            {'opencode': {'variants': {'instant': {'reasoning': None}}}},
+            {'opencode': {'variants': {'instant': {'reasoning': {'enabled': True, 'effort': 'none'}}}}},
+            {'opencode': {'variants': {'instant': {'reasoning': {'enabled': 0, 'effort': 'none'}}}}},
+            {'opencode': {'variants': {'instant': {'reasoning': {'enabled': 'false', 'effort': 'none'}}}}},
+            {'opencode': {'variants': {'instant': {'reasoning': {'enabled': False, 'effort': 'low'}}}}},
+            {'opencode': {'variants': {'instant': {'reasoning': {'enabled': False}}}}},
+            {'opencode': {'variants': {'instant': {
+                'reasoning': {'enabled': False, 'effort': 'none'}, 'temperature': 0}}}},
+            {'opencode': {'variants': {'instant': {
+                'reasoning': {'enabled': False, 'effort': 'none', 'max_tokens': 64}}}}},
+        )
+        for change in changes:
+            with self.subTest(change=change):
+                sent = []
+                receipt = run_canary('kilo', enabled=True, scenario='kilo-nemotron-instant',
+                    fetch=lambda provider: instant_catalogue(provider, changes=change),
+                    send=lambda *args, **kwargs: sent.append(args))
+                self.assertEqual(receipt['outcome'], 'held_catalogue_ineligible')
+                self.assertEqual(receipt['requested_model'], INSTANT_MODEL)
+                self.assertFalse(receipt['request_attempted'])
+                self.assertFalse(sent)
+                self.assertFalse(receipt['inference_authorized'])
+
+    def test_kilo_instant_rejects_other_free_model_before_candidate_validation(self):
+        from free_inference_canary import conflict_fixture
+        fixture = conflict_fixture()
+        sent = []
+        def send(*args, **kwargs):
+            sent.append(args)
+            return json.dumps(response()).encode()
+        with patch('free_inference_canary.conflict_fixture', return_value=fixture), \
+                patch('decision_conflict_cohort._oracle') as oracle:
+            receipt = run_canary('kilo', enabled=True, fetch=instant_catalogue,
+                                 send=send, scenario='kilo-nemotron-instant')
+        self.assertEqual(receipt['outcome'], 'held_resolved_model_unknown')
+        self.assertEqual(len(sent), 1)
+        oracle.assert_not_called()
+        self.assertFalse(receipt['candidate_binding_validated'])
+        self.assertFalse(receipt['independent_oracle_passed'])
+        self.assertFalse(receipt['inference_authorized'])
+        self.assertFalse(receipt['write_authorized'])
+        self.assertFalse(receipt['merge_authorized'])
+
+    def test_kilo_instant_retains_cost_token_finish_and_content_refusals(self):
+        from free_inference_canary import conflict_fixture
+        from decision_conflict_cohort import _oracle
+        fixture = conflict_fixture()
+        good_content = '{"value":["core","metrics","audit"]}'
+        cases = (
+            (1, 64, 'stop', good_content, 'held_nonzero_or_unknown_cost', 0),
+            (0, 65, 'stop', good_content, 'held_token_accounting', 0),
+            (0, 64, 'length', good_content, 'held_answer_invalid', 0),
+            (0, 64, 'stop', '{"value":1,"value":2}', 'held_response_invalid', 0),
+            (0, 64, 'stop', '{"value":["core","metrics"]}', 'held_candidate_oracle', 1),
+        )
+        for cost, tokens, finish, content, outcome, oracle_calls in cases:
+            with self.subTest(outcome=outcome):
+                value = response(model=INSTANT_MODEL,
+                    usage={'cost': cost, 'prompt_tokens': 94, 'completion_tokens': tokens,
+                           'total_tokens': 94 + tokens})
+                value['choices'][0]['finish_reason'] = finish
+                value['choices'][0]['message']['content'] = content
+                sent = []
+                def send(*args, **kwargs):
+                    sent.append(args)
+                    return json.dumps(value).encode()
+                with patch('free_inference_canary.conflict_fixture', return_value=fixture), \
+                        patch('decision_conflict_cohort._oracle', wraps=_oracle) as oracle:
+                    receipt = run_canary('kilo', enabled=True, fetch=instant_catalogue,
+                                         send=send, scenario='kilo-nemotron-instant')
+                self.assertEqual(receipt['outcome'], outcome)
+                self.assertEqual(len(sent), 1)
+                self.assertEqual(oracle.call_count, oracle_calls)
+                self.assertTrue(receipt['request_attempted'])
+                self.assertFalse(receipt['answer_validated'])
+                self.assertFalse(receipt['independent_oracle_passed'])
+                self.assertFalse(receipt['inference_authorized'])
+                self.assertFalse(receipt['write_authorized'])
+                self.assertFalse(receipt['merge_authorized'])
+
+    def test_kilo_instant_keeps_router_defaults_and_rejects_wrong_provider_before_metadata(self):
+        for provider in ('kilo', 'openrouter'):
+            for scenario in ('arithmetic', 'conflict'):
+                payload = request_payload(provider, scenario)
+                self.assertEqual(payload['model'], ROUTERS[provider])
+                self.assertNotIn('reasoning', payload)
+        with self.assertRaises(Unavailable):
+            request_payload('openrouter', 'kilo-nemotron-instant')
+        env = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards', 'GITHUB_REPOSITORY_ID': '1318044577',
+               'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
+               'GITHUB_RUN_ATTEMPT': '1', 'MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED': 'true',
+               'OPENROUTER_API_KEY': 'synthetic-key'}
+        real_run = run_canary
+        with patch.dict('os.environ', env, clear=True), \
+                patch('free_inference_canary.key_preflight') as metadata, \
+                patch('free_inference_canary.fetch_catalogue') as fetch, \
+                patch('free_inference_canary.post_canary') as send, \
+                patch('free_inference_canary.run_canary', side_effect=lambda *args, **kwargs:
+                      real_run(*args, **kwargs, fetch=fetch, send=send)), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(['--provider', 'openrouter', '--scenario', 'kilo-nemotron-instant']), 2)
+        metadata.assert_not_called()
         fetch.assert_not_called()
-        self.assertFalse(sent)
+        send.assert_not_called()
+        self.assertFalse(json.loads(output.getvalue())['request_attempted'])
 
     def test_preflight_mode_never_calls_inference_or_attests_account_settings(self):
         env = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards', 'GITHUB_REPOSITORY_ID': '1318044577',
@@ -496,7 +660,7 @@ class CanaryTests(unittest.TestCase):
         self.assertEqual(set(flow['on']), {'workflow_dispatch'})
         self.assertEqual(flow['permissions'], {'contents': 'read'})
         self.assertEqual(flow['on']['workflow_dispatch']['inputs']['scenario']['options'],
-                         ['arithmetic', 'conflict', 'preflight'])
+                         ['arithmetic', 'conflict', 'preflight', 'kilo-nemotron-instant'])
         job = flow['jobs']['synthetic']
         self.assertIn("github.ref == 'refs/heads/main'", job['if'])
         self.assertIn("vars.MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED == 'true'", job['if'])
