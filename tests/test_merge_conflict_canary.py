@@ -6,14 +6,44 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import merge_conflict_canary as canary
+import merge_conflict_candidate as candidate
 from merge_conflict_canary import run_canary
 from merge_conflict_repair import propose_repair
 from merge_conflict_verify import run as run_assembly
 
 
 class MergeConflictCanaryTests(unittest.TestCase):
+    def test_mixed_native_failure_retains_fixed_diagnostic_without_transaction(self):
+        original = candidate._candidate
+        for reason, expected in (('git_timeout', 'git_timeout'),
+                                 ('private_source_marker', 'unclassified')):
+            with self.subTest(reason=reason):
+                def failing_first(repo, head, base, allowed_paths):
+                    if Path(repo).name == 'objects.git':
+                        raise candidate.CandidateError(reason)
+                    return original(repo, head, base, allowed_paths)
+
+                def batch(**kwargs):
+                    if kwargs['output_dir'].name == 'batch-mixed-results':
+                        with patch.object(candidate, '_candidate', failing_first):
+                            return canary.run_batch(**kwargs)
+                    return canary.run_batch(**kwargs)
+
+                receipt = run_canary('a' * 40, batch=batch)
+                self.assertFalse(receipt['passed'])
+                self.assertEqual(receipt['failure'], 'batch_mixed_hold_accounted')
+                self.assertEqual(receipt['failure_details'], {
+                    'first': {'disposition': 'hold', 'reason': expected},
+                    'second': {'disposition': 'hold', 'reason': 'invalid_allowlist'},
+                })
+                self.assertNotIn('transaction_applied', receipt['checks'])
+                self.assertNotIn('private_source_marker', json.dumps(receipt))
+                self.assertFalse(receipt['write_authorized'])
+                self.assertFalse(receipt['merge_authorized'])
+
     def test_external_declared_oracle_can_reject_before_any_transaction(self):
         observed = []
 

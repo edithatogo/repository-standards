@@ -112,6 +112,18 @@ Provider metadata is an observation, not an independently audited billing or
 retention guarantee. Source tests use synthetic responses; actual hosted
 preflight and inference receipts remain commissioning evidence to obtain.
 
+The first #410 hosted qualification held at the existing native canary's
+`batch_mixed_hold_accounted` oracle after 21.7 seconds. Twelve instrumented
+replays and an instrumented full suite did not reproduce it; no native call
+exceeded 0.2 seconds. The failed receipt did not retain the candidate's hold
+reason, so the elapsed time alone cannot establish a Git timeout. Retain only
+fixed disposition/native-failure codes from that failed mixed batch and print
+the bounded receipt in the existing external-verifier assertion. A forced
+native timeout and an unrecognized private reason prove failure before any
+transaction and diagnostic redaction. The mixed oracle, native deadlines and
+all verification gates remain unchanged; exact-head hosted qualification is
+still required.
+
 Local RED missing module, then partial HTTP response regression reproduced an unhandled IncompleteRead. GREEN nine focused tests under Python 3.13.5 with the existing discovery module reconstructed at exact receiving Git blob d538884c57ce5a548b9320a1c726da876b5dabb5. Exact new script/test/workflow blobs d3dc5fa6088d56d34ff1c376cde55b72b3c62ef3 / 02bf5957aed3c7863ca2546494173712ac87cb20 / e32b38ac559cd29eb1be6131d337b892a1ba2e92. Full pinned policy and independent review remain hosted gates. Actual manual Kilo and optional OpenRouter outcomes, actual cost/identity receipts, provider terms and independent admission remain separate. Disable canary variables after qualification. Never substitute a synthetic arithmetic pass for repository repair-model authorization.
 
 ### Review and base reconciliation — 5 December
