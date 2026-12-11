@@ -13,8 +13,10 @@ and the verified publishing workflow. Online preparation checks the public
 package bytes against `wolfi-packages.sha256`. During the offline build, apk
 authenticates the vendor's signed index and verifies packages from the mounted
 local repository. The complete installed package inventory must match
-`wolfi-inventory.txt`. A separate virtual environment uses Python 3.15.2
-and the verified wheel inventory.
+`wolfi-inventory.txt`; every package in that inventory is also requested at its
+exact version, so a newer signed index cannot select different transitive
+packages. A separate virtual environment uses Python 3.15.2 and the verified
+wheel inventory.
 
 The build verifies the pinned Git release archive and compiles it offline
 without HTTP transport. It preserves package metadata and licences in a fresh

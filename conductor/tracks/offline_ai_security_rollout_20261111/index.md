@@ -1120,3 +1120,13 @@ isolated Linux amd64 scanner build and exact-run CallTrack security checks.
 The next operation is to rebuild Gitleaks with security-fixed Go 1.27.5,
 reconcile the immutable evidence locks, and qualify the resulting image.
 Existing controls remain required; the old image is not qualified by this edit.
+
+The hosted source candidate for commit `cdc34a7995c9b9cfd609bf277a8568b419be23b7`
+passed its closure, detection and report-permission checks in
+[run 48886976879](https://github.com/edithatogo/repository-standards/actions/runs/48886976879).
+The first [image run](https://github.com/edithatogo/repository-standards/actions/runs/48887517802)
+failed because the signed, newer Wolfi index selected transitive versions absent
+from the pinned package set. An isolated, network-denied install requesting all
+50 recorded versions succeeded with both the older and current signed indexes;
+a missing-package control failed as expected. Image, vulnerability review and
+runner qualification remain open until the complete controls pass.
