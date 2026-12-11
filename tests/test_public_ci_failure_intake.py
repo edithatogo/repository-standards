@@ -1,26 +1,53 @@
 import unittest
+from urllib.parse import unquote
 
 from public_ci_failure_intake import inspect, pages
 
 REPO = {'id': 10, 'name': 'demo', 'full_name': 'edithatogo/demo',
         'visibility': 'public', 'private': False, 'archived': False, 'fork': False,
-        'disabled': False, 'owner': {'login': 'edithatogo'}}
+        'disabled': False, 'default_branch': 'main', 'owner': {'login': 'edithatogo'}}
 SHA = 'a' * 40
 BASE = 'b' * 40
 
 
 class IntakeTests(unittest.TestCase):
-    def check(self, branches=None, prs=None, runs=None, jobs=None, repo=None):
+    def check(self, branches=None, prs=None, runs=None, jobs=None, repo=None,
+              refs=None, requests=None, respond=None):
         calls = []
+        requests = [] if requests is None else requests
+        current = {row['name']: row['commit']['sha'] for row in branches or []}
+        for pr in prs or []:
+            for side in ('head', 'base'):
+                current.setdefault(pr[side]['ref'], pr[side]['sha'])
+        current.update(refs or {})
+        ref_reads = {}
 
         def get(path, **query):
             calls.append(path)
-            return {'/repos/edithatogo/demo': repo or REPO,
-                    '/repos/edithatogo/demo/branches': branches or [],
-                    '/repos/edithatogo/demo/pulls': prs or [],
-                    '/repos/edithatogo/demo/actions/runs': {'workflow_runs': runs or [], 'total_count': len(runs or [])},
-                    '/repos/edithatogo/demo/actions/runs/4/attempts/1/jobs': {
-                        'jobs': jobs or [], 'total_count': len(jobs or [])}}[path]
+            requests.append((path, query))
+            if '/git/ref/heads/' in path:
+                name = unquote(path.split('/git/ref/heads/', 1)[1])
+                value = current[name]
+                if isinstance(value, list):
+                    index = ref_reads.get(name, 0)
+                    ref_reads[name] = index + 1
+                    value = value[min(index, len(value) - 1)]
+                result = value if isinstance(value, dict) else {
+                    'ref': 'refs/heads/' + name, 'object': {'type': 'commit', 'sha': value}}
+            elif path.endswith('/actions/runs'):
+                rows = [r for r in runs or [] if 'head_sha' not in query or r['head_sha'] == query['head_sha']]
+                start = (query['page'] - 1) * query['per_page']
+                result = {'workflow_runs': rows[start:start + query['per_page']], 'total_count': len(rows)}
+            elif path.endswith('/jobs'):
+                start = (query['page'] - 1) * query['per_page']
+                result = {'jobs': (jobs or [])[start:start + query['per_page']], 'total_count': len(jobs or [])}
+            elif path.endswith(('/branches', '/pulls')):
+                rows = branches or [] if path.endswith('/branches') else prs or []
+                start = (query['page'] - 1) * query['per_page']
+                result = rows[start:start + query['per_page']]
+            else:
+                result = {'/repos/edithatogo/demo': repo or REPO}[path]
+            return respond(path, query, result) if respond else result
 
         return inspect(get, 'demo'), calls
 
@@ -154,3 +181,103 @@ class IntakeTests(unittest.TestCase):
         run['pull_requests'][0]['base']['sha'] = SHA
         r, _ = self.check(prs=[pr], runs=[run])
         self.assertEqual(r['subjects'][0]['state'], 'no_exact_run_seen')
+
+    def test_current_head_outside_global_history_window_is_observed(self):
+        old = [{**self.run_row(), 'id': n + 100, 'head_sha': BASE, 'conclusion': 'success'}
+               for n in range(400)]
+        requests = []
+        result, _ = self.check(branches=[{'name': 'main', 'commit': {'sha': SHA}}],
+                               runs=old + [self.run_row()], requests=requests)
+        self.assertEqual(result['subjects'][0]['runs'][0]['run_id'], 4)
+        queries = [query for path, query in requests if path.endswith('/actions/runs')]
+        self.assertEqual([query['head_sha'] for query in queries], [SHA])
+        self.assertFalse(result['run_history_complete'])
+        self.assertFalse(result['snapshot_complete'])
+
+    def test_shared_heads_are_read_once_without_cross_ref_attribution(self):
+        requests = []
+        result, _ = self.check(branches=[{'name': 'main', 'commit': {'sha': SHA}},
+                                        {'name': 'same/tree', 'commit': {'sha': SHA}}],
+                               runs=[self.run_row()], requests=requests)
+        self.assertEqual(len([path for path, _ in requests if path.endswith('/actions/runs')]), 1)
+        self.assertEqual(result['subjects'][0]['runs'][0]['run_id'], 4)
+        self.assertEqual(result['subjects'][1]['runs'], [])
+        self.assertTrue(all(row['refs_stable'] for row in result['subjects']))
+        self.assertTrue(any('same%2Ftree' in path for path, _ in requests))
+
+    def test_default_and_pr_heads_precede_explicitly_deferred_branches(self):
+        branches = [{'name': f'other-{n}', 'commit': {'sha': f'{n + 1:040x}'}} for n in range(40)]
+        branches.append({'name': 'main', 'commit': {'sha': BASE}})
+        pr = {'number': 3, 'draft': False, 'head': {'repo': {'id': 10}, 'sha': SHA, 'ref': 'feature'},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        runs = [{**self.run_row(), 'id': n + 100, 'conclusion': 'success',
+                 'head_branch': row['name'], 'head_sha': row['commit']['sha']} for n, row in enumerate(branches)]
+        runs.append({**self.run_row(), 'event': 'pull_request', 'conclusion': 'success',
+                     'head_branch': 'feature', 'pull_requests': [pr]})
+        requests = []
+        result, calls = self.check(branches=branches, prs=[pr], runs=runs, requests=requests)
+        queries = [query['head_sha'] for path, query in requests if path.endswith('/actions/runs')]
+        self.assertEqual(queries[:2], [BASE, SHA])
+        self.assertEqual(result['subjects'][-1]['state'], 'exact_runs_observed')
+        self.assertTrue(any(row['state'] == 'deferred_budget' for row in result['subjects'][:-2]))
+        self.assertLessEqual(len(calls), 32)
+        self.assertEqual(result['api_requests'], len(calls))
+        self.assertTrue(result['diagnostic_budget_exhausted'])
+
+    def test_stale_pr_base_is_held_before_ci_reads(self):
+        pr = {'number': 3, 'draft': False, 'head': {'repo': {'id': 10}, 'sha': SHA, 'ref': 'feature'},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        result, calls = self.check(prs=[pr], refs={'main': 'c' * 40})
+        self.assertEqual(result['subjects'][0]['state'], 'held_refs')
+        self.assertEqual(result['subjects'][0]['hold_reason'], 'base_ref_changed')
+        self.assertFalse(any('/actions/' in path for path in calls))
+        self.assertFalse(result['subjects'][0]['refs_stable'])
+
+    def test_head_or_base_drift_after_reads_retains_only_historical_evidence(self):
+        pr = {'number': 3, 'draft': False, 'head': {'repo': {'id': 10}, 'sha': SHA, 'ref': 'feature'},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        run = {**self.run_row(), 'event': 'pull_request', 'head_branch': 'feature', 'pull_requests': [pr]}
+        for ref, old, reason in [('feature', SHA, 'head_ref_changed'), ('main', BASE, 'base_ref_changed')]:
+            with self.subTest(ref=ref):
+                result, _ = self.check(prs=[pr], runs=[run], refs={ref: [old, 'c' * 40]})
+                row = result['subjects'][0]
+                self.assertEqual(row['state'], 'held_refs')
+                self.assertEqual(row['hold_reason'], reason)
+                self.assertFalse(row['refs_stable'])
+                self.assertTrue(row['historical_only'])
+                self.assertEqual(row['runs'][0]['run_id'], 4)
+                self.assertFalse(result['write_authorized'])
+
+    def test_invalid_native_ref_binding_cannot_qualify(self):
+        for ref in [{'ref': 'refs/tags/main', 'object': {'type': 'commit', 'sha': SHA}},
+                    {'ref': 'refs/heads/main', 'object': {'type': 'tag', 'sha': SHA}},
+                    {'ref': 'refs/heads/main', 'object': {'type': 'commit', 'sha': True}}]:
+            result, calls = self.check(branches=[{'name': 'main', 'commit': {'sha': SHA}}],
+                                       refs={'main': ref})
+            self.assertEqual(result['subjects'][0]['state'], 'held_refs')
+            self.assertFalse(any('/actions/' in path for path in calls))
+
+    def test_current_head_pagination_drift_holds_partial_observations(self):
+        runs = [{**self.run_row(), 'id': n + 1, 'conclusion': 'success'} for n in range(101)]
+
+        def changed(path, query, reply):
+            if path.endswith('/actions/runs') and query['page'] == 2:
+                return {**reply, 'total_count': 102}
+            return reply
+
+        result, _ = self.check(branches=[{'name': 'main', 'commit': {'sha': SHA}}],
+                               runs=runs, respond=changed)
+        row = result['subjects'][0]
+        self.assertEqual(row['state'], 'held_run_coverage')
+        self.assertFalse(row['run_coverage']['complete'])
+        self.assertFalse(result['all_checks_green_verified'])
+
+    def test_post_read_refs_have_reserved_request_budget(self):
+        runs = [{**self.run_row(), 'id': n + 1, 'workflow_id': n + 1} for n in range(8)]
+        jobs = [{'id': n + 1} for n in range(401)]
+        result, calls = self.check(branches=[{'name': 'main', 'commit': {'sha': SHA}}],
+                                   runs=runs, jobs=jobs)
+        self.assertLessEqual(len(calls), 32)
+        self.assertEqual(calls[-1], '/repos/edithatogo/demo/git/ref/heads/main')
+        self.assertTrue(result['subjects'][0]['refs_stable'])
+        self.assertTrue(result['diagnostic_budget_exhausted'])

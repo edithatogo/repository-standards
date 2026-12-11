@@ -1,6 +1,6 @@
 # Bounded GitHub App remediation control plane
 
-Status: **Public observation running; manual test intake under qualification; general repair/merge held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
+Status: **Public manual intake verified; current-head coverage refinement in progress; general repair/merge held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -28,8 +28,9 @@ Existing related tracks remain independently open. Completion requires observed 
 The current owner instruction is the
 [six-stage public-only rollout in this existing F03 track](native-ci-recovery-20261204.md#public-branch-and-pr-test-recovery-expansion--12-december),
 tracked through #192 and the existing F04/F06/F07 boundaries. The existing
-Repository Standards ChatGPT owner is the sole integrator/writer of #416;
-Velma and independent review lanes are read-only. Additional credentials,
+Repository Standards ChatGPT owner received #416 and is the sole integrator of
+the follow-on current-head intake increment; path-bounded contributors report
+to that owner. Velma and independent review lanes are read-only. Additional credentials,
 permissions, private scope, spend, deployment and release are excluded, so the
 earlier App and new-model commissioning actions below are paused. No new
 coordinator, schedule, queue or blanket merge authority is introduced.
@@ -39,7 +40,11 @@ succeeded at 01:47:07 Brisbane on 12 December, source
 `15bb692d503c6f35e67fd360cf90491653dc6f9c`, attempt 1. This supersedes the
 earlier repository-wide last-schedule observation below for that checkpoint.
 It does not qualify the distinct ten-minute pilot, delivery reliability, test
-coverage or repair. The new manual intake remains a separate acceptance gate.
+coverage or repair. The [manual public intake pilot](https://github.com/edithatogo/repository-standards/actions/runs/48888892301)
+subsequently verified cross-repository metadata reads with the existing token:
+22 branches and seven PRs, 11 API calls, history capped at 400 of 11,319 runs.
+Its receiving source and all authority/coverage limits are recorded in the same
+F03 recovery record. Current-head coverage and durable continuation remain open.
 
 The deterministic controller is operating as an observer and proposal producer.
 It does not yet provide an end-to-end autonomous repair-and-merge service.
