@@ -9,9 +9,9 @@ on:
         default: kilo
         required: true
       scenario:
-        description: Fixed arithmetic, deterministic-first JSON conflict, or OpenRouter credential metadata only
+        description: Fixed arithmetic, JSON conflict, OpenRouter metadata, or Kilo Nemotron instant conflict
         type: choice
-        options: [arithmetic, conflict, preflight]
+        options: [arithmetic, conflict, preflight, kilo-nemotron-instant]
         default: arithmetic
         required: true
 permissions:
