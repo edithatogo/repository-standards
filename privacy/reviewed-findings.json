@@ -1693,6 +1693,246 @@
         "https://github.com/edithatogo/liquid-finetune/blob/0b4ce06be120a5fae31f66b4e4f22aeb82ae87d1/fork-harness/experiments.json#L276",
         "https://github.com/edithatogo/liquid-finetune/blob/b9e7f581b6d581506eaa06f2ff115d2d07f844bf/fork-harness/experiments.json#L14931-L14957"
       ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/PLAN.md",
+      "rule_id": "generic-api-key",
+      "line": 1092,
+      "value_sha256": "408ef41c99a04fdc2b750313da74f7d2c882436244da949f46fa24056eb9b4fc",
+      "reason": "SHA-256 checksum of the sanitized read-only GitHub Actions authentication and inventory receipt for the linked run. Independent recomputation from the retained JSON equals the recorded value. It identifies evidence bytes rather than an authentication token, password or other access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/PLAN.md#L1092",
+        "https://github.com/edithatogo/liquid-finetune/actions/runs/48201646594/attempts/1"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 3070,
+      "value_sha256": "8850b319bb07ba15008d13304c584b07abf5ddc66b6bd27971f7c04287f99eb5",
+      "reason": "SHA-256 of the exact public regression-test source identified by the immutable evidence link, independently recomputed from its Git object. The recorded value verifies source content for the isolated causal-loss normalization backport and is not an API credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L3070",
+        "https://github.com/edithatogo/liquid-finetune/blob/55c18fea97454f442b7f7c1730e05f18ec0373c0/tests/numerics/test_token_count_mixin.py"
+      ]
+    },
+    {
+      "commit": "ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 24084,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24084",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 24169,
+      "value_sha256": "f69a174f535bf90caca393979b81426b919ad1bfd039d1e1519738b529c01cf3",
+      "reason": "Public LiquidAI/LFM3-1.7B model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24169",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24163-L24185"
+      ]
+    },
+    {
+      "commit": "ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 24507,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24507",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 24705,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24705",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 26980,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L26980",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 27065,
+      "value_sha256": "f69a174f535bf90caca393979b81426b919ad1bfd039d1e1519738b529c01cf3",
+      "reason": "Public LiquidAI/LFM3-1.7B model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L27065",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24163-L24185"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 27403,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L27403",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 27601,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L27601",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 27815,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L27815",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "5456eaad8e0fb2ec95970f7d1820a5d13778cdca",
+      "path": "fork-harness/experiments.json",
+      "rule_id": "generic-api-key",
+      "line": 29723,
+      "value_sha256": "18ad3c304ae09b7516f78ccaee6194dc2597916c3be3bb45951ad0d965dc6936",
+      "reason": "Public LiquidAI/LFM2.5-230M model and tokenizer revision in immutable research evidence. The publisher API independently resolves the exact revision without authentication, reports a public ungated model and includes tokenizer files. This source identifier is not an access credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/liquid-finetune/blob/5456eaad8e0fb2ec95970f7d1820a5d13778cdca/fork-harness/experiments.json#L29723",
+        "https://github.com/edithatogo/liquid-finetune/blob/ad72d9f404c9aceff4c2a0e695c7ba93ce00f56e/fork-harness/experiments.json#L24078-L24100"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 165,
+      "value_sha256": "f81bdcf14cd6ac64d37fa7060cac7eb2deb3712eefc47cc93d9af5c85c586521",
+      "reason": "Categorical evidence label naming the PR200 publication receiving record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L165-L171",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 200,
+      "value_sha256": "a93b6b2bcc6df3907a13427dc73d776df1cfad0a73c6b55068b01e55e3349975",
+      "reason": "Categorical evidence label naming the T09 source-delivery completion record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L200-L206",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 207,
+      "value_sha256": "9b59d997d109bc570b3594cdb944523232bc68e6b38b693bfe197b0c6a8e2263",
+      "reason": "Categorical evidence label naming the canonical PR201 source comparison record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L207-L213",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/baseb2-independent-structural-checks.json",
+      "rule_id": "generic-api-key",
+      "line": 225,
+      "value_sha256": "cf4f1e86a58bb447aa733a701d2ac394254b76e7b776deb4f799080c9ff7c759",
+      "reason": "Categorical evidence label naming the PR195 receiving-main qualification record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/baseb2-independent-structural-checks.json#L225-L231",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 308,
+      "value_sha256": "f81bdcf14cd6ac64d37fa7060cac7eb2deb3712eefc47cc93d9af5c85c586521",
+      "reason": "Categorical evidence label naming the PR200 publication receiving record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L308-L314",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 343,
+      "value_sha256": "a93b6b2bcc6df3907a13427dc73d776df1cfad0a73c6b55068b01e55e3349975",
+      "reason": "Categorical evidence label naming the T09 source-delivery completion record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L343-L349",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 350,
+      "value_sha256": "9b59d997d109bc570b3594cdb944523232bc68e6b38b693bfe197b0c6a8e2263",
+      "reason": "Categorical evidence label naming the canonical PR201 source comparison record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L350-L356",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
+    },
+    {
+      "commit": "46f250de85e37b5834226ada1bef36b2eca0f317",
+      "path": "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json",
+      "rule_id": "generic-api-key",
+      "line": 368,
+      "value_sha256": "cf4f1e86a58bb447aa733a701d2ac394254b76e7b776deb4f799080c9ff7c759",
+      "reason": "Categorical evidence label naming the PR195 receiving-main qualification record. The cited JSON object separately records the evidence path, byte count and SHA-256; this field selects which public provenance record is being checked. The immutable paired review documents that evidence-binding role. It is a receipt label, not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json#L368-L374",
+        "https://github.com/edithatogo/rare-venomics/blob/46f250de85e37b5834226ada1bef36b2eca0f317/research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.md"
+      ]
     }
   ]
 }

@@ -1,5 +1,49 @@
 # OpenGrep SAST: shared qualified Python pilot
 
+## 10 December 2026 — current-base preparation
+
+Refresh the same six-file proposal on accepted central main
+`428743ff8b670ab0f01bd4ff6a06e343c648d59b`, preserving all 1,250 other tree
+entries. The actual pinned-engine tests passed 5/5 in 14.075 seconds. The
+fixture uses supported isolated configuration, cache, log and version-cache
+paths, without overriding the user's home directory. Those controls were
+checked against pinned upstream source and the actual 1.33.1 binary.
+
+Full local policy ran 2,066 tests in 118.241 seconds: the same two failures and
+one error in the three AF_UNIX socket tests, with 41 existing capability skips.
+The actual-engine test executed and passed. Preserve those environment failures;
+hosted policy and the actual-engine canary still require their own results.
+Full base privacy scanned 1,256/1,256 text files, with zero blocking findings,
+34 advisory findings and no skips. The six staged candidate blobs separately
+passed privacy and secrets with no findings or skips. The normal installed
+privacy-hook commit and exact committed full audit remain required before
+publication; no uncommitted-tree full-audit or consumer acceptance is claimed.
+
+## 9 December 2026 — bounded severity coverage candidate
+
+Rare Venomics #170 exposed the need to distinguish the historical WARNING-only
+registry filter from a WARNING-and-ERROR gate. The staged correction records
+both blocking severities and reuses the existing explicit-target canary and
+contract tests with inert assignment markers. No copied registry rules, new
+scanner, consumer activation, finding upload or branch-required context.
+
+- [x] Inspect the exact 1.33.1 severity filter and current central policy; preserve the historical WARNING-only receipts.
+- [x] Observe actual pinned-engine WARNING omission, WARNING/ERROR detection and safe-source controls locally: all five focused tests passed on Python 3.15.2 in 11.508 seconds, without skips.
+- [ ] Complete current-base policy/privacy/security checks, independent review and receiving verification.
+- [ ] Qualify each consumer pin and disposition its findings separately.
+
+The actual local execution used the unchanged 1.33.1 binary (46,517,648 bytes;
+SHA-256 `46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808`).
+Full central validation on untouched base `ccd7c9f6f047fef149dafc0636b41e2725298209`
+ran 2,038 tests in 69.028 seconds: two failures and one error in the existing
+Unix-socket contract tests, with 41 existing capability skips. The execution
+environment returns EPERM when creating an unbound local Unix stream socket;
+an isolated Python 3.15.2 capability check confirmed this before any source change.
+Do not change or skip those tests to qualify this candidate. Full-history
+Gitleaks and Presidio completed with zero blocking findings, 1,251/1,251 selected
+text files, and 32 retained advisory coordinates. No native implementation commit,
+hosted qualification, consumer activation or receiving acceptance is claimed.
+
 Status: **Qodana source received; benign explicit-target canary passed; consumer/parser and enforcement acceptance open**.
 
 - [x] Define pinned binary, strict scan, no-upload and supported-language boundaries.
