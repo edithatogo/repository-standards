@@ -129,3 +129,43 @@ Local RED missing module, then partial HTTP response regression reproduced an un
 ### Review and base reconciliation — 5 December
 
 The original #295 policy, privacy and Actions security workflows passed. Unavailable inherits ValueError in the exact reused discovery module, and the existing ambiguous-response test exercises that exception. The outer deadline may interrupt a non-transport section; reproduce the missing JSON receipt, catch the outer Unavailable, and record request_attempted=null rather than assuming no delivery. All ten focused tests passed after correction on Python 3.13.5. Exact corrected script/test blobs 0be13bf0730e1feba86f00e8be11b9caf4cd9ad6 / 46701d092fb193a668b3a197d112a5d9a2679565. Receive #294 main 1e8aa4c597dc0ed5455561f9a674990c72722d6c in the same refresh; disjoint path inventory verified. Fresh hosted and independent review gates remain required. No live request or activation.
+
+## 11 December 2026 — actual commissioning receipts
+
+Received [#410](https://github.com/edithatogo/repository-standards/pull/410) at
+`2a076ac1dcff55b7c93ff773a81590204bb0f61d`. The integrated PR policy run
+[48776195115](https://github.com/edithatogo/repository-standards/actions/runs/48776195115)
+executed 2,167 tests: 2,122 passed, 45 optional-tool skips, zero failures.
+All four CodeQL analyses, privacy/secrets, Actions lint, synthetic repair,
+transaction boundary tests and live public discovery passed. The earlier
+mixed-batch failure did not recur; its underlying cause remains unproved.
+
+The same received main was used for two manual, first-attempt runs at
+21:53 Brisbane time. The enable variable was explicitly set for commissioning;
+the OpenRouter unfunded-account attestation remained unset.
+
+| Run | Actual result | Interpretation |
+| --- | --- | --- |
+| [Kilo conflict 48777208174](https://github.com/edithatogo/repository-standards/actions/runs/48777208174) | `held_transport_unavailable`; one request attempted | Native and structural controls passed; protected and malformed inputs were refused. The fixed semantic residual reached the provider request, but there is no validated model answer, observed cost, binding or independent-oracle pass. |
+| [OpenRouter preflight 48777256744](https://github.com/edithatogo/repository-standards/actions/runs/48777256744) | `held_credential_metadata`; no inference request | Authenticated metadata was observed. Non-management key, zero recorded spend/BYOK and available free-request quota were observed; `free_tier_observed` was false. The existing key does not satisfy this canary's strict free-account condition. |
+
+The downloaded artifact archives matched GitHub's published SHA-256 digests:
+
+- Kilo artifact `16519092357`:
+  `d44296408ed890436924751f513dee2a34c187c2acd04efe5dfc537d80be8f7c`.
+- OpenRouter artifact `16518272780`:
+  `605911a592d6c41a9dd7a5912125614fbe27868bfa17626ea20c81b08766f549`.
+
+The Kilo receipt discarded the underlying transport category. Elapsed time
+alone cannot distinguish a timeout, an HTTP refusal or a malformed response.
+Retain only finite transport categories and allowlisted HTTP status codes for
+a subsequent reviewed diagnostic probe; do not retain provider bodies, headers,
+URLs, credentials or exception text. Keep the original deadline, one-request
+budget, no-retry rule and fail-closed outcome.
+
+Neither result qualifies production model inference, repair publication or
+autonomous merging. All authority flags remain false. A valid OpenRouter key
+does not establish a dedicated unfunded account, absent BYOK, or disabled
+auto-top-up. Do not set the operator attestation merely to override the
+observed metadata. Disable the canary enable variable when this bounded
+commissioning session finishes.

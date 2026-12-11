@@ -7,8 +7,8 @@ import re
 import signal
 import subprocess
 from decimal import Decimal, InvalidOperation
-from http.client import HTTPException
-from urllib.error import HTTPError
+from http.client import HTTPException, IncompleteRead
+from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from free_inference import (BASE_URLS, ROUTERS, Unavailable, _free_candidates, _price_zero,
@@ -17,6 +17,27 @@ from free_inference import (BASE_URLS, ROUTERS, Unavailable, _free_candidates, _
 MAX_RESPONSE = 256 * 1024
 MAX_TOKENS = 64
 PROMPT = 'Return only the integer result of 17 + 25.'
+TRANSPORT_REASONS = frozenset({
+    'unavailable', 'timeout', 'url_error', 'connection_error', 'http_protocol_error',
+    'incomplete_response', 'http_status', 'redirect_refused', 'empty_response',
+    'response_too_large', 'invalid_response_type', 'malformed_json', 'invalid_response',
+})
+
+
+def transport_diagnostic(reason='unavailable', status=None):
+    """Project only a finite reason and bounded status, never provider-controlled text."""
+    reason = reason if isinstance(reason, str) and reason in TRANSPORT_REASONS else 'unavailable'
+    status = status if (reason in ('http_status', 'redirect_refused')
+                        and type(status) is int and 100 <= status <= 599) else None
+    return {'transport_reason': reason, 'transport_http_status': status}
+
+
+class TransportUnavailable(Unavailable):
+    def __init__(self, reason='unavailable', status=None):
+        diagnostic = transport_diagnostic(reason, status)
+        self.reason = diagnostic['transport_reason']
+        self.http_status = diagnostic['transport_http_status']
+        super().__init__(self.reason)
 
 
 def _conflict_source():
@@ -64,23 +85,40 @@ def credential_ok(provider, key):
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise Unavailable()
+        raise TransportUnavailable('redirect_refused', code)
 
 
 def _request(request, opener):
     try:
         with (opener or build_opener(ProxyHandler({}), NoRedirect())).open(request, timeout=10) as response:
             if response.status != 200:
-                raise Unavailable()
+                raise TransportUnavailable('http_status', response.status)
             raw = response.read(MAX_RESPONSE + 1)
-            if not 0 < len(raw) <= MAX_RESPONSE:
-                raise Unavailable()
+            if not raw:
+                raise TransportUnavailable('empty_response')
+            if len(raw) > MAX_RESPONSE:
+                raise TransportUnavailable('response_too_large')
             return raw
+    except TransportUnavailable:
+        raise
     except HTTPError as error:
         error.close()
-        raise Unavailable() from None
-    except (OSError, ValueError, HTTPException):
-        raise Unavailable() from None
+        raise TransportUnavailable('http_status', error.code) from None
+    except TimeoutError:
+        raise TransportUnavailable('timeout') from None
+    except URLError as error:
+        reason = 'timeout' if isinstance(error.reason, TimeoutError) else 'url_error'
+        raise TransportUnavailable(reason) from None
+    except IncompleteRead:
+        raise TransportUnavailable('incomplete_response') from None
+    except HTTPException:
+        raise TransportUnavailable('http_protocol_error') from None
+    except OSError:
+        raise TransportUnavailable('connection_error') from None
+    except Unavailable:
+        raise TransportUnavailable() from None
+    except ValueError:
+        raise TransportUnavailable('invalid_response') from None
 
 
 def get_key_metadata(key, *, opener=None):
@@ -171,13 +209,22 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
     report['request_attempted'] = True
     try:
         raw = send(provider, key) if scenario == 'arithmetic' else send(provider, key, scenario=scenario)
+    except TransportUnavailable as error:
+        report.update(transport_diagnostic(error.reason, error.http_status))
+        return result('held_transport_unavailable')
     except (ValueError, OSError):
+        report.update(transport_diagnostic())
         return result('held_transport_unavailable')
     try:
-        if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_RESPONSE:
+        if not isinstance(raw, bytes):
+            report.update(transport_diagnostic('invalid_response_type'))
+            return result('held_response_invalid')
+        if not 0 < len(raw) <= MAX_RESPONSE:
+            report.update(transport_diagnostic('empty_response' if not raw else 'response_too_large'))
             return result('held_response_invalid')
         data = json.loads(raw, object_pairs_hook=unique, parse_float=Decimal, parse_constant=_reject_constant)
         if not isinstance(data, dict):
+            report.update(transport_diagnostic('invalid_response'))
             return result('held_response_invalid')
         model = data.get('model')
         if not isinstance(model, str) or model not in candidates:
@@ -218,7 +265,11 @@ def run_canary(provider, *, enabled=False, key=None, unfunded=False,
             report['independent_oracle_passed'] = True
         report['answer_validated'] = True
         return result('validated_synthetic' if scenario == 'arithmetic' else 'validated_synthetic_conflict')
+    except json.JSONDecodeError:
+        report.update(transport_diagnostic('malformed_json'))
+        return result('held_response_invalid')
     except (ValueError, InvalidOperation, RecursionError, TypeError):
+        report.update(transport_diagnostic('invalid_response'))
         return result('held_response_invalid')
 
 
