@@ -1130,3 +1130,10 @@ from the pinned package set. An isolated, network-denied install requesting all
 50 recorded versions succeeded with both the older and current signed indexes;
 a missing-package control failed as expected. Image, vulnerability review and
 runner qualification remain open until the complete controls pass.
+
+[The next image run](https://github.com/edithatogo/repository-standards/actions/runs/48889480684)
+passed package installation and its exact inventory, then correctly rejected
+four changed GitHub-generated CPython patch archives. The downloaded patches
+were applied to the unchanged, hash-verified Wolfi package inputs; each result
+matched its already reviewed output hash. Only the archive hashes were refreshed.
+The patched interpreter and complete scanner image still require a fresh run.
