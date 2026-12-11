@@ -314,16 +314,17 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertEqual(mutations, [])
 
     def test_private_single_pr_scope_does_not_render_selector_or_head(self):
-        confidential = f'{OWNER}/private-canary'
-        scenario, urls = scenario_for([(confidential, {}, {})],
-                                      repositories=[repository(confidential, True)])
+        # Synthetic repository identity exercises private-selector redaction.
+        fixture_repo = f'{OWNER}/private-canary'
+        scenario, urls = scenario_for([(fixture_repo, {}, {})],
+                                      repositories=[repository(fixture_repo, True)])
         result, _, mutations, summary = self.run_workflow(
-            scenario, mode='canary', requested=True, scope=confidential,
+            scenario, mode='canary', requested=True, scope=fixture_repo,
             pull_request='1', expected_head='a' * 40)
         self.assert_success(result)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
         rendered = result.stdout + result.stderr + summary
-        self.assertNotIn(confidential, rendered)
+        self.assertNotIn(fixture_repo, rendered)
         self.assertNotIn('a' * 40, rendered)
         self.assertNotIn('PRIVATE-DETAIL-SENTINEL', rendered)
         for field in ('PR_SCOPE', 'PR_NUMBER', 'PR_EXPECTED_HEAD'):
