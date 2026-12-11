@@ -46,3 +46,26 @@ The new regression failed before the correction. All 18 focused pilot and
 planner tests passed on Python 3.15.2, covering either or both optional settings
 being absent for clean and behind PRs. The exact changed head still requires
 full policy and hosted observer qualification before acceptance.
+
+## 11 December 2026 — qualify a fixed GraphQL settings read
+
+After automatic branch deletion was disabled, [manual run 48776417768](https://github.com/edithatogo/repository-standards/actions/runs/48776417768)
+still observed PR #405 as `branch_preservation_or_squash_unverified` on
+`42b4ca47f8d8517c978ff1c6cfa823dccb50dbac`. The connector observed the required
+settings, but that does not establish what the workflow token can read.
+
+For missing REST settings, try one fixed, read-only GraphQL repository query per
+eligible repository. Bind the returned name/public/archive identity and require
+`deleteBranchOnMerge` to be exactly false and `squashMergeAllowed` exactly true.
+Preserve known unsafe REST settings; missing, null, malformed, partial/error or
+unavailable GraphQL responses retain the existing unverified disposition and
+the original PR observation. The five-PR inspection budget, public canary scope,
+workflow/token permissions and zero-write behavior remain unchanged. Query and
+variable arguments are fixed so appended queries or host overrides are refused.
+
+GitHub documents both settings as non-null booleans in the [Repository schema](https://docs.github.com/en/graphql/reference/repos)
+and distinguishes [queries from mutations](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql).
+It also requires [testing GraphQL App permissions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app#choosing-permissions-for-graphql-api-access).
+These contracts justify the bounded read attempt; they do not prove that the
+built-in workflow token can read these fields. The existing same-repository PR
+workflow and its exact-source artifact must establish that live acceptance.

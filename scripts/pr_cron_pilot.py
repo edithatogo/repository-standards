@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from urllib.parse import quote
 
@@ -20,6 +21,13 @@ FIELDS = (
     "reviewDecision,mergeable,mergeStateStatus,statusCheckRollup"
 )
 MAX_EXACT = 5
+SETTINGS_QUERY = """
+query($owner:String!, $repo:String!) {
+  repository(owner:$owner, name:$repo, followRenames:false) {
+    nameWithOwner isPrivate isArchived deleteBranchOnMerge squashMergeAllowed
+  }
+}
+"""
 REVIEW_QUERY = """
 query($owner:String!, $repo:String!, $number:Int!) {
   repository(owner:$owner, name:$repo) { pullRequest(number:$number) {
@@ -30,13 +38,25 @@ query($owner:String!, $repo:String!, $number:Int!) {
 """
 
 
+def _fixed_graphql(args):
+    for repo in PILOT_REPOS:
+        owner, name = repo.split("/")
+        variables = ("-f", f"owner={owner}", "-f", f"repo={name}")
+        if args == ("api", "graphql", "-f", f"query={SETTINGS_QUERY}", *variables):
+            return True
+        if (len(args) == 10
+                and args[:8] == ("api", "graphql", "-f", f"query={REVIEW_QUERY}", *variables)
+                and args[8] == "-F" and re.fullmatch(r"number=[1-9][0-9]{0,18}", args[9])):
+            return True
+    return False
+
+
 def gh(*args):
-    """Only listing and API reads are accepted; GraphQL is one fixed query."""
+    """Only listing and API reads are accepted; GraphQL uses fixed queries/variables."""
     allowed = (
         args[:2] == ("pr", "list")
         or args[:3] == ("api", "--method", "GET")
-        or (args[:3] == ("api", "graphql", "-f")
-            and len(args) >= 4 and args[3] == f"query={REVIEW_QUERY}")
+        or _fixed_graphql(args)
     )
     if not allowed:
         raise ValueError("unexpected command")
@@ -49,6 +69,41 @@ def gh(*args):
 
 def get(path):
     return json.loads(gh("api", "--method", "GET", "--hostname", "github.com", path))
+
+
+def settings_verified(repo, meta):
+    """Read missing optional settings once; unavailable observations stay held."""
+    delete, squash = meta.get("delete_branch_on_merge"), meta.get("allow_squash_merge")
+    if delete is False and squash is True:
+        return True
+    if delete is True or squash is False:
+        return False
+
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate settings key")
+        return result
+
+    def nonfinite(_):
+        raise ValueError("nonfinite settings value")
+
+    try:
+        owner, name = repo.split("/")
+        payload = json.loads(gh("api", "graphql", "-f", f"query={SETTINGS_QUERY}",
+                                "-f", f"owner={owner}", "-f", f"repo={name}"),
+                             object_pairs_hook=unique, parse_constant=nonfinite)
+        if type(payload) is not dict or "errors" in payload:
+            return False
+        data = payload.get("data")
+        observed = data.get("repository") if type(data) is dict else None
+        return (type(observed) is dict and type(observed.get("nameWithOwner")) is str
+                and observed["nameWithOwner"].casefold() == repo
+                and observed.get("isPrivate") is False and observed.get("isArchived") is False
+                and observed.get("deleteBranchOnMerge") is False
+                and observed.get("squashMergeAllowed") is True)
+    except (subprocess.SubprocessError, ValueError, TypeError, OSError, RecursionError):
+        return False
 
 
 def inspect(repo, base, row):
@@ -91,10 +146,13 @@ def snapshot(repo):
                                 "--limit", str(MAX_PRS + 1), "--json", FIELDS))
     report = plan(rows, base)
     remaining = MAX_EXACT
+    settings = None
     for row in report["pull_requests"]:
         if row["disposition"] not in ("inspect_merge_candidate", "inspect_base_update"):
             continue
-        if meta.get("delete_branch_on_merge") is not False or meta.get("allow_squash_merge") is not True:
+        if settings is None:
+            settings = settings_verified(repo, meta)
+        if not settings:
             row["exact_disposition"] = "branch_preservation_or_squash_unverified"
         elif remaining == 0:
             row["exact_disposition"] = "inspection_budget"
