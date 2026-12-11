@@ -89,9 +89,10 @@ additional credentials or permissions, spend, deployment and release are out of
 scope. Earlier App-credential and new-model commissioning recommendations are
 paused under this scope. No blanket merge authority follows from this plan.
 
-**Integrator and sole writer:** the existing Repository Standards ChatGPT owner
-(`/root`), on `ci/public-test-failure-intake-20261212`,
-[PR #416](https://github.com/edithatogo/repository-standards/pull/416).
+**Integrator and sole remote writer:** the existing Repository Standards ChatGPT owner
+(`/root`), who received
+[PR #416](https://github.com/edithatogo/repository-standards/pull/416) and owns the
+follow-on `ci/public-current-head-intake-20261212` source increment.
 Velma's follow-up and independent reviewers only read checks/source. Preserve
 other active owners' paths, including #393's F03/F06 `plan.md` changes. This
 existing track record is the plan; no parallel coordinator, scheduler or queue.
@@ -205,10 +206,11 @@ coverage remains unknown. Publish one evidence-backed update per wave, including
 held or unsuccessful waves, through #192 and this track; do not create an extra
 receipt-only PR per attempt.
 
-**Next non-overlapping action:** finish #416 review/source acceptance, then one
-bounded hosted manual public readback on receiving main. Live discovery/ledger
-wiring, writer qualification and the first real repair remain open until their
-own evidence is recorded. This source increment does not certify full autonomy.
+**Next non-overlapping action:** qualify current-head filtering and independent
+live-ref checks in the same manual intake, using #416's accepted public readback
+below. Live discovery/ledger wiring, writer qualification and the first real
+repair remain open until their own evidence is recorded. This source increment
+does not certify full autonomy.
 
 The review correction reproduced one foreign-job assertion failure and three
 missing-scope-state errors before the fix. All 12 focused intake methods then
@@ -217,10 +219,45 @@ passed on Python 3.15.2, including independent review at script blob
 `2641983b371f142cf8ad604b7da28fdd61b47910`. The one-command local suite ran
 2,206 tests in 77.245 seconds: 2,158 passed, 45 capability skips, and three
 previously observed local AF_UNIX sandbox failures (two failures, one error).
-No test was removed or skipped to hide them. Fresh hosted full-suite/security
-acceptance and the receiving manual execution remain distinct gates. The startup
+No test was removed or skipped to hide them. At that point, fresh hosted
+full-suite/security acceptance and receiving manual execution remained open. The startup
 workflow blob `36fcb0c2aae848cf7a67d4b869342182225768a1` is unchanged from #416's
 initial head; no retry-lane permission or allowlist was broadened.
+
+### Source reception and hosted public metadata qualification
+
+#416 final head `ec701af93b2df190a406add0140f6a6a2ee957e3` passed all ten
+observed checks, including [policy 48888293039/job 150347851346](https://github.com/edithatogo/repository-standards/actions/runs/48888293039/job/150347851346):
+2,206 tests, 2,161 passed, 45 optional skips, no failures/errors, 92.666 seconds.
+Tested merge `45f3c0c941e77e56be5d6bd0541e94ac955f62b1` and protected receiving
+main `76a3de9787545777b58a790fb43412ede6504725` share tree
+`a8ff3d1b6e75c6ff8fe9f7fd1c085d7369639c30`. Receiving planner/attestation,
+reconciliation, snapshot, privacy, Actions lint, Scorecard and CodeQL passed;
+the final observed receiving inventory was 17 successes and five intended skips.
+
+The first [hosted public consumer pilot](https://github.com/edithatogo/repository-standards/actions/runs/48888892301/job/150349935299)
+used workflow `440919386`, event `workflow_dispatch`, run `48888892301`, attempt
+1, exact receiving source `76a3de9787545777b58a790fb43412ede6504725`, input
+`public_repository=fyi-cli` and blank `run_id`. It completed at 08:26:19 AEST on
+12 December after 26 seconds elapsed. Actual token permissions were Actions,
+Contents and Metadata read; both original startup jobs skipped.
+
+Artifact `16575547850` (2,915 bytes) was downloaded and independently matched
+native SHA-256 `194ce02901b73c7c56fd319146c6716011522076f40ecb1426f290e01af8a2ae`
+and exact producer/source identity. Receipt scope was repository `1176910266`:
+22 branches, seven open PRs, 44 exact run/attempt observations and four original
+failed checks, with three drafts held. Eleven API calls were observed. Branch/PR
+pages completed, but run history was capped at 400 of 11,319, next page 5.
+Workflow revision, applicable-check completeness and stable snapshot remained
+unverified; all green/repair/write/merge authority remained false. Billed Actions
+cost is unobserved; elapsed time is not a billing receipt. This is actual
+cross-repository metadata execution, not estate coverage or a repair outcome.
+
+F07 pilot denominator is one observed public repository, 22 branches and seven
+PRs; the estate denominator and capped history remain unknown. Real failures
+reproduced and verified green repairs are both zero. False-fix and recurrence
+rates are not estimable from zero repairs. The next source increment queries
+current heads rather than extending an unrelated historical window.
 
 ### Current diagnosis and ownership hold
 
@@ -252,3 +289,58 @@ decision is selection of a public failure whose scope and path ownership permit
 isolated reproduction. Do not merge this mixed-scope PR or change its assertions
 to manufacture a passing pilot. This track entry is diagnostic evidence; it has
 not been inserted into the still-synthetic executable ledger.
+
+Three additional exact receipt leads were independently rechecked, without
+changing source, executing consumer code or retrying their unchanged failures:
+
+| Original check | Normalized diagnosis | Retained disposition |
+| --- | --- | --- |
+| [PR #533 Python Tests, run 46352778394 / attempt 1 / job 141629846494](https://github.com/edithatogo/fyi-cli/actions/runs/46352778394/job/141629846494) | Proposed second scheduled dependency updater violates the existing Renovate-only invariant; head `e140ef6068c60976f28360d2567b6916ebbd4577`, tested base `9dd711c5ee3f14d9b98ff665583c9aad5785d969` is behind live `master` | Intentional configuration-policy, stale-base and StepSecurity-owner hold; keep the test |
+| [Project sync, run 47999511349 / attempt 1 / job 147250926621](https://github.com/edithatogo/fyi-cli/actions/runs/47999511349/job/147250926621) | Existing sync-token presence guard refuses before sync or tests; current master `d5f881255886d9f4a49b25e1f3fe7256feb620e7` | Credential/capability unavailable; new credentials excluded |
+| [Privacy/secrets, run 48638787761 / attempt 1 / job 149482329587](https://github.com/edithatogo/fyi-cli/actions/runs/48638787761/job/149482329587) | Blocking scanner findings and incomplete coverage on the same current master | Existing security/privacy review hold; no finding adjudication or raw excerpts |
+
+All three unchanged-failure retry budgets remain zero. A successful push at the
+same head does not clear a distinct scheduled check. None is an admitted
+ordinary source-correctness repair or a model/credential request. In particular,
+#533 is a live example of why matching the PR API's historical base is not
+independent current-base verification.
+
+### Current-head intake and checkpoint compatibility boundary
+
+The next source increment retains this workflow, its permissions and the
+32-request ceiling. Inspect current default/PR heads first, deduplicate identical
+head queries, retain other live branches explicitly, and use exact-head run
+filtering. Independently observe the live target-base and head refs and recheck
+them after collection; drift is stale evidence. Deferred subjects and incomplete
+page windows remain visible. Native observed checks cannot establish applicable
+required-check configuration on their own. No current-head result grants repair
+or merge authority.
+
+The [native run endpoint](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-repository)
+supports `head_sha` filtering, with a provider filtered-result ceiling of 1,000.
+This intake retains its stricter four-page collection cap; missing/partial
+current-head history is held, not treated as a green check inventory.
+
+Current-head implementation qualification: eight new regressions first produced
+six failures and three errors, including subtests. All 20 intake methods then
+passed on Python 3.15.2, independently repeated in 0.003 seconds. Reviewed script
+blob `736f2499dbd24ab5bc7d14759332e72cd14b0397`, tests
+`dc0702d496c722ebd9eb661ffb2add2a094c0c36`; unchanged workflow
+`36fcb0c2aae848cf7a67d4b869342182225768a1`. An additional independent same-SHA
+branch/PR/mirror control preserved event/ref attribution with one head query.
+The required full local suite ran 2,214 tests in 76.363 seconds: 2,166 passed,
+45 optional skips, and the same three AF_UNIX sandbox restrictions. No test was
+removed or skipped to conceal those failures. Fresh hosted CI, protected source
+receipt and a new receiving-main public observation remain separate gates.
+
+Durable checkpoint publication remains off. The current shared state accepts
+only schema 1 with `schema_version` and `items`, and its loader requires one
+`queue.json` leaf. An extra cursor field/file would break older readers; hiding
+it inside conflict snapshots risks pruning. The next persistence work package
+must qualify compatible schema-1/schema-2 readers in the existing controller and
+QueueStore, preserve all charged conflict history, and establish an independently
+accepted rollback floor before any schema-2 publication. Reuse the same store,
+child-commit/fast-forward/readback boundary, caps and central writer. Existing
+pinned repository observers do not persist this shared queue and need no bulk
+caller changes for that compatibility increment. No new credential is needed
+for source work; a denied live operation remains held.

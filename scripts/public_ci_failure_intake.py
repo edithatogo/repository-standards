@@ -4,7 +4,7 @@ import json
 import os
 import re
 from urllib.error import URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from maintenance_ci_recovery import valid_id, valid_sha
@@ -67,26 +67,47 @@ def safe_ref(value):
 def repo_id(row):
     if not isinstance(row, dict) or not isinstance(row.get('repo'), dict):
         return None
-    return row['repo'].get('id')
+    value = row['repo'].get('id')
+    return value if valid_id(value) else None
 
 
 def exact_run(run, subject, rid):
     if (not isinstance(run, dict) or not valid_id(run.get('id')) or not valid_id(run.get('workflow_id'))
             or not valid_id(run.get('run_attempt'))
-            or (run.get('repository') or {}).get('id') != rid
-            or (run.get('head_repository') or {}).get('id') != rid
+            or any(not isinstance(run.get(field), dict)
+                   or not valid_id(run[field].get('id')) or run[field]['id'] != rid
+                   for field in ('repository', 'head_repository'))
             or run.get('head_sha') != subject['head_sha']
             or run.get('head_branch') != subject['ref']):
         return False
     if subject['kind'] == 'branch':
         return run.get('event') in BRANCH_EVENTS
-    return run.get('event') == 'pull_request' and any(
-        p.get('number') == subject['number']
+    return run.get('event') == 'pull_request' and isinstance(run.get('pull_requests'), list) and any(
+        isinstance(p, dict) and valid_id(p.get('number')) and p['number'] == subject['number']
         and repo_id(p.get('head')) == rid and repo_id(p.get('base')) == rid
         and p['head'].get('sha') == subject['head_sha']
         and p['base'].get('sha') == subject['base_sha']
         and p['base'].get('ref') == subject['base_ref']
         for p in run.get('pull_requests', []))
+
+
+def check_refs(get, root, subject):
+    """Recheck native live refs; PR base metadata alone can lag the target branch."""
+    refs = [('head', subject['ref'], subject['head_sha'])]
+    if subject['kind'] == 'pr':
+        refs.append(('base', subject['base_ref'], subject['base_sha']))
+    try:
+        for kind, name, sha in refs:
+            row = get(root + '/git/ref/heads/' + quote(name, safe=''))
+            if (not isinstance(row, dict) or row.get('ref') != 'refs/heads/' + name
+                    or not isinstance(row.get('object'), dict)
+                    or row['object'].get('type') != 'commit' or not valid_sha(row['object'].get('sha'))):
+                return 'ref_unobservable'
+            if row['object']['sha'] != sha:
+                return kind + '_ref_changed'
+    except (URLError, TimeoutError, KeyError, TypeError, ValueError, ControllerError):
+        return 'ref_unobservable'
+    return None
 
 
 def diagnosis(jobs, run, repository):
@@ -128,11 +149,11 @@ def inspect(get, name):
     out = {'schema_version': 1, 'write_authorized': False, 'rerun_authorized': False,
            'merge_authorized': False, 'repair_verified': False,
            'all_checks_green_verified': False, 'subjects': []}
-    provider, calls = get, 0
+    provider, calls, reserved = get, 0, 0
 
     def bounded_get(path, **query):
         nonlocal calls
-        if calls >= MAX_REQUESTS:
+        if calls >= MAX_REQUESTS - reserved:
             raise ValueError('request_budget')
         calls += 1
         return provider(path, **query)
@@ -156,6 +177,7 @@ def inspect(get, name):
     out['repository'] = repo['full_name']
     out['repository_id'] = rid
     out['repository_state'] = 'enabled'
+    out['default_branch'] = repo.get('default_branch') if safe_ref(repo.get('default_branch')) else None
     branches, branch_coverage = pages(get, root + '/branches', identity='name')
     pulls, pr_coverage = pages(get, root + '/pulls', state='open', sort='created', direction='asc', identity='number')
     for row in branches:
@@ -177,18 +199,40 @@ def inspect(get, name):
             out['subjects'].append({'kind': 'pr', 'number': row['number'], 'ref': head['ref'],
                                     'head_sha': head['sha'], 'base_ref': base['ref'],
                                     'base_sha': base['sha']})
-    runs, run_coverage = pages(get, root + '/actions/runs', key='workflow_runs')
-    out['coverage'] = {'branches': branch_coverage, 'pull_requests': pr_coverage, 'runs': run_coverage}
+    out['coverage'] = {'branches': branch_coverage, 'pull_requests': pr_coverage, 'current_heads': {}}
     out['enumeration_complete'] = branch_coverage['complete'] and pr_coverage['complete']
-    out['run_history_complete'] = run_coverage['complete']
+    out['run_history_complete'] = False
+    out['run_query_scope'] = 'current_heads'
     out['snapshot_complete'] = False
     out['applicable_checks_complete'] = False
     out['ci_configuration_state'] = 'unobservable'
-    # The run list alone cannot certify every required check or the current branch tip.
-    details = {}
-    for subject in out['subjects']:
+    # Priority is bounded within this invocation, not a durable fairness cursor.
+    def priority(subject):
+        return (0 if subject['kind'] == 'branch' and subject['ref'] == out['default_branch']
+                else 1 if subject['kind'] == 'pr' else 2,
+                subject.get('number', 0), subject.get('ref', ''))
+
+    heads, details, deferred = {}, {}, False
+    for subject in sorted(out['subjects'], key=priority):
         if subject.get('state') == 'held_pr':
             continue
+        subject.update(state='deferred_budget', refs_stable=False, historical_only=True, runs=[])
+        sha = subject['head_sha']
+        ref_count = 2 if subject['kind'] == 'pr' else 1
+        if MAX_REQUESTS - calls < 2 * ref_count + int(sha not in heads):
+            deferred = True
+            continue
+        reason = check_refs(get, root, subject)
+        if reason:
+            subject.update(state='held_refs', hold_reason=reason)
+            continue
+        # Preserve enough calls for fresh refs even when run/job pagination fills the budget.
+        reserved = ref_count
+        if sha not in heads:
+            heads[sha] = pages(get, root + '/actions/runs', key='workflow_runs', head_sha=sha)
+            out['coverage']['current_heads'][sha] = heads[sha][1]
+        runs, run_coverage = heads[sha]
+        subject['run_coverage'] = run_coverage
         latest = {}
         for run in runs:
             if exact_run(run, subject, rid):
@@ -198,7 +242,8 @@ def inspect(get, name):
                 if previous is None or order(run) > order(previous):
                     latest[key] = run
         subject['state'] = 'exact_runs_observed' if latest else 'no_exact_run_seen'
-        subject['runs'] = []
+        if not run_coverage['complete']:
+            subject.update(state='held_run_coverage', hold_reason=run_coverage['state'])
         for (wid, event), run in sorted(latest.items()):
             conclusion = run.get('conclusion')
             evidence = {'workflow_id': wid, 'run_id': run['id'], 'attempt': run['run_attempt'], 'event': event,
@@ -223,8 +268,14 @@ def inspect(get, name):
             elif conclusion == 'startup_failure':
                 evidence['diagnosis'] = 'startup_or_provider_hold'
             subject['runs'].append(evidence)
+        reserved = 0
+        reason = check_refs(get, root, subject)
+        if reason:
+            subject.update(state='held_refs', hold_reason=reason)
+        else:
+            subject.update(refs_stable=True, historical_only=False)
     return {**out, 'state': 'observed', 'api_requests': calls,
-            'diagnostic_budget_exhausted': len(details) >= MAX_FAILED_DETAILS or calls >= MAX_REQUESTS}
+            'diagnostic_budget_exhausted': deferred or len(details) >= MAX_FAILED_DETAILS or calls >= MAX_REQUESTS}
 
 
 class NoRedirect(HTTPRedirectHandler):
