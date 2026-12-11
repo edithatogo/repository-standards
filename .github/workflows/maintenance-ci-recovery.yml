@@ -9,18 +9,22 @@ on:
       run_id:
         description: Run ID to observe without executing a retry
         type: string
-        required: true
+        required: false
+      public_repository:
+        description: Owned public repository name for read-only branch and PR test diagnosis
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
-  group: maintenance-ci-recovery-${{ github.event.workflow_run.id || inputs.run_id }}
+  group: maintenance-ci-recovery-${{ github.event.workflow_run.id || inputs.public_repository || inputs.run_id }}
   cancel-in-progress: false
 jobs:
   observe:
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && inputs.run_id != '' && inputs.public_repository == '' ||
        (github.event_name == 'workflow_run' &&
         (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'push') &&
         github.event.workflow_run.head_repository.id == github.event.repository.id &&
@@ -101,4 +105,38 @@ jobs:
           name: maintenance-ci-recovery-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/maintenance-ci-recovery.json
           retention-days: 30
+          if-no-files-found: error
+
+  observe-public-tests:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.public_repository != '' && inputs.run_id == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Classify current public branch and PR check failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLIC_CI_REPOSITORY: ${{ inputs.public_repository }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/public_ci_failure_intake.py > "$RUNNER_TEMP/public-ci-failure-intake.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: public-ci-failure-intake-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-ci-failure-intake.json
+          retention-days: 7
           if-no-files-found: error
