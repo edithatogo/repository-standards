@@ -1,0 +1,476 @@
+# Language-aware maintenance, metamorphic assurance and profiling
+
+Decision date: 2026-12-09. Owner: F04 (#19), with F03 (#192), Python quality
+(#63), F07 (#69) and scientific/native consumer owners. This is the proposed
+adoption standard, not runtime qualification or permission to change protected
+checks. The owner prefers pytest-gremlins over mutmut.
+
+## Principles
+
+Reuse native Git, GitHub CLI, Renovate, existing policy and existing test
+frameworks. No competing writer, scheduler, evidence store or mandatory
+paid service. Add a dependency only for a demonstrated capability gap;
+qualify exact versions, license, transitive closure, supported interpreter/
+compiler, negative controls, cost and reproducible results. Prefer a small
+static/advisory tool before a repair engine. External proposals are untrusted
+and cannot authorize changes. Apply the existing private-data and isolation
+gates, preserve all required checks and qualify each consumer independently.
+
+## Python mutation testing
+
+Preferred candidate: [pytest-gremlins](https://pytest-gremlins.readthedocs.io/en/latest/).
+It integrates with pytest and documents incremental analysis, coverage-guided
+selection, parallel execution and machine-readable reports. [PyPI](https://pypi.org/project/pytest-gremlins/)
+lists MIT licensing, alpha maturity and Python classifiers through 3.14 at
+this review; support for the central 3.15.2 runtime is not demonstrated.
+Do not downgrade a consumer or assume a wheel/interpreter works from
+Requires-Python alone. Qualify the exact selected release and pytest/xdist/
+Hypothesis combination in an isolated environment. Mutmut is not the preferred
+default; retain historical reports and use another engine only for a documented
+operator gap or incompatible qualified runtime. The upstream
+[operator comparison](https://pytest-gremlins.readthedocs.io/en/latest/guide/comparison/)
+describes gaps including statement deletion, exception handling and string
+literal mutation. Different engines/operator sets are not directly comparable.
+
+Once admitted, a focused command (illustrative, verify flags against the
+pinned release) is:
+
+```sh
+pytest --gremlins --gremlin-targets=src --gremlin-parallel --gremlin-workers=2 --gremlin-report=json
+```
+
+Adapt targets to actual packages, not generated or vendored files. Bound wall
+time, mutant timeout, workers, targets and total mutant count; do not run
+mutation under production credentials or concurrently with a profiler. Test a
+known-killed and intentionally surviving mutation, baseline clean tests and
+timeout/error classifications. Capture exact operators, generated, killed,
+surviving, uncovered, excluded/equivalent/pardoned, timeout/error counts,
+source hashes and raw report digest. Define denominator explicitly; no
+timeout, skipped or unknown result is a killed mutant. Require justification
+and review for pardons; examine survivors instead of optimising a score.
+Start with high-risk logic, then a scheduled or changed-module lane once cost
+and repeatability are qualified. Do not require a universal mutation score
+or replace coverage, independent tests or ordinary full-suite gates.
+
+## Metamorphic testing
+
+Metamorphic testing checks a specified relation between results on related
+inputs, particularly where an exact oracle is incomplete or expensive.
+It complements example, property-based, differential, mutation and contract
+tests. A relation is itself a domain claim; an invalid relation can produce
+false confidence or false failures. Record domain, preconditions, transformation,
+output relation, tolerance/error bound, seed, configuration and provenance
+for every relation. Positive and negative controls must show the relation is
+sensitive to a relevant fault. Preserve counterexamples and report rejected
+or inapplicable cases separately.
+
+Prefer native unittest/pytest for a small deterministic relation corpus and
+[Hypothesis](https://github.com/HypothesisWorks/hypothesis) for generated,
+shrunk counterexamples. Use native Proptest (Rust), fast-check (Node), and
+existing Julia/R test frameworks for equivalent language-native cases.
+[GeMTest](https://github.com/tum-i4/gemtest) is a possible dedicated pytest
+relation framework for complex multi-input/output experiments. Its
+[package metadata](https://pypi.org/project/gemtest/) currently excludes
+Python >=3.14, so do not add it to the central 3.15.2 runtime or force a
+downgrade. Benchmark a separate compatible canary only where ordinary
+tests become unwieldy. See [scientific software metamorphic testing](https://pmc.ncbi.nlm.nih.gov/articles/PMC7252536/).
+
+Initial relation families (candidate consumers; verify each contract locally):
+
+| Domain | Transformation | Required relation and caveat |
+| --- | --- | --- |
+| PR planning | Permute a complete unique observation list | Same canonical dispositions and no write authority. Duplicate records are rejected, not silently deduplicated. |
+| JSON merge proposals | Exchange branches with independent key edits; reorder keys | Identical semantic candidate while exact input digests reflect the original bytes; conflicting leaves remain held. Only order-insensitive JSON objects, never ordering-sensitive arrays. |
+| Data/ETL | Permute records, partition and reassemble | Same canonical output only for operations with documented order independence and associative aggregation; account for rounding and grouping. |
+| Clinical timeline | Permute independently timestamped input records | Same canonical ordering under the declared tie-breaking and uncertainty rules; preserve contradictions, omissions and provenance. |
+| Genomics/statistical analysis | Reorder independent observations; transform equivalent units | Same matched estimates within justified tolerance only under invariant design/contrast, missingness and RNG conditions. |
+| Numerical libraries | Scale a well-conditioned linear system by nonzero factor; permute coordinates consistently | Equivalent transformed solution/residual within a predeclared norm/tolerance; reject singular or out-of-domain inputs. |
+| Simulation/economics | Replay identical inputs and seed; change irrelevant labels | Same declared deterministic trace or equivalent outcomes; do not assume monotonicity with capacity or costs unless model premises prove it. |
+| Bindings | Compare native, Python and Julia calls on the same accepted fixture | Equivalent values, errors, units and presence semantics; differential agreement alone does not prove scientific truth. |
+
+Initial executable central slice: `tests/test_maintenance_metamorphic.py`.
+It adds no dependency and does not alter existing pinned producer or test
+files. Test relations on invented PR/JSON records only. Later Hypothesis
+and domain-specific consumer suites are separately qualified. No execution
+of third-party engines or private histories follows from these tests.
+
+## Profiling and performance regression
+
+Preferred diagnostic Python profiler: [Scalene](https://github.com/plasma-umass/scalene).
+It distinguishes Python, native and system CPU time, attributes allocations
+and copying, and can profile compatible GPU workloads. Useful for native
+binding/Arrow/Polars boundaries, PDF/NLP pipelines and computational models.
+Its native allocator, platform/GPU support and pytest integration require
+exact-runtime qualification. Start with trusted synthetic workloads and
+CPU-only profiling; separately qualify memory/GPU and subprocess attribution.
+Use only the offline profiler, without AI optimisation options, provider
+credentials or cloud upload. Profiles may contain paths, source and sensitive
+context: retain private raw reports; publish only approved aggregates.
+
+Use [pyperf](https://pyperf.readthedocs.io/en/stable/) or an existing
+pytest-benchmark harness for **unprofiled** repeatable performance comparison.
+Scalene is a diagnostic instrument, not a performance gate; sampling and
+instrumentation perturb timing. Use native Criterion/cargo tooling for Rust,
+BenchmarkTools.jl for Julia, bench for R, native Go benchmarks/pprof and
+appropriate platform profilers for JVM/.NET/Swift. Do not stack profilers
+with mutation/coverage instrumentation when measuring baseline throughput.
+
+Freeze input/fixture digests, output correctness oracle, warmup/repetitions,
+runtime, tool versions, OS/CPU/GPU, affinity/thread counts, dependency
+lock, cache state and runner type. Capture elapsed time, peak RSS and resource
+limits, and applicable GPU/memory/copy measures. Compare baseline and
+candidate on comparable runners with repeated unprofiled runs, a prespecified
+practical regression threshold and an uncertainty rule. A noisy or missing
+measurement is inconclusive, not a pass. Start advisory; promote a gate only
+after repeatability, sensitivity, costs and per-consumer budget are approved.
+No profiling in every PR by default.
+
+## Parsimonious Python test execution
+
+Use the existing [advisory validation scope contract](advisory-validation-scope.md)
+and [rcagent shadow pilot](https://github.com/edithatogo/rcagent/blob/38444f42d6d28e971fbd0b8af5c7f09d3c61c61f/quality/validation-pilot.md).
+Do not introduce a second selector/orchestrator or migrate the central
+unittest policy suite merely to install pytest plugins.
+
+Distinguish selection (fewer tests), prioritisation (earlier failure),
+scheduling (less elapsed time), and minimisation (fewer genuinely redundant
+tests). Native pytest node IDs, markers, cacheprovider, `--lf`, `--ff`,
+`--stepwise`, `-x` and `--durations` come first.
+
+| Candidate | Role | Disposition |
+| --- | --- | --- |
+| [pytest-testmon](https://www.testmon.org/local/) | Dynamic coverage-based affected-test selection with prior-failure replay | Preferred local selector; qualify the existing pinned pilot first. |
+| [pytest-impacted](https://pypi.org/project/pytest-impacted/) | Git diff, transitive AST/import graph, fixture and config invalidation; no historic coverage database required | Primary static challenger for cold CI. Beta; qualify indirect imports and resource fallbacks. |
+| [pytest-impacted-rs](https://pypi.org/project/pytest-impacted-rs/) | Optional Rust import parser acceleration | Only after a measured parsing bottleneck and exact wheel/parser parity. |
+| [pytest-impact](https://pypi.org/project/pytest-impact/) | Fixture-aware static impact selection | Alpha comparator; defer unless it beats the primary static candidate. |
+| [pytest-picked](https://pypi.org/project/pytest-picked/) | Run or prioritise changed test files from Git | Useful while editing tests; not a source dependency selector. |
+| [pytest-imply](https://pypi.org/project/pytest-imply/) | Explicit test implication; omit a weaker test after a declared stronger test passes | Research-only minimisation candidate. Implication requires independent proof; documented xdist limitation and protocol-hook interactions. Never use to skip required safety/numerical checks. |
+| [pytest-regsmart](https://pypi.org/project/pytest-regsmart/) | Regression test prioritisation and selection | Exploratory; verify source, algorithm, runtime and safety before use. |
+| [pytest-coverage-impact](https://pypi.org/project/pytest-coverage-impact/) | Coverage impact analysis | Alpha exploratory comparator, not an acceptance selector. |
+| [pytest-xdist](https://pytest-xdist.readthedocs.io/en/latest/distribution.html) | Bounded parallel workers and fixture grouping | Retain where qualified; use loadscope/loadfile/loadgroup for costly shared fixtures. |
+| [pytest-split](https://github.com/jerry-git/pytest-split) | Duration-balanced shards | Optional for large suites only; sharding does not reduce test obligations. |
+
+Compare static and dynamic selection as independent challengers, not
+intersected filters. The union can be evaluated conservatively if it adds
+measurable fault recall, but prefer one admitted selector over layered
+complexity. Testmon tracks executed Python code, selected environment
+identities and installed versions; static assets and external services
+are explicitly outside its tracked dependency scope. Static graphs
+also cannot prove every dynamic dispatch, native extension, subprocess
+or data dependency. A no-selection baseline must run and pass before
+reusing its dependency evidence. Keep local caches private, environment-
+and baseline-bound; no testmon.net, shared untrusted caches, or upload.
+Do not persist results from untrusted PR code as authoritative evidence.
+
+Illustrative commands in a qualified pytest-based consumer:
+
+```sh
+# Fast debugging; never an acceptance result.
+python -m pytest --lf
+python -m pytest --ff -x
+
+# After admitting the pinned testmon overlay; advisory only.
+python -m pytest --testmon-noselect
+python -m pytest --testmon
+
+# Native unfiltered oracle in the normal locked consumer environment.
+python -m pytest --cache-clear
+```
+
+The final command is unfiltered only when the acceptance environment has
+no selectors in addopts, environment variables, wrappers or autoloaded
+plugins; independently compare the full collected test identities and
+outcomes. If testmon is installed in that environment, explicitly disable
+it with --no-testmon. Never set last-failed-no-failures=none for acceptance.
+An empty or all-deselected run is not an acceptance pass. Use a no-selection
+oracle and existing required checks on the exact candidate/receiving
+revision. Do not alter global addopts or silently combine selection with
+coverage, mutation, profiling or test-order plugins.
+
+Always choose full validation for a missing/invalid/stale cache or inventory,
+unreviewed paths, added/deleted/renamed files, shared fixtures, conftest,
+dynamic plugin registration, dependency/lock/interpreter/CI changes,
+native/FFI/subprocesses, schemas, datasets, configuration, resources,
+security, scientific acceptance or other ambiguous effects. A reviewed
+static selector may eventually handle more cases only after demonstrated
+negative controls; protected acceptance remains unchanged.
+
+### Qualification and genuine test minimisation
+
+Reuse F04/F07 paired evidence. Freeze an independent full test inventory,
+candidate/base revision, interpreter, lock, fixture digests and test
+environment. For each seeded change, run each candidate independently
+against the same-revision full oracle; preserve collected/selected/
+deselected/executed identities, actual per-node outcomes, exits, missed
+failures, timing, runner time, cache seeding/restore cost and resource use.
+Include direct and transitive imports, new tests, dynamic imports, altered
+fixtures, static files, native bindings, subprocesses, schema/lock edits,
+multiple simultaneous edits, stale/corrupt/empty cache, skips/xfails and
+flaky results. Do not infer an empty failure cache or skipped check is green.
+Zero observed missed failures on the bounded cohort is necessary, not
+proof of completeness. Estimate recall only with a nonzero denominator;
+missing evidence is inconclusive. Retain full-suite milestone gates.
+Compare repeated timing including setup and selection overhead; no speed
+claim without measured net savings.
+
+For permanent suite minimisation, use per-test branch coverage and
+pytest-gremlins kill signatures as advisory evidence to identify duplicate
+tests. Equal coverage is not logical equivalence. Require preserved
+assertions/oracles, fault detection, boundary cases and domain requirements
+before deleting or subsuming tests. A small candidate covering equivalent
+code but weaker invariants is not equivalent. Never delete tests based
+only on a set-cover score, model recommendation or pytest-imply marker.
+
+### Native negative-control observation (9 December 2026)
+
+A disposable three-test fixture was exercised with installed Python 3.13.5,
+pytest 9.0.2 and plugin autoload disabled. Initial full execution failed
+test_known and passed two tests. After fixing it and introducing a failure
+in test_other, --lf ran only test_known and returned zero; the full oracle
+ran all three and failed. --ff ran test_other first, detected the failure
+and still ran all three. After fixing both, an empty-cache --lf with
+--lfnf=all ran all three successfully. Five expected observations passed.
+Two initial harness attempts had assertion/variable errors, corrected
+before the final observation; they were not test-selection defects.
+This is native CLI evidence only, not Testmon, static-selector or 3.15.2
+qualification. The executor cannot resolve PyPI or GitHub for installation;
+reuse the existing isolated consumer pilot when package access is available.
+
+### Observed rcagent qualification (9 December 2026 UTC)
+
+The receiving [PR #400](https://github.com/edithatogo/repository-standards/pull/400)
+is merged at `a396ba8926889e76471e4938ce382d394c28a20e`. These consumer
+observations refine the proposed adoption sequence, not the existing mandatory
+validation or scientific acceptance.
+
+- [Original Testmon full-suite pilot](https://github.com/edithatogo/rcagent/actions/runs/46403328515):
+  8 of 3,320 tests selected on one diagnostic regression, 0.647s selected
+  versus 89.111s full; dependency seeding took 299.747s. Exact failing node
+  was detected by both arms. One selected-only case is not generalisation.
+- [Synthetic selector comparison](https://github.com/edithatogo/rcagent/actions/runs/48319113895/job/148356458622),
+  revision `5ccb507729cbabba1f5f9de6a7630c3bd2034083`: Python 3.15.2,
+  pytest 9.2.0, Testmon 2.4.1 and pytest-impacted 0.47.2 installed from
+  isolated hash-verified wheel overlays. Six seeded failing nodes across
+  six independent change cases; each selector detected 4/6. Testmon missed
+  static JSON and subprocess changes; pytest-impacted missed computed
+  imports and subprocess changes. Both emitted exit zero for certain
+  empty selections. The independent full oracle detected all six.
+  The union would detect 5/6, not 6/6. Post-change aggregate elapsed times
+  on the tiny cohort were 5.045s full, 6.316s dynamic, 10.548s static;
+  dynamic seeding additionally cost 7.144s. Do not infer speed from test
+  count alone. Preserve the earlier failed dependency and invalid-receipt
+  attempts.
+- [Receiving rcagent PR #260](https://github.com/edithatogo/rcagent/pull/260)
+  adds six permanent regressions for empty-success receipt and independent
+  full-oracle omission; local exact-source tests passed and the
+  [hosted focused follow-up](https://github.com/edithatogo/rcagent/actions/runs/48323666340/job/148372755810)
+  passed all 19 cases, including expanded Docling tests. The native receipt
+  parser is unchanged. The PR has its own full protected checks.
+- [Pyperf and mutation baseline](https://github.com/edithatogo/rcagent/actions/runs/48322573888/job/148368830947)
+  used exact-wheel pyperf 2.11.0 on the existing synthetic schema-validation
+  and provenance workload, two same-runner independent 24-value batches:
+  30.7 +/- 0.2ms and 30.7 +/- 0.3ms per round-trip; the second batch carried
+  an instability warning. No performance gate or demonstrated improvement.
+  Artifact [16293664940](https://github.com/edithatogo/rcagent/actions/runs/48322573888/artifacts/16293664940)
+  has reported archive SHA-256 `4360209bf59246772826edd3f7c6f12a7a9a580770684e4350bc1402c7abdfee`
+  and 14-day retention; log-derived aggregates persist here, raw artifact
+  durable retention is not established.
+- Same Docling validator and pytest-gremlins 1.13.2: 25 mutants, initial
+  21 killed, 3 survived, 1 error (8 tests); follow-up 24 killed, zero
+  survivors, 1 error (13 tests). Added precise invalid-object, missing
+  class, deterministic serialization and case-permutation/hash-binding
+  assertions. The error is the module entrypoint comparison mutant
+  `docling_synthetic_evaluation_de0c_g025` at line 102: the changed guard
+  invokes CLI argument parsing during bootstrap and raises SystemExit.
+  Keep the error distinct, not a kill or pardon. Do not change the separate
+  existing 24/24 release-admission mutation gate.
+- [Actual-suite expansion](https://github.com/edithatogo/rcagent/actions/runs/48322573888/job/148368830706)
+  retained a negative result at `9d7a32622f4a3d192734859ba53e15a76810fc82`:
+  unfiltered baseline exit zero (173.858s); Testmon instrumented baseline
+  exit one (586.001s; 4,605 passed, one failed, one skipped).
+  Hypothesis reported a 239.09ms execution against its 200ms deadline in
+  `test_label_changes_preserve_topology_and_inputs`. No selection attempt
+  occurred, so no full-suite selection coverage or missed-fault rate can
+  be inferred. This is an instrumented timing failure, not evidence of
+  an invalid AcciMap scientific assertion. Preserve the ordinary deadline.
+- [Fixed real-test cohort comparison](https://github.com/edithatogo/rcagent/actions/runs/48327905663/job/148387963543)
+  succeeded at `ffe0c52859744396b35321d20483fe40b16c4f7e`.
+  The same pinned Python/pytest/selector versions and the new receiving
+  metamorphic test bytes ran a fixed five-file cohort (104 node identities):
+  Docling synthetic evaluation, evidence core, release admission, release
+  source and absolute process deadline tests. Clean baseline passed in
+  6.415s; Testmon seeding passed in 17.997s with exact phase parity.
+  No Hypothesis deadline change. Three disposable edits produced two
+  failing nodes each; the unfiltered oracle ran all 104 each time.
+
+  | Edit | Unfiltered time (s) | Testmon nodes/time (s) | Static nodes/time (s) |
+  | --- | ---: | --- | --- |
+  | Docling diagnostic | 5.357 | 13 / 1.809 | 13 / 3.851 |
+  | Static JSON receipt | 5.464 | invalid empty-success / 1.740 | 104 / 7.722 |
+  | Release inventory diagnostic | 5.417 | 16 / 1.833 | 16 / 3.990 |
+
+  For the two source edits both selectors recorded zero omitted failures
+  and no outcome or inventory mismatches. The static JSON edit was routed
+  to full validation; Testmon emitted exit zero with an invalid native
+  receipt again, so no selected-only acceptance. Preserve the independent
+  oracle; compare amortised costs rather than counting nodes. This is a
+  bounded representative cohort, not the complete rcagent test suite.
+- [Per-test signature canary](https://github.com/edithatogo/rcagent/actions/runs/48324805162/job/148376855239)
+  succeeded on `e27866b97046b6d019f7770e8671efb1cb59af4a` after preserving
+  the [first missing-context failure](https://github.com/edithatogo/rcagent/actions/runs/48324231949/job/148374816861).
+  Locked coverage.py 7.15.2 with the default sysmon core silently loses
+  dynamic contexts; [upstream 7.15.3 changelog](https://coverage.readthedocs.io/en/7.15.4/changes.html)
+  documents that limitation. Explicit diagnostic-only pytrace restored
+  exact per-node arc evidence, without changing normal coverage or locks.
+  All 13 Docling nodes had nonempty signatures. One equal-arc group of
+  three invalid-object cases (null, array, non-string-keyed dictionary)
+  was investigated independently against the same 25 mutants. Every node
+  killed g001/g004/g005, with the same g025 error and identical observed
+  verdicts. Preserve the three separate input-shape assertions despite
+  matching measured signatures; these are inexpensive boundary tests.
+  No test deletion, broad equivalence or protected acceptance authorised.
+
+- [Independent runner pyperf repetitions](https://github.com/edithatogo/rcagent/actions/runs/48327905663):
+  exact pyperf 2.11.0, same synthetic workload/fixture, eight workers
+  with six values each (48 measurements per batch), three warmups and
+  minimum-time 0.25s. On AMD EPYC 9V74 (four logical CPUs), 30.4 +/- 0.6ms
+  and 30.4 +/- 0.4ms; on AMD EPYC 9V45 (four logical CPUs), 25.5 +/- 0.6ms
+  and 25.3 +/- 0.7ms. All batches retained warnings that 95% certainty
+  of less than 1% variation was not established. Within-runner differences
+  were not significant. Different hardware models explain why these
+  cannot be a single cross-runner latency budget; prefer paired same-host
+  comparisons with recorded CPU/OS/runtime metadata and practical
+  thresholds. No code-speed improvement claimed. Raw archives
+  [16295729225](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16295729225)
+  and [16295959234](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16295959234)
+  have reported SHA-256 values
+  `a8501184665c12cc3d921a041dc3ab19d66fdaa0f0b4709e0b0f9ff1e10ca9c8`
+  and `3b378cad789d25dd0a3fc5e9ef172f069a29d85d14cfe538b3b835272f221983`,
+  with 14-day retention.
+- [Evidence-core mutation expansion](https://github.com/edithatogo/rcagent/actions/runs/48327905663/job/148387963144)
+  at the same qualification head: 54 focused tests passed, 72 mutants,
+  65 killed, seven survived, zero errors. [rcagent PR #261](https://github.com/edithatogo/rcagent/pull/261)
+  adds typed-reference permutation, metadata-only public projection,
+  audit-chain prefix/order, release inventory completeness/order and
+  translated deadline relations. The updated receiving test commit
+  `986783db8c430f34640ca52a7493e815b5fe2a30` strengthens all seven
+  survivor locations without changing production source. The follow-up
+  [run 48328662567](https://github.com/edithatogo/rcagent/actions/runs/48328662567/job/148390704790)
+  succeeded at `f8843f65ab84791ab3deaee39b4895e4b20767f2` using the
+  exact receiving test blob `fe6c36fbe58deabd40f59877fcf50d60dba5591b`:
+  58 focused tests passed, 72/72 mutants killed, zero survivors, errors,
+  timeouts or pardons. All seven previously surviving mutants were killed.
+  Same evidence-core source, operator inventory and no coverage filtering;
+  no changed production source or global mutation threshold. Follow-up
+  archive [16296039727](https://github.com/edithatogo/rcagent/actions/runs/48328662567/artifacts/16296039727),
+  reported SHA-256
+  `80eb3b9e2490e0ed40231e8b80d63f062649b308a091992631009b9a202892ba`,
+  14-day retention. The consumer PR's full protected validation and
+  review remain separately required.
+  Baseline archive [16298045718](https://github.com/edithatogo/rcagent/actions/runs/48327905663/artifacts/16298045718),
+  reported SHA-256
+  `bab52255828b92f7698a6c99d83c0a909d1fcdd482b9b12f1bd4479c8ea74719`,
+  14-day retention.
+- Independently reproduced the Docling entrypoint mutant on Python
+  3.13.5 in a disposable directory with source bytes matching Git blob
+  `0ffdc6c054c41868f85a5f22559d83183840c297`. With a stub for the
+  unused imported helper, original import exits zero; changing the
+  module guard from equality to inequality invokes argparse during import
+  and exits two. This distinguishes the mutant independently but does
+  not change pytest-gremlins' instrumentation-error verdict.
+
+Operational decision: Testmon remains the preferred **advisory** dynamic
+candidate for larger suites with reviewed dependencies; the static
+challenger has no demonstrated net benefit on this cohort. For unknown
+resource, fixture, dynamic dispatch, subprocess/native, lock or environment
+changes, use the full route. Missing or empty-success evidence is invalid
+for acceptance, not a successful no-op. No baseline tests, required checks,
+normal lockfiles, scheduling or consumer-wide selection policy changed.
+Reconcile under F04 #19 and rcagent Track 13 #125.
+
+## Additional pytest plugins by capability
+
+These are proposed opt-in profile capabilities, not universal dependencies.
+Check the actual consumer lock and existing installations first.
+
+| Capability | Preferred or conditional candidates |
+| --- | --- |
+| Execution and isolation | pytest-xdist, pytest-cov, pytest-randomly, pytest-timeout, pytest-socket; pytest-repeat for targeted flake reproduction, pytest-rerunfailures only for explicitly classified quarantined failures. |
+| Scientific regression | pytest-regressions first for numerical/array/dataframe comparisons; Syrupy only where a separate snapshot format is needed; pytest-cases/datadir if native parametrisation and tmp_path are insufficient; nbval or nbmake for applicable notebook contracts. |
+| Resources | pytest-memray for allocation budgets, pytest-benchmark for microbenchmarks when already appropriate; CodSpeed optional only after free entitlement and privacy qualification; pytest-crap as a prioritisation heuristic, not defect risk or acceptance. Retain Scalene for diagnosis and pyperf for unprofiled measurement. |
+| API contracts | Schemathesis for OpenAPI/GraphQL property-based tests, one of pytest-httpx/RESPX/responses matching the HTTP client, pytest-asyncio or AnyIO per actual backend. |
+| Integration | pytest-subprocess/pytest-console-scripts for appropriate CLI boundaries, time-machine for clock tests, Testcontainers for scoped real services, pytest-playwright for browser consumers. Preserve native disposable Git and actual service acceptance. |
+| Evidence | Built-in JUnit XML where adequate; pytest-reportlog for event-level records, pytest-metadata for redacted environment, optional JSON-report/harvest/html only for a distinct reporting need; pytest-bdd/checkdocs when behaviour specifications or package docs warrant them. |
+
+Record random seeds, limit xdist workers, verify fixture and RNG isolation,
+keep retries zero by default, and do not mistake pytest-socket for OS
+network containment. Golden updates require independent reference evidence.
+Profile, benchmark, mutation and coverage lanes remain separately qualified.
+Never install all listed plugins automatically. Pin exact compatible releases,
+hash closure, check license and runtime; no hidden network service, secrets
+or private report publication.
+
+Priority: qualify the existing testmon pilot and pytest-impacted challenger;
+then pytest-regressions, pytest-randomly, pytest-memray, pytest-reportlog,
+pytest-subprocess and Schemathesis where applicable. Use existing F04/F07
+receipts and profile-specific canaries for observed adoption and rollout.
+
+## Candidate catalogue and existing-tool reuse
+
+The order is deterministic transformation, compatibility, resource efficiency,
+then residual agentic proposals. Check actual installations and supported
+versions before adopting; no global lockfile or workflow change is implied.
+
+| Profile | Preferred candidates by capability |
+| --- | --- |
+| Cross-language | ast-grep for structural patterns, Difftastic for review, Tree-sitter only where a maintained parser/tool does not suffice; Weave/Mergiraf/GitWand for isolated merge comparison; gitresolve shadow-only pending fail-closed qualification. |
+| Python | Ruff (retain), selected type checker (compare ty with existing mypy/Pyright rather than run all), LibCST for codemods, Griffe for API compatibility, deptry/import-linter/Vulture for hygiene, Hypothesis, pytest-gremlins, Scalene, pyperf; pytest-testmon advisory against full-suite oracle. |
+| Rust | rustfmt/Clippy/LLVM coverage (retain), cargo-semver-checks, cargo-public-api, cargo-machete, cargo-hack, cargo-nextest, cargo-mutants, cargo-msrv, Proptest, Criterion; cargo-binstall only with qualified binary provenance. |
+| Node | TypeScript compiler, ts-morph or jscodeshift (one per supported migration), Knip, publint, Are the Types Wrong?, fast-check, StrykerJS. |
+| Julia | Aqua.jl, ExplicitImports.jl, JET.jl, JuliaFormatter.jl, BenchmarkTools.jl. |
+| R | lintr, styler, revdepcheck, renv, testthat, bench. |
+| Other | Go native vet/test/bench/pprof and selected Staticcheck/govulncheck; JVM/Android licensed OpenRewrite recipes, Detekt/ktlint; SwiftLint/SwiftFormat/API digester; Roslyn/.NET format/API checks; PowerShell PSScriptAnalyzer/Pester; SQLGlot or SQLFluff; ruamel.yaml/TOMLKit/Taplo; latexmk/ChkTeX/latexdiff; Markdownlint/Vale/Lychee; oasdiff/Buf where API schema contracts exist. |
+| GitHub transport | Retain gh; compare PyGithub/ghapi only where replacing transport complexity is demonstrated; native Git first, Dulwich/pygit2, Octocrab/gitoxide/git2, Octokit/isomorphic-git, go-github/go-git, Julia LibGit2, Octokit.NET/LibGit2Sharp only for an actual binding need. Probot/Octokit if a dedicated webhook app is justified. |
+
+Google repo-automation-bots and Kodiak/Mergify queue optimisation are design
+comparators, not additional authorities. Renovate stays the dependency
+provider. GitHub Agentic Workflows/Rizzler are research candidates only for
+residual reasoning in the existing isolated lane. No cloud inference or
+provider installation is authorized by this plan.
+
+Source links for priority candidates: [ast-grep](https://ast-grep.github.io/),
+[Difftastic](https://github.com/Wilfred/difftastic),
+[LibCST](https://github.com/Instagram/LibCST),
+[Griffe](https://github.com/mkdocstrings/griffe),
+[deptry](https://github.com/fpgmaas/deptry),
+[cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks),
+[ts-morph](https://github.com/dsherret/ts-morph),
+[Knip](https://github.com/webpro-nl/knip),
+[Aqua.jl](https://github.com/JuliaTesting/Aqua.jl),
+[OpenRewrite](https://github.com/openrewrite/rewrite).
+Reconcile with the existing [tooling exclusions](tooling-exclusions.md)
+and [scientific/native policy](scientific-native.md).
+
+## Delivery and acceptance ledger
+
+Reuse existing F04 receipt and F07 research-evidence contracts; no separate
+experiment engine. Bind tool/runtime revisions, seed, input/output and
+pipeline digests, resource ceilings and results to exact source commits;
+retain Mermaid/BPMN/ER diagram source where applicable to research analyses.
+No private raw source/profile/mutation artifacts on public runners or public
+artifacts. Existing F01/F03 credential and remote-writer gates remain held.
+
+1. Receive the deterministic central relation tests through existing policy CI.
+2. Qualify pytest-gremlins with known-kill/survival controls and exact Python
+   runtime; compare coverage-guided and full-target results before admission.
+3. Qualify Scalene CPU profile plus unprofiled pyperf comparison on synthetic
+   workload and appropriate native-binding fixture; measure overhead, repeatability.
+4. Add profile-specific relation families and language tools on opt-in
+   consumer PRs. Prioritize high-value decision, ingestion, simulation and
+   native binding workloads; check actual local dependencies first.
+5. Measure mutation survivors, false accepts, relation coverage, performance,
+   CI minutes and developer effort using existing F07 paired assessment.
+   Preserve full tests, protection, scientific and release acceptance.
+
+Status: source proposal; third-party package installation, compatibility
+canaries, baseline measurement and consumer propagation are not yet accepted.

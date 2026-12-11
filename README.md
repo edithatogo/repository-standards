@@ -38,6 +38,122 @@ private receipts and reports partial results as incomplete. Consumer clones do
 not need copies of the tooling. Candidate preparation does not activate a remote
 writer, enroll repositories or admit a model for inference.
 
+## Automatic PR branch updates
+
+[Auto-Update PR Branches](.github/workflows/auto-update-prs.yml) runs every
+30 minutes (at minutes 7 and 37, away from the top of the hour) and enumerates **all open, non-draft PRs in all owned repositories
+visible to `GH_PAT`**, including private repositories and owned forks. It uses
+[`gh api --paginate`](https://cli.github.com/manual/gh_api) for both the
+authenticated account's repository list and each repository's PR list.
+`per_page=100` is a page size, not a total limit; there is no fixed repository
+or PR count cap and no Search API result ceiling. Each repository's full PR list
+is collected before updating branches so this workflow's own auto-merges cannot
+shift the remaining pagination offsets.
+
+The workflow rechecks that each PR is open and not a draft, with auto-merge
+already enabled, `MERGEABLE` mergeability and `BEHIND` merge state. Check runs
+must be `COMPLETED`; legacy statuses must be `SUCCESS`, `FAILURE` or `ERROR`.
+Active, waiting, expected, missing and unknown check states are skipped. An
+empty check list is allowed. Completed failing checks do not prevent a branch
+update; existing repository protections still determine merge eligibility.
+
+- **Dependabot:** posts `@dependabot rebase`; skips the request when the latest
+  comment is already exactly that command. Dependabot performs the later rebase.
+- **Renovate:** runs `gh pr update-branch --rebase` to preserve linear history.
+- **Other authors:** uses the native GitHub REST branch-update endpoint with the
+  observed expected head SHA to reject stale-head writes (equivalent to the
+  normal merge-based `gh pr update-branch` operation).
+
+Runs cannot overlap, stop after ten minutes, and log each update method or skip
+reason. Jobs run only in this repository on the default branch. Native API
+calls have a 45-second timeout, a 50-request quota preflight and stop on explicit
+rate-limit responses; ambiguous writes are never automatically retried. Malformed metadata and individual inspection, comment or update failures
+warn and continue with the next PR, then fail the run after the sweep while
+retaining completed updates. Enumeration can be complete even when inspections
+or updates failed. Accepted updates still awaiting confirmation remain pending
+and do not by themselves fail the run. A missing token or failed repository
+inventory fails the run. A failed PR-list page discards that repository's partial list,
+continues with other repositories, and marks the sweep incomplete with a failed
+run. No matching PRs is a successful no-op.
+
+The Actions summary separates attempted and successful inspections, eligible PRs,
+accepted update requests, confirmed base ancestry, pending confirmation,
+Dependabot requests, skips and failures. A successful command alone is not
+confirmation. Confirmed means a changed head containing the previously observed
+base, not proof of causality or CI success. Enumeration completion and inspection
+coverage are reported separately. A timed-out or cancelled sweep is incomplete.
+Repository order rotates using the native Actions run number to reduce repeated
+starvation. This is not a persistent resume cursor; approved private inventory
+storage and shared-controller integration remain separate F01/F03/F07 work.
+
+Public PRs are logged by URL; private or unverified repository identities use a
+stable redacted PR identifier (the first 12 characters of the PR URL's SHA-256).
+Raw CLI output is suppressed so public logs do not disclose private PR details.
+
+Offline regression tests exercise the workflow with a simulated GitHub CLI:
+
+```sh
+PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_auto_update_prs_workflow.py -v
+```
+
+**Commissioning defaults to dry-run.** Scheduled and manual runs do not mutate
+PRs unless explicitly enabled. First qualify a read-only run and check complete
+coverage, failures and private check visibility. Use the optional `repository`
+input for a single owned repository. Once the applicable credential and scoped
+native-write qualification is approved, set the repository Actions variable
+`PR_BRANCH_UPDATE_MODE` to `canary` for manual scoped apply only. Dispatch with
+the owned `repository` and `apply=true` inputs. Set the variable to `apply` only
+after rollout acceptance to enable scheduled estate updates. Remove the variable
+to return to dry-run. These controls do not authorize custom conflict repair or
+override existing protections; keep the PAT restricted to trusted workflow
+execution.
+
+Once the workflow is on the default branch, trigger a read-only run through
+**Actions → Auto-Update PR Branches → Run workflow**, or run:
+
+```sh
+gh workflow run auto-update-prs.yml --repo edithatogo/repository-standards
+```
+
+### Configure `GH_PAT`
+
+Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)
+with your personal account as **Resource owner**, access to **All repositories**,
+and these repository permissions:
+
+| Permission | Access | Purpose |
+| --- | --- | --- |
+| Contents | Read and write | Update PR branches. |
+| Pull requests | Read and write | Inspect PRs and post Dependabot commands. |
+| Workflows | Read and write | Update Renovate or human PRs that modify `.github/workflows/` files. |
+
+Save it in this repository under **Settings → Secrets and variables → Actions →
+New repository secret**, named **`GH_PAT`**. The workflow passes it to `gh` as
+`GH_TOKEN`; the default `GITHUB_TOKEN` has no permissions.
+
+**Private-repository compatibility:** GitHub currently documents a
+[fine-grained PAT limitation for the Checks API](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens-limitations).
+The CLI maintainers also document that this can prevent
+[`statusCheckRollup` access on private PRs](https://github.com/cli/cli/pull/12653).
+Those inspection failures are skipped safely; the permissions above do not
+guarantee coverage of private PRs with checks. Verify token access before relying
+on private-repository coverage.
+
+### Maintenance
+
+- Use an expiring fine-grained PAT and rotate `GH_PAT` before expiration.
+  [Expiring lifetimes are at most one year](https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/github-credential-types);
+  GitHub also permits no-expiration tokens where policy allows.
+- In **public** repositories, GitHub [disables scheduled workflows after 60 days
+  without repository activity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+  Re-enable this workflow from the Actions tab if the repository goes quiet.
+- Keep `7,37 * * * *` to reduce private-repository usage and monitor the account's
+  included minutes or compute budget; cadence alone does not guarantee staying
+  within the free allowance. For public repositories, the standard
+  `ubuntu-latest` runner has [free, unlimited execution minutes](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
+  so the cron can be changed to `7,22,37,52 * * * *`. CI triggered in target private
+  repositories still counts against their applicable allowance.
+
 ## Optional FAIR research software assessment
 
 The [FAIR research software standard](docs/fair-research-software-standard.md) defines an **opt-in advisory** profile for active public scientific libraries and reusable research methods. The [policy](profiles/fair-research-software.json) and optional `fair_software.enabled` registry field preserve disabled-by-default semantics; an automated howfairis assessment is not a certification, release gate or substitute for separate ARDC and reproducibility evidence.

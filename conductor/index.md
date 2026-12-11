@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Work-package contracts and rare-venomics receiving pilot](tracks/work-packages-20261210/index.md)
+
 - [Product](product.md)
 - [Technology](tech-stack.md)
 - [Workflow](workflow.md)
