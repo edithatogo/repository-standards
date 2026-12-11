@@ -35,7 +35,7 @@ denominator. The configured cron cadence is not proof of observed recurrence.
 
 | Component | Observed state | Remaining action |
 | --- | --- | --- |
-| Estate audit | [Receiving run 48775779165](https://github.com/edithatogo/repository-standards/actions/runs/48775779165) passed source validation but collection stopped at `estate_credential_unavailable`; dedicated read-only App registration form is prepared | Complete and qualify the [scoped App](../../../docs/estate-audit-app-setup.md) received in #411; credentials, explicit selected repository IDs and authenticated coverage remain absent |
+| Estate audit | [Receiving run 48775779165](https://github.com/edithatogo/repository-standards/actions/runs/48775779165) passed source validation but collection stopped at `estate_credential_unavailable`; dedicated read-only App is registered and installation is prepared for `repository-standards` alone | Complete and qualify the [scoped App](../../../docs/estate-audit-app-setup.md) received in #411; installed access, credentials, explicit selected repository IDs and authenticated coverage remain absent |
 | Native branch updater | [Run 48760882539](https://github.com/edithatogo/repository-standards/actions/runs/48760882539) stopped because `GH_PAT` was absent, before inspecting PRs; apply was false. #414 received the single-PR and expected-head guard | Supply the scoped credential, qualify a dry-run, then one owned synthetic PR update with `repository`, `pull_request`, `expected_head` and explicit apply; require exactly one confirmed update |
 | Planner evidence | [Receiving planner and attestation 48805539047](https://github.com/edithatogo/repository-standards/actions/runs/48805539047) and [snapshot 48805641182](https://github.com/edithatogo/repository-standards/actions/runs/48805641182) succeeded on `3992143597183b232fa9f3ab74c5750543e73adc` | Earlier transparency-log failures did not recur on this reception; this establishes signed snapshot execution, not production persistence or write authority |
 | Public PR pilot | [Run 48777866964](https://github.com/edithatogo/repository-standards/actions/runs/48777866964) verified safe merge settings with the existing read-only token during #412 qualification; changed target state remained held | Scheduled pilot runs still numbered zero at 01:15 Brisbane on 12 December; enabled configuration and manual execution do not establish recurrence |
@@ -69,8 +69,8 @@ The live settings UI confirmed the `main` protection change was saved with
 **Do not allow bypassing the above settings** selected. Required PRs, current
 branch status checks, conversation resolution, linear history and zero required
 human approvals were retained. The saved inference-canary variable is now
-`false`. App registration/installation and new credential entry are distinct
-remaining steps; a prepared form does not establish installed access.
+`false`. App installation and new credential entry are distinct remaining
+steps; a registered App and prepared form do not establish installed access.
 
 GitHub's [default event policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)
 is the observed cause of the PR-target startup failures, not the unexplained
