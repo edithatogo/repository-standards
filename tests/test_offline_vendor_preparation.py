@@ -42,6 +42,27 @@ class VendorPreparationTests(unittest.TestCase):
             with self.subTest(relative=relative):
                 self.assertEqual(PREP.digest(ROOT / relative), expected)
 
+    def test_reviewed_scanner_locks_include_security_fixes(self):
+        pins = PREP.merge_locks(ROOT / "privacy/requirements.lock", HERE / "requirements.extra.lock")
+        self.assertEqual(pins["filelock"][0], "4.3.3")
+        packages = PREP.read_json(HERE / "promptfoo/package-lock.json")["packages"]
+        for name, version in {
+            "cross-spawn": "7.1.1",
+            "engine.io": "6.6.13",
+            "glob": "14.0.6",
+            "minimatch": "11.0.10",
+            "mongoose": "9.13.2",
+        }.items():
+            with self.subTest(package=name):
+                self.assertEqual(packages["node_modules/" + name]["version"], version)
+
+    def test_image_workflows_use_the_reviewed_node_runtime(self):
+        review = PREP.read_json(HERE / "dependency-review.json")
+        expected = 'node-version: "' + review["npm"]["node"] + '"'
+        for name in ("offline-image-qualification.yml", "reusable-ai-sec-pipeline.yml"):
+            with self.subTest(workflow=name):
+                self.assertIn(expected, (ROOT / ".github/workflows" / name).read_text())
+
     def test_unqualified_python_patch_is_rejected_before_acquisition(self):
         for version in ((3, 15, 1), (3, 15, 3)):
             with self.subTest(version=version), mock.patch.object(

@@ -111,6 +111,15 @@ class GitleaksCandidateTests(unittest.TestCase):
                         CANDIDATE.download({"url": "https://go.dev/dl/fixture", **record},
                                            self.root / str(index))
 
+    def test_candidate_requires_security_fixed_go_toolchain(self):
+        catalog, _ = CANDIDATE.load_catalog()
+        self.assertEqual(catalog["toolchain"]["version"], "go1.27.5")
+        self.assertEqual(catalog["toolchain"]["size_bytes"], 70771336)
+        self.assertEqual(
+            catalog["toolchain"]["sha256"],
+            "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+        )
+
     def test_only_observed_go_mod_changes_are_accepted(self):
         catalog, _ = CANDIDATE.load_catalog()
         original = ("module example.invalid/public\n\ngo "

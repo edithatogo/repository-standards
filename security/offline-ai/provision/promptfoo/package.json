@@ -2,12 +2,19 @@
   "name": "repository-standards-offline-promptfoo",
   "version": "1.0.0",
   "private": true,
-  "engines": { "node": ">=22.22.0" },
-  "dependencies": { "promptfoo": "0.125.1" },
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "dependencies": {
+    "promptfoo": "0.125.1"
+  },
   "overrides": {
     "@hono/node-server": "2.1.6",
     "basic-ftp": "6.2.4",
-    "glob": "14.0.2",
-    "minimatch": "11.0.1"
+    "cross-spawn": "7.1.1",
+    "glob": "14.0.6",
+    "minimatch": "11.0.10",
+    "ws": "8.23.0",
+    "mongoose": "9.13.2"
   }
 }

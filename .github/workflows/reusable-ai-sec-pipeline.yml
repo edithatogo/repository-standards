@@ -45,7 +45,7 @@ jobs:
         with:
           repository: edithatogo/repository-standards
           # Immutable snapshot containing the offline scanner rules and replay controls.
-          ref: e5938b140806c0dfcf97afc60700451bf76004d8
+          ref: bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d
           persist-credentials: false
           submodules: false
           path: policy
@@ -91,7 +91,7 @@ jobs:
       - if: inputs.github_hosted
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: "24.22.1"
+          node-version: "24.22.3"
       - if: inputs.github_hosted
         uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30
         with:

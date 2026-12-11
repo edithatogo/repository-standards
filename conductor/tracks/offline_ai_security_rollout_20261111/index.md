@@ -1109,3 +1109,62 @@ a canonical temporary directory fixed those affected cases. A targeted rerun
 still had five failures and 26 errors in the Linux-only image collectors, whose
 platform guard correctly rejects macOS. Preserve both logs in the local
 qualification directory and run the full suite on Linux for policy acceptance.
+
+## CallTrack scanner maintenance — 2026-12-12
+
+Chat `01a201ca-a0c5-71c1-b93d-0d412e8b4834` owns the CallTrack-specific
+policy update in `/Users/doughnut/.codex/worktrees/calltrack-scanner-policy-20261212/repository-standards`.
+Its scope is the Gitleaks source-build catalog and checks, the associated image
+candidate and hosted-review locks, and this handoff. The native scope is an
+isolated Linux amd64 scanner build and exact-run CallTrack security checks.
+The next operation is to rebuild Gitleaks with security-fixed Go 1.27.5,
+reconcile the immutable evidence locks, and qualify the resulting image.
+Existing controls remain required; the old image is not qualified by this edit.
+
+The hosted source candidate for commit `cdc34a7995c9b9cfd609bf277a8568b419be23b7`
+passed its closure, detection and report-permission checks in
+[run 48886976879](https://github.com/edithatogo/repository-standards/actions/runs/48886976879).
+The first [image run](https://github.com/edithatogo/repository-standards/actions/runs/48887517802)
+failed because the signed, newer Wolfi index selected transitive versions absent
+from the pinned package set. An isolated, network-denied install requesting all
+50 recorded versions succeeded with both the older and current signed indexes;
+a missing-package control failed as expected. Image, vulnerability review and
+runner qualification remain open until the complete controls pass.
+
+[The next image run](https://github.com/edithatogo/repository-standards/actions/runs/48889480684)
+passed package installation and its exact inventory, then correctly rejected
+four changed GitHub-generated CPython patch archives. The downloaded patches
+were applied to the unchanged, hash-verified Wolfi package inputs; each result
+matched its already reviewed output hash. Only the archive hashes were refreshed.
+The patched interpreter and complete scanner image still require a fresh run.
+
+The hosted all-layer scan then reported 127 matches with zero ignored. The
+image was not qualified: its old Wolfi package inventory and older Promptfoo
+and filelock locks differed from the previously reviewed local candidate.
+The scanner preparation locks now receive the exact reviewed inputs from
+`67f55932e99e5c3e4efbf33a352cc93806540aaa`; the Wolfi inventory receives the
+ten package-version changes observed in the earlier local image. The 45
+package files are checksum-pinned, and an isolated offline install matched all
+50 expected installed versions. Fresh complete-image controls and vulnerability
+review remain necessary; the host runner is not registered by this work.
+
+The new Gitleaks source build and report-permission fixtures passed in
+[run 48886976879](https://github.com/edithatogo/repository-standards/actions/runs/48886976879).
+[Image run 48895117787](https://github.com/edithatogo/repository-standards/actions/runs/48895117787)
+passed all eight isolated controls and retained an SPDX inventory. Its all-layer
+Grype scan had three CPython matches and zero ignored matches. The exact package
+version and installed backport files were checked against the reviewed source
+hashes; all three matches are verified backports. No finding was suppressed.
+
+An independently rebuilt Apple Container image, index
+`sha256:e0ee156884f4e348a6a6a78374049d8496679f06d33d7fb90f8a05efbb0a9674`,
+passed the same eight controls, exact Gitleaks and CPython/glibc file readback,
+a separate SPDX inventory, and an all-layer scan with the same three verified
+backports and zero ignored matches. Its vendor files were compared with the
+hosted preparation and the earlier independently rebuilt PyYAML wheel proof.
+The complete offline policy then passed on CallTrack PR #242's synthetic merge
+`6c003d5e579f017c1f48368c2a88c76711e7fd61` with base
+`c4eccbe5ab43fb128a6d8b4e8c1014390d95a823`; the local scan log SHA-256 is
+`a944d368e19a26e2e69b48d738265b685deaef891b59e25000e18acd90d21a90`.
+The local consumer proof is not a GitHub job receipt. Runner registration and
+exact-run GitHub checks remain to be qualified separately.

@@ -36,10 +36,10 @@
     "after_sha256": "2db6ab7a117ae11ea3a4a046be4664ef37e4e7af5780a6cf92348451736d4f88"
   },
   "toolchain": {
-    "version": "go1.27.4",
-    "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
-    "size_bytes": 70680823,
-    "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+    "version": "go1.27.5",
+    "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+    "size_bytes": 70771336,
+    "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
     "prefix": "go",
     "provenance_url": "https://go.dev/dl/?mode=json&include=all"
   },

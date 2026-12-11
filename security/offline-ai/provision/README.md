@@ -13,8 +13,10 @@ and the verified publishing workflow. Online preparation checks the public
 package bytes against `wolfi-packages.sha256`. During the offline build, apk
 authenticates the vendor's signed index and verifies packages from the mounted
 local repository. The complete installed package inventory must match
-`wolfi-inventory.txt`. A separate virtual environment uses Python 3.15.2
-and the verified wheel inventory.
+`wolfi-inventory.txt`; every package in that inventory is also requested at its
+exact version, so a newer signed index cannot select different transitive
+packages. A separate virtual environment uses Python 3.15.2 and the verified
+wheel inventory.
 
 The build verifies the pinned Git release archive and compiles it offline
 without HTTP transport. It preserves package metadata and licences in a fresh
@@ -35,7 +37,7 @@ the committed approved locks and rejects missing or changed input bytes.
 ## Execute
 
 Use a clean checkout of the exact policy commit on an isolated Linux x64 host
-with Docker, Python 3.15.2, Node 24.22.1, uv 0.13.8 and sufficient
+with Docker, Python 3.15.2, Node 24.22.3, uv 0.13.8 and sufficient
 disk space.
 The local Docker daemon must enforce cgroup v2 memory, process and CPU limits.
 Port 80 on host loopback must be available for the temporary local registry.
@@ -224,7 +226,7 @@ Continue with the existing offline Docker build and `docker/qualify_image.py`. S
 ## Gitleaks rebuild candidate
 
 The existing upstream candidate workflow has a separate bounded Gitleaks job.
-It starts from the exact upstream 8.30.1 source and a checksum-pinned Go 1.27.4
+It starts from the exact upstream 8.30.1 source and a checksum-pinned Go 1.27.5
 toolchain. The catalog binds the report-permissions patch for CVE-2026-124039
 and both versions of the patched Go file. The builder verifies the complete
 module closure and disables dependency lookup during compilation. It runs the

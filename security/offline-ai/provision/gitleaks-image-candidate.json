@@ -3,16 +3,16 @@
   "kind": "unreviewed-gitleaks-image-candidate",
   "reviewed": false,
   "dependency_artifact": {
-    "id": 14428301011,
-    "run_id": 44305195035,
-    "policy_commit": "018ecdcc4157ad268839737bae43185a2c71876a",
-    "archive_sha256": "120425bbc13e8aafb5be50ffe0bdbc96ab680e6095c597a166623e0effde7b7e"
+    "id": 16574981959,
+    "run_id": 48886976879,
+    "policy_commit": "cdc34a7995c9b9cfd609bf277a8568b419be23b7",
+    "archive_sha256": "3a3140ccc98daae2e21ddf111403a017317ce33ea006ea245b750f50ff4017e3"
   },
   "source_commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
-  "catalog_sha256": "9300ec330e0c5c4a82066660febe9be91fe37bfe104b88bd049433ebfc4ae08a",
+  "catalog_sha256": "d40000dfb5268bfbe700ea91d11ecf3e22b689a635b9c13678172f26d70c8dd9",
   "binary": {
-    "sha256": "7feb4384b376745ebe1e466bd0115acc18cfb74d30ad265c2539529602210e41",
-    "size_bytes": 22868092
+    "sha256": "dba1be8dbedebc62fdf54aaf948dab50cfb740ebff9e0d2b018df4da3bae82de",
+    "size_bytes": 22888572
   },
   "metadata_sha256": {
     "go.mod": "167e23799fa540a2725facadb4fd8e9d4b71072523e32a910a7ce822f772b7dc",
