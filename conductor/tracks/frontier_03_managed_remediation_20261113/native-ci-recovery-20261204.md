@@ -79,3 +79,30 @@ metadata, qualify read-only provider execution using existing scheduler
 and completion receipts. Actual mutation remains under #24/F03 writer gates,
 F04 verification and independently qualified authority. No new permission,
 model admission, spending or merge.
+
+## Public branch and PR test recovery expansion — 12 December
+
+Scope: owned, non-archived public repositories. Private repositories remain
+excluded. The central startup retry is unchanged. The new manual intake option
+in the same workflow reads provider metadata from trusted main code. It does not
+fetch consumer code, logs, artifacts or secrets; it does not rerun or write.
+A failing step labelled as tests is a lead, not a reproduced root cause.
+
+- Intake matches runs to branch name and current head, or to the native PR
+  number, head, base and repository IDs. Forks and drafts are held. It keeps
+  current run attempts separately by workflow and never treats absent or
+  incomplete evidence as green. Pagination and diagnostic budgets are visible.
+- Next use the existing public-estate discovery cursor to cover all owned public
+  repositories and carry deferred pages across runs. Do not create another
+  independent scheduler or writer. Live qualification of cross-repo read
+  permissions and completeness precedes estate scheduling.
+- The same existing F03 owner consumes a run/attempt receipt, rechecks current
+  refs, reproduces the original test in an isolated credential-free environment
+  and proposes the smallest ordinary correctness fix on a review branch.
+  Do not change gate definitions, skip tests, execute a foreign fork, relax
+  privacy/scientific gates or perform exploit development. An infrastructure
+  failure, unreproducible result or unclear owner remains held.
+- Verify the original failing check plus applicable required checks on the new
+  exact head, then verify receiving checks before linking a completed repair.
+  A scoped consumer pilot must prove this sequence before unattended rollout.
+  The current intake does not itself generate a repair, make a CI pass or merge.

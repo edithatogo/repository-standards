@@ -160,7 +160,15 @@ class WorkflowBoundaryTests(unittest.TestCase):
             'types': ['completed'], 'branches': ['main'],
         })
         self.assertEqual(data['permissions'], {'contents': 'read'})
-        self.assertEqual(set(data['jobs']), {'observe', 'recover'})
+        self.assertEqual(set(data['jobs']), {'observe', 'recover', 'observe-public-tests'})
+        public = data['jobs']['observe-public-tests']
+        self.assertEqual(public['permissions'], {'contents': 'read', 'actions': 'read'})
+        self.assertIn("github.event_name == 'workflow_dispatch'", public['if'])
+        self.assertIn("github.ref == 'refs/heads/main'", public['if'])
+        self.assertIn("inputs.run_id == ''", public['if'])
+        self.assertNotIn('${{', public['steps'][2]['run'])
+        self.assertIn('public_ci_failure_intake.py', public['steps'][2]['run'])
+        self.assertEqual(public['steps'][0]['with']['persist-credentials'], 'false')
         observe = data['jobs']['observe']
         self.assertEqual(observe['permissions'], {'contents': 'read', 'actions': 'read'})
         self.assertEqual(observe['steps'][2]['env']['RETRY_ENABLED'], 'false')
