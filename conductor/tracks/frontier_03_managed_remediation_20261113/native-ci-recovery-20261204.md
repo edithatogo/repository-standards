@@ -19,3 +19,63 @@ Next close the loop through existing F03/F04/F07 owners: (1) independently quali
 ### Review correction
 
 Original head f9f198814b5e667bc6b0da981299ad56ab453f96 policy, privacy and Actions security workflows passed. Amazon Q found inconsistent core fields in invalid-context receipts. The new regression reproduced the missing scope/acknowledgement shape; nine focused tests then passed, exact script/test blobs 3ca4017b56015db1e11d86ed9d5ab5bdd9a83bb3 and c8fe083294360e5c6cebae23f21f9caf3377fefb. Explicitly retain completion observation for attempts greater than one: no mutation on those attempts; a successful retry is not attributed to this worker. A network error can occur before or after remote acceptance; readback is deliberately conservative, never another POST. Remove the redundant URLError subclass catch. Fresh hosted checks and independent review required.
+
+
+## 9 December — bounded consumer observation continuation
+
+Refs #192/#19/#24/#69, existing F03/F04/F06 lane and
+[rcagent #240](https://github.com/edithatogo/rcagent/pull/240).
+Ponytail: reuse the existing recovery checks, not a copied privileged worker,
+new scheduler, database or model runtime. Central #395 remains a disjoint
+read-only cron pilot and #393 retains documentation/alignment ownership.
+rcagent #240's corrected head `efa9e0cb65071a21ed54b74024b78edb460fac99`
+passed [all nine Quality jobs](https://github.com/edithatogo/rcagent/actions/runs/48108325275)
+and four other ordinary workflows; its offline-security job remains queued.
+
+Extend the existing Python recovery API with an explicit reviewed consumer
+binding (repository name and ID, default branch, workflow ID, exact workflow
+path and blob). Accept only public repositories under the existing owner,
+main/master, bounded identifiers and safe workflow paths. The caller must
+source the binding from trusted reviewed configuration, not event payloads.
+Check provider repository identity/public visibility/default branch, exact
+current ref and run, reviewed workflow bytes, recent metadata, push/schedule
+event, first attempt, startup_failure and complete zero-job observation.
+Re-read the ref, run, repository and jobs before emitting eligibility.
+The consumer path refuses apply mode and any POST callback before provider
+access; it always reports retry_authorized=false. Eligibility is a bounded
+observation, not retry authority, repair proof or a provider-side CAS.
+Leave the existing central CLI, workflow, reviewed central workflow IDs,
+permissions, opt-in and retry budget intact. No new consumer workflow ID
+is invented or admitted. This is a synthetic-tested reusable API only,
+not live consumer integration.
+
+## Execution evidence for this continuation
+
+Base `32e2544bd6097713662168dd97ba19c784e5bde0`; original script, original test and existing workflow
+Git blobs respectively `3ca4017b56015db1e11d86ed9d5ab5bdd9a83bb3`,
+`9c6286bb3cf826f2b2a87394e95cc5538f2bff92`,
+`dd9ce6af4aa021ed8afb17befff109a6ecc66fbc` recovered and byte-verified
+locally. Runtime Python 3.13.5, PyYAML 6.0.3. Actual isolated command:
+`PYTHONPATH=scripts python -m unittest discover -s tests -p test_maintenance_ci_recovery.py -v`.
+Original nine tests passed; test-first RED: 16 methods selected, seven new
+methods error on missing consumer argument (32 errors including subtests),
+exit 1, log SHA-256
+`6809826b47318b6e612d869ea3324a41486df677737fa38bf5fb080e4e5ae5a0`.
+GREEN: all 16 methods passed, zero skips, exit 0, log SHA-256
+`e1acb031c727cabce1b8b5aeb9955b7265d5b7f8a583b59aab42a3e620691a12`.
+Candidate script/test Git blobs
+`dbfa427bd1d9b160e6107fe7ad88957a652e8717` and
+`4ecf85aad733cecbde62bdd32064dcffd652cefe` reproduced remotely exactly.
+The seven new methods cover synthetic scope, write refusal, malformed
+binding, wrong or private repository, stale revision, workflow and run
+mismatches, missing/changed jobs, changed attempt and suppressed provider
+diagnostics. No live API calls, credentials, actual retries, or provider
+admission. All four other current central PR path inventories are disjoint.
+Full pinned Python 3.15.2 policy suite, security checks and independent
+review remain hosted gates; local full checkout is unavailable. Keep the
+original completed-source evidence historical. Before consumer activation,
+receive this source, verify exact receiving workflow ID/blob and public repo
+metadata, qualify read-only provider execution using existing scheduler
+and completion receipts. Actual mutation remains under #24/F03 writer gates,
+F04 verification and independently qualified authority. No new permission,
+model admission, spending or merge.
