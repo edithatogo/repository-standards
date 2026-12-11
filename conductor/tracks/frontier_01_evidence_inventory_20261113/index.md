@@ -11,6 +11,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-07.
 - [Execution ledger](execution-ledger-20261114.md)
 - [Bounded lifecycle lineage probe and 6 December receiving checkpoint](lifecycle-lineage-20261206.md)
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
+- [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
 Dependencies: none.
@@ -21,6 +22,17 @@ collection; no fresh inventory, attestation or public publication is claimed.
 The track remains in progress and is not archived. Configure the credential
 securely in Actions, execute the workflow and verify its actual receipts before
 closing the full specification's acceptance gates.
+
+## Renewable credential source increment — 11 December 2026
+
+An optional explicit App mode now prepares a fresh read-only installation token
+for each main-branch audit. App and installation identities, expected owner,
+selected repository IDs, exact read permissions and issued-token scope are
+validated; cleanup revokes the token. The earlier installation-wide fallback
+remains removed. [Setup and live acceptance](../../../docs/estate-audit-app-setup.md)
+describe the private configuration boundary and 500-ID ceiling. No credential,
+App installation, live collection, attestation or publication is claimed from
+source tests; the existing F01 acceptance checklist remains open.
 
 ## Current receiving checkpoint — 30 November 2026
 
