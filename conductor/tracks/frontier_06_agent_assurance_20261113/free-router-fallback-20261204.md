@@ -61,6 +61,69 @@ Refs #192 #69 #19. Existing discovery and signed surveillance remain authoritati
 
 Add a dedicated manual-only GitHub-hosted canary, no new schedule. Operator enables MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED=true only for the qualification run and accepts the applicable provider trial/data terms. Choose kilo first (anonymous, no key). OpenRouter uses OPENROUTER_API_KEY only in its own step, and requires MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED=true after independently confirming a dedicated unfunded account/workspace, no BYOK and no auto top-up; the flag is operator attestation, not verified billing configuration. No purchase or credit spend is requested. Request provider price ceiling prompt/completion/request/image=0, no provider fallback and required parameter support on OpenRouter. Kilo sends no credential or account context. Fixed arithmetic prompt, one POST, fresh zero-priced catalogue and explicit currently-free text candidate inventory, max 64 output tokens, no tools, no proxy or redirect, bounded response and wall time, no automatic retries. A resolved model must match an explicit eligible catalogue ID; alias-only or noncanonical response is held. Require explicit zero usage cost, no affirmative BYOK, bounded consistent token accounting, and independently verified answer. Unknown or nonzero cost, malformed response or unavailable model remains a hold; zero_cost_observed is provider-reported evidence, not proof of the account's ultimate bill. Do not emit raw responses, authorization headers or prompts in the receipt. All authority flags remain false, even on validated_synthetic. Read-only token and pinned trusted-main checkout; no repo data sent to a provider. No live request has been made.
 
+## 11 December — credential observation and deterministic-first conflict canary
+
+Extend the same manual workflow and adapter. The new `preflight` scenario makes
+one fixed authenticated `GET /api/v1/key`, never an inference request. Retain
+only booleans describing observed free-tier status, non-management key status,
+zero recorded credit/BYOK usage, and remaining free-request quota. Missing,
+malformed, paid, exhausted or unavailable metadata remains ineligible. Never
+publish the raw key response, key label, account identity or credit quantities.
+This observation cannot prove absence of configured BYOK or auto-top-up, or
+that an account/workspace is dedicated. The existing independently confirmed
+operator attestation is still required. Neither that flag alone nor mere secret
+presence now permits an OpenRouter inference request: the live metadata
+preflight must also pass.
+
+The `conflict` scenario reuses `decision_conflict_cohort` and
+`merge_conflict_repair`. Actual native Git and structural JSON controls run
+before provider catalogue discovery or inference. Native success, structural
+success, protected-path refusal and malformed-input refusal receive no model
+calls. Only the existing fixed `features` fixture's `json_array_conflict`
+residual is sent, with synthetic ancestor/head/base and authored intent. At most
+one model proposal is requested. No real repository content or model-generated
+code is executed. The response must satisfy the existing current-free-model,
+zero-cost, bounded-token and no-tool checks, strict JSON parsing, exact input
+binding and the separately authored content oracle. The oracle can reject a
+well-formed proposal. `validated_synthetic_conflict` reports this single fixture;
+it does not admit a model, prove general repair quality, or enable writes/merges.
+
+After normal source qualification and reception, with
+`MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED=true`, inspect the existing secret
+without asserting its account settings:
+
+```sh
+gh workflow run free-inference-canary.yml --repo edithatogo/repository-standards \
+  -f provider=openrouter -f scenario=preflight
+```
+
+Only after the metadata receipt passes and the existing separate account
+attestation is actually established, dispatch the same workflow with
+`-f provider=openrouter -f scenario=conflict`. Keep the default arithmetic
+scenario, fixed free router and zero price ceilings, no paid fallback,
+first-attempt/manual/main restrictions and read-only GitHub permissions.
+Disable the existing enable variable after the bounded commissioning run.
+
+Primary provider contracts checked on 11 December 2026:
+[current-key metadata and free limits](https://openrouter.ai/docs/api_reference/limits),
+[free variants and free-only router behavior](https://openrouter.ai/docs/guides/routing/model-variants/free),
+and [provider price ceilings](https://openrouter.ai/docs/guides/routing/provider-selection).
+Provider metadata is an observation, not an independently audited billing or
+retention guarantee. Source tests use synthetic responses; actual hosted
+preflight and inference receipts remain commissioning evidence to obtain.
+
+The first #410 hosted qualification held at the existing native canary's
+`batch_mixed_hold_accounted` oracle after 21.7 seconds. Twelve instrumented
+replays and an instrumented full suite did not reproduce it; no native call
+exceeded 0.2 seconds. The failed receipt did not retain the candidate's hold
+reason, so the elapsed time alone cannot establish a Git timeout. Retain only
+fixed disposition/native-failure codes from that failed mixed batch and print
+the bounded receipt in the existing external-verifier assertion. A forced
+native timeout and an unrecognized private reason prove failure before any
+transaction and diagnostic redaction. The mixed oracle, native deadlines and
+all verification gates remain unchanged; exact-head hosted qualification is
+still required.
+
 Local RED missing module, then partial HTTP response regression reproduced an unhandled IncompleteRead. GREEN nine focused tests under Python 3.13.5 with the existing discovery module reconstructed at exact receiving Git blob d538884c57ce5a548b9320a1c726da876b5dabb5. Exact new script/test/workflow blobs d3dc5fa6088d56d34ff1c376cde55b72b3c62ef3 / 02bf5957aed3c7863ca2546494173712ac87cb20 / e32b38ac559cd29eb1be6131d337b892a1ba2e92. Full pinned policy and independent review remain hosted gates. Actual manual Kilo and optional OpenRouter outcomes, actual cost/identity receipts, provider terms and independent admission remain separate. Disable canary variables after qualification. Never substitute a synthetic arithmetic pass for repository repair-model authorization.
 
 ### Review and base reconciliation — 5 December

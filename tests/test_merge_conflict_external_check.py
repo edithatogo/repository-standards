@@ -97,7 +97,7 @@ class ExternalCheckBoundaryTests(unittest.TestCase):
             snapshots.append(snapshot)
             return probe.evaluate(snapshot['contents'])
         receipt = external.canary.run_canary('a' * 40, verifier=check)
-        self.assertTrue(receipt['passed'], receipt['failure'])
+        self.assertTrue(receipt['passed'], receipt)
         self.assertEqual(len(snapshots), 2)
         self.assertEqual({snapshot['tree_sha'] for snapshot in snapshots},
                          {receipt['assembled_tree_sha']})

@@ -26,6 +26,121 @@ def response(**changes):
 
 
 class CanaryTests(unittest.TestCase):
+    def test_key_preflight_reports_only_allowlisted_booleans(self):
+        from free_inference_canary import key_preflight
+        data = {'is_free_tier': True, 'is_management_key': False,
+                'usage': 0, 'byok_usage': 0,
+                'free_model_daily_requests': {'used': 1, 'limit': 50, 'remaining': 49},
+                'label': 'private-key-label', 'organization_id': 'private-account'}
+        result = key_preflight('synthetic-key', fetch=lambda _: json.dumps({'data': data}).encode())
+        self.assertTrue(result['eligible'])
+        self.assertTrue(all(type(value) is bool for value in result.values()))
+        self.assertNotIn('private', repr(result))
+        for field, value in (('is_free_tier', False), ('is_management_key', True),
+                             ('usage', 1), ('byok_usage', 1),
+                             ('free_model_daily_requests', {'used': 50, 'limit': 50, 'remaining': 0})):
+            with self.subTest(field=field):
+                result = key_preflight('synthetic-key', fetch=lambda _: json.dumps(
+                    {'data': {**data, field: value}}).encode())
+                self.assertFalse(result['eligible'])
+        for raw in (b'{}', b'{"data":{"is_free_tier":true,"is_free_tier":true}}', b'not-json'):
+            self.assertFalse(key_preflight('synthetic-key', fetch=lambda _: raw)['eligible'])
+
+    def test_key_metadata_transport_is_one_fixed_get(self):
+        from free_inference_canary import get_key_metadata
+        class Response(io.BytesIO):
+            status = 200
+        class Opener:
+            def __init__(self): self.requests = []
+            def open(self, request, timeout):
+                self.requests.append(request)
+                return Response(b'{}')
+        opener = Opener()
+        self.assertEqual(get_key_metadata('synthetic-key', opener=opener), b'{}')
+        self.assertEqual(len(opener.requests), 1)
+        request = opener.requests[0]
+        self.assertEqual(request.full_url, 'https://openrouter.ai/api/v1/key')
+        self.assertEqual(request.get_method(), 'GET')
+        self.assertIsNone(request.data)
+        self.assertEqual(request.get_header('Authorization'), 'Bearer synthetic-key')
+
+    def test_conflict_canary_runs_deterministic_controls_then_one_proposal(self):
+        sent = []
+        def send(provider, key, *, scenario):
+            sent.append((provider, scenario))
+            result = response()
+            result['choices'][0]['message']['content'] = '{"value":["core","metrics","audit"]}'
+            return json.dumps(result).encode()
+        result = run_canary('kilo', enabled=True, fetch=catalogue, send=send, scenario='conflict')
+        self.assertEqual(sent, [('kilo', 'conflict')])
+        self.assertEqual(result['outcome'], 'validated_synthetic_conflict')
+        self.assertTrue(result['candidate_binding_validated'])
+        self.assertTrue(result['independent_oracle_passed'])
+        self.assertEqual(result['residual_reason'], 'json_array_conflict')
+        self.assertEqual(result['deterministic_controls'], {
+            'native': 'verified_native', 'structural': 'verified_structural',
+            'protected': 'protected_path', 'malformed': 'duplicate_json_key'})
+        self.assertFalse(result['inference_authorized'])
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(result['merge_authorized'])
+
+    def test_conflict_candidate_must_pass_independent_content_oracle(self):
+        for content in ('{"value":["core","metrics"]}', '{"value":1,"value":2}',
+                        '```json\n{"value":["core","metrics","audit"]}\n```'):
+            with self.subTest(content=content):
+                result = response()
+                result['choices'][0]['message']['content'] = content
+                receipt = run_canary('kilo', enabled=True, fetch=catalogue,
+                    send=lambda *args, **kwargs: json.dumps(result).encode(), scenario='conflict')
+                self.assertTrue(receipt['outcome'].startswith('held_'))
+                self.assertFalse(receipt['answer_validated'])
+                self.assertFalse(receipt['independent_oracle_passed'])
+
+    def test_conflict_deterministic_failure_never_fetches_or_infers(self):
+        with patch('free_inference_canary.conflict_fixture', side_effect=ValueError('fixture drift')), \
+                patch('free_inference_canary.fetch_catalogue') as fetch:
+            sent = []
+            result = run_canary('kilo', enabled=True, fetch=fetch,
+                                send=lambda *args, **kwargs: sent.append(args), scenario='conflict')
+        self.assertEqual(result['outcome'], 'held_deterministic_fixture')
+        self.assertFalse(result['request_attempted'])
+        fetch.assert_not_called()
+        self.assertFalse(sent)
+
+    def test_preflight_mode_never_calls_inference_or_attests_account_settings(self):
+        env = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards', 'GITHUB_REPOSITORY_ID': '1318044577',
+               'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
+               'GITHUB_RUN_ATTEMPT': '1', 'MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED': 'true',
+               'OPENROUTER_API_KEY': 'synthetic-key'}
+        with patch.dict('os.environ', env, clear=True), \
+                patch('free_inference_canary.key_preflight', return_value={'eligible': True}) as metadata, \
+                patch('free_inference_canary.run_canary') as infer, \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(main(['--provider', 'openrouter', '--scenario', 'preflight']), 0)
+        metadata.assert_called_once_with('synthetic-key')
+        infer.assert_not_called()
+        result = json.loads(output.getvalue())
+        self.assertEqual(result['scope'], 'credential_metadata_only')
+        self.assertFalse(result['request_attempted'])
+        self.assertFalse(result['inference_authorized'])
+        self.assertNotIn('synthetic-key', output.getvalue())
+        for confirmed, eligible in ((False, True), (True, False), (True, True)):
+            with self.subTest(confirmed=confirmed, eligible=eligible), \
+                    patch.dict('os.environ', {**env, 'MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED':
+                                             'true' if confirmed else 'false'}, clear=True), \
+                    patch('free_inference_canary.key_preflight', return_value={'eligible': eligible}), \
+                    patch('free_inference_canary.run_canary', return_value={'outcome': 'held_fixture'}) as run, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(['--provider', 'openrouter', '--scenario', 'conflict']), 2)
+                self.assertIs(run.call_args.kwargs['unfunded'], confirmed and eligible)
+
+    def test_disabled_context_does_not_read_key_metadata(self):
+        with patch.dict('os.environ', {}, clear=True), \
+                patch('free_inference_canary.key_preflight') as metadata, \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(['--provider', 'openrouter', '--scenario', 'preflight']), 2)
+        metadata.assert_not_called()
+
     def test_openrouter_zero_price_request_is_fixed(self):
         payload = request_payload('openrouter')
         self.assertEqual(payload['model'], 'openrouter/free')
@@ -153,6 +268,8 @@ class CanaryTests(unittest.TestCase):
         flow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
         self.assertEqual(set(flow['on']), {'workflow_dispatch'})
         self.assertEqual(flow['permissions'], {'contents': 'read'})
+        self.assertEqual(flow['on']['workflow_dispatch']['inputs']['scenario']['options'],
+                         ['arithmetic', 'conflict', 'preflight'])
         job = flow['jobs']['synthetic']
         self.assertIn("github.ref == 'refs/heads/main'", job['if'])
         self.assertIn("vars.MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED == 'true'", job['if'])
@@ -168,4 +285,6 @@ class CanaryTests(unittest.TestCase):
         for step in (kilo, router):
             self.assertNotIn('${{', step['run'])
             self.assertIn('timeout --kill-after=5s 60s', step['run'])
+            self.assertEqual(step['env']['CANARY_SCENARIO'], '${{ inputs.scenario }}')
+            self.assertIn('--scenario "$CANARY_SCENARIO"', step['run'])
         self.assertEqual(upload['with']['path'], '${{ runner.temp }}/free-inference-canary.json')
