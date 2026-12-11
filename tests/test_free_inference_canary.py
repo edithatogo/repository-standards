@@ -69,7 +69,8 @@ class CanaryTests(unittest.TestCase):
         sent = []
         def send(provider, key, *, scenario):
             sent.append((provider, scenario))
-            result = response()
+            result = response(usage={'cost': 0, 'prompt_tokens': 94,
+                                     'completion_tokens': 64, 'total_tokens': 158})
             result['choices'][0]['message']['content'] = '{"value":["core","metrics","audit"]}'
             return json.dumps(result).encode()
         result = run_canary('kilo', enabled=True, fetch=catalogue, send=send, scenario='conflict')
@@ -77,6 +78,8 @@ class CanaryTests(unittest.TestCase):
         self.assertEqual(result['outcome'], 'validated_synthetic_conflict')
         self.assertTrue(result['candidate_binding_validated'])
         self.assertTrue(result['independent_oracle_passed'])
+        self.assertEqual(result['response_finish_reason'], 'stop')
+        self.assertEqual(result['answer_validation'], 'validated')
         self.assertEqual(result['residual_reason'], 'json_array_conflict')
         self.assertEqual(result['deterministic_controls'], {
             'native': 'verified_native', 'structural': 'verified_structural',
@@ -86,8 +89,10 @@ class CanaryTests(unittest.TestCase):
         self.assertFalse(result['merge_authorized'])
 
     def test_conflict_candidate_must_pass_independent_content_oracle(self):
-        for content in ('{"value":["core","metrics"]}', '{"value":1,"value":2}',
-                        '```json\n{"value":["core","metrics","audit"]}\n```'):
+        for content, validation in (
+                ('{"value":["core","metrics"]}', 'conflict_oracle'),
+                ('{"value":1,"value":2}', 'conflict_json'),
+                ('```json\n{"value":["core","metrics","audit"]}\n```', 'conflict_json')):
             with self.subTest(content=content):
                 result = response()
                 result['choices'][0]['message']['content'] = content
@@ -96,6 +101,81 @@ class CanaryTests(unittest.TestCase):
                 self.assertTrue(receipt['outcome'].startswith('held_'))
                 self.assertFalse(receipt['answer_validated'])
                 self.assertFalse(receipt['independent_oracle_passed'])
+                self.assertEqual(receipt['response_finish_reason'], 'stop')
+                self.assertEqual(receipt['answer_validation'], validation)
+
+    def test_unfinished_or_malformed_finish_reason_holds_before_candidate_oracle(self):
+        from free_inference_canary import conflict_fixture
+        fixture = conflict_fixture()
+        for finish, diagnostic in (
+                ('length', 'length'), ('private-finish-marker', 'other'),
+                (None, 'invalid'), (True, 'invalid'), (64, 'invalid'),
+                (['private-finish-marker'], 'invalid'),
+                ({'private-finish-marker': 'stop'}, 'invalid')):
+            with self.subTest(diagnostic=diagnostic):
+                value = response(usage={'cost': 0, 'prompt_tokens': 94,
+                                        'completion_tokens': 64, 'total_tokens': 158})
+                value['choices'][0]['finish_reason'] = finish
+                value['choices'][0]['message']['content'] = '{"value":["core","metrics","audit"]}'
+                calls = []
+                def send(*args, **kwargs):
+                    calls.append((args, kwargs))
+                    return json.dumps(value).encode()
+                with patch('free_inference_canary.conflict_fixture', return_value=fixture), \
+                        patch('decision_conflict_cohort._oracle') as oracle:
+                    receipt = run_canary('kilo', enabled=True, fetch=catalogue,
+                                         send=send, scenario='conflict')
+                oracle.assert_not_called()
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(receipt['outcome'], 'held_answer_invalid')
+                self.assertEqual(receipt['response_finish_reason'], diagnostic)
+                self.assertEqual(receipt['answer_validation'], 'finish_not_stop')
+                self.assertTrue(receipt['request_attempted'])
+                self.assertTrue(receipt['zero_cost_observed'])
+                self.assertFalse(receipt['candidate_binding_validated'])
+                self.assertFalse(receipt['independent_oracle_passed'])
+                self.assertFalse(receipt['inference_authorized'])
+                self.assertFalse(receipt['write_authorized'])
+                self.assertFalse(receipt['merge_authorized'])
+                self.assertNotIn('private-', json.dumps(receipt))
+
+    def test_invalid_answer_envelope_emits_only_fixed_reason_before_candidate_oracle(self):
+        from free_inference_canary import conflict_fixture
+        fixture = conflict_fixture()
+        valid_message = {'role': 'assistant', 'content': 'private-content-marker'}
+        cases = [(choices, 'invalid_choices', 'unavailable') for choices in
+                 (None, {}, [], [None], [{}, {}])]
+        cases += [([{'message': valid_message}], 'finish_not_stop', 'unavailable')]
+        cases += [([{'finish_reason': 'stop', 'message': message}], reason, 'stop')
+                  for message, reason in (
+                      (None, 'invalid_message'),
+                      ({**valid_message, 'role': 'private-role-marker'}, 'invalid_role'),
+                      ({**valid_message, 'tool_calls': ['private-tool-marker']}, 'tool_call_present'),
+                      ({**valid_message, 'function_call': {'name': 'private-function-marker'}},
+                       'tool_call_present'),
+                      ({**valid_message, 'content': ['private-content-marker']}, 'invalid_content'))]
+        for choices, reason, finish in cases:
+            with self.subTest(reason=reason, finish=finish):
+                calls = []
+                def send(*args, **kwargs):
+                    calls.append((args, kwargs))
+                    return json.dumps(response(choices=choices)).encode()
+                with patch('free_inference_canary.conflict_fixture', return_value=fixture), \
+                        patch('decision_conflict_cohort._oracle') as oracle:
+                    receipt = run_canary('kilo', enabled=True, fetch=catalogue,
+                                         send=send, scenario='conflict')
+                oracle.assert_not_called()
+                self.assertEqual(len(calls), 1)
+                self.assertEqual(receipt['outcome'], 'held_answer_invalid')
+                self.assertEqual(receipt['answer_validation'], reason)
+                self.assertEqual(receipt['response_finish_reason'], finish)
+                self.assertTrue(receipt['request_attempted'])
+                self.assertFalse(receipt['candidate_binding_validated'])
+                self.assertFalse(receipt['independent_oracle_passed'])
+                self.assertFalse(receipt['inference_authorized'])
+                self.assertFalse(receipt['write_authorized'])
+                self.assertFalse(receipt['merge_authorized'])
+                self.assertNotIn('private-', json.dumps(receipt))
 
     def test_conflict_deterministic_failure_never_fetches_or_infers(self):
         with patch('free_inference_canary.conflict_fixture', side_effect=ValueError('fixture drift')), \
