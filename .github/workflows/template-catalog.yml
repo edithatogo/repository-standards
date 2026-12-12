@@ -174,3 +174,11 @@ jobs:
           path: .generated/latex/build/main.pdf
           if-no-files-found: error
           retention-days: 14
+
+  shared-typst:
+    name: Shared Typst workflow qualification
+    uses: ./.github/workflows/typst-ci.yml
+    with:
+      root-file: templates/typst/main.typ
+      output-file: build/catalogue-shared-typst.pdf
+      artifact-name: shared-typst-workflow-qualification
