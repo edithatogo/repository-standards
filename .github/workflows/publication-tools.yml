@@ -1,0 +1,242 @@
+name: Publication tools
+
+on:
+  pull_request:
+    paths:
+      - 'publishing/**'
+      - '.gitmodules'
+      - '.github/workflows/publication-tools.yml'
+      - 'tooling/npm-cli/**'
+  push:
+    branches: [main]
+    paths:
+      - 'publishing/**'
+      - '.gitmodules'
+      - '.github/workflows/publication-tools.yml'
+      - 'tooling/npm-cli/**'
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publication-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arxiv-texlive:
+    name: arXiv TeX Live ${{ matrix.texlive }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        texlive: [2024, 2026]
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: xu-cheng/texlive-action@22c04326a5d855880f9d39bb955138bf11c6df80 # v3
+        with:
+          texlive_version: ${{ matrix.texlive }}
+          run: |
+            cd publishing/arxiv
+            mkdir -p build/texlive-${{ matrix.texlive }}
+            cd paper
+            latexmk -outdir=../build/texlive-${{ matrix.texlive }} main.tex
+            test -s ../build/texlive-${{ matrix.texlive }}/main.pdf
+
+  arxiv-readiness:
+    name: arXiv source, PDF and variant assurance
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: publishing/arxiv
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.15'
+      - name: Install native manuscript tools
+        run: sudo apt-get update && sudo apt-get install --yes chktex lacheck latexmk texlive-latex-base texlive-latex-extra qpdf poppler-utils exiftool
+      - name: Validate metadata, source and failure contracts
+        run: |
+          python scripts/validate_manifest.py
+          python scripts/validate_arxiv.py paper
+          python -m unittest discover -s tests -v
+          make latex-lint
+      - name: Install hash-verified preparation tools
+        run: make setup-tools
+      - name: Build and audit canonical review package
+        run: |
+          python scripts/build_submission.py
+          python scripts/audit_pdf.py build/arxiv/main.pdf build/arxiv/main.log
+      - name: Prove source archive reproducibility
+        run: |
+          cp build/arxiv/arxiv-source.tar.gz /tmp/arxiv-source-first.tar.gz
+          python scripts/build_submission.py
+          cmp /tmp/arxiv-source-first.tar.gz build/arxiv/arxiv-source.tar.gz
+      - name: Build and validate independent variants
+        run: make arxiv-variants
+      - name: Record review-only readability after the final rebuild
+        run: make readability-report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publication-arxiv-review
+          path: |
+            publishing/arxiv/build/arxiv/
+            publishing/arxiv/build/variants/
+          if-no-files-found: error
+
+  arxiv-html:
+    name: arXiv semantic HTML assurance
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: publishing/arxiv
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install LaTeXML
+        run: sudo apt-get update && sudo apt-get install --yes latexml texlive-latex-base texlive-latex-extra
+      - name: Convert canonical source
+        run: mkdir -p build/html && cd paper && latexmlc --dest=../build/html/main.html --log=../build/html/main.latexml.log --format=html5 --strict main.tex
+      - name: Validate semantic HTML
+        run: python3 scripts/validate_html.py build/html/main.html
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publication-arxiv-html
+          path: publishing/arxiv/build/html/
+          if-no-files-found: error
+
+  latex-required-gate:
+    name: Legacy LaTeX required gate
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: publishing/arxiv-latex
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.15'
+      - uses: wtfjoke/setup-tectonic@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c # v4.0.6
+        with:
+          tectonic-version: '0.17.0'
+      - name: Install hash-verified test dependencies
+        run: make setup-tools
+      - name: Build manuscript, audit archive, score review and test
+        run: make required-gate PYTHON=.venv/bin/python
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publication-latex-review
+          path: |
+            publishing/arxiv-latex/.tmp/manuscript-build/paper.pdf
+            publishing/arxiv-latex/dist/arxiv/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
+
+  latex-attestation:
+    name: Legacy package provenance after receipt
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [latex-required-gate]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publication-latex-review
+          path: legacy-review
+      - name: Attest received checksums
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: legacy-review/dist/arxiv/SHA256SUMS
+
+  project-page-lint:
+    name: Project page maintained entrypoint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: publishing/project-pages/overlay
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+      - name: Install locked npm CLI
+        run: |
+          npm ci --prefix "$GITHUB_WORKSPACE/tooling/npm-cli" --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/tooling/npm-cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+
+  publication-links:
+    name: Publication source links
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --no-progress publishing/arxiv/README.md publishing/arxiv/paper
+          fail: true
+          failIfEmpty: false

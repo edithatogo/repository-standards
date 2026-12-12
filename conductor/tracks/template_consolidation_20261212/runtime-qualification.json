@@ -47,6 +47,30 @@
       "errors_at_first_run": 1,
       "skips_at_first_run": 52,
       "reconciliation": "Workflow-hold comparator failures resolved by leaving the unrelated policy job unchanged and creating a separate Conductor job; all10 focused hold tests pass. Three existing Unix-socket cases remain unavailable in this execution environment (EPERM), reproduced separately. Full hosted suite is still required."
+    },
+    "hosted_policy_suite": {
+      "status": "passed",
+      "head": "d1366cafc2da2d648771d359dc5c2897cf66377f",
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/48985709685/job/150668582380"
+    },
+    "hosted_native_starters": {
+      "passed": [
+        "python",
+        "data",
+        "rust",
+        "typst",
+        "latex"
+      ],
+      "needs_repair": [
+        "node: setup-node cache looked outside workspace",
+        "docs: setup-node cache looked outside workspace"
+      ],
+      "workflow_run": "https://github.com/edithatogo/repository-standards/actions/runs/48985709756"
+    },
+    "hosted_conductor": {
+      "status": "passed",
+      "native_cli_link_and_list": true,
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/48985709775/job/150668582746"
     }
   },
   "receiving_main_verified": false

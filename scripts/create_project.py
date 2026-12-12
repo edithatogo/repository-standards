@@ -60,6 +60,9 @@ def collect_files(root: Path, profile: str) -> dict[str, tuple[bytes, int]]:
         path = checked_path(root, f'tooling/conductor-cli/{name}')
         if path.is_file():
             additions[f'tooling/conductor-cli/{name}'] = (path.read_bytes(), 0o644)
+        if profile in ('node', 'docs'):
+            path = checked_path(root, f'tooling/npm-cli/{name}')
+            additions[f'tooling/npm-cli/{name}'] = (path.read_bytes(), 0o644)
     if checked_path(root, 'LICENSE').is_file():
         additions['tooling/standards-LICENSE'] = (checked_path(root, 'LICENSE').read_bytes(), 0o644)
     additions['tooling/NOTICE.md'] = (b'# Tooling provenance\n\nThe Conductor runtime helper comes from edithatogo/repository-standards under\nApache-2.0 (standards-LICENSE). The starter retains its original root licence.\nThe official Conductor submodule retains its own Apache-2.0 licence and history.\n', 0o644)

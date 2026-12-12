@@ -2,12 +2,15 @@ name: CI
 on: [push, pull_request]
 permissions:
   contents: read
-  id-token: write
 jobs:
   ci:
+    permissions:
+      contents: read
+      id-token: write
     uses: edithatogo/repository-standards/.github/workflows/node-ci.yml@a23be110d7fe8212a118db76b70dabf4d39707e7 # reviewed central source
     with:
       node-version: "26.15.0"
       test-command: |
-        npm install --global npm@12.2.3
+        npm ci --prefix tooling/npm-cli --ignore-scripts --no-audit --no-fund
+        export PATH="$GITHUB_WORKSPACE/tooling/npm-cli/node_modules/.bin:$PATH"
         make verify

@@ -1,0 +1,2 @@
+# Regression runner; native compilation is provided by Tectonic.
+pytest==9.2.0

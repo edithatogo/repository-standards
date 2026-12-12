@@ -1,5 +1,5 @@
 {
-  "status": "local_qualified_source_pending_receiving_ci",
+  "status": "native_qualification_completed_locally_receiving_ci_in_progress",
   "root": "<qualification-workspace>/qualified-source",
   "profiles": [
     {
@@ -90,11 +90,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "36bb3cd499b2417fe55619535f1bd2a4016160a6317b20f0e970611a7a848833",
-          "git_blob_sha1": "8120ef033911c544d03d1d6ce3e07c3ee1706268",
-          "bytes": 323,
+          "sha256": "feaf13e7f18cdb351c9c6b8e3b9a86a07d75f22f3efc87638d96f0a457402b65",
+          "git_blob_sha1": "2c7816ee6d4b06659ed5127474d4bf5a74e49590",
+          "bytes": 409,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -230,11 +231,12 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "c8cb053761f06c3b4587633f6bd88ca3ceed6d29545af5d222f8e562bcecf9d0",
-          "git_blob_sha1": "a3659b364dd08ed6a7e056cd9e8cbaefb33d8a20",
-          "bytes": 403,
+          "sha256": "e139df3d0ecab64c64739a10d4b499822c99792d522536346c0404c0b22c623d",
+          "git_blob_sha1": "9fddb97dd7c522711124c1b1273400f2a8fcd104",
+          "bytes": 445,
           "mode": "0o644",
-          "change": "modified"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": ".github/workflows/privacy-secrets.yml",
@@ -278,11 +280,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "56b8369b34006b3eb9ac9345d6317c05543f79f501ab4156466e6ae41dd07630",
-          "git_blob_sha1": "32cdb7b33e1704f6597068658a369a93d7a60384",
-          "bytes": 319,
+          "sha256": "71d492d9b7f6f5149f5d3f50f74e65ee7ef1c45ee18d02ab045d107866c8498f",
+          "git_blob_sha1": "78399d73f84fe242a5919096b4a2a5aa0266d1fb",
+          "bytes": 405,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -426,11 +429,12 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "5e4203440c6a7e4a560f45fbdffe0a1c50006910efbedf95fa356144e7ed9cc0",
-          "git_blob_sha1": "231102f369bb4a147da3a015d2e911589c1b6451",
-          "bytes": 355,
+          "sha256": "0980acad428442f733c84c5169f97da9c5c532783559d618cfcdd10c0ef5b29c",
+          "git_blob_sha1": "1898b58611887f3801e7344da89c92402cdb6f46",
+          "bytes": 515,
           "mode": "0o644",
-          "change": "modified"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": ".github/workflows/privacy-secrets.yml",
@@ -482,11 +486,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "cff274631db2eacdd4bd44e19af311b77d758d6b446c232acad18dc5653fdd6a",
-          "git_blob_sha1": "91c8b10f36c7bc8d2b039e40e5d0c8537e22fb8d",
-          "bytes": 319,
+          "sha256": "f091922a94d1421e703f74d083fe87e275617c7678391c528c4417f5914fb29e",
+          "git_blob_sha1": "797110b936d582c4cbd44e1e40ef6139d0b89295",
+          "bytes": 405,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -670,11 +675,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "d234ea7d66c675a0e2fd59819bf400be76f45414dac5be1786331958bf8ec9b3",
-          "git_blob_sha1": "26740bb43902bef340f4205685ce463edd2938e5",
-          "bytes": 320,
+          "sha256": "fdc261ac19f21899d85d4e6babd3961d3bd4e9e1e2d54fd7ad3d27fa1ce7a258",
+          "git_blob_sha1": "e1b513297a568edc3b87474079c56446dccf7a9b",
+          "bytes": 406,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -834,11 +840,12 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "47edc08d956e1224cc0ee7bc33b5f9a874beaa6ef7950bf86190676aa7f26e81",
-          "git_blob_sha1": "d0fa6abe9d6fe5714881771497bdad2ef67dcb8f",
-          "bytes": 849,
+          "sha256": "374f730a4e9665b81c42033e05a19f851ac6b1cdef307fb81ff10d18ae9a4d53",
+          "git_blob_sha1": "d38fa6a037a8ecd31c8546b4c54e8f1ddcbfecb4",
+          "bytes": 986,
           "mode": "0o644",
-          "change": "modified"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": ".github/workflows/privacy-secrets.yml",
@@ -898,11 +905,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "9b032c59d0ae06f4808d5db6912f4ae43db71ae656b482972abf4516706b7dd3",
-          "git_blob_sha1": "a8b9ee05991af77a7d256c4f63bc30fccc96dd36",
-          "bytes": 320,
+          "sha256": "1f5cc4b251707a4665970fb900afd947378cb540eb9f2642a68f0684f2c9926e",
+          "git_blob_sha1": "8b27c756b4e0c8847159a1523ca576ae6f632d53",
+          "bytes": 406,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -1068,11 +1076,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "7e704afe9987efa35181423b568de742f0fb31b89dc3cc83b4aa30dcc78c7dd6",
-          "git_blob_sha1": "642ee9f71bb447d566a3f7b895bd2aefe6b683fa",
-          "bytes": 313,
+          "sha256": "9a3fb7ec3da6a5f5df78183cfa2c9bcad9f1c30aac5f8e5af7fd86624e1b6bad",
+          "git_blob_sha1": "b9753b8423acbfa465a84f0bfa4ea6044b497732",
+          "bytes": 399,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -1224,11 +1233,12 @@
         },
         {
           "path": "CITATION.cff",
-          "sha256": "a2bf80d3881b047c8a767abc8a5c2c26dee8c1f5f429eed3e7504e9f692a3a35",
-          "git_blob_sha1": "6b60df945f8b3d10bfdafb5af433ede6d274c4a8",
-          "bytes": 313,
+          "sha256": "179da4d1e3831964d9969d654d904b3ee1feceae742055a57638817d0aaffb10",
+          "git_blob_sha1": "98bdcff8c8bb88027a44f07d4c6804d536e5e0f6",
+          "bytes": 399,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         },
         {
           "path": "CONTRIBUTING.md",
@@ -1296,11 +1306,12 @@
         },
         {
           "path": "typst.toml",
-          "sha256": "8c4e91c2c9e3021bbe52c14e22da91e2919a6afa657684233ddda61133dd220c",
-          "git_blob_sha1": "9f6a50ccb5bad89174e14a162afecde1667833df",
-          "bytes": 265,
+          "sha256": "765da95e36db09589a2b4c42b1ca9950fb220640073b6ec5ce545472023cab90",
+          "git_blob_sha1": "d8e7cde9055b3164ac03d6229db02bf1223b0198",
+          "bytes": 266,
           "mode": "0o644",
-          "change": "unchanged"
+          "change": "modified",
+          "receiving_refinement": true
         }
       ],
       "deleted_paths": [
@@ -1309,5 +1320,6 @@
       "license_unchanged": true
     }
   ],
-  "node_coverage_variant": "native_26_15_no_external_dependencies"
+  "node_coverage_variant": "native_26_15_no_external_dependencies",
+  "receiving_refinements": "Successor citation/repository metadata and least-privilege workflow permissions; locked local npm CLI injected by the project generator."
 }

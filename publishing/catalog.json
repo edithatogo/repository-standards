@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "workflow": ".github/workflows/publication-tools.yml",
+  "publication_performed": false,
+  "profiles": [
+    {
+      "id": "arxiv",
+      "path": "publishing/arxiv",
+      "source": {
+        "repository": "edithatogo/arxiv-paper-template",
+        "commit": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+        "tree": "2888442d37912aafb20bd29b34fc2e1270b5d4f7"
+      },
+      "licence": "NOASSERTION; no repository licence file present",
+      "source_status": "qualified",
+      "state": "receiving_qualification_in_progress",
+      "kind": "executable-publication-component",
+      "commands": [
+        {
+          "working_directory": "publishing/arxiv",
+          "command": "make setup && make setup-tools && make quality"
+        },
+        {
+          "working_directory": "publishing/arxiv",
+          "command": "make arxiv-variants && make readability-report"
+        }
+      ]
+    },
+    {
+      "id": "arxiv-latex",
+      "path": "publishing/arxiv-latex",
+      "source": {
+        "repository": "edithatogo/arxiv-latex-template",
+        "commit": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+        "tree": "8dfc0dff016c140ade8f3908ffface7117d53c06"
+      },
+      "licence": "NOASSERTION; no repository licence file present",
+      "source_status": "qualified",
+      "state": "receiving_qualification_in_progress",
+      "kind": "executable-publication-component",
+      "commands": [
+        {
+          "working_directory": "publishing/arxiv-latex",
+          "command": "make setup-tools && make required-gate PYTHON=.venv/bin/python"
+        }
+      ]
+    },
+    {
+      "id": "project-pages",
+      "path": "publishing/project-pages",
+      "source": {
+        "repository": "edithatogo/Academic-project-page-template",
+        "commit": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+        "tree": "44d2fd1ce5cdad880a0eba5c900b9f1b42576c35"
+      },
+      "licence": "CC-BY-SA-4.0 (README website statement; bundled assets retain their own terms)",
+      "source_status": "qualified",
+      "state": "receiving_qualification_in_progress",
+      "kind": "reference-overlay",
+      "commands": [
+        {
+          "working_directory": "publishing/project-pages/overlay",
+          "command": "npm ci --ignore-scripts && npm run lint"
+        }
+      ]
+    }
+  ]
+}

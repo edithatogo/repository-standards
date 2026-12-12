@@ -4,7 +4,7 @@
 
 - [x] Audit the fifteen named template repositories and their receiving boundaries.
 - [x] Receive eleven ordinary PRs in the seven public code starters; record exact commits.
-- [~] Repair and receive remaining paper and thesis source PRs with native checks.
+- [x] Repair and receive public paper and thesis source PRs with native checks; separate two private source donors remain held below.
 - [!] Receive two private code donors after GitHub's account billing restriction is resolved.
 - [x] Publish the offline handoff and close all seven code-starter donor drafts as expressly superseded; source PR lists were rechecked empty.
 
@@ -12,10 +12,10 @@
 
 - [x] Install official pinned Conductor commands; native CLI registration, six command prompts and context validation passed locally. Hosted reception remains below.
 - [x] Establish the agentic sole-maintainer profile and documented development workflow.
-- [~] Import eligible final source snapshots with licences and provenance; seven code starters received into the candidate.
+- [x] Import eligible final source snapshots with licences and provenance; seven code starters and three publication components are in the central candidate. Thesis engine reception is tracked in the thesis receiver.
 - [x] Implement non-overwriting starter creation, locked Conductor initialization and seven behavioral checks. Actual generated Python installation/build passed.
-- [ ] Install current qualified dependencies and build/test generated projects.
-- [ ] Receive paper tooling and catalogue publication-specific successors.
+- [~] Install current qualified dependencies and build/test generated projects; all seven harnesses have native local or hosted qualification, five hosted jobs passed; corrected Node/docs cache jobs await reception.
+- [~] Receive paper tooling and catalogue publication-specific successors; source freeze and imports complete, relocated hosted gates pending.
 
 ## Integration and retirement
 

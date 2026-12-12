@@ -5,5 +5,6 @@ type: software
 authors:
   - family-names: "Mordaunt"
     given-names: "Dylan"
-repository-code: "https://github.com/edithatogo/template-solo-data"
+repository-code: "https://github.com/edithatogo/repository-standards"
 license: MIT
+url: "https://github.com/edithatogo/repository-standards/tree/main/templates/data"

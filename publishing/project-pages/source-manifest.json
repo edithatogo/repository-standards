@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/Academic-project-page-template",
+  "source_url": "https://github.com/edithatogo/Academic-project-page-template",
+  "default_branch": "master",
+  "commit": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+  "tree": "44d2fd1ce5cdad880a0eba5c900b9f1b42576c35",
+  "archive": "Academic-project-page-template-21882b8089b8.tar",
+  "archive_sha256": "8c29df4c4f11b52e25219ef936ad21e715ffeacbb5cee591bac49cdb9a941a8d",
+  "profile_path": "publishing/project-pages",
+  "licence": "CC-BY-SA-4.0 (README website statement; bundled assets retain their own terms)",
+  "entries": [
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+    },
+    {
+      "path": ".github/merge-conflict-observer-adoption-20261202.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77451b6262d6771b15ab57fce11c4980d0cde2a3"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "55b2e1f54f1dc32f123eb3a096dadf4e8c868b0c"
+    },
+    {
+      "path": ".github/workflows/merge-conflict-reconcile.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "faf5c31ebfb544962855a7108b97c9d798d0d0d4"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4e543fb50b6476fcde506ea9784fcd7100493ea0"
+    },
+    {
+      "path": ".nojekyll",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4adee00cb55fa261f5038d8bef16e3281811d7e5"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71876bd74b4a0cef01a843866bf57f3566df1c2d"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "777ce3f712e76d9c79695fd377a0bd933ca1480c"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "364109f9c514cfbce3544efba815e9755a90fc8a"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66717efe406149a4d660da65976863733e1c34b6"
+    },
+    {
+      "path": "index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "53331a3b7c61a584b9bccd4e78af63c0dcc86ded"
+    },
+    {
+      "path": "static/css/bulma-carousel.min.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d4b7d103e0013f64e4dedd2ad0b2947cc0d11a5"
+    },
+    {
+      "path": "static/css/bulma-slider.min.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09b4aeb2fb19d7d883a0b01cb1982cb382992f95"
+    },
+    {
+      "path": "static/css/bulma.css.map.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed3a9d377ba3c30e6eb8b2a35e08e8dc814a0725"
+    },
+    {
+      "path": "static/css/bulma.min.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a807a314caa0df0ddccacd6b732d83f5ffde7a89"
+    },
+    {
+      "path": "static/css/fontawesome.all.min.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbeaa76a1f624412d148a03b600afa54b2684114"
+    },
+    {
+      "path": "static/css/index.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4559011e814c2a731c474fb6a88afcc6ea7ea7e"
+    },
+    {
+      "path": "static/images/carousel1.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b14d41f730e3642c5986d15e956bb8af5134367"
+    },
+    {
+      "path": "static/images/carousel2.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8871abfdc9c3745a372d1b55952f4d24481e3ea0"
+    },
+    {
+      "path": "static/images/carousel3.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a70d291241eea483a3e2ca58d7c779b17cc164b8"
+    },
+    {
+      "path": "static/images/carousel4.jpg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "14411fd93d699377c6e17280cabaf9a39d67dbdc"
+    },
+    {
+      "path": "static/images/favicon.ico",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "101a82765cbd4a6a1a1daa705aae04c2634f806a"
+    },
+    {
+      "path": "static/js/bulma-carousel.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "229edba242bb190698662cdce6bdacde9f0769fe"
+    },
+    {
+      "path": "static/js/bulma-carousel.min.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fff0695f00cf9da60dd87aa72c51367b00e92ff"
+    },
+    {
+      "path": "static/js/bulma-slider.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6718de5c5ae59d2c22141a147f5afba41af9cbb"
+    },
+    {
+      "path": "static/js/bulma-slider.min.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e62685763cf7668cfa8857fac0b27af2c277286"
+    },
+    {
+      "path": "static/js/fontawesome.all.min.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ee22fdb7753983bae3986b2436bdd167730cd5b"
+    },
+    {
+      "path": "static/js/index.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ade4f28e6048aaf5b4c8405f4da9b6b11a0eba9"
+    },
+    {
+      "path": "static/pdfs/sample.pdf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "80f9dedb22582266a9daa4b5a74a2b7ef60f99a4"
+    },
+    {
+      "path": "static/videos/banner_video.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "68eb69b23434984ce6053d307b6b6b7f709a7e7e"
+    },
+    {
+      "path": "static/videos/carousel1.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3dc429a6613bf85898a47643fe31d4439fe9d973"
+    },
+    {
+      "path": "static/videos/carousel2.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f47c06cc18baa434989aa2d46756a0b678957242"
+    },
+    {
+      "path": "static/videos/carousel3.mp4",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "698e9f972a96948e15606d89ceda254e571d2692"
+    }
+  ],
+  "gitlinks": [],
+  "archive_omits_gitlink_contents": true,
+  "upstream": {
+    "repository": "eliahuhorwitz/Academic-project-page-template",
+    "common_base": "db5604084c8f0c585a8f0c5cf772a9bd7563e46f",
+    "observed_head": "d38af1ccae1ce82c3404d2820c4c646afd409f81",
+    "own_delta_paths": [
+      ".github/dependabot.yml",
+      ".github/merge-conflict-observer-adoption-20261202.md",
+      ".github/pull_request_template.md",
+      ".github/workflows/merge-conflict-reconcile.yml",
+      ".github/workflows/privacy-secrets.yml",
+      ".pre-commit-config.yaml",
+      "CITATION.cff",
+      "CONTRIBUTING.md",
+      "eslint.config.mjs",
+      "static/js/index.js"
+    ],
+    "upstream_has_later_html_css_js_changes": true
+  }
+}

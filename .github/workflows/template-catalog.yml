@@ -51,13 +51,14 @@ jobs:
         with:
           node-version: '26.15.0'
           cache: npm
-          cache-dependency-path: ${{ env.STARTER_PROJECT_DIR }}/package-lock.json
+          cache-dependency-path: templates/${{ matrix.profile }}/package-lock.json
       - name: Install the declared npm version
         if: matrix.profile == 'node' || matrix.profile == 'docs'
         run: |
-          npm install --global npm@12.2.3
+          npm ci --prefix "$STARTER_PROJECT_DIR/tooling/npm-cli" --ignore-scripts --no-audit --no-fund
+          echo "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin" >> "$GITHUB_PATH"
           node --version
-          npm --version
+          "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin/npm" --version
       - name: Install the pinned Rust toolchain
         if: matrix.profile == 'rust'
         run: |
