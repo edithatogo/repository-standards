@@ -18,11 +18,11 @@ class AutomationTests(unittest.TestCase):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
     def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40):
-        # These boundaries justify the two line-scoped risky-trigger exceptions.
-        self.assertEqual(workflow['on']['workflow_run']['types'], ['completed'])
-        self.assertIn('pull_request_target', workflow['on'])
-        self.assertIn('push', workflow['on'])
-        self.assertIn('schedule', workflow['on'])
+        # Keep the existing observer routes without direct PR execution events.
+        self.assertEqual(set(workflow['on']),
+                         {'push', 'workflow_run', 'workflow_dispatch', 'schedule'})
+        self.assertEqual(workflow['on']['workflow_run'],
+                         {'workflows': ['*'], 'types': ['completed']})
         self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
@@ -102,7 +102,6 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         self.assertNotIn('secrets:', content)
         self.assertNotIn('checkout', content)
-        self.assertEqual(workflow['on']['pull_request_target']['types'].count('closed'), 1)
         self.assertIn('push', workflow['on'])
         self.assertIn('schedule', workflow['on'])
         self.assertIn("!= 'Merge conflict reconciliation'", job['if'])
@@ -136,6 +135,10 @@ class AutomationTests(unittest.TestCase):
             workflow = deepcopy(source)
             workflow['on']['workflow_run']['types'] = ['requested', 'completed']
             mutants.append(workflow)
+            for event in ('pull_request', 'pull_request_target'):
+                workflow = deepcopy(source)
+                workflow['on'][event] = {'types': ['opened', 'synchronize']}
+                mutants.append(workflow)
             workflow = deepcopy(source)
             workflow['jobs']['unreviewed'] = {'runs-on': 'ubuntu-24.04', 'steps': [{'run': 'true'}]}
             mutants.append(workflow)

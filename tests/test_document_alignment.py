@@ -111,3 +111,80 @@ class DocumentAlignmentTests(unittest.TestCase):
     def test_later_example_does_not_invalidate_plain_current_inventory(self):
         data = card('new-release') + b'\n```text\nHistorical example only.\n```\n'
         self.assertEqual(assess_release_card(snapshot(data), data)['status'], 'aligned')
+
+    def test_markdown_line_endings_preserve_current_inventory(self):
+        for ending in (b'\n', b'\r\n', b'\r'):
+            for release, status in (('new-release', 'aligned'), ('old-release', 'document_gap')):
+                with self.subTest(ending=ending, release=release):
+                    data = card(release).replace(b'\n', ending)
+                    result = assess_release_card(snapshot(data), data)
+                    self.assertEqual(result['status'], status)
+                    self.assertFalse(result['source_authenticated'])
+                    self.assertFalse(result['inference_authorized'])
+                    self.assertFalse(result['write_authorized'])
+                    self.assertFalse(result['merge_authorized'])
+
+    def test_non_markdown_separators_do_not_create_current_inventory(self):
+        for point in (0x0b, 0x0c, 0x1c, 0x1d, 0x1e, 0x85, 0x2028, 0x2029):
+            for release in ('new-release', 'old-release'):
+                with self.subTest(point=point, release=release):
+                    data = card(release).replace(b'\n', chr(point).encode('utf-8'))
+                    self.assertNotIn(b'\n', data)
+                    self.assertNotIn(b'\r', data)
+                    result = assess_release_card(snapshot(data), data)
+                    self.assertEqual(result['status'], 'semantic_review_required')
+                    self.assertEqual(result['route'], 'local_agent_candidate')
+                    self.assertFalse(result['source_authenticated'])
+                    self.assertFalse(result['inference_authorized'])
+                    self.assertFalse(result['write_authorized'])
+                    self.assertFalse(result['merge_authorized'])
+
+    def test_table_delimiter_uses_ascii_space_and_tab_only(self):
+        points = (0x20, 0x09, 0x0b, 0x0c, 0x1c, 0x1d, 0x1e, 0x85, 0xa0, 0x2028, 0x2029)
+        for point in points:
+            for release in ('new-release', 'old-release'):
+                with self.subTest(point=point, release=release):
+                    data = card(release).replace(
+                        b'| --- |', b'| ' + chr(point).encode('utf-8') + b'--- |', 1)
+                    status = ('aligned' if release == 'new-release' else 'document_gap')
+                    if point not in (0x20, 0x09):
+                        status = 'semantic_review_required'
+                    result = assess_release_card(snapshot(data), data)
+                    self.assertEqual(result['status'], status)
+                    for flag in ('source_authenticated', 'inference_authorized',
+                                 'write_authorized', 'merge_authorized'):
+                        self.assertFalse(result[flag])
+
+    def test_only_ascii_space_and_tab_end_a_table(self):
+        points = (0x20, 0x09, 0x0b, 0x0c, 0x1c, 0x1d, 0x1e, 0x85, 0xa0, 0x2028, 0x2029)
+        for point in points:
+            for release in ('new-release', 'old-release'):
+                with self.subTest(point=point, release=release):
+                    data = card(release).replace(
+                        b'| `gold/experiments/`', chr(point).encode('utf-8') +
+                        b'\n| `new-release` | table | metadata |\n| `gold/experiments/`', 1)
+                    status = ('aligned' if release == 'new-release' else 'document_gap')
+                    if point not in (0x20, 0x09):
+                        status = 'semantic_review_required'
+                    result = assess_release_card(snapshot(data), data)
+                    self.assertEqual(result['status'], status)
+                    for flag in ('source_authenticated', 'inference_authorized',
+                                 'write_authorized', 'merge_authorized'):
+                        self.assertFalse(result[flag])
+
+    def test_release_cell_padding_is_ascii_space_and_tab_only(self):
+        points = (0x20, 0x09, 0x0b, 0x0c, 0x1c, 0x1d, 0x1e, 0x85, 0xa0, 0x2028, 0x2029)
+        for point in points:
+            for release in ('new-release', 'old-release'):
+                with self.subTest(point=point, release=release):
+                    token = f'`{release}`'.encode()
+                    padding = chr(point).encode('utf-8')
+                    data = card(release).replace(token, padding + token + padding, 1)
+                    status = ('aligned' if release == 'new-release' else 'document_gap')
+                    if point not in (0x20, 0x09):
+                        status = 'semantic_review_required'
+                    result = assess_release_card(snapshot(data), data)
+                    self.assertEqual(result['status'], status)
+                    for flag in ('source_authenticated', 'inference_authorized',
+                                 'write_authorized', 'merge_authorized'):
+                        self.assertFalse(result[flag])

@@ -10,8 +10,10 @@ on:
       - "schemas/**"
       - "scripts/audit_estate_conformance.py"
       - "scripts/estate_evidence.py"
+      - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
       - "tests/*evidence*.py"
+      - "tests/test_estate_audit_credential.py"
       - "tooling/estate-evidence-requirements.txt"
       - "tooling/community-bootstrap*.txt"
       - "scripts/audit_community_bootstrap.py"
@@ -21,6 +23,7 @@ on:
     paths:
       - ".github/workflows/estate-conformance.yml"
       - "scripts/estate_evidence.py"
+      - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
       - "schemas/estate-evidence*.json"
       - "tooling/estate-evidence-requirements.txt"
@@ -97,9 +100,15 @@ jobs:
       - name: Collect and validate live evidence
         env:
           ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
+          ESTATE_AUDIT_AUTH_MODE: ${{ vars.ESTATE_AUDIT_AUTH_MODE }}
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
+          ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
         run: |
           umask 077
-          python -I scripts/estate_evidence.py \
+          python -I scripts/estate_audit_credential.py \
             --private-output "$RUNNER_TEMP/f01-private/estate-evidence.json" \
             --public-dir "$RUNNER_TEMP/f01-public" \
             --registry registry/repositories.json

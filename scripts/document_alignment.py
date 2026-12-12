@@ -25,7 +25,9 @@ def _matches(pattern, value):
 def _release_rows(data):
     """Read only this declared table, never reinterpret historical prose."""
     try:
-        lines = data.decode('utf-8').splitlines()
+        # GFM lines end only with LF, CRLF or CR; other Unicode separators
+        # cannot turn unsupported one-line markup into a current inventory.
+        lines = data.decode('utf-8').replace('\r\n', '\n').replace('\r', '\n').split('\n')
     except UnicodeError:
         return None
     heading = '## Release inventory'
@@ -46,16 +48,16 @@ def _release_rows(data):
     if section.count(HEADER) != 1:
         return None
     table = section[section.index(HEADER) + 1:]
-    if not table or not re.fullmatch(r'\|\s*-{3,}\s*\|\s*-{3,}\s*\|\s*-{3,}\s*\|', table[0]):
+    if not table or not re.fullmatch(r'\|[ \t]*-{3,}[ \t]*\|[ \t]*-{3,}[ \t]*\|[ \t]*-{3,}[ \t]*\|', table[0]):
         return None
     found = set()
     for line in table[1:]:
-        if not line.strip():
+        if not line.strip(' \t'):
             break
         cells = line.split('|')
         if len(cells) != 5 or cells[0] or cells[-1]:
             return None
-        item = cells[1].strip()
+        item = cells[1].strip(' \t')
         if item == '`gold/experiments/`':
             continue
         if not item.startswith('`') or not item.endswith('`') or not _matches(RELEASE, item[1:-1]):

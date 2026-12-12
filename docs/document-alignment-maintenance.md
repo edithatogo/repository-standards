@@ -76,3 +76,54 @@ Markdown renderer. Prior Rare Venomics metadata observation remains
 historical, not a fresh execution of the corrected detector. Full pinned
 hosted checks and fresh review of this revision remain required; no Hub or
 source publication change.
+
+## Line-ending correction — 12 December 2026
+
+Independent review of exact head
+`4f282aa862c5c7c5543e2e4e93e82c907e85a2f4` confirmed the earlier hidden-table
+repair and reproduced a separate literal-parser error. Python `splitlines()`
+accepts eight separators beyond Markdown line endings. Replacing every LF in
+an invented card with VT, FF, FS, GS, RS, NEL, U+2028 or U+2029 produced a false
+`aligned` result, although the card contained no LF or CR and no current table.
+The independent 22-case run retained 14 passes and eight failures; its receipt
+SHA-256 is
+`d73916f84c9238b753bedd65a12ddc8a3b2f4e34936c5a798863fd4451c229d2`.
+All original nine test methods passed on Python 3.15.2; those results did not
+cover this counterexample.
+
+The correction normalizes only CRLF and CR to LF, then splits on LF, following
+the [GFM line definition](https://github.github.com/gfm/#characters-and-lines).
+New controls retain all eight reproduced separators for both current and old
+invented releases, and valid LF/CRLF/CR positives. Unsupported one-line markup
+requires semantic review; it cannot produce deterministic alignment or a gap.
+All authority flags remain false. The original failure receipt and source
+bytes are retained. No new parser dependency, model, writer or rollout is
+introduced. Exact repaired-source tests, independent review and current-base
+receiving remain separate gates.
+
+## Whitespace correction — 12 December 2026
+
+Independent review of the first line-ending repair at
+`475b44cdc360ff9daf38c35fd3081a26763a19a2` found a second parser mismatch.
+The delimiter's Unicode `\s` accepted characters that the GFM renderer did
+not accept as delimiter padding. Unicode-only body rows were also discarded
+by `strip()`, although the renderer kept following release rows in the same
+table. The independent whitespace receipt SHA-256 is
+`ecad4a97e26aefbd47164b6609c3b506224935e3f250216d2a1fd5fd4889f0b9`.
+Literal-cell padding is a separate boundary of this narrow adapter; accepting
+arbitrary Unicode padding is not necessary to render or recognise all GFM.
+
+Delimiter padding, blank-line detection and release-cell trimming now accept
+only ASCII space and tab. Unsupported characters require semantic review.
+The conservative HTML guard and all authority flags are unchanged. The new
+test-first run retained 54 failing subcases: nine other whitespace characters
+at three positions, for both current and old releases. Twelve space/tab
+positive subcases passed. RED log SHA-256 is
+`98c0045c867de63e846596f4327eaefd9c563bd672601ac357d6c67033cbea95`.
+After the correction, all 14 focused test methods passed on Python 3.15.2;
+GREEN log SHA-256 is
+`f4f58aa74660f3b552ae92ea2e93cc129686da4730c3cca610d20233ea9551f2`.
+The first repair commit, original files and both failed attempts remain
+available. Full policy execution on the resulting commit, independent review
+and exact-source hosted receiving remain separate requirements. This repair
+does not qualify a general Markdown parser or activate an agent or writer.

@@ -160,7 +160,15 @@ class WorkflowBoundaryTests(unittest.TestCase):
             'types': ['completed'], 'branches': ['main'],
         })
         self.assertEqual(data['permissions'], {'contents': 'read'})
-        self.assertEqual(set(data['jobs']), {'observe', 'recover'})
+        self.assertEqual(set(data['jobs']), {'observe', 'recover', 'observe-public-tests'})
+        public = data['jobs']['observe-public-tests']
+        self.assertEqual(public['permissions'], {'contents': 'read', 'actions': 'read'})
+        self.assertIn("github.event_name == 'workflow_dispatch'", public['if'])
+        self.assertIn("github.ref == 'refs/heads/main'", public['if'])
+        self.assertIn("inputs.run_id == ''", public['if'])
+        self.assertNotIn('${{', public['steps'][2]['run'])
+        self.assertIn('public_ci_failure_intake.py', public['steps'][2]['run'])
+        self.assertEqual(public['steps'][0]['with']['persist-credentials'], 'false')
         observe = data['jobs']['observe']
         self.assertEqual(observe['permissions'], {'contents': 'read', 'actions': 'read'})
         self.assertEqual(observe['steps'][2]['env']['RETRY_ENABLED'], 'false')
@@ -193,6 +201,157 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn('python scripts/maintenance_ci_recovery.py', execute['run'])
         self.assertEqual(upload['if'], 'always()')
         self.assertEqual(upload['with']['path'], '${{ runner.temp }}/maintenance-ci-recovery.json')
+
+
+# All consumer identities below are synthetic. No live workflow ID is admitted.
+CONSUMER = {
+    'repository': 'edithatogo/synthetic-ci-canary',
+    'repository_id': 12345,
+    'default_branch': 'master',
+    'workflow_id': 54321,
+    'workflow_path': '.github/workflows/pr-integration-plan.yml',
+    'workflow_sha': 'c' * 40,
+}
+
+
+class ConsumerProvider(Provider):
+    def __init__(self):
+        super().__init__()
+        self.scope = dict(CONSUMER)
+        self.root = '/repos/' + self.scope['repository']
+        identity = {'id': self.scope['repository_id'], 'full_name': self.scope['repository']}
+        self.repository = {**identity, 'default_branch': 'master', 'private': False}
+        self.run.update(repository=identity, head_repository=deepcopy(identity),
+                        head_branch='master', workflow_id=self.scope['workflow_id'],
+                        path=self.scope['workflow_path'])
+        self.requests = []
+        self.jobs_reads = 0
+        self.change_jobs = False
+
+    def get(self, path):
+        self.requests.append(path)
+        if path == self.root:
+            return deepcopy(self.repository)
+        if path == self.root + '/git/ref/heads/master':
+            return {'ref': 'refs/heads/master', 'object': {'type': 'commit', 'sha': self.head}}
+        if path == self.root + f'/actions/runs/{RUN}':
+            return super().get(ROOT + f'/actions/runs/{RUN}')
+        if path == self.root + f'/actions/runs/{RUN}/attempts/1/jobs?per_page=1':
+            self.jobs_reads += 1
+            if self.change_jobs and self.jobs_reads == 2:
+                return {'total_count': 1, 'jobs': [{'id': 1}]}
+            return self.jobs
+        if path == self.root + '/contents/' + self.scope['workflow_path'] + '?ref=' + REVISION:
+            return {'type': 'file', 'path': self.scope['workflow_path'],
+                    'sha': self.scope['workflow_sha'] if self.pin else 'b' * 40}
+        raise AssertionError(path)
+
+    def observe(self, **kwargs):
+        return recover(self.get, None, run_id=RUN, revision=REVISION, now=NOW,
+                       **({'consumer': self.scope, 'expected_attempt': 1} | kwargs))
+
+
+class ConsumerObservationTests(unittest.TestCase):
+    def test_exact_consumer_startup_failure_is_observation_only(self):
+        p = ConsumerProvider()
+        receipt = p.observe()
+        self.assertEqual(receipt['outcome'], 'eligible_observe_only')
+        self.assertEqual(receipt['scope'], 'consumer_ci_startup_observation')
+        self.assertEqual(receipt['consumer'], CONSUMER)
+        self.assertEqual(receipt['revision'], REVISION)
+        self.assertEqual(receipt['observed_attempt'], 1)
+        for field in ('apply_enabled', 'retry_authorized', 'source_write_authorized',
+                      'merge_authorized', 'repair_verified', 'request_attempted',
+                      'request_acknowledged'):
+            self.assertIs(receipt[field], False)
+        self.assertEqual(p.posts, [])
+        self.assertEqual(p.reads, 2)
+        self.assertEqual(p.jobs_reads, 2)
+        self.assertTrue(all(path.startswith(p.root) for path in p.requests))
+
+    def test_consumer_cannot_enable_central_writer(self):
+        p = ConsumerProvider()
+        result = recover(p.get, p.post, run_id=RUN, revision=REVISION, now=NOW,
+                         consumer=p.scope, apply=True, expected_attempt=1)
+        self.assertEqual(result['outcome'], 'held_invalid_context')
+        self.assertFalse(result['request_attempted'])
+        self.assertFalse(result['retry_authorized'])
+        self.assertEqual(p.requests, [])
+        self.assertEqual(p.posts, [])
+
+    def test_malformed_scope_is_rejected_before_any_provider_access(self):
+        for scope in ({}, {**CONSUMER, 'repository': 'other/consumer'},
+                      {**CONSUMER, 'repository': 'edithatogo/../other'},
+                      {**CONSUMER, 'repository_id': True},
+                      {**CONSUMER, 'default_branch': 'feature'},
+                      {**CONSUMER, 'workflow_id': 0},
+                      {**CONSUMER, 'workflow_path': '.github/workflows/../other.yml'},
+                      {**CONSUMER, 'workflow_sha': 'main'},
+                      {**CONSUMER, 'apply': True}):
+            with self.subTest(scope=scope):
+                p = ConsumerProvider()
+                result = p.observe(consumer=scope)
+                self.assertEqual(result['outcome'], 'held_invalid_context')
+                self.assertNotIn('consumer', result)
+                self.assertEqual(p.requests, [])
+                self.assertEqual(p.posts, [])
+
+    def test_consumer_ref_and_repository_identity_and_visibility_are_required(self):
+        for field, value in [('id', 9), ('full_name', 'other/repo'),
+                             ('private', True), ('private', None),
+                             ('default_branch', 'main')]:
+            with self.subTest(field=field, value=value):
+                p = ConsumerProvider()
+                p.repository[field] = value
+                self.assertEqual(p.observe()['outcome'], 'held_scope')
+        p = ConsumerProvider()
+        p.head = 'd' * 40
+        self.assertEqual(p.observe()['outcome'], 'held_stale_main')
+
+    def test_consumer_reuses_run_pin_freshness_attempt_and_zero_job_gates(self):
+        for field, value, expected in (
+            ('repository', {'id': 99}, 'held_scope'),
+            ('head_repository', {'id': 99}, 'held_scope'),
+            ('head_branch', 'feature', 'held_scope'),
+            ('head_sha', 'd' * 40, 'held_scope'),
+            ('workflow_id', 99, 'held_scope'),
+            ('path', '.github/workflows/unreviewed.yml', 'held_scope'),
+            ('event', 'pull_request', 'held_scope'),
+            ('updated_at', '2026-12-03T12:00:00Z', 'held_stale_run'),
+            ('conclusion', 'failure', 'held_not_startup_failure'),
+            ('conclusion', 'cancelled', 'held_not_startup_failure'),
+            ('run_attempt', 2, 'held_state_changed'),
+        ):
+            with self.subTest(field=field, value=value):
+                p = ConsumerProvider()
+                p.run[field] = value
+                self.assertEqual(p.observe()['outcome'], expected)
+                self.assertEqual(p.posts, [])
+        p = ConsumerProvider()
+        p.pin = False
+        self.assertEqual(p.observe()['outcome'], 'held_unreviewed_workflow')
+        p = ConsumerProvider()
+        p.jobs = {'total_count': 1, 'jobs': []}
+        self.assertEqual(p.observe()['outcome'], 'held_jobs_present_or_unknown')
+
+    def test_consumer_rechecks_candidate_before_emitting_eligibility(self):
+        for field in ('change', 'change_jobs'):
+            with self.subTest(field=field):
+                p = ConsumerProvider()
+                setattr(p, field, True)
+                self.assertEqual(p.observe()['outcome'], 'held_state_changed')
+                self.assertEqual(p.posts, [])
+
+    def test_consumer_provider_failure_is_a_hold_without_leaking_text(self):
+        p = ConsumerProvider()
+        def unavailable(_path):
+            raise ValueError('untrusted provider diagnostic')
+        p.get = unavailable
+        receipt = p.observe()
+        self.assertEqual(receipt['outcome'], 'held_provider_unavailable')
+        self.assertNotIn('untrusted provider diagnostic', str(receipt))
+        self.assertFalse(receipt['request_attempted'])
+
 
 if __name__ == '__main__':
     unittest.main()

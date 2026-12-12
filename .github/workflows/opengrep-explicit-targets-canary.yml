@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - .github/workflows/opengrep-explicit-targets-canary.yml
+      - .github/workflows/reusable-opengrep-sast.yml
+      - profiles/opengrep-sast-pilot.json
+      - tests/test_opengrep_sast_standard.py
+      - tests/test_opengrep_reviewed_findings.py
       - opengrep/scan_qodana.py
       - opengrep/scan_qodana_profiles.py
       - opengrep/qodana/**
@@ -43,6 +47,14 @@ jobs:
             --output "$engine"
           printf '%s  %s\n' "$ENGINE_SHA256" "$engine" | sha256sum --check --status
           chmod 0500 "$engine"
+      - name: Qualify severity and exact finding dispositions with inert markers
+        shell: bash
+        env:
+          OPENGREP_SEVERITY_ENGINE: ${{ runner.temp }}/opengrep-explicit-targets/opengrep
+        run: |
+          set -euo pipefail
+          test -x "$OPENGREP_SEVERITY_ENGINE"
+          python -m unittest discover -s tests -p 'test_opengrep_*.py' -v
       - name: Qualify both entry points on benign tracked Python only
         shell: bash
         run: |
