@@ -1,0 +1,333 @@
+name: Dapane hosted offline AI security
+on:
+  workflow_call:
+    inputs:
+      enforce_ai:
+        type: boolean
+        required: false
+        default: false
+      github_hosted:
+        type: boolean
+        required: false
+        default: false
+      verify_scanner_model:
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+jobs:
+  offline-security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      UV_NO_CACHE: "1"
+    steps:
+      - name: Check the Dapane hosted review scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HOSTED: ${{ inputs.github_hosted }}
+          VERIFY_MODEL: ${{ inputs.verify_scanner_model }}
+          PR_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = edithatogo/dapane
+          test "$HOSTED" = true
+          test "$VERIFY_MODEL" = true
+          case "$EVENT_NAME" in
+            pull_request) test "$PR_REPOSITORY" = "$GITHUB_REPOSITORY" ;;
+            push|workflow_dispatch) ;;
+            *) exit 2 ;;
+          esac
+      - name: Checkout consumer without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.sha) || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          submodules: false
+          path: consumer
+      - name: Checkout the Dapane consumer policy without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edithatogo/repository-standards
+          # Dapane rules, full-history checks, hosted SAST and mandatory model checks.
+          ref: d71c7e8614a6e570b4970600a8a65307958d4d9b
+          persist-credentials: false
+          submodules: false
+          path: policy
+      - name: Checkout the reviewed image producer without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          # Reviewed Go 1.27.5 build and patched Wolfi/Python/npm preparation.
+          ref: bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d
+          persist-credentials: false
+          submodules: false
+          path: image-policy
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.15.2"
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24.22.3"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: "0.13.8"
+          enable-cache: false
+      - name: Verify the hosted source and runtime
+        id: hosted_source
+        shell: bash
+        env:
+          TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git --no-replace-objects -C consumer rev-parse HEAD)" = "$TARGET_SHA"
+          test "$(git --no-replace-objects -C policy rev-parse HEAD)" = d71c7e8614a6e570b4970600a8a65307958d4d9b
+          test "$(git --no-replace-objects -C image-policy rev-parse HEAD)" = bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d
+          printf 'Verified consumer source %s\n' "$TARGET_SHA"
+          case "$EVENT_NAME" in
+            pull_request|push)
+              [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+              if [[ "$EVENT_NAME" != push || "$BASE_SHA" != 0000000000000000000000000000000000000000 ]]; then
+                git -C consumer cat-file -e "$BASE_SHA^{commit}"
+              fi
+              ;;
+            workflow_dispatch) test -z "$BASE_SHA" ;;
+          esac
+          uv venv "$GITHUB_WORKSPACE/.venv-offline" --python 3.15.2
+          repo_python="$GITHUB_WORKSPACE/.venv-offline/bin/python"
+          "$repo_python" -I -c 'import sys; assert sys.version_info[:3] == (3, 15, 2)'
+          "$repo_python" -I -m ensurepip
+          "$repo_python" -I -m pip --version
+          printf '%s\n' "$GITHUB_WORKSPACE/.venv-offline/bin" >> "$GITHUB_PATH"
+          printf 'sha=%s\n' "$(git -C policy rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Rebuild the reviewed image and exercise all eight controls
+        id: prepare
+        shell: bash
+        env:
+          POLICY_ROOT: ${{ github.workspace }}/image-policy
+        run: |
+          bash -n "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh"
+          bash "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh" \
+            "$POLICY_ROOT" "$RUNNER_TEMP/offline-runtime" --gitleaks-reviewed-build
+      - name: Inventory the tested image
+        if: always() && steps.prepare.outcome == 'success'
+        shell: bash
+        env:
+          POLICY_ROOT: ${{ github.workspace }}/image-policy
+          CANDIDATE_IMAGE: ${{ steps.prepare.outputs.image }}
+        run: |
+          python -I "$POLICY_ROOT/security/offline-ai/provision/collect_sbom.py" \
+            "$CANDIDATE_IMAGE" "$RUNNER_TEMP/offline-runtime/evidence" "$RUNNER_TEMP/offline-syft"
+      - name: Collect image vulnerability evidence for review
+        id: vulnerability
+        if: always() && steps.prepare.outcome == 'success'
+        shell: bash
+        env:
+          POLICY_ROOT: ${{ github.workspace }}/image-policy
+          CANDIDATE_IMAGE: ${{ steps.prepare.outputs.image }}
+        run: |
+          python -I "$POLICY_ROOT/security/offline-ai/provision/collect_vulnerabilities.py" \
+            "$CANDIDATE_IMAGE" "$RUNNER_TEMP/offline-runtime/evidence" "$RUNNER_TEMP/offline-grype"
+      - name: Enforce the Wolfi vulnerability review
+        id: image_review
+        if: always() && steps.vulnerability.outcome == 'success'
+        shell: bash
+        env:
+          CANDIDATE_IMAGE: ${{ steps.prepare.outputs.image }}
+        run: |
+          python -I "$GITHUB_WORKSPACE/image-policy/security/offline-ai/provision/review_wolfi_image.py" \
+            "$CANDIDATE_IMAGE" "$RUNNER_TEMP/offline-runtime/evidence"
+      - name: Require the rebuilt image review
+        shell: bash
+        env:
+          IMAGE_REVIEW_OUTCOME: ${{ steps.image_review.outcome }}
+        run: test "$IMAGE_REVIEW_OUTCOME" = success
+      - name: Export the immutable consumer policy
+        id: consumer_policy
+        shell: bash
+        env:
+          POLICY_ROOT: ${{ github.workspace }}/policy
+          POLICY_SHA: ${{ steps.hosted_source.outputs.sha }}
+        run: |
+          set -euo pipefail
+          destination="$RUNNER_TEMP/consumer-policy"
+          python -I "$POLICY_ROOT/security/offline-ai/provision/export_consumer_policy.py" \
+            --commit "$POLICY_SHA" --destination "$destination"
+          echo "path=$destination" >> "$GITHUB_OUTPUT"
+      - name: Prepare the locked hosted SAST assets
+        id: sast_assets
+        shell: bash
+        env:
+          CONSUMER_POLICY: ${{ steps.consumer_policy.outputs.path }}
+        run: |
+          set -euo pipefail
+          umask 022
+          if ! command -v bsdtar >/dev/null; then
+            # libarchive-tools is in Noble's universe component. Use a job-local,
+            # Ubuntu-signed source list when the hosted runner has no bsdtar.
+            keyring=/usr/share/keyrings/ubuntu-archive-keyring.gpg
+            test -r "$keyring"
+            sources="$RUNNER_TEMP/hosted-sast-ubuntu.list"
+            printf 'deb [signed-by=%s] https://archive.ubuntu.com/ubuntu %s main universe\n' \
+              "$keyring" noble "$keyring" noble-updates > "$sources"
+            printf 'deb [signed-by=%s] https://security.ubuntu.com/ubuntu noble-security main universe\n' \
+              "$keyring" >> "$sources"
+            apt_options=(-o "Dir::Etc::sourcelist=$sources" -o Dir::Etc::sourceparts=-
+                         -o Acquire::Retries=2 -o Acquire::Languages=none)
+            sudo apt-get -q "${apt_options[@]}" -o APT::Update::Error-Mode=any update
+            sudo apt-get -q "${apt_options[@]}" install -y --no-install-recommends libarchive-tools
+          fi
+          trial="$RUNNER_TEMP/hosted-sast"
+          rustfmt="$(rustup which --toolchain 1.100.0 rustfmt)"
+          [[ "$rustfmt" = */1.100.0-x86_64-unknown-linux-gnu/bin/rustfmt ]]
+          rust_toolchain="${rustfmt%/bin/rustfmt}"
+          [[ "$("$rust_toolchain/bin/rustc" --version)" = 'rustc 1.100.0 '* ]]
+          python -I -B "$CONSUMER_POLICY/security/offline-ai/provision/hosted_sast_assets.py" \
+            "$trial" "$(command -v bsdtar)" > "$RUNNER_TEMP/offline-runtime/evidence/hosted-sast-assets.json"
+          printf 'bundle=%s\nrust_toolchain=%s\n' "$trial" "$rust_toolchain" >> "$GITHUB_OUTPUT"
+      - name: Scan the exact source without container networking
+        id: consumer
+        shell: bash
+        env:
+          VERIFY_SCANNER_MODEL: ${{ inputs.verify_scanner_model }}
+          ENFORCE_AI: ${{ inputs.enforce_ai }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          CONSUMER_POLICY: ${{ steps.consumer_policy.outputs.path }}
+          CANDIDATE_IMAGE: ${{ steps.prepare.outputs.image }}
+          HOSTED_SAST: ${{ steps.sast_assets.outputs.bundle }}
+          RUST_TOOLCHAIN: ${{ steps.sast_assets.outputs.rust_toolchain }}
+        run: |
+          set -euo pipefail
+          [[ "$CANDIDATE_IMAGE" =~ ^localhost/offline-ai-security@sha256:[0-9a-f]{64}$ ]]
+          docker image inspect "$CANDIDATE_IMAGE" >/dev/null
+          docker run --rm --pull=never --entrypoint=bash --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 8g --cpus 4 --user 65534:65534 \
+            --tmpfs /tmp:rw,noexec,nosuid,size=512m,mode=1777 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/consumer,dst=/work,readonly" \
+            --mount "type=bind,src=$CONSUMER_POLICY,dst=/policy,readonly" \
+            --mount "type=bind,src=$HOSTED_SAST,dst=/hosted-sast,readonly" \
+            --mount "type=bind,src=$RUST_TOOLCHAIN,dst=/rust-toolchain,readonly" \
+            -e ENFORCE_AI -e VERIFY_SCANNER_MODEL -e EVENT_NAME -e BASE_SHA -e HOME=/tmp \
+            -e SECURITY_ASSET_MANIFEST=/opt/offline-ai/manifest.json -e GLINER_MODEL_DIR=/opt/models/gliner-pii \
+            -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 \
+            -e HF_HOME=/opt/models -e XDG_CACHE_HOME=/tmp/cache -e TMPDIR=/tmp \
+            -e HF_HUB_DISABLE_TELEMETRY=1 -e PIP_NO_INDEX=1 -e npm_config_offline=true \
+            -e PROMPTFOO_CONFIG_DIR=/tmp/promptfoo -e PROMPTFOO_DISABLE_TELEMETRY=1 -e PROMPTFOO_DISABLE_UPDATE=1 \
+            -e PROMPTFOO_DISABLE_REMOTE_GENERATION=true -e PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION=true \
+            -e PROMPTFOO_DISABLE_SHARING=1 -e PROMPTFOO_SELF_HOSTED=1 \
+            -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONSAFEPATH=1 -e PYTEST_ADDOPTS=-p\ no:cacheprovider \
+            "$CANDIDATE_IMAGE" -c '
+              set -euo pipefail
+              python -I -c "import errno,socket; s=socket.socket(socket.AF_INET,socket.SOCK_STREAM); s.settimeout(2); code=s.connect_ex((\"192.0.2.1\",443)); s.close(); assert code in (errno.ENETUNREACH,errno.EHOSTUNREACH), \"outbound probe was not denied\""
+              echo "Outbound IPv4 probe denied"
+              exec bash /policy/security/offline-ai/run.sh --hosted-sast
+            '
+      - name: Bind the reviewed image and exact Dapane source
+        shell: bash
+        env:
+          TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CANDIDATE_IMAGE: ${{ steps.prepare.outputs.image }}
+          CONSUMER_OUTCOME: ${{ steps.consumer.outcome }}
+          VERIFY_SCANNER_MODEL: ${{ inputs.verify_scanner_model }}
+        run: |
+          set -euo pipefail
+          test "$(git --no-replace-objects -C consumer rev-parse HEAD)" = "$TARGET_SHA"
+          python -I - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+
+          evidence = Path(os.environ["RUNNER_TEMP"]) / "offline-runtime/evidence"
+          producer = "bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d"
+          consumer_policy = "d71c7e8614a6e570b4970600a8a65307958d4d9b"
+          image = os.environ["CANDIDATE_IMAGE"]
+          target = os.environ["TARGET_SHA"]
+          controls = ["runtime", "network-preflight", "manifest-binding", "asset-preflight",
+                      "gitleaks-fixtures", "sast-fixtures", "dlp-model", "promptfoo-mock"]
+          assert re.fullmatch(r"localhost/offline-ai-security@sha256:[0-9a-f]{64}", image)
+          assert re.fullmatch(r"[0-9a-f]{40}", target)
+          assert os.environ["GITHUB_REPOSITORY"] == "edithatogo/dapane"
+          assert os.environ["CONSUMER_OUTCOME"] == "success"
+          assert os.environ["VERIFY_SCANNER_MODEL"] == "true"
+          def read(name):
+              return json.loads((evidence / name).read_bytes())
+          def digest(name):
+              return hashlib.sha256((evidence / name).read_bytes()).hexdigest()
+          qualification = read("qualification.json")
+          assert qualification["status"] == "passed"
+          assert qualification["policy_commit"] == producer
+          assert qualification["image"] == image
+          assert qualification["stages"] == [{"name": name, "status": "passed"} for name in controls]
+          assert qualification["asset_manifest_sha256"] == digest("asset-manifest.json")
+          hosted = read("hosted-execution.json")
+          assert hosted["status"] == "passed" and hosted["last_stage"] == "complete"
+          assert hosted["policy_commit"] == producer
+          assert hosted["gitleaks_reviewed_build"] is True
+          assert hosted["gitleaks_candidate_evidence_only"] is False
+          assert hosted["scanner_network_access"] is False
+          assert hosted["runner_registration_qualified"] is False
+          assert hosted["release_qualified"] is False
+          vulnerability = read("vulnerability/receipt.json")
+          review = read("wolfi-image-disposition.json")
+          assert vulnerability["status"] == "review_pending"
+          assert vulnerability["scope"] == "all-layers" and vulnerability["last_stage"] == "complete"
+          assert vulnerability["image"] == review["image"] == image
+          assert vulnerability["ignored_matches"] == review["ignored_matches"] == 0
+          assert review["status"] == "passed"
+          assert vulnerability["database_sha256"] == review["database_sha256"]
+          assert vulnerability["evidence_sha256"]["grype.json"] == review["report_sha256"] == digest("vulnerability/grype.json")
+          assert vulnerability["matches"] == len(review["findings"])
+          assert all(item["disposition"] == "verified_backport" for item in review["findings"])
+          receipt = {
+              "schema_version": 1,
+              "kind": "dapane-hosted-offline-security",
+              "status": "passed",
+              "repository": "edithatogo/dapane",
+              "consumer_commit": target,
+              "consumer_policy_commit": consumer_policy,
+              "image_producer_commit": producer,
+              "image": image,
+              "asset_manifest_sha256": qualification["asset_manifest_sha256"],
+              "image_controls": controls,
+              "scanner_model_verified": True,
+              "consumer_scan_passed": True,
+              "scanner_network_access": False,
+              "vulnerability_review_sha256": digest("wolfi-image-disposition.json"),
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "runner_registration_qualified": False,
+              "application_adapters_qualified": False,
+              "image_redistribution_qualified": False,
+              "release_qualified": False,
+          }
+          with (evidence / "dapane-hosted-receipt.json").open("x", encoding="utf-8") as stream:
+              json.dump(receipt, stream, indent=2, sort_keys=True)
+              stream.write("\n")
+          PY
+      - name: Retain hosted offline evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: dapane-hosted-offline-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/offline-runtime/evidence/*.json
+            ${{ runner.temp }}/offline-runtime/evidence/*.txt
+            ${{ runner.temp }}/offline-runtime/evidence/requirements.lock
+            ${{ runner.temp }}/offline-runtime/evidence/sbom/
+            ${{ runner.temp }}/offline-runtime/evidence/vulnerability/
+          if-no-files-found: warn
+          retention-days: 14
