@@ -151,3 +151,61 @@ received at `e6b2826a102e85d261967fe75f661f087eacfa6f`. All six observed
 receiving push workflows passed; the unrelated uv change did not trigger
 the remote transaction workflow. This is direct observed trigger-scope
 evidence, not a successful remote write or general execution receipt.
+
+## Refusal evidence correction — 12 December 2026
+
+The existing #24 follow-up has one integrator/writer, the ordinary ChatGPT
+#192 integrator, following Dylan's instruction to proceed with that unblock.
+Expected base is `70ec952560dd7fec5dcf94e1ef9575256f281698`; the single review
+branch is `ci/f03-transaction-diagnostics-20261212`. The reservation covers
+only this note, the remote transaction module and its existing tests. Current
+inspection found no open PR or transaction-path overlap across 50 development
+branches. Newly observed ownership or ref drift stops publication; this
+coordination record does not qualify the runtime writer lease. Shared F03
+`plan.md` remains with its existing owners. The mutable current qualification
+and exact candidate/native receipts remain in [#24](https://github.com/edithatogo/repository-standards/issues/24),
+linked by the existing [#192 readiness record](https://github.com/edithatogo/repository-standards/issues/192).
+
+[Native run 48977038145](https://github.com/edithatogo/repository-standards/actions/runs/48977038145),
+attempt 1, push source/checkout `70ec952560dd7fec5dcf94e1ef9575256f281698`,
+passed boundaries and read-token denial. Synthetic
+[job 150640992011](https://github.com/edithatogo/repository-standards/actions/runs/48977038145/job/150640992011)
+failed `repeat_apply_rejected` after successful namespace creation and atomic
+candidate application. Write artifact 16617443226 is 2,510 bytes, independently
+verified archive SHA-256
+`f182b8e5dec8b855bdc1b891827c995ebadb69a181106c02a3b574c14c8e0a48`;
+sole JSON SHA-256
+`557cb78a6a9668d539e3151a4484b250c38f6e6252957647fe69ee9c2795b742`.
+ZIP CRC, repository/run/attempt and all 23 source digests match. Cleanup and
+source binding after execution passed; 75 API requests. Later stale-base and
+compensation assertions were not reached. The unknown refusal retained no
+recognized synthetic ref/OID tokens; its original message is unavailable.
+
+The historical receipt's `refusal_status=200` was assigned by the GraphQL
+adapter, not retained from an HTTP response. Its GraphQL FORBIDDEN path also
+assigns 403. The remote receipt now preserves that legacy semantic field for
+the existing denial predicate while adding `refusal_status_origin` and
+`observed_http_status`. Only the existing transport's validated HTTP-error
+constructors establish an observed status; GraphQL-assigned or unknown status
+origins leave it null. Malformed status attributes are suppressed. Older
+receipts without provenance fields cannot establish an observed HTTP status.
+
+The existing diagnostic now also emits fixed `field_shapes` and at most two
+`error_field_shapes`, distinguishing a non-object parent, missing/null value,
+wrong type, expected type and oversized string. No raw messages, arbitrary
+property names or provider values are emitted. The existing two-error,
+1,024-character and 64-token limits remain. Shapes diagnose observation
+failure only; they never authorize a stale update or change its acceptance.
+
+Three new offline regression methods initially failed with 19 missing-evidence
+subcase errors. The corrected focused transaction/provider/workflow-scope run
+passed 81 tests on Python 3.15.2. It includes actual fake-opener HTTP-error
+construction, semantic GraphQL refusals, malformed statuses, redaction and
+the existing native bare-Git stale/refusal/cleanup controls. Full native policy
+and independent current-head review are required before protected receiving.
+Keep `expected_oid_rejection`, read-token denial, mutation count, readback and
+cleanup unchanged. The shared transport, controller, continuation collector
+and qualification workflow are byte-identical, preserving the accepted
+continuation policy identity. No retry, additional dispatch, permission or
+production activation is introduced. This diagnostic correction does not
+qualify the provider's stale-precondition behavior or complete #24.

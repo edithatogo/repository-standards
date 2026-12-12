@@ -84,6 +84,19 @@ def expected_oid_rejection(error, rows, observed):
 
 def rejection_diagnostic(error, rows, observed):
     """Retain only fixed vocabulary/shape and synthetic identifier roles."""
+    def field_shape(root, key, expected):
+        if type(root) is not dict:
+            return 'parent_not_object'
+        if key not in root:
+            return 'missing'
+        if root[key] is None:
+            return 'null'
+        if type(root[key]) is not expected:
+            return 'wrong_type'
+        if expected is str and len(root[key]) > 1024:
+            return 'oversized'
+        return 'expected'
+
     if not isinstance(error, github.MutationResponseError):
         return None
     stale = [row for row in rows if oid(observed.get(row['name']))
@@ -95,7 +108,10 @@ def rejection_diagnostic(error, rows, observed):
                                       response.get('data') == {'updateRefs': None}) else 'other'
     errors = response.get('errors') if type(response) is dict else None
     result = {'data_shape': data_shape, 'error_count': min(len(errors), 2) if type(errors) is list else None,
-              'error_count_exceeds_limit': type(errors) is list and len(errors) > 2, 'errors': []}
+              'error_count_exceeds_limit': type(errors) is list and len(errors) > 2, 'errors': [],
+              'field_shapes': {'data': field_shape(response, 'data', dict),
+                               'errors': field_shape(response, 'errors', list)},
+              'error_field_shapes': []}
     if type(errors) is not list or not 1 <= len(errors) <= 2:
         return result
     roles = {}
@@ -112,6 +128,8 @@ def rejection_diagnostic(error, rows, observed):
                  'references updating updatingref provided specified requested received given').split())
     punctuation = set("'\":,().[]=-")
     for item in errors:
+        result['error_field_shapes'].append({key: field_shape(item, key, expected)
+            for key, expected in (('type', str), ('path', list), ('message', str))})
         if type(item) is not dict:
             continue
         kind = item.get('type')
@@ -294,6 +312,7 @@ class Session:
         target.update({row['name']: None if row['afterOid'] == ZERO else row['afterOid'] for row in rows})
         identifier = hashlib.sha256(github.canonical(rows)).hexdigest()
         acknowledged, refusal, refusal_status = False, None, None
+        refusal_status_origin, observed_http_status = None, None
         diagnostic = None
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
@@ -311,7 +330,20 @@ class Session:
             refusal = ('graphql_expected_oid_mismatch' if expected_oid_rejection(error, rows, before)
                        else 'graphql_forbidden' if str(error) == 'graphql_forbidden'
                        else 'transport_or_provider_refusal')
-            refusal_status = getattr(error, 'status', None)
+            status = error.status if isinstance(error, github.TransportError) else None
+            refusal_status = status if type(status) is int and 100 <= status <= 599 else None
+            # The shared adapter assigns GraphQL 200/403 semantically; it does
+            # not retain successful HTTP response status. Preserve the legacy
+            # value for denial qualification, but never present it as observed.
+            refusal_status_origin = 'unavailable'
+            if (isinstance(error, github.MutationResponseError)
+                    or (isinstance(error, github.TransportError) and str(error) == 'graphql_forbidden')):
+                refusal_status_origin = 'adapter_assigned'
+            elif (isinstance(error, github.TransportError)
+                  and str(error) in ('api_unavailable', 'api_rate_limited')
+                  and refusal_status is not None and 400 <= refusal_status <= 599):
+                refusal_status_origin = 'transport_http_error'
+                observed_http_status = refusal_status
             if refusal == 'transport_or_provider_refusal':
                 diagnostic = rejection_diagnostic(error, rows, before)
         after, outcome, observations = observe_mutation(
@@ -320,6 +352,8 @@ class Session:
         self.operations.append({'operation_sha256': identifier, 'outcome': outcome,
                                 'response_acknowledged': acknowledged,
                                 'refusal': refusal, 'refusal_status': refusal_status,
+                                'refusal_status_origin': refusal_status_origin,
+                                'observed_http_status': observed_http_status,
                                 'response_discarded_for_test': discard_response,
                                 'readback_observations': observations,
                                 'rejection_diagnostic': diagnostic,
