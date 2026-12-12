@@ -43,6 +43,18 @@ supersedes the older draft/base-drift and authorization statements below, while
 retaining #24's separate failed provider qualification and missing unattended
 cross-repository credential as genuine commissioning gates.
 
+The central caller was subsequently received in
+[#434](https://github.com/edithatogo/repository-standards/pull/434) at
+`5cf0c89215179981943733253319ba6287884b21`. Its exact-tree native policy
+qualification passed 2,279 tests with 52 explicit skips. The first
+[hosted checkpoint attempt](https://github.com/edithatogo/repository-standards/actions/runs/48975433396)
+stopped before publication with an insufficiently specific diagnostic; the
+existing queue stayed at `f3931ad8685c4a44d4a6d70e5a3c5fb5db67d577`.
+The [same-lane corrective increment](native-ci-recovery-20261204.md#12-december--hosted-read-diagnostics-and-existing-transport)
+qualifies the existing authenticated public metadata transport without changing
+permissions, and reports sanitized stage/status and actual request attempts.
+Two successful independent hosted continuation executions remain required.
+
 ### Earlier observation checkpoint
 
 The current owner instruction is the

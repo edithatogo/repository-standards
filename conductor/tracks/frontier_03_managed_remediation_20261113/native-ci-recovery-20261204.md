@@ -657,11 +657,13 @@ to schema 1, erase charged history or roll a state writer below the reader floor
 The mode requires central repository ID 1318044577, `workflow_dispatch`, main,
 attempt 1 and the existing workflow identity. It loads the existing queue,
 passes its continuation directly to the existing collector, and publishes only
-a valid in-process attempted-subject proposal. Public CI reads explicitly omit
-authentication; the existing token is used only for metadata QueueStore reads
-and writes. The job keeps exactly the existing `contents: write` and
-`pull-requests: read` permission block. Anonymous rate/provider refusal remains
-an explicit unobservable/capped result, without a credential fallback.
+a valid in-process attempted-subject proposal. The #434 version used anonymous
+public CI reads and reserved the existing token for QueueStore operations.
+The corrective increment below uses the existing authenticated transport for
+allowlisted central public metadata reads as well. The job keeps exactly the
+existing `contents: write` and `pull-requests: read` permission block. An
+unavailable Actions read holds qualification before publication, without an
+anonymous fallback or additional permission grant.
 
 The publisher retains immutable conflict items, source/policy identity,
 same-parent/non-force fencing and strict receiving readback. After a verified
@@ -706,3 +708,68 @@ or a green observer must never be reported as an autonomous repair or a received
 consumer fix. Preserve the existing fyi-cli #541 candidate and its independent
 release/publishing and offline-runner holds; do not create a replacement merely
 to manufacture receiving evidence.
+
+## 12 December — hosted read diagnostics and existing transport
+
+The existing F03/#192 owner received
+[#434](https://github.com/edithatogo/repository-standards/pull/434), head
+`46d38efaf6a79a365392cf9ee381a65d43255234`, through ordinary protections at
+`5cf0c89215179981943733253319ba6287884b21`. Both share tree
+`c61cd7684f3065fdcb743d70f7e89c5403d4ebd6`. The native
+[policy job 150632694019](https://github.com/edithatogo/repository-standards/actions/runs/48974516747/job/150632694019)
+ran 2,331 tests: 2,279 passes, 52 skips and no failures/errors on Python 3.15.2.
+The actual PR checkout `0602f4b204ab20b56d4843f119e532501fc3d818` has the
+expected base/head parents and identical tree. Receiving CodeQL
+[48974912769](https://github.com/edithatogo/repository-standards/actions/runs/48974912769)
+and ordinary estate writer
+[48974913307](https://github.com/edithatogo/repository-standards/actions/runs/48974913307)
+succeeded. Policy has no receiving-push trigger; do not invent a second policy
+run. The separately owned #24 receiving qualification
+[48974913289 / 150634183001](https://github.com/edithatogo/repository-standards/actions/runs/48974913289/job/150634183001)
+failed its atomic-update/stale-refusal/compensation/cleanup step. Its observed
+stage is retained without assuming that the older provider classification
+explains this newer failure.
+
+The first explicit central checkpoint execution was
+[48975433396 / 150635700459](https://github.com/edithatogo/repository-standards/actions/runs/48975433396/job/150635700459),
+`workflow_dispatch`, attempt 1, source `5cf0c89215179981943733253319ba6287884b21`,
+22:41:23–22:41:41 AEST. The persistence step returned exit 2 with
+`continuation_unavailable`, six recorded metadata requests, no publication and
+`repair_verified=false`; separate readback was skipped. The collector counter
+was assigned only after collection returned, so its missing value does not
+establish zero public calls or identify the failed endpoint. The existing queue
+remained schema 1 at `f3931ad8685c4a44d4a6d70e5a3c5fb5db67d577`, tree
+`2db4c1e3fd729a9392a7b0f919f57b7190323baa`, blob
+`6eca700dbfc974bdc2cfe1e95aa908f3cb8559b6`, 1,056,235 bytes, 1,394 retained
+items and 112 charged records. This was a failed qualification, not a successful
+checkpoint, a repair or evidence of a specific provider cause.
+
+Independent reproduction showed that HTTP 403, a transport exception and a
+local invalid-value exception produced indistinguishable old reports. The
+corrective implementation routes only fixed central repository/branch/PR/ref/
+run/job GET endpoints through the already bounded API transport and existing
+token. It records the stage before each read, increments counters before
+failure, retains only the first normalized category and numeric HTTP status,
+and separates logical collection calls from actual transport attempts and queue
+metadata calls. It never copies response text or exception payloads. HTTP 403
+is `provider_refused`, because status alone cannot distinguish permission and
+quota causes. Existing bounded transient GET retry behavior remains unchanged;
+mutations are still attempted once and reconciled against provider state.
+
+This manual commissioning mode now requires at least one successful native
+Actions metadata read and no public-read failures before publishing. A collector
+proposal containing a held read is insufficient for this read-capability gate.
+Source drift, stale queue head, scope violation, unavailable access and malformed
+input all retain a hold. The source/queue lease, immutable conflict history,
+idempotent replay and fresh-process readback requirements are unchanged.
+Independent review caught a malformed Actions response that the collector held
+but the first adapter version counted as readable. The adapter now validates
+the page envelope, total and unique positive item IDs before counting a native
+Actions read. Synthetic regression checks cover that observed false-positive,
+failure before the first successful read, later Actions refusal, no anonymous
+fallback, sanitized diagnostics and actual attempt accounting. Valid capped
+pages remain eligible for metadata persistence without claiming coverage.
+These tests do not establish the original hosted cause or qualify
+live access. A new first attempt must publish and pass independent readback
+before a second execution can prove hosted continuation; no permission change
+or blind rerun is authorized by an improved error report.
