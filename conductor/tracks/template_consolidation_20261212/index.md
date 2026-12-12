@@ -1,0 +1,21 @@
+# Agentic templates and publication consolidation
+
+Status: in progress. Started 12 December 2026; updated 13 December 2026 (Australia/Brisbane).
+
+- [Specification](spec.md)
+- [Implementation plan](plan.md)
+- [Metadata](metadata.json)
+- [Offline security handoff](offline-security-handoff.md)
+- [Source PR receipts](source-pr-receipts.json)
+
+The owner authorized receiving substantive source PRs before import, maintaining
+functional Conductor context and current qualified dependencies, then making
+eligible donors private and archived. On 13 December the owner separately
+authorized closing obsolete donor-only offline-security rollout drafts after
+transferring their unfinished requirements here. Supersession is not a merged
+PR or an executed security deployment.
+
+The central repository receives general starters and reusable paper tooling.
+The existing `unimelb-thesis-template-typst` repository receives its related
+LaTeX and Quarto thesis work, preserving publication/package identity. Private
+source evidence remains private; only cleared material may enter this repository.

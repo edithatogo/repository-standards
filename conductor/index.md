@@ -15,3 +15,4 @@
 - [Grype dependency and release scanning](tracks/grype_rollout_20261120/index.md)
 - [Repository consolidation delivery map and GUI/CLI acceptance](repository-consolidation-20261129.md)
 - [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md)
+- [Agentic template and publication consolidation](tracks/template_consolidation_20261212/index.md)
