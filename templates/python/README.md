@@ -2,7 +2,7 @@
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Citation](https://img.shields.io/badge/citation-CFF-blue.svg)](CITATION.cff)
 
-A Python 3.15.2 project baseline with reusable CI, real coverage, Renovate, and tag-derived package versions.
+A Python 3.15.3 project baseline with reusable CI, real coverage, Renovate, and tag-derived package versions.
 
 ## Status
 

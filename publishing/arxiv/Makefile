@@ -4,7 +4,7 @@ setup:
 	git -C ../.. submodule update --init --recursive -- publishing/arxiv/.repo-tools/sourceright publishing/arxiv/.repo-tools/authentext
 
 setup-tools:
-	uv venv --python 3.15.2 --allow-existing .venv-arxiv
+	uv venv --python 3.15.3 --allow-existing .venv-arxiv
 	uv pip sync --require-hashes --python .venv-arxiv/bin/python requirements-arxiv.txt
 	NLTK_DATA=.venv-arxiv/nltk_data .venv-arxiv/bin/python -m nltk.downloader -d .venv-arxiv/nltk_data cmudict
 

@@ -23,7 +23,7 @@ jobs:
           submodules: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.2'
+          python-version: '3.15.3'
       - name: Verify installation and active context
         run: |
           python scripts/conductor_runtime.py check --track template_consolidation_20261212

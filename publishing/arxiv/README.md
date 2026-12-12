@@ -37,7 +37,7 @@ The canonical outputs are:
 ## Independent preparation tools
 
 Pinned optional tooling is isolated in `requirements-arxiv.in` and the hash-verified
-`requirements-arxiv.txt` lock. Use Python 3.15.2 and uv 0.13.15:
+`requirements-arxiv.txt` lock. Use Python 3.15.3 and uv 0.13.15:
 
 
 ```console

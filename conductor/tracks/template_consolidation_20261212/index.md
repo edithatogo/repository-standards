@@ -29,3 +29,7 @@ source evidence remains private; only cleared material may enter this repository
 - [Inherited maintenance track](../template_maintenance_20261213/index.md)
 - [Bounded public inbound-reference audit](public-inbound-reference-audit.json)
 - [Independent publication and workflow review](publication-security-review.json)
+
+- [History-preserving project-page fork retirement](fork-retirement.md)
+
+- [Cancelled obsolete donor rollout runs](code-donor-offline-cancellation.json)

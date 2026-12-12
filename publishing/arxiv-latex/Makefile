@@ -5,7 +5,7 @@ ARXIV_PDF_OUTPUT_DIR ?= .tmp/manuscript-build-arxiv
 .PHONY: setup-tools manuscript-check manuscript-pdf arxiv-source-package arxiv-source-clean arxiv-privacy-audit arxiv-preflight arxiv-upload-ready arxiv-strict-review required-gate test clean
 
 setup-tools:
-	uv venv --python 3.15.2 --allow-existing .venv
+	uv venv --python 3.15.3 --allow-existing .venv
 	uv pip sync --require-hashes --python .venv/bin/python requirements-dev.txt
 
 manuscript-check:

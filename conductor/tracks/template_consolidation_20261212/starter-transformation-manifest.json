@@ -1,5 +1,5 @@
 {
-  "status": "native_qualification_completed_locally_receiving_ci_in_progress",
+  "status": "receiving_runtime_requalification_in_progress",
   "root": "<qualification-workspace>/qualified-source",
   "profiles": [
     {
@@ -34,8 +34,8 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "b485bd04be15305f694d1a92c9507f9e0e33281aa51a0c266a5a695e804c06da",
-          "git_blob_sha1": "0001df29ef9243ea9a5fdb07a6657d0eb7215360",
+          "sha256": "bc9a313d9d4cbf14817f3a8a17b87c3e943de599ed28db00db970c598e51f6b3",
+          "git_blob_sha1": "eab822473083e779ff1eeeb159cdab8ff731c9b0",
           "bytes": 482,
           "mode": "0o644",
           "change": "modified"
@@ -66,8 +66,8 @@
         },
         {
           "path": ".python-version",
-          "sha256": "673e2ba07f95bfcfe0a543258b8e267954e403d1f466481c546f467f86b31d46",
-          "git_blob_sha1": "861845e450f570a6e923d43052feb4773ecabb88",
+          "sha256": "585d6112e66cdcc99c5be6df30294c57bcbd9490e5b5f33056784852f68d8135",
+          "git_blob_sha1": "b7b6bc30c013172894c8fd1b8534f75e7f320538",
           "bytes": 7,
           "mode": "0o644",
           "change": "added"
@@ -99,8 +99,8 @@
         },
         {
           "path": "CONTRIBUTING.md",
-          "sha256": "3305e5a2f07fe2b866b3572c933693566918c568fb76d9c8e8b49f2aef185881",
-          "git_blob_sha1": "c85c9f129ec76ed6e67a2def5a2b6d269e105e08",
+          "sha256": "5ede5295e390b27d6a145d8beb85b355e61c67aae9e17fa1658bb49536ceec12",
+          "git_blob_sha1": "4be3e6366b6a5b03a92f70991c3999ea1d996559",
           "bytes": 2826,
           "mode": "0o644",
           "change": "modified"
@@ -123,8 +123,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "82242f8ad31bd9f193e81004eb975bd4e1856e3e287c7b5379397c0ded981de9",
-          "git_blob_sha1": "7b7590238d8faec8ee294d08654b4d23ed9cfbf2",
+          "sha256": "565db93ba7ee36978a3c5ca12cb9d167fc30e50422c93545071bab0df68871c9",
+          "git_blob_sha1": "ea169e172394fcbf0a7c1acfcd6054fdee603b9b",
           "bytes": 2725,
           "mode": "0o644",
           "change": "modified"
@@ -611,8 +611,8 @@
         },
         {
           "path": ".github/workflows/ci.yml",
-          "sha256": "b6cfcab4ce70e5fd8290480558258b9f315c86811c945a22919fecdf0e9ce41a",
-          "git_blob_sha1": "23c818b804363cf53a93cdfba3c71d6329311bfa",
+          "sha256": "743c763520dc64d2feccd0f9fb90d5ccc07cee3fcdb1a9c60af2078b6bd10d5f",
+          "git_blob_sha1": "40222b2713009f1599a3f3810efe4be365b90e5a",
           "bytes": 480,
           "mode": "0o644",
           "change": "modified"
@@ -651,8 +651,8 @@
         },
         {
           "path": ".python-version",
-          "sha256": "673e2ba07f95bfcfe0a543258b8e267954e403d1f466481c546f467f86b31d46",
-          "git_blob_sha1": "861845e450f570a6e923d43052feb4773ecabb88",
+          "sha256": "585d6112e66cdcc99c5be6df30294c57bcbd9490e5b5f33056784852f68d8135",
+          "git_blob_sha1": "b7b6bc30c013172894c8fd1b8534f75e7f320538",
           "bytes": 7,
           "mode": "0o644",
           "change": "added"
@@ -684,8 +684,8 @@
         },
         {
           "path": "CONTRIBUTING.md",
-          "sha256": "b5b4f5247f17edea7bc24dd89ee3bee936494bae1120dd03df38ab8248f50649",
-          "git_blob_sha1": "7ecf7464ab735eb4ce07a21a9d99e5c58014ab59",
+          "sha256": "48c1c7b0607332bc1d3255dbc486eca88caec923fe8fddcf3755b3fa1cdf19e1",
+          "git_blob_sha1": "532e487ca15120eaf72df81d0ebbf59733475868",
           "bytes": 3070,
           "mode": "0o644",
           "change": "modified"
@@ -708,8 +708,8 @@
         },
         {
           "path": "README.md",
-          "sha256": "2675c9077b96611564d3e5a16b33da43ecd8b4b9bafcc6cbb107ef6fdd24925c",
-          "git_blob_sha1": "aa42cd02245b7b69afa571d2abcdee13d9ca159c",
+          "sha256": "0bce6bc789db1ad10675b5f220b7829cc6b8d929508a36b5c19b81621c3e4c9f",
+          "git_blob_sha1": "5a96d694aa0dd8dc3bca3a6936c36e37df9b62a9",
           "bytes": 2887,
           "mode": "0o644",
           "change": "modified"
@@ -1321,5 +1321,13 @@
     }
   ],
   "node_coverage_variant": "native_26_15_no_external_dependencies",
-  "receiving_refinements": "Successor citation/repository metadata and least-privilege workflow permissions; locked local npm CLI injected by the project generator."
+  "receiving_refinements": "Successor citation/repository metadata and least-privilege workflow permissions; locked local npm CLI injected by the project generator. Python/data current runtime, native qualification workflows and maintained publication setup now select Python 3.15.3; prior 3.15.2 execution receipts remain historical evidence.",
+  "runtime_refresh": {
+    "observed_on": "2026-12-13",
+    "previous_python": "3.15.2",
+    "current_python": "3.15.3",
+    "source_release": "https://www.python.org/downloads/release/python-3153/",
+    "runner_release": "https://github.com/actions/python-versions/releases/tag/3.15.3-48195386273",
+    "qualification": "Native qualification for the refreshed runtime belongs to the receiving checks; no earlier Python 3.15.2 result is relabelled."
+  }
 }

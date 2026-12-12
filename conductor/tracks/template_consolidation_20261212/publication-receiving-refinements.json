@@ -34,6 +34,45 @@
       "original_sha256": "0cee6c8db6e46d0f158b907088d3e693fe460733cb786596a09aa2cfe76a2d06",
       "receiving_sha256": "8a6978bf3cd90596bc99f7c2107e1fd266511ec5cff06d390de0e572fa3312a7",
       "reason": "Avoid persisting credentials in reusable historical workflow examples."
+    },
+    {
+      "path": "publishing/arxiv-latex/scripts/build_arxiv_source_package.py",
+      "change": "modified",
+      "receiving_sha256": "65a2c9a2752ffd677d63d8785efcc737b71ca247646c0aee8f41c88cf9130037",
+      "reason": "Reject source and output symlinks, aliases, special files and path overlap before replacement; stage checked regular-file content before replacing a prior package.",
+      "original_sha256": "a010bffeb75939d5fcb6b9bf48b226f13d02f610f389bc2c399389c8eb04f1d0"
+    },
+    {
+      "path": "publishing/arxiv-latex/scripts/build_arxiv_upload_ready.py",
+      "change": "modified",
+      "receiving_sha256": "87c946264e5eb60551794cf596f2dfc0d2ee9a884e001ba9b0ba83ef8711ba43",
+      "reason": "Reject unsafe source/output paths; normalize sorted tar entries, ownership, modes, PAX fields and gzip headers using SOURCE_DATE_EPOCH. Keep actual clock/Git provenance outside the archive.",
+      "original_sha256": "1365378fbd61f7df4a28a36ef8a80862addad1c80cf9b68bb76ed8b4003c2815"
+    },
+    {
+      "path": "publishing/arxiv-latex/scripts/package_paths.py",
+      "change": "added",
+      "receiving_sha256": "06a21ff55523a89a5dfefa3197c7ef36a7e62fbcab8f2654494ca25c751b6f13",
+      "reason": "Shared lexical-root, ancestor, regular-file and descriptor-identity checks; reject a changed type or link count before reading."
+    },
+    {
+      "path": "publishing/arxiv-latex/tests/test_package_safety.py",
+      "change": "added",
+      "receiving_sha256": "22e676a91308c92feb81fca526595bcbf9876672ccc9b49c827dcb72882d25c5",
+      "reason": "Behavioral regressions for confinement, symlink and special-file rejection, output preservation, deterministic archives and exact replacement/mutation interleavings."
     }
-  ]
+  ],
+  "packaging_review": {
+    "base_commit": "8ed733039d9458309b872d07c9c0e633f54e5aac",
+    "review_comment_ids": [
+      4898983779,
+      4898983783
+    ],
+    "local_runtime": "Python 3.12.16; hash-verified pytest 9.2.0",
+    "initial_regression_result": "Unchanged 8ed source: 21 failed, 1 passed in the initial 22-case suite.",
+    "final_local_tests": "27 focused packaging tests and 3 original workflow tests passed.",
+    "independent_review": "Separate agent reproduced and confirmed rejection of FIFO/hardlink replacements between validation and stat capture; independently checked confined outputs and archive/checksum stability.",
+    "receiving_gate": "The combined receiving revision still requires native publication checks with the selected Python baseline before merge.",
+    "source_manifest_policy": "Original donor source-manifest.json and licensing scopes are unchanged; this record identifies receiving adaptations."
+  }
 }

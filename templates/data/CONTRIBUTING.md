@@ -2,7 +2,7 @@
 
 ## Development
 
-Use Python 3.15.2, uv 0.13.15 and GNU Make. The package supports Python
+Use Python 3.15.3, uv 0.13.15 and GNU Make. The package supports Python
 3.14 or newer; the checked-in interpreter version defines the qualified baseline.
 Install the pinned environment tool in an isolated environment once:
 

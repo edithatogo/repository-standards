@@ -1,0 +1,466 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-13",
+  "observed_at_utc": "2026-12-12 15:37:59 UTC",
+  "timezone": "Australia/Brisbane",
+  "scope": "Fourteen queued runs on the exact obsolete offline-security branch in seven code donor repositories, after owner-authorized supersession of those drafts.",
+  "branch": "security/offline-ai-security-rollout-20261111",
+  "cancellation_actor": "Root integrator through GitHub's normal Cancel workflow UI",
+  "verification": "Independent GitHub Actions REST run and job readback",
+  "runs_count": 14,
+  "all_completed_cancelled": true,
+  "all_runner_ids_zero": true,
+  "all_job_steps_empty": true,
+  "runs": [
+    {
+      "repository": "edithatogo/template-solo-python",
+      "run_id": 48983022629,
+      "url": "https://github.com/edithatogo/template-solo-python/actions/runs/48983022629",
+      "head": "0d4c683559dfd73cfee060346d7539a263f6e11b",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:02Z",
+      "updated_at": "2026-12-12T15:35:28Z",
+      "jobs": [
+        {
+          "job_id": 150660039127,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-python/actions/runs/48983022629/job/150660039127"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-python",
+      "run_id": 48983019006,
+      "url": "https://github.com/edithatogo/template-solo-python/actions/runs/48983019006",
+      "head": "0d4c683559dfd73cfee060346d7539a263f6e11b",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:00Z",
+      "updated_at": "2026-12-12T15:35:49Z",
+      "jobs": [
+        {
+          "job_id": 150660029558,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-python/actions/runs/48983019006/job/150660029558"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-rust",
+      "run_id": 48983032160,
+      "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/48983032160",
+      "head": "5a50c2fc2b801901b0477fa03beec8332192fc27",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:08Z",
+      "updated_at": "2026-12-12T15:36:03Z",
+      "jobs": [
+        {
+          "job_id": 150660068968,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/48983032160/job/150660068968"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-rust",
+      "run_id": 48983028022,
+      "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/48983028022",
+      "head": "5a50c2fc2b801901b0477fa03beec8332192fc27",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:05Z",
+      "updated_at": "2026-12-12T15:36:04Z",
+      "jobs": [
+        {
+          "job_id": 150660055958,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/48983028022/job/150660055958"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-node",
+      "run_id": 48983040600,
+      "url": "https://github.com/edithatogo/template-solo-node/actions/runs/48983040600",
+      "head": "dc479dd0c5ff05b3a20cdab6c57783b70e3b6d6d",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:13Z",
+      "updated_at": "2026-12-12T15:36:11Z",
+      "jobs": [
+        {
+          "job_id": 150660095694,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/48983040600/job/150660095694"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-node",
+      "run_id": 48983036293,
+      "url": "https://github.com/edithatogo/template-solo-node/actions/runs/48983036293",
+      "head": "dc479dd0c5ff05b3a20cdab6c57783b70e3b6d6d",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:10Z",
+      "updated_at": "2026-12-12T15:36:16Z",
+      "jobs": [
+        {
+          "job_id": 150660081696,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/48983036293/job/150660081696"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-data",
+      "run_id": 48983046476,
+      "url": "https://github.com/edithatogo/template-solo-data/actions/runs/48983046476",
+      "head": "c4ebd80cdb16e59ed3445520810a6574ea3cd614",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:17Z",
+      "updated_at": "2026-12-12T15:36:21Z",
+      "jobs": [
+        {
+          "job_id": 150660114291,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-data/actions/runs/48983046476/job/150660114291"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-data",
+      "run_id": 48983042526,
+      "url": "https://github.com/edithatogo/template-solo-data/actions/runs/48983042526",
+      "head": "c4ebd80cdb16e59ed3445520810a6574ea3cd614",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:14Z",
+      "updated_at": "2026-12-12T15:36:25Z",
+      "jobs": [
+        {
+          "job_id": 150660101789,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-data/actions/runs/48983042526/job/150660101789"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-docs",
+      "run_id": 48983152513,
+      "url": "https://github.com/edithatogo/template-solo-docs/actions/runs/48983152513",
+      "head": "6247e87ca9c19145a4836f1192da29c0edb76696",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:03:23Z",
+      "updated_at": "2026-12-12T15:36:39Z",
+      "jobs": [
+        {
+          "job_id": 150660455886,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-docs/actions/runs/48983152513/job/150660455886"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-docs",
+      "run_id": 48983148027,
+      "url": "https://github.com/edithatogo/template-solo-docs/actions/runs/48983148027",
+      "head": "6247e87ca9c19145a4836f1192da29c0edb76696",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:03:20Z",
+      "updated_at": "2026-12-12T15:36:44Z",
+      "jobs": [
+        {
+          "job_id": 150660441638,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-docs/actions/runs/48983148027/job/150660441638"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-latex",
+      "run_id": 48983054443,
+      "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/48983054443",
+      "head": "ae1002b3727949a3d17eb8dc82dd777bd17eae67",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:22Z",
+      "updated_at": "2026-12-12T15:36:48Z",
+      "jobs": [
+        {
+          "job_id": 150660140216,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/48983054443/job/150660140216"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-latex",
+      "run_id": 48983049130,
+      "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/48983049130",
+      "head": "ae1002b3727949a3d17eb8dc82dd777bd17eae67",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:18Z",
+      "updated_at": "2026-12-12T15:37:02Z",
+      "jobs": [
+        {
+          "job_id": 150660123326,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/48983049130/job/150660123326"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-typst",
+      "run_id": 48983062082,
+      "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/48983062082",
+      "head": "e81993b3700bf4786ddd4c91962c77fa9e675a6f",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "pull_request",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:26Z",
+      "updated_at": "2026-12-12T15:37:05Z",
+      "jobs": [
+        {
+          "job_id": 150660163853,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/48983062082/job/150660163853"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/template-solo-typst",
+      "run_id": 48983058095,
+      "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/48983058095",
+      "head": "e81993b3700bf4786ddd4c91962c77fa9e675a6f",
+      "branch": "security/offline-ai-security-rollout-20261111",
+      "event": "push",
+      "previous_status": "queued",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "run_attempt": 1,
+      "created_at": "2026-12-12T14:02:24Z",
+      "updated_at": "2026-12-12T15:37:09Z",
+      "jobs": [
+        {
+          "job_id": 150660151396,
+          "name": "offline-ai-security / offline-security",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "runner_id": 0,
+          "runner_name": "",
+          "labels": [
+            "self-hosted",
+            "linux",
+            "x64",
+            "ai-security-offline"
+          ],
+          "steps": [],
+          "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/48983058095/job/150660151396"
+        }
+      ]
+    }
+  ],
+  "qualification_claim": "None. These jobs never received a runner or executed a step. Cancellation cleans up obsolete donor execution; it does not pass or deploy offline security. Receiving offline requirements remain open.",
+  "receiving_runs_or_other_branches_changed": false
+}

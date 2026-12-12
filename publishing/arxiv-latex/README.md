@@ -21,7 +21,7 @@ make setup-tools
 make required-gate PYTHON=.venv/bin/python
 ```
 
-Use Python 3.15.2, uv 0.13.15 and Tectonic 0.17.0. The test environment is
+Use Python 3.15.3, uv 0.13.15 and Tectonic 0.17.0. The test environment is
 hash-locked in `requirements-dev.txt` from `requirements-dev.in`. The receiver's
 root publication workflow runs the full native required gate from this directory.
 This legacy article style and CSL citation path remain distinct from the

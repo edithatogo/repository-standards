@@ -2,7 +2,7 @@
 
 [![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Citation](https://img.shields.io/badge/citation-CFF-blue.svg)](CITATION.cff)
 
-A Python 3.15.2 data-pipeline baseline with provenance controls, reusable CI, real coverage, structured logging, Renovate, and tag-derived versions.
+A Python 3.15.3 data-pipeline baseline with provenance controls, reusable CI, real coverage, structured logging, Renovate, and tag-derived versions.
 
 ## Status
 

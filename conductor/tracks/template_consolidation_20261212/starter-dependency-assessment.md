@@ -142,3 +142,28 @@ harnesses passed. LaTeX has also passed the actual pinned TeX Live 2026 receivin
 container job; the local 2025 format limitation above remains an honest record
 of that separate attempt. [The runtime receipt](runtime-qualification.json)
 links the hosted evidence and distinguishes it from final main reception.
+
+## Python maintenance refresh — 13 December 2026
+
+[Python 3.15.3](https://www.python.org/downloads/release/python-3153/) was released
+on 8 December 2026. The [official Actions runner distribution](https://github.com/actions/python-versions/releases/tag/3.15.3-48195386273)
+was published on 9 December and includes the Ubuntu 24.04 and 26.04 x64 assets
+used by the new qualification workflows. Its published content identifiers are
+`sha256:8a3c072dac09429d2fb119d6444cb1bc337c8eb616ddac9777cb668af09464db`
+for Ubuntu 24.04 and
+`sha256:520c4207bf9767a58657cf11e238232685786afadca3b00643786070ba0e3135`
+for Ubuntu 26.04. These identify the offered distributions; they are not local
+installation or test receipts.
+
+The maintained Python/data starters, their explicit reusable-workflow inputs,
+and the new Conductor, starter-catalogue and publication qualification workflows
+now select 3.15.3. Publication setup commands and current usage guidance agree
+with that runtime. The Python/data locks retain their existing `>=3.14` support
+floor and unchanged dependency hashes; they do not pin an older patch release.
+
+The transformation manifest now records the eight changed starter files. Prior
+3.15.2 command outcomes and source-provenance inventories remain unchanged.
+Native 3.15.3 qualification is required from the refreshed receiving workflows;
+static pin and manifest checks do not substitute for those executions. Existing
+estate, privacy and offline image runtime contracts remain on their independently
+qualified 3.15.2 inputs; this refresh is scoped to the newly maintained components.
