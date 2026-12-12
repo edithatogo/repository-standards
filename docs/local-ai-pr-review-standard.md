@@ -257,3 +257,7 @@ GPU/CPU resource use and cold/warm latency. F07 records sample denominators,
 missingness and confidence intervals; no promotion based on aggregate score
 or a passing model self-review. Qualify staged synthetic, historical replay,
 shadow on approved data, single-archetype canary, then incremental rollout.
+
+## Evidence-triggered document maintenance
+
+See the [document and cross-provider alignment extension](document-alignment-maintenance.md). This uses the same local-only shadow contract, deterministic-first disposition and existing F03/F04/F06/F07 boundaries; independently scoped adversarial and simulated peer review do not authorise model self-approval, new remote writes or scientific acceptance.
