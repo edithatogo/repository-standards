@@ -21,7 +21,7 @@ Frontier designation is evidence-backed and dated, never permanent; all P0 hard 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
 
-## 30 November 2026 — receiving checkpoint
+## 30 November 2026 — historical receiving checkpoint
 
 The #202 synthetic aggregate contract is received. Current provider metadata collection failed with exit 2 after 29 focused passes, artifact 15383030340 retained. Recover the receipt, classify the failure, and independently qualify live coverage. Snapshot canary and catalogue schedule/attestation/readiness passed in observed runs. Approved private storage, off-host recovery and measured outcomes remain open.
 
@@ -68,3 +68,30 @@ A future successful live observation and the other F07 gates are still required.
 The overall F07 hosted canary/implementation/estate certification flags
 remain false because this is one bounded receipt, not full operational
 acceptance. See [signed-inventory-provenance.md](signed-inventory-provenance.md).
+
+## 12 December — current receiving reconciliation
+
+This receiving package also owns the dated Best Practices application,
+public-response evidence, interface/build index and three-file fuzz-builder
+identity repair. Root is the integrator and writer for these F07/doc paths;
+the isolated fuzz author supplies exact reviewed bytes. Existing independent
+F01/F03 and offline-security work keeps its own ownership and acceptance.
+
+- [x] Receive the latest coverage ZIP and independently reproduce its six-run
+  target denominator from the completed three-page interval query. Preserve
+  its one available artifact, five failed producers and artifact hold.
+- [x] Record eight observed successful scheduled collector executions without
+  treating a first-page run listing as a complete intended-slot denominator.
+- [x] Receive the current snapshot rehearsal's exact aggregate receipt, with
+  one authenticated observation and ephemeral backup/reopen/recovery scope.
+- [x] Inspect one historical failed producer's actual attestation log: its
+  transparency-log request failed with HTTP 500. Retain that failure beside
+  the later successful producer on unchanged inspected implementation.
+- [ ] Complete the existing persistent-placement, independent anchor,
+  off-host restoration, recurrence/backfill and actual-outcome requirements.
+
+The [dated receiving record](receiving-20261212.md) binds exact source,
+provider and artifact identities. No runtime repair is supported by this
+observation; no retry, workflow activation or broader permission was applied.
+All four implementation, hosted-canary, estate and certification flags in
+track metadata remain false. The earlier receipts retain their original scope.

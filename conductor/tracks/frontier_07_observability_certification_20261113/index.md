@@ -1,6 +1,6 @@
 # Continuous assurance scorecard and frontier certification
 
-Status: **Native signed coverage retention and local recovery verified; durable deployment and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-06
+Status: **Native signed coverage retention and local recovery verified; durable deployment and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -12,7 +12,28 @@ Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcemen
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
 
-## Current receiving checkpoint — 30 November 2026
+## Current receiving checkpoint — 12 December 2026
+
+The [current evidence reconciliation](receiving-20261212.md) receives eight
+observed successful scheduled coverage runs and the latest bounded receipt:
+six target runs, one available artifact and five failed producer runs. The
+metadata listing is complete; the interval still has an artifact hold.
+The native snapshot rehearsal verifies one observation and local recovery in
+an ephemeral runner. Persistent placement, independent anchors, off-host
+recovery, complete recurrence/backfill and measured outcomes remain open.
+
+The earlier artifact recovery was completed and its failure diagnosed in the
+execution plan. Its dated record below remains historical. No new collector,
+scheduler, credential or writer is required by this reconciliation.
+
+The [Best Practices application](best-practices-20261212.md) records supported
+answers, owner attestations and unresolved criteria for alert #9. The associated
+fuzz-builder repair binds the observed required image to the canonical
+Dockerfile and retains the historical mismatch. Source qualification and
+external badge enrolment remain separate; this checkpoint claims no passing
+badge, release maturity or completed frontier certification.
+
+## Historical receiving checkpoint — 30 November 2026
 
 #202 received. Postmerge coverage job [46426817661](https://github.com/edithatogo/repository-standards/actions/runs/46426817661/job/141875793778) exited 2 after 29 passing focused tests; snapshot and catalogue/readiness canaries succeeded. Recover failed artifact and qualify private storage/recovery/real outcomes.
 
