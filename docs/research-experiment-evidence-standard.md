@@ -147,7 +147,15 @@ regeneration rather than replacing historical diagram evidence.
 
 ## Delivery and acceptance
 
-F04 owns central evidence/renderer qualification. [Issue #370](https://github.com/edithatogo/repository-standards/issues/370) is the canonical coordination and rollout record; #21, #65, #19 and #118 retain their existing complementary scopes. [PR #371](https://github.com/edithatogo/repository-standards/pull/371) received the single central envelope/renderer; source receipt does not complete the wider issue's rendered-export, claim-to-result, historical-witness or consumer-acceptance gates. Initial candidate consumers:
+F04 owns central evidence/renderer qualification. [Issue #21](https://github.com/edithatogo/repository-standards/issues/21)
+retains the research-evidence requirements and consumer acceptance;
+[#65](https://github.com/edithatogo/repository-standards/issues/65) owns research
+tooling and reproducibility adoption, and [#118](https://github.com/edithatogo/repository-standards/issues/118)
+coordinates applicable scientific consumers. [#370](https://github.com/edithatogo/repository-standards/issues/370)
+is closed as a duplicate, with its outstanding requirements preserved in #21.
+#19 retains its verification-receipt scope. [PR #371](https://github.com/edithatogo/repository-standards/pull/371)
+received the single central envelope/renderer; rendered-export, claim-to-result,
+historical-witness and consumer-acceptance gates remain open. Initial candidate consumers:
 Rare Venomics (actual public engineering qualification), OncoReg-NLP (reuse
 synthetic T15), Iatonoesis (existing experiment records), map-racma-hhs
 (existing registry/provenance and figure manifests). Check current repo state
