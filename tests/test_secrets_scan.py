@@ -515,6 +515,36 @@ GITLEAKS_BINARY = os.environ.get("GITLEAKS_BINARY") or shutil.which("gitleaks")
 
 
 class PublishedReceiptReviewTests(unittest.TestCase):
+    def test_atlas_review_binds_every_approved_location_and_value(self) -> None:
+        source = "https://github.com/edithatogo/global-medicines-atlas/blob/"
+        records = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())
+        approved = set()
+        for entry in records["findings"]:
+            url = entry["evidence_urls"][0]
+            if not url.startswith(source):
+                continue
+            self.assertEqual(
+                url,
+                f"{source}{entry['commit']}/{entry['path']}#L{entry['line']}",
+            )
+            approved.add(
+                (
+                    entry["commit"], entry["path"], entry["rule_id"],
+                    entry["line"], entry["value_sha256"],
+                )
+            )
+        self.assertEqual(len(approved), 122)
+        encoded = json.dumps(sorted(approved), separators=(",", ":")).encode()
+        self.assertEqual(
+            hashlib.sha256(encoded).hexdigest(),
+            "c7b884063458cdec99e71fa9002ea5f71af41d4e90277c662cef19d8f8eba044",
+        )
+        current = scanner.load_reviewed_findings()
+        self.assertTrue(approved <= current)
+        for commit, path, rule, line, digest in approved:
+            self.assertNotIn((commit, path, rule, line, "0" * 64), current)
+            self.assertNotIn(("0" * 40, path, rule, line, digest), current)
+
     def test_exact_receipt_label_identities_are_registered(self) -> None:
         commit = "46f250de85e37b5834226ada1bef36b2eca0f317"
         digests = (

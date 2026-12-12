@@ -1945,6 +1945,1348 @@
         "https://github.com/edithatogo/dapane/blob/2e0f12baff6dbac73ac4bb53b84fb68fdaadb47c/providers/mchs/power-platform/evidence/powerapp-runtime-launch-20260525.json#L24",
         "https://github.com/edithatogo/dapane/blob/2e0f12baff6dbac73ac4bb53b84fb68fdaadb47c/docs/mchs-migration.md"
       ]
+    },
+    {
+      "commit": "060114c0a9d1d6f8122f0829f24257861ae30e75",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020-39324097024.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "38ce3a13a7f3cc01ebbbd8dd90e514defe9a03fadde8407ed5b1451731dd1c12",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/060114c0a9d1d6f8122f0829f24257861ae30e75/quality/qualifications/australian-m112-v3-replay-execution-20261020-39324097024.json#L22"
+      ]
+    },
+    {
+      "commit": "060114c0a9d1d6f8122f0829f24257861ae30e75",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020-39324097024.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "38ce3a13a7f3cc01ebbbd8dd90e514defe9a03fadde8407ed5b1451731dd1c12",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/060114c0a9d1d6f8122f0829f24257861ae30e75/quality/qualifications/australian-m112-v3-replay-plan-20261020-39324097024.json#L54"
+      ]
+    },
+    {
+      "commit": "060114c0a9d1d6f8122f0829f24257861ae30e75",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261020-39326767284.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/060114c0a9d1d6f8122f0829f24257861ae30e75/quality/qualifications/australian-mbs-gold-candidate-consumers-20261020-39326767284.json#L1"
+      ]
+    },
+    {
+      "commit": "0c34250f931bc457193eb59da04e9e20107c6600",
+      "path": "quality/qualifications/australian-mbs-frozen-raw-lineage-20261115/v3-plan-august-alias.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "9d1024f09381d4b0c4bd5054fca50ad24302b851391439ab840c5c358226f75b",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/0c34250f931bc457193eb59da04e9e20107c6600/quality/qualifications/australian-mbs-frozen-raw-lineage-20261115/v3-plan-august-alias.json#L54"
+      ]
+    },
+    {
+      "commit": "0c34250f931bc457193eb59da04e9e20107c6600",
+      "path": "quality/qualifications/australian-mbs-frozen-raw-lineage-20261115/v3-plan-august.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "4fb49900d43e1dabfc58b48f45d0fb963832d805039298246ceac0e70f2a64e8",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/0c34250f931bc457193eb59da04e9e20107c6600/quality/qualifications/australian-mbs-frozen-raw-lineage-20261115/v3-plan-august.json#L54"
+      ]
+    },
+    {
+      "commit": "0c34250f931bc457193eb59da04e9e20107c6600",
+      "path": "quality/qualifications/australian-mbs-frozen-raw-lineage-20261115/v3-plan-july.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "43c4822dec2349816db7dc192c2857c32262c277806fb6339ade3f38c854d00d",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/0c34250f931bc457193eb59da04e9e20107c6600/quality/qualifications/australian-mbs-frozen-raw-lineage-20261115/v3-plan-july.json#L54"
+      ]
+    },
+    {
+      "commit": "3df35dbd1475557122faa3025b915e37cf202a55",
+      "path": "quality/qualifications/australian-mbs-gold-reviewed-candidate-consumers-20261020-39322203034.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/3df35dbd1475557122faa3025b915e37cf202a55/quality/qualifications/australian-mbs-gold-reviewed-candidate-consumers-20261020-39322203034.json#L1"
+      ]
+    },
+    {
+      "commit": "3e171d36c52d8962b0dba856769491ac650bd511",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261019-39262766723.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/3e171d36c52d8962b0dba856769491ac650bd511/quality/qualifications/australian-mbs-gold-candidate-consumers-20261019-39262766723.json#L1"
+      ]
+    },
+    {
+      "commit": "4255ae0d187413d24a9055f33bd13f08b73e396e",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020-39368825712.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "70d843c9b3de948bb0d40207e3e96f81983c740bddbaaaf6c1400dc9115a411e",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/4255ae0d187413d24a9055f33bd13f08b73e396e/quality/qualifications/australian-m112-v3-replay-execution-20261020-39368825712.json#L22"
+      ]
+    },
+    {
+      "commit": "4255ae0d187413d24a9055f33bd13f08b73e396e",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020-39368825712.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "70d843c9b3de948bb0d40207e3e96f81983c740bddbaaaf6c1400dc9115a411e",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/4255ae0d187413d24a9055f33bd13f08b73e396e/quality/qualifications/australian-m112-v3-replay-plan-20261020-39368825712.json#L54"
+      ]
+    },
+    {
+      "commit": "46e52ddbc6a1c25d55abd98caf7f1d91fb3aa320",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261020-39306778440.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/46e52ddbc6a1c25d55abd98caf7f1d91fb3aa320/quality/qualifications/australian-mbs-gold-candidate-consumers-20261020-39306778440.json#L1"
+      ]
+    },
+    {
+      "commit": "4781e94c7fbbd518201bbbf1c0d964e85f3da938",
+      "path": "conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl",
+      "rule_id": "generic-api-key",
+      "line": 474,
+      "value_sha256": "e9d10afbdcc72332f1a6dad1f448fc0ddc975714d67ac7ba416745bd19042b76",
+      "reason": "Public Hub revision identifying a repository snapshot. This immutable Git object identifier has no authentication function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/4781e94c7fbbd518201bbbf1c0d964e85f3da938/conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl#L474"
+      ]
+    },
+    {
+      "commit": "4781e94c7fbbd518201bbbf1c0d964e85f3da938",
+      "path": "conductor/tracks/australian_health_source_consolidation_20260829/evidence.jsonl",
+      "rule_id": "generic-api-key",
+      "line": 157,
+      "value_sha256": "e9d10afbdcc72332f1a6dad1f448fc0ddc975714d67ac7ba416745bd19042b76",
+      "reason": "Public Hub revision identifying a repository snapshot. This immutable Git object identifier has no authentication function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/4781e94c7fbbd518201bbbf1c0d964e85f3da938/conductor/tracks/australian_health_source_consolidation_20260829/evidence.jsonl#L157"
+      ]
+    },
+    {
+      "commit": "510cb08901923e713ee0fae3f3db15f29dbacab3",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020-39344611967.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "6bc96f178813443693ed43d2cb7c814a59ae41e0d42ac3b33a966046d1b885d8",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/510cb08901923e713ee0fae3f3db15f29dbacab3/quality/qualifications/australian-m112-v3-replay-execution-20261020-39344611967.json#L22"
+      ]
+    },
+    {
+      "commit": "510cb08901923e713ee0fae3f3db15f29dbacab3",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020-39344611967.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "6bc96f178813443693ed43d2cb7c814a59ae41e0d42ac3b33a966046d1b885d8",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/510cb08901923e713ee0fae3f3db15f29dbacab3/quality/qualifications/australian-m112-v3-replay-plan-20261020-39344611967.json#L54"
+      ]
+    },
+    {
+      "commit": "516d56e8fd5274b37d65a2192257a41e7cb8cb94",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020-39414292406.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "efbcdcf0b0744a016f3705745859d7831c0cca948842c2733e31ada3dea2e64b",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/516d56e8fd5274b37d65a2192257a41e7cb8cb94/quality/qualifications/australian-m112-v3-replay-execution-20261020-39414292406.json#L22"
+      ]
+    },
+    {
+      "commit": "516d56e8fd5274b37d65a2192257a41e7cb8cb94",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020-39414292406.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "efbcdcf0b0744a016f3705745859d7831c0cca948842c2733e31ada3dea2e64b",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/516d56e8fd5274b37d65a2192257a41e7cb8cb94/quality/qualifications/australian-m112-v3-replay-plan-20261020-39414292406.json#L54"
+      ]
+    },
+    {
+      "commit": "5b4d66268deccfb28ef33805d474c06aaa940a98",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020-39305977097.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "fec4d0e7d6f1430243c46c3ca12885acc80f8a934ac1f8da29855c7fc0934cb5",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/5b4d66268deccfb28ef33805d474c06aaa940a98/quality/qualifications/australian-m112-v3-replay-execution-20261020-39305977097.json#L22"
+      ]
+    },
+    {
+      "commit": "5b4d66268deccfb28ef33805d474c06aaa940a98",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020-39305977097.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "fec4d0e7d6f1430243c46c3ca12885acc80f8a934ac1f8da29855c7fc0934cb5",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/5b4d66268deccfb28ef33805d474c06aaa940a98/quality/qualifications/australian-m112-v3-replay-plan-20261020-39305977097.json#L54"
+      ]
+    },
+    {
+      "commit": "6dc3f707382f65659b511c98e55412ecbdb0d6b2",
+      "path": "conductor/tracks/public_hf_federated_data_plane_20260829/evidence.jsonl",
+      "rule_id": "generic-api-key",
+      "line": 142,
+      "value_sha256": "0433a15057ad72444c7191363543af57ffc0517ff73b00963e5029cb3b70865a",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/6dc3f707382f65659b511c98e55412ecbdb0d6b2/conductor/tracks/public_hf_federated_data_plane_20260829/evidence.jsonl#L142"
+      ]
+    },
+    {
+      "commit": "6dc3f707382f65659b511c98e55412ecbdb0d6b2",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020-39431880718.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "0433a15057ad72444c7191363543af57ffc0517ff73b00963e5029cb3b70865a",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/6dc3f707382f65659b511c98e55412ecbdb0d6b2/quality/qualifications/australian-m112-v3-replay-execution-20261020-39431880718.json#L22"
+      ]
+    },
+    {
+      "commit": "6dc3f707382f65659b511c98e55412ecbdb0d6b2",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020-39431880718.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "0433a15057ad72444c7191363543af57ffc0517ff73b00963e5029cb3b70865a",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/6dc3f707382f65659b511c98e55412ecbdb0d6b2/quality/qualifications/australian-m112-v3-replay-plan-20261020-39431880718.json#L54"
+      ]
+    },
+    {
+      "commit": "8343d511179e71adea825a5f46e7c6cd60b16373",
+      "path": "quality/qualifications/australian-m112-pbs-utilisation-v3-replay-plan-20261028.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "20bcf61da85bab24278c401cd2ded12c28c9477b2540416904f281f8e66f72af",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/8343d511179e71adea825a5f46e7c6cd60b16373/quality/qualifications/australian-m112-pbs-utilisation-v3-replay-plan-20261028.json#L54"
+      ]
+    },
+    {
+      "commit": "849c6b7fcaa0241e76e64590cc076e071d1ef4b8",
+      "path": "quality/qualifications/australian-m112-pbs-v3-replays-20261028/40677682866/gma-m112-v3-replay-receipt-40677682866-1.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "20bcf61da85bab24278c401cd2ded12c28c9477b2540416904f281f8e66f72af",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/849c6b7fcaa0241e76e64590cc076e071d1ef4b8/quality/qualifications/australian-m112-pbs-v3-replays-20261028/40677682866/gma-m112-v3-replay-receipt-40677682866-1.json#L22"
+      ]
+    },
+    {
+      "commit": "849c6b7fcaa0241e76e64590cc076e071d1ef4b8",
+      "path": "quality/qualifications/australian-m112-pbs-v3-replays-20261028/40678419501/gma-m112-v3-replay-receipt-40678419501-1.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "a282c5805b939cc499e3867b3034fbae4118d0333e4bd23138097363caaf980b",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/849c6b7fcaa0241e76e64590cc076e071d1ef4b8/quality/qualifications/australian-m112-pbs-v3-replays-20261028/40678419501/gma-m112-v3-replay-receipt-40678419501-1.json#L22"
+      ]
+    },
+    {
+      "commit": "849c6b7fcaa0241e76e64590cc076e071d1ef4b8",
+      "path": "quality/qualifications/australian-m112-pbs-v3-replays-20261028/40678703243/gma-m112-v3-replay-receipt-40678703243-1.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "26122d2230f660addadc5e889e2e08aa1e838c15551ff42aa55d57326b9a6b1e",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/849c6b7fcaa0241e76e64590cc076e071d1ef4b8/quality/qualifications/australian-m112-pbs-v3-replays-20261028/40678703243/gma-m112-v3-replay-receipt-40678703243-1.json#L22"
+      ]
+    },
+    {
+      "commit": "849c6b7fcaa0241e76e64590cc076e071d1ef4b8",
+      "path": "quality/qualifications/australian-m112-pbs-v3-replays-20261028/40679077698/gma-m112-v3-replay-receipt-40679077698-1.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "35abc5023d99f9339bc2cbe12d5851f16947f641fa2fe72bf0cbb2f83436e504",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/849c6b7fcaa0241e76e64590cc076e071d1ef4b8/quality/qualifications/australian-m112-pbs-v3-replays-20261028/40679077698/gma-m112-v3-replay-receipt-40679077698-1.json#L22"
+      ]
+    },
+    {
+      "commit": "849c6b7fcaa0241e76e64590cc076e071d1ef4b8",
+      "path": "quality/qualifications/australian-m112-pbs-v3-replays-20261028/40679177671/gma-m112-v3-replay-receipt-40679177671-1.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "a9adae40d559d6ba55953a4be7bda5cdc12cf6de2652a34f31cd7e217288f490",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/849c6b7fcaa0241e76e64590cc076e071d1ef4b8/quality/qualifications/australian-m112-pbs-v3-replays-20261028/40679177671/gma-m112-v3-replay-receipt-40679177671-1.json#L22"
+      ]
+    },
+    {
+      "commit": "849c6b7fcaa0241e76e64590cc076e071d1ef4b8",
+      "path": "quality/qualifications/australian-m112-pbs-v3-replays-20261028/40679271451/gma-m112-v3-replay-receipt-40679271451-1.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "40b6567ed5b3d4caf23f74fe57821e42ed3cfa3e9a35da3054ff057bd1288aec",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/849c6b7fcaa0241e76e64590cc076e071d1ef4b8/quality/qualifications/australian-m112-pbs-v3-replays-20261028/40679271451/gma-m112-v3-replay-receipt-40679271451-1.json#L22"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "ca60dd4b169b87d4e2ba8c1b19940b29e7a31c33b5bb72c2360127b63b1aaadb",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v3-replay-execution-20261020.json#L22"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 102,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L102"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 125,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L125"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 203,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L203"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 242,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L242"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 318,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L318"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 348,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L348"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 524,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L524"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 554,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L554"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 730,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L730"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 760,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L760"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 936,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L936"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 966,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L966"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1142,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1142"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1172,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1172"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1348,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1348"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1378,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1378"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1554,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1554"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1584,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1584"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1760,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1760"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1790,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1790"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1966,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1966"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 1996,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L1996"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2172,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2172"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2202,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2202"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2378,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2378"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2408,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2408"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2584,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2584"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2614,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2614"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2759,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2759"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2789,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2789"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2965,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2965"
+      ]
+    },
+    {
+      "commit": "90dea68ec6ff3d4d07b43860631742728cf40ff5",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 2995,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/90dea68ec6ff3d4d07b43860631742728cf40ff5/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261020.json#L2995"
+      ]
+    },
+    {
+      "commit": "946c71035cf01d5adde44dc84b686859f355ce76",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/946c71035cf01d5adde44dc84b686859f355ce76/quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json#L1"
+      ]
+    },
+    {
+      "commit": "9867240e596d81c65673f1aa79396269c6be5fae",
+      "path": "conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl",
+      "rule_id": "generic-api-key",
+      "line": 575,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/9867240e596d81c65673f1aa79396269c6be5fae/conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl#L575"
+      ]
+    },
+    {
+      "commit": "9867240e596d81c65673f1aa79396269c6be5fae",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261018-rerun-39105652146.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/9867240e596d81c65673f1aa79396269c6be5fae/quality/qualifications/australian-mbs-gold-candidate-consumers-20261018-rerun-39105652146.json#L1"
+      ]
+    },
+    {
+      "commit": "9ffd0b8c6805017f540a6c555fa56257a7e2daa1",
+      "path": "quality/qualifications/australian-mbs-gold-reviewed-candidate-consumers-20261020-39344775454.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/9ffd0b8c6805017f540a6c555fa56257a7e2daa1/quality/qualifications/australian-mbs-gold-reviewed-candidate-consumers-20261020-39344775454.json#L1"
+      ]
+    },
+    {
+      "commit": "a47fc0d48308f6b06cefdbd06b391deea90354e5",
+      "path": "quality/qualifications/australian-mbs-silver-delivery-role-qualification-20261025-40176576600/v3-backfill-replay.json",
+      "rule_id": "generic-api-key",
+      "line": 71,
+      "value_sha256": "f1c1e4ab02af3c15dc5eaad35728474ecc160d922161a249ba93f5e4de034491",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/a47fc0d48308f6b06cefdbd06b391deea90354e5/quality/qualifications/australian-mbs-silver-delivery-role-qualification-20261025-40176576600/v3-backfill-replay.json#L71"
+      ]
+    },
+    {
+      "commit": "a5753b1c79ccedd9bb54112bf803882ffc9deb96",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261019-39271490764.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/a5753b1c79ccedd9bb54112bf803882ffc9deb96/quality/qualifications/australian-mbs-gold-candidate-consumers-20261019-39271490764.json#L1"
+      ]
+    },
+    {
+      "commit": "ab69da47d7c338e3a3aecb8bcaec9757989403b6",
+      "path": "quality/qualifications/shared-mbs-silver-delivery-20261115-43608538996/v3-backfill-replay.json",
+      "rule_id": "generic-api-key",
+      "line": 71,
+      "value_sha256": "f1c1e4ab02af3c15dc5eaad35728474ecc160d922161a249ba93f5e4de034491",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/ab69da47d7c338e3a3aecb8bcaec9757989403b6/quality/qualifications/shared-mbs-silver-delivery-20261115-43608538996/v3-backfill-replay.json#L71"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v3-replay-execution-20261021-39533443472.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "2fe9f8bb3d18c69e78e015a854db868183c3f18f67d8621f5abb16a595b91f2c",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v3-replay-execution-20261021-39533443472.json#L22"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261021-39533443472.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "2fe9f8bb3d18c69e78e015a854db868183c3f18f67d8621f5abb16a595b91f2c",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v3-replay-plan-20261021-39533443472.json#L54"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 164,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L164"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 187,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L187"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 265,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L265"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 304,
+      "value_sha256": "57ae597d8452be9d30da53fb4d01411e78bbd3e188284c450f17ba5c4d2c1ecc",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L304"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 393,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L393"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 423,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L423"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 631,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L631"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 661,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L661"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 869,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L869"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 899,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L899"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1107,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1107"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1137,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1137"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1345,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1345"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1375,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1375"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1564,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1564"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1594,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1594"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1789,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1789"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1819,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1819"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 1995,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L1995"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2025,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2025"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2201,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2201"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2231,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2231"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2407,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2407"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2437,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2437"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2626,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2626"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2656,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2656"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2851,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2851"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 2881,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L2881"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 3039,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L3039"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 3069,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L3069"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 3277,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L3277"
+      ]
+    },
+    {
+      "commit": "b6e8a8e4f6d633dfea0056104b62972a669c1b3e",
+      "path": "quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json",
+      "rule_id": "generic-api-key",
+      "line": 3307,
+      "value_sha256": "e4deaf7dad95551eac874c14dfed1eea45d64bc3090c8e692602cb15683fec7f",
+      "reason": "Recorded SHA-256 of the public dataset access response. This field verifies response content and cannot be used to authenticate.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/b6e8a8e4f6d633dfea0056104b62972a669c1b3e/quality/qualifications/australian-m112-v4-contract-role-evidence-qualification-20261021.json#L3307"
+      ]
+    },
+    {
+      "commit": "c3aec9d4ef3f95700748d6b45ef15e48681bc3eb",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261024-40041612792.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/c3aec9d4ef3f95700748d6b45ef15e48681bc3eb/quality/qualifications/australian-mbs-gold-candidate-consumers-20261024-40041612792.json#L1"
+      ]
+    },
+    {
+      "commit": "c427dc839fa92b238a12739d7f3615573868efb3",
+      "path": "quality/qualifications/australian-mbs-frozen-raw-v3-replays-20261115/hosted-43695553608/replay-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "43c4822dec2349816db7dc192c2857c32262c277806fb6339ade3f38c854d00d",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/c427dc839fa92b238a12739d7f3615573868efb3/quality/qualifications/australian-mbs-frozen-raw-v3-replays-20261115/hosted-43695553608/replay-receipt.json#L22"
+      ]
+    },
+    {
+      "commit": "c427dc839fa92b238a12739d7f3615573868efb3",
+      "path": "quality/qualifications/australian-mbs-frozen-raw-v3-replays-20261115/hosted-43695688398/replay-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "4fb49900d43e1dabfc58b48f45d0fb963832d805039298246ceac0e70f2a64e8",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/c427dc839fa92b238a12739d7f3615573868efb3/quality/qualifications/australian-mbs-frozen-raw-v3-replays-20261115/hosted-43695688398/replay-receipt.json#L22"
+      ]
+    },
+    {
+      "commit": "c427dc839fa92b238a12739d7f3615573868efb3",
+      "path": "quality/qualifications/australian-mbs-frozen-raw-v3-replays-20261115/hosted-43695816820/replay-receipt.json",
+      "rule_id": "generic-api-key",
+      "line": 22,
+      "value_sha256": "9d1024f09381d4b0c4bd5054fca50ad24302b851391439ab840c5c358226f75b",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/c427dc839fa92b238a12739d7f3615573868efb3/quality/qualifications/australian-mbs-frozen-raw-v3-replays-20261115/hosted-43695816820/replay-receipt.json#L22"
+      ]
+    },
+    {
+      "commit": "c4911d3d41182579558c7de010b71a0ef3fb7d55",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/c4911d3d41182579558c7de010b71a0ef3fb7d55/quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json#L1"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/6bc9-p7-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "fdc5e16e261937b9431d08ec605d5cef969328d39ca5e57304277d97a18ca6f7",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/6bc9-p7-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/6bc9-source-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "70087bd6824792282fae5e6168cd2379b58c5a53b89ebd480c208b0a310bc769",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/6bc9-source-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/99fa-p7-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "3420cc75a6f1a1efeeaeb52ecda3570c43772def12385861dc9ca0a275593acf",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/99fa-p7-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/99fa-source-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "291fb79430ff72827d16359c880891a13fb1a78946bcb8046fc294b306a55d2c",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/99fa-source-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/d781-p7-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "33c8f208b7cb053c9fb11e2426372be155669ef99a4548bdb81653d3044ab006",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/d781-p7-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/d781-source-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "5d7c7fc2fab5a8d7c3c08100e5372c28d6adb90c4845fe7a20905db3df902708",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/d781-source-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/f9f9-p7-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "9426bec60d556d49d4bddd309e91e4df5fd7d3f8db83bc7c4c829bf25a9a6b4d",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/f9f9-p7-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d59cb704704b22ddd5fafb283c19d291fe6aa1ea",
+      "path": "quality/qualifications/australian-mbs-august-projection-v3-20261115/f9f9-source-plan.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "21d0207a6814445beff51831e1c26ac3420d06d04ef63c4c307cca8c5c9f7b41",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d59cb704704b22ddd5fafb283c19d291fe6aa1ea/quality/qualifications/australian-mbs-august-projection-v3-20261115/f9f9-source-plan.json#L54"
+      ]
+    },
+    {
+      "commit": "d99c35989032a0c9d523b0f7e8024b192d68fd1d",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/d99c35989032a0c9d523b0f7e8024b192d68fd1d/quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json#L1"
+      ]
+    },
+    {
+      "commit": "dd7a01bcd3da60190f821395ceb1260a3d9ddad9",
+      "path": "quality/qualifications/australian-m112-v3-replay-plan-20261020.json",
+      "rule_id": "generic-api-key",
+      "line": 54,
+      "value_sha256": "ca60dd4b169b87d4e2ba8c1b19940b29e7a31c33b5bb72c2360127b63b1aaadb",
+      "reason": "The replay key is a reproducible SHA-256 of the partition ID and snapshot ID. It carries no authority to access the source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/dd7a01bcd3da60190f821395ceb1260a3d9ddad9/quality/qualifications/australian-m112-v3-replay-plan-20261020.json#L54"
+      ]
+    },
+    {
+      "commit": "e3bb0cb93f9113c20e9df0c0e3f137b77d972eae",
+      "path": "conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl",
+      "rule_id": "generic-api-key",
+      "line": 525,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/e3bb0cb93f9113c20e9df0c0e3f137b77d972eae/conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl#L525"
+      ]
+    },
+    {
+      "commit": "f6cccb0beb66d5a1322149f33dc61820eea05166",
+      "path": "conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl",
+      "rule_id": "generic-api-key",
+      "line": 528,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/f6cccb0beb66d5a1322149f33dc61820eea05166/conductor/tracks/australian_benefits_silver_gold_20260829/evidence.jsonl#L528"
+      ]
+    },
+    {
+      "commit": "f6cccb0beb66d5a1322149f33dc61820eea05166",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/f6cccb0beb66d5a1322149f33dc61820eea05166/quality/qualifications/australian-mbs-gold-candidate-consumers-20261018.json#L1"
+      ]
+    },
+    {
+      "commit": "fadbe38783092dc20de728fc1901353384044131",
+      "path": "quality/qualifications/australian-mbs-gold-candidate-consumers-20261023-39939296038.json",
+      "rule_id": "generic-api-key",
+      "line": 1,
+      "value_sha256": "7d51b7869d22c32e99acaa605697abe28920e3c9859e1bad51a3484c218ffbc9",
+      "reason": "Digest of the public API evidence in the Atlas qualification record. This is a content fingerprint with no credential function.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/global-medicines-atlas/blob/fadbe38783092dc20de728fc1901353384044131/quality/qualifications/australian-mbs-gold-candidate-consumers-20261023-39939296038.json#L1"
+      ]
     }
   ]
 }

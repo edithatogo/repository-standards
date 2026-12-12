@@ -325,3 +325,15 @@ immutable history and the retained checkpoint. Its native history gate must
 use the qualified central wrapper with full reachable-history semantics; staged
 findings remain ineligible for reviewed-nonsecret admission. No consumer pin,
 native control or remote ref is changed by this producer candidate.
+
+## Global Medicines Atlas — 12 December 2026
+
+The scheduled history scan in [run 47650029938](https://github.com/edithatogo/global-medicines-atlas/actions/runs/47650029938)
+used the independent default rules. A complete remote clone at main
+`889402aac321ee280bbd3bc2d777ae62deeb6223` reproduced 122 matches. Gitleaks
+8.30.1 with the proposed [exact reviews](../../../privacy/reviewed-findings.md)
+classified all 122 as reviewed with zero remaining matches. The 162 earlier
+records remain intact. The 96 isolated scanner tests passed on Python 3.15.2.
+The broader local suite exposed macOS shell and temporary-path differences.
+The policy job on Linux and the receiving repository's checks remain separate.
+No raw finding, target-side rule or repository exemption is included.
