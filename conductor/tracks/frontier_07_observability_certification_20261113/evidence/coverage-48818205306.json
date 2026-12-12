@@ -1,0 +1,52 @@
+{
+  "all_target_runs_have_available_artifact": false,
+  "archive_bytes_verified": false,
+  "artifact_listing_complete": true,
+  "artifact_unavailable_reasons": {},
+  "attestation_verified": false,
+  "historical_attempts_complete": false,
+  "latest_available_run_age_seconds": 7044,
+  "provider_runs": null,
+  "run_listing": {
+    "complete": true,
+    "max_requests": 20,
+    "max_rows": 2000,
+    "max_rows_per_window": 500,
+    "max_windows": 15,
+    "requests": 2,
+    "rows_received": 6,
+    "windows": [
+      {
+        "end": "2026-12-11T11:59:59Z",
+        "start": "2026-12-11T06:00:00Z",
+        "status": "complete",
+        "total_count": 6
+      }
+    ]
+  },
+  "run_listing_complete": true,
+  "run_listing_scope": "target_workflow",
+  "schedule_gaps": {
+    "intervals": 0,
+    "max_seconds": null,
+    "missed_schedule_count": null,
+    "nominal_interval_seconds": 21600,
+    "over_nominal_interval": 0
+  },
+  "scheduled_runs": 1,
+  "schema_version": 2,
+  "states": {
+    "artifact_available": 1,
+    "artifact_expired": 0,
+    "artifact_invalid": 0,
+    "artifact_missing": 0,
+    "artifact_unavailable": 0,
+    "run_failed": 5,
+    "run_pending": 0,
+    "run_unknown": 0
+  },
+  "target_runs": 6,
+  "window_end": "2026-12-11T11:59:59Z",
+  "window_start": "2026-12-11T06:00:00Z",
+  "write_authorized": false
+}

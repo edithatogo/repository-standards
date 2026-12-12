@@ -247,6 +247,10 @@ the [shared action](.github/actions/community-standards/action.yml). The full
 
 ## Installation and development
 
+The [interface and build index](docs/delivered-interfaces-and-builds.md) connects
+the source commands, reusable workflows and exchange schemas to their
+contracts, and identifies optional image and unqualified adapter boundaries.
+
 Use the repository's qualified **Python 3.15.2** runtime. The commands below use
 a POSIX shell; on Windows use the corresponding `.venv/Scripts/python.exe`
 interpreter and set `PYYAML_FORCE_LIBYAML` in the shell environment.

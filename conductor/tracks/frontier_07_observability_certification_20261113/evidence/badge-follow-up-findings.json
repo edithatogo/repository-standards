@@ -1,0 +1,151 @@
+{
+  "review_id": "repository-standards-badge-evidence-follow-up-2026-12-12",
+  "candidate_revision": "541e250acadb8040440402437caab172b555a979",
+  "scope": "Read-only source and already executed hosted evidence for interface/build/warning/static/dynamic criteria. Original67-criterion draft frozen.",
+  "execution_mode": "Provider readback and exact ZIP/source identity checks; no test, scanner or campaign execution.",
+  "reviewers": [
+    {
+      "agent": "source_opportunities",
+      "role": "independent evidence reviewer"
+    },
+    {
+      "agent": "root",
+      "role": "independent provider UI observer for private reporting and prior alert58 disposition; observations relayed"
+    }
+  ],
+  "findings": [
+    {
+      "criterion": "dynamic_analysis_enable_assertions",
+      "previous": "?",
+      "proposed": "Met",
+      "basis": "Two actual corpus/oracle jobs execute ten assertion and adversarial controls, including optimization-independent oracle checks; current seven packaged source identities verified."
+    },
+    {
+      "criterion": "vulnerability_report_private",
+      "previous": "?",
+      "proposed": "Met",
+      "basis": "Root observed enabled private reporting in public Security overview; existing SECURITY guidance supplies the route. No private report inspected."
+    },
+    {
+      "criteria": [
+        "documentation_interface",
+        "build"
+      ],
+      "previous": "?",
+      "proposed": "? pending concrete delivered-interface/build-scope documentation",
+      "basis": "Existing documented source, workflow/action/schema and optional automated image paths support a useful index; a whole-project build N/A is not supported; Rust adapter remains unqualified."
+    },
+    {
+      "criteria": [
+        "warnings",
+        "warnings_fixed",
+        "warnings_strict"
+      ],
+      "previous": "?",
+      "proposed": "?",
+      "basis": "Actual workflow lint received, but no complete current central-Python Ruff result/disposition; reusable source is not execution."
+    },
+    {
+      "criteria": [
+        "static_analysis",
+        "static_analysis_common_vulnerabilities",
+        "static_analysis_fixed",
+        "static_analysis_often"
+      ],
+      "previous": "?",
+      "proposed": "? for whole-delivery attestation; stronger component evidence",
+      "basis": "Current Zizmor1.28.0 job succeeded with one raw error; root observed its existing mitigated alert58 disposition. Workflow scope does not establish complete Python/product static coverage or remediation timing."
+    },
+    {
+      "criterion": "dynamic_analysis",
+      "previous": "?",
+      "proposed": "? pending delivered-release scope; actual receipt-boundary campaigns established",
+      "basis": "Receiving campaigns completed94997 and93640units in91s each; separate deliberate-hang calibration not recovered; current required-builder observation is stale."
+    },
+    {
+      "criteria": [
+        "dynamic_analysis_unsafe",
+        "dynamic_analysis_fixed"
+      ],
+      "previous": "?",
+      "proposed": "?",
+      "basis": "Campaign explicitly covers Python logic, not native memory safety. No reportable crash is not universal remediation or timing evidence."
+    },
+    {
+      "id": "FUZZ-BUILDER-IDENTITY",
+      "classification": "concrete current source/evidence defect",
+      "basis": "Current Dockerfile uses1947f320 digest; workflow and recorder require old21f6fab1 digest. Later successful receipt records old image and required_image_identities_observed=true; packaged source correctly binds newDockerfile.",
+      "proposed_repair": "Derive validated fixed-namespace digest reference from canonicalDockerfile for pull and observations; reject unsupported/mismatched declarations with meaningful controls. Preserve old exact receipts."
+    }
+  ],
+  "decision": {
+    "result": "two_supported_proposed_answer_updates_and_one_bounded_source_repair",
+    "badge_claimed": false,
+    "external_enrollment_performed": false,
+    "original_draft_changed": false,
+    "new_jobs_started": false
+  },
+  "limitations": [
+    "No private report history, response timing or developer knowledge inferred.",
+    "No new scans or tests run; prior native provider results only.",
+    "Dynamic source match does not attest executed container identity or mutable wrapper images.",
+    "Image build is successful construction, not vulnerability disposition/release/runner admission; source receipt retains200matches.",
+    "Root UI observations are attributed to root, not claimed as this reviewer own browser observation."
+  ],
+  "evidence": [
+    {
+      "path": "findings.md",
+      "bytes": 11642,
+      "sha256": "f899ec915579f538ba5d05d616046aa2d6a349f43ad9ee7a2e887a6252289aba"
+    },
+    {
+      "path": "provider-evidence.json",
+      "bytes": 134415,
+      "sha256": "c121483e740e23735a896440cfb5e27874db677c8b2b643fe4e1d6f24402cbda"
+    },
+    {
+      "path": "packaged-source-check.json",
+      "bytes": 2287,
+      "sha256": "edc4289b9cf3cfdfd34d4dff5af316f85d63888cd33c798f8164cff20d4d9f36"
+    },
+    {
+      "path": "receipt-fuzz-46357471964.zip",
+      "bytes": 2913,
+      "sha256": "2bc98b5101defc3112dd5a5ff18bb287c23451911788b0ff7fd4ea5017f5266a"
+    },
+    {
+      "path": "receipt-corpus-46357471964.zip",
+      "bytes": 2972,
+      "sha256": "35f754da8a52f53c4d1cdee9788c1ae9b66014bcc3b0b4c78283bddba51fa6d1"
+    },
+    {
+      "path": "receipt-fuzz-47652773727.zip",
+      "bytes": 2912,
+      "sha256": "f9b93ea7395e94257c79cac28b21fb1ba7b6b48dd1fbc3eb14ec5727f72c605e"
+    },
+    {
+      "path": "receipt-corpus-47652773727.zip",
+      "bytes": 2973,
+      "sha256": "17c21b8253d13c1af55d80543c6d05f3ef0d6a6ae35a177864f4087e171fbfc0"
+    }
+  ],
+  "adversarial_findings": [
+    "Raw green Zizmor job contains one SARIFerror, so zero-findings inference is rejected.",
+    "Later builder-source receipt matches current code but required-image observation still selects olddigest.",
+    "Actual completed campaigns refute blanket missing-execution wording while not discharging deliberate-hang/native-safety gates.",
+    "Source comments call Rustclient unqualified; do not use whole-project buildN/A."
+  ],
+  "strongest_alternative_explanation": "Historical pending prose may deliberately preserve the initial checkpoint. Keep that history, add actual receiving evidence and retain unobserved calibration/image limits.",
+  "attempted_falsification": [
+    "Downloaded fourproviderZIPs and independently verified size,digest,CRC and members.",
+    "Recomputed SHA256 and Gitblob IDs for all7current packagedsourcefiles; exactmatch.",
+    "Read actual currentZizmorSARIF and root prior-disposition observation.",
+    "Compared optionalimage buildsource against qualifiedpolicy; unchanged.",
+    "Read currentF04/F06/offline source ownership and explicit heldadapter/image scopes."
+  ],
+  "decision_impact": "Root can update two proposed answers with precise attribution and add truthful interface/build/receiving documentation. Separate assigned isolated source fix should repair canonicalbuilder binding without newcampaign or policyweakening.",
+  "original_draft": {
+    "bytes": 76146,
+    "sha256": "34c74f07bb7786416bd6eeaa25793fffbe5e0975413703722fc208d98c743761"
+  }
+}
