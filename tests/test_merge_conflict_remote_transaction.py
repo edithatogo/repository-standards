@@ -329,6 +329,78 @@ class RemoteTransactionTests(unittest.TestCase):
                 self.assertFalse(remote.expected_oid_rejection(github.MutationResponseError(value), rows, observed))
         self.assertFalse(remote.expected_oid_rejection(github.MutationResponseError(valid), rows, {name: 'a' * 40}))
 
+    def test_receipt_distinguishes_assigned_status_from_actual_http_error(self):
+        cases = [({'errors': [{'message': 'private-provider-detail'}]}, None, 200, 'adapter_assigned', None, False),
+                 ({'errors': [{'type': 'FORBIDDEN'}]}, None, 403, 'adapter_assigned', None, True),
+                 (None, 403, 403, 'transport_http_error', 403, False),
+                 (None, 502, 502, 'transport_http_error', 502, False)]
+        for envelope, status, legacy, origin, observed, passed in cases:
+            with self.subTest(status=status, origin=origin, passed=passed), tempfile.TemporaryDirectory() as directory:
+                class Opener:
+                    def open(self, request, timeout):
+                        if status is not None:
+                            raise urllib.error.HTTPError(request.full_url, status, 'private-provider-detail', {}, None)
+                        return io.BytesIO(json.dumps(envelope).encode())
+                wire = github.API('synthetic-token', opener=Opener())
+                api = NativeProvider(directory)
+                api.graphql_mutation = wire.graphql_mutation
+                result = remote.qualify_denial(api, run_id='139', run_attempt='1', nonce='a' * 32)
+                operation = result['operations'][0]
+                self.assertEqual(operation['refusal_status'], legacy)
+                self.assertEqual(operation['refusal_status_origin'], origin)
+                self.assertEqual(operation['observed_http_status'], observed)
+                self.assertEqual(result['passed'], passed)
+                self.assertTrue(result['cleanup_verified'])
+                self.assertEqual(wire.calls, 1)
+                self.assertNotIn('private-provider-detail', repr(result))
+
+    def test_unknown_status_attributes_are_never_http_evidence(self):
+        unrelated = github.ControllerError('api_unavailable')
+        unrelated.status = 502
+        errors = [unrelated, github.TransportError('unrecognized', 500),
+                  github.TransportError('api_unavailable', 'private-status'),
+                  github.TransportError('api_unavailable', True),
+                  github.TransportError('api_unavailable', 999)]
+        for error in errors:
+            with self.subTest(error_type=type(error).__name__), tempfile.TemporaryDirectory() as directory:
+                api = NativeProvider(directory)
+                with patch.object(api, 'graphql_mutation', side_effect=error) as mutation:
+                    result = remote.qualify_denial(api, run_id='140', run_attempt='1', nonce='b' * 32)
+                operation = result['operations'][0]
+                self.assertEqual(operation['refusal_status_origin'], 'unavailable')
+                self.assertIsNone(operation['observed_http_status'])
+                self.assertFalse(result['passed'])
+                self.assertTrue(result['cleanup_verified'])
+                mutation.assert_called_once()
+                self.assertNotIn('private-status', repr(result))
+
+    def test_diagnostic_preserves_field_shapes_without_provider_values(self):
+        name = 'refs/heads/automation/conflict-canary/1-1-' + 'a' * 32 + '/head'
+        rows = [{'name': name, 'beforeOid': 'b' * 40, 'afterOid': 'd' * 40, 'force': False}]
+        observed = {name: 'c' * 40}
+        cases = [(None, 'parent_not_object'), ({}, 'missing'),
+                 ({'data': None, 'errors': None}, 'null'),
+                 ({'data': 'private-data', 'errors': 'private-errors'}, 'wrong_type'),
+                 ({'data': {}, 'errors': []}, 'expected')]
+        for envelope, shape in cases:
+            with self.subTest(shape=shape):
+                error = github.MutationResponseError(envelope)
+                result = remote.rejection_diagnostic(error, rows, observed)
+                self.assertEqual(result['field_shapes'], {'data': shape, 'errors': shape})
+                self.assertFalse(remote.expected_oid_rejection(error, rows, observed))
+                self.assertNotIn('private-', repr(result))
+        for item, shape in [(None, 'parent_not_object'), ({}, 'missing'),
+                            ({'type': None, 'path': None, 'message': None}, 'null'),
+                            ({'type': [], 'path': 'private-path', 'message': {}}, 'wrong_type'),
+                            ({'type': 'private-type', 'path': ['private-path'],
+                              'message': 'private-message'}, 'expected')]:
+            with self.subTest(error_shape=shape):
+                error = github.MutationResponseError({'data': None, 'errors': [item]})
+                result = remote.rejection_diagnostic(error, rows, observed)
+                self.assertEqual(result['error_field_shapes'], [{'type': shape, 'path': shape, 'message': shape}])
+                self.assertFalse(remote.expected_oid_rejection(error, rows, observed))
+                self.assertNotIn('private-', repr(result))
+
     def test_unrecognized_stale_error_diagnostic_has_only_synthetic_roles(self):
         name = 'refs/heads/automation/conflict-canary/1-1-' + 'a' * 32 + '/head'
         rows = [{'name': name, 'beforeOid': 'b'*40, 'afterOid': 'd'*40, 'force': False}]
@@ -356,6 +428,7 @@ class RemoteTransactionTests(unittest.TestCase):
             'message': 'token_abc PII@example.test ' + 'x'*2000}]})
         result = remote.rejection_diagnostic(error, rows, observed)
         self.assertEqual(result['errors'][0], {'type': 'other', 'update_refs_path': False, 'message_tokens': []})
+        self.assertEqual(result['error_field_shapes'], [{'type': 'expected', 'path': 'expected', 'message': 'oversized'}])
         self.assertNotIn('private-secret', repr(result))
         error = github.MutationResponseError({'errors': [{'message': 'token_abc PII@example.test'}]})
         result = remote.rejection_diagnostic(error, rows, observed)
@@ -365,7 +438,8 @@ class RemoteTransactionTests(unittest.TestCase):
         self.assertIsNone(remote.rejection_diagnostic(ValueError('private text'), rows, observed))
         result = remote.rejection_diagnostic(github.MutationResponseError({'data': {'secret': 'private'},
             'errors': [{'message': 'token'}]*3}), rows, observed)
-        self.assertEqual(result, {'data_shape': 'other', 'error_count': 2, 'error_count_exceeds_limit': True, 'errors': []})
+        self.assertEqual(result, {'data_shape': 'other', 'error_count': 2, 'error_count_exceeds_limit': True,
+            'errors': [], 'field_shapes': {'data': 'expected', 'errors': 'expected'}, 'error_field_shapes': []})
 
     def test_mutation_adapter_preserves_unknown_errors_without_qualifying_them(self):
         envelopes = [None, {}, {'errors': [{'message': 'Something went wrong'}]},
