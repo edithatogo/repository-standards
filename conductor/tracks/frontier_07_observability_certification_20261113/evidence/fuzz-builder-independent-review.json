@@ -1,0 +1,170 @@
+{
+  "schema_version": 2,
+  "review_id": "fuzz-builder-independent-2026-12-12-final",
+  "candidate_revision": "03df51ccb1438da5ec20b25bf48a4bdb5e928fa6",
+  "candidate_state": "Uncommitted combined candidate; exact approved source subjects below were replayed in the author checkout, whose relevant base files equal the combined base.",
+  "scope": "Only the revised three-file canonical fuzz-builder identity fix. F07 document review, current-main integration, full policy and hosted receiving belong to other assigned agents/root.",
+  "execution_mode": "Independent read-only code review, local synthetic Python/Bash controls and pinned primary-source inspection; no Docker, image pull, build or fuzz campaign.",
+  "reviewers": [
+    {
+      "role_id": "source-integrity",
+      "agent": "/root/venom_scope",
+      "independent_of_author": true,
+      "source_mutations": false
+    }
+  ],
+  "subjects": [
+    {
+      "path": "tests/fuzz/record_environment.py",
+      "bytes": 6235,
+      "sha256": "908559118c8b51399afebf044cfb3765a7259958648fde792c2731caa1fece41"
+    },
+    {
+      "path": "tests/test_receipt_fuzz_environment.py",
+      "bytes": 16002,
+      "sha256": "9795276b1ad55f1432c52a41e6243b47ddc0deb4dcfcc9b13368845e545ddda2"
+    },
+    {
+      "path": ".github/workflows/receipt-boundary-fuzz.yml",
+      "bytes": 5147,
+      "sha256": "e4cc26252db0010903e3d7f9c7bab8728afb78f0e34a3a958de15ac02d3f8af1"
+    }
+  ],
+  "findings": [
+    {
+      "id": "FUZZ-LITERAL-BOUNDARY",
+      "role_id": "source-integrity",
+      "severity": "medium",
+      "claim_or_check": "The fixed literal subset admits one digest-pinned builder and rejects unsupported instruction/directive boundaries before commands.",
+      "evidence": [
+        "review-before-repair.json",
+        "boundary-before.json",
+        "comment-before.json",
+        "boundary-after.json",
+        "comment-after.json",
+        "author-evidence-verification.json"
+      ],
+      "observation": "Initial independent tests found 13 unsupported instruction cases and 16 directive cases accepted. The repaired source passes all 29 instruction cases and all 16 directive cases. The synthetic pre-run false-complete case now returns 2 before any command or output file. Author test-first RED has 48 failed subcases and final GREEN has 22 passing methods.",
+      "interpretation": "The concrete parser defects are repaired by a deliberate restricted grammar, not by claiming a general Docker parser. Current canonical source, LF/CRLF, ASCII space/tab and non-whitespace Unicode text remain supported.",
+      "recommended_action": "Accept only these exact repaired source hashes; retain the earlier failures and runtime limitations.",
+      "status": "resolved"
+    },
+    {
+      "id": "FUZZ-CANONICAL-DIGEST",
+      "role_id": "source-integrity",
+      "severity": "observation",
+      "claim_or_check": "Workflow pulling and receipt observations derive the same canonical Dockerfile image and cannot substitute the old locally present digest.",
+      "evidence": [
+        "focused-after-execution.json",
+        "focused-after.log",
+        "workflow-preservation-replay.json",
+        "author-validation-final.json"
+      ],
+      "observation": "The workflow derives its builder using --print-builder instead of an independent hard-coded pin. The helper records the raw Dockerfile SHA-256 and requires its selected reference in the builder RepoDigests. Focused controls cover changed pins, missing selected image, mismatched or malformed digest metadata, Bash stop-before-Docker behavior, and explicit nonfatal post-run missing images.",
+      "interpretation": "This repairs source-to-local-inventory drift. It does not attest which container the upstream actions executed.",
+      "recommended_action": "Retain executed_container_identity_attested=false, mutable action-tag disclosure and the independent native execution gates.",
+      "status": "resolved"
+    },
+    {
+      "id": "FUZZ-SCOPE-PRESERVED",
+      "role_id": "source-integrity",
+      "severity": "observation",
+      "claim_or_check": "The source repair does not change permissions, campaign settings, toolchain pins, oracle, production verifier or receipt schema.",
+      "evidence": [
+        "workflow-preservation-replay.json",
+        "author-validation-final.json"
+      ],
+      "observation": "Parsed workflow equality differs only in jobs.fuzz.steps[1].run. Relevant original files are identical between author base541e and combined base03df. Canonical Dockerfile, oracle/harness, production verifier and schema are unchanged. The final approved diff has only the three designated source paths.",
+      "interpretation": "This is a bounded source-observation fix; it grants no provider or deployment authority and does not establish campaign/Scorecard acceptance.",
+      "recommended_action": "Root should integrate the exact approved files, run the documented full policy at its actual commit and receive current-head hosted results.",
+      "status": "resolved"
+    },
+    {
+      "id": "FUZZ-EVIDENCE-HONESTY",
+      "role_id": "source-integrity",
+      "severity": "observation",
+      "claim_or_check": "Failures, synthetic observations and runtime limits remain accurately distinguished.",
+      "evidence": [
+        "author-evidence-verification.json",
+        "setup-failure/enospc.json",
+        "setup-failure/interpreter-selection.json",
+        "focused-before-execution.json",
+        "focused-after-execution.json"
+      ],
+      "observation": "All 29 declared author artifact identities verify, including original failures and ENOSPC evidence. Both review receipt writes that hit ENOSPC were zero bytes and were retried after root freed ignored Rust cache space. A later incorrect assumed interpreter path failed before any test started and was retried with the existing Python3.15.2 environment. No failed setup attempt is credited as a test pass.",
+      "interpretation": "The source controls are actual local executions with synthetic Docker/Git stubs. No container execution, deliberate-hang calibration, new hosted run or alert closure is claimed.",
+      "recommended_action": "Preserve these boundaries in the combined package and receiving record.",
+      "status": "resolved"
+    }
+  ],
+  "decision": {
+    "status": "accepted_exact_three_file_source_fix_with_runtime_holds",
+    "source_fix_accepted": true,
+    "further_source_repairs_required": false,
+    "all_independent_boundary_cases_passed": true,
+    "full_combined_policy_run_by_this_reviewer": false,
+    "whole_assurance_package_accepted_by_this_reviewer": false,
+    "container_identity_attested": false,
+    "campaign_qualified": false,
+    "provider_activation_authorized": false,
+    "remote_writes_performed": false
+  },
+  "adversarial_findings": [
+    "Escaped keyword/delimiter hides an additional FROM.",
+    "Unicode leading whitespace or VT/FF delimiter hides an additional FROM.",
+    "Whitespace after the comment marker or before equals hides syntax/escape directives."
+  ],
+  "strongest_alternative_explanation": "The current canonical Dockerfile already selected the intended image, and the receipt explicitly denied executed-container attestation. Those facts limit immediate impact. However, hidden second stages and parser directives were accepted by the new fixed-subset gate and could make its source identity ambiguous. The exact repaired source now rejects those forms before any command. General Docker syntax remains deliberately unsupported.",
+  "attempted_falsification": [
+    "Independent original 20-method suite passed while 29 new unsupported cases failed, so ordinary green tests did not establish the boundary.",
+    "The same unchanged challenge scripts on repaired bytes pass 29 instruction cases, 16 directive cases and the pre-run false-complete regression.",
+    "All 22 final environment/oracle methods pass on Python3.15.2, including actual extracted Bash with stub Docker/Git.",
+    "Primary BuildKit source is pinned to commit686edfa5ea7ec2b5d6b16d48f42b657972f0c290, Git-blob verified, and shows continuation assembly before instruction dispatch plus broader instruction/directive whitespace.",
+    "Parsed YAML comparison confirms every field except the one setup run block is unchanged.",
+    "All 29 declared author artifact sizes/hashes were recomputed; final three source files remained unchanged throughout replay."
+  ],
+  "decision_impact": "Accept the exact bounded source fix. Root still owns current-main integration, actual full-policy qualification and hosted receiving. Existing real Docker pull/build, completed fuzz campaign, deliberate timeout calibration, mutable-image and executed-container-attestation limitations remain separate.",
+  "limitations": [
+    "This review covers the three fuzz source paths, not the independently assigned F07 documentation or entire combined package.",
+    "No Docker daemon, image pull, build, native campaign or container runtime was used. Synthetic image/Git observations are explicit stubs.",
+    "The accepted subset intentionally rejects whitespace outside normalized LF and ASCII space/tab anywhere in the file, and rejects physical instruction continuations. Some rejected forms are valid Docker syntax; no claim is made that Docker rejects them.",
+    "Official upstream source analysis explains the observed grammar discrepancy but does not identify the version inside the workflow runtime.",
+    "The final code replay occurred in the author checkout against its541e base; relevant original files were independently identical on combined03df. Root must bind the final integrated commit and current main.",
+    "All earlier failures and setup errors remain retained; no historical receipt or source record was rewritten."
+  ],
+  "evidence": [
+    "focused-before-execution.json",
+    "focused-after-execution.json",
+    "boundary-before-execution.json",
+    "boundary-after-execution.json",
+    "comment-before-execution.json",
+    "comment-after-execution.json",
+    "workflow-preservation-replay.json",
+    "author-evidence-verification.json",
+    "author-validation-before.json",
+    "author-validation-final.json",
+    "review-before-repair.json",
+    "setup-failure/enospc.json",
+    "setup-failure/interpreter-selection.json"
+  ],
+  "previous_review_sha256": "fbd8e45adae6af2cce5d188126501c27c216ed8b34ae5602e76b1a1e92ec1e33",
+  "author_final_validation_sha256": "c3051135c8d90fe2d4ab69776f7f84cf4387e14ea1ab7623a81ed2f7ab61027f",
+  "official_primary_sources": [
+    {
+      "commit": "686edfa5ea7ec2b5d6b16d48f42b657972f0c290",
+      "path": "frontend/dockerfile/parser/parser.go",
+      "blob_sha": "fca295bfa9eec8536f77bf8910ad8853cf9e8481"
+    },
+    {
+      "commit": "686edfa5ea7ec2b5d6b16d48f42b657972f0c290",
+      "path": "frontend/dockerfile/parser/split_command.go",
+      "blob_sha": "87b73f24f5bcbcc84eb65763642d3c0dcaf499ab"
+    },
+    {
+      "commit": "686edfa5ea7ec2b5d6b16d48f42b657972f0c290",
+      "path": "frontend/dockerfile/parser/directives.go",
+      "blob_sha": "6638170cdb1ede7b05d9fc9822d619beb76464e0"
+    }
+  ],
+  "official_documentation": "https://docs.docker.com/reference/dockerfile/#escape"
+}
