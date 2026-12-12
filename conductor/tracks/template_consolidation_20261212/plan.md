@@ -14,8 +14,8 @@
 - [x] Establish the agentic sole-maintainer profile and documented development workflow.
 - [x] Import eligible final source snapshots with licences and provenance; seven code starters and three publication components are in the central candidate. Thesis engine reception is tracked in the thesis receiver.
 - [x] Implement non-overwriting starter creation, locked Conductor initialization and seven behavioral checks. Actual generated Python installation/build passed.
-- [~] Install current qualified dependencies and build/test generated projects; all seven harnesses have native local or hosted qualification, five hosted jobs passed; corrected Node/docs cache jobs await reception.
-- [~] Receive paper tooling and catalogue publication-specific successors; source freeze and imports complete, relocated hosted gates pending.
+- [x] Install current qualified dependencies and build/test generated projects; all seven generated native starter jobs passed at 539f273.
+- [x] Receive paper tooling into the candidate; all seven relocated publication checks passed at 539f273. Merge and main-only attestation remain below.
 
 ## Integration and retirement
 

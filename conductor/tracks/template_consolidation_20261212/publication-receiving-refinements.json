@@ -1,0 +1,39 @@
+{
+  "observed_on": "2026-12-13",
+  "source_manifests_remain_original": true,
+  "changes": [
+    {
+      "path": "publishing/arxiv-latex/.github/dependabot.yml",
+      "change": "removed",
+      "original_sha256": "eada67e1b7f73d16a4c240ede6193c4852a2b0887e678a23dc7a3462810502e7",
+      "reason": "Obsolete donor-only second dependency updater; central Renovate owns receiving dependencies."
+    },
+    {
+      "path": "publishing/project-pages/overlay/.github/dependabot.yml",
+      "change": "removed",
+      "original_sha256": "eada67e1b7f73d16a4c240ede6193c4852a2b0887e678a23dc7a3462810502e7",
+      "reason": "Obsolete donor-only second dependency updater; central Renovate owns receiving dependencies."
+    },
+    {
+      "path": "publishing/arxiv-latex/.github/workflows/arxiv-preflight.yml",
+      "change": "modified",
+      "original_sha256": "ed2f8678dd8e3b90602ad7e64ccf8f0935e612eccb68f45cbde7a60ecc77ea38",
+      "receiving_sha256": "c58900a260e48cfa27ed327b56a71aece27857b1cbb2e63030a905388db81dbc",
+      "reason": "Avoid persisting credentials in reusable historical workflow examples."
+    },
+    {
+      "path": "publishing/arxiv-latex/.github/workflows/manuscript-pdf.yml",
+      "change": "modified",
+      "original_sha256": "e322e37099d0f9d2153ffed131aba215b9f5929895ec163e954e98efd8d449b7",
+      "receiving_sha256": "66370cc2957e200fe5103b97acd0982d60eea4cddd01d5ac713da7b6fe6da933",
+      "reason": "Avoid persisting credentials in reusable historical workflow examples."
+    },
+    {
+      "path": "publishing/arxiv-latex/.github/workflows/required-gate.yml",
+      "change": "modified",
+      "original_sha256": "0cee6c8db6e46d0f158b907088d3e693fe460733cb786596a09aa2cfe76a2d06",
+      "receiving_sha256": "8a6978bf3cd90596bc99f7c2107e1fd266511ec5cff06d390de0e572fa3312a7",
+      "reason": "Avoid persisting credentials in reusable historical workflow examples."
+    }
+  ]
+}

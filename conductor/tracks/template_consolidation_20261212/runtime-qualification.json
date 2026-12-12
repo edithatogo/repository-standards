@@ -50,27 +50,48 @@
     },
     "hosted_policy_suite": {
       "status": "passed",
-      "head": "d1366cafc2da2d648771d359dc5c2897cf66377f",
-      "job": "https://github.com/edithatogo/repository-standards/actions/runs/48985709685/job/150668582380"
+      "head": "539f273e84cc5c336caedb31be4915b2ab04c06b",
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/48987136695/job/150673115130"
     },
     "hosted_native_starters": {
+      "head": "539f273e84cc5c336caedb31be4915b2ab04c06b",
       "passed": [
         "python",
         "data",
+        "node",
+        "docs",
         "rust",
         "typst",
         "latex"
       ],
-      "needs_repair": [
-        "node: setup-node cache looked outside workspace",
-        "docs: setup-node cache looked outside workspace"
-      ],
-      "workflow_run": "https://github.com/edithatogo/repository-standards/actions/runs/48985709756"
+      "pending": [],
+      "workflow_run": "https://github.com/edithatogo/repository-standards/actions/runs/48987136646",
+      "prior_latex_pass": "https://github.com/edithatogo/repository-standards/actions/runs/48985709756/job/150668582821"
     },
     "hosted_conductor": {
       "status": "passed",
       "native_cli_link_and_list": true,
       "job": "https://github.com/edithatogo/repository-standards/actions/runs/48985709775/job/150668582746"
+    },
+    "hosted_publication": {
+      "head": "539f273e84cc5c336caedb31be4915b2ab04c06b",
+      "passed": [
+        "arXiv TeX Live 2024",
+        "arXiv TeX Live 2026",
+        "arXiv source, PDF and variant assurance",
+        "arXiv semantic HTML assurance",
+        "Legacy LaTeX required gate",
+        "Project page maintained entrypoint",
+        "Publication source links"
+      ],
+      "workflow_run": "https://github.com/edithatogo/repository-standards/actions/runs/48987136697",
+      "main_only_attestation": "not_executed_on_pull_request"
+    },
+    "publication_security_refinement": {
+      "local_zizmor": "1.33.1",
+      "files": 16,
+      "findings": 0,
+      "hosted_recheck": "pending"
     }
   },
   "receiving_main_verified": false

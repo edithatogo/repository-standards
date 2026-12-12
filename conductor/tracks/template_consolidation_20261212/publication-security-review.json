@@ -1,0 +1,63 @@
+{
+  "reviewed_at_utc": "2026-12-12T14:46:06.330215+00:00",
+  "tool": "zizmor 1.33.1",
+  "mode": "offline audit; hosted connected checks remain authoritative",
+  "command": [
+    "/tmp/template-donor-work/bin/zizmor",
+    "--offline",
+    "--no-progress",
+    "--format",
+    "json",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv/.github/workflows/merge-conflict-reconcile.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv/.github/workflows/privacy-secrets.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv/.github/workflows/readiness.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv/.github/workflows/renovate-validation.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv/.github/workflows/security.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv-latex/.github/workflows/arxiv-preflight.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv-latex/.github/workflows/manuscript-pdf.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv-latex/.github/workflows/merge-conflict-reconcile.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv-latex/.github/workflows/privacy-secrets.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/arxiv-latex/.github/workflows/required-gate.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/project-pages/overlay/.github/workflows/merge-conflict-reconcile.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/publishing/project-pages/overlay/.github/workflows/privacy-secrets.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/.github/workflows/template-catalog.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/.github/workflows/publication-tools.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/templates/docs/.github/workflows/ci.yml",
+    "/tmp/template-consolidation-3c4570a55d88/repository-standards-consolidation/templates/rust/.github/workflows/ci.yml"
+  ],
+  "exit_code": 0,
+  "findings": [],
+  "output_file": "/tmp/template-donor-work/publication-security-review.json",
+  "file_sha256": {
+    "publishing/arxiv/.github/workflows/merge-conflict-reconcile.yml": "b37f2d2dc9529984fa4344798b0f81b156fff1c3ef44cacbc79c99b020fb33f1",
+    "publishing/arxiv/.github/workflows/privacy-secrets.yml": "8946d5489cf41bbc5c523be9b383fcf54b6b60915ec54a6d006d440710e7a687",
+    "publishing/arxiv/.github/workflows/readiness.yml": "14afdc6ff6d531c93273c7c9ca0399016e43c706be84a61c3791ae24f1759915",
+    "publishing/arxiv/.github/workflows/renovate-validation.yml": "66ebf592c1572b7779a3fcfa2c9302155c0bf05da4639db9e972fdf6ab02d538",
+    "publishing/arxiv/.github/workflows/security.yml": "ceec4bbdb5926b873dd71591c6cc6e031554699c06e8251d58b757318066321c",
+    "publishing/arxiv-latex/.github/workflows/arxiv-preflight.yml": "c58900a260e48cfa27ed327b56a71aece27857b1cbb2e63030a905388db81dbc",
+    "publishing/arxiv-latex/.github/workflows/manuscript-pdf.yml": "66370cc2957e200fe5103b97acd0982d60eea4cddd01d5ac713da7b6fe6da933",
+    "publishing/arxiv-latex/.github/workflows/merge-conflict-reconcile.yml": "dd7a3c925314a5f9ad4f33601e1b7963678e1dd56d84819a61847c69418ae530",
+    "publishing/arxiv-latex/.github/workflows/privacy-secrets.yml": "d6b59f921c6c2d37412b4ea3f6df52d9d648d06a70400b4eb9a39e8ffdf6d39b",
+    "publishing/arxiv-latex/.github/workflows/required-gate.yml": "8a6978bf3cd90596bc99f7c2107e1fd266511ec5cff06d390de0e572fa3312a7",
+    "publishing/project-pages/overlay/.github/workflows/merge-conflict-reconcile.yml": "96a551ad81ddd1104e7d795daba7aea88616e20ec8dee2b19a5819a625cbb2a8",
+    "publishing/project-pages/overlay/.github/workflows/privacy-secrets.yml": "7ca2f114a83faa7a4dbd2eb5c6661d903a73284662a9ab326fbd60b6076a6702",
+    ".github/workflows/template-catalog.yml": "1a2ec03fd1d06a673dc6459cbf65e0e2912c0b372f4190b229b162b73ddf6921",
+    ".github/workflows/publication-tools.yml": "65bfec34bf7a328690f355d419c9adc9432e7996c2927a1c6b86af92b85f6b9b",
+    "templates/docs/.github/workflows/ci.yml": "374f730a4e9665b81c42033e05a19f851ac6b1cdef307fb81ff10d18ae9a4d53",
+    "templates/rust/.github/workflows/ci.yml": "e139df3d0ecab64c64739a10d4b499822c99792d522536346c0404c0b22c623d",
+    "scripts/create_project.py": "49a40b90b7fc5e380c7438133c3a01a28a2abcfc9e81d0a84447b31bae7fa631"
+  },
+  "generator_behavior_tests": {
+    "command": "PYTHONPATH=scripts /home/agent/.local/bin/python3.15 -m unittest discover -s tests -p test_create_project.py -v",
+    "result": "7 passed",
+    "python": "3.15.2"
+  },
+  "manual_review": [
+    "Locked npm CLI copies use checked_path and are limited to Node/docs",
+    "Setup-node cache hashes committed source lock bytes in the GitHub workspace",
+    "Local npm installation exports only the verified locked CLI bin path for later steps",
+    "Rust OIDC permission restricted to reusable CI job",
+    "Publication job working directories, root gitlinks, inherited source licence scopes and main-only attestation boundary reviewed",
+    "Two obsolete competing updater configs removed; three historical checkout credentials explicitly not persisted; original source manifests and exact website patch retain donor provenance"
+  ]
+}

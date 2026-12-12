@@ -14,10 +14,12 @@ that revision's entrypoint changes and testing the resulting page in a browser.
 
 ## Retained work
 
-`overlay/` preserves the donor's ten changed or added files: its own JavaScript
+`source-delta.patch` preserves all ten donor changes. `overlay/` carries nine of
+those files, with the obsolete Dependabot configuration removed because central
+Renovate owns receiving updates: its own JavaScript
 entrypoint change, ESLint configuration, pinned pre-commit hooks, contribution
 and citation metadata, PR template, privacy and conflict-observer configuration,
-and Actions updater configuration. These historical workflow/provider files
+and the remaining configuration. These historical workflow/provider files
 are inert inside this reference package. The receiving repository's root
 workflows and Renovate configuration govern this package.
 

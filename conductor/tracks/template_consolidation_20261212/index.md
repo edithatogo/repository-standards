@@ -21,3 +21,11 @@ LaTeX and Quarto thesis work, preserving publication/package identity. Private
 source evidence remains private; only cleared material may enter this repository.
 
 - [Runtime and local qualification](runtime-qualification.json)
+
+- [Starter usage](../../../templates/README.md)
+- [Publication sources and receiving boundaries](publication-sources.md)
+- [Dependency decisions and current-practice assessment](starter-dependency-assessment.md)
+- [Original donor backlog](code-donor-backlog-receipt.json)
+- [Inherited maintenance track](../template_maintenance_20261213/index.md)
+- [Bounded public inbound-reference audit](public-inbound-reference-audit.json)
+- [Independent publication and workflow review](publication-security-review.json)

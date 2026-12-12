@@ -44,7 +44,8 @@ The canonical publication package is `publishing/arxiv`; the distinct CSL/style
 variant remains `publishing/arxiv-latex`. Root
 `.github/workflows/publication-tools.yml` must qualify actual relocated builds.
 Nested donor workflows remain provenance only. The website reference retains
-its ten-file local overlay, exact patch, upstream README, source manifest and
+its complete ten-file delta in the exact patch, nine source overlay files after
+removing obsolete Dependabot configuration, upstream README, source manifest and
 new npm lock without duplicating the stock media, fonts or site HTML/CSS.
 
 The root Git index and `.gitmodules` must contain these exact gitlinks:
@@ -105,3 +106,11 @@ Source freeze is complete. Receiving CI, consumer successor PRs, backlog
 reconciliation and verified retirement settings are separate remaining gates.
 No visibility change, archive action, deletion or publication is part of this
 source receipt.
+
+## Receiving security refinements
+
+[Refinements](publication-receiving-refinements.json) record removal of two
+obsolete donor Dependabot configurations and disabled credential persistence in
+three legacy workflow examples. Original source hashes and the complete website
+patch remain unchanged. The receiving security gate applies to these retained
+examples as well as active workflows. No alert was dismissed.
