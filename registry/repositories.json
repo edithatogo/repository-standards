@@ -5589,16 +5589,21 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "migrate_from_dependabot_after_renovate_first_run",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
-        "dependabot_detected": true,
+        "dependabot_detected": false,
         "removal_gate": "Renovate first successful run",
         "hosted_observation": {
-          "observed_on": "2026-12-07",
+          "observed_on": "2026-12-12",
           "dashboard": "https://github.com/edithatogo/rare-venomics/issues/18",
-          "dashboard_updated_at": "2026-12-07T01:50:09Z",
-          "scope": "Positive dashboard with competing config; migration held"
+          "dashboard_updated_at": "2026-12-11T12:18:22Z",
+          "merged_dependency_prs": [
+            130,
+            133,
+            134
+          ],
+          "scope": "Repository-specific merged Renovate updates preceded PR211 Dependabot removal; PR214 repaired FAIR requirements discovery and the later dashboard detects all 18 exact pins. Shared preset declared; provider deployment version, estate entitlement and full manager coverage remain unverified."
         }
       },
       "codecov": {
