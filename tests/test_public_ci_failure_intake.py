@@ -12,7 +12,7 @@ BASE = 'b' * 40
 
 class IntakeTests(unittest.TestCase):
     def check(self, branches=None, prs=None, runs=None, jobs=None, repo=None,
-              refs=None, requests=None, respond=None):
+              refs=None, requests=None, respond=None, **options):
         calls = []
         requests = [] if requests is None else requests
         current = {row['name']: row['commit']['sha'] for row in branches or []}
@@ -49,7 +49,7 @@ class IntakeTests(unittest.TestCase):
                 result = {'/repos/edithatogo/demo': repo or REPO}[path]
             return respond(path, query, result) if respond else result
 
-        return inspect(get, 'demo'), calls
+        return inspect(get, 'demo', **options), calls
 
     def run_row(self, **kw):
         return dict(id=4, workflow_id=7, run_attempt=1, event='push', head_sha=SHA,
@@ -281,3 +281,108 @@ class IntakeTests(unittest.TestCase):
         self.assertEqual(calls[-1], '/repos/edithatogo/demo/git/ref/heads/main')
         self.assertTrue(result['subjects'][0]['refs_stable'])
         self.assertTrue(result['diagnostic_budget_exhausted'])
+
+
+    def test_checkpoint_rotates_stable_inventory_under_existing_request_cap(self):
+        branches = [{'name': f'branch-{n:02d}', 'commit': {'sha': f'{n + 1:040x}'}}
+                    for n in range(40)]
+        branches.append({'name': 'main', 'commit': {'sha': BASE}})
+        seen, cursor = set(), None
+        for _ in range(12):
+            result, calls = self.check(branches=list(reversed(branches)),
+                                       checkpoint_at='2026-12-12T00:00:00Z', continuation=cursor)
+            self.assertLessEqual(len(calls), 32)
+            self.assertEqual(result['api_requests'], len(calls))
+            self.assertFalse(result['all_checks_green_verified'])
+            self.assertFalse(result['write_authorized'])
+            self.assertFalse(result['continuation_write_authorized'])
+            visited = {row['ref'] for row in result['subjects'] if row.get('refs_stable')}
+            self.assertTrue(visited)
+            cursor = result['continuation_proposal']
+            self.assertIsNotNone(cursor)
+            self.assertEqual(result['continuation_status'], 'start' if not seen else 'resumed')
+            seen.update(visited)
+            if len(seen) == len(branches):
+                break
+        self.assertEqual(seen, {row['name'] for row in branches})
+
+    def test_checkpoint_rejects_changed_inventory_or_policy(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}},
+                    {'name': 'feature', 'commit': {'sha': SHA}}]
+        first, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
+        cursor = first['continuation_proposal']
+        altered = [{**branches[0]}, {'name': 'feature', 'commit': {'sha': 'c' * 40}}]
+        result, _ = self.check(branches=altered, checkpoint_at='2026-12-12T00:01:00Z',
+                               continuation=cursor)
+        self.assertEqual(result['continuation_status'], 'restart_inventory_changed')
+        bad = {**cursor, 'policy_sha256': '0' * 64}
+        result, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:01:00Z',
+                               continuation=bad)
+        self.assertEqual(result['continuation_status'], 'restart_identity_changed')
+
+    def test_checkpoint_is_revalidated_against_live_refs(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}},
+                    {'name': 'feature', 'commit': {'sha': SHA}}]
+        first, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
+        cursor = first['continuation_proposal']
+        self.assertEqual(cursor['repositories'][0]['last_subject']['ref'], 'feature')
+        result, calls = self.check(branches=branches, checkpoint_at='2026-12-12T00:01:00Z',
+                                   continuation=cursor, refs={'feature': 'd' * 40})
+        self.assertEqual(result['continuation_status'], 'restart_cursor_unverified')
+        self.assertTrue(any('/git/ref/heads/feature' in call for call in calls))
+        self.assertFalse(result['all_checks_green_verified'])
+
+    def test_unobservable_inventory_cannot_publish_checkpoint(self):
+        for branches in (
+            [{'name': 'main', 'commit': {'sha': BASE}}, {'name': 'invalid', 'commit': {'sha': True}}],
+            [{'name': 'feature', 'commit': {'sha': SHA}}],
+            [{'name': 'main', 'commit': {'sha': BASE}}] * 2,
+        ):
+            with self.subTest(branches=branches):
+                result, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
+                self.assertEqual(result['continuation_status'], 'hold_inventory')
+                self.assertIsNone(result['continuation_proposal'])
+                self.assertFalse(result['enumeration_complete'])
+
+    def test_checkpoint_uses_exact_pr_identity_and_includes_held_drafts(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}}]
+        pr = {'number': 7, 'draft': False,
+              'head': {'repo': {'id': 10}, 'sha': SHA, 'ref': 'feature'},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        first, _ = self.check(branches=branches, prs=[pr], checkpoint_at='2026-12-12T00:00:00Z')
+        cursor = first['continuation_proposal']
+        self.assertEqual(cursor['repositories'][0]['last_subject'],
+                         {'kind': 'pr', 'number': 7, 'ref': 'feature', 'head_sha': SHA,
+                          'base_ref': 'main', 'base_sha': BASE})
+        result, _ = self.check(branches=branches, prs=[{**pr, 'draft': True}],
+                               checkpoint_at='2026-12-12T00:01:00Z', continuation=cursor)
+        self.assertEqual(result['continuation_status'], 'restart_inventory_changed')
+        self.assertEqual(result['subjects'][-1]['state'], 'held_pr')
+        self.assertFalse(result['continuation_write_authorized'])
+
+    def test_unobservable_pr_not_misclassified_as_known_fork(self):
+        pr = {'number': 9, 'draft': False, 'head': {},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        result, _ = self.check(branches=[{'name': 'main', 'commit': {'sha': BASE}}],
+                               prs=[pr], checkpoint_at='2026-12-12T00:00:00Z')
+        self.assertEqual(result['subjects'][-1]['hold_reason'], 'unobservable')
+        self.assertFalse(result['enumeration_complete'])
+        self.assertIsNone(result['continuation_proposal'])
+
+    def test_invalid_timestamp_and_future_checkpoint_do_not_resume(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}}]
+        result, _ = self.check(branches=branches, checkpoint_at='2026-02-30T00:00:00Z')
+        self.assertEqual(result['continuation_status'], 'hold_timestamp')
+        self.assertIsNone(result['continuation_proposal'])
+        first, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:02:00Z')
+        result, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:01:00Z',
+                               continuation=first['continuation_proposal'])
+        self.assertEqual(result['continuation_status'], 'restart_cursor_future')
+
+    def test_checkpoint_cannot_cross_repositories(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}}]
+        first, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
+        result, _ = self.check(branches=branches, repo={**REPO, 'id': 11},
+                               checkpoint_at='2026-12-12T00:01:00Z',
+                               continuation=first['continuation_proposal'])
+        self.assertEqual(result['continuation_status'], 'restart_repository_missing')
