@@ -40,6 +40,9 @@ MAX_PREPARE = 4
 STATE_BRANCH = 'automation/merge-conflicts-state'
 STATE_PATH = 'queue.json'
 CENTRAL = 'edithatogo/repository-standards'
+# Required rollback floor for any later live commissioning, not proof that
+# deployed readers have been admitted. The explicit operation has no CLI caller.
+CONTINUATION_READER_REVISION = 'd57861252f8256be16912dc27f4cf7c63f13203c'
 PR_FIELDS = '''number isDraft headRefOid baseRefOid mergeable mergeStateStatus reviewDecision
   headRepository { databaseId }
   headRef { target { oid } }
@@ -779,14 +782,16 @@ class QueueStore:
         if self.repository != CENTRAL:
             raise ControllerError('queue_repository_not_authorized')
         self.prefix = '/repos/' + self.repository
+        self._reset_loaded()
+
+    def _reset_loaded(self):
         self.head, self.loaded_digest = None, None
         self.loaded_schema = SCHEMA
         self.loaded_continuation_digest = None
+        self._loaded_state, self._loaded_commit = None, None
 
     def load(self):
-        self.head, self.loaded_digest = None, None
-        self.loaded_schema = SCHEMA
-        self.loaded_continuation_digest = None
+        self._reset_loaded()
         metadata = self.api.request('GET', self.prefix)
         if type(metadata) is not dict or metadata.get('private') is not False:
             raise ControllerError('public_queue_required')
@@ -848,6 +853,7 @@ class QueueStore:
             raise ControllerError('invalid_queue_content')
         state = validate_state(decode(raw))
         self.head, self.loaded_digest = head, digest(state)
+        self._loaded_state, self._loaded_commit = canonical(state), canonical(commit)
         self.loaded_schema = state['schema_version']
         if self.loaded_schema == CONTINUATION_SCHEMA:
             self.loaded_continuation_digest = digest(state['continuation'])
@@ -861,6 +867,92 @@ class QueueStore:
                 or (self.loaded_schema == CONTINUATION_SCHEMA
                     and digest(state['continuation']) != self.loaded_continuation_digest)):
             raise ControllerError('queue_schema_migration_refused')
+        return self._publish_state(state, 'Reconcile public merge conflict proposal queue')
+
+    def publish_continuation(self, observation, *, expected_head, reader_revision, enabled=False):
+        """Explicit metadata-only qualification seam; no workflow/CLI activation.
+
+        The caller must be trusted central code. Opt-in and the required reader
+        floor are preconditions, not evidence of live deployment authority.
+        """
+        if enabled is not True:
+            raise ControllerError('continuation_publication_disabled')
+        if reader_revision != CONTINUATION_READER_REVISION:
+            raise ControllerError('continuation_reader_floor_unqualified')
+        if self.head is None or self._loaded_state is None:
+            raise ControllerError('continuation_queue_load_required')
+        if require_sha(expected_head) != self.head:
+            raise ControllerError('queue_concurrent_update')
+        loaded = validate_state(decode(self._loaded_state))
+        if digest(loaded) != self.loaded_digest:
+            raise ControllerError('continuation_queue_load_required')
+        # Lazy import avoids a module cycle and keeps collector validation in
+        # the existing collector, rather than introducing another intake path.
+        from public_ci_failure_intake import publication_continuation
+        proposal = publication_continuation(observation, loaded.get('continuation'))
+        candidate = validate_state({'schema_version': CONTINUATION_SCHEMA,
+                                    'items': loaded['items'], 'continuation': proposal})
+        if any(item['snapshot']['private'] for item in candidate['items'].values()):
+            raise ControllerError('private_queue_publication_refused')
+        if len(canonical(candidate)) > MAX_QUEUE_BYTES:
+            raise ControllerError('queue_bytes_budget')
+        metadata = self.api.request('GET', self.prefix)
+        if (type(metadata) is not dict or metadata.get('full_name') != CENTRAL
+                or type(metadata.get('owner')) is not dict
+                or metadata['owner'].get('login') != 'edithatogo'
+                or any(metadata.get(key) is not False
+                       for key in ('private', 'archived', 'disabled', 'fork'))):
+            raise ControllerError('public_queue_required')
+        ref = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
+        if (type(ref) is not dict or type(ref.get('object')) is not dict
+                or ref['object'].get('type') != 'commit'
+                or ref['object'].get('sha') != expected_head):
+            raise ControllerError('queue_concurrent_update')
+        changed = digest(candidate) != self.loaded_digest
+        message = ('Publish bounded public CI continuation\n\n'
+                   'Required schema-2 reader rollback floor: ' + reader_revision)
+        try:
+            sha = self._publish_state(candidate, message, verify_commit=True) if changed else expected_head
+            # Ref identity alone does not establish the contents or parent of
+            # the receiving object. Reload through the same strict Git reader.
+            received = QueueStore(self.api, self.repository)
+            state = received.load()
+            if received.head != sha or canonical(state) != canonical(candidate):
+                raise ControllerError('queue_receiving_content_mismatch')
+            commit = decode(received._loaded_commit)
+            parents = commit.get('parents')
+            # Queue writers produce a single child. A no-op must not turn an
+            # unchecked parent string or unexpected merge/root into a receipt.
+            if (type(parents) is not list or len(parents) != 1
+                    or type(parents[0]) is not dict
+                    or type(commit.get('message')) is not str):
+                raise ControllerError('queue_receiving_commit_mismatch')
+            parent_sha = require_sha(parents[0].get('sha'))
+            if changed and (parent_sha != expected_head or commit['message'].rstrip('\n') != message):
+                raise ControllerError('queue_receiving_commit_mismatch')
+            final = self.api.request('GET', self.prefix + '/git/ref/heads/' + STATE_BRANCH)
+            if (type(final) is not dict or type(final.get('object')) is not dict
+                    or final['object'].get('type') != 'commit'
+                    or final['object'].get('sha') != sha):
+                raise ControllerError('queue_receiving_identity_mismatch')
+        except (ControllerError, KeyError, TypeError, ValueError, OSError):
+            # A lost response or mismatched readback requires a fresh load.
+            # Never retry a possibly successful metadata mutation blindly.
+            self._reset_loaded()
+            raise
+        self.head, self.loaded_digest = received.head, received.loaded_digest
+        self.loaded_schema = received.loaded_schema
+        self.loaded_continuation_digest = received.loaded_continuation_digest
+        self._loaded_state, self._loaded_commit = received._loaded_state, received._loaded_commit
+        return {'queue_commit': sha, 'expected_queue_head': expected_head,
+                'parent_queue_commit': parent_sha,
+                'state_sha256': self.loaded_digest, 'continuation_sha256': digest(proposal),
+                'required_reader_revision': reader_revision, 'changed': changed,
+                'metadata_persistence_verified': True, 'repair_verified': False,
+                'consumer_write_authorized': False, 'rerun_authorized': False,
+                'merge_authorized': False}
+
+    def _publish_state(self, state, message, *, verify_commit=False):
         if any(item['snapshot']['private'] for item in state['items'].values()):
             raise ControllerError('private_queue_publication_refused')
         state_digest = digest(state)
@@ -871,10 +963,30 @@ class QueueStore:
             raise ControllerError('queue_bytes_budget')
         tree = self.api.request('POST', self.prefix + '/git/trees', {'tree': [
             {'path': STATE_PATH, 'mode': '100644', 'type': 'blob', 'content': raw.decode()}]})
+        if verify_commit:
+            blob_sha = hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw,
+                                    usedforsecurity=False).hexdigest()
+            tree_raw = b'100644 ' + STATE_PATH.encode() + b'\0' + bytes.fromhex(blob_sha)
+            expected_tree = hashlib.sha1(b'tree ' + str(len(tree_raw)).encode() + b'\0' + tree_raw,
+                                         usedforsecurity=False).hexdigest()
+            if type(tree) is not dict or tree.get('sha') != expected_tree:
+                raise ControllerError('queue_publication_identity_mismatch')
         commit = self.api.request('POST', self.prefix + '/git/commits', {
-            'message': 'Reconcile public merge conflict proposal queue',
+            'message': message,
             'tree': require_sha(tree['sha']), 'parents': [self.head] if self.head else []})
         sha = require_sha(commit['sha'])
+        if verify_commit:
+            created = self.api.request('GET', self.prefix + '/git/commits/' + sha)
+            if (type(created) is not dict or created.get('sha') != sha
+                    or type(created.get('tree')) is not dict
+                    or created['tree'].get('sha') != expected_tree
+                    or type(created.get('parents')) is not list
+                    or len(created['parents']) != 1
+                    or type(created['parents'][0]) is not dict
+                    or created['parents'][0].get('sha') != self.head
+                    or type(created.get('message')) is not str
+                    or created['message'].rstrip('\n') != message):
+                raise ControllerError('queue_publication_identity_mismatch')
         if self.head:
             # This preflight is diagnostic; no-overwrite comes from the server's
             # fast-forward test on the newly created child, not this read alone.
@@ -891,6 +1003,7 @@ class QueueStore:
             raise ControllerError('queue_receiving_identity_mismatch')
         self.head = sha
         self.loaded_digest = state_digest
+        self._loaded_state, self._loaded_commit = raw, None
         return sha
 
 
