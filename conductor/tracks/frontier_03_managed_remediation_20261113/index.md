@@ -1,6 +1,6 @@
 # Bounded GitHub App remediation control plane
 
-Status: **Public manual intake verified; current-head coverage refinement in progress; general repair/merge held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
+Status: **Independent local continuation proved in #421 candidate; native CI/publication and general repair held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -28,12 +28,19 @@ Existing related tracks remain independently open. Completion requires observed 
 The current owner instruction is the
 [six-stage public-only rollout in this existing F03 track](native-ci-recovery-20261204.md#public-branch-and-pr-test-recovery-expansion--12-december),
 tracked through #192 and the existing F04/F06/F07 boundaries. The existing
-Repository Standards ChatGPT owner received #416 and is the sole integrator of
-the follow-on current-head intake increment; path-bounded contributors report
+Repository Standards ChatGPT owner received #416/#417 and is the sole implementation
+writer for existing continuation draft #421; read-only reviewers report
 to that owner. Velma and independent review lanes are read-only. Additional credentials,
 permissions, private scope, spend, deployment and release are excluded, so the
 earlier App and new-model commissioning actions below are paused. No new
-coordinator, schedule, queue or blanket merge authority is introduced.
+coordinator, schedule, queue or blanket merge authority is introduced. The latest
+12 December follow-up also excludes merges and workflow activation. The
+[current continuation/receipt record](native-ci-recovery-20261204.md#12-december-follow-up--independent-continuation-executions-421)
+supersedes earlier present-tense capability statements below: #420 readers are
+received, #421 has local independent-process proof, and live checkpoint writing
+remains refused. The owner has now authorized the existing GitHub connection to
+publish the same candidate after the CLI transport hold. Fresh native CI at the
+published implementation head remains required; no verified consumer repair is claimed.
 
 One later natural [estate schedule run 48817488412](https://github.com/edithatogo/repository-standards/actions/runs/48817488412)
 succeeded at 01:47:07 Brisbane on 12 December, source

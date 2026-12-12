@@ -1,6 +1,14 @@
+import copy
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import unquote
 
+from merge_conflict_controller import canonical, digest, empty_state
 from public_ci_failure_intake import inspect, pages
 
 REPO = {'id': 10, 'name': 'demo', 'full_name': 'edithatogo/demo',
@@ -18,7 +26,9 @@ class IntakeTests(unittest.TestCase):
         current = {row['name']: row['commit']['sha'] for row in branches or []}
         for pr in prs or []:
             for side in ('head', 'base'):
-                current.setdefault(pr[side]['ref'], pr[side]['sha'])
+                value = pr.get(side)
+                if isinstance(value, dict) and 'ref' in value and 'sha' in value:
+                    current.setdefault(value['ref'], value['sha'])
         current.update(refs or {})
         ref_reads = {}
 
@@ -386,3 +396,194 @@ class IntakeTests(unittest.TestCase):
                                checkpoint_at='2026-12-12T00:01:00Z',
                                continuation=first['continuation_proposal'])
         self.assertEqual(result['continuation_status'], 'restart_repository_missing')
+
+    def independent_process(self, state_path, **fixture):
+        """Each child reloads strict serialized state through the existing immutable loader.
+
+        The native object responses are local fixtures; this is not live publication.
+        No inherited credentials, network, model, consumer code or subprocess shell.
+        """
+        root = Path(__file__).resolve().parents[1]
+        driver = r'''
+import json, os, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(sys.argv[1]) / 'scripts'), str(Path(sys.argv[1]) / 'tests')]
+def no_network(event, args):
+    if event.startswith('socket.'):
+        raise AssertionError('network_forbidden')
+sys.addaudithook(no_network)
+from merge_conflict_controller import ControllerError, digest, validate_state
+from merge_conflict_github import CENTRAL, QueueStore, decode
+from test_merge_conflict_github import FakeAPI, QueueTests
+from test_public_ci_failure_intake import IntakeTests
+state = validate_state(decode(Path(sys.argv[2]).read_bytes()))
+api = FakeAPI(QueueTests().load_responses(state))
+store = QueueStore(api, CENTRAL)
+loaded = store.load()
+before = digest(loaded['items'])
+fixture = decode(sys.stdin.buffer.read())
+result, calls = IntakeTests().check(**fixture, continuation=loaded.get('continuation'))
+candidate = None
+publication_refusal = None
+if result['continuation_proposal'] is not None:
+    candidate = validate_state({'schema_version': 2, 'items': loaded['items'],
+                                'continuation': result['continuation_proposal']})
+    try:
+        store.save(candidate)
+    except ControllerError as error:
+        publication_refusal = str(error)
+assert all(method == 'GET' for method, *_ in api.calls)
+assert digest(loaded['items']) == before
+print(json.dumps({'pid': os.getpid(), 'result': result, 'candidate': candidate,
+                  'items_digest': before, 'ref_reads': [path.rsplit('/heads/', 1)[-1]
+                    for path in calls if '/git/ref/heads/' in path],
+                  'publication_refusal': publication_refusal}))
+'''
+        process = subprocess.run(
+            [sys.executable, '-I', '-B', '-c', driver, str(root), str(state_path)],
+            input=canonical(fixture), capture_output=True, timeout=15,
+            env={'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'})
+        self.assertEqual(process.returncode, 0, process.stderr.decode())
+        output = json.loads(process.stdout)
+        self.assertLessEqual(output['result']['api_requests'], 32)
+        for flag in ('repair_verified', 'all_checks_green_verified', 'write_authorized',
+                     'merge_authorized', 'rerun_authorized', 'continuation_write_authorized'):
+            self.assertIs(output['result'][flag], False)
+        return output
+
+    def test_two_independent_processes_resume_without_starving_stable_subjects(self):
+        from test_merge_conflict_github import QueueTests
+        branches = [{'name': f'branch-{n:02d}', 'commit': {'sha': f'{n + 1:040x}'}}
+                    for n in range(12)] + [{'name': 'main', 'commit': {'sha': BASE}}]
+        initial = QueueTests().state()
+        charged = digest(initial['items'])
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / 'queue.json'
+            state_path.write_bytes(canonical(initial))
+            first = self.independent_process(state_path, branches=branches,
+                                             checkpoint_at='2026-12-12T00:00:00Z')
+            state_path.write_bytes(canonical(first['candidate']))
+            second = self.independent_process(state_path, branches=list(reversed(branches)),
+                                              checkpoint_at='2026-12-12T00:01:00Z')
+        self.assertNotEqual(first['pid'], second['pid'])
+        self.assertEqual(first['result']['continuation_status'], 'start')
+        self.assertEqual(second['result']['continuation_status'], 'resumed')
+        self.assertEqual(first['result']['continuation_proposal']['repositories'][0]['last_subject']['ref'],
+                         'branch-07')
+        # First read checks the cursor; the next read serves the next pending subject.
+        self.assertEqual(second['ref_reads'][:2], ['branch-07', 'branch-08'])
+        seen = set()
+        for output in (first, second):
+            seen.update(row['ref'] for row in output['result']['subjects'] if row.get('refs_stable'))
+            self.assertEqual(output['items_digest'], charged)
+            self.assertEqual(output['candidate']['items'], initial['items'])
+            self.assertEqual(output['publication_refusal'], 'queue_schema_migration_refused')
+            self.assertTrue(any(row['state'] == 'deferred_budget'
+                                for row in output['result']['subjects']))
+        self.assertEqual(seen, {row['name'] for row in branches})
+        self.assertEqual(empty_state()['schema_version'], 1)
+
+    def test_independent_restart_invalidates_live_pr_head_and_base_drift(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}}]
+        pr = {'number': 7, 'draft': False,
+              'head': {'repo': {'id': 10}, 'sha': SHA, 'ref': 'feature'},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / 'queue.json'
+            state_path.write_bytes(canonical(empty_state()))
+            first = self.independent_process(state_path, branches=branches, prs=[pr],
+                                             checkpoint_at='2026-12-12T00:00:00Z')
+            self.assertEqual(first['candidate']['continuation']['repositories'][0]['last_subject']['kind'], 'pr')
+            state_path.write_bytes(canonical(first['candidate']))
+            for ref, reason in [('feature', 'head_ref_changed'), ('main', 'base_ref_changed')]:
+                with self.subTest(ref=ref):
+                    restarted = self.independent_process(
+                        state_path, branches=branches, prs=[pr], refs={ref: 'd' * 40},
+                        checkpoint_at='2026-12-12T00:01:00Z')
+                    self.assertNotEqual(first['pid'], restarted['pid'])
+                    self.assertEqual(restarted['result']['continuation_status'], 'restart_cursor_unverified')
+                    self.assertFalse(restarted['result']['cursor_refs_verified'])
+                    self.assertEqual(restarted['result']['cursor_ref_hold'], reason)
+                    subject = restarted['result']['subjects'][-1]
+                    self.assertEqual(subject['state'], 'held_refs')
+                    self.assertEqual(subject['hold_reason'], reason)
+                    self.assertFalse(subject['refs_stable'])
+                    self.assertTrue(subject['historical_only'])
+                    self.assertEqual(subject['runs'], [])
+
+    def test_restart_preserves_other_repository_rows_without_rebinding_policy(self):
+        branches = [{'name': 'main', 'commit': {'sha': BASE}}]
+        first, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
+        cursor = copy.deepcopy(first['continuation_proposal'])
+        other = {**cursor['repositories'][0], 'repository_id': 20, 'repository': 'edithatogo/other'}
+        cursor['repositories'].append(other)
+        before = copy.deepcopy(cursor)
+        result, _ = self.check(branches=branches, continuation=cursor,
+                               checkpoint_at='2026-12-12T00:01:00Z')
+        self.assertEqual(result['continuation_status'], 'resumed')
+        self.assertIn(other, result['continuation_proposal']['repositories'])
+        self.assertEqual(cursor, before)
+        cursor['policy_sha256'] = '0' * 64
+        changed, _ = self.check(branches=branches, continuation=cursor,
+                                checkpoint_at='2026-12-12T00:01:00Z')
+        self.assertEqual(changed['continuation_status'], 'restart_identity_changed')
+        self.assertIsNone(changed['continuation_proposal'])
+
+    def test_cached_failure_cannot_cross_contradictory_run_heads(self):
+        branches = [{'name': 'main', 'commit': {'sha': SHA}},
+                    {'name': 'feature', 'commit': {'sha': BASE}}]
+        runs = [self.run_row(), dict(self.run_row(), head_sha=BASE, head_branch='feature')]
+        job = dict(id=9, run_id=4, run_attempt=1, head_sha=SHA,
+                   check_run_url='https://api.github.com/repos/edithatogo/demo/check-runs/99',
+                   conclusion='failure', steps=[{'number': 1, 'name': 'Run unit tests', 'conclusion': 'failure'}])
+        result, calls = self.check(branches=branches, runs=runs, jobs=[job])
+        original, contradictory = [row['runs'][0] for row in result['subjects']]
+        self.assertEqual(original['diagnosis'], 'test_step_failed')
+        self.assertEqual(original['failed_checks'][0]['check_run_id'], 99)
+        self.assertEqual(contradictory['diagnosis'], 'job_identity_mismatch')
+        self.assertEqual(contradictory['failed_checks'], [])
+        self.assertLessEqual(len(calls), 32)
+        self.assertFalse(result['repair_verified'])
+
+    def test_capped_inventory_and_no_progress_never_fabricate_a_checkpoint(self):
+        branches = [{'name': f'branch-{n:03d}', 'commit': {'sha': f'{n + 1:040x}'}}
+                    for n in range(400)] + [{'name': 'main', 'commit': {'sha': BASE}}]
+        result, calls = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
+        self.assertLessEqual(len(calls), 32)
+        self.assertEqual(result['continuation_status'], 'hold_inventory')
+        self.assertIsNone(result['continuation_proposal'])
+        with patch('public_ci_failure_intake.MAX_REQUESTS', 3):
+            result, _ = self.check(branches=[branches[-1]], checkpoint_at='2026-12-12T00:00:00Z')
+        self.assertEqual(result['continuation_status'], 'hold_no_progress')
+        self.assertIsNone(result['continuation_proposal'])
+
+    def test_independent_restarts_do_not_starve_healthy_heads_after_unobservable_prefix(self):
+        branches = [{'name': f'branch-{n:02d}', 'commit': {'sha': f'{n + 1:040x}'}}
+                    for n in range(40)] + [{'name': 'main', 'commit': {'sha': BASE}}]
+        refs = {f'branch-{n:02d}': {'ref': 'unobservable'} for n in range(30)}
+        healthy = {'main'} | {f'branch-{n:02d}' for n in range(30, 40)}
+        seen, pids, statuses = set(), set(), []
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / 'queue.json'
+            state_path.write_bytes(canonical(empty_state()))
+            for minute in range(4):
+                output = self.independent_process(state_path, branches=branches, refs=refs,
+                                                  checkpoint_at=f'2026-12-12T00:0{minute}:00Z')
+                pids.add(output['pid'])
+                result = output['result']
+                statuses.append(result['continuation_status'])
+                self.assertEqual(result['continuation_scope'], 'subject_attempts_only')
+                seen.update(row['ref'] for row in result['subjects'] if row.get('refs_stable'))
+                for row in result['subjects']:
+                    if row['ref'] in refs and row['state'] != 'deferred_budget':
+                        self.assertEqual(row['state'], 'held_refs')
+                        self.assertEqual(row['hold_reason'], 'ref_unobservable')
+                        self.assertFalse(row['refs_stable'])
+                        self.assertEqual(row['runs'], [])
+                self.assertIsNotNone(output['candidate'])
+                state_path.write_bytes(canonical(output['candidate']))
+                if seen == healthy:
+                    break
+        self.assertEqual(seen, healthy)
+        self.assertEqual(len(pids), len(statuses))
+        self.assertIn('restart_cursor_unverified', statuses)

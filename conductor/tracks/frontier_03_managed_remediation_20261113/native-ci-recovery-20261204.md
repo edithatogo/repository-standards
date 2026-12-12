@@ -89,10 +89,10 @@ additional credentials or permissions, spend, deployment and release are out of
 scope. Earlier App-credential and new-model commissioning recommendations are
 paused under this scope. No blanket merge authority follows from this plan.
 
-**Integrator and sole remote writer:** the existing Repository Standards ChatGPT owner
-(`/root`), who received
-[PR #416](https://github.com/edithatogo/repository-standards/pull/416) and owns the
-follow-on `ci/public-current-head-intake-20261212` source increment.
+**Integrator and sole implementation writer:** the existing Repository Standards ChatGPT owner
+(`/root`), who received [PR #416](https://github.com/edithatogo/repository-standards/pull/416)
+and #417 and now extends the existing
+[#421 continuation candidate](https://github.com/edithatogo/repository-standards/pull/421).
 Velma's follow-up and independent reviewers only read checks/source. Preserve
 other active owners' paths, including #393's F03/F06 `plan.md` changes. This
 existing track record is the plan; no parallel coordinator, scheduler or queue.
@@ -126,9 +126,11 @@ is a lead, not a reproduced root cause. An absent run is not evidence of no CI.
 
 Use the existing `estate-merge-conflicts.yml` schedule, discovery adapter and
 `automation/merge-conflicts-state` proposal store. Current discovery paginates
-within a call; **a durable discovery continuation is not yet implemented** in
-the stored `{schema_version, items}` state. The new manual page continuation is
-not a restart-safe cursor. Extend that existing store after manual acceptance;
+within a call; **live durable discovery continuation is not yet commissioned**.
+The #420 readers now preserve a strict populated schema-2 continuation in the
+same store, while default creation remains schema 1 and publication changes are
+refused. The #421 local proposal qualification below is separate from live
+checkpoint publication. Extend that existing store after manual acceptance;
 do not present the existing public sweep or observer installations as coverage.
 
 Fully reconcile owned repository IDs, default branches, open PRs and other live
@@ -206,11 +208,11 @@ coverage remains unknown. Publish one evidence-backed update per wave, including
 held or unsuccessful waves, through #192 and this track; do not create an extra
 receipt-only PR per attempt.
 
-**Next non-overlapping action:** qualify current-head filtering and independent
-live-ref checks in the same manual intake, using #416's accepted public readback
-below. Live discovery/ledger wiring, writer qualification and the first real
-repair remain open until their own evidence is recorded. This source increment
-does not certify full autonomy.
+**Next non-overlapping action:** complete the existing #421 review branch and
+fresh native CI for its exact implementation head. The 12 December follow-up
+below supersedes the earlier current-head work item. Live discovery/ledger
+wiring, writer qualification and the first real repair retain their own gates;
+merges and activation are excluded from this follow-up.
 
 The review correction reproduced one foreign-job assertion failure and three
 missing-scope-state errors before the fix. All 12 focused intake methods then
@@ -333,19 +335,126 @@ The required full local suite ran 2,214 tests in 76.363 seconds: 2,166 passed,
 removed or skipped to conceal those failures. Fresh hosted CI, protected source
 receipt and a new receiving-main public observation remain separate gates.
 
-Durable checkpoint publication remains off. The current shared state accepts
-only schema 1 with `schema_version` and `items`, and its loader requires one
-`queue.json` leaf. An extra cursor field/file would break older readers; hiding
-it inside conflict snapshots risks pruning. The next persistence work package
-must qualify compatible schema-1/schema-2 readers in the existing controller and
-QueueStore, preserve all charged conflict history, and establish an independently
-accepted rollback floor before any schema-2 publication. Reuse the same store,
-child-commit/fast-forward/readback boundary, caps and central writer. Existing
-pinned repository observers do not persist this shared queue and need no bulk
-caller changes for that compatibility increment. No new credential is needed
-for source work; a denied live operation remains held.
+At #417 reception, the shared state accepted only schema 1, which motivated
+the #420 compatible-reader increment below. That reader source is now present
+on main; live checkpoint publication remains off. The same `queue.json` leaf,
+charged history, child-commit/fast-forward/readback boundary and caps remain.
+Existing pinned repository observers do not persist this shared queue and
+need no bulk caller changes for reader compatibility. A denied live operation
+remains held.
 
 
 ## 12 December — populated continuation reader compatibility (#420)
 
 Refs #192 and #417. Main advanced through disjoint scanner pin #419 to `88e8a900f1f3fa65e8b4ad0e25892eb95e31c4a3`; queue branch metadata readback `2e60b14171e2e44309730e57f18f243ccd11ce52` contains one 1,092,030-byte regular queue.json. No live queue write. The first [test-only policy run](https://github.com/edithatogo/repository-standards/actions/runs/48911091832/job/150426351360) at `7a7a9154538f237fed75fb86019a5f636f23b06e` ran 2,222 tests, 45 existing skips, three failures and four errors confined to the eight new compatibility tests, including boolean/floating schema confusion. Preserve this RED evidence. Reader increment validates a populated schema-2 continuation within the existing queue leaf, with explicit collector/policy digest, bounded unique owner repository identities, complete-inventory digest/time, and last-served exact branch/PR ref and SHA. This is format validation only; it does not prove that repository visibility, inventory or freshness is authentic. Creation and legacy writes remain schema 1. QueueStore refuses any new schema promotion, downgrade or replacement of loaded continuation; ordinary conflict updates preserve the existing checkpoint and charged history; a successful receiving-ref readback refreshes the cached state digest. Local advisory view refuses unbound populated state and remains read-only. Existing policy-specific retry semantics, byte limits, Git object identity and fast-forward fencing remain. Full new-head hosted validation and independent review required; no schema migration, checkpoint publication, resume/fairness implementation, scheduler, model, consumer repair or authority activation. A subsequent separately qualified writer may propose durable checkpoint changes only after compatible readers and rollback floor are received.
+
+## 12 December follow-up — independent continuation executions (#421)
+
+The latest owner instruction excludes merges, activation, credentials, spend,
+releases and broad rollout. Root extends the existing draft #421, branch
+`ci/f03-resumable-public-intake-20261212`, from its test-only head
+`2da6fbed8982321787e1b36f52f5e3515cd2797e` and base
+`480ae17e735a124526befa7d1d50f72a0258e354`. No duplicate branch or candidate.
+#393 and #397 retain their disjoint owned paths. #420's compatible readers were
+received at `d57861252f8256be16912dc27f4cf7c63f13203c`; their publication guard
+is unchanged in this increment.
+
+The [test-only hosted gate](https://github.com/edithatogo/repository-standards/actions/runs/48924105689/job/150470247252)
+ran 2,239 tests with ten errors and 45 skips. The new continuation arguments were
+not implemented; one malformed-PR fixture also raised before reaching the
+collector. Fix that fixture to preserve its malformed input through production
+validation, and implement the read-only proposal on the same candidate.
+
+The proposal binds the collector and trusted identity/decoder/reader bytes,
+exact repository and complete branch/PR inventory, timestamp and typed cursor.
+Changed inventory, policy, repository identity, future time and unverified refs
+remain explicit. Malformed/capped inventory cannot propose progress. The
+unchanged 32-request/eight-detail limits still reserve post-observation refs.
+
+The cursor represents **subject attempts only**, not accepted checks. A long
+unobservable prefix originally prevented healthy later heads from being reached.
+The cursor now advances only after an actual selected-subject ref attempt,
+including held attempts, never budget-deferred subjects or the cursor's own
+preflight read. On an unchanged inventory, ref failure invalidates evidence but
+does not reset the scheduling position. `cursor_refs_verified` and
+`cursor_ref_hold` retain the distinction; every selected subject still receives
+its own live-ref checks. The new policy scope binds these semantics.
+
+### Independent local process receipts
+
+Fresh Python 3.15.2 processes reload serialized state through the existing strict
+QueueStore loader using local immutable Git-object fixtures. Their environments
+exclude inherited credentials and block network calls. This exercises an actual
+process restart and state reload; it is not a hosted checkpoint publication.
+
+| Case | Independent executions | Requests per execution | Measured progress |
+| --- | --- | --- | --- |
+| Stable 13-subject inventory | 2 | 30, 31 | First cursor `branch-07`; next service `branch-08`; all 13 subjects observed; charged conflict items unchanged |
+| 30 unobservable subjects before healthy heads | 3 | 30, 31, 30 | Healthy heads reached 1, then 8, then all 11; all 30 unobservable subjects remained held when attempted |
+| Saved PR head or base changes | Separate restart for each | Each at or below 32 | Explicit cursor invalidation; stale PR held with no accepted run |
+
+Every attempted queue publication remained `queue_schema_migration_refused`.
+All repair, retry, merge and continuation-write flags remained false. The
+independent reviewer passed all 33 focused tests in 0.563 seconds, with no
+blocking findings, at script blob `40ca6d7244afdd40a0ae2ffed3051a6f2ead6679`
+and test blob `865a4590fd14198393c5691410a5e50d48894e8d`.
+The full credential-free local suite ran 2,244 tests in 77.411 seconds:
+2,196 passed, 45 optional skips and the same three AF_UNIX environment
+restrictions (two failures and one error). No tests were removed or hidden.
+Fresh native CI at the implementation head remains required. At this first local
+checkpoint the environment had no authenticated Git/gh push path, and the dry-run
+refused before any branch write. The later publication-method authorization below
+supersedes that transport hold without changing the acceptance or activation gates.
+
+This proves bounded local per-repository continuation, including the held-prefix
+counterexample. It does not prove live checkpoint persistence, estate-wide
+repository scheduling, within-head run-page continuation, fairness under
+unbounded inventory churn, full applicable-check coverage or consumer repair.
+
+### Reconciled native receipts and owner routing
+
+- [Maintenance recovery 48918487510](https://github.com/edithatogo/repository-standards/actions/runs/48918487510)
+  is `workflow_run`, attempt 1, source `480ae17e735a124526befa7d1d50f72a0258e354`.
+  All three jobs skipped with zero steps/artifacts. Public intake requires manual
+  dispatch; the original jobs require a startup failure or qualifying upstream
+  rerun. Same-source planner 48917812302 succeeded at attempt 1 two seconds
+  earlier. The causal parent-ID link is inferred from timing/identity; REST did
+  not return the triggering event payload. No setting or retry changed.
+- [Public intake 48892588642](https://github.com/edithatogo/repository-standards/actions/runs/48892588642)
+  contains **68 subjects**, 65 branches and three PRs, with 32 requests and
+  56 deferred. The earlier 97-subject figure combines this with the separate
+  29-subject fyi pilot. Its snapshot/history/applicable-check/repair flags are
+  false and no continuation was stored. Native artifact 16578406866 and its
+  digest were reverified; observer success remains distinct from repair.
+- [Conflict qualification 48912594098](https://github.com/edithatogo/repository-standards/actions/runs/48912594098/job/150432927789)
+  first failed `repeat_apply_rejected=false`, step 4, exit 2. Generic
+  `transport_or_provider_refusal` did not establish the expected-OID assertion;
+  cleanup passed and subsequent compensation/stale-base controls were not reached.
+  The exact receipt was routed to its [existing #24 owner](https://github.com/edithatogo/repository-standards/issues/24#issuecomment-7644228597).
+  No transaction code, workflow, permissions or retry was changed here.
+- The current benign consumer test lead is [fyi-cli #541](https://github.com/edithatogo/fyi-cli/pull/541),
+  head `bf862332e5ff1b5d681935374c6659e56c7575ba`, base
+  `d5f881255886d9f4a49b25e1f3fe7256feb620e7`,
+  [CI 48906902878 / Python Tests 150412057727](https://github.com/edithatogo/fyi-cli/actions/runs/48906902878/job/150412057727).
+  The canonical-toolchain harness test catches Rust 1.100.1 versus canonical
+  1.100.0. [Coordination was requested on the existing candidate](https://github.com/edithatogo/fyi-cli/pull/541#issuecomment-7644189177).
+  Renovate ownership, the separate audit-pin failure and release-workflow scope
+  remain held. No consumer code write, local reproduction or verified repair.
+
+### Follow-up publication and diagnostic-cache correction
+
+The owner explicitly authorized the existing authenticated GitHub connection
+for publishing #421 after the CLI authentication hold. Use the same branch,
+an expected-current-head check and a non-force update. No additional credential,
+merge, workflow activation or live checkpoint publication is authorized.
+
+Additional independent review reproduced a cached-diagnostic attribution defect:
+two head-specific provider observations claimed the same run/attempt at different
+heads, and the second inherited a failed check validated only for the first head.
+The new regression failed before the correction. Bind cached job detail to
+run ID, attempt **and exact head SHA**; contradictory-head jobs now remain
+`job_identity_mismatch` with no attributed failed checks. Request/detail quotas
+and all authority flags remain unchanged. All 34 focused tests pass on the
+corrected source, including the independent-process continuation controls.
+Fresh native acceptance of the published implementation remains the next gate;
+historical local or test-only hosted results do not qualify a changed SHA.
