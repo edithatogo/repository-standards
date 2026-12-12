@@ -1,0 +1,658 @@
+{
+  "schema_version": 1,
+  "record_id": "f07-receiving-20261212",
+  "observed_at_utc": "2026-12-12T06:50:35Z",
+  "repository": "edithatogo/repository-standards",
+  "review_source_revision": "a4f020941e3641c75cd76e582b24ed4e6e6fdd73",
+  "integration_base_revision": "ea335c0cead1a710bd6696f468538c7509ad277c",
+  "review_scope": "Read-only current issue, provider coverage/snapshot outcomes, relevant source and open-candidate ownership inspection; propose bounded status repair.",
+  "decision": {
+    "result": "propose_bounded_documentation_and_receiving_reconciliation",
+    "runtime_patch_supported": false,
+    "issue_closure_supported": false,
+    "scientific_or_estate_admission": false,
+    "tracked_edits_performed": false
+  },
+  "schedule_listing": {
+    "total_count": 178,
+    "page": 1,
+    "page_size": 100,
+    "returned": 100,
+    "scope": "All repository workflow runs filtered by event=schedule; only first page retained for latest-outcome inspection.",
+    "coverage_runs": [
+      {
+        "id": 48818205306,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "15bb692d503c6f35e67fd360cf90491653dc6f9c",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48818205306",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-11T15:50:54Z"
+      },
+      {
+        "id": 48673799661,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "57e5a8dfbfd93f3bee5607dee68aa547f0bd9cdf",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48673799661",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-10T23:35:15Z"
+      },
+      {
+        "id": 48466432440,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "b1f868fb7cefa8021c1fa53a067e66be30df5288",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48466432440",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-10T03:42:44Z"
+      },
+      {
+        "id": 48297125706,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "ccd7c9f6f047fef149dafc0636b41e2725298209",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48297125706",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-09T12:00:27Z"
+      },
+      {
+        "id": 48138227796,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "32e2544bd6097713662168dd97ba19c784e5bde0",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48138227796",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-08T19:07:01Z"
+      },
+      {
+        "id": 47972275606,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "a7370685d174a10c9512fe84c9a3ffb9fca3ca1a",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47972275606",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-08T02:37:06Z"
+      },
+      {
+        "id": 47785400539,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "2806127b19b0f0d50a457586a553cf1b18c72351",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47785400539",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-07T08:59:00Z"
+      },
+      {
+        "id": 47700800037,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "d7dd05bbd832987daa1ad8dc3eabc7312758dd12",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47700800037",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-06T20:57:12Z"
+      },
+      {
+        "id": 47626788134,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "f6c55a31cfdd2db34861739d6a9d510ae3832726",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47626788134",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-06T08:13:52Z"
+      },
+      {
+        "id": 47588547515,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "d78dbd7a8c7ed3f5f80541a629d2b4d4cb503e33",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47588547515",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-06T00:35:15Z"
+      },
+      {
+        "id": 47539123313,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "d78dbd7a8c7ed3f5f80541a629d2b4d4cb503e33",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47539123313",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-05T15:56:55Z"
+      },
+      {
+        "id": 47461076226,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "6a2bf36a8319015c0db4681c6db22739e08b607f",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47461076226",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-05T01:23:56Z"
+      },
+      {
+        "id": 47344190004,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "9846978aa0b76791686056f3b009a0c91f218ab7",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47344190004",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-04T13:28:58Z"
+      },
+      {
+        "id": 47190991063,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/47190991063",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-03T19:59:16Z"
+      },
+      {
+        "id": 46913228028,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "14226ac25afa94e1c0c9c77f6017a62d8234ec6b",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/46913228028",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-02T15:19:47Z"
+      },
+      {
+        "id": 46694097384,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "5b80bd331764d1cdfee3830ab80caeb63f6ac69f",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/46694097384",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-01T16:40:47Z"
+      },
+      {
+        "id": 46498588199,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "c79bec3a3a350e536a96f7dba869ec0fce573e3b",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/46498588199",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-11-30T19:44:51Z"
+      },
+      {
+        "id": 46331256630,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "3eaf720e9ba5aee2b1423edee3ba9e9db512855c",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/46331256630",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-11-30T00:50:13Z"
+      },
+      {
+        "id": 46280935833,
+        "workflow_id": 434279363,
+        "name": "Inventory telemetry coverage",
+        "head_sha": "5b4fa244b05d360c569dcef9ade8166937ee94d7",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/46280935833",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-11-29T15:53:36Z"
+      }
+    ]
+  },
+  "latest_coverage_jobs": [
+    {
+      "id": 150099569072,
+      "run_id": 48818205306,
+      "name": "coverage",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150099807422,
+      "run_id": 48818205306,
+      "name": "attest",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "latest_coverage_artifacts": [
+    {
+      "id": 16539417204,
+      "name": "inventory-coverage-48818205306-1",
+      "size_in_bytes": 655,
+      "digest": "sha256:ed0701497ac7435bff12b484d358dc278de2a41f375e43b2d5a6aa6dca89be86",
+      "expired": false,
+      "created_at": "2026-12-11T15:51:13Z",
+      "expires_at": "2027-01-10T15:51:11Z",
+      "workflow_run": {
+        "id": 48818205306,
+        "repository_id": 1318044577,
+        "head_repository_id": 1318044577,
+        "head_branch": "main",
+        "head_sha": "15bb692d503c6f35e67fd360cf90491653dc6f9c"
+      }
+    }
+  ],
+  "latest_snapshot_jobs": [
+    {
+      "id": 150528581519,
+      "run_id": 48941882591,
+      "name": "snapshot-canary",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "latest_snapshot_artifacts": [
+    {
+      "id": 16602827320,
+      "name": "inventory-ingestion-48941882591-1",
+      "size_in_bytes": 485,
+      "digest": "sha256:89dd716c846a5bc1c40c6f33423108eb4cc69be2d74f25e18a90dbf5466882c1",
+      "expired": false,
+      "created_at": "2026-12-12T06:30:51Z",
+      "expires_at": "2027-01-11T06:30:50Z",
+      "workflow_run": {
+        "id": 48941882591,
+        "repository_id": 1318044577,
+        "head_repository_id": 1318044577,
+        "head_branch": "main",
+        "head_sha": "a4f020941e3641c75cd76e582b24ed4e6e6fdd73"
+      }
+    }
+  ],
+  "current_producer_jobs": [
+    {
+      "id": 150528461105,
+      "run_id": 48941841538,
+      "name": "plan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 150528511275,
+      "run_id": 48941841538,
+      "name": "attest",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "latest_coverage_window": {
+    "query": "created=2026-12-11T06:00:00Z..2026-12-11T11:59:59Z",
+    "pages": 3,
+    "total_count": 213,
+    "received": 213,
+    "selected_target_runs": [
+      {
+        "id": 48777136378,
+        "workflow_id": 431362678,
+        "name": "Pull request integration plan",
+        "head_sha": "2a076ac1dcff55b7c93ff773a81590204bb0f61d",
+        "event": "push",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48777136378",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-11T11:52:41Z"
+      },
+      {
+        "id": 48775779254,
+        "workflow_id": 431362678,
+        "name": "Pull request integration plan",
+        "head_sha": "42b4ca47f8d8517c978ff1c6cfa823dccb50dbac",
+        "event": "push",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48775779254",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-11T11:43:50Z"
+      },
+      {
+        "id": 48759832305,
+        "workflow_id": 431362678,
+        "name": "Pull request integration plan",
+        "head_sha": "e88d05728531c4a895451089c4511f01ebd13a9d",
+        "event": "push",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48759832305",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": "2026-12-11T10:02:35Z"
+      },
+      {
+        "id": 48759243736,
+        "workflow_id": 431362678,
+        "name": "Pull request integration plan",
+        "head_sha": "91f22f5303242e848b0f2b5117623566f6f734d6",
+        "event": "push",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48759243736",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-11T09:59:00Z"
+      },
+      {
+        "id": 48758428146,
+        "workflow_id": 431362678,
+        "name": "Pull request integration plan",
+        "head_sha": "7d614717ef66e902e599c7e96815118fe49bb268",
+        "event": "push",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48758428146",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-11T09:53:46Z"
+      },
+      {
+        "id": 48751716076,
+        "workflow_id": 431362678,
+        "name": "Pull request integration plan",
+        "head_sha": "57e5a8dfbfd93f3bee5607dee68aa547f0bd9cdf",
+        "event": "schedule",
+        "html_url": "https://github.com/edithatogo/repository-standards/actions/runs/48751716076",
+        "status": "completed",
+        "conclusion": "failure",
+        "created_at": "2026-12-11T09:11:21Z"
+      }
+    ]
+  },
+  "inspected_failed_producer_jobs": [
+    {
+      "run_id": 48777136378,
+      "jobs": [
+        {
+          "id": 149955805705,
+          "run_id": 48777136378,
+          "name": "plan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 149955991684,
+          "run_id": 48777136378,
+          "name": "attest",
+          "status": "completed",
+          "conclusion": "failure"
+        }
+      ]
+    },
+    {
+      "run_id": 48775779254,
+      "jobs": [
+        {
+          "id": 149951913923,
+          "run_id": 48775779254,
+          "name": "attest",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 149951916713,
+          "run_id": 48775779254,
+          "name": "plan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "source_bindings": [
+    {
+      "path": "AGENTS.md",
+      "reviewed": {
+        "path": "AGENTS.md",
+        "bytes": 4433,
+        "sha256": "664fec12378d97c3cf70e2eba22ffd5ec7b5f59e48b00294448872b0612e0df5"
+      },
+      "integration_base_bytes": 4433,
+      "integration_base_sha256": "664fec12378d97c3cf70e2eba22ffd5ec7b5f59e48b00294448872b0612e0df5",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "docs/work-package-standard.md",
+      "reviewed": {
+        "path": "docs/work-package-standard.md",
+        "bytes": 7202,
+        "sha256": "327d3365bd7d304536fe68a4670882be17682dd061df68839d12163e52f1801d"
+      },
+      "integration_base_bytes": 7202,
+      "integration_base_sha256": "327d3365bd7d304536fe68a4670882be17682dd061df68839d12163e52f1801d",
+      "same_as_reviewed": true
+    },
+    {
+      "path": ".github/workflows/inventory-telemetry-coverage.yml",
+      "reviewed": {
+        "path": ".github/workflows/inventory-telemetry-coverage.yml",
+        "bytes": 3179,
+        "sha256": "2577cabed1eb55e819838c63b870469e249b2173b130d6515e295c998dd56c7a"
+      },
+      "integration_base_bytes": 3179,
+      "integration_base_sha256": "2577cabed1eb55e819838c63b870469e249b2173b130d6515e295c998dd56c7a",
+      "same_as_reviewed": true
+    },
+    {
+      "path": ".github/workflows/inventory-snapshot-canary.yml",
+      "reviewed": {
+        "path": ".github/workflows/inventory-snapshot-canary.yml",
+        "bytes": 2856,
+        "sha256": "2f77af9f4b71e8816aeccb4fef9f5e69e1d4a35b267743c307da0831bb71a0a0"
+      },
+      "integration_base_bytes": 2856,
+      "integration_base_sha256": "2f77af9f4b71e8816aeccb4fef9f5e69e1d4a35b267743c307da0831bb71a0a0",
+      "same_as_reviewed": true
+    },
+    {
+      "path": ".github/workflows/inventory-coverage-receipt-canary.yml",
+      "reviewed": {
+        "path": ".github/workflows/inventory-coverage-receipt-canary.yml",
+        "bytes": 2623,
+        "sha256": "a3327d605bf48760604933b1c0d17bf903429157398012b7955a1dbe63c78f26"
+      },
+      "integration_base_bytes": 2623,
+      "integration_base_sha256": "a3327d605bf48760604933b1c0d17bf903429157398012b7955a1dbe63c78f26",
+      "same_as_reviewed": true
+    },
+    {
+      "path": ".github/workflows/pr-integration-plan.yml",
+      "reviewed": {
+        "path": ".github/workflows/pr-integration-plan.yml",
+        "bytes": 2981,
+        "sha256": "287d02bb99cc3e6ba269d8aa9a58b7606f6a828ad422721af3bbcdd72bbeffe7"
+      },
+      "integration_base_bytes": 2981,
+      "integration_base_sha256": "287d02bb99cc3e6ba269d8aa9a58b7606f6a828ad422721af3bbcdd72bbeffe7",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "scripts/inventory_coverage.py",
+      "reviewed": {
+        "path": "scripts/inventory_coverage.py",
+        "bytes": 20617,
+        "sha256": "83e33a0686b9c24a611a2deb33e9707a7a7052b089ade1cca45dac3c45ce914a"
+      },
+      "integration_base_bytes": 20617,
+      "integration_base_sha256": "83e33a0686b9c24a611a2deb33e9707a7a7052b089ade1cca45dac3c45ce914a",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "scripts/inventory_interval_history.py",
+      "reviewed": {
+        "path": "scripts/inventory_interval_history.py",
+        "bytes": 7445,
+        "sha256": "434cc901bb7a7f7bc59887c51884287185214bab184da33ccf45389895c8e898"
+      },
+      "integration_base_bytes": 7445,
+      "integration_base_sha256": "434cc901bb7a7f7bc59887c51884287185214bab184da33ccf45389895c8e898",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "scripts/assurance_metrics.py",
+      "reviewed": {
+        "path": "scripts/assurance_metrics.py",
+        "bytes": 3954,
+        "sha256": "cc295a2578fd3deb83aea7f78ffa49e7eec851df24d968d95663c1417e85bdcd"
+      },
+      "integration_base_bytes": 3954,
+      "integration_base_sha256": "cc295a2578fd3deb83aea7f78ffa49e7eec851df24d968d95663c1417e85bdcd",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "tests/test_assurance_metrics.py",
+      "reviewed": {
+        "path": "tests/test_assurance_metrics.py",
+        "bytes": 3204,
+        "sha256": "cc9ba26ee479ed2b389a631703de01d720fe2e8f2f35022759d2ec9aea355037"
+      },
+      "integration_base_bytes": 3204,
+      "integration_base_sha256": "cc9ba26ee479ed2b389a631703de01d720fe2e8f2f35022759d2ec9aea355037",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/index.md",
+      "reviewed": {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/index.md",
+        "bytes": 5422,
+        "sha256": "785e15e057413dd0536c7b834441d71a5151e4f47342c51cab8e68bfc6c71ee8"
+      },
+      "integration_base_bytes": 5422,
+      "integration_base_sha256": "785e15e057413dd0536c7b834441d71a5151e4f47342c51cab8e68bfc6c71ee8",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/plan.md",
+      "reviewed": {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/plan.md",
+        "bytes": 5284,
+        "sha256": "0e861075baacc53cc031590d2fcbbbcd8232b62ab3edc3fb00a714fb92f7f2bb"
+      },
+      "integration_base_bytes": 5284,
+      "integration_base_sha256": "0e861075baacc53cc031590d2fcbbbcd8232b62ab3edc3fb00a714fb92f7f2bb",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/metadata.json",
+      "reviewed": {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/metadata.json",
+        "bytes": 635,
+        "sha256": "70c9e18ae72965e6a30b7436136389d53c466780ab0326737843b6813bf971cd"
+      },
+      "integration_base_bytes": 635,
+      "integration_base_sha256": "70c9e18ae72965e6a30b7436136389d53c466780ab0326737843b6813bf971cd",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/metric-dictionary.md",
+      "reviewed": {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/metric-dictionary.md",
+        "bytes": 1656,
+        "sha256": "39fa35a87bc0e4985517021b4e36d74f8a3535a28fb49f1de4ece7276bb53737"
+      },
+      "integration_base_bytes": 1656,
+      "integration_base_sha256": "39fa35a87bc0e4985517021b4e36d74f8a3535a28fb49f1de4ece7276bb53737",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/inventory-acquisition-coverage.md",
+      "reviewed": {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/inventory-acquisition-coverage.md",
+        "bytes": 19248,
+        "sha256": "a56249965e7a3274848f7010fe2dc9db02fb3e2c0af6a96f3377f4a15b420b04"
+      },
+      "integration_base_bytes": 19248,
+      "integration_base_sha256": "a56249965e7a3274848f7010fe2dc9db02fb3e2c0af6a96f3377f4a15b420b04",
+      "same_as_reviewed": true
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md",
+      "reviewed": {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/signed-inventory-provenance.md",
+        "bytes": 30633,
+        "sha256": "8dfa9d20a84ee9e254dfd7dced1b806f779b578236a2383919f80bc83aa391bf"
+      },
+      "integration_base_bytes": 30633,
+      "integration_base_sha256": "8dfa9d20a84ee9e254dfd7dced1b806f779b578236a2383919f80bc83aa391bf",
+      "same_as_reviewed": true
+    }
+  ],
+  "limitations": [
+    "Historical review source is a4f020941e3641c75cd76e582b24ed4e6e6fdd73. PR393, PR397 and PR423 are now received; integration base is ea335c0cead1a710bd6696f468538c7509ad277c. The 16 relevant source files retain their recorded original review identities; source bindings are checked against the integration base.",
+    "Schedule query inspected first100of178records; latest eight relevant scheduled outcomes are observed, not an intended-slot completeness proof.",
+    "Only latest coverage and current-main snapshot ZIPs downloaded; no target inventory payloads.",
+    "Only one failed producer raw job log inspected; no common cause inferred for all fivefailedtargets.",
+    "Coverage ZIP provider hash/CRC independently checked; new native signature not independently reverified in this review.",
+    "Workflow-specific runs endpoint rejectedHTTP400; supported repository-runs filters used instead.",
+    "The original issue69 review ran no tests or jobs and changed no source or storage/writer/credential state. This receiving projection is integrated in a separately qualified source package; it does not activate those capabilities."
+  ],
+  "retained_evidence_identities": [
+    {
+      "path": "provider-observations.json",
+      "bytes": 50854,
+      "sha256": "46ee5b85cd074fecfd8ad582d0fb63bde743666c01cdf4a78b338ed0699e8cb3"
+    },
+    {
+      "path": "findings.md",
+      "bytes": 9202,
+      "sha256": "57ee2b35b66e5d4c391e8fca0e0034012339ded4c1c405b139a2479368b450b3"
+    },
+    {
+      "path": "coverage-48818205306.zip",
+      "bytes": 655,
+      "sha256": "ed0701497ac7435bff12b484d358dc278de2a41f375e43b2d5a6aa6dca89be86"
+    },
+    {
+      "path": "coverage-48818205306.zip.inventory-coverage.json",
+      "bytes": 1323,
+      "sha256": "4a324aca657fc708554cf3405e0b32657ecbc6a5d1f415e83107a5d56a411585"
+    },
+    {
+      "path": "snapshot-48941882591.zip",
+      "bytes": 485,
+      "sha256": "89dd716c846a5bc1c40c6f33423108eb4cc69be2d74f25e18a90dbf5466882c1"
+    },
+    {
+      "path": "snapshot-48941882591.zip.inventory-ingestion.json",
+      "bytes": 745,
+      "sha256": "a917c51f28dcb1b96c84db5ad6774e51c6c6d5e7378824f6cf7e09ef70a6b3e8"
+    },
+    {
+      "path": "producer-attestation-149955991684.log",
+      "bytes": 4110,
+      "sha256": "5df35321b4f6fe21f14ddce2e31fcb97fc5c2e245ae351b192e8aa95981c955d"
+    }
+  ],
+  "acceptance": {
+    "metadata_receiving_complete": true,
+    "issue_closed": false,
+    "durable_private_persistence": false,
+    "off_host_recovery": false,
+    "complete_recurrence_and_backfill": false,
+    "independent_operational_outcomes": false,
+    "writer_or_provider_activation": false
+  }
+}

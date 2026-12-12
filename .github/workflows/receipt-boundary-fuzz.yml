@@ -81,7 +81,8 @@ jobs:
           persist-credentials: false
       - name: Pull official images and record local image identities
         run: |
-          docker pull gcr.io/oss-fuzz-base/base-builder-python@sha256:21f6fab17ace4dc76e1c56de91ee95d3d03da021df94b41056ba036f6c6f55e9
+          builder="$(python3 -I _receipt-source/tests/fuzz/record_environment.py --source _receipt-source --print-builder)"
+          docker pull "$builder"
           docker pull gcr.io/oss-fuzz-base/clusterfuzzlite-build-fuzzers:v1
           docker pull gcr.io/oss-fuzz-base/clusterfuzzlite-run-fuzzers:v1
           python3 -I _receipt-source/tests/fuzz/record_environment.py --phase before --source _receipt-source --output fuzz-evidence/images-before.json

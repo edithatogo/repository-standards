@@ -47,11 +47,15 @@ class VendorPreparationTests(unittest.TestCase):
     def test_reviewed_npm_runtime_matches_both_qualification_paths(self):
         review = PREP.read_json(HERE / "dependency-review.json")
         expected = review["npm"]["node"]
-        for name in ("offline-image-qualification.yml", "reusable-ai-sec-pipeline.yml"):
+        # These jobs consume main's dependency-review.json. The independent
+        # Dapane image job receives a separately pinned producer and is tested
+        # against that producer's runtime in test_dapane_hosted_workflow.py.
+        for name, job_name in (("offline-image-qualification.yml", "image-controls"),
+                               ("reusable-ai-sec-pipeline.yml", "offline-security")):
             with self.subTest(workflow=name):
                 workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
-                versions = [step["with"]["node-version"] for job in workflow["jobs"].values()
-                            for step in job.get("steps", ())
+                versions = [step["with"]["node-version"]
+                            for step in workflow["jobs"][job_name].get("steps", ())
                             if step.get("uses", "").startswith("actions/setup-node@")]
                 self.assertEqual(versions, [expected])
 

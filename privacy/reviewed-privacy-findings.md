@@ -104,3 +104,22 @@ Current-head policy, privacy behavior and independent review are required.
 After protected integration, separately repin the Typst caller and inspect
 its actual receiving CI, including skip/coverage evidence. No blanket
 suppression, change in recognition thresholds or historical source edit.
+
+## Dapane MCHS numerical import — 12 December 2026
+
+Fifty-four exact phone-pattern spans in ten CSV paths (eight distinct Git
+blobs) are reviewed as decimal numerical cells. The immutable Dapane import
+matches the donor bytes. Review checked each column and field boundary:
+DRG/AN-SNAP parameters, aggregate counts and ratios, mean length of stay,
+and a synthetic NWAU expected output. No contact column, row label, header,
+cross-field match or different file is admitted. The existing whole-blob
+and exact-span identity binds this reviewed column context; changing a
+column name or any other file byte revokes the admission.
+
+The [bounded review](dapane-numeric-review.md) records the ten file hashes,
+source revisions, counts, negative controls and receiving limits without
+publishing matched values. The previous 147 records are unchanged; the
+registry contains 201 records and is bounded to 256 KiB. A boundary test
+accepts valid JSON at exactly that size and rejects one additional byte.
+Only registry capacity and these exact records change. Recognizers,
+severity, sensitive/staged behavior and coverage reporting remain intact.

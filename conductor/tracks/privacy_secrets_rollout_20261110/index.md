@@ -9,6 +9,7 @@ Status: shared implementation and managed consumer verified; estate rollout in p
 - [Shared standard](../../../docs/privacy-secrets-standard.md)
 - [Local checks](../../../privacy/local-hooks.md)
 - [Reviewed-finding follow-through](reviewed-findings.md)
+- [Dapane/MCHS numeric review and hosted receiving plan](dapane-mchs-receiving-20261212.md)
 
 This is the coordinating track. Consumer changes are limited to a pinned additive
 workflow and its directly necessary documentation. Existing security controls and

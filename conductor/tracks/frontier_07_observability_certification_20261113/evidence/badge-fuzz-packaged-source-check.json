@@ -1,0 +1,56 @@
+{
+  "checked_revision": "a4f020941e3641c75cd76e582b24ed4e6e6fdd73",
+  "current_revision": "541e250acadb8040440402437caab172b555a979",
+  "current_equivalence": "Provider compare has exactly six changed paths, none within these seven files.",
+  "files": [
+    {
+      "path": ".clusterfuzzlite/Dockerfile",
+      "bytes": 484,
+      "sha256": "48ceecb7993ff54f9f69f116372c37f98ad7c3efe423f0c6a8a590d14a689efd",
+      "git_blob_sha1": "77122135b6f0344b46a836113e3571d04ba45459",
+      "matches_packaged_current_builder_receipt": true
+    },
+    {
+      "path": ".clusterfuzzlite/build.sh",
+      "bytes": 2612,
+      "sha256": "4caaa661505b3dce54606d9b3c64e619ce26f512fdaa4aa215fb7b739d3744d1",
+      "git_blob_sha1": "8d82336846a57e944a08d4052fdbc4745b2d7d48",
+      "matches_packaged_current_builder_receipt": true
+    },
+    {
+      "path": "schemas/verification-receipt.schema.json",
+      "bytes": 2410,
+      "sha256": "ec2b6902a68328527b1d65e008a98874ca4103015a7535fda989a173b60d6c2e",
+      "git_blob_sha1": "730561b4ffd2ab8790905f76b648eefcfc8c328f",
+      "matches_packaged_current_builder_receipt": true
+    },
+    {
+      "path": "scripts/verify_receipt.py",
+      "bytes": 6114,
+      "sha256": "292110b543c676f7812d32e2961a321b5f9f19df26f7a80582367e7fedb3643e",
+      "git_blob_sha1": "53c7645e6823632cc4d1d10d989fc2ee3fc24249",
+      "matches_packaged_current_builder_receipt": true
+    },
+    {
+      "path": "tests/fuzz/receipt_boundary.py",
+      "bytes": 10850,
+      "sha256": "d3d08978d0cb51deec5a01a4cd786e8b5424205c44dedd5744885b1f6f623bb3",
+      "git_blob_sha1": "3a2947733904bc9dd0b00a5881c510d060067276",
+      "matches_packaged_current_builder_receipt": true
+    },
+    {
+      "path": "tests/fuzz/receipt_boundary_fuzzer.py",
+      "bytes": 662,
+      "sha256": "fa94aee51d1e916f67f117e77353aeebb57d2aeb7bf49b852a153b14122181b8",
+      "git_blob_sha1": "a65982e306e54c05022e4abc37d391939491f142",
+      "matches_packaged_current_builder_receipt": true
+    },
+    {
+      "path": "tooling/estate-evidence-requirements.txt",
+      "bytes": 237,
+      "sha256": "f33dd995fc143e9ae0b8f8cbbc1ab05632dc06c8cee283641187d952d2f96cba",
+      "git_blob_sha1": "1feaf8634f1cecaaafed4949973e2d48eed9cc86",
+      "matches_packaged_current_builder_receipt": true
+    }
+  ]
+}
