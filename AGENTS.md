@@ -4,6 +4,28 @@
 
 This repository is maintained by one developer. Automated review, tests, and security gates replace mandatory human approvals. Do not add CODEOWNERS approval requirements, team assignments, or a second-maintainer dependency.
 
+## Work-package delivery
+
+Use a coherent, independently receivable work package as the delivery unit.
+Tasks, findings, execution attempts and receipts do not each require a PR.
+Inspect current main, open candidates and path ownership; extend a compatible
+candidate and repair findings on its branch. Split only for a distinct
+acceptance, access, ownership or rollback boundary. A producer that must first
+be received by a consumer retains that integration boundary.
+
+Assign one integrator and one writer per overlapping path. Contributors return
+bounded changes and actual verification evidence to that integrator; reviewers
+are read-only. Preserve the receiving repository's existing Conductor, scientific
+and protection rules. Keep one mutable readiness record and generate derived
+views. Historical decisions belong in linked history, not repeated default
+context. See the [central work-package contract](docs/work-package-standard.md).
+
+Context resolution and evidence reconciliation are deterministic inspections.
+They grant no writer, merge, release or scientific authority. Missing/stale
+provider observations stay unknown. Measure observed context size, PRs and CI
+effort per accepted capability; do not infer sustained savings from a smaller
+packet or a successful source check.
+
 ## Required evidence
 
 Before proposing a merge, run the documented one-command validation target, preserve deterministic failure artefacts, and identify any release, data, credential, or human-review gate that remains open.

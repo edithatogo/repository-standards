@@ -90,6 +90,12 @@ from a pull request. It accepts the existing dedicated `ESTATE_AUDIT_TOKEN`. The
 automatic installation-wide App fallback was removed following the hosted
 security review; no linter exception was introduced. A separately qualified
 scoped App credential can be supplied through the same explicit token boundary.
+The optional [renewable App setup](estate-audit-app-setup.md) now provides a
+main-only wrapper with explicit App/installation identity, selected repository
+IDs, fixed read permissions, issued-scope verification and token revocation.
+It is selected only by `ESTATE_AUDIT_AUTH_MODE=app`; an App error never invokes
+the existing token mode as a fallback. Live scope and F01 acceptance remain
+separate gates.
 Missing credentials fail closed; the repository-scoped default token is not used
 as a substitute for estate access. No token value is printed or persisted.
 

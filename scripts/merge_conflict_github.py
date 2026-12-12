@@ -25,7 +25,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-from merge_conflict_controller import (ControllerError, canonical, digest, empty_state,
+from merge_conflict_controller import (ControllerError, SCHEMA, CONTINUATION_SCHEMA, canonical, digest, empty_state,
     disposition, normalize, operation_key, reconcile, require_repo, require_sha, rollout_priority, validate_state)
 
 
@@ -780,9 +780,13 @@ class QueueStore:
             raise ControllerError('queue_repository_not_authorized')
         self.prefix = '/repos/' + self.repository
         self.head, self.loaded_digest = None, None
+        self.loaded_schema = SCHEMA
+        self.loaded_continuation_digest = None
 
     def load(self):
         self.head, self.loaded_digest = None, None
+        self.loaded_schema = SCHEMA
+        self.loaded_continuation_digest = None
         metadata = self.api.request('GET', self.prefix)
         if type(metadata) is not dict or metadata.get('private') is not False:
             raise ControllerError('public_queue_required')
@@ -844,13 +848,23 @@ class QueueStore:
             raise ControllerError('invalid_queue_content')
         state = validate_state(decode(raw))
         self.head, self.loaded_digest = head, digest(state)
+        self.loaded_schema = state['schema_version']
+        if self.loaded_schema == CONTINUATION_SCHEMA:
+            self.loaded_continuation_digest = digest(state['continuation'])
         return state
 
     def save(self, state):
         validate_state(state)
+        # Reader-first rollout: preserve a loaded checkpoint semantically,
+        # but never promote, downgrade, create or replace continuation state.
+        if (state['schema_version'] != self.loaded_schema
+                or (self.loaded_schema == CONTINUATION_SCHEMA
+                    and digest(state['continuation']) != self.loaded_continuation_digest)):
+            raise ControllerError('queue_schema_migration_refused')
         if any(item['snapshot']['private'] for item in state['items'].values()):
             raise ControllerError('private_queue_publication_refused')
-        if self.head and digest(state) == self.loaded_digest:
+        state_digest = digest(state)
+        if self.head and state_digest == self.loaded_digest:
             return self.head
         raw = canonical(state)
         if len(raw) > MAX_QUEUE_BYTES:
@@ -876,6 +890,7 @@ class QueueStore:
         if current['object']['sha'] != sha:
             raise ControllerError('queue_receiving_identity_mismatch')
         self.head = sha
+        self.loaded_digest = state_digest
         return sha
 
 

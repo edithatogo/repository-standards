@@ -1,0 +1,55 @@
+name: Read-only PR cron pilot
+
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/pr-cron-pilot.yml'
+      - 'scripts/pr_cron_pilot.py'
+      - 'tests/test_pr_cron_pilot.py'
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: read-only-pr-cron-pilot
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Test advisory policy
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_pr*plan.py' -v
+      - name: Test pilot guardrails
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p test_pr_cron_pilot.py -v
+      - name: Observe public canaries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/pr_cron_pilot.py \
+            --home-only --revision "$(git rev-parse HEAD)" \
+            --output "$RUNNER_TEMP/pr-cron-pilot.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pr-cron-pilot-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/pr-cron-pilot.json
+          retention-days: 3
+          if-no-files-found: error

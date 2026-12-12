@@ -18,8 +18,7 @@ def render(revision, default_branch):
     return '''name: Merge conflict reconciliation
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] Read-only observer; central source only; no PR execution or inherited secrets.
-    types: [opened, reopened, synchronize, edited, closed, ready_for_review, converted_to_draft, labeled, unlabeled]
+  # Direct PR events do not execute here; completed CI wakes the trusted observer.
   push:
     branches: [DEFAULT_BRANCH]
   workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.

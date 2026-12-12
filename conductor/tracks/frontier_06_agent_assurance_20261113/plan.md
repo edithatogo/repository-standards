@@ -231,3 +231,7 @@ authoritative: zero-spend default, synthetic-only, #260 containment and
 independent rights, runtime, egress, admission and mutation gates unchanged.
 No champion, paid call, new credential, live PR input or execution is approved
 by this planning increment.
+
+## 9 December — local document review and cross-provider alignment
+
+See [evidence-triggered document maintenance](../../../docs/document-alignment-maintenance.md). Deterministic comparisons precede local inference. Reuse the existing language, reasoning, coding, security_review and verification roles; separately scoped adversarial falsification and simulated peer review with exact candidate, evidence IDs, dissent and independent F04 verification. No model self-approval, cloud fallback, local device activation or authority. Qualify a frozen drift/false-history/abstention/injection corpus and actual admitted local runtime before dispatch. Existing F03 ledger and writer, #260 containment and role admission are unchanged.
