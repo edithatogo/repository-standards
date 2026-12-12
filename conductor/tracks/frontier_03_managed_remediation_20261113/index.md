@@ -1,6 +1,6 @@
 # Bounded GitHub App remediation control plane
 
-Status: **Independent local continuation proved in #421 candidate; native CI/publication and general repair held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
+Status: **Explicit checkpoint publication under qualification; live commissioning and receiving held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -27,21 +27,30 @@ Existing related tracks remain independently open. Completion requires observed 
 
 The current owner instruction is the
 [six-stage public-only rollout in this existing F03 track](native-ci-recovery-20261204.md#public-branch-and-pr-test-recovery-expansion--12-december),
-tracked through #192 and the existing F04/F06/F07 boundaries. The existing
-Repository Standards ChatGPT owner received #416/#417 and is the sole implementation
-writer for existing continuation draft #421; read-only reviewers report
-to that owner. Velma and independent review lanes are read-only. Additional credentials,
-permissions, private scope, spend, deployment and release are excluded, so the
-earlier App and new-model commissioning actions below are paused. No new
-coordinator, schedule, queue or blanket merge authority is introduced. The latest
-12 December follow-up also excludes merges and workflow activation. The
-[current continuation/receipt record](native-ci-recovery-20261204.md#inventory-churn-and-current-base)
-supersedes earlier present-tense capability statements below: #420 readers are
-received, #421 has native source qualification and local independent-process
-proof, and live checkpoint writing remains refused. Main subsequently advanced
-through #422; the same candidate now reconciles that base and corrects starvation
-under unrelated inventory churn. Fresh native CI must bind the resulting exact
-head and current base. No verified consumer repair is claimed.
+tracked through #192 and the existing F04/F06/F07 boundaries. The Repository
+Standards ChatGPT integrator remains the sole continuation implementation writer;
+independent reviewers and Velma are read-only. Current main includes received
+#420/#421 as well as the independently owned #393/#397/#423 work. The latest
+[explicit continuation-publication qualification](native-ci-recovery-20261204.md#12-december--explicit-continuation-publication-qualification)
+continues this work package from current main, without a second coordinator,
+queue, schedule or consumer candidate.
+
+The existing [fyi-cli #541 repair receipt](https://github.com/edithatogo/fyi-cli/pull/541#issuecomment-7644189177)
+records one reviewed configuration correction with fresh required native CI:
+2,077 Python passes, eight skips, and all twelve required contexts successful at
+`4ae360855a87aea8b8d728635b2323d61c0e2634`. The PR remains draft and unmerged;
+remaining advisory/offline outcomes are explicit. This is a review-branch repair,
+not an autonomous runtime or receiving receipt.
+
+The new QueueStore operation is an explicit, default-denied metadata-only API.
+Its qualification uses independent processes and a temporary bare Git provider.
+Ordinary `save()` still refuses schema promotion and continuation replacement;
+no workflow or CLI calls the new operation. Source/native acceptance, hosted
+metadata publication and active-reader/rollback admission remain separate gates.
+Additional credentials, permissions, private scope, spend, merges, workflow
+activation, deployment, release and broad rollout remain excluded. The mutable
+[readiness and exact-head receipt](https://github.com/edithatogo/repository-standards/issues/192)
+retains those holds and the separately owned #24 transaction qualification.
 
 One later natural [estate schedule run 48817488412](https://github.com/edithatogo/repository-standards/actions/runs/48817488412)
 succeeded at 01:47:07 Brisbane on 12 December, source
