@@ -1,5 +1,22 @@
 # Reviewed nonsecret findings
 
+## Dapane synthetic tenant identifier — 12 December 2026
+
+One additional exact admission covers the deterministic synthetic UUID in
+`observedRuntimeState.authenticationTenant` at
+`providers/mchs/power-platform/evidence/powerapp-runtime-launch-20260525.json:24`,
+introduced by Dapane commit `2e0f12baff6dbac73ac4bb53b84fb68fdaadb47c`.
+The migration replaced operational identities with placeholders before that
+commit. The reviewed field identifies a synthetic tenant; it is neither an
+access token nor a credential. The registry binds the actual Gitleaks match
+digest, original commit, exact path, rule and line. It does not admit any
+other tenant UUID, changed occurrence, credential or later commit.
+
+The [Dapane review](dapane-numeric-review.md) records immutable public
+evidence and actual-regression controls. No operational identity map or
+matched value is published. The real Gitleaks fixture verifies the exact
+admission, all identity mismatches and a neighboring unreviewed key.
+
 `reviewed-findings.json` records individually reviewed false positives in the
 shared scanner. It is loaded from the pinned tooling checkout on every scan.
 Target repositories, environment variables, ignore files and inline comments
