@@ -35,12 +35,13 @@ permissions, private scope, spend, deployment and release are excluded, so the
 earlier App and new-model commissioning actions below are paused. No new
 coordinator, schedule, queue or blanket merge authority is introduced. The latest
 12 December follow-up also excludes merges and workflow activation. The
-[current continuation/receipt record](native-ci-recovery-20261204.md#12-december-follow-up--independent-continuation-executions-421)
+[current continuation/receipt record](native-ci-recovery-20261204.md#inventory-churn-and-current-base)
 supersedes earlier present-tense capability statements below: #420 readers are
-received, #421 has local independent-process proof, and live checkpoint writing
-remains refused. The owner has now authorized the existing GitHub connection to
-publish the same candidate after the CLI transport hold. Fresh native CI at the
-published implementation head remains required; no verified consumer repair is claimed.
+received, #421 has native source qualification and local independent-process
+proof, and live checkpoint writing remains refused. Main subsequently advanced
+through #422; the same candidate now reconciles that base and corrects starvation
+under unrelated inventory churn. Fresh native CI must bind the resulting exact
+head and current base. No verified consumer repair is claimed.
 
 One later natural [estate schedule run 48817488412](https://github.com/edithatogo/repository-standards/actions/runs/48817488412)
 succeeded at 01:47:07 Brisbane on 12 December, source

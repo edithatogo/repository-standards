@@ -260,7 +260,7 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
     out['snapshot_complete'] = False
     out['applicable_checks_complete'] = False
     out['ci_configuration_state'] = 'unobservable'
-    # A checkpoint rotates only a complete, unchanged inventory. It conveys no CI acceptance.
+    # A checkpoint rotates a complete inventory after exact cursor matching; it conveys no CI acceptance.
     def priority(subject):
         return (0 if subject['kind'] == 'branch' and subject['ref'] == out['default_branch']
                 else 1 if subject['kind'] == 'pr' else 2,
@@ -299,9 +299,8 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
                             out['continuation_status'] = 'restart_repository_missing'
                         elif prior['observed_at'] > checkpoint_at:
                             out['continuation_status'], proposal_allowed = 'restart_cursor_future', False
-                        elif prior['inventory_sha256'] != inventory_sha:
-                            out['continuation_status'] = 'restart_inventory_changed'
                         else:
+                            inventory_changed = prior['inventory_sha256'] != inventory_sha
                             cursor = prior['last_subject']
                             index = next((i for i, subject in enumerate(ordered)
                                           if checkpoint_subject(subject) == cursor), None)
@@ -315,6 +314,10 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
                                 # Ref failure invalidates evidence but must not replay a held prefix forever.
                                 ordered = ordered[index + 1:] + ordered[:index + 1]
                                 out['continuation_status'] = ('restart_cursor_unverified' if reason else 'resumed')
+                            if inventory_changed:
+                                # A changed generation invalidates inventory evidence, not an exact
+                                # surviving attempt position. Never rebind a changed/absent cursor.
+                                out['continuation_status'] = 'restart_inventory_changed'
 
     heads, details, deferred, last_attempted = {}, {}, False, None
     for subject in ordered:

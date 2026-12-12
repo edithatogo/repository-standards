@@ -440,6 +440,10 @@ unbounded inventory churn, full applicable-check coverage or consumer repair.
   1.100.0. [Coordination was requested on the existing candidate](https://github.com/edithatogo/fyi-cli/pull/541#issuecomment-7644189177).
   Renovate ownership, the separate audit-pin failure and release-workflow scope
   remain held. No consumer code write, local reproduction or verified repair.
+  Later native readback also confirms Renovate has enabled squash auto-merge:
+  a successful correction could receive the whole PR, including its excluded
+  release change. That receiving-side-effect hold was added to the same owner
+  handoff; no setting was changed and no owner agreement has appeared.
 
 ### Follow-up publication and diagnostic-cache correction
 
@@ -458,3 +462,54 @@ and all authority flags remain unchanged. All 34 focused tests pass on the
 corrected source, including the independent-process continuation controls.
 Fresh native acceptance of the published implementation remains the next gate;
 historical local or test-only hosted results do not qualify a changed SHA.
+
+### Inventory churn and current base
+
+The prior source at `68f2dadab98f0697fe503058a59128f8083d0d8b` completed
+[native policy run 48933911963 / check 150502513473](https://github.com/edithatogo/repository-standards/actions/runs/48933911963/job/150502513473):
+2,245 tests, 2,200 passes, 45 optional skips, zero failures/errors, Python 3.15.2.
+All ten check rows passed. Its exact tested merge was
+`7c3d09d9e6f2fa9de2eec3da708da3eca4e4f52c`, with base
+`480ae17e735a124526befa7d1d50f72a0258e354` and tree
+`e745446c3cdf6cae884cfe8d1eb32b691ae3a336`.
+
+Main then advanced through independently owned #422 to
+`5acf0b5363d5b2fab33b17ceb45272da1804f339`. Native branch/ref reads exposed
+that drift even while the PR metadata still reported the historical base.
+The only upstream changes are the two Rust workflow action pins, disjoint from
+this candidate's four owned paths. Reconcile those already-received bytes into
+the same review candidate; the old check receipt does not qualify the new base.
+No protected-main update, PR receipt or workflow activation is authorized here.
+
+Independent review reproduced another starvation case: changing only an
+unrelated main head before each of six complete-inventory executions repeatedly
+served the same prefix, reaching only 9 of 41 branches. With a changing PR base,
+the analogous new regression reached only 8 of 41. Both regressions failed
+before the correction.
+
+A changed inventory generation now retains a scheduling position only when the
+prior **exact typed subject** still exists in the complete current inventory.
+The collector rechecks that cursor's live refs, rotates after its attempt
+position, and retains `restart_inventory_changed`. The next proposal binds the
+current inventory digest and current last actual attempt. A changed or absent
+cursor still restarts; no old CI evidence is carried forward. Existing source,
+policy, repository, timestamp, pagination, ref and writer guards remain intact.
+
+All 36 focused tests passed locally. Independent process metrics:
+
+| Fixture | Processes | Requests | Cumulative branch coverage |
+| --- | ---: | --- | --- |
+| Unrelated main-head changes | 5 | 30, 31, 31, 31, 31 | 9, 18, 27, 36, 41 of 41 |
+| PR base changes with an unchanged branch cursor | 5 | 31, 31, 31, 31, 32 | 8, 17, 26, 35, 41 of 41 |
+
+The old-base PR success was initially observed at its exact base; after drift,
+fresh current refs yielded `no_exact_run_seen` with no accepted old-base runs.
+Each credential-free process retained charged conflict items and refused
+checkpoint publication with `queue_schema_migration_refused`. These are local
+metadata/Git-object fixture calls, not public-estate coverage or live persistence.
+
+Fresh ordinary native CI on the resulting exact head/current base remains a
+separate source gate. Arbitrary churn of the cursor's own identity, live state
+publication, estate scheduling, run-page continuation, full applicable-check
+coverage and verified consumer repair remain unqualified. The existing #24
+transaction owner and fyi-cli owner holds remain in place; no duplicate lane.

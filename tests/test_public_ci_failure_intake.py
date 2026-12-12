@@ -322,9 +322,12 @@ class IntakeTests(unittest.TestCase):
         first, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:00:00Z')
         cursor = first['continuation_proposal']
         altered = [{**branches[0]}, {'name': 'feature', 'commit': {'sha': 'c' * 40}}]
-        result, _ = self.check(branches=altered, checkpoint_at='2026-12-12T00:01:00Z',
-                               continuation=cursor)
+        result, calls = self.check(branches=altered, checkpoint_at='2026-12-12T00:01:00Z',
+                                   continuation=cursor)
         self.assertEqual(result['continuation_status'], 'restart_inventory_changed')
+        self.assertFalse(result['cursor_refs_verified'])
+        self.assertEqual(next(path for path in calls if '/git/ref/heads/' in path),
+                         '/repos/edithatogo/demo/git/ref/heads/main')
         bad = {**cursor, 'policy_sha256': '0' * 64}
         result, _ = self.check(branches=branches, checkpoint_at='2026-12-12T00:01:00Z',
                                continuation=bad)
@@ -510,6 +513,70 @@ print(json.dumps({'pid': os.getpid(), 'result': result, 'candidate': candidate,
                     self.assertFalse(subject['refs_stable'])
                     self.assertTrue(subject['historical_only'])
                     self.assertEqual(subject['runs'], [])
+
+    def inventory_churn_processes(self, *, with_pr):
+        """A changing unrelated main/base must not replay the same scheduling prefix."""
+        from test_merge_conflict_github import QueueTests
+        branches = [{'name': f'branch-{n:02d}', 'commit': {'sha': f'{n + 1:040x}'}}
+                    for n in range(40)]
+        pr = {'number': 7, 'draft': False,
+              'head': {'repo': {'id': 10}, 'sha': branches[0]['commit']['sha'], 'ref': 'branch-00'},
+              'base': {'repo': {'id': 10}, 'sha': BASE, 'ref': 'main'}}
+        old_run = dict(self.run_row(), event='pull_request', head_sha=pr['head']['sha'],
+                       head_branch='branch-00', conclusion='success', pull_requests=[copy.deepcopy(pr)])
+        initial = QueueTests().state()
+        seen, outputs, inventory_digests = set(), [], set()
+        current_pr_rechecked = False
+        with tempfile.TemporaryDirectory() as directory:
+            state_path = Path(directory) / 'queue.json'
+            state_path.write_bytes(canonical(initial))
+            for minute in range(6):
+                base = BASE if minute == 0 else f'{1000 + minute:040x}'
+                current_pr = {**pr, 'base': {**pr['base'], 'sha': base}}
+                output = self.independent_process(
+                    state_path, branches=branches + [{'name': 'main', 'commit': {'sha': base}}],
+                    prs=[current_pr] if with_pr else [], runs=[old_run] if with_pr else [],
+                    checkpoint_at=f'2026-12-12T00:0{minute}:00Z')
+                outputs.append(output)
+                result = output['result']
+                self.assertEqual(result['continuation_status'],
+                                 'restart_inventory_changed' if minute else 'start')
+                self.assertTrue(result['enumeration_complete'])
+                self.assertEqual(output['candidate']['items'], initial['items'])
+                self.assertEqual(output['publication_refusal'], 'queue_schema_migration_refused')
+                row = output['candidate']['continuation']['repositories'][0]
+                self.assertNotIn(row['inventory_sha256'], inventory_digests)
+                inventory_digests.add(row['inventory_sha256'])
+                self.assertTrue(any(subject.get('state') != 'deferred_budget'
+                                    and all(subject.get(key) == value
+                                            for key, value in row['last_subject'].items())
+                                    for subject in result['subjects']))
+                seen.update(subject['ref'] for subject in result['subjects']
+                            if subject['kind'] == 'branch' and subject.get('refs_stable'))
+                if with_pr:
+                    observed_pr = next(subject for subject in result['subjects'] if subject['kind'] == 'pr')
+                    if minute == 0:
+                        self.assertEqual([run['run_id'] for run in observed_pr['runs']], [old_run['id']])
+                    else:
+                        self.assertEqual(observed_pr['runs'], [])
+                        if observed_pr['refs_stable']:
+                            self.assertEqual(observed_pr['state'], 'no_exact_run_seen')
+                            current_pr_rechecked = True
+                state_path.write_bytes(canonical(output['candidate']))
+                if len(seen) == 41 and (not with_pr or current_pr_rechecked):
+                    break
+        self.assertEqual(len({output['pid'] for output in outputs}), len(outputs))
+        self.assertEqual(len(seen), 41)
+        if with_pr:
+            self.assertTrue(current_pr_rechecked)
+        return outputs
+
+    def test_independent_restarts_progress_despite_unrelated_head_churn(self):
+        outputs = self.inventory_churn_processes(with_pr=False)
+        self.assertEqual(outputs[1]['ref_reads'][:2], ['branch-07', 'branch-08'])
+
+    def test_independent_restarts_progress_without_accepting_old_pr_base_runs(self):
+        self.inventory_churn_processes(with_pr=True)
 
     def test_restart_preserves_other_repository_rows_without_rebinding_policy(self):
         branches = [{'name': 'main', 'commit': {'sha': BASE}}]
