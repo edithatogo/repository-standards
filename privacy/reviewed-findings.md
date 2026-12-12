@@ -50,8 +50,27 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The registry is limited to 128 KiB. This permits the individually recorded
-identities in the current audit while retaining a fixed fail-closed size limit.
+The scanner reads a maximum of 224 KiB for this registry, plus one byte to
+detect overflow. Any excess fails the scan. The previous 128 KiB limit left
+1,157 bytes for new identities. The reviewed registry now uses 216,579 bytes.
+
+## Global Medicines Atlas history — 12 December 2026
+
+The owner approved 122 exact matches in 30 public commits. All 162 prior
+entries are retained. Each new entry includes a link to its immutable source
+line. The four kinds of evidence are
+
+- 64 fingerprints of dataset access responses
+- 40 replay keys derived from the partition and snapshot identifiers
+- 16 fingerprints of API evidence in the consumer graph
+- Two public Hub revision identifiers
+
+For each replay key, compact UTF-8 JSON encoding of the partition identifier
+and snapshot identifier as a two-element array reproduces the SHA-256.
+The other fields record public content digests and revisions. The review
+does not extend to other occurrences of the same fields. The regression
+test binds all five match coordinates for every approved entry. The scanner
+retains its rules, exact comparison and separate staged-file handling.
 
 ## Tobacco capsule and historical full audit — 14 November 2026
 
