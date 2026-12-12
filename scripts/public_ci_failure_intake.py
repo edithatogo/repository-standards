@@ -1,13 +1,17 @@
 """Read-only intake for existing F03 owners. No logs, artifacts, code or writes."""
 
+import hashlib
 import json
 import os
 import re
+from datetime import datetime
+from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from maintenance_ci_recovery import valid_id, valid_sha
+from merge_conflict_controller import digest, validate_continuation
 from merge_conflict_github import ControllerError, decode
 
 OWNER = 'edithatogo'
@@ -61,7 +65,39 @@ def pages(get, path, *, key=None, identity='id', **query):
 
 def safe_ref(value):
     return (isinstance(value, str) and REF.fullmatch(value) is not None
-            and '..' not in value and '//' not in value and not value.endswith(('.', '/')))
+            and '..' not in value and not value.endswith(('.', '/'))
+            and all(part and not part.startswith('.') and not part.endswith('.lock')
+                    for part in value.split('/')))
+
+
+def checkpoint_subject(subject):
+    return {key: subject.get(key) for key in
+            ('kind', 'number', 'ref', 'head_sha', 'base_ref', 'base_sha')}
+
+
+def checkpoint_identity():
+    """Bind proposals to trusted collector and reader bytes, never consumer code."""
+    root = Path(__file__).resolve().parent
+    return {
+        'collector_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'policy_sha256': digest({
+            'trusted_helpers': {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+                                for name in ('merge_conflict_controller.py', 'merge_conflict_github.py',
+                                             'maintenance_ci_recovery.py')},
+            'requests': MAX_REQUESTS, 'pages': MAX_PAGES, 'failed_details': MAX_FAILED_DETAILS,
+            'branch_events': sorted(BRANCH_EVENTS), 'scope': 'owned_public_subject_attempts_v1'}),
+    }
+
+
+def valid_checkpoint_time(value):
+    if (type(value) is not str or re.fullmatch(
+            r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z', value) is None):
+        return False
+    try:
+        datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ')
+    except ValueError:
+        return False
+    return True
 
 
 def repo_id(row):
@@ -142,13 +178,16 @@ def diagnosis(jobs, run, repository):
     return {'diagnosis': reason, 'failed_checks': original}
 
 
-def inspect(get, name):
+def inspect(get, name, *, continuation=None, checkpoint_at=None):
     if not REPO_NAME.fullmatch(name) or '..' in name:
         raise ValueError('invalid_repository_name')
     root = '/repos/' + OWNER + '/' + name
     out = {'schema_version': 1, 'write_authorized': False, 'rerun_authorized': False,
            'merge_authorized': False, 'repair_verified': False,
-           'all_checks_green_verified': False, 'subjects': []}
+           'all_checks_green_verified': False, 'subjects': [],
+           'continuation_write_authorized': False, 'continuation_proposal': None,
+           'continuation_status': 'not_requested', 'continuation_scope': 'subject_attempts_only',
+           'cursor_refs_verified': False, 'cursor_ref_hold': None}
     provider, calls, reserved = get, 0, 0
 
     def bounded_get(path, **query):
@@ -180,42 +219,108 @@ def inspect(get, name):
     out['default_branch'] = repo.get('default_branch') if safe_ref(repo.get('default_branch')) else None
     branches, branch_coverage = pages(get, root + '/branches', identity='name')
     pulls, pr_coverage = pages(get, root + '/pulls', state='open', sort='created', direction='asc', identity='number')
+    inventory, inventory_valid = [], out['default_branch'] is not None
     for row in branches:
-        sha = (row.get('commit') or {}).get('sha')
-        if safe_ref(row.get('name')) and valid_sha(sha):
-            out['subjects'].append({'kind': 'branch', 'ref': row['name'], 'head_sha': sha})
+        commit = row.get('commit') if isinstance(row, dict) else None
+        sha = commit.get('sha') if isinstance(commit, dict) else None
+        if isinstance(row, dict) and safe_ref(row.get('name')) and valid_sha(sha):
+            subject = {'kind': 'branch', 'ref': row['name'], 'head_sha': sha}
+            out['subjects'].append(subject)
+            inventory.append(checkpoint_subject(subject))
+        else:
+            inventory_valid = False
+    if not any(subject['ref'] == out['default_branch'] for subject in out['subjects']):
+        inventory_valid = False
     for row in pulls:
-        if not valid_id(row.get('number')):
+        if not isinstance(row, dict) or not valid_id(row.get('number')):
+            inventory_valid = False
             continue
-        head, base = row.get('head') or {}, row.get('base') or {}
-        if (row.get('draft') is not False or repo_id(head) != rid or repo_id(base) != rid
-                or not safe_ref(head.get('ref')) or not safe_ref(base.get('ref'))
-                or not valid_sha(head.get('sha')) or not valid_sha(base.get('sha'))):
-            reason = ('draft' if row.get('draft') is True else 'fork'
-                      if repo_id(head) != rid else 'unobservable')
+        head = row.get('head') if isinstance(row.get('head'), dict) else {}
+        base = row.get('base') if isinstance(row.get('base'), dict) else {}
+        complete = (type(row.get('draft')) is bool and repo_id(head) is not None
+                    and repo_id(base) == rid and safe_ref(head.get('ref')) and safe_ref(base.get('ref'))
+                    and valid_sha(head.get('sha')) and valid_sha(base.get('sha')))
+        if not complete:
+            inventory_valid = False
+        subject = {'kind': 'pr', 'number': row['number'], 'ref': head.get('ref'),
+                   'head_sha': head.get('sha'), 'base_ref': base.get('ref'), 'base_sha': base.get('sha')}
+        if complete:
+            inventory.append({**subject, 'draft': row['draft'],
+                              'head_repository_id': repo_id(head), 'base_repository_id': repo_id(base)})
+        if not complete or row['draft'] or repo_id(head) != rid:
+            reason = ('unobservable' if not complete else 'draft' if row['draft'] else 'fork')
             out['subjects'].append({'kind': 'pr', 'number': row['number'], 'state': 'held_pr',
                                     'hold_reason': reason})
         else:
-            out['subjects'].append({'kind': 'pr', 'number': row['number'], 'ref': head['ref'],
-                                    'head_sha': head['sha'], 'base_ref': base['ref'],
-                                    'base_sha': base['sha']})
+            out['subjects'].append(subject)
     out['coverage'] = {'branches': branch_coverage, 'pull_requests': pr_coverage, 'current_heads': {}}
-    out['enumeration_complete'] = branch_coverage['complete'] and pr_coverage['complete']
+    out['enumeration_complete'] = inventory_valid and branch_coverage['complete'] and pr_coverage['complete']
     out['run_history_complete'] = False
     out['run_query_scope'] = 'current_heads'
     out['snapshot_complete'] = False
     out['applicable_checks_complete'] = False
     out['ci_configuration_state'] = 'unobservable'
-    # Priority is bounded within this invocation, not a durable fairness cursor.
+    # A checkpoint rotates a complete inventory after exact cursor matching; it conveys no CI acceptance.
     def priority(subject):
         return (0 if subject['kind'] == 'branch' and subject['ref'] == out['default_branch']
                 else 1 if subject['kind'] == 'pr' else 2,
                 subject.get('number', 0), subject.get('ref', ''))
 
-    heads, details, deferred = {}, {}, False
-    for subject in sorted(out['subjects'], key=priority):
-        if subject.get('state') == 'held_pr':
-            continue
+    ordered = sorted((subject for subject in out['subjects'] if subject.get('state') != 'held_pr'),
+                     key=priority)
+    identity, previous_rows, proposal_allowed = None, [], False
+    inventory_sha = digest({'repository_id': rid, 'repository': repo['full_name'],
+                            'default_branch': out['default_branch'],
+                            'subjects': sorted(inventory, key=lambda row: (
+                                row['kind'], row.get('number') or 0, row['ref']))})
+    if checkpoint_at is not None or continuation is not None:
+        if not valid_checkpoint_time(checkpoint_at):
+            out['continuation_status'] = 'hold_timestamp'
+        elif not out['enumeration_complete']:
+            out['continuation_status'] = 'hold_inventory'
+        else:
+            identity = checkpoint_identity()
+            proposal_allowed = True
+            out['continuation_status'] = 'start'
+            if continuation is not None:
+                try:
+                    validate_continuation(continuation)
+                except (ControllerError, KeyError, TypeError, ValueError):
+                    out['continuation_status'], proposal_allowed = 'hold_continuation', False
+                else:
+                    if any(continuation[key] != value for key, value in identity.items()):
+                        # Other repositories cannot be rebound to new policy bytes without observations.
+                        out['continuation_status'], proposal_allowed = 'restart_identity_changed', False
+                    else:
+                        previous_rows = continuation['repositories']
+                        prior = next((row for row in previous_rows if row['repository_id'] == rid
+                                      and row['repository'] == repo['full_name']), None)
+                        if prior is None:
+                            out['continuation_status'] = 'restart_repository_missing'
+                        elif prior['observed_at'] > checkpoint_at:
+                            out['continuation_status'], proposal_allowed = 'restart_cursor_future', False
+                        else:
+                            inventory_changed = prior['inventory_sha256'] != inventory_sha
+                            cursor = prior['last_subject']
+                            index = next((i for i, subject in enumerate(ordered)
+                                          if checkpoint_subject(subject) == cursor), None)
+                            if index is None:
+                                out['continuation_status'] = 'restart_cursor_unverified'
+                            else:
+                                reason = check_refs(get, root, cursor)
+                                out['cursor_refs_verified'] = reason is None
+                                out['cursor_ref_hold'] = reason
+                                # The cursor schedules attempts; it never carries CI acceptance.
+                                # Ref failure invalidates evidence but must not replay a held prefix forever.
+                                ordered = ordered[index + 1:] + ordered[:index + 1]
+                                out['continuation_status'] = ('restart_cursor_unverified' if reason else 'resumed')
+                            if inventory_changed:
+                                # A changed generation invalidates inventory evidence, not an exact
+                                # surviving attempt position. Never rebind a changed/absent cursor.
+                                out['continuation_status'] = 'restart_inventory_changed'
+
+    heads, details, deferred, last_attempted = {}, {}, False, None
+    for subject in ordered:
         subject.update(state='deferred_budget', refs_stable=False, historical_only=True, runs=[])
         sha = subject['head_sha']
         ref_count = 2 if subject['kind'] == 'pr' else 1
@@ -223,6 +328,7 @@ def inspect(get, name):
             deferred = True
             continue
         reason = check_refs(get, root, subject)
+        last_attempted = checkpoint_subject(subject)
         if reason:
             subject.update(state='held_refs', hold_reason=reason)
             continue
@@ -256,7 +362,8 @@ def inspect(get, name):
             evidence['workflow_path'] = path if isinstance(path, str) and re.fullmatch(
                 r'\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml', path) else None
             if conclusion == 'failure' and run.get('status') == 'completed':
-                key = (run['id'], run['run_attempt'])
+                # A contradictory head observation cannot inherit already validated job details.
+                key = (run['id'], run['run_attempt'], run['head_sha'])
                 if key not in details and len(details) < MAX_FAILED_DETAILS:
                     jobs, coverage = pages(get, f'{root}/actions/runs/{key[0]}/attempts/{key[1]}/jobs', key='jobs')
                     details[key] = (diagnosis(jobs, run, out['repository']) if coverage['complete']
@@ -274,6 +381,20 @@ def inspect(get, name):
             subject.update(state='held_refs', hold_reason=reason)
         else:
             subject.update(refs_stable=True, historical_only=False)
+    if proposal_allowed and last_attempted is not None:
+        proposal = {**identity, 'last_repository_id': rid, 'repositories': [
+            row for row in previous_rows
+            if row['repository_id'] != rid and row['repository'].casefold() != repo['full_name'].casefold()]
+            + [{'repository_id': rid, 'repository': repo['full_name'], 'inventory_sha256': inventory_sha,
+                'observed_at': checkpoint_at, 'last_subject': last_attempted}]}
+        try:
+            validate_continuation(proposal)
+        except ControllerError:
+            out['continuation_status'] = 'hold_checkpoint_capacity'
+        else:
+            out['continuation_proposal'] = proposal
+    elif proposal_allowed and out['continuation_status'] in ('start', 'resumed'):
+        out['continuation_status'] = 'hold_no_progress'
     return {**out, 'state': 'observed', 'api_requests': calls,
             'diagnostic_budget_exhausted': deferred or len(details) >= MAX_FAILED_DETAILS or calls >= MAX_REQUESTS}
 
