@@ -102,15 +102,17 @@ Owner requests versioned experiment inputs, analysis pipelines, attempts and out
 
 ## 6 December — duplicate-work reconciliation and preservation requirement
 
-Canonical [issue #370](https://github.com/edithatogo/repository-standards/issues/370)
-was identified on readback. [#371](https://github.com/edithatogo/repository-standards/pull/371)
+Historical coordination [issue #370](https://github.com/edithatogo/repository-standards/issues/370)
+was identified at that readback; its later duplicate disposition is recorded below.
+[#371](https://github.com/edithatogo/repository-standards/pull/371)
 merged at `ac97bd72f449b82c1b9b8f82e6ce9f16d0bede92`; exact policy/schema/
 verifier/test blobs remain present on current main `4bb0d01e413b74e9b60a61d2964e4ab5cbe81c9e`. Its hosted
 policy, privacy, zizmor and CodeQL checks passed; unrelated estate publication
 was skipped on the PR as intended. Inspect open PR #372 and recently merged
 #365/#367/#368/#369: no overlapping standard paths. Retention work #365/#367
 is complementary operational coverage evidence, not a second research standard.
-Do not duplicate #370, its F04 ownership, or the received v1 envelope.
+Reuse the received F04 v1 envelope; retain the outstanding requirements under
+#21, #65 and #118.
 The owner additionally requires preservation of eligible input AND output
 datasets on Hugging Face with immutable object revisions, hashes and verified
 read-back. Extend the existing standard by reference from the scientific/native
@@ -118,11 +120,17 @@ and result-contract docs. Existing source/rights/identity/attempt controls apply
 no new writer, schema, workflow or dependency. The Rare Venomics canonical Hub
 parent remains `3f1cb8e64d8e31e7e40773441ba6266714569d05`; prior write attempt
 was denied, and the rechecked file inventory shows no new release. Keep this
-consumer's transfer explicitly held, not published. #370 remains open for
+consumer's transfer explicitly held, not published. The transferred requirements
+remain open under #21 for
 render/export qualification, claim-to-result mapping, exact archived witnesses,
 consumer PR/receiving evidence and broader applicability. No blanket rollout
 or claim of completed preservation. This is a documentation-only follow-up;
 require current-base policy/privacy checks and normal protected integration.
+
+12 December reconciliation: #370 is closed as a duplicate of #21, with research
+tooling adoption retained in #65 and scientific consumer coordination in #118.
+This administrative closure grants no consumer, preservation, provider or
+publication acceptance; the historical receipts and remaining gates above stand.
 
 ## 9 December — language-aware maintenance and assurance
 
