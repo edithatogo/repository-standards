@@ -11,7 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.error import URLError
-from urllib.parse import unquote
+from urllib.parse import parse_qsl, unquote
 
 import yaml
 
@@ -29,13 +29,21 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class QueueAPI:
-    def __init__(self, local):
+    def __init__(self, local, public=None):
         self.local, self.calls, self.source = local, 0, REVISION
+        self.public = public or PublicMetadata()
 
     def request(self, method, path, payload=None):
         self.calls += 1
         if method == 'GET' and path == '/repos/' + runtime.CENTRAL + '/git/ref/heads/main':
             return {'ref': 'refs/heads/main', 'object': {'type': 'commit', 'sha': self.source}}
+        route, _, encoded = path.partition('?')
+        if method == 'GET' and (route == '/repos/' + runtime.CENTRAL
+                or route.endswith(('/branches', '/pulls', '/actions/runs'))
+                or ('/git/ref/heads/' in route and not route.endswith(runtime.STATE_BRANCH))):
+            query = {key: int(value) if key in ('page', 'per_page') else value
+                     for key, value in parse_qsl(encoded)}
+            return self.public.get(route, token='', **query)
         return self.local.request(method, path, payload)
 
 
@@ -44,6 +52,8 @@ class PublicMetadata:
         self.calls = []
         self.private = False
         self.fail_runs = False
+        self.metadata_reads = 0
+        self.collection_error = None
         self.branches = [{'name': 'main', 'commit': {'sha': REVISION}}] + [
             {'name': f'branch-{number:02d}', 'commit': {'sha': f'{number + 1:040x}'}}
             for number in range(12)]
@@ -53,6 +63,9 @@ class PublicMetadata:
             raise AssertionError('anonymous_central_reads_required')
         self.calls.append((path, query))
         if path == '/repos/' + runtime.CENTRAL:
+            self.metadata_reads += 1
+            if self.metadata_reads == 2 and self.collection_error is not None:
+                raise self.collection_error
             return {'id': 1318044577, 'full_name': runtime.CENTRAL,
                     'owner': {'login': 'edithatogo'}, 'visibility': 'public',
                     'private': self.private, 'archived': False, 'disabled': False,
@@ -67,7 +80,7 @@ class PublicMetadata:
             return {'ref': 'refs/heads/' + ref, 'object': {'type': 'commit', 'sha': sha}}
         if path.endswith('/actions/runs'):
             if self.fail_runs:
-                raise URLError('fixture_quota')
+                raise runtime.TransportError('api_rate_limited', 403)
             return {'total_count': 0, 'workflow_runs': []}
         raise AssertionError('unexpected_public_endpoint')
 
@@ -89,8 +102,8 @@ class CentralContinuationTests(unittest.TestCase):
                 '--publish-central-ci-continuation', '--expected-queue-head', expected or self.local.head(),
                 '--output', str(output), *flags]
         with patch.object(runtime, 'continuation_context', return_value=context), \
-                patch.object(runtime, 'API', return_value=api or QueueAPI(self.local)), \
-                patch('public_ci_failure_intake.get_public', side_effect=self.public.get), \
+                patch.object(runtime, 'API', return_value=api or QueueAPI(self.local, self.public)), \
+                patch('public_ci_failure_intake.get_public', side_effect=AssertionError('no_transport_fallback')), \
                 patch.object(runtime, 'prepare', side_effect=AssertionError('no_preparation')), \
                 patch.object(runtime, 'discover', side_effect=AssertionError('no_second_discovery')), \
                 contextlib.redirect_stdout(io.StringIO()):
@@ -131,7 +144,8 @@ class CentralContinuationTests(unittest.TestCase):
         code, receipt = self.run_pilot(expected='f' * 40)
         self.assertEqual(code, 2)
         self.assertEqual(receipt['error'], 'queue_concurrent_update')
-        self.assertEqual(self.public.calls, [])
+        self.assertFalse(any(path.endswith(('/branches', '/pulls', '/actions/runs'))
+                             for path, _ in self.public.calls))
         self.assertFalse(any(method != 'GET' for method, _, _ in self.local.calls))
 
     def test_source_ref_drift_and_scope_mismatch_never_publish(self):
@@ -150,16 +164,104 @@ class CentralContinuationTests(unittest.TestCase):
         self.public.private = True
         code, receipt = self.run_pilot()
         self.assertEqual(code, 2)
-        self.assertEqual(receipt['error'], 'continuation_collection_held')
+        self.assertEqual(receipt['error'], 'public_queue_required')
         self.assertFalse(any(method != 'GET' for method, _, _ in self.local.calls))
         self.public.private = False
         self.public.fail_runs = True
         code, receipt = self.run_pilot()
-        # A valid attempted-subject cursor may persist an explicitly held read.
-        self.assertEqual(code, 0)
+        # The commissioning mode must establish actual native read capability,
+        # even when the collector can propose a held-read scheduling cursor.
+        self.assertEqual(code, 2)
+        self.assertEqual(receipt['error'], 'continuation_public_read_qualification_held')
+        self.assertFalse(receipt['public_read_qualified'])
+        self.assertEqual(receipt['first_public_read_failure'],
+                         {'stage': 'run_inventory', 'kind': 'provider_refused', 'http_status': 403})
+        self.assertFalse(any(method != 'GET' for method, _, _ in self.local.calls))
         self.assertFalse(receipt['coverage_complete'])
         self.assertFalse(receipt['intake']['run_history_complete'])
         self.assertTrue(any(row['state'] == 'held_run_coverage' for row in receipt['intake']['subjects']))
+
+    def test_first_collection_failure_keeps_sanitized_kind_and_actual_count(self):
+        for error, kind, status in (
+                (runtime.TransportError('api_rate_limited', 403), 'provider_refused', 403),
+                (URLError('untrusted diagnostic sentinel'), 'transport_unavailable', None),
+                (ValueError('untrusted diagnostic sentinel'), 'invalid_response', None)):
+            with self.subTest(kind=kind):
+                self.public = PublicMetadata()
+                self.public.collection_error = error
+                code, receipt = self.run_pilot()
+                self.assertEqual(code, 2)
+                self.assertEqual(receipt['public_api_requests'], 1)
+                self.assertEqual(receipt['public_transport_requests'], 1)
+                self.assertEqual(receipt['metadata_api_requests'], 6)
+                self.assertEqual(receipt['total_api_requests'], 7)
+                self.assertEqual(receipt['first_public_read_failure'],
+                                 {'stage': 'repository_metadata', 'kind': kind, 'http_status': status})
+                self.assertNotIn('untrusted diagnostic sentinel', json.dumps(receipt))
+                self.assertFalse(receipt['metadata_persistence_verified'])
+        self.assertFalse(any(method != 'GET' for method, _, _ in self.local.calls))
+
+    def test_transport_attempts_are_distinct_from_collector_calls(self):
+        class RetriedAPI(QueueAPI):
+            def request(self, method, path, payload=None):
+                if '/actions/runs?' in path:
+                    self.calls += 2
+                return super().request(method, path, payload)
+        code, receipt = self.run_pilot(api=RetriedAPI(self.local, self.public))
+        self.assertEqual(code, 0)
+        self.assertGreater(receipt['public_transport_requests'], receipt['public_api_requests'])
+        self.assertEqual(receipt['total_api_requests'],
+                         receipt['metadata_api_requests'] + receipt['public_transport_requests'])
+        self.assertTrue(receipt['public_read_qualified'])
+
+    def test_malformed_actions_response_never_qualifies_or_publishes(self):
+        responses = (
+            {'total_count': 0, 'workflow_runs': 'not-an-inventory'},
+            {'total_count': True, 'workflow_runs': []},
+            {'total_count': 0, 'workflow_runs': [{'id': 1}]},
+            {'total_count': 1, 'workflow_runs': [{}]},
+            {'total_count': 2, 'workflow_runs': [{'id': 1}, {'id': 1}]},
+        )
+        for response in responses:
+            with self.subTest(response=response):
+                class MalformedAPI(QueueAPI):
+                    def request(self, method, path, payload=None):
+                        if '/actions/runs?' in path:
+                            self.calls += 1
+                            return response
+                        return super().request(method, path, payload)
+                head = self.local.head()
+                code, receipt = self.run_pilot(api=MalformedAPI(self.local, self.public))
+                self.assertEqual(code, 2)
+                self.assertEqual(receipt['public_actions_reads'], 0)
+                self.assertFalse(receipt['public_read_qualified'])
+                self.assertFalse(receipt['metadata_persistence_verified'])
+                self.assertEqual(receipt['first_public_read_failure'],
+                                 {'stage': 'run_inventory', 'kind': 'invalid_response', 'http_status': None})
+                self.assertEqual(self.local.head(), head)
+        self.assertFalse(any(method != 'GET' for method, _, _ in self.local.calls))
+
+    def test_valid_capped_actions_pages_can_persist_without_coverage_claim(self):
+        class CappedAPI(QueueAPI):
+            def request(self, method, path, payload=None):
+                if '/actions/runs?' in path:
+                    self.calls += 1
+                    query = dict(parse_qsl(path.partition('?')[2]))
+                    first = (int(query['page']) - 1) * 100 + 1
+                    # Valid page identities are sufficient for reading; the
+                    # collector separately admits exact run/head/event evidence.
+                    return {'total_count': 1000, 'workflow_runs': [
+                        {'id': number} for number in range(first, first + 100)]}
+                return super().request(method, path, payload)
+        code, receipt = self.run_pilot(api=CappedAPI(self.local, self.public))
+        self.assertEqual(code, 0)
+        self.assertTrue(receipt['public_read_qualified'])
+        self.assertTrue(receipt['metadata_persistence_verified'])
+        self.assertTrue(any(row['state'] == 'capped'
+                            for row in receipt['intake']['coverage']['current_heads'].values()))
+        self.assertFalse(receipt['coverage_complete'])
+        self.assertFalse(receipt['intake']['run_history_complete'])
+        self.assertFalse(receipt['repair_verified'])
 
     def test_current_queue_drift_invalidates_fresh_readback(self):
         code, receipt = self.run_pilot()

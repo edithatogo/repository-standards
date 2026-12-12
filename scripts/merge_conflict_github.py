@@ -1093,6 +1093,9 @@ def _run_continuation(args):
     """One bounded central pilot on the existing queue; no conflict preparation."""
     api, created_output = None, False
     report = {'schema_version': 1, 'scope': 'central_public_ci_continuation',
+              'stage': 'validation', 'public_api_requests': 0, 'public_transport_requests': 0,
+              'public_actions_reads': 0, 'public_read_failures': 0,
+              'first_public_read_failure': None, 'public_read_qualified': False,
               'metadata_persistence_verified': False, 'coverage_complete': False,
               'repair_verified': False, 'consumer_write_authorized': False,
               'rerun_authorized': False, 'merge_authorized': False,
@@ -1107,49 +1110,106 @@ def _run_continuation(args):
             raise ControllerError('unsafe_output')
         args.output.mkdir(mode=0o700)
         created_output = True
+        report['stage'] = 'source_context'
         context = continuation_context()
         report.update(context)
         api = API(os.environ.get('GH_TOKEN', ''))
         _continuation_source_ref(api, context['source_revision'])
+        report['stage'] = 'queue_load'
         store = QueueStore(api, CENTRAL)
         state = store.load()
         if store.head is None or store.head != expected_head:
             raise ControllerError('queue_concurrent_update')
         report.update(expected_queue_head=expected_head, items_sha256=digest(state['items']),
                       records=len(state['items']), input_continuation_sha256=digest(state.get('continuation')))
-        from public_ci_failure_intake import get_public, inspect
-        # No actions:read grant is added to the existing estate token. Public
-        # CI metadata uses anonymous bounded reads; only QueueStore uses it.
-        observation = inspect(lambda path, **query: get_public(path, token='', **query),
-                              'repository-standards', continuation=state.get('continuation'),
+        report['stage'] = 'collector_import'
+        from public_ci_failure_intake import inspect
+
+        def collect(path, **query):
+            # Reuse the existing credential/transport without expanding its
+            # grant or falling back to anonymous/provider-specific authority.
+            prefix = '/repos/' + CENTRAL
+            suffix = path.removeprefix(prefix) if path.startswith(prefix) else None
+            stage = ('repository_metadata' if suffix == '' else
+                     'branch_inventory' if suffix == '/branches' else
+                     'pr_inventory' if suffix == '/pulls' else
+                     'subject_ref' if suffix and suffix.startswith('/git/ref/heads/') else
+                     'run_inventory' if suffix == '/actions/runs' else
+                     'job_inventory' if suffix and re.fullmatch(
+                         r'/actions/runs/[1-9][0-9]*/attempts/[1-9][0-9]*/jobs', suffix) else None)
+            if stage is None:
+                raise ControllerError('continuation_collection_scope_refused')
+            report['stage'] = stage
+            report['public_api_requests'] += 1
+            before = api.calls
+            try:
+                result = api.request('GET', path + ('?' + urllib.parse.urlencode(query) if query else ''))
+                if stage in ('run_inventory', 'job_inventory'):
+                    key = 'workflow_runs' if stage == 'run_inventory' else 'jobs'
+                    batch = result.get(key) if type(result) is dict else None
+                    total = result.get('total_count') if type(result) is dict else None
+                    if (type(batch) is not list or len(batch) > query.get('per_page', 100)
+                            or type(total) is not int or total < len(batch)
+                            or any(type(row) is not dict or type(row.get('id')) is not int
+                                   or row['id'] <= 0 for row in batch)
+                            or len({row['id'] for row in batch}) != len(batch)):
+                        raise ValueError('invalid_actions_page')
+                    report['public_actions_reads'] += 1
+                return result
+            except (ControllerError, KeyError, TypeError, ValueError, OSError) as error:
+                status = error.status if isinstance(error, TransportError) else None
+                # HTTP 403 alone does not distinguish permissions from quota.
+                kind = ('provider_refused' if status in (401, 403) else
+                        'rate_limited' if status == 429 else
+                        'http_unavailable' if status is not None else
+                        'transport_unavailable' if isinstance(error, (TransportError, OSError)) else
+                        'invalid_response')
+                report['public_read_failures'] += 1
+                if report['first_public_read_failure'] is None:
+                    report['first_public_read_failure'] = {'stage': stage, 'kind': kind, 'http_status': status}
+                raise
+            finally:
+                report['public_transport_requests'] += api.calls - before
+
+        observation = inspect(collect, 'repository-standards', continuation=state.get('continuation'),
                               checkpoint_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
-        report.update(intake=observation, public_api_requests=observation['api_requests'])
+        report['intake'] = observation
+        report['public_read_qualified'] = (report['public_read_failures'] == 0
+                                           and report['public_actions_reads'] > 0)
+        if not report['public_read_qualified']:
+            raise ControllerError('continuation_public_read_qualification_held')
         if observation.get('continuation_proposal') is None:
             raise ControllerError('continuation_collection_held')
+        report['stage'] = 'source_recheck'
         _continuation_source_ref(api, context['source_revision'])
+        report['stage'] = 'publication'
         publication = store.publish_continuation(
             observation, expected_head=expected_head, reader_revision=CONTINUATION_READER_REVISION,
             enabled=True)
         report['publication'] = publication
         # A replay is only attempted after an unambiguous verified publication.
         # It must not create another commit or consume another intake budget.
+        report['stage'] = 'idempotent_replay'
         replay = store.publish_continuation(
             observation, expected_head=publication['queue_commit'],
             reader_revision=CONTINUATION_READER_REVISION, enabled=True)
         if replay['changed'] or replay['queue_commit'] != publication['queue_commit']:
             raise ControllerError('continuation_replay_mismatch')
-        report.update(replay=replay, metadata_persistence_verified=True)
+        report.update(replay=replay, metadata_persistence_verified=True, stage='complete')
     except (ControllerError, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError) as error:
         report['error'] = str(error) if isinstance(error, ControllerError) else 'continuation_unavailable'
     if api is not None:
-        report['metadata_api_requests'] = api.calls
+        report['metadata_api_requests'] = api.calls - report['public_transport_requests']
+        report['total_api_requests'] = api.calls
     if created_output:
         with (args.output / 'continuation.json').open('x', encoding='utf-8') as stream:
             json.dump(report, stream, sort_keys=True, indent=2)
             stream.write('\n')
     print(json.dumps({key: report.get(key) for key in
                      ('metadata_persistence_verified', 'expected_queue_head', 'publication',
-                      'public_api_requests', 'metadata_api_requests', 'error', 'repair_verified')}))
+                      'public_api_requests', 'public_transport_requests', 'metadata_api_requests',
+                      'total_api_requests', 'public_actions_reads', 'public_read_qualified',
+                      'first_public_read_failure', 'stage', 'error', 'repair_verified')}))
     return 0 if report['metadata_persistence_verified'] else 2
 
 
