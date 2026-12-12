@@ -592,3 +592,117 @@ rollback-floor admission plus its own hosted publication/resume receipt through
 the existing schedule. Keep dispatch, merges and broader rollout off. Exact
 source/test results and the next non-overlapping decision remain in
 [#192](https://github.com/edithatogo/repository-standards/issues/192).
+
+## 12 December — central hosted continuation commissioning
+
+The owner subsequently instructed this existing chat to commission a fully
+autonomous repair-and-receive system using Ponytail. Root remains the F03/#192
+integrator and sole continuation writer; F04/F06/F07 and #24 retain their own
+gates and owners. This commissioning instruction supersedes the earlier
+operational no-activation/no-merge hold, while preserving public/enabled/owned/
+nonarchived/nonfork scope, normal protections, benign correctness, and the
+exclusions for new credentials/permissions/spend, private inputs, deployment and
+release. No additional scheduler, coordinator or queue is introduced.
+
+### Received source and actual remaining gap
+
+#424's final head `8785586f2a8998a37a678267c49a2e422baf4e22` was received at
+`fff559d1fcf68c81d6561954190c880077268b2e`; #425's final head
+`0dadff47eac94d363e8071609cdc919ddb02809e` was received at
+`c69192654a517bec998b00ef4c2b18753e1570c1`. Final policy runs
+[48955285142](https://github.com/edithatogo/repository-standards/actions/runs/48955285142)
+and [48956416109](https://github.com/edithatogo/repository-standards/actions/runs/48956416109)
+each ran 2,319 tests with 2,267 passes, 52 explicit skips and no failures/errors
+on Python 3.15.2. Main at this increment's start is
+`1b455b4ec8ba66554a1269ae495a1efd17e7dd00`.
+
+Source inspection found that the accepted continuation operation still had no
+production caller. The existing estate workflow owns the queue and concurrency
+group, so the coherent next increment is an explicit mode in that workflow.
+The normal scheduled conflict operation and two-workflow startup retry lane are
+unchanged. The new mode cannot run conflict preparation or completion-comment
+publication, and cannot select a consumer repository, alternate queue or reader
+floor. It accepts only a freshly observed expected queue head.
+
+### Reader and rollback admission
+
+The live queue at the 22:25 AEST read was schema 1, without a continuation:
+head `bbf9aea34923eb3aff7b2376aa44b91b06296696`, tree
+`2c6f1b6e5d295933f1a3314d16601db98b59b3a3`, regular `queue.json` blob
+`b41cd173023c791e4583cab8a4afa79d760cfecf`, 1,065,085 bytes. It contained
+1,406 public items, including 108 charged records and 103 prepared results.
+These are history counts, not a current repair/coverage denominator.
+
+The managed shared-state readers are the estate controller, the immutable
+queue-load step in `conflict-controller-qualification.yml`, and the read-only
+`local_reconcile.py` operator view. The deployed estate schedule
+[48960314457](https://github.com/edithatogo/repository-standards/actions/runs/48960314457)
+used `c69192654a517bec998b00ef4c2b18753e1570c1` and succeeded; qualification
+[48955285127](https://github.com/edithatogo/repository-standards/actions/runs/48955285127)
+used final #424 source and succeeded. Both contain the accepted schema-2 reader.
+No active old managed queue caller was observed in the fresh active-run census;
+the one old queued CodeQL job does not read this queue. Reusable consumer
+observers never load the persistent central queue and need no bulk update.
+
+The required floor remains `d57861252f8256be16912dc27f4cf7c63f13203c`.
+The hosted wrapper verifies actual checkout SHA, clean trusted helper paths and
+floor ancestry; it rechecks the live main ref before collection and publication.
+Local installations cannot be remotely inventoried: operators must use the
+accepted dual-schema revision or newer. Rollback means stopping this explicit
+dispatch and pinning the last accepted compatible source. Never rewrite state
+to schema 1, erase charged history or roll a state writer below the reader floor.
+
+### Bounded execution and receipt
+
+The mode requires central repository ID 1318044577, `workflow_dispatch`, main,
+attempt 1 and the existing workflow identity. It loads the existing queue,
+passes its continuation directly to the existing collector, and publishes only
+a valid in-process attempted-subject proposal. Public CI reads explicitly omit
+authentication; the existing token is used only for metadata QueueStore reads
+and writes. The job keeps exactly the existing `contents: write` and
+`pull-requests: read` permission block. Anonymous rate/provider refusal remains
+an explicit unobservable/capped result, without a credential fallback.
+
+The publisher retains immutable conflict items, source/policy identity,
+same-parent/non-force fencing and strict receiving readback. After a verified
+successful publication it checks one idempotent replay, without recollecting or
+blindly retrying an ambiguous write. A separate read-only Python process then
+reloads the immutable receiving state, checks its parent, current ref and all
+reported digests. Receipts bind source/run/attempt, exact starting/resulting
+queue commits, item/continuation/state digests, collector and metadata request
+counts, and explicit false repair/consumer-write/merge claims.
+
+The controller's own queue branch remains in the branch inventory as
+`held_metadata_ref` / `controller_state_branch`; it is not eligible for the
+consumer-CI cursor because publication necessarily changes its head. Its
+inventory change still invalidates inventory evidence. Stable surviving
+consumer cursors rotate, while changed/absent exact head/base evidence remains
+held. This prevents self-publication from repeatedly occupying the consumer
+cursor; it does not prove estate-wide fairness under continuous unrelated churn.
+
+Acceptance requires two different hosted workflow run IDs, each attempt 1 and
+the same collector/helper bytes: the first publishes a child; the second loads
+that exact state (or identifies an intervening accepted ordinary writer) and
+advances from the previous attempted subject. Both require separate strict
+readback and preserved history. Current local tests use temporary bare Git and
+public fixtures; they are not live GitHub receipts. Exact validation, independent
+review, native check and hosted execution results belong in the mutable #192
+record rather than a parallel plan or receipt-only PR.
+
+### Full-service commissioning remains separately gated
+
+The current #24 owned-ref canary
+[48955904509 / 150573916803](https://github.com/edithatogo/repository-standards/actions/runs/48955904509/job/150573916803)
+still fails repeat-refusal classification; expected-OID rejection/compensation
+must be qualified by its existing owner. The inspected Actions settings contain
+no unattended cross-repository GitHub credential; the interactive connection
+does not supply one to Actions. The current global branch updater also lacks
+the complete public/nonarchived/nonfork eligibility filter, and managed apply
+deliberately refuses execution. Model candidates remain unadmitted.
+
+These are actual remaining implementation/access gates for consumer repair and
+protected receiving. Metadata persistence, source reception, a draft candidate,
+or a green observer must never be reported as an autonomous repair or a received
+consumer fix. Preserve the existing fyi-cli #541 candidate and its independent
+release/publishing and offline-runner holds; do not create a replacement merely
+to manufacture receiving evidence.

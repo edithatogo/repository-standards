@@ -1,6 +1,6 @@
 # Bounded GitHub App remediation control plane
 
-Status: **Explicit checkpoint publication under qualification; live commissioning and receiving held** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
+Status: **Autonomous commissioning authorized; central hosted continuation under qualification** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -24,6 +24,26 @@ Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcemen
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
 
 ## Operational checkpoint — 12 December 2026
+
+The owner's subsequent instruction is to commission the existing system as a
+fully autonomous repair-and-receive service using Ponytail. This supersedes the
+earlier operational no-activation/no-merge hold below; public-only scope, ordinary
+protections, independent qualification and the exclusions for additional
+credentials/permissions, spend, deployment and release remain. The
+[hosted continuation increment](native-ci-recovery-20261204.md#12-december--central-hosted-continuation-commissioning)
+uses this same F03/#192 writer, estate workflow and queue. No consumer repair or
+receiving capability is claimed until its own end-to-end receipts exist.
+
+#424 and #425 are now received at `fff559d1fcf68c81d6561954190c880077268b2e`
+and `c69192654a517bec998b00ef4c2b18753e1570c1`. Their final native policy runs
+each passed 2,267 tests with 52 explicit skips. Current accepted main at this
+increment's start is `1b455b4ec8ba66554a1269ae495a1efd17e7dd00`. The mutable
+[#192 readiness record](https://github.com/edithatogo/repository-standards/issues/192)
+supersedes the older draft/base-drift and authorization statements below, while
+retaining #24's separate failed provider qualification and missing unattended
+cross-repository credential as genuine commissioning gates.
+
+### Earlier observation checkpoint
 
 The current owner instruction is the
 [six-stage public-only rollout in this existing F03 track](native-ci-recovery-20261204.md#public-branch-and-pr-test-recovery-expansion--12-december),

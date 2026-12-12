@@ -12,7 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from maintenance_ci_recovery import valid_id, valid_sha
 from merge_conflict_controller import digest, validate_continuation
-from merge_conflict_github import ControllerError, decode
+from merge_conflict_github import CENTRAL, STATE_BRANCH, ControllerError, decode
 
 OWNER = 'edithatogo'
 REPO_NAME = re.compile(r'(?:[A-Za-z0-9_-]|\.[A-Za-z0-9_-])[A-Za-z0-9_.-]{0,98}')
@@ -279,6 +279,10 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
         sha = commit.get('sha') if isinstance(commit, dict) else None
         if isinstance(row, dict) and safe_ref(row.get('name')) and valid_sha(sha):
             subject = {'kind': 'branch', 'ref': row['name'], 'head_sha': sha}
+            if repo['full_name'] == CENTRAL and row['name'] == STATE_BRANCH:
+                # Inventory our metadata branch, but do not schedule it as
+                # consumer CI: every checkpoint publication changes its head.
+                subject.update(state='held_metadata_ref', hold_reason='controller_state_branch')
             out['subjects'].append(subject)
             inventory.append(checkpoint_subject(subject))
         else:
@@ -320,7 +324,8 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
                 else 1 if subject['kind'] == 'pr' else 2,
                 subject.get('number', 0), subject.get('ref', ''))
 
-    ordered = sorted((subject for subject in out['subjects'] if subject.get('state') != 'held_pr'),
+    ordered = sorted((subject for subject in out['subjects']
+                      if subject.get('state') not in ('held_pr', 'held_metadata_ref')),
                      key=priority)
     identity, previous_rows, proposal_allowed = None, [], False
     inventory_sha = digest({'repository_id': rid, 'repository': repo['full_name'],
@@ -460,10 +465,14 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def get_public(path, **query):
+def get_public(path, *, token=None, **query):
     request = Request('https://api.github.com' + path + ('?' + urlencode(query) if query else ''),
                       headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'public-ci-intake'})
-    if token := os.environ.get('GH_TOKEN'):
+    # An explicit empty token selects public anonymous reads without mutating
+    # the process environment used by the separate central metadata writer.
+    if token is None:
+        token = os.environ.get('GH_TOKEN')
+    if token:
         request.add_header('Authorization', 'Bearer ' + token)
     with build_opener(NoRedirect).open(request, timeout=6) as response:
         raw = response.read(MAX_RESPONSE + 1)
