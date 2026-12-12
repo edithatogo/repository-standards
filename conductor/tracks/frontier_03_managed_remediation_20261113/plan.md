@@ -210,3 +210,7 @@ writer, inference or merge gate is removed. Hosted validation remains required.
 ## 4 December — receiving-main and bounded native recovery
 
 [#285](https://github.com/edithatogo/repository-standards/pull/285) received at `fa5fe5ca69d4746cdd3d2d6577b07d4d7881f33b` after six successful workflows and independent reviews. See [native CI recovery and current receipts](native-ci-recovery-20261204.md). Implement the first real, opt-in A02 retry adapter using native Actions run attempts and one approved action, not a second scheduler. Existing F01/F02/F04/F06, remote transaction and App writer holds are unchanged. Progress toward verified issue/Conductor completion must use exact receiving evidence, not source merge alone.
+
+## 9 December — evidence-triggered documentation and GitHub/Hub alignment
+
+Owner-directed extension: [document alignment maintenance](../../../docs/document-alignment-maintenance.md). Reuse F01 observation, existing product-metadata audit and F03 reservations/writer. First read-only detector implements exact declared card release inventory discrepancy and typed hold/semantic residual. No new scheduler, model or writer. Add authenticated observation and bounded deterministic proposals first; qualify exact head/base/Hub revisions, independent adversarial and simulated peer review in F06/F04, receiving and F07 follow-up before enabling existing writer. All existing #24/#192/F01/F02 remote gates remain.
