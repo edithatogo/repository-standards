@@ -122,3 +122,55 @@ wrong-current-hash controls. Full current-source policy, native privacy hook,
 independent review and actual hosted canary/receiving remain required before
 central acceptance. No consumer input, #185 source, release object or
 required-check setting is changed by this proposal.
+
+## 10 December — native spelling inventory and binary applicability
+
+The Rare Venomics receiving run still found 21 spelling matches in JPEG bytes.
+The pinned native tool normally classifies those bytes as binary, but explicit
+file arguments override that behavior. The proposed invocation uses
+`--force-exclude --no-ignore --hidden` so native binary classification applies
+while tracked hidden and VCS-ignored source remains in scope.
+
+Before spelling, the same executable and flags produce a JSON file census.
+The central standard-library helper compares it with the entrypoint's exact
+stage-zero Git inventory. Missing, extra, duplicate, malformed or unknown
+native records fail. Thus a repository exclusion cannot silently remove a
+tracked source from the spelling command. Binary bodies are reported as not
+spellchecked; the actual native tool still checks their filenames.
+
+The native tool itself deliberately skips its five potential configuration
+basenames: `typos.toml`, `_typos.toml`, `.typos.toml`, `Cargo.toml` and
+`pyproject.toml`. The census accounts for those exact basenames as explicit
+unscanned configuration bodies. It does not report them as spelling passes.
+Both the old and proposed Rare Venomics censuses omitted the same seven such
+paths; both enumerated 857 other paths. The only native classification change
+was the JPEG becoming a binary record. Other native policy limits, including
+lockfile body applicability, remain separate from a file-selection count.
+
+Primary implementation references are the pinned upstream
+[file walker and binary check][typos-file] and
+[configuration contract][typos-config]. No native rule, source dictionary,
+required security check or tool version is changed centrally. The consumer
+separately reviews finite filename-specific identifier dictionaries for
+retained source literals; they do not exclude file bodies.
+
+The new test failed before implementation. Five focused methods now pass,
+including the actual pinned executable: an inert binary body is classified,
+a misspelled binary filename still fails, and a configured source exclusion
+fails the tracked census. The existing gitlink and immutable-Markdown tests
+retain their rejection cases and pass with the new scope-recording stubs.
+The combined focused set is 15 passing tests. Stubs establish routing only;
+the hosted health canary runs the real native control. The accompanying exact
+SAST disposition contract passed 12 tests with the pinned native engine.
+
+The full Python 3.15.2 policy attempt ran 2,120 tests in 170.412 seconds, with
+41 capability skips. It failed with two failures and one error, all in the
+existing local Unix-socket contract because this environment rejects socket
+creation with `EPERM`. No test was removed, skipped or changed for that result.
+The retained full log has SHA-256
+`322e8572aee4be66a5e779eb6dca03e5ab9a8f1d92a6767bf9335c33f3413b11`.
+This is a failed local full-suite attempt. Independent review, full hosted
+policy, native canaries and receiving remain required before adoption.
+
+[typos-file]: https://github.com/crate-ci/typos/blob/v1.36.2/crates/typos-cli/src/file.rs
+[typos-config]: https://github.com/crate-ci/typos/blob/v1.36.2/docs/reference.md

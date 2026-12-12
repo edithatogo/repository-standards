@@ -69,6 +69,26 @@ def _tree_oracle(_tree, files, read_blob):
     }
 
 
+def _candidate_diagnostic(path):
+    """Keep fixed failure codes after fixture cleanup, never candidate contents."""
+    try:
+        with path.open('rb') as stream:
+            receipt = json.loads(stream.read(4097))
+    except (OSError, ValueError, RecursionError):
+        receipt = {}
+    if type(receipt) is not dict:
+        receipt = {}
+    disposition = receipt.get('disposition')
+    reason = receipt.get('reason', 'unclassified')
+    return {
+        'disposition': disposition if disposition in (
+            'hold', 'repair_candidate', 'native_candidate_tree') else 'unavailable',
+        'reason': reason if reason in (
+            None, 'git_timeout', 'git_unavailable', 'git_inspection_failed',
+            'invalid_allowlist') else 'unclassified',
+    }
+
+
 def _batch_checks(directory, repo, head, base, check, batch, assemble, verifier):
     """Exercise the central command only against the two invented local stores."""
     second = Path(directory) / 'second.git'
@@ -151,9 +171,13 @@ def _batch_checks(directory, repo, head, base, check, batch, assemble, verifier)
     mixed_output = Path(directory) / 'batch-mixed-results'
     mixed = batch(manifest_path=manifest, output_dir=mixed_output)
     held = json.loads((mixed_output / 'second.candidate.json').read_bytes())
-    check('batch_mixed_hold_accounted', mixed['disposition'] == 'incomplete'
-          and mixed['counts'] == {'candidate': 1, 'hold': 1, 'error': 0, 'not_run': 0}
-          and held['disposition'] == 'hold' and not held['candidate_files'])
+    mixed_valid = (mixed['disposition'] == 'incomplete'
+                   and mixed['counts'] == {'candidate': 1, 'hold': 1, 'error': 0, 'not_run': 0}
+                   and held['disposition'] == 'hold' and not held['candidate_files'])
+    details = None if mixed_valid else {
+        name: _candidate_diagnostic(mixed_output / f'{name}.candidate.json')
+        for name in ('first', 'second')}
+    check('batch_mixed_hold_accounted', mixed_valid, details)
     check('batch_refs_unchanged', [refs(repo), refs(second)] == original_refs)
     return verified[0]['assembled_tree_sha']
 
@@ -178,9 +202,11 @@ def run_canary(revision, *, repair=propose_repair, batch=run_batch, assemble=run
         'write_authorized': False, 'merge_authorized': False,
     }
 
-    def check(name, value):
+    def check(name, value, details=None):
         report['checks'][name] = bool(value)
         if not value:
+            if details is not None:
+                report['failure_details'] = details
             raise CanaryFailure(name)
 
     try:

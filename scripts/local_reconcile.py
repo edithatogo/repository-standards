@@ -62,7 +62,7 @@ def inspect_queue(repositories, state, *, queue_commit, policy_digest):
             raise ControllerError('invalid_local_context')
         if queue_commit is not None:
             require_sha(queue_commit)
-        elif state['items']:
+        elif state['items'] or 'continuation' in state:
             raise ControllerError('queue_identity_missing')
         items, identities, names = [], set(), set()
         for repo in repositories:

@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: "."
+      reviewed_findings:
+        description: "Tracked JSON exact-source/finding dispositions with independent review references"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -70,6 +75,7 @@ jobs:
       - name: Run full tracked Python source scan without uploading raw findings
         env:
           SCAN_SOURCE_PATH: ${{ inputs.source_path }}
+          REVIEWED_FINDINGS: ${{ inputs.reviewed_findings }}
         shell: bash
         run: |
           set -euo pipefail
@@ -81,27 +87,168 @@ jobs:
           scanner_exit=$?
           set -e
           SCANNER_EXIT="$scanner_exit" python3 - <<'PY'
+          import hashlib
           import json
           import os
-          from pathlib import Path
-          report_path = Path(os.environ["RUNNER_TEMP"]) / "opengrep-sast/report.json"
+          from pathlib import Path, PurePosixPath
+          import re
+          import stat
+          import subprocess
+
+
+          def unique_object(pairs):
+              result = {}
+              for key, value in pairs:
+                  if key in result:
+                      raise ValueError('Duplicate JSON key')
+                  result[key] = value
+              return result
+
+
+          def reject_constant(value):
+              raise ValueError('Non-finite JSON number')
+
+
+          def read_json(data):
+              return json.loads(data, object_pairs_hook=unique_object, parse_constant=reject_constant)
+
+
+          def literal_path(value):
+              if not isinstance(value, str) or not value:
+                  raise ValueError('Expected nonempty canonical relative path')
+              path = PurePosixPath(value)
+              if (path.is_absolute() or value != path.as_posix() or '..' in path.parts
+                      or any(c in value for c in '\\*?[]{}')
+                      or any(ord(c) < 32 or ord(c) == 127 for c in value)):
+                  raise ValueError('Expected canonical relative path without patterns')
+              return value
+
+
+          def digest(value):
+              if not isinstance(value, str) or not re.fullmatch('[0-9a-f]{64}', value):
+                  raise ValueError('Expected lowercase SHA-256 identity')
+              return value
+
+
+          def fingerprint(item):
+              return hashlib.sha256(json.dumps(item, sort_keys=True, separators=(',', ':'),
+                                               ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+
+
+          report_path = Path(os.environ['RUNNER_TEMP']) / 'opengrep-sast/report.json'
           try:
-              data = json.loads(report_path.read_text(encoding="utf-8"))
+              data = read_json(report_path.read_text(encoding='utf-8'))
           except (OSError, ValueError) as exc:
-              raise SystemExit("Missing or invalid OpenGrep JSON report") from exc
+              raise SystemExit('Missing or invalid OpenGrep JSON report') from exc
           if not isinstance(data, dict):
-              raise SystemExit("OpenGrep report is not a JSON object")
-          results = data.get("results")
-          errors = data.get("errors")
-          paths = data.get("paths")
-          scanned = paths.get("scanned") if isinstance(paths, dict) else None
+              raise SystemExit('OpenGrep report is not a JSON object')
+          results = data.get('results')
+          errors = data.get('errors')
+          paths = data.get('paths')
+          scanned = paths.get('scanned') if isinstance(paths, dict) else None
           if not isinstance(results, list) or not isinstance(errors, list):
-              raise SystemExit("OpenGrep result or error inventory is incomplete")
+              raise SystemExit('OpenGrep result or error inventory is incomplete')
           if not isinstance(scanned, list) or not scanned:
-              raise SystemExit("OpenGrep did not demonstrate nonempty scan coverage")
-          print("Scanned files: %s, findings: %s, analysis errors: %s" % (len(scanned), len(results), len(errors)))
-          if errors or int(os.environ["SCANNER_EXIT"]) != 0:
-              raise SystemExit("OpenGrep blocking findings or analysis errors; inspect locally")
+              raise SystemExit('OpenGrep did not demonstrate nonempty scan coverage')
+          print('Scanned files: %s, findings: %s, analysis errors: %s' %
+                (len(scanned), len(results), len(errors)))
+          declaration = os.environ.get('REVIEWED_FINDINGS', '')
+          if not declaration:
+              if errors or int(os.environ["SCANNER_EXIT"]) != 0:
+                  raise SystemExit('OpenGrep blocking findings or analysis errors; inspect locally')
+              if results:
+                  raise SystemExit('OpenGrep findings inconsistent with successful exit')
+          else:
+              try:
+                  if errors or int(os.environ['SCANNER_EXIT']) != (1 if results else 0):
+                      raise ValueError('Analysis errors or unexpected scanner exit')
+                  root = Path.cwd().resolve()
+                  inventory = {}
+                  for entry in subprocess.check_output(['git', 'ls-files', '--stage', '-z']).split(b'\0'):
+                      if not entry:
+                          continue
+                      metadata, raw_path = entry.split(b'\t', 1)
+                      fields = metadata.decode('ascii').split()
+                      path = os.fsdecode(raw_path)
+                      if len(fields) != 3 or fields[2] != '0' or path in inventory:
+                          raise ValueError('Invalid or unmerged index inventory')
+                      inventory[path] = fields
+
+                  def tracked_bytes(path):
+                      path = literal_path(path)
+                      indexed = inventory.get(path)
+                      if not indexed or indexed[0] not in ('100644', '100755'):
+                          raise ValueError('Disposition source is not a regular tracked file')
+                      target = root
+                      for part in PurePosixPath(path).parts:
+                          target = target / part
+                          if target.is_symlink():
+                              raise ValueError('Disposition source has a symlink component')
+                      if not stat.S_ISREG(target.stat().st_mode) or not target.resolve().is_relative_to(root):
+                          raise ValueError('Disposition source is not a regular file inside checkout')
+                      content = target.read_bytes()
+                      if content != subprocess.check_output(['git', 'cat-file', 'blob', indexed[1]]):
+                          raise ValueError('Disposition source differs from the Git index')
+                      return content
+
+                  declaration = literal_path(declaration)
+                  if not declaration.endswith('.json'):
+                      raise ValueError('Reviewed findings must be a tracked JSON data file')
+                  document = read_json(tracked_bytes(declaration).decode('utf-8'))
+                  keys = {'schema_version', 'engine_version', 'source_path', 'files', 'findings'}
+                  if (not isinstance(document, dict) or set(document) != keys
+                          or type(document['schema_version']) is not int or document['schema_version'] != 1
+                          or document['engine_version'] != '1.33.1'
+                          or data.get('version') != document['engine_version']
+                          or document['source_path'] != os.environ['SCAN_SOURCE_PATH']
+                          or not isinstance(document['files'], list) or not document['files']
+                          or not isinstance(document['findings'], list) or not document['findings']):
+                      raise ValueError('Invalid reviewed-finding contract or scan identity')
+                  source_path = document['source_path']
+                  if source_path != '.':
+                      literal_path(source_path)
+                  sources = {}
+                  for item in document['files']:
+                      if not isinstance(item, dict) or set(item) != {'path', 'sha256'}:
+                          raise ValueError('Invalid reviewed source-file declaration')
+                      path = literal_path(item['path'])
+                      if (path in sources or (source_path != '.' and
+                                              not path.startswith(source_path + '/'))):
+                          raise ValueError('Duplicate or out-of-scope reviewed source')
+                      if hashlib.sha256(tracked_bytes(path)).hexdigest() != digest(item['sha256']):
+                          raise ValueError('Reviewed source bytes changed')
+                      sources[path] = item['sha256']
+                  scanned_paths = [literal_path(path) for path in scanned]
+                  if len(set(scanned_paths)) != len(scanned_paths) or set(scanned_paths) != set(sources):
+                      raise ValueError('Reviewed scanned-file inventory differs or is incomplete')
+                  reviewed = set()
+                  for item in document['findings']:
+                      keys = {'path', 'finding_sha256', 'reason', 'review_url'}
+                      if (not isinstance(item, dict) or set(item) != keys
+                              or not isinstance(item['reason'], str) or not item['reason'].strip()
+                              or not isinstance(item['review_url'], str)
+                              or not re.fullmatch(r'https://github\.com/[^/]+/[^/]+/(pull|issues)/[1-9][0-9]*#[^\s]+',
+                                                  item['review_url'])):
+                          raise ValueError('Invalid exact finding or missing independent review reference')
+                      key = (literal_path(item['path']), digest(item['finding_sha256']))
+                      if key[0] not in sources or key in reviewed:
+                          raise ValueError('Duplicate or unbound finding disposition')
+                      reviewed.add(key)
+                  observed = set()
+                  for item in results:
+                      if not isinstance(item, dict):
+                          raise ValueError('Invalid actual finding record')
+                      key = (literal_path(item.get('path')), fingerprint(item))
+                      if key in observed:
+                          raise ValueError('Duplicate actual finding record')
+                      observed.add(key)
+                  remaining = observed - reviewed
+                  print('OpenGrep reviewed not applicable: %s, undisposed: %s' %
+                        (len(observed & reviewed), len(remaining)))
+                  if remaining or reviewed - observed:
+                      raise ValueError('Unreviewed findings or stale disposition')
+              except (ValueError, OSError, UnicodeError, TypeError, subprocess.CalledProcessError) as exc:
+                  raise SystemExit('OpenGrep reviewed disposition rejected: ' + str(exc)) from exc
           PY
       - name: Run pinned Qodana Python supplement (advisory findings)
         uses: edithatogo/repository-standards/.github/actions/opengrep-qodana@d96a4678761f7170560a323cab8185a17e3c199c

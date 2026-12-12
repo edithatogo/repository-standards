@@ -8,6 +8,12 @@ on:
         options: [kilo, openrouter]
         default: kilo
         required: true
+      scenario:
+        description: Fixed arithmetic, JSON conflict, OpenRouter metadata, or Kilo Nemotron instant conflict
+        type: choice
+        options: [arithmetic, conflict, preflight, kilo-nemotron-instant]
+        default: arithmetic
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -35,21 +41,23 @@ jobs:
         if: inputs.provider == 'kilo'
         env:
           OPENROUTER_API_KEY: ''
+          CANARY_SCENARIO: ${{ inputs.scenario }}
           MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED: ${{ vars.MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED }}
         run: |
           set -euo pipefail
           umask 077
-          timeout --kill-after=5s 60s python scripts/free_inference_canary.py --provider kilo > "$RUNNER_TEMP/free-inference-canary.json"
+          timeout --kill-after=5s 60s python scripts/free_inference_canary.py --provider kilo --scenario "$CANARY_SCENARIO" > "$RUNNER_TEMP/free-inference-canary.json"
       - name: OpenRouter synthetic request with dedicated unfunded credential
         if: inputs.provider == 'openrouter'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CANARY_SCENARIO: ${{ inputs.scenario }}
           MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED: ${{ vars.MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED }}
           MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED: ${{ vars.MAINTENANCE_OPENROUTER_UNFUNDED_CONFIRMED }}
         run: |
           set -euo pipefail
           umask 077
-          timeout --kill-after=5s 60s python scripts/free_inference_canary.py --provider openrouter > "$RUNNER_TEMP/free-inference-canary.json"
+          timeout --kill-after=5s 60s python scripts/free_inference_canary.py --provider openrouter --scenario "$CANARY_SCENARIO" > "$RUNNER_TEMP/free-inference-canary.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

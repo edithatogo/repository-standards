@@ -49,6 +49,9 @@ if args[:1] == ['api']:
     elif parsed.path.endswith('/update-branch'):
         url = 'https://github.com/' + parsed.path[len('repos/'):].replace('/pulls/', '/pull/').removesuffix('/update-branch')
         assert args[args.index('-f') + 1] == 'expected_head_sha=' + scenario['prs'][url]['data']['headRefOid']
+        if scenario['prs'][url].get('head_at_update', scenario['prs'][url]['data']['headRefOid']) != scenario['prs'][url]['data']['headRefOid']:
+            print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=sys.stderr)
+            sys.exit(1)
         if scenario['prs'][url].get('mutation_error'):
             sys.exit(1)
     elif '/compare/' in parsed.path:
@@ -146,7 +149,9 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         cls.script = cls.step['run'].replace('${{ github.repository_owner }}', OWNER)
 
     def run_workflow(self, scenario, *, token='synthetic-fixture-token',
-                     apply=True, scope='', requested=False, rotation=0):
+                     apply=True, scope='', requested=False, rotation=0,
+                     pull_request='', expected_head='', mode=None, event=None,
+                     dispatch_inputs=None):
         with tempfile.TemporaryDirectory(prefix='auto-update-prs-test-') as directory:
             root = Path(directory)
             stub = root / 'gh'
@@ -155,14 +160,21 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             pause = root / 'sleep'
             pause.write_text('#!/bin/sh\nexit 0\n')
             pause.chmod(0o700)
+            event = event or ('workflow_dispatch' if requested or scope or pull_request
+                             or expected_head or dispatch_inputs is not None else 'schedule')
+            inputs = ({'repository': scope, 'pull_request': pull_request,
+                       'expected_head': expected_head, 'apply': str(requested).lower()}
+                      if dispatch_inputs is None else dispatch_inputs)
+            (root / 'event.json').write_text(json.dumps({'inputs': inputs}))
             env = {
                 'PATH': f'{root}:/usr/bin:/bin',
                 'LANG': 'C.UTF-8',
                 'GH_TOKEN': token,
                 'PR_OWNER': OWNER,
-                'PR_APPLY': str(apply).lower(),
-                'PR_SCOPE': scope,
                 'PR_APPLY_REQUESTED': str(requested).lower(),
+                'PR_UPDATE_MODE': ('apply' if apply else '') if mode is None else mode,
+                'GITHUB_EVENT_NAME': event,
+                'GITHUB_EVENT_PATH': str(root / 'event.json'),
                 'GITHUB_RUN_NUMBER': str(rotation),
                 'GITHUB_STEP_SUMMARY': str(root / 'summary.md'),
                 'RUNNER_TEMP': str(root),
@@ -189,6 +201,135 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
     def assert_success(self, result):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_canary_selects_one_pr_and_deduplicates_completed_listing(self):
+        for duplicate in (False, True):
+            scenario, urls = scenario_for([(REPO, {}, {}), (REPO, {}, {}),
+                                           (REPO, {'author': {'login': 'app/dependabot'}}, {})])
+            if duplicate:
+                scenario['pr_pages'][REPO].append([scenario['pr_pages'][REPO][0][1]])
+            with self.subTest(duplicate=duplicate):
+                result, calls, mutations, summary = self.run_workflow(
+                    scenario, mode='canary', requested=True, scope=REPO,
+                    pull_request='2', expected_head='a' * 40)
+                self.assert_success(result)
+                self.assertEqual(mutations, [['pr', 'update-branch', urls[1]]])
+                self.assertFalse(any(call[:3] in (['pr', 'view', urls[0]],
+                                                  ['pr', 'view', urls[2]]) for call in calls))
+                self.assertIn('Scope: single-PR', summary)
+                self.assertIn('| PRs discovered | 1 |', summary)
+
+    def test_canary_selection_and_head_are_required_before_any_api_call(self):
+        scenario, _ = scenario_for([(REPO, {}, {})])
+        changes = ({'scope': ''}, {'pull_request': ''}, {'expected_head': ''},
+                   {'pull_request': '0'}, {'pull_request': '01'}, {'pull_request': '-1'},
+                   {'pull_request': '1.0'}, {'pull_request': '1; echo private'},
+                   {'expected_head': 'f' * 39}, {'expected_head': 'F' * 40},
+                   {'scope': REPO + '\nprivate'}, {'mode': ''}, {'mode': 'unknown'})
+        for change in changes:
+            args = dict(mode='canary', requested=True, scope=REPO,
+                        pull_request='1', expected_head='a' * 40)
+            args.update(change)
+            with self.subTest(change=change):
+                result, calls, mutations, _ = self.run_workflow(scenario, **args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, [])
+                self.assertEqual(mutations, [])
+
+    def test_dispatch_selector_types_and_pairing_fail_closed(self):
+        scenario, _ = scenario_for([(REPO, {}, {})])
+        for inputs in ([], {'repository': None}, {'repository': 1}, {'pull_request': True},
+                       {'expected_head': []}, {'repository': 'x' * 257},
+                       {'pull_request': '1'}, {'expected_head': 'a' * 40}):
+            with self.subTest(inputs=inputs):
+                result, calls, mutations, _ = self.run_workflow(
+                    scenario, apply=False, event='workflow_dispatch', dispatch_inputs=inputs)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(calls, [])
+                self.assertEqual(mutations, [])
+
+    def test_selected_missing_or_draft_pr_never_falls_back_to_neighbor(self):
+        for missing in (False, True):
+            scenario, urls = scenario_for([(REPO, {}, {'listed_draft': True}), (REPO, {}, {})])
+            result, calls, mutations, summary = self.run_workflow(
+                scenario, mode='canary', requested=True, scope=REPO,
+                pull_request='99' if missing else '1', expected_head='a' * 40)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(mutations, [])
+            self.assertFalse(any(call[:2] == ['pr', 'view'] for call in calls))
+            self.assertIn('| PR inspections failed | 1 |', summary)
+
+    def test_expected_head_mismatch_and_native_race_never_retry_or_update_neighbor(self):
+        for changes, controls, attempts in (({'headRefOid': 'd' * 40}, {}, 0),
+                                            ({}, {'head_at_update': 'd' * 40}, 1)):
+            scenario, urls = scenario_for([(REPO, changes, controls), (REPO, {}, {})])
+            result, calls, mutations, summary = self.run_workflow(
+                scenario, mode='canary', requested=True, scope=REPO,
+                pull_request='1', expected_head='a' * 40)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(len(mutations), attempts)
+            self.assertFalse(any(call[:3] == ['pr', 'view', urls[1]] for call in calls))
+            self.assertIn('| Branch update requests accepted | 0 |', summary)
+            self.assertNotIn('PRIVATE-DETAIL-SENTINEL', result.stdout + result.stderr)
+
+    def test_canary_holds_bot_routes_without_atomic_expected_head(self):
+        for author in ('app/dependabot', 'app/renovate'):
+            scenario, _ = scenario_for([(REPO, {'author': {'login': author}}, {})])
+            result, _, mutations, summary = self.run_workflow(
+                scenario, mode='canary', requested=True, scope=REPO,
+                pull_request='1', expected_head='a' * 40)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(mutations, [])
+            self.assertIn('atomic expected-head', result.stdout)
+            self.assertIn('| PR operations failed | 1 |', summary)
+
+    def test_canary_requires_one_confirmed_native_update_not_skip_or_pending(self):
+        cases = (({'autoMergeRequest': None}, {}, 0),
+                 ({'isDraft': True}, {}, 0),
+                 ({'statusCheckRollup': [{'status': 'IN_PROGRESS'}]}, {}, 0),
+                 ({}, {'verified_head': 'a' * 40}, 1))
+        for changes, controls, accepted in cases:
+            with self.subTest(changes=changes, controls=controls):
+                scenario, _ = scenario_for([(REPO, changes, controls)])
+                result, _, mutations, summary = self.run_workflow(
+                    scenario, mode='canary', requested=True, scope=REPO,
+                    pull_request='1', expected_head='a' * 40)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(len(mutations), accepted)
+                self.assertIn('Canary qualification held', result.stdout)
+                self.assertIn(f'| Branch update requests accepted | {accepted} |', summary)
+                self.assertIn('| Branches updated (base ancestry observed) | 0 |', summary)
+                self.assertIn(f'| Accepted updates awaiting confirmation | {accepted} |', summary)
+
+    def test_scoped_dry_run_and_canary_schedule_never_write(self):
+        scenario, urls = scenario_for([(REPO, {}, {}), (REPO, {}, {})])
+        result, calls, mutations, summary = self.run_workflow(
+            scenario, apply=False, scope=REPO, pull_request='2')
+        self.assert_success(result)
+        self.assertEqual(mutations, [])
+        self.assertFalse(any(call[:3] == ['pr', 'view', urls[0]] for call in calls))
+        self.assertEqual(result.stdout.count('WOULD UPDATE'), 1)
+        self.assertIn('Mode: dry-run. Scope: single-PR', summary)
+        result, _, mutations, _ = self.run_workflow(scenario, mode='canary', event='schedule')
+        self.assert_success(result)
+        self.assertEqual(mutations, [])
+
+    def test_private_single_pr_scope_does_not_render_selector_or_head(self):
+        # Synthetic repository identity exercises private-selector redaction.
+        fixture_repo = f'{OWNER}/private-canary'
+        scenario, urls = scenario_for([(fixture_repo, {}, {})],
+                                      repositories=[repository(fixture_repo, True)])
+        result, _, mutations, summary = self.run_workflow(
+            scenario, mode='canary', requested=True, scope=fixture_repo,
+            pull_request='1', expected_head='a' * 40)
+        self.assert_success(result)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        rendered = result.stdout + result.stderr + summary
+        self.assertNotIn(fixture_repo, rendered)
+        self.assertNotIn('a' * 40, rendered)
+        self.assertNotIn('PRIVATE-DETAIL-SENTINEL', rendered)
+        for field in ('PR_SCOPE', 'PR_NUMBER', 'PR_EXPECTED_HEAD'):
+            self.assertNotIn(field, self.step['env'])
+
     def test_requested_schedule_and_credential_boundaries(self):
         workflow = self.workflow
         self.assertEqual(workflow['name'], 'Auto-Update PR Branches')
@@ -203,7 +344,9 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         self.assertIn('github.event.repository.default_branch', job['if'])
         self.assertIn('edithatogo/repository-standards', job['if'])
         self.assertEqual(workflow['on']['workflow_dispatch']['inputs']['apply']['default'], 'false')
-        self.assertIn('vars.PR_BRANCH_UPDATE_MODE', self.step['env']['PR_APPLY'])
+        self.assertIn('vars.PR_BRANCH_UPDATE_MODE', self.step['env']['PR_UPDATE_MODE'])
+        self.assertEqual(self.step['env']['PR_APPLY_REQUESTED'], '${{ inputs.apply == true }}')
+        self.assertIn('GITHUB_EVENT_PATH', self.script)
         self.assertEqual(self.step['env']['GH_TOKEN'], '${{ secrets.GH_PAT }}')
         self.assertNotIn('gh search', self.script)
         self.assertNotIn('--limit', self.script)
@@ -260,7 +403,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         ]
         scenario, urls = scenario_for([(REPO, change, {}) for change in changes] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
     def test_nonterminal_unknown_or_malformed_ci_is_skipped(self):
@@ -272,7 +415,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         scenario, urls = scenario_for(
             [(REPO, {'statusCheckRollup': check}, {}) for check in checks] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
     def test_terminal_checks_need_not_have_passed_to_update_the_branch(self):
@@ -290,7 +433,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                     for comments in (None, {}, ['unexpected'], [{'body': 1}], [{}])]
         scenario, urls = scenario_for([(REPO, change, {}) for change in changes] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
 
     def test_invalid_json_and_failed_inspection_continue_to_the_next_pr(self):
@@ -298,7 +441,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         controls += [{'view_error': True}]
         scenario, urls = scenario_for([(REPO, {}, control) for control in controls] + [(REPO, {}, {})])
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(mutations, [['pr', 'update-branch', urls[-1]]])
         self.assertIn('::warning::', result.stdout)
 
@@ -310,10 +453,21 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                             (REPO, {}, {})])
         scenario, urls = scenario_for(entries)
         result, _, mutations, _ = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(len(mutations), len(entries))
         self.assertEqual(mutations[-1], ['pr', 'update-branch', urls[-1]])
         self.assertIn('::warning::', result.stdout)
+
+    def test_failed_update_cannot_report_a_successful_run(self):
+        scenario, urls = scenario_for([(REPO, {}, {'mutation_error': True})])
+        result, _, mutations, summary = self.run_workflow(scenario)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(mutations, [['pr', 'update-branch', urls[0]]])
+        self.assertIn('complete=true', result.stdout)
+        self.assertIn('::error::', result.stdout)
+        self.assertIn('| Branch update requests accepted | 0 |', summary)
+        self.assertIn('| Branches updated (base ancestry observed) | 0 |', summary)
+        self.assertIn('| PR operations failed | 1 |', summary)
 
     def test_private_or_unknown_visibility_never_reveals_raw_cli_details(self):
         confidential = f'{OWNER}/confidential-repo'
@@ -375,7 +529,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         ]
         scenario, _ = scenario_for(entries)
         result, _, _, summary = self.run_workflow(scenario)
-        self.assert_success(result)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         rows = {}
         for line in summary.splitlines():
             cells = [cell.strip() for cell in line.strip().strip('|').split('|')]

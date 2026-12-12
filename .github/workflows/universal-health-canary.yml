@@ -7,7 +7,9 @@ on:
       - 'tests/test_universal_health.py'
       - 'tests/test_universal_health_gitlink.py'
       - 'tests/test_universal_health_markdown.py'
+      - 'tests/test_health_spelling_inventory.py'
       - 'scripts/health_immutable_markdown.py'
+      - 'scripts/health_spelling_inventory.py'
       - 'schemas/health-immutable-markdown.schema.json'
   workflow_dispatch:
 permissions:
@@ -48,6 +50,11 @@ jobs:
       - uses: ./.github/actions/universal-health
         with:
           working-directory: ${{ runner.temp }}/universal-health-fixture
+      - name: Qualify native spelling census and binary filename checking
+        shell: bash
+        run: |
+          HEALTH_TYPOS_BINARY="$(command -v typos)" PYTHONPATH=scripts \
+            python -m unittest discover -s tests -p test_health_spelling_inventory.py -v
       - name: Qualify the exact reviewed external gitlink boundary
         shell: bash
         run: |
@@ -117,7 +124,10 @@ jobs:
         shell: bash
         run: |
           fixture="$RUNNER_TEMP/universal-health-fixture"
-          printf '#!/usr/bin/env bash\nprintf "%%s\\n" $value\n' > "$fixture/verify.sh"
+          cat > "$fixture/verify.sh" <<'SH'
+          #!/usr/bin/env bash
+          printf "%s\n" $value
+          SH
           cd "$fixture"
           if bash "$GITHUB_WORKSPACE/.github/actions/universal-health/check.sh"; then
             echo 'invalid shell unexpectedly passed' >&2

@@ -265,3 +265,63 @@ gates, with their actual results and any capability limitations retained in the
 review packet. New publication review, current-head hosted checks and separate
 consumer-pin adoption with receiving checks are required. Existing failed Liquid
 jobs and the offline-image source-selection hold remain historical evidence.
+
+## Rare Venomics receipt-label review — 10 December 2026
+
+This bounded producer candidate starts from central main
+`fa7e62a63b4b703fd98df248b8c226c163ec709c`. Current open central
+candidates were inspected for overlapping privacy ownership. Its three paths
+are the exact reviewed-finding registry, the existing secret-scanner tests and
+this follow-through note. Scanner code, configuration, upstream default rules,
+runtime pins, report protection and the 128 KiB registry bound are unchanged.
+
+The failed [consumer run](https://github.com/edithatogo/rare-venomics/actions/runs/48498690478)
+used candidate `46f250de85e37b5834226ada1bef36b2eca0f317`.
+Its installed staged hook found eight matches; its PR-range privacy job found
+16 occurrences across the introducing commit and temporary merge checkout.
+The failed run remains failed. No previous source or execution receipt is
+rewritten or promoted by this change.
+
+A complete public clone at that candidate and tree
+`0ade04ea5818340a1be237f47e8e13cafa449046` contained 13 fetched
+public refs and 538 reachable commits. Actual full-history reproduction with
+the unchanged central wrapper and verified Gitleaks 8.30.1 found exactly eight
+identities, all in the introducing candidate. The registry adds those eight
+commit/path/rule/line/value-digest identities and preserves all 153 prior entries.
+The temporary PR-merge occurrences receive no admission by analogy.
+
+The two immutable JSON objects are a public evidence review and its structural
+checks. Their matched fields are categorical labels identifying which public
+receipt is being bound. The adjacent fields separately provide evidence paths,
+byte counts and SHA-256 values. Immutable source-line and paired-review links
+accompany every registry entry. A separate reviewer inspected all eight exact
+contexts and confirmed the nonsecret evidence-label role. Public visibility
+alone was not used as a credential-safety argument; no raw match or scanner
+report is published in this increment.
+
+Before/after replay on the unchanged public ref inventory reports
+**8 detected / 0 reviewed / 8 blocking**, then **8 / 8 / 0**. The
+wrapper's private report modes and removal were checked. This is a secret
+history result, not a current-source, staged, Presidio or full-CI pass.
+
+The new exact-registry regression failed before the eight additions, while its
+real-scanner behavioral companion already passed. After the additions, all
+43 secret-scanner tests pass with real Gitleaks and no skips. The invented
+receipt-label case proves exact acceptance, each of the five identity-axis
+mismatches, continued staged rejection and an additional unreviewed neighboring
+credential. No actual matched value enters the public test fixture.
+
+The unchanged-base one-command policy suite ran 2,120 tests on isolated
+hash-locked Python 3.15.2 tooling. It retained two failures and one error in
+the existing Unix-domain socket cases, plus 30 explicit capability skips.
+The candidate's complete command, source pins and actual outcomes are retained
+in its qualification handoff; no full-suite success is inferred from the
+focused secret tests. Current-head central hosted checks and independent source
+review remain publication gates.
+
+Consumer adoption is separate. Its source metadata needs an explicitly bound,
+reversible publication projection, while the original proof bytes remain in
+immutable history and the retained checkpoint. Its native history gate must
+use the qualified central wrapper with full reachable-history semantics; staged
+findings remain ineligible for reviewed-nonsecret admission. No consumer pin,
+native control or remote ref is changed by this producer candidate.

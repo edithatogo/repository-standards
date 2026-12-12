@@ -44,6 +44,16 @@ class ImmutableMarkdownTests(unittest.TestCase):
                 'fi\n'
             )
             executable.chmod(0o755)
+        # Scope stubs mirror the new native census response, not native spelling.
+        (self.bin / 'typos').write_text(
+            f'#!{sys.executable}\nimport json, os, sys\n'
+            'with open(os.environ["HEALTH_TEST_LOG"], "a") as stream:\n'
+            '    stream.write("typos\\t" + "\\t".join(sys.argv[1:]) + "\\n")\n'
+            'if "--files" in sys.argv:\n'
+            '    for path in sys.argv[1:]:\n'
+            '        if path.startswith("./"):\n'
+            '            print(json.dumps({"type": "file", "path": path}))\n'
+        )
 
     def write(self, path, content):
         target = self.root / path

@@ -160,3 +160,60 @@ Sources:
 [engine licence](https://github.com/opengrep/opengrep/blob/v1.33.1/LICENSE),
 [rule-archive licence](https://github.com/opengrep/opengrep-rules/blob/main/LICENSE),
 and [Semgrep rules terms](https://semgrep.dev/legal/rules-license/).
+
+## 10 December 2026: exact reviewed-finding disposition candidate
+
+The optional `reviewed_findings` workflow input names a tracked JSON data file.
+It qualifies an independently reviewed finding's applicability to exact source
+bytes. It does not disable a rule, change severity, rewrite source to avoid a
+match, or hide the raw finding count. Without the input, findings and scanner
+failures remain blocking as before.
+
+The version-one document contains only `schema_version`, `engine_version`,
+`source_path`, `files` and `findings`. The engine must be `1.33.1`, the report
+must identify that version, and the source path must equal the workflow input.
+Every `files` item contains an exact canonical relative `path` and lowercase
+`sha256`. Their set must equal the complete reported scanned-file census,
+without duplicate or omitted paths. This binds the selected scan scope; it
+is not an expansion to whole-repository or previously unscanned source.
+
+Every `findings` item contains `path`, `finding_sha256`, a nonempty `reason`,
+and a permalink to the independent GitHub review in `review_url`. The finding
+hash is SHA-256 over the UTF-8 canonical serialization of the complete native
+result object, with sorted keys, compact separators, non-ASCII characters
+preserved and nonfinite numbers rejected. The canonical settings are:
+
+```python
+json.dumps(result, sort_keys=True, separators=(",", ":"),
+           ensure_ascii=False, allow_nan=False).encode()
+```
+
+The declaration and all bound source files must be regular stage-zero tracked
+files, have no symlink components, and match both their current and Git-index
+bytes. The declaration permits no extra fields, duplicate keys, patterns or
+unbound findings. The complete scanned-file set and every source SHA-256 must
+match. An edited source, changed finding metadata, additional finding, stale
+unused disposition, omitted expected path, analysis error or unexpected
+scanner exit remains a failure. A review URL records the independent decision;
+the checker does not interpret it as an automatic authority or fetch its page.
+
+The log retains the actual scanned-file, raw-finding and analysis-error counts,
+then reports reviewed-not-applicable and undisposed counts separately. No raw
+registry finding or rule content is uploaded or copied into public evidence.
+The existing mutable registry, language/parser, skipped-file and redistribution
+limitations above remain. The separate Qodana supplement is unchanged.
+
+The motivating consumer case is two format-required Git object identity hashes
+whose source already declares nonsecurity use and independently checks payload
+size and SHA-256. The consumer's independent review binds its exact source and
+whole-finding identities. This is not a general SHA-1 exemption. Subsequent
+publisher changes require fresh scan and review before a replacement receipt.
+
+The pre-implementation acceptance control failed on the unchanged raw finding.
+The new tests cover exact acceptance with visible counts, changed current/index
+bytes, changed/added/removed findings, missing scan paths, scanner errors and
+unexpected exits, and stale/duplicate/untracked/unstaged declarations. The
+existing native-engine canary also scans an inert assignment marker, accepts
+only its exact reviewed result and rejects a changed result. No exploit or
+third-party target is used. Full current-source policy, actual hosted canary,
+independent review and protected receiving precede consumer adoption.

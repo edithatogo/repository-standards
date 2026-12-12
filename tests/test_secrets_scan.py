@@ -514,6 +514,40 @@ class ReviewedFindingTests(RepositoryCase):
 GITLEAKS_BINARY = os.environ.get("GITLEAKS_BINARY") or shutil.which("gitleaks")
 
 
+class PublishedReceiptReviewTests(unittest.TestCase):
+    def test_exact_receipt_label_identities_are_registered(self) -> None:
+        commit = "46f250de85e37b5834226ada1bef36b2eca0f317"
+        digests = (
+            "f81bdcf14cd6ac64d37fa7060cac7eb2deb3712eefc47cc93d9af5c85c586521",
+            "a93b6b2bcc6df3907a13427dc73d776df1cfad0a73c6b55068b01e55e3349975",
+            "9b59d997d109bc570b3594cdb944523232bc68e6b38b693bfe197b0c6a8e2263",
+            "cf4f1e86a58bb447aa733a701d2ac394254b76e7b776deb4f799080c9ff7c759",
+        )
+        paths = {
+            "research/qualification/baseb2-independent-structural-checks.json": (
+                165,
+                200,
+                207,
+                225,
+            ),
+            "research/qualification/pr198-active-plan-graph-independent-review-v2-2026-12-10.json": (
+                308,
+                343,
+                350,
+                368,
+            ),
+        }
+        expected = {
+            (commit, path, "generic-api-key", line, digest)
+            for path, lines in paths.items()
+            for line, digest in zip(lines, digests, strict=True)
+        }
+        actual = {
+            item for item in scanner.load_reviewed_findings() if item[0] == commit
+        }
+        self.assertEqual(actual, expected)
+
+
 @unittest.skipUnless(
     GITLEAKS_BINARY, "Verified Gitleaks binary not available; set GITLEAKS_BINARY"
 )
@@ -522,6 +556,112 @@ class GitleaksIntegrationTests(RepositoryCase):
     def synthetic_secret() -> str:
         # Construct a synthetic pattern only in temporary fixtures, never a credential.
         return "ghp_" + hashlib.sha256(b"synthetic-regression-canary").hexdigest()[:36]
+
+    def test_receipt_labels_keep_exact_mismatch_staged_and_neighbor_gates(self) -> None:
+        # Invented categorical labels; no production matched value enters a fixture.
+        labels = [
+            f"PR{900}_receiving",
+            f"T{99}_completion",
+            f"canonical_PR{901}",
+            f"PR{902}_main_receiving",
+        ]
+        document = {
+            "evidence": [
+                {"key": label, "path": f"receipt-{i}.json", "bytes": 7}
+                for i, label in enumerate(labels)
+            ]
+        }
+        body = json.dumps(document, indent=2) + "\n"
+        names = ("review.json", "structural-checks.json")
+        for name in names:
+            (self.root / name).write_text(body)
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "Invented evidence labels")
+        commit = self.git("rev-parse", "HEAD")
+        entries = [
+            {
+                "commit": commit,
+                "path": name,
+                "rule_id": "generic-api-key",
+                "line": next(
+                    i
+                    for i, line in enumerate(body.splitlines(), 1)
+                    if json.dumps(label) in line
+                ),
+                "value_sha256": hashlib.sha256(label.encode()).hexdigest(),
+                "reason": "Invented receipt-label fixture used only in a temporary test repository.",
+                "evidence_urls": [
+                    "https://github.com/example/project/commit/" + commit
+                ],
+            }
+            for name in names
+            for label in labels
+        ]
+        registry = self.directory / "receipt-reviews.json"
+
+        def scan_with(entries, *, staged=False):
+            registry.write_text(json.dumps({"schema_version": 1, "findings": entries}))
+            with patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", registry):
+                return self.scan(
+                    binary=GITLEAKS_BINARY,
+                    **({"staged": True} if staged else {"full_history": True}),
+                )
+
+        code, summary = scan_with([])
+        self.assertEqual(
+            (code, summary["detected_finding_count"], summary["finding_count"]),
+            (1, 8, 8),
+        )
+        code, summary = scan_with(entries)
+        self.assertEqual(
+            (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+            (0, 8, 0),
+        )
+        for field, replacement in (
+            ("commit", "f" * 40),
+            ("path", "other.json"),
+            ("rule_id", "github-pat"),
+            ("line", 999),
+            ("value_sha256", "0" * 64),
+        ):
+            with self.subTest(mismatched_field=field):
+                changed = [dict(entry) for entry in entries]
+                changed[0][field] = replacement
+                code, summary = scan_with(changed)
+                self.assertEqual(
+                    (
+                        code,
+                        summary["reviewed_nonsecret_count"],
+                        summary["finding_count"],
+                    ),
+                    (1, 7, 1),
+                )
+        self.git("reset", "--soft", self.base)
+        code, summary = scan_with(entries, staged=True)
+        self.assertEqual(
+            (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+            (1, 0, 8),
+        )
+        self.git("reset", "--hard", commit)
+        (self.root / "neighbor.txt").write_text(
+            "api_key = "
+            + hashlib.sha256(b"unreviewed-neighbor-fixture").hexdigest()
+            + "\n"
+        )
+        self.git("add", "neighbor.txt")
+        self.git("commit", "--quiet", "-m", "Unreviewed neighboring fixture")
+        code, summary = scan_with(entries)
+        self.assertEqual(
+            (
+                code,
+                summary["detected_finding_count"],
+                summary["reviewed_nonsecret_count"],
+                summary["finding_count"],
+            ),
+            (1, 9, 8, 1),
+        )
+        for label in labels:
+            self.assertNotIn(label, json.dumps(summary))
 
     def test_offline_mount_scans_history_across_owner_boundary(self) -> None:
         root = self.root.resolve()
