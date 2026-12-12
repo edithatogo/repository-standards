@@ -9,6 +9,85 @@ This assessment corrects a July registry classification. It does not activate
 settings, implement a new collector, or complete the separate [UMTHESIS document programme][contract]. The existing
 `typesetting-template` archetype and `typst` profile are retained.
 
+## Receiving reconciliation — 12 December 2026
+
+The bounded Typst adapter has been merged and has a retained receiving receipt.
+The adapter paragraph in the 15 November scope update below describes the
+earlier PR #30 bundle; it is not the current merged-state assessment. The full
+document programme and the LaTeX adapter retain their separate acceptance gates.
+
+[Consumer PR #32][typst-pr32-dec12] merged as
+`5912cd6fd07f7c73fe75f7ab07fa05bde5adaaa6` on 15 November 2026. Its
+[immutable receiving receipt][typst-receipt32-dec12] is 92,386 bytes with SHA-256
+`45d25eec449eec316b57c26cf6c57bde2246e3cab6451ad3a35143879c071f48`.
+It records source `9deb49df13f89ee42a4dd2063e9e2bb71807ccdb` and receiving main
+with the same tree, `2005ddb6d3712ae4075ee9f54ce575fd5060f9ec`.
+
+A read-only check on 12 December retrieved those exact receipt bytes and
+independently confirmed the retained [receiving check runs][typst-checks32-dec12]:
+eleven completed successfully under GitHub Actions app 15368. Dependency review
+and Extended property corpus were the two expected skips. The actual
+[commit status][typst-status32-dec12] also retains successful `codecov/patch`
+status `58945496720`, created by `codecov[bot]`. It reports coverage unaffected;
+no numerical receiving diff percentage is inferred.
+
+The retained receipt records `make verify`, 127 contract methods, 103 maintenance
+methods, 640 generated property cases and 199 bounded regression cases. The
+199 comprise 162 renderer cases, 16 native-evidence cases and 21 adapter cases.
+These include intended rejections and unsupported cases. The adapter subset has
+seven rendered outputs, nine intended rejections and five explicitly unsupported
+cases; its shared contract acceptance is **blocked**. The receipt leaves the
+shared matter-order oracle absent, LaTeX execution unexecuted and institutional
+approval unverified. Its six-helper coverage result is revision-specific:
+1,093/1,152 statements and 532/580 branches, 93.82217090069284% combined, with
+zero excluded lines. It does not measure Typst layout or whole-repository
+correctness.
+
+[Consumer PR #36][typst-pr36-dec12] subsequently merged the source-bound receipt
+foundation as `861a644f8d1e8ede866b213d32f70fdefde5bbe4`. Merge and ancestry
+are established; this correction does not supply fresh native execution or
+receiving qualification for PR #36 or later main. [Consumer #22][consumer-evidence]
+remains open for the remaining evidence and full document acceptance requirements.
+
+The observed consumer main is
+`0f134304e93a3d11b28d61dd8f4eeddeef990543`. Its
+[coverage configuration][typst-coveragerc-dec12] and
+[Codecov component paths][typst-codecov-dec12] agree on ten Python helpers under
+`scripts/`: `preflight.py`, `validate_template.py`, `check_repository_policy.py`,
+`thesis_contract.py`, `typst_contract_adapter.py`, `native_evidence.py`,
+`package_template.py`, `submission_policy.py`, `replay_build.py` and
+`requirement_evidence.py`. The configured 80% thresholds are unchanged. Both
+[PR #32 receiving main][typst-ancestry32-dec12] and
+[PR #36 receiving main][typst-ancestry36-dec12] are ancestors of that observed
+revision. This is a current source inventory, not a new ten-helper coverage
+measurement. The historical three-, four- and six-helper percentages retain
+their original revisions and denominators.
+
+The registry's `evidence_revision` remains
+`402dec742a80278cd239554b929092e75724c1e6`, the qualified four-helper receiving
+revision already described below. This correction does not promote that pin to
+the latest consumer main. It adds no collector, settings change, provider
+activation, release qualification or approval requirement. Published-artifact
+supply-chain applicability, full shared-contract acceptance, LaTeX execution and
+the existing institutional, accessibility and replay gates remain separately
+owned. Central #5 and consumer #22 remain open.
+
+The December check received the immutable JSON and rechecked GitHub merge,
+ancestry, check-run and status objects. It did not redownload the historical
+native artifact archives, recompute coverage or rerun the compiler. Detailed
+native counts above are attributed to the retained receiving receipt; they are
+not a new execution claim for the December consumer source.
+
+[typst-pr32-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/pull/32
+[typst-receipt32-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/blob/59b37dbb030724d80cfa17ce2ab66be6400b251b/docs/maintenance/umthesis-20261115/adapter-native-receiving-5912cd6.json
+[typst-checks32-dec12]: https://api.github.com/repos/edithatogo/unimelb-thesis-template-typst/commits/5912cd6fd07f7c73fe75f7ab07fa05bde5adaaa6/check-runs?per_page=100
+[typst-status32-dec12]: https://api.github.com/repos/edithatogo/unimelb-thesis-template-typst/commits/5912cd6fd07f7c73fe75f7ab07fa05bde5adaaa6/statuses?per_page=100
+[typst-pr36-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/pull/36
+[typst-coveragerc-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/blob/0f134304e93a3d11b28d61dd8f4eeddeef990543/.coveragerc
+[typst-codecov-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/blob/0f134304e93a3d11b28d61dd8f4eeddeef990543/codecov.yml
+[typst-ancestry32-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/compare/5912cd6fd07f7c73fe75f7ab07fa05bde5adaaa6...0f134304e93a3d11b28d61dd8f4eeddeef990543
+[typst-ancestry36-dec12]: https://github.com/edithatogo/unimelb-thesis-template-typst/compare/861a644f8d1e8ede866b213d32f70fdefde5bbe4...0f134304e93a3d11b28d61dd8f4eeddeef990543
+
 ## Contract validator scope update — 15 November 2026
 
 [Consumer PR #28](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/28)
