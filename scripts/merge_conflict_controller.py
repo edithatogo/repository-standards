@@ -7,9 +7,12 @@ work. This module prepares proposals; it never grants a remote write or a merge.
 import hashlib
 import json
 import re
+from datetime import datetime
 
 
-SCHEMA = 1
+SCHEMA = 1  # Default creation and legacy publication remain schema 1.
+CONTINUATION_SCHEMA = 2
+MAX_CHECKPOINT_REPOSITORIES = 1000
 MAX_PASSES = 3
 MAX_ATTEMPTS = 2
 MAX_ITEMS = 10000
@@ -124,11 +127,81 @@ def empty_state():
     return {'schema_version': SCHEMA, 'items': {}}
 
 
+def _checkpoint_ref(value):
+    return (type(value) is str
+            and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._/-]{0,254}', value) is not None
+            and '..' not in value and not value.endswith(('.', '/'))
+            and all(part and not part.startswith('.') and not part.endswith('.lock')
+                    for part in value.split('/')))
+
+
+def validate_continuation(value):
+    """Validate a populated public-subject checkpoint, not its provenance.
+
+    The reader can preserve this format. Live inventory/ref revalidation,
+    checkpoint construction and schema-changing publication are separate gates.
+    """
+    if (type(value) is not dict
+            or set(value) != {'collector_sha256', 'policy_sha256', 'last_repository_id', 'repositories'}
+            or any(type(value[key]) is not str or not re.fullmatch(r'[0-9a-f]{64}', value[key])
+                   for key in ('collector_sha256', 'policy_sha256'))
+            or type(value['last_repository_id']) is not int
+            or not 1 <= value['last_repository_id'] < 2**63
+            or type(value['repositories']) is not list
+            or not 1 <= len(value['repositories']) <= MAX_CHECKPOINT_REPOSITORIES):
+        raise ControllerError('invalid_continuation')
+    ids, names = set(), set()
+    for row in value['repositories']:
+        if (type(row) is not dict
+                or set(row) != {'repository_id', 'repository', 'inventory_sha256',
+                                'observed_at', 'last_subject'}
+                or type(row['repository_id']) is not int
+                or not 1 <= row['repository_id'] < 2**63
+                or row['repository_id'] in ids
+                or type(row['inventory_sha256']) is not str
+                or not re.fullmatch(r'[0-9a-f]{64}', row['inventory_sha256'])
+                or type(row['observed_at']) is not str
+                or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z',
+                                    row['observed_at'])):
+            raise ControllerError('invalid_continuation')
+        name = require_repo(row['repository']).casefold()
+        if name.split('/')[0] != 'edithatogo' or name in names:
+            raise ControllerError('invalid_continuation')
+        try:
+            datetime.strptime(row['observed_at'], '%Y-%m-%dT%H:%M:%SZ')
+        except ValueError:
+            raise ControllerError('invalid_continuation') from None
+        subject = row['last_subject']
+        if (type(subject) is not dict
+                or set(subject) != {'kind', 'number', 'ref', 'head_sha', 'base_ref', 'base_sha'}
+                or subject['kind'] not in ('branch', 'pr')
+                or not _checkpoint_ref(subject['ref'])):
+            raise ControllerError('invalid_continuation')
+        require_sha(subject['head_sha'])
+        if subject['kind'] == 'pr':
+            if (type(subject['number']) is not int or not 1 <= subject['number'] < 2**63
+                    or not _checkpoint_ref(subject['base_ref'])):
+                raise ControllerError('invalid_continuation')
+            require_sha(subject['base_sha'])
+        elif any(subject[key] is not None for key in ('number', 'base_ref', 'base_sha')):
+            raise ControllerError('invalid_continuation')
+        ids.add(row['repository_id'])
+        names.add(name)
+    if value['last_repository_id'] not in ids:
+        raise ControllerError('invalid_continuation')
+    return value
+
+
 def validate_state(value):
-    if (type(value) is not dict or set(value) != {'schema_version', 'items'}
-            or value['schema_version'] != SCHEMA or type(value['items']) is not dict
-            or len(value['items']) > MAX_ITEMS):
+    if (type(value) is not dict or type(value.get('schema_version')) is not int
+            or value['schema_version'] not in (SCHEMA, CONTINUATION_SCHEMA)
+            or set(value) != ({'schema_version', 'items', 'continuation'}
+                              if value['schema_version'] == CONTINUATION_SCHEMA
+                              else {'schema_version', 'items'})
+            or type(value['items']) is not dict or len(value['items']) > MAX_ITEMS):
         raise ControllerError('invalid_queue')
+    if value['schema_version'] == CONTINUATION_SCHEMA:
+        validate_continuation(value['continuation'])
     for key, item in value['items'].items():
         required = {'snapshot', 'status', 'reason', 'attempts', 'fingerprints', 'policy_sha256'}
         if (type(key) is not str or not re.fullmatch(r'[0-9a-f]{64}', key)
