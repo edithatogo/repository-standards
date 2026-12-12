@@ -1,0 +1,53 @@
+{
+  "scope": "Conductor installation and central schema tooling",
+  "observed_on": "2026-12-13",
+  "timezone": "Australia/Brisbane",
+  "conductor": {
+    "version": "0.4.1",
+    "commit": "7a5c560a4fdf5297be58594cc37527eb12790272",
+    "native_cli": "0.73.0",
+    "extension_link": "enabled_user_and_workspace",
+    "commands_parsed": 6,
+    "model_inference_performed": false
+  },
+  "python": "3.15.2",
+  "dependencies": {
+    "fastjsonschema": "2.22.3",
+    "PyYAML": "6.0.4",
+    "packaging": "26.4",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "primary_sources": [
+    "https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1",
+    "https://www.npmjs.com/package/@google/gemini-cli/v/0.73.0",
+    "https://pypi.org/project/fastjsonschema/2.22.3/",
+    "https://pypi.org/project/PyYAML/6.0.4/"
+  ],
+  "validation": {
+    "conductor_behavioral_tests": {
+      "passed": 8
+    },
+    "generator_behavioral_tests": {
+      "passed": 7
+    },
+    "schema_acceptance_tests": {
+      "passed": 4
+    },
+    "generated_python": {
+      "conductor": "passed",
+      "native_make_verify": "passed",
+      "package_identity": "preserved",
+      "application_behavior": "starter_only"
+    },
+    "complete_local_policy_suite": {
+      "status": "not_passed",
+      "executed": 2345,
+      "failures_at_first_run": 33,
+      "errors_at_first_run": 1,
+      "skips_at_first_run": 52,
+      "reconciliation": "Workflow-hold comparator failures resolved by leaving the unrelated policy job unchanged and creating a separate Conductor job; all10 focused hold tests pass. Three existing Unix-socket cases remain unavailable in this execution environment (EPERM), reproduced separately. Full hosted suite is still required."
+    }
+  },
+  "receiving_main_verified": false
+}

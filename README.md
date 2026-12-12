@@ -4,6 +4,15 @@
 
 Executable CI/CD, security, dependency-management, coverage, release, research-governance, and solo-maintainer standards for the `edithatogo` repository estate.
 
+## Agentic development
+
+The default development model is one maintainer working primarily through coding agents.
+Use the [agentic development workflow](docs/agentic-development.md), the
+[pinned Conductor installation](tooling/conductor-lock.json) and the
+[template consolidation track](conductor/tracks/template_consolidation_20261212/index.md).
+Material changes carry executable acceptance evidence and receive through automated
+checks and independent agent review, with zero mandatory human approvals.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.

@@ -3,6 +3,7 @@
 - [Work-package contracts and rare-venomics receiving pilot](tracks/work-packages-20261210/index.md)
 
 - [Product](product.md)
+- [Product guidelines](product-guidelines.md)
 - [Technology](tech-stack.md)
 - [Workflow](workflow.md)
 - [Frontier roadmap (2026-11-13)](frontier-roadmap-20261113.md)

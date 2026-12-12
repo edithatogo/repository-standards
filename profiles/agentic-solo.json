@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "development_model": "agentic_single_maintainer",
+  "mandatory_human_approvals": 0,
+  "context_authority": "AGENTS.md",
+  "planning": "conductor/index.md",
+  "material_changes_require": [
+    "bounded_task_and_owned_paths",
+    "observable_acceptance_criteria",
+    "appropriate_behavioral_validation",
+    "independent_agent_review_for_material_behavior_or_security_changes",
+    "exact_head_hosted_checks",
+    "receiving_main_verification",
+    "reconciled_track_and_issue_state"
+  ],
+  "implementation": {
+    "one_writer_per_overlapping_path": true,
+    "reuse_qualified_tools_before_custom_code": true,
+    "preserve_existing_user_authority": true,
+    "automatic_second_human_reviewer": false,
+    "model_review_overrides_failed_checks": false,
+    "unbounded_repair_loops": false,
+    "new_paid_services_automatically_enabled": false
+  },
+  "dependency_updates": {
+    "owner": "renovate",
+    "primary_source_version_evidence": true,
+    "lockfiles_required_when_supported": true,
+    "native_receiving_validation_required": true,
+    "latest_version_implies_best_choice": false
+  }
+}

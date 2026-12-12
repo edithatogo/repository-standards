@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/template-solo-docs",
+  "commit": "3dbed4bac5dbc7a2ec33b0421acfaff70573c6d3",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "62f573900617c8137e30c92bcb2dc061ab1cf760"
+    },
+    {
+      "path": ".github/community-bootstrap.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7ee6f379b7c873280beedc322261f4408253da3"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c8292f1c0144d2a7b27a93cbbb56b7fbe84b9900"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4d00f7cca283be86abc249d1ef281237c878431a"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "54d186d9773b1b0a2169b254d1a30c7c275314e3"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "30083a712b63042cfdd66243587e5269478e664a"
+    },
+    {
+      "path": ".markdownlint-cli2.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ad86d72cb0f8e2910a9c3643f4820027ba99e5fa"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6c798d5f0879add1043d6e084a4424ba6cdbfb74"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "77a4c5665d8593424ebf3ff43a75375ab7364998"
+    },
+    {
+      "path": "BOOTSTRAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f5d8cd34953b9d6edc0d1da3376cad2dbf424f79"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a8b9ee05991af77a7d256c4f63bc30fccc96dd36"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "82b93f7d123fda251c9c31bdcf98ea82351c8e28"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "316137e7c24a585d2ddcde33704bf56ac04979e4"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "83af0a43edb61a9b08378c7677c416ba23d76bb5"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "97972702a6ada8517becb409061f83c754bd957a"
+    },
+    {
+      "path": "docs/index.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "25f8d456418b555cb9ee864a8ebbfd908b96e3ee"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fee27cb08ffe7bc02331500f4569c02fd2d24444"
+    }
+  ],
+  "source_pr_disposition": "ordinary_received_offline_draft_superseded_by_owner_authority",
+  "licence_file": "LICENSE"
+}

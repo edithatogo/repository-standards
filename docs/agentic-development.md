@@ -1,0 +1,84 @@
+# Development with coding agents and one maintainer
+
+The default user of this repository is a maintainer delegating implementation to
+coding agents. The [agentic profile](../profiles/agentic-solo.json) extends the
+existing zero-human-approval archetype contract. Stable automated checks and
+independent agent review of material changes support the maintainer's decisions.
+No second person or CODEOWNERS approval is a prerequisite.
+
+## Working loop
+
+1. Read `AGENTS.md`, the Conductor index and the relevant product context.
+2. For material work, record scope, owned paths, acceptance criteria and any
+   existing authorization in one coherent track. Reuse an open track where it
+   already owns the capability. Simple corrections need proportionate evidence.
+3. Implement in an isolated branch. Parallel agents may investigate and review;
+   give overlapping edits one owner. Reuse existing tools and contracts.
+4. Reproduce the relevant failure, fix it and run the appropriate native checks.
+   Test consequential behavior, not a restatement of the implementation.
+5. Review the diff and evidence independently. Receive only the reviewed head
+   after applicable hosted checks pass. Then verify the receiving main branch.
+6. Reconcile the track, related issue and remaining limitations. A repair loop
+   must have a scope and stopping condition; it must not create new authority.
+
+The owner's existing instruction can authorize implementation and reception.
+Routine steps do not require repeated confirmation. Repository retirement,
+visibility, publication and paid/provider changes need applicable authority and
+their concrete acceptance evidence. A model's recommendation cannot override a
+failed check or expand permissions.
+
+## Installed Conductor
+
+The official [Conductor release](https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1)
+is retained as an immutable submodule. Existing project context remains the
+authority. The [lock](../tooling/conductor-lock.json) records the release and
+commit. No copy of upstream prompts is maintained here.
+
+```sh
+git submodule update --init .repo-tools/conductor
+python3.15 scripts/conductor_runtime.py check --track template_consolidation_20261212
+python3.15 scripts/conductor_runtime.py status --track template_consolidation_20261212
+python3.15 scripts/conductor_runtime.py prompt implement
+```
+
+The `prompt` command exposes the same pinned protocol to agents that do not run
+Gemini CLI. Follow the repository's existing workflow and user authorization.
+Use the local `.repo-tools/conductor/templates/` when resolving upstream setup
+templates outside a native Gemini extension installation. Do not rerun setup
+over established project context.
+
+For native Gemini command discovery, install the locked CLI and link the pinned
+extension from the repository root:
+
+```sh
+npm ci --prefix tooling/conductor-cli
+tooling/conductor-cli/node_modules/.bin/gemini extensions link "$PWD/.repo-tools/conductor" --consent
+tooling/conductor-cli/node_modules/.bin/gemini extensions list
+```
+
+The link is registered in the current user's Gemini installation and follows
+this checkout; it is not an estate-wide deployment. The command set is
+`/conductor:setup`, `newTrack`, `implement`, `status`, `review` and `revert`.
+The extension check validates the pinned checkout, six readable command prompts,
+context links and the selected track. It does not prove model quality, grant
+provider credentials or perform inference.
+
+## Current practice and tool selection
+
+Conductor provides durable specification and task context; Git remains the
+history authority. Native compiler, formatter, unit, property and contract checks
+provide evidence appropriate to each language. Renovate is the single dependency
+update owner; retain locks and immutable CI references, and test changed versions
+in the receiving environment.
+
+Use the latest stable version when it is compatible and passes the actual
+repository's checks. Preserve an older compatibility target when that target is
+part of the product contract. A release number is evidence of freshness, not
+proof of state-of-the-art performance. Claims of superiority need a relevant
+comparison, including correctness, operating cost and failure behavior. No
+agent model or orchestration framework is declared best by this consolidation.
+
+Publication profiles retain author, rights, citation and submission decisions.
+Readability metrics are editorial evidence; they do not establish scientific
+quality or permit publication. Thesis-specific runtime belongs in its maintained
+thesis repository rather than being duplicated into generic standards.

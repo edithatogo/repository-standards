@@ -6,14 +6,14 @@
 - [x] Receive eleven ordinary PRs in the seven public code starters; record exact commits.
 - [~] Repair and receive remaining paper and thesis source PRs with native checks.
 - [!] Receive two private code donors after GitHub's account billing restriction is resolved.
-- [~] Transfer unfinished offline requirements before closing authorized superseded donor drafts.
+- [x] Publish the offline handoff and close all seven code-starter donor drafts as expressly superseded; source PR lists were rechecked empty.
 
 ## Receiving implementation
 
-- [~] Install official pinned Conductor commands and qualify context, metadata and discovery.
-- [ ] Establish the agentic sole-maintainer profile and documented development workflow.
-- [ ] Import eligible final source snapshots with licences and provenance.
-- [ ] Make starter creation non-overwriting, reproducible and verifiable.
+- [x] Install official pinned Conductor commands; native CLI registration, six command prompts and context validation passed locally. Hosted reception remains below.
+- [x] Establish the agentic sole-maintainer profile and documented development workflow.
+- [~] Import eligible final source snapshots with licences and provenance; seven code starters received into the candidate.
+- [x] Implement non-overwriting starter creation, locked Conductor initialization and seven behavioral checks. Actual generated Python installation/build passed.
 - [ ] Install current qualified dependencies and build/test generated projects.
 - [ ] Receive paper tooling and catalogue publication-specific successors.
 

@@ -19,3 +19,5 @@ The central repository receives general starters and reusable paper tooling.
 The existing `unimelb-thesis-template-typst` repository receives its related
 LaTeX and Quarto thesis work, preserving publication/package identity. Private
 source evidence remains private; only cleared material may enter this repository.
+
+- [Runtime and local qualification](runtime-qualification.json)
