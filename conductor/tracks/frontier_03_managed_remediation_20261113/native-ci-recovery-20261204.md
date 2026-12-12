@@ -513,3 +513,82 @@ separate source gate. Arbitrary churn of the cursor's own identity, live state
 publication, estate scheduling, run-page continuation, full applicable-check
 coverage and verified consumer repair remain unqualified. The existing #24
 transaction owner and fyi-cli owner holds remain in place; no duplicate lane.
+
+
+## 12 December — explicit continuation-publication qualification
+
+Owner: the existing F03/#192 Repository Standards ChatGPT integrator. This is
+one follow-up capability after received #421, based on current main
+`ea335c0cead1a710bd6696f468538c7509ad277c`. The current ownership inspection
+found no open or overlapping PR. Preserve the received F01, document-alignment
+and Colab work. The existing #192 readiness block carries mutable source,
+review, native-check and receiving receipts; older statements above are history.
+
+### Operation and boundaries
+
+`QueueStore.publish_continuation(observation, expected_head=...,
+reader_revision=..., enabled=False)` is an explicit metadata operation on the
+existing `automation/merge-conflicts-state` branch and sole `queue.json` leaf.
+It has no workflow or CLI caller. Its explicit trusted-call opt-in and required
+reader revision are preconditions, not live activation or operational authority.
+The required compatible-reader rollback floor is received #420:
+`d57861252f8256be16912dc27f4cf7c63f13203c`. Recording that revision in the commit
+and receipt does not prove every deployed reader meets the floor.
+
+The operation requires a successfully loaded existing queue and retains its
+canonical state privately. It builds the candidate from that snapshot, preserving
+all conflict items, charged attempts, fingerprints, prepared results and history.
+The collector emits the exact input-continuation digest and last attempted typed
+subject. Its pure validator binds the proposal to current collector/helper bytes,
+complete inventory, the selected repository and actual attempt evidence. Other
+repository rows are preserved, timestamps cannot regress, and changed progress
+must match the continuation consumed by the collection. Old-policy rows cannot
+be silently relabelled. Held attempts may advance scheduling; deferred or
+unattempted subjects may not. No checkpoint carries CI acceptance.
+
+Before object creation, the operation rechecks public/owned/enabled repository
+metadata and the expected queue ref, including for an idempotent no-op. A changed
+state creates a child of the loaded head, verifies its exact tree, parent and
+reader-floor message, then uses the existing non-force ref publication. This is
+the existing fast-forward fence plus preflight/readback, not a claim of a new
+provider expected-old-OID transaction. The strict immutable reader verifies the
+receiving state, followed by another exact ref read. Ambiguous publication or
+readback clears cached state and requires a fresh load; mutations are not retried.
+
+Ordinary `save()` keeps its promotion/replacement/downgrade refusal and schema-1
+default creation. Its existing mutation path is shared without enabling the new
+operation. No permissions, workflows, triggers, runtime flags, consumer writes,
+models, releases or merge gates change. The #24 consumer transaction remains
+separately owned and held.
+
+### Local qualification and remaining gates
+
+The new tests use a temporary bare Git repository with immutable Git objects,
+real parent relationships and non-force ref behavior behind fixed queue API
+endpoints. Separate credential-free Python 3.15.2 processes block networking,
+load the queue, invoke the actual publication method and reload the published
+ref. The driver does not hand-install candidate JSON between executions.
+
+The stable-inventory case must reach all thirteen subjects across two independent
+executions. Additional cases cover a fresh-process idempotent replay, stale PR
+head/base invalidation, another child winning after preflight, provider refusal,
+corrupt receiving bytes, malformed object identities, altered caller items,
+unrelated repository preservation, stale input and time rejection, deferred
+versus held cursor eligibility, private/oversized state and ordinary-writer
+compatibility. These are offline metadata-publication proofs. They do not claim
+hosted permissions, live queue persistence, estate-wide fairness, complete
+within-head run pagination or autonomous consumer repair.
+
+Independent review reproduced a receipt defect on the no-change path: malformed
+or unexpected parent metadata could be returned without a mutation. A new
+regression failed for invalid parent SHA, zero parents and multiple parents.
+Receiving validation now requires one well-formed parent and a string commit
+message on both changed and idempotent paths before returning a parent receipt.
+Unknown receiving metadata still clears the cache and requires a fresh load.
+
+Fresh native CI and independent implementation review must bind the published
+candidate and current base. Live commissioning still requires active-reader and
+rollback-floor admission plus its own hosted publication/resume receipt through
+the existing schedule. Keep dispatch, merges and broader rollout off. Exact
+source/test results and the next non-overlapping decision remain in
+[#192](https://github.com/edithatogo/repository-standards/issues/192).

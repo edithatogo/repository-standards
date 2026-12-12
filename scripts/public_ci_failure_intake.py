@@ -100,6 +100,59 @@ def valid_checkpoint_time(value):
     return True
 
 
+def publication_continuation(observation, previous):
+    """Validate an in-process collector proposal, not an uploaded authority claim.
+
+    The explicit QueueStore operation owns its opt-in, loaded state and ref
+    fence. An observation cannot authorize a write or replace conflict items.
+    """
+    flags = ('write_authorized', 'rerun_authorized', 'merge_authorized',
+             'repair_verified', 'all_checks_green_verified', 'continuation_write_authorized')
+    if (type(observation) is not dict or observation.get('state') != 'observed'
+            or observation.get('repository_state') != 'enabled'
+            or observation.get('enumeration_complete') is not True
+            or observation.get('continuation_scope') != 'subject_attempts_only'
+            or any(observation.get(flag) is not False for flag in flags)):
+        raise ControllerError('checkpoint_observation_required')
+    proposal = validate_continuation(observation.get('continuation_proposal'))
+    identity = checkpoint_identity()
+    if any(proposal[key] != value for key, value in identity.items()):
+        raise ControllerError('checkpoint_source_identity_mismatch')
+    if previous is not None:
+        validate_continuation(previous)
+        if any(previous[key] != value for key, value in identity.items()):
+            raise ControllerError('checkpoint_source_identity_mismatch')
+    # A replay of the already stored value is idempotent. Any change must bind
+    # the precise continuation that this collector execution actually consumed.
+    if (proposal != previous
+            and observation.get('continuation_input_sha256') != digest(previous)):
+        raise ControllerError('checkpoint_input_changed')
+    selected = next(row for row in proposal['repositories']
+                    if row['repository_id'] == proposal['last_repository_id'])
+    if (selected['repository_id'] != observation.get('repository_id')
+            or selected['repository'] != observation.get('repository')):
+        raise ControllerError('checkpoint_repository_mismatch')
+    previous_rows = {row['repository_id']: row for row in previous['repositories']} if previous else {}
+    other_rows = {row['repository_id']: row for row in proposal['repositories']
+                  if row['repository_id'] != selected['repository_id']}
+    if other_rows != {key: row for key, row in previous_rows.items()
+                      if key != selected['repository_id']}:
+        raise ControllerError('checkpoint_unrelated_repository_changed')
+    old = previous_rows.get(selected['repository_id'])
+    if old is not None and selected['observed_at'] < old['observed_at']:
+        raise ControllerError('checkpoint_time_regressed')
+    attempted = observation.get('continuation_last_attempted')
+    subjects = observation.get('subjects')
+    if (attempted != selected['last_subject'] or type(subjects) is not list
+            or not any(type(row) is dict and checkpoint_subject(row) == attempted
+                       and row.get('state') in ('held_refs', 'exact_runs_observed',
+                                                'no_exact_run_seen', 'held_run_coverage')
+                       for row in subjects)):
+        raise ControllerError('checkpoint_progress_missing')
+    # Detach caller-owned containers before the persistence transaction begins.
+    return json.loads(json.dumps(proposal))
+
+
 def repo_id(row):
     if not isinstance(row, dict) or not isinstance(row.get('repo'), dict):
         return None
@@ -186,6 +239,7 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
            'merge_authorized': False, 'repair_verified': False,
            'all_checks_green_verified': False, 'subjects': [],
            'continuation_write_authorized': False, 'continuation_proposal': None,
+           'continuation_input_sha256': None, 'continuation_last_attempted': None,
            'continuation_status': 'not_requested', 'continuation_scope': 'subject_attempts_only',
            'cursor_refs_verified': False, 'cursor_ref_hold': None}
     provider, calls, reserved = get, 0, 0
@@ -393,6 +447,8 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
             out['continuation_status'] = 'hold_checkpoint_capacity'
         else:
             out['continuation_proposal'] = proposal
+            out['continuation_input_sha256'] = digest(continuation)
+            out['continuation_last_attempted'] = dict(last_attempted)
     elif proposal_allowed and out['continuation_status'] in ('start', 'resumed'):
         out['continuation_status'] = 'hold_no_progress'
     return {**out, 'state': 'observed', 'api_requests': calls,

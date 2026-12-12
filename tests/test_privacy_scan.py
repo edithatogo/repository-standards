@@ -198,10 +198,10 @@ class ReviewedPrivacyFindingTests(GitFixture):
             json.dumps({"schema_version": 1, "findings": [self.entry(blob)]})
         )
 
-    def test_registry_accepts_128_kib_and_rejects_one_extra_byte(self) -> None:
+    def test_registry_accepts_256_kib_and_rejects_one_extra_byte(self) -> None:
         # Bound the trusted registry even when valid JSON has trailing whitespace.
         raw = self.registry.read_bytes()
-        at_limit = raw + b" " * (128 * 1024 - len(raw))
+        at_limit = raw + b" " * (256 * 1024 - len(raw))
         self.registry.write_bytes(at_limit)
         self.assertEqual(len(privacy_scan.load_privacy_reviews()), 1)
         self.registry.write_bytes(at_limit + b" ")
