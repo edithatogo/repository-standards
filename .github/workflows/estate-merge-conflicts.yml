@@ -4,6 +4,16 @@ on:
   schedule:
     - cron: '41 */6 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Existing reconciliation or central CI checkpoint qualification'
+        type: choice
+        options: [reconcile, public_ci_continuation]
+        default: reconcile
+      expected_queue_head:
+        description: 'Exact existing queue head; required only for continuation qualification'
+        type: string
+        default: ''
   push:
     branches: [main]
     paths:
@@ -28,7 +38,9 @@ concurrency:
 
 jobs:
   public-estate:
-    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      inputs.mode != 'public_ci_continuation'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -61,7 +73,9 @@ jobs:
           retention-days: 30
 
   completion:
-    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      inputs.mode != 'public_ci_continuation'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -99,6 +113,7 @@ jobs:
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' &&
+      inputs.mode != 'public_ci_continuation' &&
       github.run_attempt == 1 &&
       vars.MAINTENANCE_COMPLETION_RECEIPTS_ENABLED == 'true'
     runs-on: ubuntu-24.04
@@ -130,5 +145,63 @@ jobs:
         with:
           name: maintenance-completion-publication-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/maintenance-completion-publication.json
+          if-no-files-found: error
+          retention-days: 30
+
+  public-ci-continuation:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      github.run_attempt == 1 && inputs.mode == 'public_ci_continuation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Same queue-only permission as the existing estate writer.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Persist one bounded central CI continuation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_QUEUE_HEAD: ${{ inputs.expected_queue_head }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_github.py \
+            --public-owner edithatogo --persist-public-queue --prepare-limit 0 \
+            --publish-central-ci-continuation --expected-queue-head "$EXPECTED_QUEUE_HEAD" \
+            --output "$RUNNER_TEMP/public-ci-continuation"
+      - name: Verify the receiving checkpoint in a fresh read-only process
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from merge_conflict_github import API, decode, verify_continuation_receipt
+
+          directory = Path(os.environ['RUNNER_TEMP']) / 'public-ci-continuation'
+          receipt = decode((directory / 'continuation.json').read_bytes())
+          result = verify_continuation_receipt(receipt, API(os.environ['GH_TOKEN']))
+          with (directory / 'readback.json').open('x', encoding='utf-8') as stream:
+              json.dump(result, stream, sort_keys=True)
+              stream.write('\n')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: public-ci-continuation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-ci-continuation/
           if-no-files-found: error
           retention-days: 30

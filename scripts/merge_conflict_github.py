@@ -40,8 +40,8 @@ MAX_PREPARE = 4
 STATE_BRANCH = 'automation/merge-conflicts-state'
 STATE_PATH = 'queue.json'
 CENTRAL = 'edithatogo/repository-standards'
-# Required rollback floor for any later live commissioning, not proof that
-# deployed readers have been admitted. The explicit operation has no CLI caller.
+# Accepted schema-2 reader floor. The hosted wrapper also binds the actual
+# checkout; this constant alone is not evidence of installed-reader admission.
 CONTINUATION_READER_REVISION = 'd57861252f8256be16912dc27f4cf7c63f13203c'
 PR_FIELDS = '''number isDraft headRefOid baseRefOid mergeable mergeStateStatus reviewDecision
   headRepository { databaseId }
@@ -870,7 +870,7 @@ class QueueStore:
         return self._publish_state(state, 'Reconcile public merge conflict proposal queue')
 
     def publish_continuation(self, observation, *, expected_head, reader_revision, enabled=False):
-        """Explicit metadata-only qualification seam; no workflow/CLI activation.
+        """Explicit metadata-only publication, default denied.
 
         The caller must be trusted central code. Opt-in and the required reader
         floor are preconditions, not evidence of live deployment authority.
@@ -1014,6 +1014,145 @@ def source_identity():
     return digest({name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in files})
 
 
+def continuation_context():
+    """Admit only the received central manual workflow, never triggering code."""
+    expected = {'GITHUB_REPOSITORY': CENTRAL, 'GITHUB_REPOSITORY_ID': '1318044577',
+                'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'workflow_dispatch',
+                'GITHUB_RUN_ATTEMPT': '1', 'GITHUB_WORKFLOW_REF': CENTRAL
+                + '/.github/workflows/estate-merge-conflicts.yml@refs/heads/main'}
+    if any(os.environ.get(key) != value for key, value in expected.items()):
+        raise ControllerError('continuation_execution_context_refused')
+    revision = require_sha(os.environ.get('GITHUB_SHA'))
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    if re.fullmatch(r'[1-9][0-9]{0,18}', run_id) is None:
+        raise ControllerError('continuation_execution_context_refused')
+    root = Path(__file__).resolve().parents[1]
+    environment = {'PATH': os.environ.get('PATH', '/usr/bin:/bin'), 'LANG': 'C.UTF-8',
+                   'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null',
+                   'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_TERMINAL_PROMPT': '0'}
+    def git(*args):
+        return subprocess.run(['git', *args], cwd=root, env=environment, stdin=subprocess.DEVNULL,
+                              capture_output=True, timeout=15, check=False)
+    head = git('rev-parse', 'HEAD')
+    if head.returncode or head.stdout.decode().strip() != revision:
+        raise ControllerError('continuation_source_unbound')
+    if git('merge-base', '--is-ancestor', CONTINUATION_READER_REVISION, revision).returncode:
+        raise ControllerError('continuation_reader_floor_unqualified')
+    paths = ('scripts/merge_conflict_github.py', 'scripts/merge_conflict_controller.py',
+             'scripts/public_ci_failure_intake.py', 'scripts/maintenance_ci_recovery.py',
+             'scripts/local_reconcile.py', '.github/workflows/estate-merge-conflicts.yml',
+             '.github/workflows/conflict-controller-qualification.yml')
+    if git('diff', '--quiet', '--no-ext-diff', 'HEAD', '--', *paths).returncode:
+        raise ControllerError('continuation_source_unbound')
+    return {'source_revision': revision, 'run_id': int(run_id), 'run_attempt': 1,
+            'event': 'workflow_dispatch', 'required_reader_revision': CONTINUATION_READER_REVISION}
+
+
+def _continuation_source_ref(api, revision):
+    ref = api.request('GET', '/repos/' + CENTRAL + '/git/ref/heads/main')
+    if (type(ref) is not dict or ref.get('ref') != 'refs/heads/main'
+            or type(ref.get('object')) is not dict or ref['object'].get('type') != 'commit'
+            or ref['object'].get('sha') != revision):
+        raise ControllerError('continuation_source_changed')
+
+
+def verify_continuation_receipt(receipt, api):
+    """Read-only fresh-process verification of this job's normalized receipt."""
+    context = continuation_context()
+    if (type(receipt) is not dict or receipt.get('metadata_persistence_verified') is not True
+            or any(receipt.get(key) != value for key, value in context.items())):
+        raise ControllerError('continuation_receipt_unbound')
+    _continuation_source_ref(api, context['source_revision'])
+    store = QueueStore(api, CENTRAL)
+    state = store.load()
+    publication = receipt.get('publication')
+    if (type(publication) is not dict or store.head != publication.get('queue_commit')
+            or digest(state) != publication.get('state_sha256')
+            or digest(state.get('continuation')) != publication.get('continuation_sha256')
+            or digest(state['items']) != receipt.get('items_sha256')):
+        raise ControllerError('continuation_readback_mismatch')
+    commit = decode(store._loaded_commit)
+    parents = commit.get('parents')
+    if (type(parents) is not list or len(parents) != 1 or type(parents[0]) is not dict
+            or parents[0].get('sha') != publication.get('parent_queue_commit')
+            or (publication.get('changed') is True
+                and parents[0].get('sha') != receipt.get('expected_queue_head'))):
+        raise ControllerError('continuation_readback_mismatch')
+    final = api.request('GET', '/repos/' + CENTRAL + '/git/ref/heads/' + STATE_BRANCH)
+    if (type(final) is not dict or type(final.get('object')) is not dict
+            or final['object'].get('type') != 'commit' or final['object'].get('sha') != store.head):
+        raise ControllerError('continuation_readback_mismatch')
+    return {**context, 'queue_commit': store.head, 'state_sha256': digest(state),
+            'continuation_sha256': digest(state['continuation']),
+            'items_sha256': digest(state['items']), 'metadata_readback_verified': True,
+            'api_requests': api.calls, 'repair_verified': False, 'consumer_write_authorized': False,
+            'merge_authorized': False, 'all_checks_green_verified': False}
+
+
+def _run_continuation(args):
+    """One bounded central pilot on the existing queue; no conflict preparation."""
+    api, created_output = None, False
+    report = {'schema_version': 1, 'scope': 'central_public_ci_continuation',
+              'metadata_persistence_verified': False, 'coverage_complete': False,
+              'repair_verified': False, 'consumer_write_authorized': False,
+              'rerun_authorized': False, 'merge_authorized': False,
+              'all_checks_green_verified': False, 'model_execution': False}
+    try:
+        if (args.public_owner != 'edithatogo' or args.repository or not args.persist_public_queue
+                or args.prepare_limit != 0 or args.isolate_complete_targets
+                or any(value is not None for value in (args.run_number, args.wakeup, args.focus_pr))):
+            raise ControllerError('invalid_continuation_scope')
+        expected_head = require_sha(args.expected_queue_head)
+        if args.output.exists() or args.output.parent.resolve() != args.output.parent:
+            raise ControllerError('unsafe_output')
+        args.output.mkdir(mode=0o700)
+        created_output = True
+        context = continuation_context()
+        report.update(context)
+        api = API(os.environ.get('GH_TOKEN', ''))
+        _continuation_source_ref(api, context['source_revision'])
+        store = QueueStore(api, CENTRAL)
+        state = store.load()
+        if store.head is None or store.head != expected_head:
+            raise ControllerError('queue_concurrent_update')
+        report.update(expected_queue_head=expected_head, items_sha256=digest(state['items']),
+                      records=len(state['items']), input_continuation_sha256=digest(state.get('continuation')))
+        from public_ci_failure_intake import get_public, inspect
+        # No actions:read grant is added to the existing estate token. Public
+        # CI metadata uses anonymous bounded reads; only QueueStore uses it.
+        observation = inspect(lambda path, **query: get_public(path, token='', **query),
+                              'repository-standards', continuation=state.get('continuation'),
+                              checkpoint_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        report.update(intake=observation, public_api_requests=observation['api_requests'])
+        if observation.get('continuation_proposal') is None:
+            raise ControllerError('continuation_collection_held')
+        _continuation_source_ref(api, context['source_revision'])
+        publication = store.publish_continuation(
+            observation, expected_head=expected_head, reader_revision=CONTINUATION_READER_REVISION,
+            enabled=True)
+        report['publication'] = publication
+        # A replay is only attempted after an unambiguous verified publication.
+        # It must not create another commit or consume another intake budget.
+        replay = store.publish_continuation(
+            observation, expected_head=publication['queue_commit'],
+            reader_revision=CONTINUATION_READER_REVISION, enabled=True)
+        if replay['changed'] or replay['queue_commit'] != publication['queue_commit']:
+            raise ControllerError('continuation_replay_mismatch')
+        report.update(replay=replay, metadata_persistence_verified=True)
+    except (ControllerError, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError) as error:
+        report['error'] = str(error) if isinstance(error, ControllerError) else 'continuation_unavailable'
+    if api is not None:
+        report['metadata_api_requests'] = api.calls
+    if created_output:
+        with (args.output / 'continuation.json').open('x', encoding='utf-8') as stream:
+            json.dump(report, stream, sort_keys=True, indent=2)
+            stream.write('\n')
+    print(json.dumps({key: report.get(key) for key in
+                     ('metadata_persistence_verified', 'expected_queue_head', 'publication',
+                      'public_api_requests', 'metadata_api_requests', 'error', 'repair_verified')}))
+    return 0 if report['metadata_persistence_verified'] else 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     scope = parser.add_mutually_exclusive_group(required=True)
@@ -1021,6 +1160,9 @@ def main(argv=None):
     scope.add_argument('--public-owner')
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--persist-public-queue', action='store_true')
+    parser.add_argument('--publish-central-ci-continuation', action='store_true',
+                        help='explicit central-only hosted metadata qualification; no consumer writes')
+    parser.add_argument('--expected-queue-head')
     parser.add_argument('--isolate-complete-targets', action='store_true',
                         help='read-only scoped recheck plan; requires public owner and zero preparation')
     parser.add_argument('--prepare-limit', type=int, default=MAX_PREPARE)
@@ -1031,6 +1173,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     previous_umask = os.umask(0o077)
     try:
+        if args.publish_central_ci_continuation:
+            return _run_continuation(args)
         return _run(args)
     finally:
         os.umask(previous_umask)
@@ -1047,6 +1191,8 @@ def _run(args):
               'write_authorized': False, 'merge_authorized': False, 'model_execution': False,
               'results': [], 'rollout': [], 'queue_commit': None}
     try:
+        if args.expected_queue_head is not None:
+            raise ControllerError('invalid_continuation_scope')
         if not 0 <= args.prepare_limit <= MAX_PREPARE or (args.persist_public_queue and args.repository):
             raise ControllerError('invalid_scope_or_budget')
         if (args.isolate_complete_targets
