@@ -1,13 +1,70 @@
 {
-  "schema_version": 1,
-  "policy": "Each managed archetype is exercised on a canary before estate propagation.",
-  "canaries": [
-    {"profile": "python", "repository": "edithatogo/template-solo-python"},
-    {"profile": "rust", "repository": "edithatogo/template-solo-rust"},
-    {"profile": "node", "repository": "edithatogo/template-solo-node"},
-    {"profile": "data-pipeline", "repository": "edithatogo/template-solo-data"},
-    {"profile": "documentation", "repository": "edithatogo/template-solo-docs"},
-    {"profile": "latex", "repository": "edithatogo/template-solo-latex"},
-    {"profile": "typst", "repository": "edithatogo/template-solo-typst"}
+  "schema_version": 2,
+  "policy": "Generated-project native checks qualify starter components. A separately selected live consumer and verified receiving evidence remain required before estate propagation. F04 consumer and artifact qualification gates remain open.",
+  "canaries": [],
+  "component_qualifications": [
+    {
+      "profile": "python",
+      "starter": "python",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/python",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "native",
+      "acceptance": "component_only"
+    },
+    {
+      "profile": "rust",
+      "starter": "rust",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/rust",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "native",
+      "acceptance": "component_only"
+    },
+    {
+      "profile": "node",
+      "starter": "node",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/node",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "native",
+      "acceptance": "component_only"
+    },
+    {
+      "profile": "data-pipeline",
+      "starter": "data",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/data",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "native",
+      "acceptance": "component_only"
+    },
+    {
+      "profile": "documentation",
+      "starter": "docs",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/docs",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "native",
+      "acceptance": "component_only"
+    },
+    {
+      "profile": "latex",
+      "starter": "latex",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/latex",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "latex",
+      "acceptance": "component_only"
+    },
+    {
+      "profile": "typst",
+      "starter": "typst",
+      "repository": "edithatogo/repository-standards",
+      "path": "templates/typst",
+      "workflow": ".github/workflows/template-catalog.yml",
+      "job": "native",
+      "acceptance": "component_only"
+    }
   ]
 }

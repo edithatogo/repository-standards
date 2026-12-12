@@ -1,0 +1,13 @@
+{
+  "name": "replace-me",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node -e \"require('node:fs').mkdirSync('coverage', {recursive: true})\" && node --test --experimental-test-coverage --test-coverage-include-all --test-coverage-include=\"src/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info"
+  },
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "type": "module",
+  "packageManager": "npm@12.2.3"
+}

@@ -1,0 +1,12 @@
+{
+  "track_id": "template_maintenance_20261213",
+  "type": "maintenance",
+  "status": "new",
+  "created_at": "2026-12-13",
+  "updated_at": "2026-12-13",
+  "description": "Preserve source backlog for bounded local testing and supported starter dependency maintenance",
+  "source_issues": [
+    "https://github.com/edithatogo/template-solo-python/issues/1",
+    "https://github.com/edithatogo/template-solo-data/issues/3"
+  ]
+}

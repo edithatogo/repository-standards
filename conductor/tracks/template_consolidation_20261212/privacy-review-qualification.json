@@ -1,0 +1,35 @@
+{
+  "observed_on": "2026-12-13",
+  "timezone": "Australia/Brisbane",
+  "candidate": "643b36f9e48c2eb2d431e7af1ccb3857be8250d8",
+  "scanner_action": "61bb1a8d74bf58400111444bc1eb70162d83ee24",
+  "job": "https://github.com/edithatogo/repository-standards/actions/runs/48989756894/job/150681344378",
+  "gitleaks": {
+    "detected_finding_count": 3,
+    "reviewed_nonsecret_count": 3,
+    "finding_count": 0,
+    "status": "reviewed_nonsecret",
+    "mode": "commit_range"
+  },
+  "review": {
+    "independent_source_digests_recomputed": 17,
+    "identity_fields": [
+      "commit",
+      "path",
+      "rule_id",
+      "line",
+      "value_sha256"
+    ],
+    "scanner_rules_changed": false,
+    "generic_hash_admissions": false
+  },
+  "presidio": {
+    "blocking_findings": 0,
+    "advisory_findings": 0,
+    "files_scanned": 322,
+    "submodules_not_scanned": 3,
+    "coverage_complete": false
+  },
+  "managed_template_reconciliation": "The shared template, source manifest and qualified-pin regression are aligned with the actually executed caller. This does not activate estate-wide writes.",
+  "receiving_main_verified": false
+}

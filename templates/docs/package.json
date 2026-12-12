@@ -1,0 +1,14 @@
+{
+  "name": "replace-me-docs",
+  "private": true,
+  "scripts": {
+    "verify": "markdownlint-cli2 \"**/*.md\""
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.24.2"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "npm@12.2.3"
+}

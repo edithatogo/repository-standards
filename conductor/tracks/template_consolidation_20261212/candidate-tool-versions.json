@@ -1,0 +1,98 @@
+{
+  "python": {
+    "command": [
+      "/home/agent/.local/bin/python3.15",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "Python 3.15.2"
+  },
+  "uv": {
+    "command": [
+      "uv",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "uv 0.13.15 (x86_64-unknown-linux-gnu)"
+  },
+  "node": {
+    "command": [
+      "node",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "v26.15.0"
+  },
+  "npm": {
+    "command": [
+      "npm",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "12.2.3"
+  },
+  "rustc": {
+    "command": [
+      "rustc",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "cargo": {
+    "command": [
+      "cargo",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+  },
+  "typst": {
+    "command": [
+      "typst",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "typst 0.15.1 (9dfd3a08)"
+  },
+  "typstyle": {
+    "command": [
+      "typstyle",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "typstyle \nVersion:             0.15.4\nBuild Timestamp:     2026-12-06T05:46:46.961723937Z\nBuild Git Describe:  VERGEN_IDEMPOTENT_OUTPUT\nCommit SHA:          VERGEN_IDEMPOTENT_OUTPUT\nCommit Date:         None\nCommit Branch:       None\nCargo Target Triple: x86_64-unknown-linux-musl"
+  },
+  "qpdf": {
+    "command": [
+      "qpdf",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "qpdf version 12.4.3\nRun qpdf --copyright to see copyright and license information."
+  },
+  "pdftotext": {
+    "command": [
+      "pdftotext",
+      "-v"
+    ],
+    "exit_code": 0,
+    "output": "pdftotext version 25.03.0\nCopyright 2005-2025 The Poppler Developers - http://poppler.freedesktop.org\nCopyright 1996-2011, 2022 Glyph & Cog, LLC"
+  },
+  "latexmk": {
+    "command": [
+      "latexmk",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "Latexmk, John Collins, 11 Dec. 2024. Version 4.86"
+  },
+  "lualatex": {
+    "command": [
+      "lualatex",
+      "--version"
+    ],
+    "exit_code": 0,
+    "output": "This is LuaHBTeX, Version 1.18.0 (TeX Live 2025/dev/Debian)\nDevelopment id: 7611\n\nExecute  'luahbtex --credits'  for credits and version details.\n\nThere is NO warranty. Redistribution of this software is covered by\nthe terms of the GNU General Public License, version 2 or (at your option)\nany later version. For more information about these matters, see the file\nnamed COPYING and the LuaTeX source.\n\nLuaTeX is Copyright 2022 Taco Hoekwater and the LuaTeX Team."
+  }
+}

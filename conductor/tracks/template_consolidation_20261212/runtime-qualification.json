@@ -1,0 +1,98 @@
+{
+  "scope": "Conductor installation and central schema tooling",
+  "observed_on": "2026-12-13",
+  "timezone": "Australia/Brisbane",
+  "conductor": {
+    "version": "0.4.1",
+    "commit": "7a5c560a4fdf5297be58594cc37527eb12790272",
+    "native_cli": "0.73.0",
+    "extension_link": "enabled_user_and_workspace",
+    "commands_parsed": 6,
+    "model_inference_performed": false
+  },
+  "python": "3.15.2",
+  "dependencies": {
+    "fastjsonschema": "2.22.3",
+    "PyYAML": "6.0.4",
+    "packaging": "26.4",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0"
+  },
+  "primary_sources": [
+    "https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1",
+    "https://www.npmjs.com/package/@google/gemini-cli/v/0.73.0",
+    "https://pypi.org/project/fastjsonschema/2.22.3/",
+    "https://pypi.org/project/PyYAML/6.0.4/"
+  ],
+  "validation": {
+    "conductor_behavioral_tests": {
+      "passed": 8
+    },
+    "generator_behavioral_tests": {
+      "passed": 7
+    },
+    "schema_acceptance_tests": {
+      "passed": 4
+    },
+    "generated_python": {
+      "conductor": "passed",
+      "native_make_verify": "passed",
+      "package_identity": "preserved",
+      "application_behavior": "starter_only"
+    },
+    "complete_local_policy_suite": {
+      "status": "not_passed",
+      "executed": 2345,
+      "failures_at_first_run": 33,
+      "errors_at_first_run": 1,
+      "skips_at_first_run": 52,
+      "reconciliation": "Workflow-hold comparator failures resolved by leaving the unrelated policy job unchanged and creating a separate Conductor job; all10 focused hold tests pass. Three existing Unix-socket cases remain unavailable in this execution environment (EPERM), reproduced separately. Full hosted suite is still required."
+    },
+    "hosted_policy_suite": {
+      "status": "passed",
+      "head": "539f273e84cc5c336caedb31be4915b2ab04c06b",
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/48987136695/job/150673115130"
+    },
+    "hosted_native_starters": {
+      "head": "539f273e84cc5c336caedb31be4915b2ab04c06b",
+      "passed": [
+        "python",
+        "data",
+        "node",
+        "docs",
+        "rust",
+        "typst",
+        "latex"
+      ],
+      "pending": [],
+      "workflow_run": "https://github.com/edithatogo/repository-standards/actions/runs/48987136646",
+      "prior_latex_pass": "https://github.com/edithatogo/repository-standards/actions/runs/48985709756/job/150668582821"
+    },
+    "hosted_conductor": {
+      "status": "passed",
+      "native_cli_link_and_list": true,
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/48985709775/job/150668582746"
+    },
+    "hosted_publication": {
+      "head": "539f273e84cc5c336caedb31be4915b2ab04c06b",
+      "passed": [
+        "arXiv TeX Live 2024",
+        "arXiv TeX Live 2026",
+        "arXiv source, PDF and variant assurance",
+        "arXiv semantic HTML assurance",
+        "Legacy LaTeX required gate",
+        "Project page maintained entrypoint",
+        "Publication source links"
+      ],
+      "workflow_run": "https://github.com/edithatogo/repository-standards/actions/runs/48987136697",
+      "main_only_attestation": "not_executed_on_pull_request"
+    },
+    "publication_security_refinement": {
+      "local_zizmor": "1.33.1",
+      "files": 16,
+      "findings": 0,
+      "hosted_recheck": "pending"
+    }
+  },
+  "receiving_main_verified": false
+}

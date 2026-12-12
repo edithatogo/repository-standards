@@ -1,0 +1,22 @@
+{
+  "node": "26.15.0",
+  "command": [
+    "<qualification-workspace>/bin/node",
+    "--test",
+    "--experimental-test-coverage",
+    "--test-coverage-include-all",
+    "--test-coverage-include=src/**",
+    "--test-reporter=spec",
+    "--test-reporter-destination=stdout",
+    "--test-reporter=lcov",
+    "--test-reporter-destination=coverage/lcov.info"
+  ],
+  "purpose": "isolated coverage tool compatibility fixture; not shipped as starter behavior",
+  "pass_exit_code": 0,
+  "fail_exit_code": 1,
+  "lcov": "TN:\nSF:src/parse-count.js\nFN:1,parseCount\nFNDA:2,parseCount\nFNF:1\nFNH:1\nBRDA:1,0,0,1\nBRDA:1,1,0,2\nBRDA:3,2,0,1\nBRF:3\nBRH:3\nDA:1,1\nDA:2,2\nDA:3,2\nDA:4,1\nDA:5,1\nDA:6,1\nDA:7,2\nLH:7\nLF:7\nend_of_record\nSF:src/unloaded.js\nFNF:0\nFNH:0\nBRF:0\nBRH:0\nDA:1,0\nLH:0\nLF:1\nend_of_record\n",
+  "source_file_record_present": true,
+  "unloaded_source_record_present": true,
+  "official_documentation": "https://nodejs.org/api/test.html",
+  "experimental_feature": true
+}

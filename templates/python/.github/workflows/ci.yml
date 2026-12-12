@@ -1,0 +1,14 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  ci:
+    uses: edithatogo/repository-standards/.github/workflows/python-ci.yml@a23be110d7fe8212a118db76b70dabf4d39707e7 # reviewed central source
+    with:
+      python-version: "3.15.3"
+      install-command: |
+        python -m venv .tooling
+        .tooling/bin/python -m pip install --require-hashes -r requirements-tools.txt
+      test-command: PATH="$PWD/.tooling/bin:$PATH" make verify

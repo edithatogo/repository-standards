@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/template-solo-latex",
+  "commit": "68d4c6b2694c83aaba636f78283a507eb0f0b81f",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "62f573900617c8137e30c92bcb2dc061ab1cf760"
+    },
+    {
+      "path": ".github/community-bootstrap.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7ee6f379b7c873280beedc322261f4408253da3"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a0466c8537bc4016c225a11bca50d9817553c160"
+    },
+    {
+      "path": ".github/workflows/merge-conflict-reconcile.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b6026f5074633270fee39c09e35364cf480eca6d"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4f9de2ec1c52da05c59d494fa733e06e4eb746f9"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "98524e828f48264d3a313635c54bfc574f3cc0cd"
+    },
+    {
+      "path": ".latexmkrc",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "9d06451094aacf06e0e4084913be3f4bfefb9bd1"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c99b8480e8193a74df9f4240af419c59a39cc475"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c7ea6b4d025ec3013e428cb607d33483025118c3"
+    },
+    {
+      "path": "BOOTSTRAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fe477b3e84c31311c1519825994e8497484ba41b"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "642ee9f71bb447d566a3f7b895bd2aefe6b683fa"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a97957b20157bb540f676a2fc808a8814f8eac5e"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "316137e7c24a585d2ddcde33704bf56ac04979e4"
+    },
+    {
+      "path": "Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5a316962b668b651da587c43e9fa37f4f96ad75a"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "64c4da78c92202f727ad2c013a4170728b82754a"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "bb0e795934dd799c6055fce43ba3db096302804b"
+    },
+    {
+      "path": "docs/merge-conflict-detector-adoption-20261202.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "bbf9588d6c9ea86c37ebfecef36461e6bc4fab50"
+    },
+    {
+      "path": "main.tex",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "23c3d4ef5298c40bc272a2e2b45cb372377d0903"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "cacd9d50b9753e9272f8d54a723b55218b15af10"
+    }
+  ],
+  "source_pr_disposition": "ordinary_received_offline_draft_superseded_by_owner_authority",
+  "licence_file": "LICENSE"
+}

@@ -1,0 +1,1594 @@
+{
+  "schema_version": 1,
+  "observed_client_date": "2026-12-13",
+  "offline_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md",
+  "source_only": true,
+  "visibility_or_archive_changes_performed": false,
+  "source_manifests_directory": "publication-source-exports",
+  "repositories": [
+    {
+      "repository": "edithatogo/arxiv-latex-template",
+      "source_commit": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+      "source_qualified": true,
+      "ordinary_prs": [
+        {
+          "number": 10,
+          "merged": true,
+          "merge_commit": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "received_by": "root"
+        }
+      ],
+      "offline_pr": {
+        "number": 7,
+        "state": "closed",
+        "merged": false,
+        "head": "48b6e4220330c1c4317c15f7aff08756a8786a53",
+        "disposition": "Owner-authorized supersession with unfinished requirements transferred"
+      },
+      "checks": [
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982695179/job/150659033947"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982673563/job/150658959740"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982614442/job/150658808519"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982611273/job/150658755904"
+        },
+        {
+          "name": "manuscript-pdf",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982611030/job/150658755801"
+        },
+        {
+          "name": "required-gate",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982611008/job/150658755522"
+        },
+        {
+          "name": "arxiv-preflight",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982611049/job/150658755505"
+        },
+        {
+          "name": "privacy-and-secrets",
+          "head_sha": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/48982611004/job/150658755435"
+        }
+      ],
+      "open_issues": [
+        {
+          "number": 4,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/issues/4",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/arxiv-latex-template).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Detected Dependencies\n\n<details><summary>github-actions (4)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/arxiv-preflight.yml (7)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/setup-python v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`\n - `wtfjoke/setup-tectonic v4.0.6@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n - `actions/attest-build-provenance v4.2.2@4d101475d8b20a2381f78447822ac1eab6504dd8`\n - `python 3.15`\n\n</details>\n\n<details><summary>.github/workflows/manuscript-pdf.yml (6)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/setup-python v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`\n - `wtfjoke/setup-tectonic v4.0.6@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n - `python 3.15`\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n<details><summary>.github/workflows/required-gate.yml (5)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/setup-python v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`\n - `wtfjoke/setup-tectonic v4.0.6@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c`\n - `python 3.15`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pep621 (1)</summary>\n<blockquote>\n\n<details><summary>pyproject.toml (1)</summary>\n\n - `python >=3.10`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "state": "open",
+          "updated_at": "2026-12-12T13:59:08Z"
+        },
+        {
+          "number": 3,
+          "title": "[Quality frontier] Complete evidence-based repository hardening",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/issues/3",
+          "body": "## Refined audit snapshot\n\nDefault branch: **main**; kind: **software**; workflows: **3**.\n\n| Technique | Present | Warranted |\n|---|---:|---:|\n| Property-based | no | yes |\n| Mutation | no | no |\n| DST | no | no |\n| MT | no | no |\n| Contract | no | no |\n\n## Subissues\n\n- [ ] #1\n- [ ] #2\n\nClose only when every subissue is complete or records an evidence-backed exclusion. Keep the repository operable by one maintainer.",
+          "state": "open",
+          "updated_at": "2026-07-31T06:21:38Z"
+        },
+        {
+          "number": 2,
+          "title": "[Quality frontier] Maximise security and solo-maintainer context",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/issues/2",
+          "body": "## Refined evidence\n\n- Protection/rulesets: **no / 0**\n- Context gaps: **agents, contributing, security_policy, pull_request_template, issue_templates**\n- Setting follow-up: **none**\n\n## Done when\n\n- [ ] Add a ruleset blocking force-push/deletion and requiring only stable checks after inventorying bots.\n- [ ] Keep solo operation: no approval/CODEOWNERS/team gate; retain owner recovery.\n- [ ] Resolve setting failures; add canonical agent/security/contribution context, one-command validation, and a drift receipt.\n\n<!-- estate-dependency-coverage-plan -->\n## Renovate and Codecov rollout\n\n- [ ] Grant the hosted Renovate app access to this repository and verify its Dependency Dashboard or first pull request.\n- [ ] Inherit github>edithatogo/renovate-config; retain any justified repository-specific overrides.\n- [ ] Remove .github/dependabot.yml only after Renovate is confirmed healthy, avoiding an update-coverage gap or competing bots.\n- [ ] Produce real test coverage, upload with Codecov OIDC (id-token: write), and verify both the Codecov repository and commit status are active.\n- [ ] Keep zero mandatory human approvals; use required automated checks as the merge gate.\n<!-- /estate-dependency-coverage-plan -->\n",
+          "state": "open",
+          "updated_at": "2026-07-31T07:18:19Z"
+        },
+        {
+          "number": 1,
+          "title": "[Quality frontier] Close warranted testing and CI/CD gaps",
+          "url": "https://github.com/edithatogo/arxiv-latex-template/issues/1",
+          "body": "## Refined evidence\n\n- Kind/code/tests/workflows: **software / 9 / 1 / 3**\n- Warranted gaps: **Property-based**\n- CI gaps: **permissions, concurrency, pinned_actions, dependabot, codeql, dependency_review, workflow_lint, secret_scan**\n\n## Done when\n\n- [ ] Confirm applicability and document exclusions.\n- [ ] Add warranted deterministic, replayable suites with bounded runtime and thresholds.\n- [ ] Add least-privilege, concurrency, immutable actions, updates, linting, and applicable gates.\n- [ ] Keep PR checks fast; schedule expensive lanes and retain evidence.",
+          "state": "open",
+          "updated_at": "2026-07-31T06:21:35Z"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/arxiv-paper-template",
+      "source_commit": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+      "source_qualified": true,
+      "ordinary_prs": [
+        {
+          "number": 11,
+          "merged": true,
+          "reviewed_head": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+          "merge_commit": "a3be4f6e1a62fa94a8875243281cf08a6682c923",
+          "native_checks": [
+            {
+              "name": "zizmor",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/runs/150661085241"
+            },
+            {
+              "name": "Semantic HTML assurance",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983333009/job/150661030204"
+            },
+            {
+              "name": "TeX Live 2024",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983333009/job/150661030150"
+            },
+            {
+              "name": "TeX Live 2026",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983333009/job/150661030145"
+            },
+            {
+              "name": "Source package and PDF assurance",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983333009/job/150661029891"
+            },
+            {
+              "name": "privacy-and-secrets",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983333008/job/150661029823"
+            },
+            {
+              "name": "security",
+              "head_sha": "f33353140073a2c4b411c0ec5ba918a0ec0541c5",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983332988/job/150661029742"
+            }
+          ],
+          "local_tests": "8 readiness tests passed Python3.15.2 and3.12; native compiler qualified; local PDF missing pdflatex.fmt",
+          "artifact_sha256": "0a3e9d61cab41e69385fa5995ae4c61d85ec60f65f05b3719afa6078c5334361",
+          "readability_report_present": true
+        },
+        {
+          "number": 23,
+          "merged": true,
+          "reviewed_head": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+          "merge_commit": "7effc8232982f4726c3a63b650330a8701d0e0d1",
+          "native_checks": [
+            {
+              "name": "zizmor",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/runs/150663371135"
+            },
+            {
+              "name": "TeX Live 2026",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48984046136/job/150663295765"
+            },
+            {
+              "name": "TeX Live 2024",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48984046136/job/150663295733"
+            },
+            {
+              "name": "Source package and PDF assurance",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48984046136/job/150663295648"
+            },
+            {
+              "name": "security",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48984046178/job/150663295492"
+            },
+            {
+              "name": "Semantic HTML assurance",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48984046136/job/150663295419"
+            },
+            {
+              "name": "privacy-and-secrets",
+              "head_sha": "234f4abaf9a6268333fb8d21283827dd399ad5e8",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48984046148/job/150663295246"
+            }
+          ],
+          "review": "Independent review by standards_review found no source blocker"
+        },
+        {
+          "number": 36,
+          "merged": true,
+          "reviewed_head": "46b4056dc383753ca32ac41575341502d125e678",
+          "merge_commit": "8babe76323b3b53324cd7efb2026a3792da994cc",
+          "native_checks": [
+            {
+              "name": "zizmor",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/runs/150662865520"
+            },
+            {
+              "name": "Source package and PDF assurance",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983894208/job/150662812739"
+            },
+            {
+              "name": "TeX Live 2026",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983894208/job/150662812553"
+            },
+            {
+              "name": "TeX Live 2024",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983894208/job/150662812547"
+            },
+            {
+              "name": "security",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983894299/job/150662812471"
+            },
+            {
+              "name": "Semantic HTML assurance",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983894208/job/150662812365"
+            },
+            {
+              "name": "privacy-and-secrets",
+              "head_sha": "46b4056dc383753ca32ac41575341502d125e678",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48983894223/job/150662812006"
+            }
+          ],
+          "review": "Independent one-line Click pin review plus primary PyPI verification"
+        },
+        {
+          "number": 38,
+          "merged": true,
+          "reviewed_head": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+          "merge_commit": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "native_checks": [
+            {
+              "name": "zizmor",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/runs/150667966549"
+            },
+            {
+              "name": "TeX Live 2024",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985499498/job/150667897455"
+            },
+            {
+              "name": "TeX Live 2026",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985499498/job/150667897451"
+            },
+            {
+              "name": "Semantic HTML assurance",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985499498/job/150667897436"
+            },
+            {
+              "name": "Source package and PDF assurance",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985499498/job/150667897098"
+            },
+            {
+              "name": "privacy-and-secrets",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985499504/job/150667897090"
+            },
+            {
+              "name": "security",
+              "head_sha": "554bc3ade4ab2f0b5d34e660c1562de10bf89830",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985499470/job/150667896939"
+            }
+          ],
+          "local_tests": "8 readiness tests3.15.2 pass; uv0.13.15 hash-installed15 packages",
+          "local_limit": "NLTK corpus download refused configured proxy; no security bypass",
+          "native_qualification": "Fresh native corpus installation, readability, source/PDF, TeX matrix, semantic HTML, privacy/security all passed",
+          "review": "Independent all-four-file review and8-test rerun passed"
+        }
+      ],
+      "offline_pr": {
+        "number": 19,
+        "state": "closed",
+        "merged": false,
+        "head": "cb314f78e01714f7095ba2c3e271d6538418eeda",
+        "disposition": "Owner-authorized supersession with unfinished requirements transferred"
+      },
+      "checks": [
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985945141/job/150669392507"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985938623/job/150669289785"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985851225/job/150669036719"
+        },
+        {
+          "name": "Dependabot",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985847020/job/150669001405"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985827654/job/150668972289"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985809268/job/150668902009"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985789755/job/150668823516"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985736988/job/150668727817"
+        },
+        {
+          "name": "update-pip-graph",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985734231/job/150668664951"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731632/job/150668652365"
+        },
+        {
+          "name": "TeX Live 2026",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731471/job/150668652332"
+        },
+        {
+          "name": "Semantic HTML assurance",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731471/job/150668652316"
+        },
+        {
+          "name": "TeX Live 2024",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731471/job/150668652298"
+        },
+        {
+          "name": "Source package and PDF assurance",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731471/job/150668652037"
+        },
+        {
+          "name": "privacy-and-secrets",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731408/job/150668651721"
+        },
+        {
+          "name": "security",
+          "head_sha": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/48985731412/job/150668651692"
+        }
+      ],
+      "open_issues": [
+        {
+          "number": 28,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/issues/28",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/arxiv-paper-template).\n\n## Config Migration Needed\n\n - [ ] <!-- create-config-migration-pr --> Select this checkbox to let Renovate create an automated Config Migration PR.\n\nThis repository currently has no open or pending branches.\n\n## Detected Dependencies\n\n<details><summary>github-actions (3)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 26.04`\n\n</details>\n\n<details><summary>.github/workflows/readiness.yml (9)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `xu-cheng/texlive-action v3@22c04326a5d855880f9d39bb955138bf11c6df80`\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `astral-sh/setup-uv v10.4.2@36300bab3f61b84e19f32b6bd26b7897f3c7e951`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n\n</details>\n\n<details><summary>.github/workflows/security.yml (4)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `zizmorcore/zizmor-action v0.9.2@1b4550e929643b8b26a62303c6bd64814271a4f1`\n - `lycheeverse/lychee-action v2.9.0@e7477775783ea5526144ba13e8db5eec57747ce8`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pip_requirements (1)</summary>\n<blockquote>\n\n<details><summary>requirements-arxiv.txt (15)</summary>\n\n - `absl-py ==2.5.1`\n - `arxiv-collector ==0.4.1`\n - `arxiv-latex-cleaner ==1.4.3`\n - `click ==8.5.1`\n - `cloudpickle ==3.1.3`\n - `defusedxml ==0.7.1`\n - `joblib ==1.6.0`\n - `nltk ==3.10.4`\n - `pillow ==13.0.0`\n - `pyphen ==0.19.0`\n - `pyyaml ==6.0.4`\n - `regex ==2026.12.10`\n - `setuptools ==84.2.1`\n - `textstat ==0.7.13`\n - `tqdm ==4.70.1`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "state": "open",
+          "updated_at": "2026-12-12T14:31:00Z"
+        },
+        {
+          "number": 15,
+          "title": "[Quality frontier] Complete evidence-based repository hardening",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/issues/15",
+          "body": "## Refined audit snapshot\n\nDefault branch: **main**; kind: **software**; workflows: **2**.\n\n| Technique | Present | Warranted |\n|---|---:|---:|\n| Property-based | no | no |\n| Mutation | no | no |\n| DST | no | no |\n| MT | no | no |\n| Contract | no | yes |\n\n## Subissues\n\n- [ ] #13\n- [ ] #14\n\nClose only when every subissue is complete or records an evidence-backed exclusion. Keep the repository operable by one maintainer.",
+          "state": "open",
+          "updated_at": "2026-07-31T06:21:43Z"
+        },
+        {
+          "number": 14,
+          "title": "[Quality frontier] Maximise security and solo-maintainer context",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/issues/14",
+          "body": "## Refined evidence\n\n- Protection/rulesets: **no / 0**\n- Context gaps: **contributing, security_policy, pull_request_template, issue_templates**\n- Setting follow-up: **none**\n\n## Done when\n\n- [ ] Add a ruleset blocking force-push/deletion and requiring only stable checks after inventorying bots.\n- [ ] Keep solo operation: no approval/CODEOWNERS/team gate; retain owner recovery.\n- [ ] Resolve setting failures; add canonical agent/security/contribution context, one-command validation, and a drift receipt.\n\n<!-- estate-dependency-coverage-plan -->\n## Renovate and Codecov rollout\n\n- [ ] Grant the hosted Renovate app access to this repository and verify its Dependency Dashboard or first pull request.\n- [ ] Inherit github>edithatogo/renovate-config; retain any justified repository-specific overrides.\n- [ ] Remove .github/dependabot.yml only after Renovate is confirmed healthy, avoiding an update-coverage gap or competing bots.\n- [ ] Produce real test coverage, upload with Codecov OIDC (id-token: write), and verify both the Codecov repository and commit status are active.\n- [ ] Keep zero mandatory human approvals; use required automated checks as the merge gate.\n<!-- /estate-dependency-coverage-plan -->\n",
+          "state": "open",
+          "updated_at": "2026-07-31T07:18:21Z"
+        },
+        {
+          "number": 13,
+          "title": "[Quality frontier] Close warranted testing and CI/CD gaps",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/issues/13",
+          "body": "## Refined evidence\n\n- Kind/code/tests/workflows: **software / 6 / 0 / 2**\n- Warranted gaps: **Contract**\n- CI gaps: **concurrency, pinned_actions, dependabot, codeql, dependency_review, secret_scan**\n\n## Done when\n\n- [ ] Confirm applicability and document exclusions.\n- [ ] Add warranted deterministic, replayable suites with bounded runtime and thresholds.\n- [ ] Add least-privilege, concurrency, immutable actions, updates, linting, and applicable gates.\n- [ ] Keep PR checks fast; schedule expensive lanes and retain evidence.",
+          "state": "open",
+          "updated_at": "2026-07-31T06:21:40Z"
+        },
+        {
+          "number": 7,
+          "title": "Roadmap: maintain an arXiv-compatible, modern LaTeX template",
+          "url": "https://github.com/edithatogo/arxiv-paper-template/issues/7",
+          "body": "## Purpose\n\nTrack genuinely future or recurring work without reopening completed development ledgers.\n\n## Ongoing work\n\n- [ ] Monitor arXiv changes to supported TeX Live versions, processors, package caveats, filename rules, and submission limits.\n- [ ] Update pinned Actions and optional preparation tools through reviewed dependency pull requests.\n- [ ] Evaluate PDF tagging only when it is compatible with the active arXiv compiler and LaTeXML paths.\n- [ ] Add a representative accessible figure fixture with alt text and validate its HTML rendering.\n- [ ] Add bibliography-quality checks when a stable tool can operate without rewriting verified entries.\n- [ ] Periodically verify clean-room use through GitHub's template-repository flow.\n- [ ] Keep SourceRight and Authentext pins current after their own releases pass.\n- [ ] Preserve authenticated arXiv upload, authorship, category, endorsement, and license selection as explicit human gates.\n\n## Completion rule\n\nSplit discrete implementation work into linked issues. Keep this issue open as the recurring compatibility and maintenance umbrella.\n\n<!-- arxiv-template-ledger-id: ongoing-roadmap -->",
+          "state": "open",
+          "updated_at": "2026-07-22T14:36:30Z"
+        }
+      ],
+      "duplicate_pr": {
+        "number": 37,
+        "head": "fa61e105e2a8e6921cfa5e2772ea4979f6a55952",
+        "original_head": "4137c301e3e879089c2f61ced90590b6e2c35fca",
+        "state": "closed",
+        "merged": false,
+        "received_by_pr": 38,
+        "received_commit": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+        "full_changed_lines": [
+          "-nltk==3.10.0",
+          "+nltk==3.10.4"
+        ],
+        "received_input_blob": "416b9cded04c398013b580a5472b2a0ba60d69d1",
+        "received_lock_blob": "ce544d09e1728f470d7dfe0629124864e4f6251f"
+      },
+      "open_prs_at_source_freeze": []
+    },
+    {
+      "repository": "edithatogo/Academic-project-page-template",
+      "source_commit": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+      "source_qualified": true,
+      "ordinary_prs": [
+        {
+          "number": 5,
+          "merged": true,
+          "reviewed_head": "83633d237a7a3f01aeaf513e83be3373bf4af12c",
+          "merge_commit": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+          "native_checks": [
+            {
+              "name": "privacy-and-secrets",
+              "head_sha": "83633d237a7a3f01aeaf513e83be3373bf4af12c",
+              "status": "completed",
+              "conclusion": "success",
+              "url": "https://github.com/edithatogo/Academic-project-page-template/actions/runs/48983596582/job/150661865402"
+            }
+          ],
+          "local_tests": "ESLint10.17.0 pass Node24.24.0; undeclared-global negative control fails correctly; independent rerun passed",
+          "limitations": "No browser UI test performed; no HTML or CSS changed"
+        }
+      ],
+      "checks": [
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/Academic-project-page-template/actions/runs/48984020816/job/150663216018"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/Academic-project-page-template/actions/runs/48983962072/job/150663089188"
+        },
+        {
+          "name": "reconcile / reconcile",
+          "head_sha": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/Academic-project-page-template/actions/runs/48983958815/job/150663018198"
+        },
+        {
+          "name": "privacy-and-secrets",
+          "head_sha": "21882b8089b83cf933808143b8b2e07a0ca911bf",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/Academic-project-page-template/actions/runs/48983958416/job/150663016689"
+        }
+      ],
+      "open_issues": []
+    }
+  ],
+  "consumer_search_evidence": [
+    {
+      "query": "consumer-paper",
+      "result": {
+        "results": [
+          {
+            "url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/README.md",
+            "path": "README.md",
+            "display_url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/README.md",
+            "display_title": "README.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "\n```console\ngit clone --recurse-submodules https://github.com/edithatogo/arxiv-paper-template.git\ncd arxiv-paper-template\nmake setup\nmake quality\n```",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      73,
+                      93
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      101,
+                      121
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/voiage/blob/2bcf9e6d27b5cabff2679f552dd10038d3df5a97/roadmap.md",
+            "path": "roadmap.md",
+            "display_url": "https://github.com/edithatogo/voiage/blob/2bcf9e6d27b5cabff2679f552dd10038d3df5a97/roadmap.md",
+            "display_title": "roadmap.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "completed work.\n\nThe preprint is now authored in canonical semantic LaTeX using the hardened\n`arxiv-paper-template` architecture. Repository automation provides\ndeterministic source packaging, TeX Live 2023/2025 compatibility, LaTeX and PDF\nassurance, semantic HTML, and provenance-tool boundaries. Author confirmation,\narXiv category/license/endorsement, authenticated upload, moderation, and",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      94,
+                      114
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/CONTRIBUTING.md",
+            "path": "CONTRIBUTING.md",
+            "display_url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/CONTRIBUTING.md",
+            "display_title": "CONTRIBUTING.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "# Contributing to arxiv-paper-template\n\nThis repository provides a reproducible LaTeX paper template and source-package preparation tools for arXiv. Contributions can improve template portability, accessibility, build reproducibility, validation and documentation.\n\n## Before you start\n\nRead [README.md](README.md), [AGENTS.md](AGENTS.md) and the relevant paper metadata and readiness rules. Check existing issues and pull requests before substantial changes. `paper/main.tex` is canonical; preserve semantic LaTeX, standard front matter, meaningful figure descriptions and case-exact portable paths.",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      18,
+                      38
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/scripts/validate_manifest.py",
+            "path": "scripts/validate_manifest.py",
+            "display_url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/scripts/validate_manifest.py",
+            "display_title": "scripts/validate_manifest.py",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "assert manifest[\"submission_performed\"] is False\nassert manifest[\"source_provenance\"] == {\"sourceright\": \"submodule\", \"authentext\": \"submodule\"}\nassert all(manifest[\"human_gates\"])\nassert manifest[\"schema_version\"].startswith(\"arxiv-paper-template.readiness.\")\nassert {\"required_tools\", \"optional_tools\", \"source_provenance\", \"human_gates\"} <= manifest.keys()\nassert {\"title\", \"authors\", \"abstract\", \"categories\", \"license\", \"comments\"} <= metadata.keys()\nassert isinstance(metadata[\"authors\"], list) and metadata[\"authors\"]",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      227,
+                      247
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/docs/publication-roadmap.md",
+            "path": "docs/publication-roadmap.md",
+            "display_url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/docs/publication-roadmap.md",
+            "display_title": "docs/publication-roadmap.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "| scholarly-publishing-agents | methods, integrity, disclosure and traceability review | evidence-only; no autonomous authorship or submission |\n| substack-cli-ts | front-matter preflight and payload dry-run | no live draft or publish action without approval |\n| osf-cli-go | validate project metadata and manually upload a frozen archive | authenticated write is separate and approval-gated |\n| arxiv-paper-template | reproducible LaTeX quality and source packaging | no autonomous category, licence, endorsement or submission decision |\n| postiz-agent | reviewed multi-platform draft or scheduling hand-off | template only; every account, timestamp, link, media upload and external write requires explicit approval |\n\nThe Postiz template is deliberately non-executable as generated. It contains placeholders,",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      396,
+                      416
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/docs/ecosystem-integration.md",
+            "path": "docs/ecosystem-integration.md",
+            "display_url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/docs/ecosystem-integration.md",
+            "display_title": "docs/ecosystem-integration.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "| `open_social_data` | tabular/data-dictionary/provenance conventions for human ratings | privacy-minimised CSV exchange and data dictionary |\n| `osf-cli-go` | OSF validation and explicit manual upload plan | project metadata and machine-readable publication action |\n| `substack-cli-ts` | front-matter-aware preflight and dry-run publication plan | Substack draft and action contract |\n| `arxiv-paper-template` | reproducible scholarly-paper hand-off | `paper/`-shaped source, metadata and references |\n| `scholarly-publishing-agents` | integrity and publication-lifecycle review | explicit review brief and evidence-only claim rule |\n| `academic-research-skills` | human-in-loop research and manuscript integrity patterns | publication and assurance workflow contract |\n| `krita-cli` | legacy drawing trajectory and compatibility adapter | documented adapter boundary; not the future normative environment |",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      390,
+                      410
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/scripts/build_submission.py",
+            "path": "scripts/build_submission.py",
+            "display_url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/scripts/build_submission.py",
+            "display_title": "scripts/build_submission.py",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    archive, digest = deterministic_archive(epoch)\n    manifest = json.loads((PAPER / \"readiness-manifest.json\").read_text())\n    report = {\n        \"schema_version\": \"arxiv-paper-template.readiness.v2\",\n        \"status\": \"ready_for_human_review\",\n        \"top_level_tex\": \"main.tex\",\n        \"preview_pdf\": str((BUILD / \"main.pdf\").relative_to(ROOT)),",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      168,
+                      188
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/src/pelicanbench/publication.py",
+            "path": "src/pelicanbench/publication.py",
+            "display_url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/src/pelicanbench/publication.py",
+            "display_title": "src/pelicanbench/publication.py",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "                action_id=\"arxiv-template-quality\",\n                tool=\"arxiv-paper-template\",\n                mode=\"local-check\",",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      74,
+                      94
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "                ),\n                requires_configuration=(\"local clone of edithatogo/arxiv-paper-template\",),\n            ),",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      86,
+                      106
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/CITATION.cff",
+            "path": "CITATION.cff",
+            "display_url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/CITATION.cff",
+            "display_title": "CITATION.cff",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "message: If you use this work, please cite it using these metadata and identify the\n  commit or release used.\ntitle: arXiv LaTeX template\nauthors:\n- name: arxiv-paper-template project\nrepository-code: https://github.com/edithatogo/arxiv-paper-template\nurl: https://github.com/edithatogo/arxiv-paper-template",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      155,
+                      175
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      231,
+                      251
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      287,
+                      307
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+            "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+            "display_url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+            "display_title": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "\n- [renovate-config #15](https://github.com/edithatogo/renovate-config/pull/15) received at `1625f6f5e8af9de00ca2ce9be929249a7dc6a3b1`; actual native strict validation and reusable consumer invocation succeeded. Receiving workflow blob identical to tested source.\n- [Pelican Bench #196](https://github.com/edithatogo/pelican-bench/pull/196) normal merge `975ee688f2e0c685d6e4b88b63ff89eef09a243e`; 23 successful PR checks and one conditional skip. Receiving [native validator](https://github.com/edithatogo/pelican-bench/actions/runs/47741772440/job/146374347938), [harness and coverage](https://github.com/edithatogo/pelican-bench/actions/runs/47741772083/job/146374347796), issue sync and provider patch status succeeded. 659 tests passed, three skipped, branch-aware coverage 90.16%. Hosted dashboard [#178](https://github.com/edithatogo/pelican-bench/issues/178) covers current concrete external dependencies (Actions, pep621, submodules); Cargo lock has two local workspace packages only and Dockerfile has externally supplied base argument, image publication held until digest. Scheduled writer replaced by read-only validation; old Dependabot PR dispositions and global entitlement remain open. Pelican not in historical registry; do not infer complete inventory.\n- [arXiv #25](https://github.com/edithatogo/arxiv-paper-template/pull/25) squash received `f8b2fd8af9b3bd1bef556bd14e6bd00e117e3787`, identical tested tree, eight successful PR checks; [receiving native validation](https://github.com/edithatogo/arxiv-paper-template/actions/runs/47742274736/job/146375961734) passed. Bot [error #16](https://github.com/edithatogo/arxiv-paper-template/issues/16) closed by renovate[bot] at 03:26:48 UTC; fresh [dashboard #28](https://github.com/edithatogo/arxiv-paper-template/issues/28) at 03:26:45 UTC detects Actions and pip_requirements. Update only positive Renovate status; shared preset inheritance remains unverified. Receiving TeX Live 2024 job was pending at readback. No manuscript publication.\n- [microcosting #546](https://github.com/edithatogo/microcosting_healthworkforce/pull/546) received `fd18ff057618373b0ac9f3b59296751556dc6a9e`; [Dependabot #545](https://github.com/edithatogo/microcosting_healthworkforce/pull/545) closed as superseded only after receiving tree f1e181df9a7084aed4205c849819b282fd8bd68d and uv.lock blob 0dab210d9da80a8484ced6b1489827f768b69d5d independently matched both tested candidate trees. Both nine-check sets passed. The security fix filelock 4.3.0 is retained. Receiving build and provider patch status succeeded.\n\n## Three historical removal receipts — do not misstate chronology",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      1315,
+                      1335
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      1516,
+                      1536
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      1634,
+                      1654
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      1759,
+                      1779
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/src/pelicanbench/validation.py",
+            "path": "src/pelicanbench/validation.py",
+            "display_url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/src/pelicanbench/validation.py",
+            "display_title": "src/pelicanbench/validation.py",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "        \"edithatogo/authentext\",\n        \"edithatogo/osf-cli-go\",\n        \"edithatogo/substack-cli-ts\",\n        \"edithatogo/arxiv-paper-template\",\n        \"edithatogo/hermes-training\",\n        \"edithatogo/krita-cli\",\n        \"edithatogo/pelican-bench\",",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      124,
+                      144
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_01_evidence_inventory_20261113/index.md",
+            "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/index.md",
+            "display_url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_01_evidence_inventory_20261113/index.md",
+            "display_title": "conductor/tracks/frontier_01_evidence_inventory_20261113/index.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "\nOpen central issue title/body search found no further standalone duplicates. Keep #115 (bot-managed dashboard), #8 (typesetting toolchain/release-specific gates), #54/#74 (Scorecard measurement/remediation), #61/#63/#64 (tool/profile qualification), #283 (consumer self-maintenance), #10/#17/#18/#19/#25/#69/#180/#192 (distinct contracts) and #24 (authenticated estate dependency) separately owned. #70 is already closed with entitlement obligations transferred to #2/#3 and nested dependency assurance to #61.\n\nPublic consumer work retains its own issue and exact acceptance receipts: [arXiv #16](https://github.com/edithatogo/arxiv-paper-template/issues/16) invalid preset candidate [#25](https://github.com/edithatogo/arxiv-paper-template/pull/25); [legislation #137](https://github.com/edithatogo/legislation/issues/137) existing draft [#147](https://github.com/edithatogo/legislation/pull/147) with branch-automerge and release/mirror hold; [NLP policy #356](https://github.com/edithatogo/nlp-policy-nz/issues/356) invalid notification option; [Substack CLI #648](https://github.com/edithatogo/substack-cli-ts/pull/648) native config migration; [Pelican Bench #84](https://github.com/edithatogo/pelican-bench/issues/84) provider-evidence work package; [VoP #61](https://github.com/edithatogo/vop_poc_nz/issues/61) evidence-gated single updater. Keep provider-wide status in #2/#3; do not close consumer work packages or bot alerts before their own successful receipts. No private repository identifiers or contents added here.\n\nPublished [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overview/) permits unlimited public/private repositories on its free plan; [Codecov pricing](https://about.codecov.io/pricing/) distinguishes unlimited public uploads and a bounded private Developer allowance. These are public offering facts, not observed account entitlement or installation scope.\n",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      629,
+                      649
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      722,
+                      742
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/paper/readiness-manifest.json",
+            "path": "paper/readiness-manifest.json",
+            "display_url": "https://github.com/edithatogo/arxiv-paper-template/blob/5bd108453f0e053aaef39eeb443b351d9485482e/paper/readiness-manifest.json",
+            "display_title": "paper/readiness-manifest.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "{\n  \"schema_version\": \"arxiv-paper-template.readiness.v2\",\n  \"canonical_source\": \"paper/main.tex\",\n  \"arxiv_texlive_matrix\": [2023, 2025],\n  \"required_tools\": [\"pdflatex\", \"latexmk\"],\n  \"optional_tools\": [\"arxiv-latex-cleaner\", \"arxiv-collector\", \"latexpand\", \"qpdf\", \"pdfinfo\", \"exiftool\", \"gitleaks\", \"lychee\", \"vale\", \"latexml\"],\n  \"source_provenance\": {\"sourceright\": \"submodule\", \"authentext\": \"submodule\"},",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      23,
+                      43
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/repositories.json",
+            "path": "registry/repositories.json",
+            "display_url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/repositories.json",
+            "display_title": "registry/repositories.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    {\r\n      \"repository\": \"edithatogo/arxiv-paper-template\",\r\n      \"visibility\": \"public\",\r",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      39,
+                      59
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "          \"observed_on\": \"2026-12-07\",\r\n          \"dashboard\": \"https://github.com/edithatogo/arxiv-paper-template/issues/28\",\r\n          \"dashboard_updated_at\": \"2026-12-07T03:26:45Z\",\r",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      94,
+                      114
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/benchmark/integrations/ecosystem-registry.json",
+            "path": "benchmark/integrations/ecosystem-registry.json",
+            "display_url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/benchmark/integrations/ecosystem-registry.json",
+            "display_title": "benchmark/integrations/ecosystem-registry.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    {\n      \"asset_id\": \"github:edithatogo/arxiv-paper-template\",\n      \"asset_kind\": \"github-repository\",",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      43,
+                      63
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "      \"local_names\": [\n        \"arxiv-paper-template\"\n      ],",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      32,
+                      52
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/product-metadata-baseline-2026-07-31.json",
+            "path": "registry/product-metadata-baseline-2026-07-31.json",
+            "display_url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/product-metadata-baseline-2026-07-31.json",
+            "display_title": "registry/product-metadata-baseline-2026-07-31.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    },\r\n    {\r\n      \"repository\": \"edithatogo/arxiv-paper-template\",\r\n      \"url\": \"https://github.com/edithatogo/arxiv-paper-template\",\r\n      \"visibility\": \"public\",\r\n      \"archetype\": \"typesetting\",\r\n      \"default_branch\": \"main\",\r",
+                "matches": [
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      47,
+                      67
+                    ]
+                  },
+                  {
+                    "text": "arxiv-paper-template",
+                    "indices": [
+                      115,
+                      135
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "consumer-latex",
+      "result": {
+        "results": [
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/docs/github-ecosystem.md",
+            "path": "docs/github-ecosystem.md",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/docs/github-ecosystem.md",
+            "display_title": "docs/github-ecosystem.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "| entireio-cli                           | strong | agent_harness           | agent_session_receipt, git_integration                                 | optional_or_source |\n| git-sync                               | strong | agent_harness           | repository_mirroring, publication_target                               | optional_or_source |\n| standards_check                        | strong | policy_rules            | policy_source, rules_engine, conformance_contract                      | optional_or_source |\n| arxiv-latex-template                   | strong | publication             | publication_target, cli_adapter, workflow_reuse                        | optional_or_source |\n| anz-legislation                        | strong | policy_rules            | cli_adapter, mcp_adapter, policy_source                                | optional_or_source |\n| authentext                             | core   | local_ai                | agent_skill, claim_boundary_lint                                       | optional_adapter   |\n| corpus-nz-hansard                      | strong | data_evidence           | data_source, parquet_contract, doi_snapshot                            | optional_or_source |",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      518,
+                      538
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-latex-template/blob/0f4e8832a31d10c6993831a20edc02b24ddd8943/CITATION.cff",
+            "path": "CITATION.cff",
+            "display_url": "https://github.com/edithatogo/arxiv-latex-template/blob/0f4e8832a31d10c6993831a20edc02b24ddd8943/CITATION.cff",
+            "display_title": "CITATION.cff",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "message: If you use this work, please cite it using these metadata and identify the\n  commit or release used.\ntitle: arXiv LaTeX Template\nauthors:\n- name: arxiv-latex-template project\nrepository-code: https://github.com/edithatogo/arxiv-latex-template\nurl: https://github.com/edithatogo/arxiv-latex-template",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      155,
+                      175
+                    ]
+                  },
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      231,
+                      251
+                    ]
+                  },
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      287,
+                      307
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-latex-template/blob/0f4e8832a31d10c6993831a20edc02b24ddd8943/pyproject.toml",
+            "path": "pyproject.toml",
+            "display_url": "https://github.com/edithatogo/arxiv-latex-template/blob/0f4e8832a31d10c6993831a20edc02b24ddd8943/pyproject.toml",
+            "display_title": "pyproject.toml",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "[project]\nname = \"arxiv-latex-template\"\nversion = \"0.1.0\"\ndescription = \"Reusable arXiv-ready LaTeX manuscript template and packaging workflow.\"\nrequires-python = \">=3.10\"\ndependencies = []\n",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      18,
+                      38
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/pipelines.yaml",
+            "path": "ecosystem/pipelines.yaml",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/pipelines.yaml",
+            "display_title": "ecosystem/pipelines.yaml",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "  - osf-cli-go\n  - osf-mcp-server\n  - fyi-archive\n  - arxiv-latex-template\n  - astro-polyglot\n  - merman\n  - typst",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      54,
+                      74
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/repositories.json",
+            "path": "registry/repositories.json",
+            "display_url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/repositories.json",
+            "display_title": "registry/repositories.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    {\r\n      \"repository\": \"edithatogo/arxiv-latex-template\",\r\n      \"visibility\": \"public\",\r",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      39,
+                      59
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "      },\r\n      \"quality_issue\": \"https://github.com/edithatogo/arxiv-latex-template/issues/2\",\r\n      \"policy_version\": 1,\r",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      64,
+                      84
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/release/github-ecosystem-audit.json",
+            "path": "release/github-ecosystem-audit.json",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/release/github-ecosystem-audit.json",
+            "display_title": "release/github-ecosystem-audit.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    ],\n    \"arxiv-latex-template\": [\n      \"open-science-publication\"",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      12,
+                      32
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "        \"fyi-archive\",\n        \"arxiv-latex-template\",\n        \"astro-polyglot\",",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      32,
+                      52
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/github-repositories.yaml",
+            "path": "ecosystem/github-repositories.yaml",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/github-repositories.yaml",
+            "display_title": "ecosystem/github-repositories.yaml",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "  local_status: catalogued_for_optional_use\n- ordinal: 28\n  name: arxiv-latex-template\n  repository: https://github.com/edithatogo/arxiv-latex-template\n  ownership: original_or_maintained\n  category: publication\n  suitability: strong",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      66,
+                      86
+                    ]
+                  },
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      131,
+                      151
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/product-metadata-baseline-2026-07-31.json",
+            "path": "registry/product-metadata-baseline-2026-07-31.json",
+            "display_url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/product-metadata-baseline-2026-07-31.json",
+            "display_title": "registry/product-metadata-baseline-2026-07-31.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    },\r\n    {\r\n      \"repository\": \"edithatogo/arxiv-latex-template\",\r\n      \"url\": \"https://github.com/edithatogo/arxiv-latex-template\",\r\n      \"visibility\": \"public\",\r\n      \"archetype\": \"typesetting\",\r\n      \"default_branch\": \"main\",\r",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      47,
+                      67
+                    ]
+                  },
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      115,
+                      135
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/arxiv-latex-template/blob/0f4e8832a31d10c6993831a20edc02b24ddd8943/.github/merge-conflict-observer-adoption-20261202.md",
+            "path": ".github/merge-conflict-observer-adoption-20261202.md",
+            "display_url": "https://github.com/edithatogo/arxiv-latex-template/blob/0f4e8832a31d10c6993831a20edc02b24ddd8943/.github/merge-conflict-observer-adoption-20261202.md",
+            "display_title": ".github/merge-conflict-observer-adoption-20261202.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "\nThis finite addition applies to `edithatogo/arxiv-latex-template` on `main`, based on\n`3a88059982f082bfbc46b24e67292ccde984d557` (tree `ba0ff44c61f8b19a6075914530eb1b17a4ef4a23`). It belongs to",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      45,
+                      65
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "\n[AGENTS.md](https://github.com/edithatogo/arxiv-latex-template/blob/3a88059982f082bfbc46b24e67292ccde984d557/AGENTS.md)\n",
+                "matches": [
+                  {
+                    "text": "arxiv-latex-template",
+                    "indices": [
+                      43,
+                      63
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "consumer-website",
+      "result": {
+        "results": [
+          {
+            "url": "https://github.com/edithatogo/tutorial_health_gt/blob/eec4d60558bd8b8e0f999d6ee0188a7bc6bdb40d/README.md",
+            "path": "README.md",
+            "display_url": "https://github.com/edithatogo/tutorial_health_gt/blob/eec4d60558bd8b8e0f999d6ee0188a7bc6bdb40d/README.md",
+            "display_title": "README.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "## Template attribution and website licence\n\nThe presentation shell was based on the\n[Academic Project Page Template](https://github.com/eliahuhorwitz/Academic-project-page-template).\nParts of that template were adopted from [Nerfies](https://nerfies.github.io/).\nThe inherited website/template material retains its\n[Creative Commons Attribution-ShareAlike 4.0 International licence](https://creativecommons.org/licenses/by-sa/4.0/).",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      151,
+                      181
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/docs/github-ecosystem.md",
+            "path": "docs/github-ecosystem.md",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/docs/github-ecosystem.md",
+            "display_title": "docs/github-ecosystem.md",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "| DES_tutorial_AHEA                      | strong | core_analysis           | arrow_contract, python_adapter, method_reuse                           | optional_or_source |\n| PRISMA2020                             | strong | publication             | reporting_standard, workflow_reference                                 | optional_or_source |\n| prisma-flow-diagram                    | strong | publication             | publication_asset, reporting_standard                                  | optional_or_source |\n| Academic-project-page-template         | strong | publication             | publication_target, cli_adapter, workflow_reuse                        | optional_or_source |\n| PRISMA.jl                              | strong | publication             | method_reuse, reporting_standard                                       | optional_or_source |\n| lifetimes                              | strong | core_analysis           | arrow_contract, python_adapter, method_reuse                           | optional_or_source |\n| pydnz                                  | strong | data_evidence           | data_source, arrow_contract, cli_adapter                               | optional_or_source |",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      518,
+                      548
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/tutorial_health_gt/blob/eec4d60558bd8b8e0f999d6ee0188a7bc6bdb40d/index.html",
+            "path": "index.html",
+            "display_url": "https://github.com/edithatogo/tutorial_health_gt/blob/eec4d60558bd8b8e0f999d6ee0188a7bc6bdb40d/index.html",
+            "display_title": "index.html",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "        <div class=\"content\">\n\n          <p>\n            This page was built using the <a href=\"https://github.com/eliahuhorwitz/Academic-project-page-template\" target=\"_blank\">Academic Project Page Template</a> which was adopted from the <a href=\"https://nerfies.github.io\" target=\"_blank\">Nerfies</a> project page.\n            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel=\"license\"  href=\"http://creativecommons.org/licenses/by-sa/4.0/\" target=\"_blank\">Creative\n            Commons Attribution-ShareAlike 4.0 International License</a>.\n          </p>",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      129,
+                      159
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/pipelines.yaml",
+            "path": "ecosystem/pipelines.yaml",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/pipelines.yaml",
+            "display_title": "ecosystem/pipelines.yaml",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "  - Kotahi\n  - joss\n  - paper-now\n  - Academic-project-page-template\n  - unimelb-thesis-template-typst\n  - unimelb-thesis-template-latex\n  - unimelb-thesis-template-quarto",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      38,
+                      68
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/release/github-ecosystem-audit.json",
+            "path": "release/github-ecosystem-audit.json",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/release/github-ecosystem-audit.json",
+            "display_title": "release/github-ecosystem-audit.json",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "    \"prisma-flow-diagram\",\n    \"Academic-project-page-template\",\n    \"todo.txt\",",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      32,
+                      62
+                    ]
+                  }
+                ]
+              },
+              {
+                "property": "content",
+                "fragment": "  \"pipeline_memberships\": {\n    \"Academic-project-page-template\": [\n      \"open-science-publication\"",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      33,
+                      63
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/github-repositories.yaml",
+            "path": "ecosystem/github-repositories.yaml",
+            "display_url": "https://github.com/edithatogo/closer-to-whom/blob/a08efa5be74f86c5808feb39fdc601bb28330e7c/ecosystem/github-repositories.yaml",
+            "display_title": "ecosystem/github-repositories.yaml",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "  local_status: ecosystem_contract_added\n- ordinal: 146\n  name: Academic-project-page-template\n  repository: https://github.com/edithatogo/Academic-project-page-template\n  ownership: fork\n  category: publication\n  suitability: strong",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      64,
+                      94
+                    ]
+                  },
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      139,
+                      169
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/voi_humangenomeproject/blob/691257459f1b3a880dee30e89a2d4585c08fac3e/index.html",
+            "path": "index.html",
+            "display_url": "https://github.com/edithatogo/voi_humangenomeproject/blob/691257459f1b3a880dee30e89a2d4585c08fac3e/index.html",
+            "display_title": "index.html",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "        <div class=\"content\">\n\n          <p>\n            This page was built using the <a href=\"https://github.com/eliahuhorwitz/Academic-project-page-template\" target=\"_blank\">Academic Project Page Template</a> which was adopted from the <a href=\"https://nerfies.github.io\" target=\"_blank\">Nerfies</a> project page.\n            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel=\"license\"  href=\"http://creativecommons.org/licenses/by-sa/4.0/\" target=\"_blank\">Creative\n            Commons Attribution-ShareAlike 4.0 International License</a>.\n          </p>",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      129,
+                      159
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/tutorial_health_pm/blob/474da6caab102a0a39e07e31048de1ba507fc681/index.html",
+            "path": "index.html",
+            "display_url": "https://github.com/edithatogo/tutorial_health_pm/blob/474da6caab102a0a39e07e31048de1ba507fc681/index.html",
+            "display_title": "index.html",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "        <div class=\"content\">\n\n          <p>\n            This page was built using the <a href=\"https://github.com/eliahuhorwitz/Academic-project-page-template\" target=\"_blank\">Academic Project Page Template</a> which was adopted from the <a href=\"https://nerfies.github.io\" target=\"_blank\">Nerfies</a> project page.\n            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel=\"license\"  href=\"http://creativecommons.org/licenses/by-sa/4.0/\" target=\"_blank\">Creative\n            Commons Attribution-ShareAlike 4.0 International License</a>.\n          </p>",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      129,
+                      159
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/voi_genomicvariation/blob/fd78e3e43971de1a016c8992838c5d23e2994bce/index.html",
+            "path": "index.html",
+            "display_url": "https://github.com/edithatogo/voi_genomicvariation/blob/fd78e3e43971de1a016c8992838c5d23e2994bce/index.html",
+            "display_title": "index.html",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "        <div class=\"content\">\n\n          <p>\n            This page was built using the <a href=\"https://github.com/eliahuhorwitz/Academic-project-page-template\" target=\"_blank\">Academic Project Page Template</a> which was adopted from the <a href=\"https://nerfies.github.io\" target=\"_blank\">Nerfies</a> project page.\n            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel=\"license\"  href=\"http://creativecommons.org/licenses/by-sa/4.0/\" target=\"_blank\">Creative\n            Commons Attribution-ShareAlike 4.0 International License</a>.\n          </p>",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      129,
+                      159
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "url": "https://github.com/edithatogo/voi-hallucinations/blob/e7826be27ccfa5bdc8fc0dfa367609422f8ecef4/index.html",
+            "path": "index.html",
+            "display_url": "https://github.com/edithatogo/voi-hallucinations/blob/e7826be27ccfa5bdc8fc0dfa367609422f8ecef4/index.html",
+            "display_title": "index.html",
+            "text_matches": [
+              {
+                "property": "content",
+                "fragment": "        <div class=\"content\">\n\n          <p>\n            This page was built using the <a href=\"https://github.com/eliahuhorwitz/Academic-project-page-template\" target=\"_blank\">Academic Project Page Template</a> which was adopted from the <a href=\"https://nerfies.github.io\" target=\"_blank\">Nerfies</a> project page.\n            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel=\"license\"  href=\"http://creativecommons.org/licenses/by-sa/4.0/\" target=\"_blank\">Creative\n            Commons Attribution-ShareAlike 4.0 International License</a>.\n          </p>",
+                "matches": [
+                  {
+                    "text": "Academic-project-page-template",
+                    "indices": [
+                      129,
+                      159
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "consumer_fresh_readback": [
+    {
+      "repository": "edithatogo/pelican-bench",
+      "path": "src/pelicanbench/publication.py",
+      "blob_sha": "7412d296403f30625330690c7ec3fbb1f82ec573",
+      "status": "functional old clone requirement; successor PR required after central publication"
+    },
+    {
+      "repository": "edithatogo/closer-to-whom",
+      "path": "ecosystem/github-repositories.yaml",
+      "blob_sha": "58c73f47652ea75aa27f94587ed6ac1d75b4652d",
+      "status": "catalogue references; successor mapping required"
+    }
+  ],
+  "receiving_local_validation": {
+    "arxiv": {
+      "python": "3.15.2",
+      "tests": 8,
+      "tests_passed": true,
+      "hash_locked_environment_installed": true,
+      "packages": 15,
+      "local_pdf_compile": "not performed for relocated candidate; system pdflatex.fmt absent",
+      "local_corpus": "new NLTK rejects configured proxy; no bypass",
+      "source_native_all_passed": true
+    },
+    "arxiv_latex": {
+      "python": "3.15.2",
+      "pytest": "9.2.0",
+      "tectonic": "0.17.0",
+      "command": "make required-gate PYTHON=.venv/bin/python",
+      "exit_code": 0,
+      "tests": 3,
+      "review_score": 1000,
+      "archive_sha256": "99985f0e3f4ed7b04163612b1c618b6092da3e8f8fd0e612366b559ce915255a",
+      "local_manuscript_pdf_built": true,
+      "privacy_passed": true
+    },
+    "project_pages": {
+      "node": "26.15.0",
+      "npm": "12.2.3",
+      "eslint": "10.17.0",
+      "npm_ci_exit_code": 0,
+      "lint_exit_code": 0,
+      "patch_reconstructs_source_tree": "44d2fd1ce5cdad880a0eba5c900b9f1b42576c35",
+      "browser_ui_test": false
+    },
+    "independent_review": "standards_review approved source ownership, relocated working directories, native gates, artifact roots, attestation subject and licence scope; runtime/docs alignment fixes applied",
+    "remaining_gates": [
+      "Root Git index and .gitmodules installation for SourceRight/Authentext",
+      "Actual receiving native CI on published central head",
+      "Live consumer successor PRs after receiving publication",
+      "Source backlog reconciliation and verified retirement settings"
+    ]
+  }
+}

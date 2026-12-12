@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Profile component qualification and live consumer canaries",
+  "type": "object",
+  "required": ["schema_version", "policy", "canaries", "component_qualifications"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 2},
+    "policy": {"type": "string", "minLength": 1},
+    "canaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["profile", "repository"],
+        "additionalProperties": false,
+        "properties": {
+          "profile": {"type": "string", "minLength": 1},
+          "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"}
+        }
+      }
+    },
+    "component_qualifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["profile", "starter", "repository", "path", "workflow", "job", "acceptance"],
+        "additionalProperties": false,
+        "properties": {
+          "profile": {"type": "string", "minLength": 1},
+          "starter": {"enum": ["python", "rust", "node", "data", "docs", "latex", "typst"]},
+          "repository": {"const": "edithatogo/repository-standards"},
+          "path": {"type": "string", "pattern": "^templates/[a-z]+$"},
+          "workflow": {"const": ".github/workflows/template-catalog.yml"},
+          "job": {"enum": ["native", "latex"]},
+          "acceptance": {"const": "component_only"}
+        }
+      }
+    }
+  }
+}

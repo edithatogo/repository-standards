@@ -1,0 +1,153 @@
+{
+  "observed_date": "2026-12-13 Australia/Brisbane",
+  "scope": "Seven template-solo code donors. Read-only refresh after ordinary PR merges and authorized supersession of offline drafts.",
+  "acceptance": "Source PR reception complete. Open issue bodies preserved below; issue completion is not claimed.",
+  "repositories": [
+    {
+      "profile": "python",
+      "repository": "edithatogo/template-solo-python",
+      "main": "cf102c7dc834221ef756d07dd312fd1a221c4d1e",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 2,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-python/issues/2",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-python).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to a23be11\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@2806127b19b0f0d50a457586a553cf1b18c72351` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T14:11:42Z"
+        },
+        {
+          "number": 1,
+          "title": "Testing: adopt bounded test-acceleration profiles",
+          "url": "https://github.com/edithatogo/template-solo-python/issues/1",
+          "body": "A cross-repository testing audit on 2026-08-26 found:\n\n- 1 Python test/conftest files\n- 1 GitHub Actions workflow files\n- detected acceleration tooling: none of the audited options\n- path signals: 0 performance/benchmark, 0 database, 0 HTTP/API/client\n\nRecommended bounded work:\n\n- [ ] Set `testpaths` so collection does not scan unrelated project trees.\n- [ ] Add a registered `slow` marker and a fast local profile that excludes it; keep full CI authoritative.\n- [ ] Add an opt-in, serial pytest-testmon profile for changed-code feedback; rebuild its local database after dependency or inventory changes.\n- [ ] On supported Python/Coverage versions, measure the `sysmon` core; do not force it where branch coverage, plugins, concurrency, or dynamic contexts are incompatible.\n- [ ] Use Freezegun only where an injectable explicit clock is impractical; avoid global time freezing around asyncio or concurrency.\n- [ ] Do not add pytest-picked if testmon provides the needed dependency-aware selection; if retained, use it only to order or select directly changed test files.\n\nAcceptance criteria:\n\n- Record before/after wall time and collected/executed test counts.\n- Keep a full clean-environment suite in CI; selective profiles are local feedback only.\n- Document incompatibilities and exclusions rather than weakening test, coverage, mutation, rights, or publication gates.\n\n_Created from the owner-wide test-acceleration audit; implementation should be repository-specific._",
+          "labels": [],
+          "updated_at": "2026-08-26T13:27:35Z"
+        }
+      ]
+    },
+    {
+      "profile": "rust",
+      "repository": "edithatogo/template-solo-rust",
+      "main": "8f946c2cf5e2fa9155dbc62a5922a8ef01a6ccff",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 1,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-rust/issues/1",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-rust).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to a23be11\n\n\n---\n\n> [!WARNING]\n> Renovate failed to look up the following dependencies: `Could not determine new digest for update (github-tags package edithatogo/repository-standards)`.\n> \n> Files affected: `.github/workflows/ci.yml`\n\n---\n\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (2)</summary>\n\n - `edithatogo/repository-standards main@a7370685d174a10c9512fe84c9a3ffb9fca3ca1a` → [Updates: `main`]\n - `edithatogo/repository-standards v1@3fa29fff49268393e427ca3043fb6e1f0e49f877`\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T14:11:45Z"
+        }
+      ]
+    },
+    {
+      "profile": "node",
+      "repository": "edithatogo/template-solo-node",
+      "main": "a2d9d20debc89199c588cd1de065b771a4a36dc5",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 1,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-node/issues/1",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-node).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to a23be11\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@88e8a900f1f3fa65e8b4ad0e25892eb95e31c4a3` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>npm (1)</summary>\n<blockquote>\n\n<details><summary>package.json (2)</summary>\n\n - `c8 12.0.0`\n - `node >=24`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T14:11:46Z"
+        }
+      ]
+    },
+    {
+      "profile": "data",
+      "repository": "edithatogo/template-solo-data",
+      "main": "5af0942ce49d442c8fce41f2733023b5bfa49f5b",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 4,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-data/issues/4",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-data).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to a23be11\n\n## Detected Dependencies\n\n<details><summary>github-actions (3)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@70ec952560dd7fec5dcf94e1ef9575256f281698` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n<details><summary>.github/workflows/scorecard.yml (5)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ossf/scorecard-action v2.6.0@23f22cd43608bae7a1f1fa2603d7314dee9538a5`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n - `github/codeql-action v4.39.6@819595899d1cfe1cc8699600736abce75d59edb3`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T14:11:45Z"
+        },
+        {
+          "number": 3,
+          "title": "Testing: adopt bounded test-acceleration profiles",
+          "url": "https://github.com/edithatogo/template-solo-data/issues/3",
+          "body": "A cross-repository testing audit on 2026-08-26 found:\n\n- 2 Python test/conftest files\n- 2 GitHub Actions workflow files\n- detected acceleration tooling: none of the audited options\n- path signals: 0 performance/benchmark, 0 database, 0 HTTP/API/client\n\nRecommended bounded work:\n\n- [ ] Set `testpaths` so collection does not scan unrelated project trees.\n- [ ] Add a registered `slow` marker and a fast local profile that excludes it; keep full CI authoritative.\n- [ ] Add an opt-in, serial pytest-testmon profile for changed-code feedback; rebuild its local database after dependency or inventory changes.\n- [ ] On supported Python/Coverage versions, measure the `sysmon` core; do not force it where branch coverage, plugins, concurrency, or dynamic contexts are incompatible.\n- [ ] Use Freezegun only where an injectable explicit clock is impractical; avoid global time freezing around asyncio or concurrency.\n- [ ] Do not add pytest-picked if testmon provides the needed dependency-aware selection; if retained, use it only to order or select directly changed test files.\n\nAcceptance criteria:\n\n- Record before/after wall time and collected/executed test counts.\n- Keep a full clean-environment suite in CI; selective profiles are local feedback only.\n- Document incompatibilities and exclusions rather than weakening test, coverage, mutation, rights, or publication gates.\n\n_Created from the owner-wide test-acceleration audit; implementation should be repository-specific._",
+          "labels": [],
+          "updated_at": "2026-08-26T13:27:35Z"
+        }
+      ]
+    },
+    {
+      "profile": "docs",
+      "repository": "edithatogo/template-solo-docs",
+      "main": "3dbed4bac5dbc7a2ec33b0421acfaff70573c6d3",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 1,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-docs/issues/1",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-docs).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to a23be11\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@5cf0c89215179981943733253319ba6287884b21` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T14:03:59Z"
+        }
+      ]
+    },
+    {
+      "profile": "latex",
+      "repository": "edithatogo/template-solo-latex",
+      "main": "68d4c6b2694c83aaba636f78283a507eb0f0b81f",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 1,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-latex/issues/1",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-latex).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n\n---\n\n> [!WARNING]\n> Renovate failed to look up the following dependencies: `Could not determine new digest for update (github-tags package xu-cheng/latex-action)`.\n> \n> Files affected: `.github/workflows/ci.yml`\n\n---\n\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (4)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `xu-cheng/latex-action v4.1.0@6549dc21effb2730855a1281407ecfcececc6c1b`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T13:57:33Z"
+        }
+      ]
+    },
+    {
+      "profile": "typst",
+      "repository": "edithatogo/template-solo-typst",
+      "main": "fbb834e995262eb015da0f1ace7a9574382dcd1d",
+      "open_pull_requests": [],
+      "open_issues": [
+        {
+          "number": 1,
+          "title": "Dependency Dashboard",
+          "url": "https://github.com/edithatogo/template-solo-typst/issues/1",
+          "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-typst).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to a23be11\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@a7370685d174a10c9512fe84c9a3ffb9fca3ca1a` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+          "labels": [],
+          "updated_at": "2026-12-12T14:11:46Z"
+        }
+      ]
+    }
+  ],
+  "successor_disposition": {
+    "dependency_dashboards": "Seven historical donor Renovate dashboards. Receiving repository Renovate configuration and observed runs own future dependency management; pending dashboard checkboxes are not automatically implemented or completed.",
+    "test_acceleration": {
+      "sources": [
+        "https://github.com/edithatogo/template-solo-python/issues/1",
+        "https://github.com/edithatogo/template-solo-data/issues/3"
+      ],
+      "status": "Transferred requirement, not qualified",
+      "requirements": [
+        "Bound testpaths and register slow marker before a fast local profile",
+        "Opt-in serial dependency-aware selection with database rebuild when dependencies/inventory change",
+        "Measure compatible sysmon rather than force it",
+        "Use explicit clocks where possible; avoid unsafe global time freezing",
+        "Record before/after wall time and collected/executed test counts",
+        "Keep full clean-environment CI authoritative; no weakening of coverage, mutation, rights or publication gates"
+      ]
+    }
+  }
+}

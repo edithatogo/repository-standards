@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-13",
+  "node": "26.15.0",
+  "results": [
+    {
+      "profile": "node",
+      "npm": "12.2.3",
+      "install_exit": 0,
+      "verify_exit": 0,
+      "verify_output": "npm ci\n\nup to date in 167ms\nnpm test\n\u2714 smoke (0.519446ms)\n\u2139 tests 1\n\u2139 suites 0\n\u2139 pass 1\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 83.216081\n\u2139 start of coverage report\n\u2139 ----------------------------------------------------------\n\u2139 file      | line % | branch % | funcs % | uncovered lines\n\u2139 ----------------------------------------------------------\n\u2139 ----------------------------------------------------------\n\u2139 all files | 100.00 |   100.00 |  100.00 | \n\u2139 ----------------------------------------------------------\n\u2139 end of coverage report\n"
+    },
+    {
+      "profile": "docs",
+      "npm": "12.2.3",
+      "install_exit": 0,
+      "verify_exit": 0,
+      "verify_output": "npm ci\n\nadded 88 packages in 579ms\nnpm run verify\nmarkdownlint-cli2 v0.24.2 (markdownlint v0.42.2)\nFinding: **/*.md !**/node_modules/** !.repo-tools/**\nLinting: 17 files\nSummary: 0 issues in 0 files\n"
+    }
+  ]
+}

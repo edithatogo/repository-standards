@@ -1,0 +1,29 @@
+[
+  {
+    "profile": "node",
+    "variant": "native_coverage_no_external_dependencies",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "exit_code": 0,
+    "log": "<qualification-workspace>/qualification-logs/node-native-make-verify.log",
+    "log_sha256": "ebab570aa3c990913ef9d3c106e85f1b8798d16c0743e7f475fa65224c0d72c7",
+    "observed_at_utc": "2026-12-12T14:27:22.812652+00:00"
+  },
+  {
+    "profile": "node",
+    "variant": "native_coverage_no_external_dependencies",
+    "check": "npm-audit",
+    "command": [
+      "npm",
+      "audit",
+      "--json"
+    ],
+    "exit_code": 0,
+    "log": "<qualification-workspace>/qualification-logs/node-native-npm-audit.log",
+    "log_sha256": "201e327aa9aeebd9f6cd4dc3eb2e5bff07ddeedd851f808280bfe0bb5dd722c2",
+    "observed_at_utc": "2026-12-12T14:27:22.989387+00:00"
+  }
+]
