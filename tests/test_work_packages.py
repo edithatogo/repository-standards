@@ -412,5 +412,12 @@ class WorkPackageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             wp.load_manifest(self.root, 'stray.json')
 
+    def test_schema_supports_mutually_exclusive_packages_dir(self):
+        schema_file = Path(__file__).resolve().parents[1] / 'schemas/work-package-v1.schema.json'
+        schema = json.loads(schema_file.read_text(encoding='utf-8'))
+        self.assertEqual(schema['required'], ['schema_version', 'repository'])
+        self.assertIn('packages_dir', schema['properties'])
+        self.assertEqual(schema['oneOf'], [{'required': ['packages']}, {'required': ['packages_dir']}])
+
 if __name__ == '__main__':
     unittest.main()
