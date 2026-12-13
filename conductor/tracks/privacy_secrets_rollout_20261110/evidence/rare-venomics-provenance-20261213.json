@@ -1,0 +1,111 @@
+{
+  "schema": "rare-venomics-public-provenance-registry-qualification-v1",
+  "at_utc": "2026-12-13T13:31:17.005551+00:00",
+  "source_base": "e5575a1219b7fd24040df7591590bb8d86ee434f",
+  "candidate_branch": "fix/rare-venomics-provenance-nonsecrets-20261213",
+  "status": "local_candidate_qualified_with_full_suite_environment_failures_hosted_acceptance_pending",
+  "scope": {
+    "prior_registry_entries_preserved": 287,
+    "new_exact_entries": 3,
+    "final_registry_entries": 290,
+    "registry_bytes": 222184,
+    "registry_limit_bytes": 229376,
+    "scanner_source_rules_bounds_and_staged_semantics_changed": false,
+    "synthetic_merge_occurrences_admitted": false,
+    "consumer_pins_changed_by_this_producer": false,
+    "raw_matched_values_or_reports_published": false
+  },
+  "independent_reviews": {
+    "semantic_review_sha256": "26ddc11615a39b959e647b893bf2aa605830d83b4ed739e7c20e7a8ec7c1ba44",
+    "four_file_candidate_review_sha256": "4668ffc260ff20f373fa854553f8eb17f701f8767083b6bb673c59203e2c422e",
+    "reviewer_kind": "agent_source_and_candidate_review",
+    "human_validation_claimed": false
+  },
+  "runtime": {
+    "python": "3.15.2",
+    "policy_dependencies": "Hash-verified README installation; pure-Python PyYAML build with pinned tools.",
+    "gitleaks_version": "8.30.1",
+    "gitleaks_archive_sha256": "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+    "gitleaks_binary_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509"
+  },
+  "before_change": {
+    "new_regressions_run": 2,
+    "expected_missing_registry_failure": 1,
+    "invented_real_scanner_behavior_passed": 1,
+    "regression_log_sha256": "a4d735f74a33011a09666aca0d2b5eeadf32a363953e65505d5ea21245b0d092",
+    "consumer_history_detected": 11,
+    "consumer_history_reviewed": 8,
+    "consumer_history_blocking": 3,
+    "consumer_history_receipt_sha256": "0c86c8e579594b83c0cdae769799d05c093916bd001675b496e9b83b6b8a3593"
+  },
+  "after_change": {
+    "secret_scanner_tests": 46,
+    "secret_scanner_tests_passed": 46,
+    "secret_scanner_tests_skipped": 0,
+    "consumer_history_detected": 11,
+    "consumer_history_reviewed": 11,
+    "consumer_history_blocking": 0,
+    "consumer_history_receipt_sha256": "63fc3a4d6d9fe57c8e9cd005200a904c99943b40def7534f3d9ad7bf96077c6a",
+    "consumer_current_staged_files": 43,
+    "consumer_current_staged_detected": 0,
+    "consumer_current_staged_reviewed": 0,
+    "consumer_current_staged_blocking": 0,
+    "consumer_staged_receipt_sha256": "d5c4de04afc996b62d8d438d5a5130bb3053b2b7ea5d035a52c2e8c0525efe5c",
+    "consumer_neutral_representation_verified": true,
+    "consumer_representation_review_sha256": "df9ff4cc8e518bfb99b1bda04e0b7414da08916c15629d51412dd6e69ca5e039",
+    "focused_scanner_log_sha256": "d255ed13815b70858a8cb483e54aab91539b2206862f09601484c7c934a3dbb0"
+  },
+  "one_command_validation": {
+    "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+    "verified_GITLEAKS_BINARY_supplied": true,
+    "tests_run": 2380,
+    "passed": 2333,
+    "failures": 2,
+    "errors": 1,
+    "capability_skips": 44,
+    "elapsed_test_seconds": 119.256,
+    "exit_code": 1,
+    "source_bindings_unchanged_during_run": true,
+    "log_sha256": "65505e05a3fc8c20ba5c58672d0b501c70d9cc6a30ab5ee96f799e39c75e1c5b",
+    "receipt_sha256": "aaf1c741b99ad9cc2c49de5df4ef72f35a31760c47abc5a4eb0685cfd938096b",
+    "status": "failed_in_local_environment",
+    "failed_tests": [
+      "test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_bind_failure_preserves_original_error",
+      "test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_permission_failure_cleans_up_owned_socket",
+      "test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_normal_local_round_trip_and_cleanup"
+    ],
+    "failure_cause": "The workspace rejects AF_UNIX socket creation with EPERM before the unchanged socket tests reach their expected bind/chmod operations. No test, scanner or acceptance gate is relaxed.",
+    "capability_skip_reasons": {
+      "Actual pinned typos required; health canary supplies it": 1,
+      "Actual pinned OpenGrep required; existing canary supplies it": 1,
+      "Actual pinned OpenGrep engine required; hosted canary supplies it": 1,
+      "Presidio runtime unavailable": 15,
+      "install the isolated Presidio tooling requirements": 26
+    },
+    "interpretation": "Focused real-scanner acceptance does not imply full-suite acceptance. Current-head hosted Policy validation must pass before merge."
+  },
+  "remaining_receiving_gates": [
+    "Protected current-head central hosted checks, full policy suite and scanner canary.",
+    "Independent merge review and receiving-main verification.",
+    "Separately reviewed immutable consumer pin adoption, native staged hook, required hosted checks and receiving-main/publication evidence."
+  ],
+  "no_scientific_or_estate_promotion": true,
+  "source_bindings": [
+    {
+      "path": "privacy/reviewed-findings.json",
+      "sha256": "529c81bd3306b88a803045b2f65b0274bc2fb571d35456833c29c22900326d0a"
+    },
+    {
+      "path": "tests/test_secrets_scan.py",
+      "sha256": "e56f6812a555cec898c7f1db2298879108d29ae17849152bb7af61273b56f67e"
+    },
+    {
+      "path": "privacy/reviewed-findings.md",
+      "sha256": "2cb94558be4aea58b1972f1b387df4994224932abcb613f894ced7246ae1a794"
+    },
+    {
+      "path": "conductor/tracks/privacy_secrets_rollout_20261110/reviewed-findings.md",
+      "sha256": "621a23ca3a59c8aea42f1bddbaea0bbb3740b48c3bb574c96daedb5c4664b7fb"
+    }
+  ]
+}
