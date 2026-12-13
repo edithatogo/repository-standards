@@ -108,7 +108,7 @@
       "profiles": [
         "*"
       ],
-      "upstream_commit": "b30b07bcdaa6aebad2c6a57a4d0adc3616dabfe4",
+      "upstream_commit": "61bb1a8d74bf58400111444bc1eb70162d83ee24",
       "runtime": "isolated scanner tooling; no product dependency change"
     }
   ],

@@ -1,0 +1,17 @@
+{
+  "name": "repository-standards-project-page-reference",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint static/js/index.js"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0"
+  },
+  "engines": {
+    "node": ">=26.15.0",
+    "npm": ">=12.2.3"
+  },
+  "packageManager": "npm@12.2.3"
+}

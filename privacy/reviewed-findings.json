@@ -3287,6 +3287,42 @@
       "evidence_urls": [
         "https://github.com/edithatogo/global-medicines-atlas/blob/fadbe38783092dc20de728fc1901353384044131/quality/qualifications/australian-mbs-gold-candidate-consumers-20261023-39939296038.json#L1"
       ]
+    },
+    {
+      "commit": "f246172d5a8d5f5a743beb4c5b02516b1d94f8ae",
+      "path": "conductor/tracks/template_consolidation_20261212/publication-security-review.json",
+      "rule_id": "generic-api-key",
+      "line": 33,
+      "value_sha256": "8bcd1defd00c3afbf329498671a7201e9c6b72247e7ce079a3229d0d0d6d6062",
+      "reason": "Independently recomputed SHA-256 of the immutable publishing/arxiv/.github/workflows/privacy-secrets.yml workflow bytes recorded by an agent review. The exact value is a source-content digest, not a credential. Only this original commit, path, line and matched value are admitted.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/f246172d5a8d5f5a743beb4c5b02516b1d94f8ae/conductor/tracks/template_consolidation_20261212/publication-security-review.json#L33",
+        "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5396476e444305dc2739ac139b71a079a09e43e4"
+      ]
+    },
+    {
+      "commit": "f246172d5a8d5f5a743beb4c5b02516b1d94f8ae",
+      "path": "conductor/tracks/template_consolidation_20261212/publication-security-review.json",
+      "rule_id": "generic-api-key",
+      "line": 40,
+      "value_sha256": "56853a4055cc6bc164f9237d690cd9e88766b08fd95c55f5986ae0085cca1234",
+      "reason": "Independently recomputed SHA-256 of the immutable publishing/arxiv-latex/.github/workflows/privacy-secrets.yml workflow bytes recorded by an agent review. The exact value is a source-content digest, not a credential. Only this original commit, path, line and matched value are admitted.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/f246172d5a8d5f5a743beb4c5b02516b1d94f8ae/conductor/tracks/template_consolidation_20261212/publication-security-review.json#L40",
+        "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/d0a12cf1969375bb9d76634e3daa4dd815707cd3"
+      ]
+    },
+    {
+      "commit": "f246172d5a8d5f5a743beb4c5b02516b1d94f8ae",
+      "path": "conductor/tracks/template_consolidation_20261212/publication-security-review.json",
+      "rule_id": "generic-api-key",
+      "line": 43,
+      "value_sha256": "691ebfb538b5fbe9287a4156894a508aff96a6a5e067cda054bd84a45b8f5ab4",
+      "reason": "Independently recomputed SHA-256 of the immutable publishing/project-pages/overlay/.github/workflows/privacy-secrets.yml workflow bytes recorded by an agent review. The exact value is a source-content digest, not a credential. Only this original commit, path, line and matched value are admitted.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/f246172d5a8d5f5a743beb4c5b02516b1d94f8ae/conductor/tracks/template_consolidation_20261212/publication-security-review.json#L43",
+        "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/4e543fb50b6476fcde506ea9784fcd7100493ea0"
+      ]
     }
   ]
 }

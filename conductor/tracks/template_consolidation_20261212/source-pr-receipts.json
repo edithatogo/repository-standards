@@ -1,0 +1,150 @@
+{
+  "offline": [
+    {
+      "repo": "edithatogo/template-solo-python",
+      "pr": 7,
+      "head": "0d4c683559dfd73cfee060346d7539a263f6e11b",
+      "url": "https://github.com/edithatogo/template-solo-python/pull/7",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    },
+    {
+      "repo": "edithatogo/template-solo-rust",
+      "pr": 4,
+      "head": "5a50c2fc2b801901b0477fa03beec8332192fc27",
+      "url": "https://github.com/edithatogo/template-solo-rust/pull/4",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    },
+    {
+      "repo": "edithatogo/template-solo-node",
+      "pr": 7,
+      "head": "dc479dd0c5ff05b3a20cdab6c57783b70e3b6d6d",
+      "url": "https://github.com/edithatogo/template-solo-node/pull/7",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    },
+    {
+      "repo": "edithatogo/template-solo-data",
+      "pr": 7,
+      "head": "c4ebd80cdb16e59ed3445520810a6574ea3cd614",
+      "url": "https://github.com/edithatogo/template-solo-data/pull/7",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    },
+    {
+      "repo": "edithatogo/template-solo-latex",
+      "pr": 5,
+      "head": "ae1002b3727949a3d17eb8dc82dd777bd17eae67",
+      "url": "https://github.com/edithatogo/template-solo-latex/pull/5",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    },
+    {
+      "repo": "edithatogo/template-solo-typst",
+      "pr": 6,
+      "head": "e81993b3700bf4786ddd4c91962c77fa9e675a6f",
+      "url": "https://github.com/edithatogo/template-solo-typst/pull/6",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    },
+    {
+      "repo": "edithatogo/template-solo-docs",
+      "pr": 4,
+      "head": "6247e87ca9c19145a4836f1192da29c0edb76696",
+      "url": "https://github.com/edithatogo/template-solo-docs/pull/4",
+      "state": "closed",
+      "merged": false,
+      "receiving_handoff": "https://github.com/edithatogo/repository-standards/blob/63a945f891eef1c76f30925061d23db0a31b05ba/conductor/tracks/template_consolidation_20261212/offline-security-handoff.md"
+    }
+  ],
+  "ordinary": [
+    {
+      "repo": "edithatogo/template-solo-rust",
+      "pr": 10,
+      "head": "3e53e4e343d728a5166157ab02687d32a152e6a4",
+      "merge": "8f946c2cf5e2fa9155dbc62a5922a8ef01a6ccff",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-data",
+      "pr": 16,
+      "head": "ec1eec036a37ef927ee5318fa799d2f740dbb536",
+      "merge": "c3ec4098b71d3033031e7e79008c3e5fb5d8d5b2",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-latex",
+      "pr": 9,
+      "head": "668d763313d5e858a8871688ecef73b26709c379",
+      "merge": "369f54c6080377691801946e98e96fdcbef06cb8",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-data",
+      "pr": 14,
+      "head": "df88d6a414324e6fba2d9a618fddba4326d9ecb7",
+      "merge": "6484b3e0bfa96ddbf53ab88e2dd80cfcdf7ef307",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-latex",
+      "pr": 11,
+      "head": "4c9004a3d7d924ad9419bbe9c879ca288473a8e5",
+      "merge": "e5f10967bce7900d703a0857bbd103373984a954",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-data",
+      "pr": 12,
+      "head": "57d84cea4d90cf899cbbf2087b7c5a626a5f29c1",
+      "merge": "4c0ca4755b35d8e452882e599adb894901210c69",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-data",
+      "pr": 13,
+      "head": "ca6db47b04417ddab4691a0254313d25c4cfb946",
+      "merge": "5af0942ce49d442c8fce41f2733023b5bfa49f5b",
+      "method": "observed_external_merge"
+    },
+    {
+      "repo": "edithatogo/template-solo-docs",
+      "pr": 10,
+      "head": "795f43c8dd1bb8ec933ad88b948979ddf5db8644",
+      "merge": "26b59f623d0758b057deeb23d67fd26375072938",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-docs",
+      "pr": 8,
+      "head": "02ea53bd9e8a7e9b29a9e921265208d0298284cc",
+      "merge": "2911e3ece3154cbcc95116bc661b7cba44f909a9",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-latex",
+      "pr": 4,
+      "head": "f4a0f3f70947fa088a05be195f1c5b87cca0cb54",
+      "merge": "68d4c6b2694c83aaba636f78283a507eb0f0b81f",
+      "method": "squash"
+    },
+    {
+      "repo": "edithatogo/template-solo-docs",
+      "pr": 9,
+      "head": "e797fd487bba14f51019b86a404d5e9a57343735",
+      "merge": "3dbed4bac5dbc7a2ec33b0421acfaff70573c6d3",
+      "method": "squash"
+    }
+  ],
+  "schema_version": 1,
+  "observed_on": "2026-12-13",
+  "timezone": "Australia/Brisbane",
+  "offline_disposition": "closed_unmerged_as_superseded_after_published_handoff"
+}

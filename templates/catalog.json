@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "templates": [
+    {
+      "id": "python",
+      "path": "templates/python",
+      "source": {
+        "repository": "edithatogo/template-solo-python",
+        "commit": "cf102c7dc834221ef756d07dd312fd1a221c4d1e"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    },
+    {
+      "id": "rust",
+      "path": "templates/rust",
+      "source": {
+        "repository": "edithatogo/template-solo-rust",
+        "commit": "8f946c2cf5e2fa9155dbc62a5922a8ef01a6ccff"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    },
+    {
+      "id": "node",
+      "path": "templates/node",
+      "source": {
+        "repository": "edithatogo/template-solo-node",
+        "commit": "a2d9d20debc89199c588cd1de065b771a4a36dc5"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    },
+    {
+      "id": "data",
+      "path": "templates/data",
+      "source": {
+        "repository": "edithatogo/template-solo-data",
+        "commit": "5af0942ce49d442c8fce41f2733023b5bfa49f5b"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    },
+    {
+      "id": "docs",
+      "path": "templates/docs",
+      "source": {
+        "repository": "edithatogo/template-solo-docs",
+        "commit": "3dbed4bac5dbc7a2ec33b0421acfaff70573c6d3"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    },
+    {
+      "id": "latex",
+      "path": "templates/latex",
+      "source": {
+        "repository": "edithatogo/template-solo-latex",
+        "commit": "68d4c6b2694c83aaba636f78283a507eb0f0b81f"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    },
+    {
+      "id": "typst",
+      "path": "templates/typst",
+      "source": {
+        "repository": "edithatogo/template-solo-typst",
+        "commit": "fbb834e995262eb015da0f1ace7a9574382dcd1d"
+      },
+      "licence": "MIT",
+      "state": "receiving_qualification_in_progress"
+    }
+  ]
+}

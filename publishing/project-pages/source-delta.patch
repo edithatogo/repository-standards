@@ -1,0 +1,374 @@
+diff --git a/.github/dependabot.yml b/.github/dependabot.yml
+new file mode 100644
+index 0000000..ca79ca5
+--- /dev/null
++++ b/.github/dependabot.yml
+@@ -0,0 +1,6 @@
++version: 2
++updates:
++  - package-ecosystem: github-actions
++    directory: /
++    schedule:
++      interval: weekly
+diff --git a/.github/merge-conflict-observer-adoption-20261202.md b/.github/merge-conflict-observer-adoption-20261202.md
+new file mode 100644
+index 0000000..77451b6
+--- /dev/null
++++ b/.github/merge-conflict-observer-adoption-20261202.md
+@@ -0,0 +1,64 @@
++# Source-only merge-conflict observer adoption
++
++## Scope and source
++
++This caller applies to `edithatogo/Academic-project-page-template` on `master`, starting from commit
++`9f22cec3a68015571d150ae3cc5d3ba4300f2ad6` (tree `5ce6486e69c5c486e834bb8c9736ff36652cafbe`).
++This is the repositories-with-other-open-PRs rollout cohort; that retained census
++classification is not a fresh assertion that every current PR is conflict-free.
++
++This fork-specific infrastructure addition leaves the academic page, HTML/CSS/JavaScript assets, embedded media, attribution and upstream site licence unchanged. It does not publish a site or submit a change upstream.
++
++Both the reusable workflow reference and `standards_revision` select
++`edithatogo/repository-standards@815472862ddc38564816363f1d7d98a9a83306dd`.
++The selected `.github/workflows/reusable-merge-conflict-reconcile.yml` has Git blob
++`8f05c4e0f48445c1c45da0027a9f3541a2dd49f2` and SHA-256
++`6d88a693cd681cbe03b426679deb68c1b780948c87e8467931eca636a46c90a4`.
++
++The caller grants only `contents: read` and `pull-requests: read`, with no local
++checkout or steps and no inherited secrets. The shared job checks out its fixed
++central source with credential persistence disabled. It may acquire bounded
++public Git objects and construct at most two isolated proposals per invocation;
++its actual job timeout is 12 minutes. Repository/PR writes, merges, model
++execution and automatic acceptance are not authorized.
++
++PR events, pushes to the actual default branch, eligible workflow wake-ups,
++daily checks and manual invocation request reconciliation. The self-loop guard
++excludes the three central reconciliation workflow names. Serial GitHub
++concurrency may coalesce pending events; it does not guarantee an independent
++run for every event.
++
++## Ownership and qualification
++
++The complete current open-PR file lists were checked: #5 (`e3cab3b1bda9`).
++Neither new path overlaps those PRs. No existing workflow, native source,
++shared governance file, setting or test gate is changed.
++
++The proposed caller passed actionlint 1.7.12 and Zizmor 1.31.1 with
++`--offline --persona pedantic`. Exact canonical source/caller checks and 16
++negative controls rejected altered source refs/inputs, write permissions,
++inherited secrets, caller execution, unbounded timeouts, weakened serialization
++or event guards, wrong branches, duplicate YAML keys and unsafe shared checkout
++settings. The actual shared source bytes and 12-minute bound were verified.
++The exact two-file additive diff and whitespace are checked before handoff.
++
++The contribution guide records no root package manifest or project-wide build/test command. Page layout, browser and accessibility checks were not run because no page or asset changed; no rendered-page qualification is claimed. The existing privacy workflow and final proposed-head checks remain required.
++
++## Integration
++
++- [x] Prepare the reviewable caller and source qualification evidence.
++- [ ] Recheck the current base, path ownership and applicable checks on the published PR.
++- [ ] Integrate through the normal repository process after required checks pass.
++- [ ] Observe a receiving-default-branch run before reporting deployment complete.
++
++Rollback removes this new caller. No installation on a user computer or upstream
++fork is implied. Existing application, data, release and security owners retain
++their authority.
++
++## Applicable source context
++
++[README.md](https://github.com/edithatogo/Academic-project-page-template/blob/9f22cec3a68015571d150ae3cc5d3ba4300f2ad6/README.md)
++
++[CONTRIBUTING.md](https://github.com/edithatogo/Academic-project-page-template/blob/9f22cec3a68015571d150ae3cc5d3ba4300f2ad6/CONTRIBUTING.md)
++
++[.github/pull_request_template.md](https://github.com/edithatogo/Academic-project-page-template/blob/9f22cec3a68015571d150ae3cc5d3ba4300f2ad6/.github/pull_request_template.md)
+diff --git a/.github/pull_request_template.md b/.github/pull_request_template.md
+new file mode 100644
+index 0000000..55b2e1f
+--- /dev/null
++++ b/.github/pull_request_template.md
+@@ -0,0 +1,39 @@
++<!--
++Follow the repository's contribution guidance and existing checks.
++Keep responses proportionate; use "Not applicable" with a reason.
++Report only checks actually performed and identify unverified work.
++Do not include secrets, personal data, or confidential security details.
++-->
++
++## Summary
++
++<!-- Explain the problem, the change, and the resulting behavior. -->
++
++## Related work
++
++<!-- Link relevant issues, discussions, or existing plans.
++Use "Closes #..." only when the issue is fully resolved. -->
++
++## Validation
++
++<!-- List commands or review steps, environment, results, and evidence.
++Describe rendered page, link, responsive-layout, and accessibility checks.
++Include screenshots for changed visual behavior where useful.
++Identify failures, checks not run, and remaining limitations. -->
++
++## Impact and risk
++
++<!-- Describe template, asset, build, and embedding changes.
++Record attribution/licensing and compatibility implications. -->
++
++## Documentation and follow-up
++
++<!-- Identify documentation, examples, or changelog updates, or explain why none apply.
++Record remaining work without claiming it is complete. -->
++
++## Author checklist
++
++- [ ] I reviewed the diff and kept the change focused.
++- [ ] I provided validation evidence and disclosed incomplete checks.
++- [ ] I checked for unintended sensitive content and considered security/privacy.
++- [ ] I updated affected documentation or explained why no update is needed.
+diff --git a/.github/workflows/merge-conflict-reconcile.yml b/.github/workflows/merge-conflict-reconcile.yml
+new file mode 100644
+index 0000000..faf5c31
+--- /dev/null
++++ b/.github/workflows/merge-conflict-reconcile.yml
+@@ -0,0 +1,32 @@
++name: Merge conflict reconciliation
++
++on:
++  pull_request_target: # zizmor: ignore[dangerous-triggers] Read-only observer; central source only; no PR execution or inherited secrets.
++    types: [opened, reopened, synchronize, edited, closed, ready_for_review, converted_to_draft, labeled, unlabeled]
++  push:
++    branches: ["master"]
++  workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
++    workflows: ['*']
++    types: [requested, completed]
++  workflow_dispatch:
++  schedule:
++    - cron: '23 3 * * *'
++
++permissions:
++  contents: read
++  pull-requests: read # Reads current PR mergeability; grants no PR changes.
++
++concurrency:
++  group: merge-conflict-reconciliation
++  cancel-in-progress: false
++
++jobs:
++  reconcile:
++    if: >-
++      github.event_name != 'workflow_run' ||
++      (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
++       github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
++       github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
++    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@815472862ddc38564816363f1d7d98a9a83306dd
++    with:
++      standards_revision: 815472862ddc38564816363f1d7d98a9a83306dd
+diff --git a/.github/workflows/privacy-secrets.yml b/.github/workflows/privacy-secrets.yml
+new file mode 100644
+index 0000000..4e543fb
+--- /dev/null
++++ b/.github/workflows/privacy-secrets.yml
+@@ -0,0 +1,52 @@
++# Shared repository privacy baseline. Application dependencies are unchanged.
++# Documentation: https://github.com/edithatogo/repository-standards/blob/main/docs/privacy-secrets-standard.md
++# Presidio runs in isolated Python 3.12 because its current release excludes 3.15.
++# Existing repository-specific privacy and secret checks remain independent.
++name: Privacy and secrets
++
++on:
++  pull_request:
++  push:
++    branches: ["master"]
++  merge_group:
++    types: [checks_requested]
++  schedule:
++    - cron: '30 2 * * 0'
++  workflow_dispatch:
++    inputs:
++      profile:
++        description: Personal-identifier detection profile
++        type: choice
++        options:
++          - repository
++          - sensitive
++        default: repository
++
++permissions:
++  contents: read
++
++concurrency:
++  group: privacy-secrets-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
++  cancel-in-progress: true
++
++jobs:
++  privacy-and-secrets:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - name: Harden the runner (Audit all outbound calls)
++        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
++        with:
++          egress-policy: audit
++
++      - name: Check out complete repository history
++        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          fetch-depth: 0
++          persist-credentials: false
++          submodules: false
++      - name: Scan with Presidio and Gitleaks
++        uses: edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c
++        with:
++          profile: ${{ inputs.profile || 'repository' }}
++
+diff --git a/.pre-commit-config.yaml b/.pre-commit-config.yaml
+new file mode 100644
+index 0000000..4adee00
+--- /dev/null
++++ b/.pre-commit-config.yaml
+@@ -0,0 +1,15 @@
++repos:
++  - repo: https://github.com/gitleaks/gitleaks
++    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # v8.30.1
++    hooks:
++      - id: gitleaks
++  - repo: https://github.com/pre-commit/mirrors-eslint
++    rev: 918ba831e73a40eaa71797a31018d05e1a04a772 # v10.17.0
++    hooks:
++      - id: eslint
++        files: ^static/js/index\.js$
++  - repo: https://github.com/pre-commit/pre-commit-hooks
++    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
++    hooks:
++      - id: end-of-file-fixer
++      - id: trailing-whitespace
+diff --git a/CITATION.cff b/CITATION.cff
+new file mode 100644
+index 0000000..71876bd
+--- /dev/null
++++ b/CITATION.cff
+@@ -0,0 +1,15 @@
++cff-version: 1.2.0
++message: If you use this fork, please cite it using these metadata and identify the
++  commit or release used. Upstream attribution is recorded in references.
++title: Academic Project Page Template
++authors:
++- name: Academic Project Page Template project
++repository-code: https://github.com/edithatogo/Academic-project-page-template
++url: https://github.com/edithatogo/Academic-project-page-template
++references:
++- type: software
++  title: Academic Project Page Template
++  authors:
++  - name: Academic Project Page Template project
++  repository-code: https://github.com/eliahuhorwitz/Academic-project-page-template
++  url: https://github.com/eliahuhorwitz/Academic-project-page-template
+diff --git a/CONTRIBUTING.md b/CONTRIBUTING.md
+new file mode 100644
+index 0000000..777ce3f
+--- /dev/null
++++ b/CONTRIBUTING.md
+@@ -0,0 +1,34 @@
++# Contributing to Academic-project-page-template
++
++This repository is an academic project-page template built from HTML, CSS, JavaScript, and static assets. Read the [README](README.md) before changing the page structure, components, or reuse instructions.
++
++## Before you start
++
++Search existing issues and pull requests before starting, and discuss substantial changes or new dependencies in an issue. Use an issue template when one is offered. For a bug, include the affected commit or version, environment, a minimal reproduction, and expected versus observed behavior; remove sensitive information from logs and screenshots.
++
++## Development and validation
++
++Edit [index.html](index.html) and the relevant assets, then preview the page in a browser using a suitable local static-file workflow. There is no package manifest or project-wide build/test command at the root. The template-owned JavaScript entrypoint has a narrow ESLint check; bundled vendor code is excluded. Run `npx --yes --package eslint@10.17.0 eslint static/js/index.js`, or install pre-commit and run its configured hooks. Node 20.19+, 22.13+, or 24+ is required by this ESLint release. This source check does not replace a browser preview. Record how you previewed the change and any browser limitations.
++
++Check layout at narrow and wide widths, keyboard navigation, image descriptions, headings, links, and embedded media as applicable. Use a small representative paper example with shareable figures and fictional or authorized author details. Preserve compatibility with the template's documented use on a static site, and keep URLs and asset paths portable.
++
++The README identifies upstream components and the website license. Retain that attribution and the applicable asset-specific notices. Preparing a template change or local preview does not require publishing a new site.
++
++## Pull requests
++
++Work on a focused branch from the current default branch. Open a pull request explaining the problem, the resulting behavior, and any compatibility or data-format changes. Link the relevant issue and complete any existing PR template.
++
++Add focused regression coverage for changed behavior and update affected examples or documentation. Describe the checks actually run, their results, and any checks you could not run. For documentation-only changes, verify links, examples, and rendered formatting. Use the repository's existing checks and review/merge process; preserve required checks and resolve actionable feedback without weakening the checks.
++
++## Security and sensitive information
++
++Follow the [account security policy](https://github.com/edithatogo/.github/blob/main/SECURITY.md). Report vulnerabilities privately through the repository's **Report a vulnerability** option if available; otherwise request a private reporting contact without posting exploit details. Never include credentials, personal information, restricted datasets, or confidential records in issues, commits, fixtures, or diagnostic output.
++
++## Licensing and conduct
++
++Be respectful and constructive, and follow the [account code of conduct](https://github.com/edithatogo/.github/blob/main/CODE_OF_CONDUCT.md). Preserve attribution and third-party notices. Contribute only material you are entitled to share; resolve unclear permissions before adding third-party content. This guide does not change licensing terms or introduce a CLA or DCO requirement.
++
++## References
++
++- [GitHub contribution guideline conventions](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/setting-guidelines-for-repository-contributors)
++- [OpenSSF contribution and quality criteria](https://www.bestpractices.dev/en/criteria)
+diff --git a/eslint.config.mjs b/eslint.config.mjs
+new file mode 100644
+index 0000000..66717ef
+--- /dev/null
++++ b/eslint.config.mjs
+@@ -0,0 +1,24 @@
++// Scope checks to the template-owned entrypoint; preserve bundled vendor code.
++export default [
++  {
++    files: ["static/js/index.js"],
++    languageOptions: {
++      ecmaVersion: 2022,
++      sourceType: "script",
++      globals: {
++        window: "readonly",
++        document: "readonly",
++        $: "readonly",
++        bulmaCarousel: "readonly",
++        bulmaSlider: "readonly",
++      },
++    },
++    rules: {
++      "no-undef": "error",
++      "no-unused-vars": "error",
++      "no-unreachable": "error",
++      "no-constant-condition": "error",
++      "valid-typeof": "error",
++    },
++  },
++];
+diff --git a/static/js/index.js b/static/js/index.js
+index c08a790..8ade4f2 100644
+--- a/static/js/index.js
++++ b/static/js/index.js
+@@ -1,21 +1,16 @@
+ window.HELP_IMPROVE_VIDEOJS = false;
+ 
++$(document).ready(function () {
++  const options = {
++    slidesToScroll: 1,
++    slidesToShow: 1,
++    loop: true,
++    infinite: true,
++    autoplay: true,
++    autoplaySpeed: 5000,
++  };
+ 
+-$(document).ready(function() {
+-    // Check for click events on the navbar burger icon
+-
+-    var options = {
+-			slidesToScroll: 1,
+-			slidesToShow: 1,
+-			loop: true,
+-			infinite: true,
+-			autoplay: true,
+-			autoplaySpeed: 5000,
+-    }
+-
+-		// Initialize all div with carousel class
+-    var carousels = bulmaCarousel.attach('.carousel', options);
+-	
+-    bulmaSlider.attach();
+-
+-})
++  // Initialize all elements with the carousel class.
++  bulmaCarousel.attach('.carousel', options);
++  bulmaSlider.attach();
++});

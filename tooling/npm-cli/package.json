@@ -1,0 +1,11 @@
+{
+  "name": "repository-standards-npm-cli",
+  "private": true,
+  "description": "Locked npm CLI for starter qualification; no globally installed runtime replacement.",
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "dependencies": {
+    "npm": "12.2.3"
+  }
+}

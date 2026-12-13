@@ -4,6 +4,15 @@
 
 Executable CI/CD, security, dependency-management, coverage, release, research-governance, and solo-maintainer standards for the `edithatogo` repository estate.
 
+## Agentic development
+
+The default development model is one maintainer working primarily through coding agents.
+Use the [agentic development workflow](docs/agentic-development.md), the
+[pinned Conductor installation](tooling/conductor-lock.json) and the
+[template consolidation track](conductor/tracks/template_consolidation_20261212/index.md).
+Material changes carry executable acceptance evidence and receive through automated
+checks and independent agent review, with zero mandatory human approvals.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.
@@ -233,7 +242,7 @@ requirements. Its [policy](profiles/community-bootstrap.json),
 [offline auditor](scripts/audit_community_bootstrap.py) are maintained here.
 Shared forms and community policies live in
 [edithatogo/.github](https://github.com/edithatogo/.github); language-specific
-setup and working directories live in the seven `template-solo-*` repositories.
+setup and working directories live in the [seven consolidated starters](templates/README.md).
 
 This increment has a [separate delivery track](conductor/tracks/community_bootstrap_20261115/index.md).
 A valid file or successful snapshot audit does not establish a hosted run,
@@ -307,6 +316,8 @@ in [SECURITY.md](SECURITY.md). For help and contribution questions, see
 [SUPPORT.md](SUPPORT.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md).
 
-The repository is distributed under the existing [Apache-2.0 licence](LICENSE).
+Central standards tooling uses the existing [Apache-2.0 licence](LICENSE).
+Imported starters retain their [scoped MIT licences](templates/README.md#licences);
+publication imports retain the rights notices in each `publishing/` directory.
 Use [CITATION.cff](CITATION.cff) for citation metadata. These statements do not
 assign a licence or supported-version promise to other repositories.

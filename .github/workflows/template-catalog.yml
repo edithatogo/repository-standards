@@ -1,0 +1,184 @@
+name: Starter catalogue
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: starter-catalogue-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: Native starter (${{ matrix.profile }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [python, data, node, docs, rust, typst]
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Generate a standalone project and verify its Conductor installation
+        env:
+          STARTER_PROFILE: ${{ matrix.profile }}
+        run: |
+          project_dir="$RUNNER_TEMP/generated-$STARTER_PROFILE"
+          python scripts/create_project.py "$STARTER_PROFILE" "$project_dir" --init-conductor
+          echo "STARTER_PROJECT_DIR=$project_dir" >> "$GITHUB_ENV"
+          python "$project_dir/scripts/conductor_runtime.py" check --track bootstrap
+      - name: Install the pinned Python environment tool
+        if: matrix.profile == 'python' || matrix.profile == 'data'
+        run: |
+          python -m venv "$STARTER_PROJECT_DIR/.tooling"
+          "$STARTER_PROJECT_DIR/.tooling/bin/python" -m pip install \
+            --require-hashes -r "$STARTER_PROJECT_DIR/requirements-tools.txt"
+          echo "$STARTER_PROJECT_DIR/.tooling/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.profile == 'node' || matrix.profile == 'docs'
+        with:
+          node-version: '26.15.0'
+          cache: npm
+          cache-dependency-path: templates/${{ matrix.profile }}/package-lock.json
+      - name: Install the declared npm version
+        if: matrix.profile == 'node' || matrix.profile == 'docs'
+        run: |
+          npm ci --prefix "$STARTER_PROJECT_DIR/tooling/npm-cli" --ignore-scripts --no-audit --no-fund
+          echo "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          node --version
+          "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin/npm" --version
+      - name: Install the pinned Rust toolchain
+        if: matrix.profile == 'rust'
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+          rustup run 1.100.1 rustc --version
+          rustup run 1.100.1 cargo --version
+      - name: Install verified Typst and PDF tools
+        if: matrix.profile == 'typst'
+        env:
+          TYPST_SHA256: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+          TYPSTYLE_SHA256: 3a07eccb9e7153354015b13911a50cbcc07c2b10afaf753e1f41e54076793537
+          QPDF_SHA256: 03de273657212297dd27d1c7d827e30b181a96dac7f0ce8466f20b38455c1781
+        run: |
+          tools_dir="$RUNNER_TEMP/catalogue-tools"
+          mkdir -p "$tools_dir/bin"
+          curl --fail --location --silent --show-error --output "$tools_dir/typst.tar.xz" \
+            https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+          echo "$TYPST_SHA256  $tools_dir/typst.tar.xz" | sha256sum --check -
+          tar -xf "$tools_dir/typst.tar.xz" -C "$tools_dir"
+          install -m 0755 "$tools_dir/typst-x86_64-unknown-linux-musl/typst" "$tools_dir/bin/typst"
+          curl --fail --location --silent --show-error --output "$tools_dir/bin/typstyle" \
+            https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-x86_64-unknown-linux-musl
+          echo "$TYPSTYLE_SHA256  $tools_dir/bin/typstyle" | sha256sum --check -
+          chmod 0755 "$tools_dir/bin/typstyle"
+          sudo apt-get update
+          sudo apt-get install --yes poppler-utils unzip
+          curl --fail --location --silent --show-error --output "$tools_dir/qpdf.zip" \
+            https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip
+          echo "$QPDF_SHA256  $tools_dir/qpdf.zip" | sha256sum --check -
+          unzip -q "$tools_dir/qpdf.zip" -d "$tools_dir/qpdf"
+          echo "$tools_dir/bin" >> "$GITHUB_PATH"
+          echo "$tools_dir/qpdf/bin" >> "$GITHUB_PATH"
+          "$tools_dir/bin/typst" --version
+          "$tools_dir/bin/typstyle" --version
+          "$tools_dir/qpdf/bin/qpdf" --version
+      - name: Run the generated project's native harness
+        run: make -C "$STARTER_PROJECT_DIR" verify
+      - name: Preserve qualified Python build and coverage artifacts
+        if: matrix.profile == 'python' || matrix.profile == 'data'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-${{ matrix.profile }}-qualification-${{ github.run_id }}
+          path: |
+            ${{ env.STARTER_PROJECT_DIR }}/dist/*.whl
+            ${{ env.STARTER_PROJECT_DIR }}/dist/*.tar.gz
+            ${{ env.STARTER_PROJECT_DIR }}/coverage.xml
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve the qualified Typst document
+        if: matrix.profile == 'typst'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-typst-qualification-${{ github.run_id }}
+          path: ${{ env.STARTER_PROJECT_DIR }}/build/main.pdf
+          if-no-files-found: error
+          retention-days: 14
+
+  latex:
+    name: Native starter (latex)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Generate a standalone project and stage the container mount
+        run: |
+          project_dir="$RUNNER_TEMP/generated-latex"
+          python scripts/create_project.py latex "$project_dir" --init-conductor
+          python "$project_dir/scripts/conductor_runtime.py" check --track bootstrap
+          mkdir -p .generated
+          test ! -e .generated/latex
+          cp -a "$project_dir" .generated/latex
+          python .generated/latex/scripts/conductor_runtime.py check --track bootstrap
+      - name: Run the generated native harness in the pinned TeX Live 2026 image
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
+        with:
+          docker_image: ghcr.io/xu-cheng/texlive-debian@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
+          os: debian
+          working_directory: .generated/latex
+          # The reviewed action invokes `make verify Makefile`; the final existing
+          # file target is inert, and the full source-owned verify target must pass.
+          root_file: Makefile
+          compiler: make
+          args: verify
+          pre_compile: |
+            apt-get update
+            apt-get install --yes make poppler-utils unzip
+            curl --fail --location --silent --show-error --output /tmp/catalogue-qpdf.zip \
+              https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip
+            echo '03de273657212297dd27d1c7d827e30b181a96dac7f0ce8466f20b38455c1781  /tmp/catalogue-qpdf.zip' | sha256sum --check -
+            unzip -q /tmp/catalogue-qpdf.zip -d /tmp/catalogue-qpdf
+            export PATH="/tmp/catalogue-qpdf/bin:$PATH"
+            latexmk --version
+            lualatex --version
+            qpdf --version
+      - name: Restore artifact ownership and require the actual PDF
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" .generated/latex/build
+          test -s .generated/latex/build/main.pdf
+      - name: Preserve the qualified LaTeX document
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-latex-qualification-${{ github.run_id }}
+          path: .generated/latex/build/main.pdf
+          if-no-files-found: error
+          retention-days: 14
+
+  shared-typst:
+    name: Shared Typst workflow qualification
+    uses: ./.github/workflows/typst-ci.yml
+    with:
+      root-file: templates/typst/main.typ
+      output-file: build/catalogue-shared-typst.pdf
+      artifact-name: shared-typst-workflow-qualification

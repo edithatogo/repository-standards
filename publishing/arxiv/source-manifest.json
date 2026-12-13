@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/arxiv-paper-template",
+  "source_url": "https://github.com/edithatogo/arxiv-paper-template",
+  "default_branch": "main",
+  "commit": "0334455cd2f930d995b62ebe96d0a6d79dc67bd6",
+  "tree": "2888442d37912aafb20bd29b34fc2e1270b5d4f7",
+  "archive": "arxiv-paper-template-0334455cd2f9.tar",
+  "archive_sha256": "591eb66e381c4a5967b7036947baf7ed5e3dbdb55400c6701a949709b4ccf7d6",
+  "profile_path": "publishing/arxiv",
+  "licence": "NOASSERTION; no repository licence file present",
+  "entries": [
+    {
+      "path": ".agents/skills/arxiv-paper/SKILL.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "268bfdec40a2dffa75799b5a08717d1b36b82fc8"
+    },
+    {
+      "path": ".agents/skills/authentext/SKILL.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0538598a77e746609035fb3ba81d48bc1a01421c"
+    },
+    {
+      "path": ".agents/skills/sourceright/SKILL.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7d39c51c7eb725bb3cb6f4d2f4e0b6044f7bc33f"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "995d9df0f004e2883ca6e0b1c09df747c71e5908"
+    },
+    {
+      "path": ".github/workflows/merge-conflict-reconcile.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6026f5074633270fee39c09e35364cf480eca6d"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5396476e444305dc2739ac139b71a079a09e43e4"
+    },
+    {
+      "path": ".github/workflows/readiness.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e880958d132233054e061c10b5e7bfd4ed61c5a"
+    },
+    {
+      "path": ".github/workflows/renovate-validation.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a43c33f09cf32100f880919390b14073cfd10f5"
+    },
+    {
+      "path": ".github/workflows/security.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9400a780cd2f7d9c12599570a7edf0c4fd61584b"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c6df83280a60364cc0e3eca3964a7e3e437fa6a"
+    },
+    {
+      "path": ".gitmodules",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca32d2dac8b31eeb09a3aa6ea70756c6bda8225c"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d54a2039b38d12364a5dfc98af978422ff889cf6"
+    },
+    {
+      "path": ".repo-tools/authentext",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "ca67b2a974f91c19dba5dc092eebf6a4f70a804c"
+    },
+    {
+      "path": ".repo-tools/sourceright",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "f0c2c7c5dc9c2a25724e11985eb2b906d34c7c17"
+    },
+    {
+      "path": ".vale.ini",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1476442ff7f17e64d102fc719f3a1a8880b847d7"
+    },
+    {
+      "path": ".vale/styles/.gitkeep",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
+    },
+    {
+      "path": ".vale/styles/config/vocabularies/Template/accept.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5ef79915ec4b505b3cde945216e2a9558464e207"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3bebf67d38f91e5550145465ce6d5ea612ab218"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4c4c6f15b22fc005563568bd20a58eeacb5af385"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a280f715242b1d39f07981c9ff4a179a450fb92d"
+    },
+    {
+      "path": "Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11b6ef04c048a02c682007e27c3302ff53260453"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b2d6a6a1dfd06bd31d7354da58c73ac807d78c3"
+    },
+    {
+      "path": "docs/merge-conflict-detector-adoption-20261202.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1eea41a5bc1866108668becaf5bc39ee9a762a90"
+    },
+    {
+      "path": "paper/cleaner_config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3550e3282f045afc7bbaaab2eea4b86239d1e0ec"
+    },
+    {
+      "path": "paper/latexmkrc",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b7bc05fbd2c0dad1b4a8adf471a2a7505dd2910"
+    },
+    {
+      "path": "paper/main.tex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1cdb1a5c457dd1b43101235acfd93ddb48e284a5"
+    },
+    {
+      "path": "paper/metadata.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "901b3e7a0c27d48816b415153e5054e19ef3e2be"
+    },
+    {
+      "path": "paper/readiness-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9b6ef36c58d2bacee34e4e4304600b1f5853e53a"
+    },
+    {
+      "path": "paper/references.bib",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a5c5eae9b36c851c8e73524a2ca1048556e25175"
+    },
+    {
+      "path": "paper/sections/introduction.tex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "23ed1f84d131b7bfaa3e8a93bd8bcdf926597216"
+    },
+    {
+      "path": "paper/sections/limitations.tex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bea9b80f10cdbb47096c79cb53921f196551f31f"
+    },
+    {
+      "path": "paper/sections/methods.tex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dcfdd3804945a37460a2f8a5c70a61307fff5e67"
+    },
+    {
+      "path": "paper/sections/results.tex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bdbf5a76a8542182660eae7ad95eda612de120da"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e73e7b85273e5baf10bc14d2aecd6a456074e58"
+    },
+    {
+      "path": "requirements-arxiv.in",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "416b9cded04c398013b580a5472b2a0ba60d69d1"
+    },
+    {
+      "path": "requirements-arxiv.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce544d09e1728f470d7dfe0629124864e4f6251f"
+    },
+    {
+      "path": "schemas/readiness.schema.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c93b368a42c742f7b0380fcf5b482ae7b36dcc83"
+    },
+    {
+      "path": "scripts/audit_pdf.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34f03a842e88c478f138c1862c86108db1eadc86"
+    },
+    {
+      "path": "scripts/audit_readability.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c39a3fb849809b7458968672ed1dea2d103f3910"
+    },
+    {
+      "path": "scripts/build_submission.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "012a2d50f1235d2054eff299416a32d60f59d5f2"
+    },
+    {
+      "path": "scripts/prepare_variants.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "908fdda91f284efc7fbfa9ee3c06cb28bd76ccc2"
+    },
+    {
+      "path": "scripts/validate_arxiv.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30423f21625ae0edd0a10c83ff9f34882362c0f0"
+    },
+    {
+      "path": "scripts/validate_html.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1eb325472b5f52e5e5dd85d74a28330573b8ff5f"
+    },
+    {
+      "path": "scripts/validate_manifest.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "094c65fd7721a0a188b427c3b85e484c6bc34eea"
+    },
+    {
+      "path": "tests/test_readiness.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "110cd3f39a2f33d77ed6d80b8b3128e61d73e2ca"
+    }
+  ],
+  "gitlinks": [
+    {
+      "path": ".repo-tools/authentext",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "ca67b2a974f91c19dba5dc092eebf6a4f70a804c"
+    },
+    {
+      "path": ".repo-tools/sourceright",
+      "mode": "160000",
+      "type": "commit",
+      "sha": "f0c2c7c5dc9c2a25724e11985eb2b906d34c7c17"
+    }
+  ],
+  "archive_omits_gitlink_contents": true
+}

@@ -84,3 +84,13 @@ symlinks outside the declared root, overwrite source with reports, or treat
 unknown settings as success. Retain the Renovate provider and zero mandatory
 human approvals. Keep F01 live acceptance, F03 apply mode and unrelated
 offline-security drafts gated until their own evidence is complete.
+
+## Agentic development and Conductor
+
+Use [the agentic workflow](docs/agentic-development.md) and the pinned official
+Conductor protocols under `.repo-tools/conductor`. Existing user authorization
+continues to apply. Read `conductor/index.md`, select the owning track and keep
+its plan reconciled. `python3.15 scripts/conductor_runtime.py check --track ID`
+validates the installation and selected context; `prompt implement` exposes
+the upstream protocol to agents without Gemini CLI. Readiness checks do not
+replace actual receiving CI or grant operational authority.
