@@ -7,8 +7,7 @@
   "additionalProperties": false,
   "required": [
     "schema_version",
-    "repository",
-    "packages"
+    "repository"
   ],
   "properties": {
     "schema_version": {
@@ -26,6 +25,9 @@
       "items": {
         "$ref": "#/$defs/package"
       }
+    },
+    "packages_dir": {
+      "$ref": "#/$defs/path"
     }
   },
   "$defs": {
@@ -254,5 +256,17 @@
         }
       ]
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "packages"
+      ]
+    },
+    {
+      "required": [
+        "packages_dir"
+      ]
+    }
+  ]
 }
