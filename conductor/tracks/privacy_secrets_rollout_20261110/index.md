@@ -10,6 +10,7 @@ Status: shared implementation and managed consumer verified; estate rollout in p
 - [Local checks](../../../privacy/local-hooks.md)
 - [Reviewed-finding follow-through](reviewed-findings.md)
 - [Dapane/MCHS numeric review and hosted receiving plan](dapane-mchs-receiving-20261212.md)
+- [rcagent synthetic blood-gas OCR layout review and receiving gates](../../../privacy/rcagent-blood-gas-review.md)
 
 This is the coordinating track. Consumer changes are limited to a pinned additive
 workflow and its directly necessary documentation. Existing security controls and

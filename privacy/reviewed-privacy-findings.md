@@ -123,3 +123,18 @@ registry contains 201 records and is bounded to 256 KiB. A boundary test
 accepts valid JSON at exactly that size and rejects one additional byte.
 Only registry capacity and these exact records change. Recognizers,
 severity, sensitive/staged behavior and coverage reporting remain intact.
+
+## rcagent synthetic blood-gas OCR layout — 13 December 2026
+
+Nineteen exact `AU_TFN` spans cross the numeric `left`, `top`, and `width`
+columns in 12 retained Tesseract TSVs. Each is a tab-separated fragment of
+image-layout metadata, with no overlap into OCR text. The immutable synthetic
+source, exact offsets, complete-blob identities, and value digests are recorded
+in the [bounded review](rcagent-blood-gas-review.md). Raw evidence remains intact.
+
+The prior 201 records and the existing 256 KiB bound are unchanged; the registry
+now contains 220 records. Real-recognizer tests keep neighboring text matches,
+changed identities, staged input, and the sensitive profile blocking. This adds
+no generic numeric or TSV exemption. Producer hosted checks and the consumer's
+actual receiving scan remain required; advisory findings and binary coverage
+gaps are retained.

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "status": "local_candidate_verified_with_policy_environment_failures",
+  "source_base_commit": "a23be110d7fe8212a118db76b70dabf4d39707e7",
+  "tested_changed_source_sha256": {
+    "privacy/reviewed-privacy-findings.json": "9913cb3af3ff2101d30618f3d60926de255177f3926c72747af6d0653c4862e1",
+    "tests/test_privacy_rcagent_blood_gas.py": "dfb22868eeaadf96155bcff5e9ae98ffb519e0b2720d42635f1c25e0b83e6363"
+  },
+  "runtime": {
+    "python": "3.15.2",
+    "presidio_analyzer": "2.2.366+python315.2",
+    "presidio_anonymizer": "2.2.366+python315.2",
+    "gitleaks": "8.30.1",
+    "installation": "unchanged hash-locked privacy/install.sh"
+  },
+  "registry": {
+    "prior_records": 201,
+    "prior_records_unchanged": true,
+    "added_records": 19,
+    "total_records": 220,
+    "bytes": 193171,
+    "unchanged_byte_limit": 262144,
+    "identity_inventory_sha256": "06eb11a29f37223f70255b621945495636ee155474b5f7e97d05679f101887b0"
+  },
+  "test_first": {
+    "total": 9,
+    "passed": 8,
+    "skipped": 0,
+    "expected_failures_observed": 1,
+    "failure": "RcagentBloodGasPublishedReviewTests inventory: 0 != 19"
+  },
+  "local_policy_suite": {
+    "total": 2347,
+    "passed": 2284,
+    "skipped": 60,
+    "failures": 2,
+    "errors": 1,
+    "failure_class": "OfflineDLPSocketContractTests",
+    "unsuccessful_methods": [
+      "test_normal_local_round_trip_and_cleanup",
+      "test_bind_failure_preserves_original_error",
+      "test_permission_failure_cleans_up_owned_socket"
+    ],
+    "cause": "socket(AF_UNIX) raises PermissionError errno 1 in the local execution environment",
+    "tests_unchanged": true,
+    "hosted_policy_still_required": true
+  },
+  "real_privacy_suite": {
+    "total": 69,
+    "passed": 69,
+    "skipped": 0
+  },
+  "real_secrets_suite": {
+    "total": 44,
+    "passed": 44,
+    "skipped": 0
+  },
+  "consumer_replay": {
+    "base": "0d4ea572ac91260bb6d677385d3e11c05c0bd365",
+    "head": "0eb59fe92b4d39982f69dac028d8c63cc0a4f911",
+    "guard_exit_code": 0,
+    "original_blocking": 19,
+    "reviewed_nonidentifiers": 19,
+    "blocking": 0,
+    "advisory": 27,
+    "files_selected": 118,
+    "files_scanned": 77,
+    "binary_skips": 41,
+    "coverage_complete": false,
+    "secret_findings": 0,
+    "historical_failure_url": "https://github.com/edithatogo/rcagent/actions/runs/49051932511/job/150882796718"
+  },
+  "remaining_receiving_gates": [
+    "current-head supplier hosted checks and normal integration",
+    "immutable consumer action repin and current-head receiving CI",
+    "consumer normal merge and postmerge verification"
+  ],
+  "limits": [
+    "not complete binary privacy coverage",
+    "not clinical admission",
+    "not wider estate rollout completion"
+  ],
+  "local_evidence": [
+    {
+      "artifact": "blood-gas-privacy-test-first.log",
+      "sha256": "52a79c8b29c14c414001032eec75a8bd127304cccc35adf6b1070556af020a0d"
+    },
+    {
+      "artifact": "blood-gas-privacy-policy-tests.log",
+      "sha256": "607e66f5e4c6e0c263d9b7a895f2c8e08f6d92b5e3c5e4a2b3bdcbb522de0301"
+    },
+    {
+      "artifact": "blood-gas-privacy-native-tests.log",
+      "sha256": "defe953360dd98b2ab54b22a85443f64114529e02a77be146a89265a9ad39442"
+    },
+    {
+      "artifact": "blood-gas-secrets-native-tests.log",
+      "sha256": "3beb9c713f107a69b435a81b0809de2d1b18662f22efef39294cf00c5c84e0d8"
+    },
+    {
+      "artifact": "blood-gas-privacy-before.json",
+      "sha256": "068d07f5595cc2423c610b7c67ab913facbb6a82f530374820da6495d79537b1"
+    },
+    {
+      "artifact": "blood-gas-privacy-after.json",
+      "sha256": "657e0efd28a9c57b745dad1e185435f9670924a8c97aa678435b0c5edfb84643"
+    }
+  ]
+}
