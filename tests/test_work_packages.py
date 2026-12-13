@@ -324,5 +324,100 @@ class WorkPackageTests(unittest.TestCase):
         self.assertIn('errors', json.loads(result.stdout))
 
 
+    def test_packages_dir_matches_monolithic_behavior_and_disjoint_writers(self):
+        pkg_a = copy.deepcopy(self.package)
+        pkg_a['id'] = 'WP-01'
+        pkg_a['writers'] = [{'owner': 'alice', 'paths': ['conductor/work-packages/WP-01.json', 'docs/a.md']}]
+        pkg_b = copy.deepcopy(self.package)
+        pkg_b['id'] = 'WP-02'
+        pkg_b['branch'] = 'feat/other'
+        pkg_b['pull_request'] = 13
+        pkg_b['writers'] = [{'owner': 'bob', 'paths': ['conductor/work-packages/WP-02.json', 'docs/b.md']}]
+        (self.root / 'docs/a.md').write_text('# A\n', encoding='utf-8')
+        (self.root / 'docs/b.md').write_text('# B\n', encoding='utf-8')
+        wp_dir = self.root / 'conductor/work-packages'
+        wp_dir.mkdir(parents=True)
+        (wp_dir / 'WP-01.json').write_text(json.dumps(pkg_a), encoding='utf-8')
+        (wp_dir / 'WP-02.json').write_text(json.dumps(pkg_b), encoding='utf-8')
+        dir_manifest = {'schema_version': 1, 'repository': 'org/repo', 'packages_dir': 'conductor/work-packages'}
+        (self.root / 'dir-manifest.json').write_text(json.dumps(dir_manifest), encoding='utf-8')
+        mono_manifest = {'schema_version': 1, 'repository': 'org/repo', 'packages': [pkg_a, pkg_b]}
+        (self.root / 'mono-manifest.json').write_text(json.dumps(mono_manifest), encoding='utf-8')
+        (self.root / 'dag.json').write_text(json.dumps(self.dag), encoding='utf-8')
+
+        loaded = wp.load_manifest(self.root, 'dir-manifest.json')
+        self.assertEqual(loaded, mono_manifest)
+
+        script = str(Path(wp.__file__))
+        res_dir = subprocess.run([sys.executable, '-I', '-S', script, '--root', str(self.root),
+            '--manifest', 'dir-manifest.json', '--dag', 'dag.json', 'context', 'WP-01'],
+            capture_output=True, text=True, check=False)
+        res_mono = subprocess.run([sys.executable, '-I', '-S', script, '--root', str(self.root),
+            '--manifest', 'mono-manifest.json', '--dag', 'dag.json', 'context', 'WP-01'],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(res_dir.returncode, 0, res_dir.stdout + res_dir.stderr)
+        self.assertEqual(json.loads(res_dir.stdout), json.loads(res_mono.stdout))
+
+        res_conflicts = subprocess.run([sys.executable, '-I', '-S', script, '--root', str(self.root),
+            '--manifest', 'dir-manifest.json', '--dag', 'dag.json', 'conflicts'],
+            capture_output=True, text=True, check=False)
+        self.assertEqual(res_conflicts.returncode, 0, res_conflicts.stdout)
+        self.assertEqual(json.loads(res_conflicts.stdout)['errors'], [])
+
+    def test_packages_dir_closed_failure_modes(self):
+        (self.root / 'dag.json').write_text(json.dumps(self.dag), encoding='utf-8')
+        wp_dir = self.root / 'wpdir'
+        wp_dir.mkdir()
+        (wp_dir / 'WP-01.json').write_text(json.dumps(self.package), encoding='utf-8')
+
+        cases = [
+            ('mixed', {'schema_version': 1, 'repository': 'org/repo', 'packages_dir': 'wpdir', 'packages': []}),
+            ('missing_dir', {'schema_version': 1, 'repository': 'org/repo', 'packages_dir': 'no-such-dir'}),
+            ('traversal', {'schema_version': 1, 'repository': 'org/repo', 'packages_dir': '../outside'}),
+        ]
+        for label, payload in cases:
+            with self.subTest(label=label):
+                (self.root / 'bad.json').write_text(json.dumps(payload), encoding='utf-8')
+                with self.assertRaises(ValueError):
+                    wp.load_manifest(self.root, 'bad.json')
+
+        # Empty dir
+        empty_dir = self.root / 'emptydir'
+        empty_dir.mkdir()
+        (self.root / 'empty.json').write_text(
+            json.dumps({'schema_version': 1, 'repository': 'org/repo', 'packages_dir': 'emptydir'}),
+            encoding='utf-8',
+        )
+        with self.assertRaises(ValueError):
+            wp.load_manifest(self.root, 'empty.json')
+
+        # Stray non-json file
+        (wp_dir / 'README.md').write_text('# stray\n', encoding='utf-8')
+        (self.root / 'stray.json').write_text(
+            json.dumps({'schema_version': 1, 'repository': 'org/repo', 'packages_dir': 'wpdir'}),
+            encoding='utf-8',
+        )
+        with self.assertRaises(ValueError):
+            wp.load_manifest(self.root, 'stray.json')
+        (wp_dir / 'README.md').unlink()
+
+        # Filename stem mismatch
+        (wp_dir / 'WRONG.json').write_text(json.dumps(self.package), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'package filename mismatch'):
+            wp.load_manifest(self.root, 'stray.json')
+        (wp_dir / 'WRONG.json').unlink()
+
+        # Symlinked package file
+        (wp_dir / 'WP-99.json').symlink_to(wp_dir / 'WP-01.json')
+        with self.assertRaises(ValueError):
+            wp.load_manifest(self.root, 'stray.json')
+
+    def test_schema_supports_mutually_exclusive_packages_dir(self):
+        schema_file = Path(__file__).resolve().parents[1] / 'schemas/work-package-v1.schema.json'
+        schema = json.loads(schema_file.read_text(encoding='utf-8'))
+        self.assertEqual(schema['required'], ['schema_version', 'repository'])
+        self.assertIn('packages_dir', schema['properties'])
+        self.assertEqual(schema['oneOf'], [{'required': ['packages']}, {'required': ['packages_dir']}])
+
 if __name__ == '__main__':
     unittest.main()
