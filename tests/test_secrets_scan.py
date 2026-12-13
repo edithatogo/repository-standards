@@ -607,8 +607,8 @@ class GitleaksIntegrationTests(RepositoryCase):
         return "ghp_" + hashlib.sha256(b"synthetic-regression-canary").hexdigest()[:36]
 
     def test_provenance_hash_projection_preserves_exact_history_controls(self) -> None:
-        # Only temporary Git identities and invented receipt bytes enter this fixture.
-        revision = self.base
+        # Fixed invented bytes keep detector entropy independent of commit timestamps.
+        revision = hashlib.sha1(b"synthetic-regression-provenance-revision").hexdigest()
         repair = json.dumps({"initial_api_head": revision}, indent=2) + "\n"
         digest = hashlib.sha256(repair.encode()).hexdigest()
         review = json.dumps(

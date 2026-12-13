@@ -368,3 +368,28 @@ verification must precede adoption of the new immutable consumer pin. The
 consumer then requires its own exact current-base native hook, full required
 checks and receiving/publication evidence. This repair does not close broader
 estate rollout, offline-image or scientific qualification gates.
+
+### Deterministic provenance fixture follow-up
+
+[PR 442](https://github.com/edithatogo/repository-standards/pull/442) received
+commit `21da543cafd4bc92dd19fa1e9f1af391a49ebd11` with the exact reviewed tree.
+Its PR scanner suite passed, but the
+[receiving behavioral job](https://github.com/edithatogo/repository-standards/actions/runs/49116844762/job/151088951968)
+then passed 69 privacy tests and failed one of 46 scanner tests: the new
+provenance fixture expected three detections and received one. The original
+failure log and all earlier passes are preserved.
+
+That fixture had derived the invented source value from its temporary Git
+commit, whose identity changes with commit timestamps. The narrow follow-up
+uses SHA-1 of a fixed invented seed instead, making both the source value and
+its derived receipt digest stable for the detector. No production matched
+value is introduced. Every exact-identity, mismatch, staged, neutral-projection
+and neighboring-finding assertion remains unchanged, as do the registry,
+scanner rules, implementation and limits.
+
+The repaired complete scanner suite passed all 46 tests with verified Gitleaks
+8.30.1 and no skips. The earlier full local policy failure and capability skips
+remain in the preceding qualification record; they are not relabelled. The
+repair requires the normal protected current-head hosted Policy/full suite,
+actual scanner canary and receiving-main scanner checks before consumer
+adoption. Existing independent offline-image qualification remains open.
