@@ -403,6 +403,38 @@ def reconcile_evidence(manifest: Any, root: Path, package_id: str | None = None,
             'proposed_status_transitions': [], 'meaning': 'integrity observations; acceptance remains external'}
 
 
+def load_manifest(root: Path, manifest_path: str) -> dict[str, Any]:
+    """Load a monolithic manifest or assemble one from a directory of package files."""
+    raw = json.loads(_read(root, manifest_path))
+    if not isinstance(raw, dict) or 'packages_dir' not in raw:
+        return raw
+    if (set(raw) != {'schema_version', 'repository', 'packages_dir'}
+            or type(raw.get('schema_version')) is not int or raw['schema_version'] != 1
+            or not isinstance(raw.get('repository'), str)
+            or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', raw['repository'])):
+        raise ValueError('invalid work-package manifest shape')
+    normalized_dir = _literal_path(raw['packages_dir'])
+    directory = _path(root, normalized_dir)
+    if not directory.is_dir():
+        raise ValueError('work-package directory is missing or not a directory')
+    entries = sorted(directory.iterdir(), key=lambda p: p.name)
+    if not 1 <= len(entries) <= MAX_PACKAGES:
+        raise ValueError('invalid work-package manifest shape')
+    packages: list[Any] = []
+    for entry in entries:
+        if entry.is_symlink() or not entry.is_file() or entry.suffix != '.json':
+            raise ValueError('invalid work-package directory entry')
+        package = json.loads(_read(root, f'{normalized_dir}/{entry.name}'))
+        if not isinstance(package, dict) or package.get('id') != entry.stem:
+            raise ValueError(f'package filename mismatch: {entry.name}')
+        packages.append(package)
+    return {
+        'schema_version': raw['schema_version'],
+        'repository': raw['repository'],
+        'packages': packages,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('validate', 'context', 'ready', 'conflicts', 'reconcile'))
@@ -418,7 +450,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.package_id and args.package and args.package_id != args.package:
             raise ValueError('conflicting package arguments')
         package_id = args.package_id or args.package
-        manifest = json.loads(_read(args.root, args.manifest))
+        manifest = load_manifest(args.root, args.manifest)
         dag = json.loads(_read(args.root, args.dag))
         snapshot = json.loads(_read(args.root, args.snapshot)) if args.snapshot else None
         errors = validate_manifest(manifest, dag, args.root, snapshot)
