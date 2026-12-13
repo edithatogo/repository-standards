@@ -1,0 +1,11 @@
+{
+  "track_id": "template_consolidation_20261212",
+  "type": "feature",
+  "status": "in_progress",
+  "created_at": "2026-12-12",
+  "updated_at": "2026-12-13",
+  "description": "Receive template work into agentic sole-maintainer standards and publication successors before private archival",
+  "related_issues": [18, 22, 23, 5, 7],
+  "offline_donor_disposition": "owner_authorized_supersession_after_receiving_handoff",
+  "offline_deployment_accepted": false
+}

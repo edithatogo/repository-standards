@@ -1,0 +1,16 @@
+{
+  "reviewed_files": {
+    "scripts/conductor_runtime.py": "0fb5528276daee6e1df588c77675725346373bbcb4734e06ad6fd1db0fae4465",
+    "scripts/create_project.py": "66d86a491ca814c6dde454b10b1397614633b6f8ddb6076a1c7d8992c096111f",
+    "tests/test_conductor_runtime.py": "611abd04a10c2131c8bca51ac98ccf3496106fbc1674ab0e9617391e5e1a6cf5",
+    "tests/test_create_project.py": "6b17e723268964ca02f4af73763bb570a668a707933161c1e91a69c7ed78e1b3"
+  },
+  "runtime_tests_passed": 8,
+  "generator_tests_passed": 7,
+  "issues_fixed": [
+    "escaping context/track/command symlinks",
+    "canonical immutable Conductor lock validation before writes",
+    "checked central tooling paths",
+    "absolute output path and quiet Git stdout"
+  ]
+}

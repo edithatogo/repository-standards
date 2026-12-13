@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/template-solo-node",
+  "commit": "a2d9d20debc89199c588cd1de065b771a4a36dc5",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "62f573900617c8137e30c92bcb2dc061ab1cf760"
+    },
+    {
+      "path": ".github/community-bootstrap.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7ee6f379b7c873280beedc322261f4408253da3"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6d668779ca6dd551a860509b661b7dc969978a72"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "dbf0352932a9af882ae966b11b44d56c90ad665b"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "81e0ecb2801dc0478ea71f362fcd6b126ee0ccd4"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "275f54b76ec0ef84dc34316165d7d00667996f1c"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "44487bcc69c8553eb163e7c199224e0a592f602b"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f35b48ada2eaa5f8cd97ec8b1b23b44237cd5932"
+    },
+    {
+      "path": "BOOTSTRAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f8f3e97ee6df0958b9a482404cf59c52227dd23d"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "91c8b10f36c7bc8d2b039e40e5d0c8537e22fb8d"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b5a639b2382966d9589a6947528ac8a1775d4b64"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "316137e7c24a585d2ddcde33704bf56ac04979e4"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "06c6364f9d4cb4618ec6363d2d9aff927287b04d"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "97972702a6ada8517becb409061f83c754bd957a"
+    },
+    {
+      "path": "codecov.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "015185dcc9cf0d6ae5358f4c26db8c43fa36a598"
+    },
+    {
+      "path": "package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "dfa17f14ef35825af9aa523048ffcc322f30fd3b"
+    },
+    {
+      "path": "package.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "360a9b419b782692da9c84c567abbc3d827fabb4"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fee27cb08ffe7bc02331500f4569c02fd2d24444"
+    },
+    {
+      "path": "test/smoke.test.js",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "d651bb024378be9fc56d95abe3b8212bc0a69292"
+    }
+  ],
+  "source_pr_disposition": "ordinary_received_offline_draft_superseded_by_owner_authority",
+  "licence_file": "LICENSE"
+}

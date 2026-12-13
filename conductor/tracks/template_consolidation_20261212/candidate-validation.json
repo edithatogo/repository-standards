@@ -1,0 +1,221 @@
+[
+  {
+    "profile": "python",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:16:42.572417+00:00",
+    "duration_seconds": 1.32,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/python-make-verify.log",
+    "log_sha256": "0c4e5cf7738c461949adc9f20aa9d6290afa5f3fa8a9832412805195f47a7a4b"
+  },
+  {
+    "profile": "data",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:16:43.895637+00:00",
+    "duration_seconds": 1.11,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/data-make-verify.log",
+    "log_sha256": "7b9f299f12384132a35188ea151598340ca5050f59826f1a123faf19253dc5c1"
+  },
+  {
+    "profile": "node",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:16:45.005928+00:00",
+    "duration_seconds": 0.92,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/node-make-verify.log",
+    "log_sha256": "ba00171628d097b4493234d6a2beb482f7e4d330babbf9025dbc9674f118bd5c"
+  },
+  {
+    "profile": "docs",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:16:45.929166+00:00",
+    "duration_seconds": 10.82,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/docs-make-verify.log",
+    "log_sha256": "4a1f030b52788eae8985acd971892bf255898da1456c9cad40cb1697d75dd7d2"
+  },
+  {
+    "profile": "rust",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:16:56.746841+00:00",
+    "duration_seconds": 0.19,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/rust-make-verify.log",
+    "log_sha256": "4940e6d886d759f73f2ea0d56124438af4387d75d2c7227c99d0e23ee32d45e6"
+  },
+  {
+    "profile": "typst",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:16:56.935496+00:00",
+    "duration_seconds": 0.09,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/typst-make-verify.log",
+    "log_sha256": "4b25f28d84c2b2c6b45832e4be81e95eb7b887ca995420994f28d7600357e8fb"
+  },
+  {
+    "profile": "node",
+    "check": "npm-audit",
+    "command": [
+      "npm",
+      "audit",
+      "--audit-level=high",
+      "--json"
+    ],
+    "started_at_utc": "2026-12-12T14:16:57.028277+00:00",
+    "duration_seconds": 9.51,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/node-npm-audit.log",
+    "log_sha256": "be08884646085b1c226f69a242d61d9aacd2394dbf11e1b65c80377115c82333"
+  },
+  {
+    "profile": "docs",
+    "check": "npm-audit",
+    "command": [
+      "npm",
+      "audit",
+      "--audit-level=high",
+      "--json"
+    ],
+    "started_at_utc": "2026-12-12T14:17:06.543126+00:00",
+    "duration_seconds": 4.47,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/docs-npm-audit.log",
+    "log_sha256": "c968a27f75892705d281542971311b34b6cbb4468db1daae9863059b30ecde9d"
+  },
+  {
+    "profile": "python",
+    "check": "tools-hash-install-dry-run",
+    "command": [
+      "/home/agent/.local/bin/python3.15",
+      "-m",
+      "pip",
+      "install",
+      "--dry-run",
+      "--ignore-installed",
+      "--require-hashes",
+      "-r",
+      "requirements-tools.txt"
+    ],
+    "started_at_utc": "2026-12-12T14:17:11.016441+00:00",
+    "duration_seconds": 0.54,
+    "exit_code": 1,
+    "result": "failed",
+    "log": "<qualification-workspace>/qualification-logs/python-tools-hash-install-dry-run.log",
+    "log_sha256": "150494b1aaa548d6114d1b441808bc74f098bd29b58104eba8404ff622229031"
+  },
+  {
+    "profile": "python",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:18:45.748935+00:00",
+    "duration_seconds": 1.04,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/python-make-verify-final.log",
+    "log_sha256": "84469a58efce28056fabdef90e1433a1f44594211b73a11d3497d92ad3f18b13",
+    "final_revision": true
+  },
+  {
+    "profile": "data",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:18:46.787653+00:00",
+    "duration_seconds": 0.78,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/data-make-verify-final.log",
+    "log_sha256": "e3f43bec1a19dcef28e9f805bd47a22935b7698cd2910a3ba2139aef5ddbf3b8",
+    "final_revision": true
+  },
+  {
+    "profile": "node",
+    "check": "make-verify",
+    "command": [
+      "make",
+      "verify"
+    ],
+    "started_at_utc": "2026-12-12T14:18:47.563744+00:00",
+    "duration_seconds": 4.39,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/node-make-verify-final.log",
+    "log_sha256": "b70d7545ff084e0f1d921b9d27f0467347d7c306047a27876deefe418bf0447a",
+    "final_revision": true
+  },
+  {
+    "profile": "node",
+    "check": "npm-audit",
+    "command": [
+      "npm",
+      "audit",
+      "--audit-level=high",
+      "--json"
+    ],
+    "started_at_utc": "2026-12-12T14:18:51.952509+00:00",
+    "duration_seconds": 4.38,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/node-npm-audit-final.log",
+    "log_sha256": "1043317baa2fbe0d107429785a826b3bf97cf02336b504d9311e321e76a32080",
+    "final_revision": true
+  },
+  {
+    "profile": "python",
+    "check": "isolated-tools-hash-install",
+    "command": [
+      "<qualification-workspace>/uv-bootstrap-validation/bin/python",
+      "-m",
+      "pip",
+      "install",
+      "--require-hashes",
+      "-r",
+      "requirements-tools.txt"
+    ],
+    "started_at_utc": "2026-12-12T14:18:56.331426+00:00",
+    "duration_seconds": 13.14,
+    "exit_code": 0,
+    "result": "passed",
+    "log": "<qualification-workspace>/qualification-logs/python-isolated-tools-hash-install-final.log",
+    "log_sha256": "babe1b5943865a00fcfac2ca27e446e56c3243aa58546c9ee580c0bffc8479ee",
+    "final_revision": true
+  }
+]

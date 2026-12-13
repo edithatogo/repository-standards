@@ -1,0 +1,498 @@
+{
+  "query_scope": "GitHub code search over accessible default branches; not all branches or unindexed repositories",
+  "counts": [
+    {
+      "query": "template-solo-python",
+      "count": 17,
+      "error": null
+    },
+    {
+      "query": "template-solo-rust",
+      "count": 20,
+      "error": null
+    },
+    {
+      "query": "template-solo-node",
+      "count": 11,
+      "error": null
+    },
+    {
+      "query": "template-solo-data",
+      "count": 29,
+      "error": null
+    },
+    {
+      "query": "template-solo-docs",
+      "count": 9,
+      "error": null
+    },
+    {
+      "query": "template-solo-latex",
+      "count": 9,
+      "error": null
+    },
+    {
+      "query": "template-solo-typst",
+      "count": 10,
+      "error": null
+    }
+  ],
+  "matches": [
+    {
+      "url": "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/conductor/tech-stack.md",
+      "path": "conductor/tech-stack.md",
+      "queries": [
+        "template-solo-python"
+      ],
+      "excerpts": [
+        "# Technology stack\n\nAdopt template-solo-python at 33a48e8a61f9e50be531e7af6db67e34c054dac2; Python floor 3.14, pinned CI 3.15.2. Use Hatch/VCS tag versions, pytest and coverage. Start with standard-library tools, JSON and synthetic fixtures; qualify each model/runtime dependency on its own merits. Optional Hugging Face inference is exact-pinned, offline-first and rights-gated. Public releases, providers and external compute require distinct evidence. Reuse standards_check and CareOps via exact-pinned interfaces only after contract qualification."
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/conductor/bootstrap-evidence.md",
+      "path": "conductor/bootstrap-evidence.md",
+      "queries": [
+        "template-solo-python"
+      ],
+      "excerpts": [
+        "# Bootstrap provenance (2026-11-26)\n\n- Iatonoesis initial base: fd53d05c40c5a349a1d958d5dfa18744561ef4d6 (README only; no open PRs at inspection).\n- Python starter: https://github.com/edithatogo/template-solo-python/tree/33a48e8a61f9e50be531e7af6db67e34c054dac2 (adapted identity; MIT retained).\n- Central policy: https://github.com/edithatogo/repository-standards/tree/49b532a8cb5627fe904ae6fa7032b6814fb001f3 (privacy template, shared CI, Scorecard, security insights).\n- Conductor: https://github.com/gemini-cli-extensions/conductor/commit/6e8f9a860bcdd6a2c423473c12e745200688c633 (same verified gitlink as standards_check).\n- Account community defaults remain inherited where GitHub supports inheritance; actual effective settings require audit."
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/mars/blob/d68b54a1c9a5eee40e1b7a724e002d5083ff6d8f/conductor/tracks/github_notification_hygiene_20260810/evidence.md",
+      "path": "conductor/tracks/github_notification_hygiene_20260810/evidence.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-docs"
+      ],
+      "excerpts": [
+        "\nRelevant template references inspected read-only:\n\n- [`template-solo-python`](https://github.com/edithatogo/template-solo-python)\n- [`template-solo-rust`](https://github.com/edithatogo/template-solo-rust)\n- [`template-solo-docs`](https://github.com/edithatogo/template-solo-docs)\n- [`template-solo-node`](https://github.com/edithatogo/template-solo-node)"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/community_bootstrap_20261115/publication-20261115.md",
+      "path": "conductor/tracks/community_bootstrap_20261115/publication-20261115.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "| --- | --- | --- |\n| `edithatogo/repository-standards` | [#144](https://github.com/edithatogo/repository-standards/pull/144) | See the current PR head; this record is part of that change |\n| `edithatogo/.github` | [#9](https://github.com/edithatogo/.github/pull/9) | `52987aa2a6d9904a15e62226a02e02b72bca4cbd` |\n| `edithatogo/template-solo-python` | [#9](https://github.com/edithatogo/template-solo-python/pull/9) | `45ebd00f9a81fc304925d4bde5d253a5e449a4a7` |\n| `edithatogo/template-solo-rust` | [#7](https://github.com/edithatogo/template-solo-rust/pull/7) | `7fdb6a608b31f1c1d6a6874ba0d54d554258cbff` |\n| `edithatogo/template-solo-node` | [#9](https://github.com/edithatogo/template-solo-node/pull/9) | `36786d6bce3754e05a7c196a18173339ccb945be` |\n| `edithatogo/template-solo-data` | [#9](https://github.com/edithatogo/template-solo-data/pull/9) | `21aa11074dac12bdff2a03933f28249eb394510a` |"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/community_bootstrap_20261115/spec.md",
+      "path": "conductor/tracks/community_bootstrap_20261115/spec.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "- Shared issue forms, chooser, PR template, contribution, conduct, security and\n  support guidance: public `edithatogo/.github`.\n- Local bootstrap, README, contribution, agent, security, ignore/editor and\n  applicability files: `template-solo-python`, `template-solo-rust`,\n  `template-solo-node`, `template-solo-data`, `template-solo-docs`,\n  `template-solo-latex` and `template-solo-typst`.\n"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-python/blob/cf102c7dc834221ef756d07dd312fd1a221c4d1e/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-python"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer Python project template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-python\"\nlicense: MIT"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/tobac/blob/26bc1a2e52a6610b19adfeb36010652faa67216c/conductor/archive/scientific_ecosystem_20261025/decisions.md",
+      "path": "conductor/archive/scientific_ecosystem_20261025/decisions.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "| rac-conformance | Independent-oracle and named-consumer design precedent | Reuse patterns; no new runtime dependency |\n| template-solo-python / template-solo-rust / conductor-next | Potential later homes for demonstrated generic engineering improvements | Inspect only when a concrete reusable change exists; no blanket rollout or tool replacement |\n",
+        "- [RaC conformance design precedent](https://github.com/edithatogo/rac-conformance/blob/main/README.md)\n- [Python template baseline requiring reconciliation](https://github.com/edithatogo/template-solo-python/blob/main/README.md)\n- [uv clean build guidance](https://docs.astral.sh/uv/guides/package/)"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/tobac/blob/26bc1a2e52a6610b19adfeb36010652faa67216c/conductor/proposals/scientific_ecosystem_20261025/decisions.md",
+      "path": "conductor/proposals/scientific_ecosystem_20261025/decisions.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "| rac-conformance | Independent-oracle and named-consumer design precedent | Reuse patterns; no new runtime dependency |\n| template-solo-python / template-solo-rust / conductor-next | Potential later homes for demonstrated generic engineering improvements | Inspect only when a concrete reusable change exists; no blanket rollout or tool replacement |\n",
+        "- [RaC conformance design precedent](https://github.com/edithatogo/rac-conformance/blob/main/README.md)\n- [Python template baseline requiring reconciliation](https://github.com/edithatogo/template-solo-python/blob/main/README.md)\n- [uv clean build guidance](https://docs.astral.sh/uv/guides/package/)"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/canaries.json",
+      "path": "registry/canaries.json",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "  \"schema_version\": 1,\n  \"policy\": \"Each managed archetype is exercised on a canary before estate propagation.\",\n  \"canaries\": [\n    {\"profile\": \"python\", \"repository\": \"edithatogo/template-solo-python\"},\n    {\"profile\": \"rust\", \"repository\": \"edithatogo/template-solo-rust\"},\n    {\"profile\": \"node\", \"repository\": \"edithatogo/template-solo-node\"},\n    {\"profile\": \"data-pipeline\", \"repository\": \"edithatogo/template-solo-data\"},"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/wave1-tooling-scorecard-20261201.md",
+      "path": "conductor/wave1-tooling-scorecard-20261201.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "| docs | `d928f018dceae391c6c6e3378d09ceb4fef602f7` | Markdown lint workflow | No executable coverage warranted |\n| latex | `32473ee06c1d3477bec2fc78e66780b589a098f8` | LaTeX action, latexmk, qpdf, pdftotext | No executable coverage warranted |\n| node | `3d5d4dc60b862b9201e339cfbedfa34ceeb55fe8` | c8 12.0.0; 55 non-root lock entries; no named excluded vendor or Codecov reference in lock | [CI and Codecov step passed](https://github.com/edithatogo/template-solo-node/actions/runs/45073737884/job/137366251359) |\n| python | `33a48e8a61f9e50be531e7af6db67e34c054dac2` | hatchling, hatch-vcs, pytest, pytest-cov | [CI and Codecov step passed](https://github.com/edithatogo/template-solo-python/actions/runs/45068886043/job/137351143379) |\n| rust | `be75496e698ac0c4f226815f73c9b1f16fd44f90` | Cargo manifest has no dependencies; cargo-llvm-cov and cargo-deny CI | [CI and Codecov step passed](https://github.com/edithatogo/template-solo-rust/actions/runs/46356670103/job/141642280430) |\n| typst | `e05af5d54effe0f6f9a9f34c94d258d22f52ace0` | Typst, typstyle, qpdf, poppler-utils | No executable coverage warranted |\n"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+      "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "| microcosting_healthworkforce | fd18ff057618373b0ac9f3b59296751556dc6a9e | [Build](https://github.com/edithatogo/microcosting_healthworkforce/actions/runs/47742102509/job/146375411214), 1662 passed/19 skipped, generated coverage.xml, OIDC upload and completion succeeded | [patch success](https://app.codecov.io/gh/edithatogo/microcosting_healthworkforce/commit/fd18ff057618373b0ac9f3b59296751556dc6a9e) |\n| new-drug-reimbursement-game | 43bfb619965c024cbe413528f26a172a185bc9ec | [Python](https://github.com/edithatogo/new-drug-reimbursement-game/actions/runs/46933932301/job/143650211282), real XML, 91% reported Python coverage, OIDC upload success | [patch success](https://app.codecov.io/gh/edithatogo/new-drug-reimbursement-game/commit/43bfb619965c024cbe413528f26a172a185bc9ec) |\n| Pelican Bench | 975ee688f2e0c685d6e4b88b63ff89eef09a243e | [Harness](https://github.com/edithatogo/pelican-bench/actions/runs/47741772083/job/146374347796) 90.16%, OIDC upload success | [patch success](https://app.codecov.io/gh/edithatogo/pelican-bench/commit/975ee688f2e0c685d6e4b88b63ff89eef09a243e) |\n| Python starter | eb291539dcba94898f4b1a54baed250646ad3364 | [Tests/report](https://github.com/edithatogo/template-solo-python/actions/runs/46611097488/job/142516242609), [uploader](https://github.com/edithatogo/template-solo-python/actions/runs/46611097488/job/142516455729) | [patch success](https://app.codecov.io/gh/edithatogo/template-solo-python/commit/eb291539dcba94898f4b1a54baed250646ad3364) |\n| Rust starter | be75496e698ac0c4f226815f73c9b1f16fd44f90 | [llvm-cov and uploader](https://github.com/edithatogo/template-solo-rust/actions/runs/46356670103/job/141642280430) | [patch success](https://app.codecov.io/gh/edithatogo/template-solo-rust/commit/be75496e698ac0c4f226815f73c9b1f16fd44f90) |\n| Data starter | a4b2b2aa06cba3bc875ca34f806074d2f4f7ebb3 | [pytest and uploader](https://github.com/edithatogo/template-solo-data/actions/runs/43869582603/job/133306882275) | [patch success](https://app.codecov.io/gh/edithatogo/template-solo-data/commit/a4b2b2aa06cba3bc875ca34f806074d2f4f7ebb3) |\n| Legislation | ce5ed968f6beab9b82be96a8c9df4cac671b66fb | [Coverage Report](https://github.com/edithatogo/legislation/actions/runs/43771118623/job/132989105184) | [patch success](https://app.codecov.io/gh/edithatogo/legislation/commit/ce5ed968f6beab9b82be96a8c9df4cac671b66fb) |"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/careops/blob/9f3373fe74d1e92868dbf89645b9e3a725cf1ab0/conductor/tracks/suite_ci_delivery_20261018/privacy-rollout-20261103.md",
+      "path": "conductor/tracks/suite_ci_delivery_20261018/privacy-rollout-20261103.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "  worker in CI with read-only credentials and no raw uploads/comments/artifacts.\n- [ ] Publish an exact template revision and adoption/rollback instructions only\n  after review. Record template availability separately from per-repository use.\n- [ ] Pilot `template-solo-python` against the qualified helper runtime, then stage\n  `template-solo-node`, `template-solo-rust`, `template-solo-data`,\n  `template-solo-docs`, `template-solo-latex` and `template-solo-typst` individually.\n  Qualify the helper alongside each archetype's existing runtime, hooks and CI;"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/community_bootstrap_20261115/metadata.json",
+      "path": "conductor/tracks/community_bootstrap_20261115/metadata.json",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "    },\n    {\n      \"repository\": \"edithatogo/template-solo-python\",\n      \"url\": \"https://github.com/edithatogo/template-solo-python/pull/9\",\n      \"draft\": false,\n      \"merged\": true,\n      \"merge_sha\": \"126d23c1f4c0e020fba87fb0ddfa5f3cbdb81d5d\""
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/repositories.json",
+      "path": "registry/repositories.json",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "      \"exceptions\": []\r\n    },\r\n    {\r\n      \"repository\": \"edithatogo/template-solo-python\",\r\n      \"visibility\": \"public\",\r\n      \"archetype\": \"software\",\r\n      \"default_branch\": \"main\",\r"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/registry/product-metadata-baseline-2026-07-31.json",
+      "path": "registry/product-metadata-baseline-2026-07-31.json",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust",
+        "template-solo-node",
+        "template-solo-data",
+        "template-solo-docs",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "    },\r\n    {\r\n      \"repository\": \"edithatogo/template-solo-python\",\r\n      \"url\": \"https://github.com/edithatogo/template-solo-python\",\r\n      \"visibility\": \"public\",\r\n      \"archetype\": \"software\",\r\n      \"default_branch\": \"main\",\r"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/tobac/blob/26bc1a2e52a6610b19adfeb36010652faa67216c/conductor/archive/scientific_ecosystem_20261025/dependencies.json",
+      "path": "conductor/archive/scientific_ecosystem_20261025/dependencies.json",
+      "queries": [
+        "template-solo-python",
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "      \"disposition\": \"reuse independent-oracle design patterns only\"\n    },\n    {\n      \"repository\": \"template-solo-python/template-solo-rust/conductor-next\",\n      \"disposition\": \"generic reuse assessment only after demonstrated consumer need\"\n    }\n  ],"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/global-medicines-atlas/blob/889402aac321ee280bbd3bc2d777ae62deeb6223/docs/testing/github-test-acceleration-audit-20260826.md",
+      "path": "docs/testing/github-test-acceleration-audit-20260826.md",
+      "queries": [
+        "template-solo-python",
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "- [nztaxmicrosim #193](https://github.com/edithatogo/nztaxmicrosim/issues/193)\n- [UOGTO #120](https://github.com/edithatogo/UOGTO/issues/120)\n- [template-solo-data #3](https://github.com/edithatogo/template-solo-data/issues/3)\n- [template-solo-python #1](https://github.com/edithatogo/template-solo-python/issues/1)\n- [lifecourse #50](https://github.com/edithatogo/lifecourse/issues/50)\n- [scimapping #12](https://github.com/edithatogo/scimapping/issues/12)\n- [pybliometrics #12](https://github.com/edithatogo/pybliometrics/issues/12)"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/docs/engineering.md",
+      "path": "docs/engineering.md",
+      "queries": [
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "\n## Inherit, don't replicate\n\nInspected [repository-standards](https://github.com/edithatogo/repository-standards/tree/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8) at exact revision; in particular its [archetypes](https://github.com/edithatogo/repository-standards/blob/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8/profiles/archetype-profiles.json), [continuous conformance](https://github.com/edithatogo/repository-standards/blob/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8/docs/continuous-conformance-standard.md), [privacy](https://github.com/edithatogo/repository-standards/blob/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8/docs/privacy-secrets-standard.md), [local hooks](https://github.com/edithatogo/repository-standards/blob/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8/privacy/local-hooks.md), [conflict controller](https://github.com/edithatogo/repository-standards/blob/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8/docs/merge-conflict-automation.md), [template-solo-rust](https://github.com/edithatogo/template-solo-rust), and CareOps [agent guidance](https://github.com/edithatogo/careops/blob/main/AGENTS.md), [workflow](https://github.com/edithatogo/careops/blob/main/conductor/workflow.md), [harness](https://github.com/edithatogo/careops/tree/main/conductor/tracks/harness_engineering_20260711) and submodule. CareOps source and operational controls are not copied. Register proposed Rust executable archetype with data-pipeline and research-paper controls plus high-risk privacy review; central registry enrollment and risk classification require owner approval. Apache-2.0 selected for project-authored source, no third-party relicensing; citation/authorship provisional.\n\n## Layered pipeline\n"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/docs/estate-reuse.md",
+      "path": "docs/estate-reuse.md",
+      "queries": [
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "Evidence from selected repository files (read-only survey, not a full audit):\n\n- [repository-standards](https://github.com/edithatogo/repository-standards/tree/57e4a2ef8ed8b0739ab9070d64bc7a41a400a6f8): rust archetype plus data/research overlays; shared workflow, guard, verification receipt, community defaults, conformance and bounded conflict preparation. Do not duplicate central controller. Review exact reusable Rust workflow: current upstream stable toolchain setup is moving; qualify exact rust-toolchain pin and full lock in consumer before mandatory check. Coverage upload provider must be verified separately.\n- [template-solo-rust](https://github.com/edithatogo/template-solo-rust): Rust 2024, Cargo manifest version authority, fmt/clippy/tests/coverage, cargo-deny; retain Apache-2.0 existing target licence, do not copy MIT starter code without notices.\n- [careops](https://github.com/edithatogo/careops/blob/main/AGENTS.md): source/native authority separation, immutable tooling, local transfer gates, targeted checks, candidate dependency locks, medallion source ownership; no organisation-specific exports.\n- [rcagent](https://github.com/edithatogo/rcagent/blob/main/AGENTS.md): bounded context, evidence adapters, strict provenance and independent clinical authority. Keep signal interpretation separate; share contracts via qualified interface only.\n- [iatonoesis](https://github.com/edithatogo/iatonoesis/blob/main/AGENTS.md): immutable scientific contracts, evidence-bound tasks, one writer, synthetic-only, no model-generated independent gold. Reuse protocol ideas, not duplicate implementation."
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-rust/blob/8f946c2cf5e2fa9155dbc62a5922a8ef01a6ccff/docs/dependency-rationalisation-20261113.md",
+      "path": "docs/dependency-rationalisation-20261113.md",
+      "queries": [
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "# Rust dependency rationalisation \u2014 template-solo-rust (2026-11-13)\n\n**Status:** proposal and review contract; no code adoption, runtime verification or benchmark result is claimed here.\n\n## Repository-specific decisions\n\n- **Verified:** the template is intentionally dependency-free with a placeholder Cargo package; it should document options rather than force all 22 crates into new projects."
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/conductor/tracks/t01_context_harness_20261204/plan.md",
+      "path": "conductor/tracks/t01_context_harness_20261204/plan.md",
+      "queries": [
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "Status: proposed; verify current base and scope before edits.\n\n## Phase 1 \u2014 Qualification and implementation\n- [ ] T01.01 Audit template-solo-rust, central archetype and managed-file ownership; classify gaps\n- [ ] T01.02 Qualify runtime and exact locks; add format/lint/unit/type/coverage and receipt gates; test failure modes\n- [ ] T01.03 Add changed-path targeted validation, generated drift and deterministic fixture checks; pin toolchain\n- [ ] T01.04 Verify agent context budgets, isolated branches, PR/issue/track reconciliation and recovery"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-rust/blob/8f946c2cf5e2fa9155dbc62a5922a8ef01a6ccff/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer Rust project template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-rust\"\nlicense: MIT"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/rare-venomics/blob/c3f0bed2351aa9849c738cdf03bac13011d03896/research/resources-hosting-reuse.md",
+      "path": "research/resources-hosting-reuse.md",
+      "queries": [
+        "template-solo-rust"
+      ],
+      "excerpts": [
+        "\n8. Existing asset:\n   [repository-standards](https://github.com/edithatogo/repository-standards),\n   [template-solo-rust](https://github.com/edithatogo/template-solo-rust)\n\n   Reuse decision: Retain central scientific/native and dependency-selection\n   policy; use starter only when a real crate is needed"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/rare-venomics/blob/c3f0bed2351aa9849c738cdf03bac13011d03896/conductor/policy/history/2026-12-10-ci-plan.md.txt",
+      "path": "conductor/policy/history/2026-12-10-ci-plan.md.txt",
+      "queries": [
+        "template-solo-rust",
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "| Source | Inspected revision | Applied decision |\n| --- | --- | --- |\n| [repository-standards](https://github.com/edithatogo/repository-standards/tree/2efdbd988064f6857795b9fa9ed4e1d08d18791d) | `2efdbd988064f6857795b9fa9ed4e1d08d18791d` | Rechecked 23 November: registry maintenance since `a3cc8dcc` changes one entry and its evidence; the other 167 entries and applicable templates/coverage policy are unchanged. The separate older scanner gap is corrected below. |\n| [template-solo-rust](https://github.com/edithatogo/template-solo-rust/tree/1c96169526b3ae5845c22d1fae19aeec5c5f35f9) | `1c96169526b3ae5845c22d1fae19aeec5c5f35f9` | Rechecked 23 November: the only change since inspected `d592464` advances its reusable central workflow pin to `e642522`; Rust quality/coverage and the single-maintainer model remain unchanged |\n| [template-solo-data](https://github.com/edithatogo/template-solo-data/tree/a4b2b2aa06cba3bc875ca34f806074d2f4f7ebb3) | `a4b2b2aa06cba3bc875ca34f806074d2f4f7ebb3` | Data boundary, Python coverage and published-artifact provenance |\n\nThe central reusable Rust job assumes a root Cargo manifest and floating stable"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-node/blob/a2d9d20debc89199c588cd1de065b771a4a36dc5/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-node"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer Node project template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-node\"\nlicense: MIT"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-data/blob/5af0942ce49d442c8fce41f2733023b5bfa49f5b/README.md",
+      "path": "README.md",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "# Solo-maintainer data pipeline template\n\n[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Citation](https://img.shields.io/badge/citation-CFF-blue.svg)](CITATION.cff) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/edithatogo/template-solo-data/badge)](https://securityscorecards.dev/viewer/?uri=github.com/edithatogo/template-solo-data)\n\nA Python 3.14 data-pipeline baseline with provenance controls, reusable CI, real coverage, structured logging, Renovate, and tag-derived versions.\n\n## Status"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/neocam-code/blob/1e60c441149dbf162b9998f811bf52a798ea2ee1/conductor/v14-design.md",
+      "path": "conductor/v14-design.md",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "\n**`edithatogo/template-solo-data`** \u2014 solo-maintainer reproducible data pipeline with\nreusable CI, Renovate and Codecov OIDC.",
+        "- Research-toolchain siblings overlapping a slot already covered: `repository-standards`\n  (same CI/Renovate slot as `template-solo-data`, fold into 3.3), `careops-ppg` (a second\n  secret-scanning reference for 3.2), `searchright` and `citeweft` (search and document"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/docs/ecosystem-integration.md",
+      "path": "docs/ecosystem-integration.md",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "\n## Pattern-only integrations\n\n`template-solo-data`, the owner `.github` repository, `conductor-next`, `voiage`,\n`human-phenotype-ontology`, `UOGTO`, `codev`, `ralph-codex`, `fyi-cli`, `fyi-archive`,\n`ollama`, and `llama.cpp` inform repository quality, self-improvement governance,\nuncertainty, ontology engineering, faithful capture, multi-mirror publication and local"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-data/blob/5af0942ce49d442c8fce41f2733023b5bfa49f5b/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer data pipeline template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-data\"\nlicense: MIT"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/pelican-bench/blob/2e215c6f1e9446d9033dc9911d7cc4d49a79a3a8/benchmark/integrations/ecosystem-registry.json",
+      "path": "benchmark/integrations/ecosystem-registry.json",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "    {\n      \"asset_id\": \"github:edithatogo/template-solo-data\",\n      \"asset_kind\": \"github-repository\",",
+        "      \"local_names\": [\n        \"template-solo-data\"\n      ],"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json",
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json",
+      "queries": [
+        "template-solo-data",
+        "template-solo-latex",
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "      \"url\": \"https://github.com/edithatogo/repository-standards/issues/74\",\n      \"title\": \"[Scorecard] Remediate edithatogo/template-solo-data findings\",\n      \"created_at\": \"2026-08-10T12:11:12Z\",",
+        "      \"first_comment_sha256\": \"0fb550aab0f5beba3c5e8f524993cc37ba646938e75b57e37522c31c40e92187\",\n      \"acknowledgement_excerpt\": \"## Current source and Scorecard evidence\\n\\nThe latest Scorecard run found in the first 100 repository runs is [45325519032](https://github.com/edithatogo/template-solo-data/actions/runs/45325519032) on 24 November 2026. Its SHA `a4b2b2aa06cb\"\n    },"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/repository-standards/blob/a23be110d7fe8212a118db76b70dabf4d39707e7/conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json",
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "      \"url\": \"https://github.com/edithatogo/repository-standards/issues/53\",\n      \"title\": \"[Scorecard] Remediate edithatogo/template-solo-data findings\",\n      \"created_at\": \"2026-08-03T00:17:40Z\",",
+        "      \"url\": \"https://github.com/edithatogo/repository-standards/issues/74\",\n      \"title\": \"[Scorecard] Remediate edithatogo/template-solo-data findings\",\n      \"created_at\": \"2026-08-10T12:11:12Z\","
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/neocam-code/blob/1e60c441149dbf162b9998f811bf52a798ea2ee1/docs/library-integration.md",
+      "path": "docs/library-integration.md",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "| vop_poc_nz [ad84d3090](https://github.com/edithatogo/vop_poc_nz/commit/ad84d3090a2d97f2805a86e94a7b9614a3d1ab14) | Methods provenance for the fixed-decision comparison now executed by voiage. |\n| voiage [3.1.0](https://pypi.org/project/voiage/3.1.0/) | Runtime engine for cost-only EVPI, directional regret and tie-aware selection. Neocam supplies network-year units, eligibility and tie bounds. |\n| reimbursement-atlas [a93516ed4](https://github.com/edithatogo/reimbursement-atlas/commit/a93516ed416118bc51c1db2b71ab540fa4d0fe52) | Provenance reference for workbook entry G2. |\n| template-solo-data [4abb00d24](https://github.com/edithatogo/template-solo-data/commit/4abb00d24ec2738da7b23dfb2c6e5eeaf03bed97) | CI pattern comparison for workflows, dependency updates and OIDC. |\n| careops-rims [8fdc68f09](https://github.com/edithatogo/careops-rims/commit/8fdc68f09a2bdbb9dc1ab0bc39743e810fef6714) | Privacy workflow reference. Neocam tests its own scanner against synthetic identifiers and aggregate data. |\n| sourceright [6e2a69cba](https://github.com/edithatogo/sourceright/commit/6e2a69cba6bf65c35bef65c193b3e91b46df5c91) | Candidate citation-verification source. Existing citation receipts retain their original verification status. |\n| riopa-infrastructure [da1fc847a](https://github.com/edithatogo/riopa-infrastructure/commit/da1fc847a92cfa5b41e2dae01812554c10eba74e) | Documented reference for provenance and reproducibility patterns. |"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/neocam-code/blob/1e60c441149dbf162b9998f811bf52a798ea2ee1/conductor/tracks/v14-03-ecosystem-integration/progress.md",
+      "path": "conductor/tracks/v14-03-ecosystem-integration/progress.md",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "  executed), `microcosting_healthworkforce`, `voiage` (deferred).\n- Candidates not yet incorporated, with the reason they matter: `template-solo-data`\n  (reusable CI/Renovate/OIDC pattern), `careops-rims` (real `privacy.yml` plus secret",
+        "Task 3.1 completed in f3b274f. GitHub's commit API resolved all 11 checked objects to the exact inventory SHAs. The local context check returned an empty error list. Technical workflow references stay in the library guide.\n\nTask 3.3 compared template-solo-data at 4abb00d and its reusable workflow at 7e5c4cc. The guide records decisions on CI, OIDC, Codecov, Renovate and Scorecard. f345533 fixed caller permissions and isolated signing. 286ee62 applied review fixes. Task 3.2 reuses its retained evidence. Task 3.4 belongs to track 04. The local workflow inspection cannot establish hosted token issuance or archive signature verification."
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/neocam-code/blob/1e60c441149dbf162b9998f811bf52a798ea2ee1/conductor/tracks/v14-03-ecosystem-integration/plan.md",
+      "path": "conductor/tracks/v14-03-ecosystem-integration/plan.md",
+      "queries": [
+        "template-solo-data"
+      ],
+      "excerpts": [
+        "- [x] 3.2.d Run the full suite and workflow hooks; preserve green output.\n- [x] 3.2.e Review, commit and record SHA in progress.md.\n\n## Phase/task 3.3: CI pattern alignment with `template-solo-data`\nFiles: `.github/workflows/`; `renovate.json`; docs.\nInterface: compare this repository's CI/Renovate/OIDC pattern against the solo-maintainer template and adopt only the parts that are strictly better (for example OIDC-based coverage upload instead of a token).\nAcceptance: each adopted pattern is justified with the difference it makes; nothing is adopted merely for consistency; the repository's stricter bespoke gates are preserved."
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-docs/blob/3dbed4bac5dbc7a2ec33b0421acfaff70573c6d3/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-docs"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer documentation template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-docs\"\nlicense: MIT"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-latex/blob/68d4c6b2694c83aaba636f78283a507eb0f0b81f/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-latex"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer LaTeX template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-latex\"\nlicense: MIT"
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-typst/blob/fbb834e995262eb015da0f1ace7a9574382dcd1d/typst.toml",
+      "path": "typst.toml",
+      "queries": [
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "authors = [\"Replace Me\"]\nlicense = \"MIT\"\ndescription = \"Replace this description\"\nrepository = \"https://github.com/edithatogo/template-solo-typst\"\n\n[template]\npath = \".\""
+      ]
+    },
+    {
+      "url": "https://github.com/edithatogo/template-solo-typst/blob/fbb834e995262eb015da0f1ace7a9574382dcd1d/CITATION.cff",
+      "path": "CITATION.cff",
+      "queries": [
+        "template-solo-typst"
+      ],
+      "excerpts": [
+        "title: \"Solo-maintainer Typst template\"\ntype: software\nauthors:\n  - family-names: \"Mordaunt\"\n    given-names: \"Dylan\"\nrepository-code: \"https://github.com/edithatogo/template-solo-typst\"\nlicense: MIT"
+      ]
+    }
+  ],
+  "excluded_private_match_count": 8
+}

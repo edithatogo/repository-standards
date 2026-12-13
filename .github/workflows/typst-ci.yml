@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -34,11 +34,11 @@ jobs:
           typst-version: "0.15.1"
       - name: Install and verify typstyle
         env:
-          TYPSTYLE_SHA256: 4ee395be9c923eaffdfcc84d4cea7c54d8087ce8fc380ea82d775e0915698097
+          TYPSTYLE_SHA256: 3a07eccb9e7153354015b13911a50cbcc07c2b10afaf753e1f41e54076793537
         run: |
           curl --fail --location --silent --show-error \
             --output /tmp/typstyle \
-            https://github.com/typstyle-rs/typstyle/releases/download/v0.15.0/typstyle-x86_64-unknown-linux-musl
+            https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-x86_64-unknown-linux-musl
           echo "$TYPSTYLE_SHA256  /tmp/typstyle" | sha256sum --check -
           sudo install -m 0755 /tmp/typstyle /usr/local/bin/typstyle
           typstyle --version

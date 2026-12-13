@@ -1,0 +1,6 @@
+{
+  "extends": ["github>edithatogo/renovate-config"],
+  "dependencyDashboard": {
+    "enabled": true
+  }
+}

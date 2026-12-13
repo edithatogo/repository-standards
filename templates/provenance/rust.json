@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/template-solo-rust",
+  "commit": "8f946c2cf5e2fa9155dbc62a5922a8ef01a6ccff",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "62f573900617c8137e30c92bcb2dc061ab1cf760"
+    },
+    {
+      "path": ".github/community-bootstrap.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7ee6f379b7c873280beedc322261f4408253da3"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e8c78e42846f5a0ba454d87b0acb56c8bf214bed"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "bd72099a8aa9c58e10b318c501fd3c3efac3f947"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "24d687671ffd0fd2f887c1bb49b1148c4bc25f4d"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e82be6a2896457eb4828e04622232cf9ac6bdc5d"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c99b8480e8193a74df9f4240af419c59a39cc475"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "3ce1320c772a2fd961c8695d429bbb452bb81697"
+    },
+    {
+      "path": "BOOTSTRAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fbbed680a8646fc0cc7ea11c71bd834ae500f56b"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "32cdb7b33e1704f6597068658a369a93d7a60384"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "544702645928401bfd6661826c452d16952f2259"
+    },
+    {
+      "path": "Cargo.toml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "347f0ef2b6e44448f7340562239a9e47215c17fb"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "316137e7c24a585d2ddcde33704bf56ac04979e4"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0b11b42b51a0cf50803e18c5403783ae2ec9a57f"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "97972702a6ada8517becb409061f83c754bd957a"
+    },
+    {
+      "path": "codecov.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "015185dcc9cf0d6ae5358f4c26db8c43fa36a598"
+    },
+    {
+      "path": "deny.toml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "5d15071f974a44da5d1319c3acc1626dda3f29a7"
+    },
+    {
+      "path": "docs/dependency-rationalisation-20261113.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6c9054b57a86c10955c5c1e07dfed3a3b4382292"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fee27cb08ffe7bc02331500f4569c02fd2d24444"
+    },
+    {
+      "path": "src/lib.rs",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e5f92c227768836ecd405d21652fb867c628c97e"
+    }
+  ],
+  "source_pr_disposition": "ordinary_received_offline_draft_superseded_by_owner_authority",
+  "licence_file": "LICENSE"
+}

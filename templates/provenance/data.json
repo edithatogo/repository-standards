@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/template-solo-data",
+  "commit": "5af0942ce49d442c8fce41f2733023b5bfa49f5b",
+  "files": [
+    {
+      "path": ".editorconfig",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "62f573900617c8137e30c92bcb2dc061ab1cf760"
+    },
+    {
+      "path": ".github/community-bootstrap.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "a7ee6f379b7c873280beedc322261f4408253da3"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "98964aaee18103be7ad6d730bb6a754add642fd3"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f34be23b06b551a18ec1f99afbc5964a2cdb2614"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "b054ab30efff175d1760fc4bea0c8d9854e7cff9"
+    },
+    {
+      "path": ".github/workflows/scorecard.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "0a9521e6f60e370d7dddbc9eefaccb3acb8d2c5d"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fe8536ff571ab1e8fe6451749ccae59937fb59ac"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "c99b8480e8193a74df9f4240af419c59a39cc475"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "6808636d245d2d5f7a7f1a01bf11e7bb9f8ea417"
+    },
+    {
+      "path": "BOOTSTRAP.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "8258bd081c299a82f1554e61e771911817424f6c"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "26740bb43902bef340f4205685ce463edd2938e5"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "74bc04968144bb69adc0cd1eed27dbfc9d8fed5a"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "316137e7c24a585d2ddcde33704bf56ac04979e4"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "f7dae390cbc54b08884b5ea6a82ebabb2444ffe3"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "97972702a6ada8517becb409061f83c754bd957a"
+    },
+    {
+      "path": "codecov.yml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "015185dcc9cf0d6ae5358f4c26db8c43fa36a598"
+    },
+    {
+      "path": "data/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "101a978ac226e6fabec882a6dd428713722407a2"
+    },
+    {
+      "path": "pyproject.toml",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "67e72ce0a57e74113d593c059fac55a40f7c30cb"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "fee27cb08ffe7bc02331500f4569c02fd2d24444"
+    },
+    {
+      "path": "src/replace_me_data/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "e14ea54599e6578f366c37eeccefc6fd0a64a064"
+    },
+    {
+      "path": "src/replace_me_data/logging.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "96a844864798c9902cfb0a080fef27751e4e85ac"
+    },
+    {
+      "path": "tests/test_logging.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "ecc24c520a12cdcaf7e3ad066258a57f8d00d36a"
+    },
+    {
+      "path": "tests/test_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "git_blob": "4bbc146cd81770ab56b28a74011c83ece94486eb"
+    }
+  ],
+  "source_pr_disposition": "ordinary_received_offline_draft_superseded_by_owner_authority",
+  "licence_file": "LICENSE"
+}

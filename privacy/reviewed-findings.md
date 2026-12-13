@@ -140,3 +140,20 @@ the remaining blocking `finding_count`. Admission-only scans return status
 Malformed registries and scan errors return `2`. No-match scans remain `clean`.
 These outcomes apply only to the requested scan scope and do not establish that
 unscanned history or unsupported content is safe.
+
+## Template consolidation workflow digests — 13 December 2026
+
+Three exact findings in the original publication security review at commit
+`f246172d5a8d5f5a743beb4c5b02516b1d94f8ae` identify SHA-256 digests of
+retained privacy workflows. Independent review fetched and rehashed all seventeen
+source files in that receipt; every digest matched its immutable source bytes.
+The entries bind the introducing commit, original receipt path, lines 33, 40 and
+43, rule and matched-value digest. They admit no generic hash pattern or file.
+
+The current receipt expresses each content identifier with its explicit
+`sha256:` prefix. Historical matches remain subject to the exact reviewed-finding
+registry; scanner rules and all other findings are unchanged. The focused receipt
+regression checks the three admitted cases and mismatched coordinates/values.
+The native receiving scan must report the three reviewed nonsecrets and no
+unreviewed findings before reception. Registry size after this addition is
+219496 bytes, within the existing 224 KiB bound.
