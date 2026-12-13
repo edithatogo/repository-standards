@@ -3323,6 +3323,42 @@
         "https://github.com/edithatogo/repository-standards/blob/f246172d5a8d5f5a743beb4c5b02516b1d94f8ae/conductor/tracks/template_consolidation_20261212/publication-security-review.json#L43",
         "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/4e543fb50b6476fcde506ea9784fcd7100493ea0"
       ]
+    },
+    {
+      "commit": "4a164af28f78562d081cef26fc44ff702ce2a2a9",
+      "path": "research/analyses/irukandji-clinical-information-2026-12-13/api-staging-repair.json",
+      "rule_id": "generic-api-key",
+      "line": 3,
+      "value_sha256": "80216116d8e463a595744d32155e7353e88305af03281a2bbce4f2f42c8ef26a",
+      "reason": "Independently verified public Git commit identifier used only as historical source provenance in the clinical-release review. The exact Git commit object reproduces this identifier; the field is not an authentication credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/4a164af28f78562d081cef26fc44ff702ce2a2a9/research/analyses/irukandji-clinical-information-2026-12-13/api-staging-repair.json#L3",
+        "https://api.github.com/repos/edithatogo/rare-venomics/git/commits/83bd9efcae890f7cbc6be20e4c0443ba790da512"
+      ]
+    },
+    {
+      "commit": "4a164af28f78562d081cef26fc44ff702ce2a2a9",
+      "path": "research/analyses/irukandji-clinical-information-2026-12-13/release-review.json",
+      "rule_id": "generic-api-key",
+      "line": 27,
+      "value_sha256": "2526bf82bdce4079d3c09fe7704c127c76e38534cfd6977456ccb2babbdf3156",
+      "reason": "Independently recomputed SHA-256 of the exact public staging-repair receipt bytes. This reviewed field binds artifact integrity, not an API credential or access key; the admission covers only this historical occurrence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/4a164af28f78562d081cef26fc44ff702ce2a2a9/research/analyses/irukandji-clinical-information-2026-12-13/release-review.json#L27",
+        "https://api.github.com/repos/edithatogo/rare-venomics/git/blobs/049b7a1eda59c86a3eaf6c346a153975626b37d6"
+      ]
+    },
+    {
+      "commit": "4a164af28f78562d081cef26fc44ff702ce2a2a9",
+      "path": "research/analyses/irukandji-clinical-information-2026-12-13/release-review.json",
+      "rule_id": "generic-api-key",
+      "line": 157,
+      "value_sha256": "80216116d8e463a595744d32155e7353e88305af03281a2bbce4f2f42c8ef26a",
+      "reason": "Independently verified public Git commit identifier used only as historical source provenance in the clinical-release review. The exact Git commit object reproduces this identifier; the field is not an authentication credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/4a164af28f78562d081cef26fc44ff702ce2a2a9/research/analyses/irukandji-clinical-information-2026-12-13/release-review.json#L157",
+        "https://api.github.com/repos/edithatogo/rare-venomics/git/commits/83bd9efcae890f7cbc6be20e4c0443ba790da512"
+      ]
     }
   ]
 }

@@ -157,3 +157,33 @@ regression checks the three admitted cases and mismatched coordinates/values.
 The native receiving scan must report the three reviewed nonsecrets and no
 unreviewed findings before reception. Registry size after this addition is
 219496 bytes, within the existing 224 KiB bound.
+
+## Rare-venomics clinical-release provenance — 13 December 2026
+
+Three exact findings introduced by consumer commit
+`4a164af28f78562d081cef26fc44ff702ce2a2a9` identify public source provenance.
+Two occurrences refer to one existing Git commit; independent review recomputed
+its identifier from the 332-byte commit object. The third is a content digest
+recomputed from the exact 1,003-byte public staging-repair receipt. Their field
+roles are revision provenance and artifact integrity, with no credential role.
+Public visibility alone was not the basis for these admissions.
+
+Each registry entry binds its actual scanner commit, path, rule, line and value
+digest, with immutable source and corroborating object links. All 287 earlier
+entries remain unchanged. The 290-entry registry uses 222,184 bytes, within the
+existing 224 KiB bound. No scanner rule, comparison, size bound or staged-file
+handling changes. Temporary PR-merge occurrences receive no admission by analogy.
+
+The consumer retains its original review bytes and uses neutral provenance keys
+in the current representation. Its actual staged Gitleaks scan found no matches.
+The complete reachable-history scan found eleven matches: eight prior admissions
+and these three exact new reviews. Source qualification, central protected
+publication and the consumer pin/receiving gates are separate. The
+[qualification record](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/rare-venomics-provenance-20261213.json)
+retains the initial failure, exact identity review and actual test outcomes.
+
+The real-scanner regression uses invented receipt bytes and temporary Git
+identifiers. It proves exact historical admission, rejection on each identity
+axis, continued staged rejection, a clean current representation, retained
+historical detection and blocking of an additional unreviewed credential pattern.
+No production matched value or raw scanner report enters the fixture or record.

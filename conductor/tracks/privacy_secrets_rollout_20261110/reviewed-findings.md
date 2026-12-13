@@ -337,3 +337,34 @@ records remain intact. The 96 isolated scanner tests passed on Python 3.15.2.
 The broader local suite exposed macOS shell and temporary-path differences.
 The policy job on Linux and the receiving repository's checks remain separate.
 No raw finding, target-side rule or repository exemption is included.
+
+## Rare-venomics clinical provenance — 13 December 2026
+
+The bounded producer branch
+`fix/rare-venomics-provenance-nonsecrets-20261213` starts from
+`e5575a1219b7fd24040df7591590bb8d86ee434f`. Current central main matched
+that base and the open-PR inspection returned no candidates before editing.
+The root agent owns integration; the scope-review agent is the sole writer of
+the exact secret-review registry, its documentation, the focused scanner tests
+and this follow-through/qualification record. Consumer files remain with the
+rare-venomics integrator.
+
+The change adds three verified public provenance identities, preserving all
+287 existing registry entries and every scanner control. It changes no scanner
+code, rule, trusted registry bound, workflow, installation lock or consumer pin.
+An independent agent recomputed the public Git commit and receipt-content
+identities; actual Gitleaks supplied the exact historical coordinates. Only
+the introducing consumer commit is admitted, with no synthetic merge admission.
+
+The new exact-registry test fails before the entries are added. Its real-scanner
+companion uses invented inputs to exercise exact admission, all five identity
+mismatches, staged rejection, neutral current labels and an unreviewed neighbor.
+The [qualification record](evidence/rare-venomics-provenance-20261213.json)
+separates these checks, the one-command policy suite and actual consumer scans
+from hosted reception. Earlier failures remain preserved.
+
+Central required checks, independent candidate review and receiving-main
+verification must precede adoption of the new immutable consumer pin. The
+consumer then requires its own exact current-base native hook, full required
+checks and receiving/publication evidence. This repair does not close broader
+estate rollout, offline-image or scientific qualification gates.

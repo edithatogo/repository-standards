@@ -515,6 +515,25 @@ GITLEAKS_BINARY = os.environ.get("GITLEAKS_BINARY") or shutil.which("gitleaks")
 
 
 class PublishedReceiptReviewTests(unittest.TestCase):
+    def test_clinical_provenance_reviews_bind_exact_history_occurrences(self) -> None:
+        commit = "4a164af28f78562d081cef26fc44ff702ce2a2a9"
+        prefix = "research/analyses/irukandji-clinical-information-2026-12-13/"
+        revision_digest = (
+            "80216116d8e463a595744d32155e7353e88305af03281a2bbce4f2f42c8ef26a"
+        )
+        artifact_digest = (
+            "2526bf82bdce4079d3c09fe7704c127c76e38534cfd6977456ccb2babbdf3156"
+        )
+        expected = {
+            (commit, prefix + "api-staging-repair.json", "generic-api-key", 3, revision_digest),
+            (commit, prefix + "release-review.json", "generic-api-key", 27, artifact_digest),
+            (commit, prefix + "release-review.json", "generic-api-key", 157, revision_digest),
+        }
+        actual = {
+            item for item in scanner.load_reviewed_findings() if item[0] == commit
+        }
+        self.assertEqual(actual, expected)
+
     def test_atlas_review_binds_every_approved_location_and_value(self) -> None:
         source = "https://github.com/edithatogo/global-medicines-atlas/blob/"
         records = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_bytes())
@@ -586,6 +605,116 @@ class GitleaksIntegrationTests(RepositoryCase):
     def synthetic_secret() -> str:
         # Construct a synthetic pattern only in temporary fixtures, never a credential.
         return "ghp_" + hashlib.sha256(b"synthetic-regression-canary").hexdigest()[:36]
+
+    def test_provenance_hash_projection_preserves_exact_history_controls(self) -> None:
+        # Only temporary Git identities and invented receipt bytes enter this fixture.
+        revision = self.base
+        repair = json.dumps({"initial_api_head": revision}, indent=2) + "\n"
+        digest = hashlib.sha256(repair.encode()).hexdigest()
+        review = json.dumps(
+            {
+                "bindings_sha256": {"api_staging_repair": digest},
+                "normalization_delta": {"initial_API_head_not_accepted": revision},
+            },
+            indent=2,
+        ) + "\n"
+        (self.root / "repair.json").write_text(repair)
+        (self.root / "review.json").write_text(review)
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "Invented provenance receipts")
+        commit = self.git("rev-parse", "HEAD")
+        entries = [
+            {
+                "commit": commit,
+                "path": name,
+                "rule_id": "generic-api-key",
+                "line": next(
+                    i for i, line in enumerate(body.splitlines(), 1)
+                    if json.dumps(value) in line
+                ),
+                "value_sha256": hashlib.sha256(value.encode()).hexdigest(),
+                "reason": "Invented public-provenance fixture in a temporary repository.",
+                "evidence_urls": ["https://github.com/example/project/commit/" + commit],
+            }
+            for name, body, value in (
+                ("repair.json", repair, revision),
+                ("review.json", review, digest),
+                ("review.json", review, revision),
+            )
+        ]
+        registry = self.directory / "provenance-reviews.json"
+
+        def scan_with(records, *, staged=False):
+            registry.write_text(json.dumps({"schema_version": 1, "findings": records}))
+            with patch.object(scanner, "TRUSTED_REVIEWED_FINDINGS", registry):
+                return self.scan(
+                    binary=GITLEAKS_BINARY,
+                    **({"staged": True} if staged else {"full_history": True}),
+                )
+
+        code, summary = scan_with([])
+        self.assertEqual((code, summary["finding_count"]), (1, 3))
+        code, summary = scan_with(entries)
+        self.assertEqual(
+            (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+            (0, 3, 0),
+        )
+        for field, replacement in (
+            ("commit", "f" * 40),
+            ("path", "other.json"),
+            ("rule_id", "github-pat"),
+            ("line", 999),
+            ("value_sha256", "0" * 64),
+        ):
+            with self.subTest(mismatched_field=field):
+                changed = [dict(entry) for entry in entries]
+                changed[0][field] = replacement
+                code, summary = scan_with(changed)
+                self.assertEqual(
+                    (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+                    (1, 2, 1),
+                )
+        self.git("reset", "--soft", self.base)
+        code, summary = scan_with(entries, staged=True)
+        self.assertEqual(
+            (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+            (1, 0, 3),
+        )
+        self.git("reset", "--hard", commit)
+        projected = json.dumps({"initial_source_commit": revision}, indent=2) + "\n"
+        (self.root / "repair.json").write_text(projected)
+        (self.root / "review.json").write_text(
+            json.dumps(
+                {
+                    "bindings_sha256": {
+                        "staging_repair_receipt": hashlib.sha256(projected.encode()).hexdigest()
+                    },
+                    "normalization_delta": {"rejected_source_commit": revision},
+                },
+                indent=2,
+            ) + "\n"
+        )
+        self.git("add", ".")
+        code, summary = scan_with(entries, staged=True)
+        self.assertEqual((code, summary["detected_finding_count"]), (0, 0))
+        self.git("commit", "--quiet", "-m", "Explicit provenance field labels")
+        code, summary = scan_with(entries)
+        self.assertEqual(
+            (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+            (0, 3, 0),
+        )
+        (self.root / "neighbor.txt").write_text(
+            "api_key = " + hashlib.sha256(b"unreviewed-provenance-neighbor").hexdigest() + "\n"
+        )
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "Additional unreviewed fixture")
+        code, summary = scan_with(entries)
+        self.assertEqual(
+            (code, summary["reviewed_nonsecret_count"], summary["finding_count"]),
+            (1, 3, 1),
+        )
+        self.assertNotIn(revision, json.dumps(summary))
+        self.assertNotIn(digest, json.dumps(summary))
 
     def test_receipt_labels_keep_exact_mismatch_staged_and_neighbor_gates(self) -> None:
         # Invented categorical labels; no production matched value enters a fixture.
