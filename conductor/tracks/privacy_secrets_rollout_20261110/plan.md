@@ -208,3 +208,13 @@ passed. All six bounded workflow verification acceptance criteria
 are now marked complete and [central #6](https://github.com/edithatogo/repository-standards/issues/6#issuecomment-7457436871)
 closed as completed. This does not close broader document, privacy
 coverage, offline release or estate rollout requirements.
+
+## 13 December 2026 — rcagent blood-gas OCR layout review
+
+The bounded [source review and receiving record](../../../privacy/rcagent-blood-gas-review.md)
+owns the 19 exact `AU_TFN` matches across synthetic Tesseract layout columns.
+The branch `fix/rcagent-blood-gas-privacy-review-20261213` starts from
+`a23be110d7fe8212a118db76b70dabf4d39707e7`; the two open candidates inspected
+(#437 and #438) own unrelated paths. Existing scanner semantics and 201 prior
+records remain intact. Actual producer qualification and rcagent PR 267 receiving
+are separate gates. This increment leaves the estate rollout open.
