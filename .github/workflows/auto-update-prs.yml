@@ -38,12 +38,18 @@ jobs:
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+      statuses: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Update eligible PR branches
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
+          PR_READ_TOKEN: ${{ github.token }}
           PR_OWNER: ${{ github.repository_owner }}
           PR_APPLY_REQUESTED: ${{ inputs.apply == true }}
           PR_UPDATE_MODE: ${{ vars.PR_BRANCH_UPDATE_MODE || '' }}
@@ -63,6 +69,7 @@ jobs:
           pending=0
           requested=0
           apply=false
+          home_read=false
           PR_SCOPE=''
           PR_NUMBER=''
           PR_EXPECTED_HEAD=''
@@ -83,8 +90,11 @@ jobs:
                 if [[ -n "$PR_NUMBER" ]]; then scope_label=single-PR
                 elif [[ -n "$PR_SCOPE" ]]; then scope_label=single-repository; fi
                 echo "Mode: $([[ "$apply" == true ]] && echo apply || echo dry-run). Scope: $scope_label."
+                if [[ "$home_read" == true ]]; then
+                  echo 'Access: home-only read; estate coverage unavailable. No branch writes.'
+                fi
                 if [[ "$complete" == true && "$inspection_failures" == 0 ]]; then
-                  echo 'Coverage: enumeration and PR inspection complete within the selected scope visible to GH_PAT.'
+                  echo 'Coverage: enumeration and PR inspection complete within the selected scope only.'
                 elif [[ "$complete" == true ]]; then
                   echo 'Coverage: enumeration complete; PR inspection incomplete.'
                 else
@@ -110,15 +120,19 @@ jobs:
               } > "$GITHUB_STEP_SUMMARY" || echo '::warning::Could not write the Actions summary.'
             fi
           }
-          trap write_summary EXIT
+          finish() {
+            local rc=$?
+            write_summary
+            if [[ "$complete" != true && "$rc" == 0 ]]; then
+              echo '::error::Sweep stopped before coverage could be verified.'
+              exit 1
+            fi
+            exit "$rc"
+          }
+          trap finish EXIT
           trap 'exit 130' INT
           trap 'exit 143' TERM
           write_summary progress
-
-          if [[ -z "${GH_TOKEN:-}" ]]; then
-            echo '::error::Configure the GH_PAT repository secret before running this workflow.'
-            exit 1
-          fi
 
           # Read private selectors from the native event file, not the step's
           # rendered env preamble. Reject malformed inputs before any API call.
@@ -161,6 +175,24 @@ jobs:
             exit 1
           fi
 
+          # An uncommissioned schedule may observe its own repository only. Never
+          # silently narrow a manual estate request or substitute a write credential.
+          if [[ -z "${GH_TOKEN:-}" ]]; then
+            if [[ -z "${PR_READ_TOKEN:-}" || -n "${PR_UPDATE_MODE:-}" || "$apply" != false ||
+                  "${GITHUB_REPOSITORY:-}" != edithatogo/repository-standards ||
+                  "${PR_OWNER:-}" != edithatogo ||
+                  ! ( "$GITHUB_EVENT_NAME" == schedule ||
+                     ( "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PR_SCOPE" == "$GITHUB_REPOSITORY" ) ) ]]; then
+              echo '::error::GH_PAT required for this scope or commissioning mode; no PRs were updated.'
+              exit 1
+            fi
+            home_read=true
+            PR_SCOPE=$GITHUB_REPOSITORY
+            export GH_TOKEN="$PR_READ_TOKEN"
+            echo '::warning::GH_PAT absent: home-only dry-run; estate coverage unavailable.'
+          fi
+          unset PR_READ_TOKEN
+
           # Keep CLI stdout and stderr separate; do not emit raw remote errors.
           # Bound calls and never retry a mutation with an uncertain outcome.
           gh_call() {
@@ -168,11 +200,18 @@ jobs:
             if err=$(timeout --kill-after=2s 45s gh "$@" 2>&1 >&3); then
               return 0
             fi
-            case "${err,,}" in
+            case "$(LC_ALL=C tr '[:upper:]' '[:lower:]' <<< "$err")" in
               *"rate limit"*|*"http 429"*|*"too many requests"*) return 75 ;;
             esac
             return 1
           } 3>&1
+
+          # Scope case folding to this comparison, not the write gates. Bash 3.2
+          # can abort on newer parameter expansions without a nonzero exit.
+          same_url() (
+            shopt -s nocasematch
+            [[ "$1" == "$2" ]]
+          )
 
           stop_if_rate_limited() {
             if [[ "$1" == 75 ]]; then
@@ -189,7 +228,13 @@ jobs:
 
           # REST pagination avoids both the old 100-PR cap and Search API limits.
           # Use /user/repos: /users/{owner}/repos lists public repositories only.
-          if ! repository_records=$(gh_call api --method GET --paginate \
+          if [[ "$home_read" == true ]]; then
+            if ! repository_records=$(gh_call api --method GET "repos/$PR_SCOPE" \
+              --jq '{full_name, owner: .owner.login, private}'); then
+              echo '::error::Cannot verify the home repository.'
+              exit 1
+            fi
+          elif ! repository_records=$(gh_call api --method GET --paginate \
             'user/repos?affiliation=owner&visibility=all&per_page=100&sort=full_name&direction=asc' \
             --jq '.[] | {full_name, owner: .owner.login, private}' 2>/dev/null); then
             echo '::error::Could not enumerate every repository page; no PRs were updated.'
@@ -247,8 +292,8 @@ jobs:
             repositories_scanned=$((repositories_scanned + 1))
             if [[ -n "$PR_NUMBER" ]]; then
               target_url="https://github.com/$repository/pull/$PR_NUMBER"
-              if ! pr_urls=$(jq -Rrs --arg target "${target_url,,}" '
-                split("\n") | map(select(ascii_downcase == $target))
+              if ! pr_urls=$(jq -Rrs --arg target "$target_url" '
+                split("\n") | map(select(ascii_downcase == ($target | ascii_downcase)))
                 | unique_by(ascii_downcase) | .[]
               ' <<< "$pr_urls" 2>/dev/null) || [[ -z "$pr_urls" ]]; then
                 inspection_failures=$((inspection_failures + 1))
@@ -275,7 +320,7 @@ jobs:
               fi
 
               number=${url##*/}
-              if [[ ! "$number" =~ ^[1-9][0-9]*$ || "${url,,}" != "https://github.com/${repository,,}/pull/$number" ]]; then
+              if [[ ! "$number" =~ ^[1-9][0-9]*$ ]] || ! same_url "$url" "https://github.com/$repository/pull/$number"; then
                 inspection_failures=$((inspection_failures + 1))
                 failed=$((failed + 1))
                 echo '::warning::SKIP: invalid pull-request identity.'
@@ -349,7 +394,7 @@ jobs:
                 continue
               fi
               planned=$((planned + 1))
-              if [[ "$apply" != true ]]; then
+              if [[ "$apply" != true || "$home_read" == true ]]; then
                 echo "WOULD UPDATE $pr_label: $decision."
                 continue
               fi
@@ -413,7 +458,7 @@ jobs:
             done <<< "$pr_urls"
           done < <(jq -c '.[]' <<< "$repositories")
 
-          if (( listing_failures > 0 )); then
+          if (( listing_failures > 0 || repositories_scanned != repositories_discovered )); then
             echo '::error::Some repositories could not be fully listed; this sweep is incomplete.'
             exit 1
           fi

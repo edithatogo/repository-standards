@@ -50,8 +50,18 @@ writer, enroll repositories or admit a model for inference.
 ## Automatic PR branch updates
 
 [Auto-Update PR Branches](.github/workflows/auto-update-prs.yml) runs every
-30 minutes (at minutes 7 and 37, away from the top of the hour) and enumerates **all open, non-draft PRs in all owned repositories
-visible to `GH_PAT`**, including private repositories and owned forks. It uses
+30 minutes (at minutes 7 and 37). Without `GH_PAT` and with commissioning
+unset, each scheduled run checks **only this repository**, using the job's
+read-only GitHub token. It lists PRs and evaluates update eligibility but cannot
+write. Both the warning and summary identify the limited scope. A green run
+in this mode does not establish estate coverage, private visibility or readiness
+to write. An explicit manual dry-run for `edithatogo/repository-standards` can
+use the same path. Unscoped manual requests, other repositories, requested writes
+and nonempty commissioning modes still require `GH_PAT`; they never fall back.
+
+With `GH_PAT`, the updater enumerates **all open, non-draft PRs in all owned
+repositories visible to that credential**, including private repositories and
+owned forks. It uses
 [`gh api --paginate`](https://cli.github.com/manual/gh_api) for both the
 authenticated account's repository list and each repository's PR list.
 `per_page=100` is a page size, not a total limit; there is no fixed repository
@@ -87,8 +97,8 @@ rate-limit responses; ambiguous writes are never automatically retried. Malforme
 warn and continue with the next PR, then fail the run after the sweep while
 retaining completed updates. Enumeration can be complete even when inspections
 or updates failed. Accepted updates still awaiting confirmation remain pending
-and do not by themselves fail the run. A missing token or failed repository
-inventory fails the run. A failed PR-list page discards that repository's partial list,
+and do not by themselves fail the run. Missing credentials for the selected scope or a failed repository
+inventory fail the run. A failed PR-list page discards that repository's partial list,
 continues with other repositories, and marks the sweep incomplete with a failed
 run. No matching PRs is a successful no-op.
 
@@ -166,14 +176,16 @@ Once the workflow is on the default branch, trigger a read-only run through
 **Actions → Auto-Update PR Branches → Run workflow**, or run:
 
 ```sh
-gh workflow run auto-update-prs.yml --repo edithatogo/repository-standards
+gh workflow run auto-update-prs.yml --repo edithatogo/repository-standards \
+  -f repository=edithatogo/repository-standards
 ```
 
-### Configure `GH_PAT`
+### Configure `GH_PAT` only for separately approved access
 
 Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token)
-with your personal account as **Resource owner**, access to **All repositories**,
-and these repository permissions:
+only after separate approval. Select your account as **Resource owner** and
+only the repositories in scope. These permissions are for the write routes,
+not prerequisites for the home-only dry-run:
 
 | Permission | Access | Purpose |
 | --- | --- | --- |
@@ -183,7 +195,8 @@ and these repository permissions:
 
 Save it in this repository under **Settings → Secrets and variables → Actions →
 New repository secret**, named **`GH_PAT`**. The workflow passes it to `gh` as
-`GH_TOKEN`; the default `GITHUB_TOKEN` has no permissions.
+`GH_TOKEN`. The job's own `GITHUB_TOKEN` has read access only to contents,
+pull requests, checks and statuses; the updater does not use the estate audit App.
 
 **Private-repository compatibility:** GitHub currently documents a
 [fine-grained PAT limitation for the Checks API](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#fine-grained-personal-access-tokens-limitations).

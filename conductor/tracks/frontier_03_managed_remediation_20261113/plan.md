@@ -1,5 +1,18 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Scoped updater observation — 13 December 2026
+
+[Scheduled run 49016360846](https://github.com/edithatogo/repository-standards/actions/runs/49016360846)
+stopped before discovery because `GH_PAT` was absent. With commissioning unset,
+limit the updater's schedule and explicitly selected home dry-runs to this
+repository using the read-only job token. Keep all other requests gated. Own
+`auto-update-prs.yml`, its offline workflow tests and the README instructions.
+Verify eligibility without writes, reject scope expansion and incomplete reads,
+and retain the pre-existing canary checks. Reverting this change restores the
+missing-credential stop. Neither this source change nor the separate
+[read-only audit](https://github.com/edithatogo/repository-standards/actions/runs/49069701201)
+qualifies the estate writer. Require distinct manual and scheduled receipts.
+
 ## Current extension: live conflict reconciliation
 
 The newer user instruction authorises public-estate scheduled discovery and
