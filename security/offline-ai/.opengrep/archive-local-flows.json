@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_sha256": "30f95ae301eef30fd671888de56e90b7cae72170f4aeb2582f2d702891bc3a43",
+  "source_sha256": "a0229023755f861f004a4ba769efa55c1ebfa0f013508e8413cb3f2798ee2ca0",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "5f18963d1c890825a77f486312110e482e9fb2bdefa75217b4b14a143f10d205",
+  "targets_sha256": "6e85669f69a346dbca72442d44da11f2029739eb2b12f949322b36554fe0c27e",
   "reviewed": [
     {
       "end_col": 44,
@@ -59,22 +59,22 @@
       "reason": "Validated station operation uses a fixed relative capture route on the HTTP loopback origin with same-origin enforcement and redirects rejected."
     },
     {
-      "end_col": 111,
-      "end_line": 72,
+      "end_col": 73,
+      "end_line": 74,
       "path": "modules/aegisarchive/web/replay/app.js",
       "rule_id": "offline-ts-raw-to-egress",
       "start_col": 12,
-      "start_line": 72,
-      "reason": "Replay restricts catalogue and document requests to its generated per-session HTTP .localhost origin with same-origin enforcement and redirects rejected."
+      "start_line": 73,
+      "reason": "Only catalogue, document and health are allowed on the session HTTP .localhost origin. Targets are query values. Fetch omits credentials, rejects redirects and enforces same-origin. The health check has a five-second timeout."
     },
     {
-      "end_col": 80,
-      "end_line": 182,
+      "end_col": 111,
+      "end_line": 208,
       "path": "scripts/workbench_browser_acceptance.cjs",
       "rule_id": "offline-ts-raw-to-egress",
       "start_col": 9,
-      "start_line": 179,
-      "reason": "Synthetic browser acceptance emits only fixed status fields, platform/architecture/browser-version metadata and the verified workflow names to the CI terminal; fixture data and the private subprocess-pipe capability URL are not included. All external navigation is intercepted and aborted."
+      "start_line": 205,
+      "reason": "The synthetic browser check prints fixed workflow names, booleans and platform, architecture and browser version. It blocks off-origin requests and keeps the session URL and fixture data out of the log."
     },
     {
       "end_col": 87,
