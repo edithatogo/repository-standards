@@ -9,6 +9,9 @@
 /// Wire-contract identity; package versions follow the normal release contract.
 pub const CONTRACT_VERSION: &str = "evidence-gate.v1";
 
+/// Additive explanation identity; the existing disposition contract is unchanged.
+pub const EXPLANATION_CONTRACT_VERSION: &str = "evidence-gate-explanation.v1";
+
 /// Trusted broker observations, never flags accepted directly from model output.
 /// All fields must be supplied; there is deliberately no permissive default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -58,6 +61,81 @@ pub const fn gate_disposition(input: GateInput) -> Disposition {
         Disposition::ContinueBoundedStep
     } else {
         Disposition::CandidateForReview
+    }
+}
+
+/// A checked condition in the precedence tier that decided the disposition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GateReason {
+    PrivacyVeto,
+    AuthorityVeto,
+    HardReview,
+    SourceConflict,
+    RequiredEvidenceInvalid,
+    Uncalibrated,
+    Uncertain,
+    ReviewCandidate,
+    EligibleContinue,
+}
+
+impl GateReason {
+    /// Stable codes within evidence-gate-explanation.v1; no source text is emitted.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::PrivacyVeto => "privacy_veto",
+            Self::AuthorityVeto => "authority_veto",
+            Self::HardReview => "hard_review",
+            Self::SourceConflict => "source_conflict",
+            Self::RequiredEvidenceInvalid => "required_evidence_invalid",
+            Self::Uncalibrated => "uncalibrated",
+            Self::Uncertain => "uncertain",
+            Self::ReviewCandidate => "review_candidate",
+            Self::EligibleContinue => "eligible_continue",
+        }
+    }
+}
+
+/// Reasons explain the selected precedence tier, not every active condition.
+/// They neither authenticate the caller's observations nor confer action authority.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ExplainedDisposition {
+    pub disposition: Disposition,
+    pub reasons: Vec<GateReason>,
+}
+
+/// Explain the existing policy without changing or mutating its checked inputs.
+///
+/// A lower-priority condition is intentionally absent when a veto or required
+/// review decides the result. Callers may compare separately labelled hypothetical
+/// inputs, but a hypothetical result must not replace the accepted assessment.
+pub fn explain_disposition(input: GateInput) -> ExplainedDisposition {
+    let disposition = gate_disposition(input);
+    let conditions: &[(bool, GateReason)] = match disposition {
+        Disposition::Abstain if input.privacy_veto || input.authority_veto => &[
+            (input.privacy_veto, GateReason::PrivacyVeto),
+            (input.authority_veto, GateReason::AuthorityVeto),
+        ],
+        Disposition::Escalate => &[
+            (input.hard_review, GateReason::HardReview),
+            (input.source_conflict, GateReason::SourceConflict),
+        ],
+        Disposition::Abstain => &[
+            (
+                !input.all_required_valid,
+                GateReason::RequiredEvidenceInvalid,
+            ),
+            (!input.calibrated, GateReason::Uncalibrated),
+            (input.uncertain, GateReason::Uncertain),
+        ],
+        Disposition::CandidateForReview => &[(true, GateReason::ReviewCandidate)],
+        Disposition::ContinueBoundedStep => &[(true, GateReason::EligibleContinue)],
+    };
+    ExplainedDisposition {
+        disposition,
+        reasons: conditions
+            .iter()
+            .filter_map(|&(active, reason)| active.then_some(reason))
+            .collect(),
     }
 }
 
@@ -119,5 +197,59 @@ mod tests {
             Disposition::ContinueBoundedStep.as_str(),
             "continue_bounded_step"
         );
+    }
+
+    #[test]
+    fn explanations_identify_the_decisive_conditions_without_lower_priority_noise() {
+        let cases: &[(u8, Disposition, &[&str])] = &[
+            (
+                255,
+                Disposition::Abstain,
+                &["privacy_veto", "authority_veto"],
+            ),
+            (11, Disposition::Abstain, &["authority_veto"]),
+            (
+                3,
+                Disposition::Escalate,
+                &["hard_review", "source_conflict"],
+            ),
+            (65, Disposition::Escalate, &["hard_review"]),
+            (2, Disposition::Escalate, &["source_conflict"]),
+            (
+                0,
+                Disposition::Abstain,
+                &["required_evidence_invalid", "uncalibrated"],
+            ),
+            (
+                64,
+                Disposition::Abstain,
+                &["required_evidence_invalid", "uncalibrated", "uncertain"],
+            ),
+            (32, Disposition::Abstain, &["required_evidence_invalid"]),
+            (16, Disposition::Abstain, &["uncalibrated"]),
+            (112, Disposition::Abstain, &["uncertain"]),
+            (48, Disposition::CandidateForReview, &["review_candidate"]),
+            (
+                176,
+                Disposition::ContinueBoundedStep,
+                &["eligible_continue"],
+            ),
+        ];
+        assert_eq!(EXPLANATION_CONTRACT_VERSION, "evidence-gate-explanation.v1");
+        for &(bits, expected, reasons) in cases {
+            let flags = input(bits);
+            let assessment = explain_disposition(flags);
+            assert_eq!(assessment.disposition, expected, "input {bits}");
+            assert_eq!(
+                assessment
+                    .reasons
+                    .iter()
+                    .map(|reason| reason.as_str())
+                    .collect::<Vec<_>>(),
+                reasons,
+                "input {bits}"
+            );
+            assert_eq!(flags, input(bits), "assessment must not mutate input");
+        }
     }
 }

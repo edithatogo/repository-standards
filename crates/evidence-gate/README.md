@@ -21,6 +21,27 @@ A Python adapter is justified only by an existing consumer/runtime need.
 Unknown content, failed execution and unsupported semantics remain distinct in
 the owning domain's contract; this gate does not replace those contracts.
 
+## Explanations and hypothetical comparisons
+
+`explain_disposition(input)` adds an `ExplainedDisposition` containing the same
+disposition and ordered `GateReason` codes. The explanation contract is
+`evidence-gate-explanation.v1`; `gate_disposition` and `evidence-gate.v1` retain
+their existing behavior. Both functions consume the same checked broker inputs.
+
+Reasons identify only the tier that decided the outcome: privacy/authority veto,
+required review/source conflict, validity/calibration/uncertainty, or the final
+candidate/eligible-continuation case. For example, a privacy veto with conflicting
+sources reports `privacy_veto`; it does not imply the source conflict disappeared.
+Reason codes contain no source or model text. They describe supplied observations,
+not proof that those observations are true.
+
+A consumer can assess a separately labelled hypothetical input and compare it
+with the baseline. Keep the baseline immutable, make every changed field explicit,
+bound the number of evaluations, and preserve the independent oracle for both
+results. Hypothetical removal of a veto or addition of evidence cannot grant
+permission or replace the accepted assessment. The provider performs no mutation
+and does not recommend which input should be changed.
+
 ## Validation
 
 ```sh

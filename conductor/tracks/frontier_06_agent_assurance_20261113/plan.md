@@ -1,5 +1,37 @@
 # Execution plan — Agent harness, context and change safety
 
+## 15 December 2026 — explanatory and source-aware capability increment
+
+Owner direction: proceed with the accepted capability recommendations. Reuse the
+existing modular-reasoning owner and [work package #451](https://github.com/edithatogo/repository-standards/issues/451).
+The central writer owns `crates/evidence-gate`, its existing guidance and this
+track. Separate consumer writers own rcagent explanations/read-only hypothetical
+comparisons, Sourceright source-revision assessments and oncoreg T24 scoped
+synthetic validation. Each consumer retains its own receiving boundary.
+
+- [x] Add stable, selected-precedence explanations without changing the v1 gate.
+- [x] Verify the Rust provider and retain the independent consumer oracle.
+- [ ] Receive provider and consumer source through their existing machine checks.
+- [ ] Reconcile capability/adoption records with actual receiving evidence.
+
+The observable gap is that the shared gate returns a disposition without the
+conditions that decided it. Explanations must distinguish a veto, required review,
+invalid evidence, missing calibration and uncertainty. A hypothetical comparison
+is read-only and cannot grant action authority. Retain all 256 original outcomes,
+frozen consumer references and the unchanged Lemmalog rejection evidence. No new
+general solver, model admission or wider F06 completion is implied.
+
+Provider candidate based on `fb0f98ee3e5a05b8f0f762d72712c2d485f1acdd`:
+Rust 1.100.1 native tests passed (three tests, including all 256 original flag
+combinations and twelve explicit explanation cases); Clippy with warnings denied
+passed. Independent consumer-writer review confirmed the unchanged v1 function,
+ordered decisive-tier reasons and absence of new action authority. The required
+Python 3.15.2 policy run took 149.300 seconds: 2,382 tests, 2,318 passed, 61 capability
+skips, two failures and one error. All three local failures are the unchanged
+`test_offline_dlp_socket_contract` cases where this workspace rejects AF_UNIX socket
+creation with EPERM. No assertion or capability gate was relaxed; the normal
+hosted policy checks must qualify the submitted commit before receipt.
+
 ## 14 December 2026 — modular reuse received; provenance challenger rejected
 
 See the [existing modular-reasoning increment](neurosymbolic-standardisation-20261214.md)
