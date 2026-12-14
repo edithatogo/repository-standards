@@ -1,12 +1,12 @@
 # Neuro-symbolic library selection: Rust-first assessment
 
-Reviewed 14 December 2026. This is a source inspection, not a build, security review, conformance result or performance benchmark. Commit pins below identify what was inspected; a recent commit or a dependency declaration does not mean the package is qualified.
+Reviewed 14 December 2026. Nine libraries received source inspection; Lemmalog also received the bounded native conformance experiment recorded below. No security, clinical or performance qualification is claimed. Commit pins identify the inspected source; a recent commit or dependency declaration does not mean a package is qualified.
 
 ## Decision
 
 Keep the existing qualified domain runtime as the default. Select a formalism before a package. None of these nine libraries should become a mandatory universal backend.
 
-For a demonstrated RDF or stream-window reasoning requirement, **Kolibrie core without the ml feature** is the strongest inspected Rust candidate, subject to its MPL-2.0 licence and per-mode proof/retraction limits. For a small agent/evidence memory, **Lemmalog** is a narrow experiment candidate, with explicit blockers around confidence-only updates and aggregate annotations. For a learning task that needs gradients through Datalog, **Scallop** is the primary bounded experiment candidate, with nightly-build and approximation costs recorded. These are different choices for different contracts, not a recommendation to add all three.
+For a demonstrated RDF or stream-window reasoning requirement, **Kolibrie core without the ml feature** is the strongest inspected Rust candidate, subject to its MPL-2.0 licence and per-mode proof/retraction limits. For a small agent/evidence memory, **Lemmalog default incremental provenance is rejected as an authority** after four source-freshness failures in the bounded native experiment. Explicit full invalidation repaired only the selected fixtures; a separate full-recompute profile remains unqualified. For a learning task that needs gradients through Datalog, **Scallop** is the primary bounded experiment candidate, with nightly-build and approximation costs recorded. These are different choices for different contracts, not a recommendation to add all three.
 
 StateSet NSR is deferred because its current published licence is BUSL-1.1 and its advertised upstream source was inaccessible. Python packages remain task-specific research/reference environments where their formalism is useful.
 
@@ -16,13 +16,13 @@ StateSet NSR is deferred because its current published licence is BUSL-1.1 and i
 |---|---|---|---|
 | [Scallop](https://github.com/scallop-lang/scallop) | Datalog with recursion, stratified negation and configurable provenance semirings; discrete, probabilistic and differentiable modes. Differentiable provenance computes weighted-model-count derivatives; scallopy integrates with PyTorch. Top-k proof selection bounds retained explanations and can approximate full probabilities/gradients. | Rust core rlib exists. Reviewed core enables nightly min_specialization; Python neural bridge is a separate cdylib, not proof that every neural workflow is Python-free. Licence: MIT. | Use only for a bounded differentiable-Datalog experiment when gradients through reasoning are required. Do not replace exact judgment gates with approximate top-k probabilities. |
 | [Kolibrie](https://github.com/StreamIntelligenceLab/Kolibrie) | Rust RDF/SPARQL/N3/Datalog and stream-window reasoning. Current source includes proof materialisation, probabilistic SDD provenance and DRed variants. Actual wmc_gradient and MlpNeuralPredicate::surrogate_backward APIs exist. The MLP currently implements explicit gradient/optimizer steps; this is not a general differentiable-logic guarantee. | Stable Rust, declared MSRV 1.85. kolibrie default features are empty; ml feature enables its ml crate plus PyO3. The ml crate also imports Candle, so a native tensor component does not make the packaged ml feature Python-free. Licence: MPL-2.0. | Strongest inspected candidate for a demonstrated Rust RDF/streaming requirement. Prefer core without ml for the first experiment; do not adopt as a portfolio-wide engine. |
-| [Lemmalog](https://github.com/JordyZomer/lemmalog) | Stratified semi-naive Datalog with customizable annotation carrier; default confidence product/max and source-id sets; temporal columns and scoped recomputation. Extractor/embedding integration is separate from inference. Cargo mcp is JSON transport; llm adds real model calls. Default confidence arithmetic is not autodiff or calibrated probability. | Rust library, MIT; reviewed Cargo has zero nonoptional dependencies. llm and mcp are optional. No GitHub release observed; Cargo version 0.2.0. Compiled size/latency not measured. Licence: MIT. | Smallest native candidate for an isolated evidence-memory experiment. Keep Boolean derivation and source receipts authoritative; block adoption of default confidence/aggregate semantics until demonstrated correct for the caller. |
+| [Lemmalog](https://github.com/JordyZomer/lemmalog) | Stratified semi-naive Datalog with customizable annotation carrier; default confidence product/max and source-id sets; temporal columns and scoped recomputation. Extractor/embedding integration is separate from inference. Cargo mcp is JSON transport; llm adds real model calls. Default confidence arithmetic is not autodiff or calibrated probability. | Rust library, MIT; pinned native build with default features disabled compiled no transitive crate. llm and mcp remained off. Cargo version 0.2.0; size/latency not measured. | Reject default incremental provenance as source-receipt or claim-invalidation authority: 8 passes, 4 source-freshness failures. Full invalidation repaired selected fixtures only; no consumer engine admitted. |
 | [StateSet NSR](https://github.com/stateset/stateset-nsr) | Published 0.7.1 documentation describes a broad recursive neural-symbolic framework plus a grounded authorization/rule engine; this is not a single interchangeable Datalog formalism. Documentation says default perception is deterministic/demo-oriented and real neural backends/checkpoints must be configured. No general end-to-end gradient contract was independently verified. | Rust library/modules verified in published lib.rs. Advertised upstream GitHub URL returned 404; full pinned source/build footprint could not be verified. Docs list server as a default feature. Licence: BUSL-1.1; published change date 2028-12-08 to Apache-2.0. | Defer as a standard dependency. Resolve canonical source access and licence fit first; do not call current BUSL software Apache-2.0 or equate demo backends with trained neural inference. |
 | [DeepProbLog](https://github.com/ML-KULeuven/deepproblog) | ProbLog distribution semantics with neural predicates and weighted model counting. GraphSemiring uses Torch values and backward propagation through proof probabilities. Exact and approximate engines are distinct. | Python/Torch/ProbLog/PySDD stack, not a native Rust library. PySwip/SWI is needed by the approximate engine; it is an optional approximate extra, not required for all inference. Licence: Apache-2.0. | Keep as an isolated probabilistic reference when that semantics is needed; do not port existing Rust runtime around it merely to standardize a framework. |
 | [NeurASP](https://github.com/azreasoners/NeurASP) | Neural probabilities over ASP atoms with stable-model semantics and hard answer-set constraints. Actual exact/sampling gradient paths compute gradients using stable models and feed them to Torch backward; Clingo remains the discrete solver. | Python, Torch and Clingo; no native Rust library. Current source is active, but installation examples name older Python/Clingo/Torch versions. No GitHub releases observed. Licence: Unresolved: no licence file in reviewed recursive tree or headers. | Do not add until the licence is resolved. Consider later only for a demonstrated ASP-constrained learning problem. |
 | [LTNtorch](https://github.com/tommasocarraro/LTNtorch) | Logic Tensor Networks: fuzzy first-order logic grounded in tensors, with selected fuzzy connectives and quantifier aggregation. Torch differentiable satisfaction objectives. A high satisfaction score is not an exact proof or hard safety constraint; truth degree is not automatically probability. | Python/Torch/NumPy, not a Rust reasoning runtime. Latest observed default-branch commit and release 1.0.2 are 2024-10-02. Licence: MIT. | Optional experiment for training regularization only; retain an exact downstream decision validator. |
 | [PyReason](https://github.com/lab-v2/pyreason) | Temporal annotated graph logic with interval truth bounds and configurable open/closed-world handling. Neural outputs can supply annotations; inspected core is interval/fixpoint reasoning, not evidence of general autograd through rules. | Python/Numba/NumPy plus graph/data packages. setup supports Python >=3.8,<3.14; Torch is listed in requirements but not mandatory setup install_requires. JIT startup must be measured separately. Licence: BSD-2-Clause in LICENSE.md; setup.py says BSD-3-Clause inconsistently. | Useful isolated comparison for interval uncertainty and temporal semantics; no reason to make this the default Rust service dependency. |
-| [DomiKnowS](https://github.com/HLR/DomiKnowS) | Conceptual domain graphs with declarative constraints and several learning/inference strategies: fuzzy losses, exact semantic-loss circuits and ILP. Torch learning can use t-norm or WMC-based semantic losses. Discrete ILP inference coexists with these routes; it does not universally avoid solvers. | Python >=3.12 in pyproject, broad Torch/NLP stack and nonoptional gurobipy>=12.0.3. Optional PySDD semantic-loss extra. No native Rust library. Licence: MIT declared in setup.py and README-linked Doc/LICENSE.md; Gurobi is a separate dependency. | Use only for a justified structured-learning research experiment; resolve Gurobi runtime/licence requirements and keep inference mode/exactness explicit. |
+| [DomiKnowS](https://github.com/HLR/DomiKnowS) | Conceptual domain graphs with declarative constraints and several learning/inference strategies: fuzzy losses, exact semantic-loss circuits and ILP. Torch learning can use t-norm or WMC-based semantic losses. Discrete ILP inference coexists with these routes; it does not universally avoid solvers. | Python >=3.12 in pyproject, broad Torch/NLP stack and nonoptional gurobipy>=12.0.3. Optional PySDD semantic-loss extra. No native Rust library. Licence: MIT declared in the reviewed setup.py; MIT text, copyright 2019 HLR, is in root LICENSE.md on the separate Doc branch, pinned below. Gurobi is separately licensed. | Use only for a justified structured-learning research experiment; resolve Gurobi runtime/licence requirements and keep inference mode/exactness explicit. |
 
 ## Missingness, provenance and changes
 
@@ -32,7 +32,7 @@ These columns describe inspected behavior, not certification. Every application 
 |---|---|---|---|
 | Scallop | Stratified negation is evaluated over the modeled relation; unobserved clinical information must be represented explicitly rather than inferred false. | Proof/probability tags are configurable. Top-k retention is not an exhaustive evidence trail; source span binding remains application work. | Incremental modules exist, but general deletion/retraction semantics were not qualified in this review. |
 | Kolibrie | Stratified negative patterns require a complete scoped graph. Rule dialect and reasoning mode matter. | Named rule steps and matched triples/negative patterns exist. Source identity must still be supplied. Proof mode is restricted in some stream configurations. | DredReasoner supports insertions/deletions; simple materialize_n3 does not automatically rerun on later mutations. SRL cross-window DRed with proof logging is rejected; expiration alone cannot handle negation/aggregation. |
-| Lemmalog | Default Annotation::negate is explicitly negation-as-absence; missing input is not a native Undetermined clinical judgment. | Source-id sets and why() witnesses exist, but witness storage is capped. Current aggregates default to annotation one; confidence-only duplicate updates merge without new fact delta. | Explicit retract and scoped DRed-style clear/rederive exist, including cross-run negated-predicate growth. The confidence-only delta behavior needs a conformance test before reliance. |
+| Lemmalog | Default Annotation::negate is negation-as-absence; explicit missing/negative predicates remain application-owned. | Native fixtures found stale or incomplete descendant source sets and why() trees after withdrawal, revision replacement, late support and annotation addition. Witness completeness, confidence and aggregation remain unqualified. | Boolean retraction passed selected fixtures. invalidate_derived() followed by run() repaired selected source-receipt fixtures only; default incremental source-freshness failed. |
 | StateSet NSR | Published authorization contract says exact grounded goal, deny precedence, no-proof refusal and bounded negative-match behavior; implementation qualification remains outstanding. | Documentation advertises proof steps, policy hashes and decision receipts; only public exports and source header were directly verified. | General deletion, contradictory-fact handling and time-window retraction not verified. |
 | DeepProbLog | Probabilistic negation/complement is not a clinical missingness state. Evidence assumptions must be encoded explicitly. | Symbolic proof circuits support inference; they do not automatically provide source-document citation receipts. | General streaming deletion/retraction contract not verified. Treat inputs/model caches as versioned experiment state. |
 | NeurASP | ASP default negation and answer-set multiplicity must be modeled deliberately; they are not equivalent to open-world Undetermined judgments. | Stable models are evidence about program solutions, not a complete source-bound derivation/citation ledger. | Source caches stable models by observations; general retraction and cache invalidation qualification not established. |
@@ -59,22 +59,44 @@ These columns describe inspected behavior, not certification. Every application 
 6. Record the exact source/version, licence, enabled features, toolchain, runtime services, model artifacts and transitive footprint. No package in this assessment is automatically approved or qualified.
 7. Prefer a decisive conformance result over feature-list breadth. Reject a candidate that collapses missingness, silently changes arithmetic, drops required provenance, retains retracted conclusions or hides approximation. Only then compare realistic cost.
 
-## Concrete next experiment
+## Bounded native result and remaining qualification
 
-For a lightweight source-bound relational-memory requirement, compare the **existing canonical implementation against Lemmalog's Boolean derivation path** on the same small rule/input fixtures. Do not initially rely on its default confidence score or aggregation annotations. If the actual requirement is RDF terms plus stream windows, substitute **Kolibrie core** as the challenger instead of adding a second backend. There is no reason to benchmark every package.
+The [portable Lemmalog experiment](../experiments/lemmalog-conformance/README.md)
+compiled and executed revision `9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d` on
+Rust 1.100.1 with default/model/MCP features disabled. Its existing `Engine<Ann>`
+API, with base confidence fixed at 1.0, ran **12 synthetic tests: 8 passed,
+4 failed**, exit 101. This tests Boolean relation presence and source annotations;
+it does not qualify confidence arithmetic or introduce a custom Boolean carrier.
+The [receipt](../experiments/lemmalog-conformance/receipt.json) and
+[unaltered failure output](../experiments/lemmalog-conformance/conformance-output.txt)
+bind source, toolchain, file hashes and observed results.
 
-The experiment must cover:
+Boolean withdrawal, explicit conflict/missingness, a bounded cycle and delayed
+negative evidence passed their selected fixtures. Four descendant source-receipt
+requirements failed after support withdrawal, source revision replacement, late
+independent support and annotation addition to an existing fact. The `why()` trees
+also exposed stale source identities. **Default incremental provenance is rejected
+as the source-receipt or claim-invalidation authority.**
 
-- An unobserved premise versus an explicit negative observation; contradictory observations; a grounded negative match introduced after a conclusion.
-- Two independent supports for one conclusion: retract either support and then both. Expire a temporal fact and confirm its dependent conclusions and receipts change.
-- Same fact with a higher confidence or a new source after it already exists; aggregate over uncertain facts. These are specific risks found in Lemmalog's reviewed evaluator.
-- Recursive cycles, bounded termination, empty inputs, invalid types, duplicate source identifiers and deterministic replay.
-- Exact source receipts and rule identity before/after updates, plus explicit error, budget exhaustion and unsupported-mode outcomes.
-- Build reproducibility and cold/warm latency/peak memory for realistic fact counts and join fan-out; no global performance ranking.
+Explicit `invalidate_derived()` followed by `run()` refreshed the selected
+new-source, withdrawal and replacement fixtures. These mitigation tests qualify
+only those fixtures. A separate full-recompute profile would need an authoritative
+external source ledger, deliberate invalidation after every source/rule/time
+change, broader adversarial conformance and actual workload-cost evidence. It is
+not admitted, and this work adds it to no consumer runtime. The failing assertions
+remain visible; this experiment is not a new ordinary CI test gate.
+
+Any further experiment must be justified by a real relational requirement and
+retain the existing domain oracle. Remaining cases include confidence-only
+updates and aggregation, complete rule/source witnesses, invalid types and empty
+inputs, general deletion sequences, budgets, concurrency and known-at/effective-time
+semantics. Measure realistic cold/warm cost only after semantic correctness.
+Kolibrie core remains an alternative source-inspected challenger only for an actual
+RDF/stream-window requirement.
 
 For differentiable Datalog, run a **separate Scallop experiment** only when a real training objective needs it. Sweep k, report proof/probability/gradient error against a small exact oracle, and keep the resulting approximation outside hard decision gates.
 
-This assessment adds no implementation dependency and changes no repository runtime.
+The locked Lemmalog dependency belongs only to the isolated experiment. No consumer runtime or production engine dependency changes.
 
 ## Inspected pins and evidence
 
@@ -111,7 +133,7 @@ This assessment adds no implementation dependency and changes no repository runt
 
 - Source: `9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d` (2026-10-01T07:52:34Z).
 - Recent release evidence: No GitHub release record observed in the successful lookup, or upstream unavailable.
-- Evidence status: pinned-source-inspection-only; no build or benchmark run.
+- Evidence status: bounded native conformance, 8 passed / 4 failed; default incremental provenance rejected as authority. No performance or deployment qualification. See the [experiment receipt](../experiments/lemmalog-conformance/receipt.json).
 - https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/Cargo.toml
 - https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/LICENSE
 - https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/src/eval.rs
@@ -173,6 +195,7 @@ This assessment adds no implementation dependency and changes no repository runt
 ### DomiKnowS
 
 - Source: `9177440a01e190b259d881b2425c2582cb0b7dbb` (2026-09-04T18:55:29Z).
+- Licence evidence: setup.py at the code revision declares MIT. The README links to root LICENSE.md on the separate Doc branch, verified at `d750161365b54b9b4cb14bb25646b85b119adf15`: standard MIT text, copyright 2019 HLR. Doc is not a directory under the reviewed code revision.
 - Recent release evidence: `v1.003` 2025-10-09T19:15:31Z; `v1.002` 2025-10-09T18:47:40Z; `v1.001` 2025-10-09T18:38:39Z
 - Evidence status: pinned-source-inspection-only; no build or benchmark run.
 - https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/pyproject.toml
@@ -181,5 +204,5 @@ This assessment adds no implementation dependency and changes no repository runt
 - https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/domiknows/solver/executableInference.py
 - https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/domiknows/solver/README_SEMANTIC_LOSS.md
 - https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/README.md
-- https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/Doc/LICENSE.md
+- https://github.com/HLR/DomiKnowS/blob/d750161365b54b9b4cb14bb25646b85b119adf15/LICENSE.md
 

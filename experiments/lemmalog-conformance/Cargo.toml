@@ -1,0 +1,12 @@
+[package]
+name = "lemmalog-evidence-conformance"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+lemmalog = { git = "https://github.com/JordyZomer/lemmalog", rev = "9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d", default-features = false }
+
+[[test]]
+name = "evidence_contract"
+path = "conformance.rs"

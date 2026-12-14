@@ -1,5 +1,14 @@
 # Execution plan — Agent harness, context and change safety
 
+## 14 December 2026 — modular reuse received; provenance challenger rejected
+
+See the [existing modular-reasoning increment](neurosymbolic-standardisation-20261214.md)
+for the received central provider and six scoped consumer changes, with exact
+qualification links. Wider capability proposals retain their own gates. The single Lemmalog experiment records 8 passes
+and 4 source-freshness failures; default incremental provenance is rejected as
+authority. Full invalidation repaired selected fixtures only, without engine
+admission, deployment or a new ordinary CI gate. F06 inference/admission remains held.
+
 ## 6 December 2026 — System One frontier increment
 
 See [System One frontier extension](systemone-frontier-20261206.md).

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "implementation_candidate",
+  "status": "shared_components_received_domain_gates_retained",
   "policy_date": "2026-12-14",
   "standard": "docs/neurosymbolic-standard.md",
   "language_preference": [
@@ -24,7 +24,9 @@
     "runtime_dependencies": [],
     "source_semantics": "rcagent DM02",
     "primary_consumer": "rcagent",
-    "qualification": "provider_native_checks_passed_consumer_receiving_pending"
+    "qualification": "provider_and_rcagent_consumer_native_checks_passed_merged",
+    "provider_received_commit": "18cb345a12664b9564e7c86f9b6e08ab31f8c234",
+    "consumer_received_commit": "665a1dde29b70ddecb3d2755811286ae6eeaa69c"
   },
   "preferred_existing_backends": {
     "constraints": "existing Z3 adapter",
@@ -35,7 +37,7 @@
     "citations": "shared CiteWeft parser with explicit dialect policy"
   },
   "candidate_registry": "profiles/neurosymbolic-backends.json",
-  "candidate_registry_status": "source_reviewed_not_runtime_qualified",
+  "candidate_registry_status": "source_reviewed_lemmalog_native_rejection_recorded_no_backend_admission",
   "required_evidence": [
     "exact_revision",
     "licence_and_distribution_terms",
