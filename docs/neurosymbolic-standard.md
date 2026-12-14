@@ -1,6 +1,6 @@
 # Modular reasoning and evidence standard
 
-Policy date: 14 December 2026. Implementation and qualification are separate.
+Policy date: 15 December 2026. Implementation and qualification are separate.
 The machine-readable selection policy is [neurosymbolic.json](../profiles/neurosymbolic.json).
 This extends the [Rust dependency standard](rust-dependency-selection-standard.md)
 and [scientific result contracts](scientific-result-contracts.md).
@@ -41,6 +41,43 @@ requires exact-head hosted compilation, tests and consumer evidence; source
 presence is not activation. Python callers may use a narrow explicitly selected
 native adapter with binary identity verification. Missing or failed selected
 native execution must fail visibly, never silently fall back.
+
+The additive `evidence-gate-explanation.v1` contract reports ordered reasons from
+the precedence tier that determined the existing disposition. The provider calls
+the unchanged v1 gate first. Lower-priority conditions may remain active even when
+absent from that explanation. A consumer's baseline and any explicit hypothetical
+assessment must both retain independent disposition parity and cannot grant action
+authority. The shared provider is received in [#452](https://github.com/edithatogo/repository-standards/pull/452).
+
+## Source revisions, explanations and bounded proposals
+
+Bind retained external assessments to their manuscript/claim identity, exact source
+bytes and coordinates, declared view/policy revisions and assessor/method/configuration
+revisions. Distinguish currentness for review from source truth, semantic support,
+assessor authenticity and permission. A caller still owns its authorised source
+view and durable history. Use complete snapshot recomputation for bounded workloads;
+an incremental engine is justified only after demonstrating correct source changes,
+withdrawal, overlapping premises and late evidence on the actual contract.
+
+All premises of one observation are required; separately retained observations
+provide alternatives without establishing statistical independence. Preserve stale
+observations with specific invalidation reasons and preserve opposed assessments
+together. No current supporting assessment means unknown support, not a negative
+fact. Keep byte, item and expansion budgets ahead of allocation, including parsers
+that expand one surface into many citation occurrences and graphs that cross-product
+claims with citations. Reuse the owning parser with an explicit bounded profile.
+
+Expose temporal explanations only through the same replayed recipient/cutoff/source
+view used for ordinary retrieval. Keep unknown and conflicting clocks explicit.
+Missing, future and unentitled events must not acquire distinguishable answers from
+an explanation endpoint. Declared availability does not prove delivery or comprehension.
+
+Model or extractor proposals must match the caller's subject, specimen/document,
+revision, profile edition and temporal grain before domain predicates run. Replay
+complete evidence so a proposal cannot omit a competing fact. Reuse existing source
+hash verification; equality against a caller-supplied digest is not authentication.
+Keep fictional/synthetic rule predicates explicitly scoped and retain frozen v1
+oracles when adding a separately versioned candidate contract.
 
 ## Evidence semantics
 

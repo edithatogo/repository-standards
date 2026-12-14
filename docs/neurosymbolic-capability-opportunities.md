@@ -1,8 +1,37 @@
 # Capability opportunities beyond replacement
 
-Status: shared boundary improvements received; one bounded native experiment rejected default incremental Lemmalog provenance as an authority. The wider capabilities remain proposed, without backend admission. These suggestions extend existing repository-owned contracts; no new inference engine or clinical policy is deployed.
+Status: shared boundary improvements and bounded capability implementations are
+recorded below. One native experiment rejected default incremental Lemmalog
+provenance as an authority. Larger relational, temporal-streaming and learning
+experiments remain conditional; no general inference engine or clinical policy
+is admitted by these implementations.
 
 The useful progression is to make existing derivations more inspectable and updateable, then evaluate constraint-informed learning where a real labeled task exists. Rust-first does not require replacing the existing domain semantics, exact Python reference or SHACL oracle.
+
+## 15 December capability implementations
+
+[Work package #451](https://github.com/edithatogo/repository-standards/issues/451)
+continues the accepted recommendations at existing runtime boundaries. The
+[adoption record](../profiles/neurosymbolic-adoption.json) and
+[capability receipt](../conductor/tracks/frontier_06_agent_assurance_20261113/reasoning-capabilities-20261215.md)
+separate exact-source implementation, hosted qualification and receiving commits.
+
+| Surface | Implemented advancement | Reuse and limits |
+|---|---|---|
+| Shared Rust `evidence-gate` ([#452](https://github.com/edithatogo/repository-standards/pull/452)) | Ordered explanation codes identify the precedence tier that determined a disposition. | Calls the unchanged eight-input v1 gate. No dependency or action authority; original 256 outcomes remain fixed. |
+| rcagent DM02 and D3 ([#275](https://github.com/edithatogo/rcagent/pull/275)) | Native baseline explanations; one explicit hypothetical comparison with at most eight Boolean edits/two assessments; visible source-version and clock explanations through the existing replayed decision view. | Uses the received provider and frozen Python oracle. Admission vetoes still stop evaluation. Future, unentitled and absent events share a generic response. No deployment/model admission or new temporal policy. |
+| Sourceright provenance ([#171](https://github.com/edithatogo/sourceright/pull/171)) | Recompute external observation currency after source withdrawal/replacement, claim/view changes or late evidence. Retain stale records and opposed assessments with reasons. | Existing SHA-256, serde, citation parser and v2 graph; no new dependency or event store. Bound citation expansion before copies and graph construction. `current_for_review` does not establish entailment, source truth or authorisation. |
+| Oncoreg T24 ([#25](https://github.com/edithatogo/oncoreg-nlp/pull/25)) | Exact subject/specimen/document-revision/profile/time scope, complete parser replay, fictional prerequisites and conflict refusal in the existing Rust caller. | Existing Rust predicates and Python bronze source verification. Separate v2 artifact retains frozen v1. Cross-document aggregation is refused; clinical staging and independent scientific acceptance remain open. |
+
+Sourceright owns the source snapshot assessment because it already exposes the
+claim/provenance operation. CiteWeft remains its shared numeric grammar provider;
+CiteLattice's separately owned event replay is not duplicated. rcagent's existing
+Python domain and temporal contracts remain authoritative while its small reusable
+disposition/explanation kernel is Rust. This is modular reuse at established
+boundaries, without requiring every repository to implement the same reasoning
+engine or fact store.
+
+## Further opportunities and qualification boundaries
 
 | Capability | Repositories/library surfaces | Useful advancement | Smallest justified implementation | Qualification boundary |
 |---|---|---|---|---|

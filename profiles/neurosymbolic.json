@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "shared_components_received_domain_gates_retained",
-  "policy_date": "2026-12-14",
+  "policy_date": "2026-12-15",
   "standard": "docs/neurosymbolic-standard.md",
   "language_preference": [
     "rust",
@@ -25,8 +25,13 @@
     "source_semantics": "rcagent DM02",
     "primary_consumer": "rcagent",
     "qualification": "provider_and_rcagent_consumer_native_checks_passed_merged",
-    "provider_received_commit": "18cb345a12664b9564e7c86f9b6e08ab31f8c234",
-    "consumer_received_commit": "665a1dde29b70ddecb3d2755811286ae6eeaa69c"
+    "provider_received_commit": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+    "consumer_received_commit": "4208e77be9eb0a23b2c4d6e0123f5b0d43b6d1b7",
+    "explanation_contract": "evidence-gate-explanation.v1",
+    "explanation_scope": "ordered_conditions_in_decisive_precedence_tier",
+    "explanation_provider_pr": 452,
+    "explanation_consumer_pr": 275,
+    "explanation_consumer_status": "qualified_received_with_existing_automation_limits"
   },
   "preferred_existing_backends": {
     "constraints": "existing Z3 adapter",
@@ -51,5 +56,6 @@
   ],
   "performance_claims_require_matched_observations": true,
   "adoption_record": "profiles/neurosymbolic-adoption.json",
-  "capability_opportunities": "docs/neurosymbolic-capability-opportunities.md"
+  "capability_opportunities": "docs/neurosymbolic-capability-opportunities.md",
+  "capability_receipt": "conductor/tracks/frontier_06_agent_assurance_20261113/reasoning-capabilities-20261215.md"
 }
