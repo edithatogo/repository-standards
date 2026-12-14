@@ -70,7 +70,7 @@
       "rust": "Stable Rust, declared MSRV 1.85. kolibrie default features are empty; ml feature enables its ml crate plus PyO3. The ml crate also imports Candle, so a native tensor component does not make the packaged ml feature Python-free.",
       "missing": "Stratified negative patterns require a complete scoped graph. Rule dialect and reasoning mode matter.",
       "provenance": "Named rule steps and matched triples/negative patterns exist. Source identity must still be supplied. Proof mode is restricted in some stream configurations.",
-      "updates": "DredReasoner supports insertions/deletions; simple materialize_n3 does not automatically rerun on later mutations. Cross-window DRed with proofs is rejected; expiration alone cannot handle negation/aggregation.",
+      "updates": "DredReasoner supports insertions/deletions; simple materialize_n3 does not automatically rerun on later mutations. SRL cross-window DRed with proof logging is rejected; expiration alone cannot handle negation/aggregation.",
       "recommendation": "Strongest inspected candidate for a demonstrated Rust RDF/streaming requirement. Prefer core without ml for the first experiment; do not adopt as a portfolio-wide engine.",
       "sources": [
         "Cargo.toml",
@@ -82,7 +82,8 @@
         "ml/src/candle_model.rs",
         "datalog/src/reasoning/materialisation/dred.rs",
         "kolibrie/src/database/entailment.rs",
-        "README.md"
+        "README.md",
+        "kolibrie/src/rsp_engine/mod.rs"
       ],
       "upstream": "https://github.com/StreamIntelligenceLab/Kolibrie",
       "observed_commit": "3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902",
@@ -116,7 +117,8 @@
         "https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/ml/src/candle_model.rs",
         "https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/datalog/src/reasoning/materialisation/dred.rs",
         "https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/kolibrie/src/database/entailment.rs",
-        "https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/README.md"
+        "https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/README.md",
+        "https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/kolibrie/src/rsp_engine/mod.rs"
       ]
     },
     {

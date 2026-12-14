@@ -9,7 +9,7 @@ only when required, custom-code reuse and exclusion of archived repositories.
 - [x] Inspect current central head, open PR ownership and existing standards.
 - [x] Specify language/reuse policy and explicit reasoning/evidence semantics.
 - [x] Prepare dependency-free Rust extraction of rcagent DM02 disposition policy.
-- [ ] Observe exact-head Rust formatting, compilation, tests and lint.
+- [x] Observe exact-head Rust formatting, compilation, tests and lint at `45a7726d06d90de487e44ddbb58e6aaf170e8928`.
 - [ ] Observe rcagent native consumer parity for all 256 checked input combinations.
 - [ ] Receive candidate through all applicable existing machine checks.
 - [x] Record pinned-source assessment of all nine requested candidate libraries; none is runtime qualified.
@@ -46,3 +46,20 @@ repair does not change its policy or relax its version validation.
 
 The [nine-library assessment](../../../docs/neurosymbolic-library-selection.md)
 separates source inspection from compilation, conformance and benchmark evidence.
+
+## Exact-source verification
+
+At provider candidate `45a7726d06d90de487e44ddbb58e6aaf170e8928`, all seven ordinary
+workflows passed, including [native Rust](https://github.com/edithatogo/repository-standards/actions/runs/49298171760),
+[policy/full suite](https://github.com/edithatogo/repository-standards/actions/runs/49298171929),
+[estate conformance](https://github.com/edithatogo/repository-standards/actions/runs/49298171873)
+and [Conductor](https://github.com/edithatogo/repository-standards/actions/runs/49298171908).
+The input schema tests reuse the existing hash-qualified schema helper. An
+independent source comparison found the Rust policy preserves rcagent's original
+precedence and four wire values. Later documentation changes still require their
+ordinary applicable checks; receiving-main and consumer receipts are separate.
+
+The [capability roadmap](../../../docs/neurosymbolic-capability-opportunities.md)
+and [public adoption record](../../../profiles/neurosymbolic-adoption.json) include
+the follow-on request to advance existing libraries through new useful capabilities,
+with measurable conformance conditions and no blanket backend adoption.

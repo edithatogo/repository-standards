@@ -130,3 +130,12 @@ upgrade. Roll back by the previous provider pin and preserve original evidence.
 The [library assessment](neurosymbolic-library-selection.md) records the nine
 requested candidates at inspected revisions. The machine-readable registry
 keeps their build and benchmark status explicit.
+
+## Capabilities beyond replacement
+
+The [capability roadmap](neurosymbolic-capability-opportunities.md) identifies
+source-driven invalidation, temporal review facts, constraint-informed extraction,
+explanations for unresolved results and separate differentiable-learning studies.
+The [public adoption record](../profiles/neurosymbolic-adoption.json) binds each
+inspected repository recommendation to its source revision and actual delivery
+state. Planned experiments are not installed dependencies or accepted results.

@@ -24,7 +24,7 @@
     "runtime_dependencies": [],
     "source_semantics": "rcagent DM02",
     "primary_consumer": "rcagent",
-    "qualification": "pending_exact_head_ci_and_consumer_parity"
+    "qualification": "provider_native_checks_passed_consumer_receiving_pending"
   },
   "preferred_existing_backends": {
     "constraints": "existing Z3 adapter",
@@ -47,5 +47,7 @@
     "latency_and_peak_memory_if_performance_claimed",
     "consumer_pin_and_rollback"
   ],
-  "performance_claims_require_matched_observations": true
+  "performance_claims_require_matched_observations": true,
+  "adoption_record": "profiles/neurosymbolic-adoption.json",
+  "capability_opportunities": "docs/neurosymbolic-capability-opportunities.md"
 }
