@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "policy_date": "2026-12-14",
-  "scope": "Public selected-source review and implementation dispositions; not an installed-estate or exhaustive-code audit",
+  "scope": "Historical selected-source review with subsequent implementation delivery evidence; not an installed-estate or exhaustive-code audit",
   "archived_repositories": "excluded_from_mutation",
   "private_consumers": "Omitted from this public record; preserve their local instructions and qualification boundaries",
   "automatic_rollout": false,
@@ -31,7 +31,12 @@
       "delivery": {
         "status": "merged",
         "pr": 145,
-        "commit": "b01becbdf6e8aecb247d433068269023a3bb60ae"
+        "commit": "b01becbdf6e8aecb247d433068269023a3bb60ae",
+        "receiving_checks": [
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49299979319",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49299977997"
+        ],
+        "pr_url": "https://github.com/edithatogo/Iatonoesis/pull/145"
       }
     },
     {
@@ -53,8 +58,22 @@
         "https://github.com/edithatogo/rcagent/blob/379669bbe71495bae9542cd4afa04dbd3edf7afc/adapters/blood_gas_evidence/consistency.py"
       ],
       "delivery": {
-        "status": "candidate_pending_receiving",
-        "pr": 274
+        "status": "merged",
+        "pr": 274,
+        "commit": "665a1dde29b70ddecb3d2755811286ae6eeaa69c",
+        "pr_head": "953ba49357cc58689bbb2ab320c77e9afc025e1d",
+        "summary": "Optional Rust DM02 parity guard received; all 256 Boolean combinations checked against the frozen Python oracle. Default Python runtime, target-platform qualification and clinical/deployment holds remain.",
+        "provider_revision": "45a7726d06d90de487e44ddbb58e6aaf170e8928",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/rcagent/actions/runs/49301282228",
+          "https://github.com/edithatogo/rcagent/actions/runs/49301282177"
+        ],
+        "pr_url": "https://github.com/edithatogo/rcagent/pull/274",
+        "receiving_checks": [
+          "https://github.com/edithatogo/rcagent/actions/runs/49307201375",
+          "https://github.com/edithatogo/rcagent/actions/runs/49307201172",
+          "https://github.com/edithatogo/rcagent/actions/runs/49307200971"
+        ]
       }
     },
     {
@@ -98,8 +117,16 @@
         "https://github.com/edithatogo/sourceright/blob/37ea1af4740feecdaff7fb92fc428fde9f91a324/Cargo.toml"
       ],
       "delivery": {
-        "status": "candidate_pending_dependency_and_receiving_qualification",
-        "pr": 170
+        "status": "merged",
+        "pr": 170,
+        "commit": "50116ffbdcb3e4f6ee461714932176afc2be62f1",
+        "summary": "Default v1 attachment report preserved; opt-in v2 distinguishes citation match/proximity from semantic support, explicitly not_assessed. Shared CiteWeft numeric grammar adopted with caller bounds, dash policy and source coordinates retained; receiving locked dependencies qualified.",
+        "provider_revision": "e9e85feee92ea12319e0c17d99b70129fa18dcbe",
+        "receiving_checks": [
+          "https://github.com/edithatogo/sourceright/actions/runs/49304748564",
+          "https://github.com/edithatogo/sourceright/actions/runs/49304748873"
+        ],
+        "pr_url": "https://github.com/edithatogo/sourceright/pull/170"
       }
     },
     {
@@ -119,8 +146,15 @@
         "https://github.com/edithatogo/citeweft/blob/58d2cec85d5c6c973ebc91fff64c3f6dce48c92c/Cargo.toml"
       ],
       "delivery": {
-        "status": "candidate_native_checks_passed",
-        "pr": 42
+        "status": "merged",
+        "pr": 42,
+        "commit": "9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+        "summary": "Auto routing rejects non-finite/out-of-range calibration scores and invalid thresholds. Shared bounded numeric grammar exported; its 256-member/no-em-dash adapter and consumer-specific policy remain explicit.",
+        "receiving_checks": [
+          "https://github.com/edithatogo/citeweft/actions/runs/49302408952",
+          "https://github.com/edithatogo/citeweft/actions/runs/49302408982"
+        ],
+        "pr_url": "https://github.com/edithatogo/citeweft/pull/42"
       }
     },
     {
@@ -142,7 +176,23 @@
         "https://github.com/edithatogo/authentext/blob/433c6eeb32e4ee07de329ba5a2fe135780717c2c/package.json"
       ],
       "delivery": {
-        "status": "comparison_in_progress_existing_runtime_retained"
+        "status": "merged",
+        "pr": 372,
+        "commit": "1bbd67a17b6127558cfebc9bfba5965f990b17f5",
+        "pr_url": "https://github.com/edithatogo/authentext/pull/372",
+        "pr_head": "7c08db4802058a607534ea3bc82d0bae6d78c021",
+        "summary": "Bounded native sentence-segmentation comparison: 12 cases, 7 matches and 5 differences; existing runtime retained. Local 397-test suite and 13 focused tests passed; final PR-head CI, three-OS distribution, CodeQL and privacy checks passed.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/authentext/actions/runs/49312375313",
+          "https://github.com/edithatogo/authentext/actions/runs/49312375352",
+          "https://github.com/edithatogo/authentext/actions/runs/49312375226",
+          "https://github.com/edithatogo/authentext/actions/runs/49312375586"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/authentext/actions/runs/49313646326",
+          "https://github.com/edithatogo/authentext/actions/runs/49313646335",
+          "https://github.com/edithatogo/authentext/actions/runs/49313646328"
+        ]
       }
     },
     {
@@ -246,8 +296,30 @@
         "https://github.com/edithatogo/foi-o/blob/2c49854530f510ee4440734a00f295b60776ec2f/pyproject.toml"
       ],
       "delivery": {
-        "status": "candidate_pending_existing_ci_dependency_repair",
-        "pr": 230
+        "status": "merged",
+        "pr": 230,
+        "commit": "7fc93ec6eece0241eeb30fefcb829aefece3bcb7",
+        "pr_url": "https://github.com/edithatogo/foi-o/pull/230",
+        "pr_head": "fde3f2469ad70a024a596fee67b17ae213f55d66",
+        "pr_tree": "d7d894a37a1b324cd64f982d018a006e76ae0494",
+        "summary": "Strict SHACL mode now fails when pySHACL is unavailable; explicit parse-only mode keeps conforms=null. Final PR CI reported 1366 Python passes, 3 skips and 75.83% coverage, with passing coverage ratchet, strict SHACL smoke, end-to-end, Mojo and security checks. All three receiving push workflows passed at the merge revision. Local focused adapter tests passed 22 cases with 100% branch coverage. This reuses the existing SHACL oracle and adds no general reasoning engine.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/foi-o/actions/runs/49316261892",
+          "https://github.com/edithatogo/foi-o/actions/runs/49316261906",
+          "https://github.com/edithatogo/foi-o/actions/runs/49316261908"
+        ],
+        "prerequisite_pr": 229,
+        "prerequisite_commit": "4f81d7c14caf49fb9d297dc4075747cec290105d",
+        "prerequisite_receiving_checks": [
+          "https://github.com/edithatogo/foi-o/actions/runs/49314968019",
+          "https://github.com/edithatogo/foi-o/actions/runs/49314967850",
+          "https://github.com/edithatogo/foi-o/actions/runs/49314967987"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/foi-o/actions/runs/49317590152",
+          "https://github.com/edithatogo/foi-o/actions/runs/49317590170",
+          "https://github.com/edithatogo/foi-o/actions/runs/49317590064"
+        ]
       }
     },
     {
@@ -374,5 +446,6 @@
         "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
       }
     }
-  ]
+  ],
+  "review_snapshot": "Source-review commits, findings, recommendations and limits describe the inspected pre-change snapshot. Delivery records describe subsequent receiving evidence and remaining boundaries."
 }

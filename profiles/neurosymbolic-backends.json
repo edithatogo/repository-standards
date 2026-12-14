@@ -4,7 +4,7 @@
   "policy_status": "assessment-not-qualification",
   "default_provider": "existing-qualified-domain-engine",
   "universal_backend": false,
-  "builds_run": false,
+  "builds_run": true,
   "benchmarks_run": false,
   "candidates": [
     {
@@ -126,14 +126,14 @@
       "name": "Lemmalog",
       "repo": "JordyZomer/lemmalog",
       "licence": "MIT",
-      "status": "candidate-small-rule-memory",
+      "status": "rejected-default-incremental-provenance-authority",
       "formalism": "Stratified semi-naive Datalog with customizable annotation carrier; default confidence product/max and source-id sets; temporal columns and scoped recomputation.",
       "neural": "Extractor/embedding integration is separate from inference. Cargo mcp is JSON transport; llm adds real model calls. Default confidence arithmetic is not autodiff or calibrated probability.",
-      "rust": "Rust library, MIT; reviewed Cargo has zero nonoptional dependencies. llm and mcp are optional. No GitHub release observed; Cargo version 0.2.0. Compiled size/latency not measured.",
+      "rust": "Rust library, MIT; native isolated build with default features disabled compiled no transitive crate. MCP and LLM features remained off. Cargo version 0.2.0; compiled size and workload latency not measured.",
       "missing": "Default Annotation::negate is explicitly negation-as-absence; missing input is not a native Undetermined clinical judgment.",
-      "provenance": "Source-id sets and why() witnesses exist, but witness storage is capped. Current aggregates default to annotation one; confidence-only duplicate updates merge without new fact delta.",
-      "updates": "Explicit retract and scoped DRed-style clear/rederive exist, including cross-run negated-predicate growth. The confidence-only delta behavior needs a conformance test before reliance.",
-      "recommendation": "Smallest native candidate for an isolated evidence-memory experiment. Keep Boolean derivation and source receipts authoritative; block adoption of default confidence/aggregate semantics until demonstrated correct for the caller.",
+      "provenance": "Four synthetic source-freshness assertions failed: descendant source sets and why() trees retained withdrawn/replaced sources or omitted new sources. Witness storage is capped; confidence and aggregate annotations remain unqualified.",
+      "updates": "Boolean retraction passed selected fixtures. Explicit invalidate_derived() then run() refreshed receipts in selected mitigation fixtures only; broader full-recompute and incremental update qualification remains open.",
+      "recommendation": "Reject default incremental provenance as the source-receipt or claim-invalidation authority. A separate full-recompute experiment requires an authoritative external source ledger, complete invalidation triggers and broader conformance; no consumer engine is admitted.",
       "sources": [
         "Cargo.toml",
         "LICENSE",
@@ -145,15 +145,16 @@
       "observed_commit": "9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d",
       "observed_commit_date": "2026-10-01T07:52:34Z",
       "releases": [],
-      "evidence_status": "pinned-source-inspection-only",
-      "tested": false,
+      "evidence_status": "bounded-native-conformance-negative-result",
+      "tested": true,
       "source_urls": [
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/Cargo.toml",
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/LICENSE",
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/src/eval.rs",
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/src/semantics.rs",
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/README.md"
-      ]
+      ],
+      "experiment_receipt": "experiments/lemmalog-conformance/receipt.json"
     },
     {
       "id": "stateset-nsr",
@@ -369,7 +370,7 @@
       "id": "domiknows",
       "name": "DomiKnowS",
       "repo": "HLR/DomiKnowS",
-      "licence": "MIT declared in setup.py and README-linked Doc/LICENSE.md; Gurobi is a separate dependency",
+      "licence": "MIT declared in setup.py at the reviewed code commit; standard MIT text, copyright 2019 HLR, in root LICENSE.md on the separate Doc branch; Gurobi is separately licensed.",
       "status": "research-constrained-structured-learning",
       "formalism": "Conceptual domain graphs with declarative constraints and several learning/inference strategies: fuzzy losses, exact semantic-loss circuits and ILP.",
       "neural": "Torch learning can use t-norm or WMC-based semantic losses. Discrete ILP inference coexists with these routes; it does not universally avoid solvers.",
@@ -415,8 +416,12 @@
         "https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/domiknows/solver/executableInference.py",
         "https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/domiknows/solver/README_SEMANTIC_LOSS.md",
         "https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/README.md",
-        "https://github.com/HLR/DomiKnowS/blob/9177440a01e190b259d881b2425c2582cb0b7dbb/Doc/LICENSE.md"
-      ]
+        "https://github.com/HLR/DomiKnowS/blob/d750161365b54b9b4cb14bb25646b85b119adf15/LICENSE.md"
+      ],
+      "licence_documentation_commit": "d750161365b54b9b4cb14bb25646b85b119adf15"
     }
+  ],
+  "build_scope": [
+    "lemmalog_bounded_native_conformance_only"
   ]
 }
