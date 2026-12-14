@@ -2,6 +2,7 @@
 
 Status: **Containment and MiniLM load-only qualification received; inference and admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-02
 
+- [Rust-first modular reasoning increment (14 December)](neurosymbolic-standardisation-20261214.md)
 - [Specification](spec.md)
 - [Execution plan](plan.md)
 - [System One frontier extension (6 December)](systemone-frontier-20261206.md)
