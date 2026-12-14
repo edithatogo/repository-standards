@@ -11,8 +11,8 @@ synthetic validation. Each consumer retains its own receiving boundary.
 
 - [x] Add stable, selected-precedence explanations without changing the v1 gate.
 - [x] Verify the Rust provider and retain the independent consumer oracle.
-- [ ] Receive provider and consumer source through their existing machine checks.
-- [ ] Reconcile capability/adoption records with actual receiving evidence.
+- [x] Receive provider and consumer source through their existing machine checks.
+- [x] Reconcile capability/adoption records with actual receiving evidence.
 
 The observable gap is that the shared gate returns a disposition without the
 conditions that decided it. Explanations must distinguish a veto, required review,
@@ -31,6 +31,12 @@ skips, two failures and one error. All three local failures are the unchanged
 `test_offline_dlp_socket_contract` cases where this workspace rejects AF_UNIX socket
 creation with EPERM. No assertion or capability gate was relaxed; the normal
 hosted policy checks must qualify the submitted commit before receipt.
+
+Provider #452 subsequently passed its exact-head hosted policy suite (2,321
+passed and 61 capability skips) and all eight receiving workflows. The
+[15 December capability receipt](reasoning-capabilities-20261215.md) records
+provider and consumer commits, independent review, actual native/hosted tests,
+retained automation limits and the unchanged wider qualification holds.
 
 ## 14 December 2026 — modular reuse received; provenance challenger rejected
 

@@ -59,22 +59,71 @@
       ],
       "delivery": {
         "status": "merged",
-        "pr": 274,
-        "commit": "665a1dde29b70ddecb3d2755811286ae6eeaa69c",
-        "pr_head": "953ba49357cc58689bbb2ab320c77e9afc025e1d",
-        "summary": "Optional Rust DM02 parity guard received; all 256 Boolean combinations checked against the frozen Python oracle. Default Python runtime, target-platform qualification and clinical/deployment holds remain.",
-        "provider_revision": "45a7726d06d90de487e44ddbb58e6aaf170e8928",
+        "pr": 275,
+        "pr_url": "https://github.com/edithatogo/rcagent/pull/275",
+        "pr_head": "94ef16ce6ffeaf4178677bacfa16ed12c0a0f76a",
+        "tree": "1868b8c5e52e96af3fab236d5fa21318d759e2a1",
+        "provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Native selected-tier explanations and bounded immutable hypothetical comparison at the existing DM02 seam; D3 explanations reuse replayed recipient/cutoff/source-version views. Frozen Python gate and v1 protocol retained. All six ordinary PR workflows passed, including required platform checks and combined coverage. Native parity passed 256 inputs in both protocols plus 12 independent reason cases. Existing queued offline AI and unrelated reconciliation startup failure remain explicit limitations; no clinical or deployment admission.",
+        "commit": "4208e77be9eb0a23b2c4d6e0123f5b0d43b6d1b7",
+        "receiving_status": "all_eight_ordinary_push_workflows_passed_existing_offline_ai_queued",
         "qualified_pr_checks": [
-          "https://github.com/edithatogo/rcagent/actions/runs/49301282228",
-          "https://github.com/edithatogo/rcagent/actions/runs/49301282177"
+          "https://github.com/edithatogo/rcagent/actions/runs/49402124298",
+          "https://github.com/edithatogo/rcagent/actions/runs/49402124494",
+          "https://github.com/edithatogo/rcagent/actions/runs/49402124387",
+          "https://github.com/edithatogo/rcagent/actions/runs/49402124518",
+          "https://github.com/edithatogo/rcagent/actions/runs/49402125113",
+          "https://github.com/edithatogo/rcagent/actions/runs/49402124265"
         ],
-        "pr_url": "https://github.com/edithatogo/rcagent/pull/274",
+        "automation_limits": [
+          {
+            "workflow": "Offline AI security",
+            "run": "https://github.com/edithatogo/rcagent/actions/runs/49402125286",
+            "observed_status": "queued",
+            "scope": "existing optional workflow; not counted as passed",
+            "receiving_run": "https://github.com/edithatogo/rcagent/actions/runs/49405396524"
+          },
+          {
+            "workflow": "Merge conflict reconciliation",
+            "run": "https://github.com/edithatogo/rcagent/actions/runs/49402124857",
+            "observed_status": "startup_failure",
+            "scope": "unchanged pre-existing pull_request_target startup failure also observed on unrelated dependency heads; separate receiving push observer passed",
+            "receiving_push_check": "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
+          }
+        ],
         "receiving_checks": [
-          "https://github.com/edithatogo/rcagent/actions/runs/49307201375",
-          "https://github.com/edithatogo/rcagent/actions/runs/49307201172",
-          "https://github.com/edithatogo/rcagent/actions/runs/49307200971"
+          "https://github.com/edithatogo/rcagent/actions/runs/49405395467",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405395554",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405395389",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405396475",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405395565",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405395258",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405395231",
+          "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
         ]
-      }
+      },
+      "prior_deliveries": [
+        {
+          "status": "merged",
+          "pr": 274,
+          "commit": "665a1dde29b70ddecb3d2755811286ae6eeaa69c",
+          "pr_head": "953ba49357cc58689bbb2ab320c77e9afc025e1d",
+          "summary": "Optional Rust DM02 parity guard received; all 256 Boolean combinations checked against the frozen Python oracle. Default Python runtime, target-platform qualification and clinical/deployment holds remain.",
+          "provider_revision": "45a7726d06d90de487e44ddbb58e6aaf170e8928",
+          "qualified_pr_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49301282228",
+            "https://github.com/edithatogo/rcagent/actions/runs/49301282177"
+          ],
+          "pr_url": "https://github.com/edithatogo/rcagent/pull/274",
+          "receiving_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49307201375",
+            "https://github.com/edithatogo/rcagent/actions/runs/49307201172",
+            "https://github.com/edithatogo/rcagent/actions/runs/49307200971"
+          ]
+        }
+      ]
     },
     {
       "repository": "edithatogo/standards_check",
@@ -118,16 +167,54 @@
       ],
       "delivery": {
         "status": "merged",
-        "pr": 170,
-        "commit": "50116ffbdcb3e4f6ee461714932176afc2be62f1",
-        "summary": "Default v1 attachment report preserved; opt-in v2 distinguishes citation match/proximity from semantic support, explicitly not_assessed. Shared CiteWeft numeric grammar adopted with caller bounds, dash policy and source coordinates retained; receiving locked dependencies qualified.",
+        "pr": 171,
+        "pr_url": "https://github.com/edithatogo/sourceright/pull/171",
+        "pr_head": "6b9c2c34255db2d03a168e551abb5c0290c180bb",
+        "tree": "43b8830f85e4f430ce339551a51e137f01b0e171",
         "provider_revision": "e9e85feee92ea12319e0c17d99b70129fa18dcbe",
-        "receiving_checks": [
-          "https://github.com/edithatogo/sourceright/actions/runs/49304748564",
-          "https://github.com/edithatogo/sourceright/actions/runs/49304748873"
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Existing provenance CLI/MCP gain full-snapshot source/claim/view revision currentness and attributed external observations, retaining stale and opposed assessments. Existing citation parser, SHA-256, serde and v2 graph reused; citation expansion is bounded before allocation. No new dependency; v1/v2 and CiteWeft pin retained. Rust 1.94.1 suite:409 passed,0 failed,1 existing ignored. All nine PR workflows passed, including native Linux/macOS/Windows, security and release dry-run; no release published.",
+        "commit": "7bcf88b88e1eb2422b9fdcc9a5c3835e29af779b",
+        "receiving_status": "all_ten_ordinary_push_workflows_passed",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075695",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075876",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075906",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075827",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075815",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075787",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402076302",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075696",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075777"
         ],
-        "pr_url": "https://github.com/edithatogo/sourceright/pull/170"
-      }
+        "receiving_checks": [
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807453",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807530",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807534",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807489",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807531",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807466",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807442",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807577",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807567",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807474"
+        ]
+      },
+      "prior_deliveries": [
+        {
+          "status": "merged",
+          "pr": 170,
+          "commit": "50116ffbdcb3e4f6ee461714932176afc2be62f1",
+          "summary": "Default v1 attachment report preserved; opt-in v2 distinguishes citation match/proximity from semantic support, explicitly not_assessed. Shared CiteWeft numeric grammar adopted with caller bounds, dash policy and source coordinates retained; receiving locked dependencies qualified.",
+          "provider_revision": "e9e85feee92ea12319e0c17d99b70129fa18dcbe",
+          "receiving_checks": [
+            "https://github.com/edithatogo/sourceright/actions/runs/49304748564",
+            "https://github.com/edithatogo/sourceright/actions/runs/49304748873"
+          ],
+          "pr_url": "https://github.com/edithatogo/sourceright/pull/170"
+        }
+      ]
     },
     {
       "repository": "edithatogo/citeweft",
@@ -253,9 +340,38 @@
         "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/conductor/tracks/t24_neurosymbolic_20261204/plan.md"
       ],
       "delivery": {
-        "status": "decision_recorded_existing_runtime_retained",
-        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
-      }
+        "status": "merged",
+        "pr": 25,
+        "pr_url": "https://github.com/edithatogo/oncoreg-nlp/pull/25",
+        "commit": "c481de8e6b400d9723c0bb1e48b98c8e4134e3e5",
+        "pr_head": "71805be30ae1d6bad5b81ce27ae89cf18e7c7aca",
+        "tree": "076c05f22ed3e633a91e88dd49e977503bf037e3",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Existing Rust scoped candidate validator and actual synthetic caller require exact subject/specimen/document revision/profile/time binding, complete evidence replay and fictional prerequisites. Reported conflict or invalidity blocks promotion. Existing Python bronze verifies source bytes; Rust checks declared binding/replay. Frozen v1 is preserved beside a separate v2 gold artifact. All 25 hosted native tests pass. T24 remains partial; clinical staging, scientific acceptance and neural/hybrid comparisons remain open.",
+        "red_head": "ffea2640fc74b248abd68e13ace1b5bf7941c45d",
+        "red_check": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49399325697",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400314802",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400314744",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400314741"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848870",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848821",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400849096",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848909",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848725",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848841",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400849689"
+        ]
+      },
+      "prior_deliveries": [
+        {
+          "status": "decision_recorded_existing_runtime_retained",
+          "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+        }
+      ]
     },
     {
       "repository": "edithatogo/careops",
@@ -447,5 +563,6 @@
       }
     }
   ],
-  "review_snapshot": "Source-review commits, findings, recommendations and limits describe the inspected pre-change snapshot. Delivery records describe subsequent receiving evidence and remaining boundaries."
+  "review_snapshot": "Source-review commits, findings, recommendations and limits describe the inspected pre-change snapshot. Delivery records describe the latest subsequent implementation evidence; prior_deliveries preserve earlier receiving receipts. Wider scientific, deployment and backend admission are separate.",
+  "capability_checkpoint": "2026-12-15"
 }
