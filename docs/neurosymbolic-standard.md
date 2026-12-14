@@ -125,3 +125,8 @@ misbinding, abstention and coverage. For replacement work, compare dialect,
 numerical/null/temporal semantics and unsupported cases against an independent
 oracle. Do not relabel failures or rewrite historical receipts to qualify an
 upgrade. Roll back by the previous provider pin and preserve original evidence.
+
+
+The [library assessment](neurosymbolic-library-selection.md) records the nine
+requested candidates at inspected revisions. The machine-readable registry
+keeps their build and benchmark status explicit.

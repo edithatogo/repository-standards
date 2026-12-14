@@ -35,7 +35,7 @@
     "citations": "shared CiteWeft parser with explicit dialect policy"
   },
   "candidate_registry": "profiles/neurosymbolic-backends.json",
-  "candidate_registry_status": "pending_upstream_review",
+  "candidate_registry_status": "source_reviewed_not_runtime_qualified",
   "required_evidence": [
     "exact_revision",
     "licence_and_distribution_terms",

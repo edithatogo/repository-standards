@@ -100,7 +100,10 @@ mod tests {
         // The independently enumerated contract has only two eligible inputs.
         assert_eq!(counts, [206, 48, 1, 1]);
         assert_eq!(gate_disposition(input(48)), Disposition::CandidateForReview);
-        assert_eq!(gate_disposition(input(176)), Disposition::ContinueBoundedStep);
+        assert_eq!(
+            gate_disposition(input(176)),
+            Disposition::ContinueBoundedStep
+        );
     }
 
     #[test]
@@ -108,10 +111,14 @@ mod tests {
         assert_eq!(CONTRACT_VERSION, "evidence-gate.v1");
         assert_eq!(Disposition::Abstain.as_str(), "abstain");
         assert_eq!(Disposition::Escalate.as_str(), "escalate");
-        assert_eq!(Disposition::CandidateForReview.as_str(), "candidate_for_review");
+        assert_eq!(
+            Disposition::CandidateForReview.as_str(),
+            "candidate_for_review"
+        );
         assert_eq!(
             Disposition::ContinueBoundedStep.as_str(),
             "continue_bounded_step"
         );
     }
 }
+

@@ -12,7 +12,7 @@ only when required, custom-code reuse and exclusion of archived repositories.
 - [ ] Observe exact-head Rust formatting, compilation, tests and lint.
 - [ ] Observe rcagent native consumer parity for all 256 checked input combinations.
 - [ ] Receive candidate through all applicable existing machine checks.
-- [ ] Record upstream assessment of all nine requested candidate libraries.
+- [x] Record pinned-source assessment of all nine requested candidate libraries; none is runtime qualified.
 - [ ] Receive each eligible consumer's local changes and qualification.
 
 Source code completion does not complete F06 inference/admission. The new gate
@@ -32,3 +32,17 @@ All consumer changes recheck archived state. Private consumers retain local
 private details; no private estate inventory is copied into this public track.
 No package listing, performance estimate or central policy declaration proves
 a backend is qualified or installed.
+
+
+## Receiving-check repair
+
+The first receiving Conductor run failed because the installed submodule gitlink
+was `6e8f9a860bcdd6a2c423473c12e745200688c633`, while the existing
+`tooling/conductor-lock.json` already required
+`7a5c560a4fdf5297be58594cc37527eb12790272` (conductor-v0.4.1). This increment
+aligns the gitlink with that existing lock. The locked upstream extension
+metadata was inspected before the change. The check remains required; this
+repair does not change its policy or relax its version validation.
+
+The [nine-library assessment](../../../docs/neurosymbolic-library-selection.md)
+separates source inspection from compilation, conformance and benchmark evidence.
