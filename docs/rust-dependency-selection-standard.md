@@ -18,3 +18,11 @@
 3. Record `cargo tree -d`, feature selections, security/licensing/advisory reviews, transitive dependency cost and rollback before accepting an adoption.
 4. For performance changes, benchmark identical inputs and correctness/invariance oracles; do not claim improvements without measurements.
 5. This document is a planning entry, NOT proof of compilation, hosted CI or scientific validation; update status only after a revision-bound receipt.
+
+## Modular reasoning (14 December 2026)
+
+Apply the [neurosymbolic standard](neurosymbolic-standard.md): Rust-first reusable
+kernels, Python only when required, qualified upstream dependencies and shared
+custom code where domain semantics justify it. Exclude archived repositories.
+The initial dependency-free evidence-gate extracts existing rcagent DM02
+semantics; consumer parity and exact-head CI remain separate acceptance gates.

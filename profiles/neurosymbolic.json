@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "status": "implementation_candidate",
+  "policy_date": "2026-12-14",
+  "standard": "docs/neurosymbolic-standard.md",
+  "language_preference": [
+    "rust",
+    "python_only_when_required"
+  ],
+  "selection_order": [
+    "existing_domain_oracle",
+    "standard_library",
+    "existing_qualified_dependency",
+    "shared_qualified_component",
+    "new_dependency_after_contract_comparison"
+  ],
+  "archived_repositories": "exclude_from_mutation",
+  "preserve_existing_independent_oracles": true,
+  "mandatory_shared_engine": false,
+  "default_automatic_model_admission": false,
+  "shared_gate": {
+    "crate": "crates/evidence-gate",
+    "contract": "evidence-gate.v1",
+    "runtime_dependencies": [],
+    "source_semantics": "rcagent DM02",
+    "primary_consumer": "rcagent",
+    "qualification": "pending_exact_head_ci_and_consumer_parity"
+  },
+  "preferred_existing_backends": {
+    "constraints": "existing Z3 adapter",
+    "rdf_validation": "existing RDFLib/pySHACL",
+    "graphs": "existing graphlib, NetworkX or petgraph",
+    "neural_training": "existing PyTorch experiments",
+    "cql": "existing translator/runtime plus independent oracle",
+    "citations": "shared CiteWeft parser with explicit dialect policy"
+  },
+  "candidate_registry": "profiles/neurosymbolic-backends.json",
+  "candidate_registry_status": "pending_upstream_review",
+  "required_evidence": [
+    "exact_revision",
+    "licence_and_distribution_terms",
+    "enabled_features_and_transitive_closure",
+    "semantic_scope_and_unsupported_cases",
+    "independent_oracle",
+    "unknown_conflict_and_retraction_behaviour",
+    "exact_host_tests",
+    "latency_and_peak_memory_if_performance_claimed",
+    "consumer_pin_and_rollback"
+  ],
+  "performance_claims_require_matched_observations": true
+}

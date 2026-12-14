@@ -31,6 +31,13 @@ The scanner reports drift before managed-file synchronisation or ruleset activat
 
 The [research experiment evidence standard](docs/research-experiment-evidence-standard.md) binds versioned inputs, pipeline, attempts, outputs and editable BPMN/Mermaid/ER sources. F04 owns central qualification; consumers adopt by reviewed revision-pinned PRs, not blanket rollout.
 
+## Modular reasoning
+
+The [Rust-first reasoning standard](docs/neurosymbolic-standard.md) defines
+shared evidence boundaries, backend selection and consumer qualification.
+[evidence-gate](crates/evidence-gate) reuses rcagent's existing DM02 disposition
+semantics. Archived repositories are excluded from rollout.
+
 ## Scientific/native ecosystem
 
 The [scientific/native profile](docs/scientific-native.md) coordinates ownership,

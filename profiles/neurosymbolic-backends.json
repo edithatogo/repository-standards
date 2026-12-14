@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-12-14",
+  "status": "upstream_review_in_progress",
+  "automatic_adoption": false,
+  "candidates": [
+    {
+      "name": "Scallop",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "Kolibrie",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "StateSet NSR",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "Lemmalog",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "DeepProbLog",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "NeurASP",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "LTNtorch",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "PyReason",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    },
+    {
+      "name": "DomiKnowS",
+      "decision": "hold_pending_upstream_review",
+      "runtime_qualified": false,
+      "performance_qualified": false
+    }
+  ]
+}
