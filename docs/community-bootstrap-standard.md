@@ -12,7 +12,7 @@ GitHub feature in every repository.
 | Required controls and conditional applicability | `profiles/community-bootstrap.json` and the policy schema | Reviewed changes in this repository |
 | Local applicability and rationale | Consumer `.github/community-bootstrap.json` and the declaration schema | Repository-owned, unable to weaken explicit central requirements |
 | Shared issue forms, chooser, PR template and community policies | Public `edithatogo/.github` repository | GitHub-supported account defaults, subject to local precedence |
-| Runtime setup, ignore/editor rules, agent context and working source directories | Seven `template-solo-*` repositories | Included in newly generated repositories; existing repositories require focused adoption |
+| Runtime setup, ignore/editor rules, agent context and working source directories | Seven maintained profiles in this repository's `templates/` directory | Included in newly generated repositories; existing repositories require focused adoption |
 | Structural evaluation | `scripts/audit_community_bootstrap.py` | Offline, read-only snapshot audit |
 | Live evidence, protection and managed rollout | Existing F01/F03 contracts | Their independent credentials and acceptance gates remain in effect |
 
