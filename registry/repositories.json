@@ -5628,9 +5628,9 @@
       "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/rare-venomics-assurance-20261209.md",
       "fair_software": {
         "enabled": true,
-        "assessment_status": "requested",
-        "evidence": "https://github.com/edithatogo/rare-venomics/pull/170",
-        "notes": "Owner-directed advisory assessment requested 2026-12-09; mixed research data pipeline with reusable software components. No FAIR score, ARDC review, registry entry, DOI or scientific acceptance claimed."
+        "assessment_status": "provisional",
+        "evidence": "https://github.com/edithatogo/rare-venomics/blob/2043a51896f6999103bee2c1982a0547680291d9/research/qualification/assurance-badges-2026-12-15/README.md",
+        "notes": "Advisory FAIR tooling and the exact-source HTTP-failure repair were received in PR316 at 2043a51896f6999103bee2c1982a0547680291d9. Retain the separate ARDC, rights, release and reproducibility gaps; no FAIR certification, software-registry listing, DOI or scientific acceptance is inferred."
       }
     },
     {
