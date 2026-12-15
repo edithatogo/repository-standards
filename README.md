@@ -13,6 +13,10 @@ Use the [agentic development workflow](docs/agentic-development.md), the
 Material changes carry executable acceptance evidence and receive through automated
 checks and independent agent review, with zero mandatory human approvals.
 
+The [agent skill dependency standard](docs/agent-skill-dependencies.md) covers
+Renovate updates, coherent Conductor release locks and the native APM pilot for
+owned skills and Ponytail.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.

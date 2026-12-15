@@ -71,6 +71,11 @@ provide evidence appropriate to each language. Renovate is the single dependency
 update owner; retain locks and immutable CI references, and test changed versions
 in the receiving environment.
 
+Use the [agent skill dependency standard](agent-skill-dependencies.md) for
+Conductor release preparation, locally adapted skills and native APM packages.
+The [skill update track](../conductor/tracks/skill_dependency_updates_20261216/index.md)
+records actual implementation, consumer tests and reception.
+
 Use the latest stable version when it is compatible and passes the actual
 repository's checks. Preserve an older compatibility target when that target is
 part of the product contract. A release number is evidence of freshness, not

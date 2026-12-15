@@ -1,0 +1,15 @@
+{
+  "track_id": "skill_dependency_updates_20261216",
+  "title": "Versioned agent skill updates",
+  "status": "in_progress",
+  "created_at": "2026-12-16",
+  "updated_at": "2026-12-16",
+  "type": "feature",
+  "related_tracks": [
+    "frontier_03_managed_remediation_20261113",
+    "frontier_06_agent_assurance_20261113",
+    "template_consolidation_20261212"
+  ],
+  "implementation_complete": false,
+  "estate_rollout": "not_in_scope"
+}

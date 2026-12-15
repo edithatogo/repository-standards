@@ -3,6 +3,16 @@
   "extends": [
     "github>edithatogo/renovate-config"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^tooling/conductor-lock\\.json$/"],
+      "matchStrings": ["\"release\"\\s*:\\s*\"conductor-v(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "gemini-cli-extensions/conductor",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^conductor-v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "Group GitHub Actions updates into one atomic PR to preserve cross-workflow SHA pin coherence",
@@ -13,6 +23,31 @@
       "description": "Keep Conductor gitlink updates with the qualified release lock and runtime checks",
       "matchManagers": ["git-submodules"],
       "matchDepNames": [".repo-tools/conductor"],
+      "enabled": false,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Propose published Conductor releases for coherent lock and gitlink preparation",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["gemini-cli-extensions/conductor"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["On this PR branch run `python scripts/conductor_runtime.py prepare-update`, review the upstream diff, then run the Conductor and policy checks. Commit the updated lock and gitlink together."]
+    },
+    {
+      "description": "Keep the native agent skill pilot pinned and qualified with its APM CLI",
+      "matchManagers": ["apm"],
+      "matchFileNames": ["tooling/agent-skills-apm/apm.yml"],
+      "pinDigests": true,
+      "constraints": {"apm": "0.41.0"},
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Qualify pilot CLI changes with its hashed requirements and frozen-install checks",
+      "matchPackageNames": ["apm-cli"],
+      "matchFileNames": ["tooling/agent-skills-apm/requirements.in", "tooling/agent-skills-apm/requirements.txt"],
       "automerge": false,
       "platformAutomerge": false
     },

@@ -1,5 +1,11 @@
 # Tracks
 
+## Agent skill dependency updates (16 December 2026)
+
+- [~] **Versioned agent skill updates** — [Track](tracks/skill_dependency_updates_20261216/index.md).
+  Shared Renovate rules, coherent Conductor release/adaptation updates and a
+  native APM pilot; consumer reception is distinct from whole-estate rollout.
+
 ## Frontier control-plane programme (13 November 2026)
 
 [Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05

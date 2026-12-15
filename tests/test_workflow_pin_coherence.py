@@ -263,8 +263,19 @@ class WorkflowPinCoherenceTests(unittest.TestCase):
         conductor_idx, conductor_rule = conductor_matches[0]
         self.assertIs(conductor_rule.get("automerge"), False)
         self.assertIs(conductor_rule.get("platformAutomerge"), False)
-        self.assertTrue(conductor_rule.get("enabled", True))
+        # This installation follows published releases through its lock, rather
+        # than accepting a competing branch-tip submodule update.
+        self.assertIs(conductor_rule.get("enabled"), False)
         self.assertNotIn("matchUpdateTypes", conductor_rule)
+        release_rules = [
+            rule for rule in rules
+            if rule.get("matchManagers") == ["custom.regex"]
+            and rule.get("matchPackageNames") == ["gemini-cli-extensions/conductor"]
+        ]
+        self.assertEqual(len(release_rules), 1)
+        self.assertTrue(release_rules[0].get("enabled", True))
+        self.assertIs(release_rules[0].get("automerge"), False)
+        self.assertIs(release_rules[0].get("platformAutomerge"), False)
 
         for reviewed_path in (
             "security/offline-ai/provision/gitleaks-reviewed/**",
