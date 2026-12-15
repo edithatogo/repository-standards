@@ -177,6 +177,63 @@ class RulesetRenderingTests(unittest.TestCase):
                 with self.assertRaises(f02.EnforcementPolicyError):
                     f02.render_ruleset_policy(bad, self.profiles)
 
+    def test_render_derives_required_checks_monotonically_from_resolved_risk_tier(self) -> None:
+        # Archetype high_risk with weaker entry supply_chain_profile must retain codeql.
+        android_downgraded = repo_entry(
+            repository="edithatogo/example-android-downgraded",
+            profile="android",
+            supply_chain_profile="baseline",
+        )
+        rendered = f02.render_ruleset_policy(android_downgraded, self.profiles)
+        self.assertEqual(rendered["risk_tier"], "high_risk")
+        self.assertIn("android-ci", rendered["controls"]["required_status_checks"])
+        self.assertIn("codeql", rendered["controls"]["required_status_checks"])
+        self.assertIn("dependency-review", rendered["controls"]["required_status_checks"])
+        self.assertIn("privacy-secrets", rendered["controls"]["required_status_checks"])
+        self.assertTrue(rendered["controls"]["protect_release_tags"])
+        self.assertTrue(rendered["controls"]["require_signed_tags"])
+
+        # Merge gate must deny when codeql is omitted on the downgraded android entry.
+        checks_without_codeql = [
+            c for c in passing_checks(rendered, HEAD_SHA) if c["context"] != "codeql"
+        ]
+        verdict = f02.evaluate_pr_merge_gate(
+            rendered,
+            {
+                "action": "merge_pr",
+                "actor": "edithatogo",
+                "head_sha": HEAD_SHA,
+                "approval_count": 0,
+                "unresolved_conversations": 0,
+                "branch_up_to_date": True,
+                "checks": checks_without_codeql,
+                "bypass_requested": False,
+            },
+        )
+        self.assertFalse(verdict["allowed"])
+        self.assertIn("missing_required_check:codeql", verdict["reasons"])
+
+        # Explicit risk="high_risk" elevates checks even when supply_chain_profile="baseline".
+        risk_elevated = repo_entry(
+            repository="edithatogo/example-py-elevated",
+            profile="python",
+            supply_chain_profile="baseline",
+            risk="high_risk",
+        )
+        rendered_elevated = f02.render_ruleset_policy(risk_elevated, self.profiles)
+        self.assertEqual(rendered_elevated["risk_tier"], "high_risk")
+        self.assertIn("codeql", rendered_elevated["controls"]["required_status_checks"])
+
+        # supply_chain_profile="none" on python must not drop baseline dependency-review.
+        py_weakened = repo_entry(
+            repository="edithatogo/example-py-none",
+            profile="python",
+            supply_chain_profile="none",
+        )
+        rendered_py = f02.render_ruleset_policy(py_weakened, self.profiles)
+        self.assertEqual(rendered_py["risk_tier"], "baseline")
+        self.assertIn("dependency-review", rendered_py["controls"]["required_status_checks"])
+
 
 class MergeGateCanarySimulationTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -334,6 +391,94 @@ class MergeGateCanarySimulationTests(unittest.TestCase):
                 self.assertEqual(verdict["decision"], "deny")
                 self.assertIn("invalid_gate_input", verdict["reasons"])
 
+    def test_missing_or_invalid_conversation_resolution_observation_fails_closed(self) -> None:
+        omitted_event = self._safe_event()
+        del omitted_event["unresolved_conversations"]
+        verdict_omitted = f02.evaluate_pr_merge_gate(self.policy, omitted_event)
+        self.assertFalse(verdict_omitted["allowed"])
+        self.assertEqual(verdict_omitted["decision"], "deny")
+        self.assertIn("missing_conversation_resolution_observation", verdict_omitted["reasons"])
+
+        verdict_none = f02.evaluate_pr_merge_gate(
+            self.policy, self._safe_event(unresolved_conversations=None)
+        )
+        self.assertFalse(verdict_none["allowed"])
+        self.assertEqual(verdict_none["decision"], "deny")
+        self.assertIn("missing_conversation_resolution_observation", verdict_none["reasons"])
+
+        for bad_val in (False, True, -1, "0", 0.0, []):
+            with self.subTest(unresolved_conversations=bad_val):
+                verdict_bad = f02.evaluate_pr_merge_gate(
+                    self.policy, self._safe_event(unresolved_conversations=bad_val)
+                )
+                self.assertFalse(verdict_bad["allowed"])
+                self.assertEqual(verdict_bad["decision"], "deny")
+                self.assertEqual(verdict_bad["reasons"], ["invalid_gate_input"])
+
+    def test_truncated_or_invalid_policy_fails_closed_for_all_gate_actions(self) -> None:
+        truncated = {"controls": {"required_human_approvals": 0}, "owner_recovery": {}}
+        for action in ("merge_pr", "force_push", "delete_branch"):
+            with self.subTest(policy="truncated", action=action):
+                verdict = f02.evaluate_pr_merge_gate(truncated, self._safe_event(action=action))
+                self.assertFalse(verdict["allowed"])
+                self.assertEqual(verdict["decision"], "deny")
+                self.assertEqual(verdict["reasons"], ["invalid_gate_input"])
+
+        mutated_cases = []
+        for field in (
+            "block_force_push",
+            "block_branch_deletion",
+            "require_conversation_resolution",
+            "require_strict_status_checks",
+        ):
+            p_false = deepcopy(self.policy)
+            p_false["controls"][field] = False
+            mutated_cases.append((f"{field}=False", p_false))
+            p_missing = deepcopy(self.policy)
+            del p_missing["controls"][field]
+            mutated_cases.append((f"{field}=missing", p_missing))
+
+        p_bool_zero = deepcopy(self.policy)
+        p_bool_zero["controls"]["required_human_approvals"] = False
+        mutated_cases.append(("required_human_approvals=False", p_bool_zero))
+
+        p_empty_actors = deepcopy(self.policy)
+        p_empty_actors["owner_recovery"]["allowed_actors"] = []
+        mutated_cases.append(("allowed_actors=[]", p_empty_actors))
+
+        p_missing_sha = deepcopy(self.policy)
+        del p_missing_sha["policy_sha256"]
+        mutated_cases.append(("policy_sha256=missing", p_missing_sha))
+
+        p_extra = deepcopy(self.policy)
+        p_extra["unexpected"] = True
+        mutated_cases.append(("extra_top_level_key", p_extra))
+
+        for label, bad_policy in mutated_cases:
+            for action in ("force_push", "delete_branch", "merge_pr"):
+                with self.subTest(case=label, action=action):
+                    verdict = f02.evaluate_pr_merge_gate(bad_policy, self._safe_event(action=action))
+                    self.assertFalse(verdict["allowed"])
+                    self.assertEqual(verdict["decision"], "deny")
+                    self.assertEqual(verdict["reasons"], ["invalid_gate_input"])
+
+        # CLI evaluate-gate must also reject truncated policy with non-zero exit code.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            policy_path = root / "truncated_policy.json"
+            event_path = root / "force_push.json"
+            policy_path.write_text(json.dumps(truncated), encoding="utf-8")
+            event_path.write_text(json.dumps(self._safe_event(action="force_push")), encoding="utf-8")
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = f02.main(
+                    ["evaluate-gate", "--policy", str(policy_path), "--event", str(event_path)]
+                )
+            self.assertEqual(rc, 1)
+            cli_verdict = json.loads(buf.getvalue())
+            self.assertFalse(cli_verdict["allowed"])
+            self.assertEqual(cli_verdict["reasons"], ["invalid_gate_input"])
+
 
 class DriftEvaluationAndPlanTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -395,6 +540,47 @@ class DriftEvaluationAndPlanTests(unittest.TestCase):
         self.assertEqual(result["status"], "manual_external_blocker")
         self.assertEqual(result["blocker_kind"], "admin_write_permission_required")
         self.assertIn("protection_absent", result["drift_items"])
+
+    def test_missing_or_non_bool_active_state_is_held_as_unavailable_not_drifted(self) -> None:
+        entry = repo_entry(
+            repository="edithatogo/unknown-active",
+            profile="python",
+            supply_chain_profile="baseline",
+        )
+        policy = f02.render_ruleset_policy(entry, self.profiles)
+        incomplete_observations = [
+            ("omitted", {"rulesets_readable": True, "branch_protection_readable": True}),
+            ("none", {"rulesets_readable": True, "branch_protection_readable": True, "active": None}),
+            ("int_zero", {"rulesets_readable": True, "branch_protection_readable": True, "active": 0}),
+            ("int_one", {"rulesets_readable": True, "branch_protection_readable": True, "active": 1}),
+            ("str_false", {"rulesets_readable": True, "branch_protection_readable": True, "active": "false"}),
+        ]
+        for label, obs in incomplete_observations:
+            with self.subTest(case=label):
+                res = f02.evaluate_ruleset_drift(entry, self.profiles, obs, as_of=AS_OF)
+                self.assertEqual(res["status"], "manual_external_blocker")
+                self.assertEqual(res["blocker_kind"], "protection_observation_unavailable")
+                self.assertEqual(res["reason"], "protection_active_state_unconfirmed")
+                self.assertEqual(res["drift_items"], [])
+
+                with self.assertRaises(f02.EnforcementPolicyError):
+                    f02._compute_drift_items(policy, obs)
+
+                plan = f02.generate_enforcement_plan(
+                    {"repositories": [entry]},
+                    self.profiles,
+                    {"edithatogo/unknown-active": obs},
+                    as_of=AS_OF,
+                    schema_path=SCHEMA_PATH,
+                )
+                self.assertEqual(plan["planned_dry_run_updates"], [])
+                self.assertEqual(plan["counts"]["drifted"], 0)
+                self.assertEqual(plan["counts"]["manual_external_blocker"], 1)
+                self.assertEqual(
+                    plan["manual_external_blockers"][0]["blocker_kind"],
+                    "protection_observation_unavailable",
+                )
+                evidence.schema_check(plan, SCHEMA_PATH)
 
     def test_active_vs_expired_exception_semantics(self) -> None:
         obs = {

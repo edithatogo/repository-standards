@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
+import functools
 import json
 from pathlib import Path
 import re
@@ -25,6 +26,7 @@ RISK_RANK = {tier: idx for idx, tier in enumerate(reversed(RISK_TIER_ORDER))}
 VALID_VISIBILITIES = ("public", "private", "internal")
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
+SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 MAX_REPOSITORIES = 10_000
 MAX_LIMIT = 100
 MAX_INPUT_BYTES = 16 * 1024 * 1024
@@ -221,13 +223,35 @@ def render_ruleset_policy(
     if not classification_required:
         baseline_checks.add("privacy-secrets")
 
-    supply_key = entry.get("supply_chain_profile") or resolved.get("supply_chain", "baseline")
-    if supply_key not in supply_profiles or not isinstance(supply_profiles[supply_key], list):
+    profile_supply = resolved.get("supply_chain", "baseline")
+    entry_supply = entry.get("supply_chain_profile")
+    applicable_supply_keys: list[str] = []
+    for candidate_key in (profile_supply, entry_supply):
+        if candidate_key is None:
+            continue
+        if (
+            not isinstance(candidate_key, str)
+            or candidate_key not in supply_profiles
+            or not isinstance(supply_profiles[candidate_key], list)
+        ):
+            raise EnforcementPolicyError("unknown_supply_chain_profile")
+        if candidate_key not in applicable_supply_keys:
+            applicable_supply_keys.append(candidate_key)
+
+    tier_supply_key = "none" if risk_tier == "unclassified" else risk_tier
+    if (
+        tier_supply_key not in supply_profiles
+        or not isinstance(supply_profiles[tier_supply_key], list)
+    ):
         raise EnforcementPolicyError("unknown_supply_chain_profile")
-    for control in supply_profiles[supply_key]:
-        mapped = SUPPLY_CHAIN_TO_CHECKS.get(control)
-        if mapped:
-            baseline_checks.add(mapped)
+    if tier_supply_key not in applicable_supply_keys:
+        applicable_supply_keys.append(tier_supply_key)
+
+    for supply_key in applicable_supply_keys:
+        for control in supply_profiles[supply_key]:
+            mapped = SUPPLY_CHAIN_TO_CHECKS.get(control)
+            if mapped:
+                baseline_checks.add(mapped)
 
     for ctx in _normalize_check_list(extra_required_checks):
         baseline_checks.add(ctx)
@@ -368,6 +392,96 @@ def render_ruleset_policy(
     return {**policy_body, "policy_sha256": digest(policy_body)}
 
 
+@functools.lru_cache(maxsize=8)
+def _compile_policy_schema(resolved_path: str, mtime_ns: int) -> Any:
+    import fastjsonschema
+
+    schema = json.loads(Path(resolved_path).read_text(encoding="utf-8"))
+    if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
+        raise EnforcementPolicyError("remote_schema_reference")
+    subschema = {
+        "$schema": schema.get("$schema", "http://json-schema.org/draft-07/schema#"),
+        "definitions": schema.get("definitions", {}),
+        "$ref": "#/definitions/ruleset_policy",
+    }
+    return fastjsonschema.compile(subschema, use_default=False)
+
+
+def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -> bool:
+    """Validate the complete rendered F02 policy contract before gate evaluation."""
+    if not isinstance(policy, dict):
+        return False
+    target_schema = (schema_path or DEFAULT_SCHEMA_PATH).resolve()
+    try:
+        import fastjsonschema
+    except ImportError:
+        return False
+    try:
+        validator = _compile_policy_schema(str(target_schema), target_schema.stat().st_mtime_ns)
+        validator(policy)
+    except (fastjsonschema.JsonSchemaException, OSError, ValueError, KeyError, TypeError):
+        return False
+
+    if (
+        type(policy.get("schema_version")) is not int
+        or policy.get("schema_version") != SCHEMA_VERSION
+        or not _valid_repo_name(policy.get("repository"))
+        or not _valid_nonempty_str(policy.get("profile"), 80)
+        or not _valid_nonempty_str(policy.get("default_branch"), 120)
+        or policy.get("visibility") not in VALID_VISIBILITIES
+        or policy.get("risk_tier") not in RISK_TIER_ORDER
+        or type(policy.get("classification_required")) is not bool
+        or not isinstance(policy.get("github_ruleset_payload"), dict)
+        or not isinstance(policy.get("policy_sha256"), str)
+        or SHA256_PATTERN.fullmatch(policy["policy_sha256"]) is None
+    ):
+        return False
+
+    controls = policy.get("controls")
+    if not isinstance(controls, dict):
+        return False
+    if (
+        type(controls.get("required_human_approvals")) is not int
+        or controls.get("required_human_approvals") != 0
+        or controls.get("block_force_push") is not True
+        or controls.get("block_branch_deletion") is not True
+        or controls.get("require_conversation_resolution") is not True
+        or controls.get("require_strict_status_checks") is not True
+    ):
+        return False
+    for bool_flag in (
+        "protect_release_tags",
+        "require_signed_tags",
+        "require_signed_commits",
+        "require_linear_history",
+    ):
+        if type(controls.get(bool_flag)) is not bool:
+            return False
+    req_checks = controls.get("required_status_checks")
+    if not isinstance(req_checks, list) or any(not _valid_nonempty_str(item, 120) for item in req_checks):
+        return False
+
+    owner_recovery = policy.get("owner_recovery")
+    if not isinstance(owner_recovery, dict):
+        return False
+    allowed_actors = owner_recovery.get("allowed_actors")
+    if (
+        owner_recovery.get("enabled") is not True
+        or owner_recovery.get("mode") != "repository_admin_audited_only"
+        or owner_recovery.get("audit_required") is not True
+        or not isinstance(allowed_actors, list)
+        or not allowed_actors
+        or any(not _valid_nonempty_str(actor, 100) for actor in allowed_actors)
+    ):
+        return False
+
+    if any(not _valid_nonempty_str(item, 160) for item in policy.get("preserved_stronger_controls", [])):
+        return False
+    if any(not _valid_nonempty_str(item, 120) for item in policy.get("policy_conflicts", [])):
+        return False
+    return True
+
+
 def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
     """Deterministically evaluate allow/deny merge-gate semantics for canary verification."""
     invalid_verdict = {
@@ -379,14 +493,10 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
         "bypass_audit_record": None,
         "required_human_approvals": 0,
     }
-    if not isinstance(policy, dict) or not isinstance(event, dict):
+    if not _validate_rendered_policy(policy) or not isinstance(event, dict):
         return invalid_verdict
-    controls = policy.get("controls")
-    owner_recovery = policy.get("owner_recovery")
-    if not isinstance(controls, dict) or not isinstance(owner_recovery, dict):
-        return invalid_verdict
-    if controls.get("required_human_approvals") != 0:
-        return invalid_verdict
+    controls = policy["controls"]
+    owner_recovery = policy["owner_recovery"]
 
     action = event.get("action")
     actor = event.get("actor")
@@ -409,19 +519,23 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
             reasons.append("branch_deletion_blocked")
     else:
         approvals = event.get("approval_count", 0)
-        unresolved = event.get("unresolved_conversations", 0)
         checks = event.get("checks")
-        if (
-            type(approvals) is not int
-            or approvals < 0
-            or type(unresolved) is not int
-            or unresolved < 0
-            or not isinstance(checks, list)
-        ):
+        if type(approvals) is not int or approvals < 0 or not isinstance(checks, list):
             return invalid_verdict
 
-        if controls.get("require_conversation_resolution") is True and unresolved > 0:
-            reasons.append("unresolved_conversations_blocked")
+        if controls.get("require_conversation_resolution") is True:
+            if "unresolved_conversations" not in event or event.get("unresolved_conversations") is None:
+                reasons.append("missing_conversation_resolution_observation")
+            else:
+                unresolved = event.get("unresolved_conversations")
+                if type(unresolved) is not int or unresolved < 0:
+                    return invalid_verdict
+                if unresolved > 0:
+                    reasons.append("unresolved_conversations_blocked")
+        elif "unresolved_conversations" in event and event.get("unresolved_conversations") is not None:
+            unresolved = event.get("unresolved_conversations")
+            if type(unresolved) is not int or unresolved < 0:
+                return invalid_verdict
         if controls.get("require_strict_status_checks") is True and event.get("branch_up_to_date") is not True:
             reasons.append("stale_branch_behind_base")
         if controls.get("require_signed_commits") is True and event.get("signed_commits_verified") is not True:
@@ -535,7 +649,10 @@ def reconcile_privacy_status(privacy_status: dict[str, Any] | None) -> str:
 
 
 def _compute_drift_items(desired: dict[str, Any], observed: dict[str, Any]) -> list[str]:
-    if observed.get("active") is not True:
+    active = observed.get("active")
+    if type(active) is not bool:
+        raise EnforcementPolicyError("protection_active_state_unconfirmed")
+    if active is False:
         return ["protection_absent"]
     controls = desired["controls"]
     drift: list[str] = []
@@ -649,6 +766,14 @@ def evaluate_ruleset_drift(
         return _result(
             "manual_external_blocker",
             "protection_readability_unconfirmed",
+            blocker_kind="protection_observation_unavailable",
+        )
+
+    active = observed.get("active")
+    if type(active) is not bool:
+        return _result(
+            "manual_external_blocker",
+            "protection_active_state_unconfirmed",
             blocker_kind="protection_observation_unavailable",
         )
 
