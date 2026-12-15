@@ -31,6 +31,15 @@ from grype_scan import (
     inventory_summary,
     validate_database,
 )
+from policy_validation_primitives import (
+    PolicyValidationError,
+    assert_closed_gate_prerequisites,
+    require_bool,
+    require_hex_sha40,
+    require_immutable_ref,
+    require_nonbool_int,
+    require_nonempty_str,
+)
 from released_sbom import select_asset as select_release_sbom_asset
 from verify_receipt import ReceiptError, finite_float, matches, strict_pairs, timestamp
 
@@ -39,26 +48,9 @@ MAX_BYTES = 1024 * 1024
 SCHEMA = Path(__file__).resolve().parents[1] / "schemas/release-supply-chain-v1.schema.json"
 REPO_PATTERN = r"[A-Za-z0-9][A-Za-z0-9-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}"
 SOURCE_URI_PATTERN = rf"https://github\.com/{REPO_PATTERN}"
-COMMIT_PATTERN = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 SHA256_PATTERN = r"[0-9a-f]{64}"
 BUILDER_URI_PATTERN = r"https://[^\s]{1,512}"
 LOCAL_ACTION_PATTERN = r"\./[A-Za-z0-9_./-]{1,250}"
-MUTABLE_REFS = frozenset({"latest", "main", "master", "head", "stable", "current", "nightly", "edge"})
-GIT_REF_PREFIXES = frozenset({"heads", "tags", "pull", "remotes"})
-CONTENT_DIGEST_PIN_RE = re.compile(r"(?:sha256:(?P<sha256>[0-9a-f]{64})|sha512:(?P<sha512>[0-9a-f]{128}))")
-COMMIT_PIN_RE = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
-OCI_HOST_PORT_RE = re.compile(
-    r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?::(?P<port>[0-9]{1,5}))?"
-)
-HTTPS_HOST_PORT_RE = re.compile(
-    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*(?::(?P<port>[0-9]{1,5}))?"
-)
-OCI_SEGMENT_RE = re.compile(r"[a-z0-9]+(?:[._-][a-z0-9]+)*")
-OCI_TAG_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9._-]{0,127}")
-HTTPS_PATH_SEGMENT_RE = re.compile(r"[A-Za-z0-9._+-]+")
-REPO_OWNER_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,99}")
-REPO_NAME_RE = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}")
-REPO_SUBPATH_RE = re.compile(r"[A-Za-z0-9_.-]+")
 PR_TRIGGERS = frozenset({"pull_request", "pull_request_target"})
 DEFAULT_HOSTED_GATES = (
     "live_release_tag_and_build",
@@ -72,10 +64,6 @@ class SupplyChainError(ValueError):
     """Fixed reason code without untrusted contract or CLI content."""
 
 
-def _is_strict_int(value: object) -> bool:
-    return type(value) is int
-
-
 def _parse_timestamp(value: object) -> dt.datetime:
     try:
         return timestamp(value)
@@ -83,105 +71,24 @@ def _parse_timestamp(value: object) -> dt.datetime:
         raise SupplyChainError("invalid_timestamp") from None
 
 
-def _has_valid_port(port: str | None) -> bool:
-    return port is None or (port.isdigit() and 1 <= int(port) <= 65535)
-
-
-def _is_git_ref_like(parts: list[str]) -> bool:
-    return len(parts) >= 2 and parts[0] == "refs" and parts[1] in GIT_REF_PREFIXES
-
-
-def _is_valid_oci_target(target: str) -> bool:
-    last_slash = target.rfind("/")
-    colon_idx = target.rfind(":")
-    if colon_idx > last_slash:
-        name_part, tag = target[:colon_idx], target[colon_idx + 1 :]
-        if OCI_TAG_RE.fullmatch(tag) is None or tag.lower() in MUTABLE_REFS:
+def _is_valid_commit_sha(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    if len(value) == 40:
+        try:
+            require_hex_sha40(value, "source_sha", reject_all_zero=True)
+        except PolicyValidationError:
             return False
-    else:
-        name_part = target
-    parts = name_part.split("/")
-    if not parts or any(not part or part in (".", "..") for part in parts) or _is_git_ref_like(parts):
-        return False
-    if len(parts) >= 2 and ("." in parts[0] or ":" in parts[0] or parts[0] == "localhost"):
-        host_match = OCI_HOST_PORT_RE.fullmatch(parts[0])
-        if host_match is None or not _has_valid_port(host_match.group("port")):
-            return False
-        repo_parts = parts[1:]
-    else:
-        repo_parts = parts
-    return bool(repo_parts) and all(OCI_SEGMENT_RE.fullmatch(part) is not None for part in repo_parts)
-
-
-def _is_valid_https_target(target: str) -> bool:
-    url = target[len("git+") :] if target.startswith("git+https://") else target
-    if not url.startswith("https://"):
-        return False
-    rest = url[len("https://") :]
-    if "/" not in rest or "?" in rest or "#" in rest:
-        return False
-    host, path = rest.split("/", 1)
-    host_match = HTTPS_HOST_PORT_RE.fullmatch(host)
-    if host_match is None or not _has_valid_port(host_match.group("port")):
-        return False
-    segments = path.split("/")
-    return bool(segments) and all(
-        seg not in ("", ".", "..") and HTTPS_PATH_SEGMENT_RE.fullmatch(seg) is not None
-        for seg in segments
-    )
-
-
-def _is_valid_repo_target(target: str) -> bool:
-    parts = target.split("/")
-    if len(parts) < 2 or _is_git_ref_like(parts):
-        return False
-    if any(part in ("", ".", "..") for part in parts):
-        return False
-    if REPO_OWNER_RE.fullmatch(parts[0]) is None or REPO_NAME_RE.fullmatch(parts[1]) is None:
-        return False
-    return all(REPO_SUBPATH_RE.fullmatch(part) is not None for part in parts[2:])
+        return True
+    return matches(value, SHA256_PATTERN) and bool(value.strip("0"))
 
 
 def validate_immutable_toolchain_ref(ref: object) -> str:
     """Validate toolchain.immutable_ref against an explicit allowlist of immutable pin formats."""
-    if (
-        not isinstance(ref, str)
-        or not 1 <= len(ref) <= 512
-        or ref != ref.strip()
-        or not ref.isprintable()
-        or any(ch.isspace() for ch in ref)
-        or ref.count("@") != 1
-    ):
-        raise SupplyChainError("mutable_toolchain_reference")
-    target, pin = ref.split("@", 1)
-    if not target or not pin:
-        raise SupplyChainError("mutable_toolchain_reference")
-
-    digest_match = CONTENT_DIGEST_PIN_RE.fullmatch(pin)
-    if digest_match is not None:
-        digest_hex = digest_match.group("sha256") or digest_match.group("sha512")
-        if not digest_hex or not digest_hex.strip("0"):
-            raise SupplyChainError("mutable_toolchain_reference")
-        if target.startswith(("https://", "git+https://")):
-            if _is_valid_https_target(target):
-                return ref
-            raise SupplyChainError("mutable_toolchain_reference")
-        if _is_valid_oci_target(target):
-            return ref
-        raise SupplyChainError("mutable_toolchain_reference")
-
-    if COMMIT_PIN_RE.fullmatch(pin) is not None:
-        if not pin.strip("0"):
-            raise SupplyChainError("mutable_toolchain_reference")
-        if target.startswith(("https://", "git+https://")):
-            if _is_valid_https_target(target):
-                return ref
-            raise SupplyChainError("mutable_toolchain_reference")
-        if _is_valid_repo_target(target):
-            return ref
-        raise SupplyChainError("mutable_toolchain_reference")
-
-    raise SupplyChainError("mutable_toolchain_reference")
+    try:
+        return require_immutable_ref(ref, "toolchain.immutable_ref")
+    except PolicyValidationError:
+        raise SupplyChainError("mutable_toolchain_reference") from None
 
 
 def load_strict_json(raw: bytes) -> dict:
@@ -301,7 +208,11 @@ def check_pinned_action_references(action_refs: list[str] | tuple[str, ...]) -> 
         raise SupplyChainError("invalid_action_references")
     unpinned: list[str] = []
     for ref in action_refs:
-        if not isinstance(ref, str) or not ref or ref != ref.strip() or not ref.isprintable():
+        try:
+            require_nonempty_str(ref, "action_ref")
+        except PolicyValidationError:
+            raise SupplyChainError("invalid_action_references") from None
+        if ref != ref.strip() or not ref.isprintable():
             raise SupplyChainError("invalid_action_references")
         if matches(ref, LOCAL_ACTION_PATTERN):
             if ".." in Path(ref).parts:
@@ -328,8 +239,11 @@ def compare_reproducible_builds(
     ):
         raise SupplyChainError("invalid_reproducibility_evidence")
     notes = list(known_nondeterminism or [])
-    if any(not isinstance(note, str) or not note.strip() for note in notes):
-        raise SupplyChainError("invalid_reproducibility_evidence")
+    for note in notes:
+        try:
+            require_nonempty_str(note, "known_nondeterminism")
+        except PolicyValidationError:
+            raise SupplyChainError("invalid_reproducibility_evidence") from None
     unique = set(build_digests)
     if len(unique) == 1:
         return {
@@ -451,16 +365,16 @@ def check_publication_authorization(
 
 
 def _check_strict_integers(data: dict) -> None:
-    if not _is_strict_int(data.get("schema_version")):
-        raise SupplyChainError("schema_validation_failed")
-    for item in data["artifacts"]:
-        if not _is_strict_int(item["size_bytes"]):
-            raise SupplyChainError("schema_validation_failed")
-    if not _is_strict_int(data["sbom"]["identified_packages"]):
-        raise SupplyChainError("schema_validation_failed")
-    audit = data["dependency_audit"]
-    if not (_is_strict_int(audit["blocking_matches"]) and _is_strict_int(audit["total_matches"])):
-        raise SupplyChainError("schema_validation_failed")
+    try:
+        require_nonbool_int(data.get("schema_version"), "schema_version")
+        for item in data["artifacts"]:
+            require_nonbool_int(item["size_bytes"], "artifacts.size_bytes")
+        require_nonbool_int(data["sbom"]["identified_packages"], "sbom.identified_packages")
+        audit = data["dependency_audit"]
+        require_nonbool_int(audit["blocking_matches"], "dependency_audit.blocking_matches")
+        require_nonbool_int(audit["total_matches"], "dependency_audit.total_matches")
+    except PolicyValidationError:
+        raise SupplyChainError("schema_validation_failed") from None
 
 
 def _check_audit_consistency(audit: dict, now: dt.datetime) -> None:
@@ -497,16 +411,18 @@ def verify_release_contract(
     hosted_attestation_verified: bool = False,
 ) -> dict:
     """Validate an F05 release supply-chain contract against independently trusted context."""
+    try:
+        require_bool(hosted_attestation_verified, "hosted_attestation_verified")
+    except PolicyValidationError:
+        raise SupplyChainError("invalid_trusted_context") from None
     if (
         not matches(expected_digest, SHA256_PATTERN)
         or not matches(expected_repository, REPO_PATTERN)
         or not matches(expected_source_uri, SOURCE_URI_PATTERN)
-        or not matches(expected_source_sha, COMMIT_PATTERN)
-        or not expected_source_sha.strip("0")
+        or not _is_valid_commit_sha(expected_source_sha)
         or not isinstance(trusted_builder_ids, (list, tuple, set))
         or not trusted_builder_ids
         or any(not matches(b, BUILDER_URI_PATTERN) for b in trusted_builder_ids)
-        or type(hosted_attestation_verified) is not bool
     ):
         raise SupplyChainError("invalid_trusted_context")
     if (
@@ -584,18 +500,41 @@ def verify_release_contract(
         gate for gate in verification["hosted_gates_open"] if gate.strip()
     ]:
         raise SupplyChainError("missing_open_hosted_gates")
-    if verification["status"] == "pass" and (
-        not hosted_attestation_verified
-        or verification["mode"] != "hosted_attested"
-        or not provenance_result["provenance_verified"]
-        or provenance_result["signing_status"] != "verified_hosted"
-        or bool(verification["hosted_gates_open"])
-        or audit["outcome"] in ("blocked", "error")
-        or not pinning["all_actions_sha_pinned"]
-    ):
-        raise SupplyChainError("verification_status_mismatch")
-    if verification["mode"] == "hosted_attested" and not provenance_result["provenance_verified"]:
-        raise SupplyChainError("verification_status_mismatch")
+    if verification["status"] == "pass":
+        pass_gates = {
+            "hosted_attestation_verified": hosted_attestation_verified,
+            "verification_mode_hosted_attested": verification["mode"] == "hosted_attested",
+            "provenance_verified": provenance_result["provenance_verified"],
+            "signing_status_verified_hosted": provenance_result["signing_status"] == "verified_hosted",
+            "hosted_gates_closed": not bool(verification["hosted_gates_open"]),
+            "dependency_audit_clear": audit["outcome"] not in ("blocked", "error"),
+            "all_actions_sha_pinned": pinning["all_actions_sha_pinned"],
+        }
+        try:
+            assert_closed_gate_prerequisites(
+                pass_gates,
+                required_gates=(
+                    "hosted_attestation_verified",
+                    "verification_mode_hosted_attested",
+                    "provenance_verified",
+                    "signing_status_verified_hosted",
+                    "hosted_gates_closed",
+                    "dependency_audit_clear",
+                    "all_actions_sha_pinned",
+                ),
+                closed_statuses=(),
+            )
+        except PolicyValidationError:
+            raise SupplyChainError("verification_status_mismatch") from None
+    if verification["mode"] == "hosted_attested":
+        try:
+            assert_closed_gate_prerequisites(
+                provenance_result,
+                required_gates=("provenance_verified",),
+                closed_statuses=(),
+            )
+        except PolicyValidationError:
+            raise SupplyChainError("verification_status_mismatch") from None
 
     pub_result = check_publication_authorization(
         data["publication"],
@@ -661,7 +600,7 @@ def assemble_release_evidence(
     go_main_module: str = "",
 ) -> dict:
     """Assemble an offline v1 release supply-chain contract from concrete local files."""
-    if not matches(repository, REPO_PATTERN) or not matches(source_sha, COMMIT_PATTERN) or not source_sha.strip("0"):
+    if not matches(repository, REPO_PATTERN) or not _is_valid_commit_sha(source_sha):
         raise SupplyChainError("invalid_trusted_context")
     if not artifact_paths:
         raise SupplyChainError("artifact_unavailable")
