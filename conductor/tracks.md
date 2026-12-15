@@ -2,7 +2,7 @@
 
 ## Agent skill dependency updates (16 December 2026)
 
-- [~] **Versioned agent skill updates** — [Track](tracks/skill_dependency_updates_20261216/index.md).
+- [x] **Versioned agent skill updates** — [Track](tracks/skill_dependency_updates_20261216/index.md).
   Shared Renovate rules, coherent Conductor release/adaptation updates and a
   native APM pilot; consumer reception is distinct from whole-estate rollout.
 

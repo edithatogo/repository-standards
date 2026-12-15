@@ -1,6 +1,6 @@
 # Versioned agent skill updates
 
-Status: in progress. The owner authorized incorporating the assessed skill-update
+Status: implementation complete. The owner authorized incorporating the assessed skill-update
 recommendations into Conductor and implementing them on 16 December 2026.
 
 - [Specification](spec.md)
@@ -14,3 +14,5 @@ This track owns skill dependency installation and update coherence. It reuses
 Renovate and existing repository checks; it does not replace the separate
 Conductor execution or issue-management workflow work. Central source, shared
 preset reception, consumer reception and APM execution are recorded separately.
+The linked PRs are authoritative for protected merge and current receiving checks;
+this source completion record does not grant merge authority or replace those checks.
