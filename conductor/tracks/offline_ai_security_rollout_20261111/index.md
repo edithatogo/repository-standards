@@ -524,3 +524,9 @@ The normalized source digest is
 The old receipt rejected the tree. OpenGrep 2.0.0 matched all 20 reviewed
 spans on the same 131 targets. Seven negative controls rejected changes.
 Only the source digest changed. Publication remains on hold.
+
+The initial policy tests also exposed five failed identity checks under
+macOS Bash 3.2.57. A false standalone double-bracket comparison continued
+despite errexit. Explicitly reject a wrong repository, path or digest before
+emitting or using the policy revision. Keep the selector tied to these exact
+commands. Exercise a malformed digest even when the workflow ref matches it.

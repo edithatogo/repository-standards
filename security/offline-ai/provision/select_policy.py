@@ -37,9 +37,9 @@ EXPECTED_IDENTITY_STEP = (
     b"          expected_repo=edithatogo/repository-standards\n"
     b"          expected_file=.github/workflows/reusable-ai-sec-pipeline.yml\n"
     b'          expected_path="${expected_repo}/${expected_file}"\n'
-    b'          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]]\n'
-    b'          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]]\n'
-    b'          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]]\n'
+    b'          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]] || exit 2\n'
+    b'          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]] || exit 2\n'
+    b'          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2\n'
     b'          case "$WORKFLOW_REF" in\n'
     b'            "${expected_path}@${WORKFLOW_SHA}"|"${expected_path}@"|"${expected_path}") ;;\n'
     b"            *) exit 2 ;;\n"
@@ -69,7 +69,7 @@ EXPECTED_VERIFY_STEP = (
     b"        run: |\n"
     b"          set -euo pipefail\n"
     b"          LC_ALL=C\n"
-    b'          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]\n'
+    b'          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2\n'
     b'          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
     b'          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"\n'
 )
@@ -78,7 +78,7 @@ EXPECTED_CONTAINER_PREAMBLE = (
     b"        run: |\n"
     b"          set -euo pipefail\n"
     b"          LC_ALL=C\n"
-    b'          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]\n'
+    b'          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2\n'
     b'          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
 )
 
