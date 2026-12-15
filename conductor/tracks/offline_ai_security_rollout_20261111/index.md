@@ -483,3 +483,17 @@ blocked all 20. Seven negative controls rejected mismatched source, targets
 and rules, missing, duplicated and additional results, and scanner errors.
 Keep earlier consumers pinned. Receive the policy and verify its permanent
 source before the Workbench caller advances. No release or deployment.
+
+## Workbench PRs 139 through 144 and 150 on 15 December 2026
+
+The combined candidate 8043040d99e357d022cccc79e974352683473e4e integrates support guidance, the read-only observer,
+builder, dependency updates and the Dictate engineering archive after #148.
+Deployment acceptance remains open. The archive-only proposal in #474 and
+the #476 receipt are both superseded for this candidate. Its normalized source
+fingerprint is 420d8aaeeb05235a7afa1085efb0b45b5e1da047d0e2307fbb1639a69fbcaa71.
+Strict OpenGrep 2.0.0 checked the same 131 targets. All 20 reviewed flows
+matched their original code spans, locations and rules. The previous receipt
+blocked all 20. Seven negative controls rejected mismatched source, targets
+and rules, missing, duplicated and additional results, and scanner errors.
+Keep earlier consumers pinned. Receive the policy and verify its permanent
+source before the Workbench caller advances. No release or deployment.
