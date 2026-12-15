@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "repository": "owner/example",
+  "release_tag": "v1.2.3",
+  "archetype": "python_wheel",
+  "source": {
+    "repository_uri": "https://github.com/owner/example",
+    "commit_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ref": "refs/tags/v1.2.3"
+  },
+  "toolchain": {
+    "immutable_ref": "python:3.15.2@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "lockfile_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "components": [
+      {
+        "name": "python",
+        "version": "3.15.2",
+        "digest_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "name": "example-1.2.3-py3-none-any.whl",
+      "kind": "python_wheel",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "size_bytes": 4096
+    }
+  ],
+  "sbom": {
+    "format": "cyclonedx",
+    "filename": "example-1.2.3.cdx.json",
+    "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+    "identified_packages": 12,
+    "claim_boundary": "resolved build inventory; not runtime completeness or reachability"
+  },
+  "dependency_audit": {
+    "scanner": "grype",
+    "scanner_version": "0.122.1",
+    "mode": "enforce",
+    "severity_cutoff": "critical",
+    "outcome": "pass",
+    "blocking_matches": 0,
+    "total_matches": 0,
+    "database_built_at": "2026-12-14T12:00:00Z",
+    "database_age_hours": 12.0,
+    "report_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+  },
+  "provenance": {
+    "predicate_type": "https://slsa.dev/provenance/v1",
+    "builder_id": "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml",
+    "source_uri": "https://github.com/owner/example",
+    "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "subject_digests": [
+      {
+        "name": "example-1.2.3-py3-none-any.whl",
+        "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    ],
+    "signing_status": "unverified_offline",
+    "slsa_level_claim": "none",
+    "trust_not_before": "2026-12-01T00:00:00Z",
+    "trust_not_after": "2026-12-31T23:59:59Z",
+    "trust_revoked": false
+  },
+  "reproducibility": {
+    "status": "reproducible",
+    "build_digests": [
+      "4444444444444444444444444444444444444444444444444444444444444444",
+      "4444444444444444444444444444444444444444444444444444444444444444"
+    ],
+    "known_nondeterminism": []
+  },
+  "publication": {
+    "stage_separated_from_validation": true,
+    "trigger_event": "release",
+    "explicit_authorization": true,
+    "authorizer_role": "repository_owner",
+    "target_channel": "pypi",
+    "dry_run": true,
+    "publish_authorized": false
+  },
+  "rollback": {
+    "strategy": "yank_and_republish_patch",
+    "instructions": [
+      "Yank affected wheel version 1.2.3 on PyPI without deleting git tag history.",
+      "Publish patched version 1.2.4 from a clean verified commit."
+    ],
+    "yank_or_revoke_supported": true
+  },
+  "pinned_actions_monitoring": {
+    "all_actions_sha_pinned": true,
+    "dependency_freshness_checked_at": "2026-12-15T00:00:00Z",
+    "unpinned_references": []
+  },
+  "verification": {
+    "mode": "offline_contract_only",
+    "status": "held",
+    "verified_at": "2026-12-15T00:00:00Z",
+    "claim_boundary": "offline contract and digest consistency only; hosted OIDC/Sigstore attestation and live release rescan remain open",
+    "hosted_gates_open": [
+      "live_release_tag_and_build",
+      "hosted_sigstore_oidc_attestation",
+      "hosted_grype_release_rescan",
+      "downstream_canary_verification"
+    ]
+  }
+}

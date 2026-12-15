@@ -1,7 +1,7 @@
 # Fresh inventory and evidence-grade conformance
 
-Status: **F01 source accepted; live credential gate still blocked**.
-Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-07.
+Status: **F01 source accepted; 2-repo live credential verified, full-estate scope open**.
+Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-15.
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -81,3 +81,20 @@ Published [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overvi
 - [9 December Rare Venomics assurance and classification reconciliation](rare-venomics-assurance-20261209.md)
 
 - [12 December Rare Venomics Renovate receiving](rare-venomics-renovate-20261212.md)
+
+## Live bounded-scope execution checkpoint — 15 December 2026
+
+Scheduled `estate-conformance.yml` run
+[49238933169](https://github.com/edithatogo/repository-standards/actions/runs/49238933169)
+(`2026-12-14T07:52:20Z`, source `6faa4ea62a`) passed all three jobs
+(`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
+`publish-aggregate` `151482590317`), produced artifact
+`estate-evidence-49238933169-1` (`16727834019`), and updated
+[#16](https://github.com/edithatogo/repository-standards/issues/16) to 2 observed
+owned repositories (`protection: 2 pass`; `current_ci: 0 pass / 1 fail / 1 unknown`).
+
+This supersedes the earlier `estate_credential_unavailable` blocker (runs
+`43551271365`, `46426817332`, `47585555759`, and `47720842859`): a 2-repository
+authenticated credential is live. Full-estate owned-repository scope, independent
+artifact attestation verification, `lifecycle_lineage_native_canary_verified`
+(`false`), and track completion/archival remain open.

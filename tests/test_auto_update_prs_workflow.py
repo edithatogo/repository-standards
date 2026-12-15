@@ -162,7 +162,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='auto-update-prs-test-') as directory:
             root = Path(directory)
             stub = root / 'gh'
-            stub.write_text(f'#!{sys.executable}\n' + GH_STUB)
+            stub.write_text(f'#!{sys.executable} -SB\n' + GH_STUB)
             stub.chmod(0o700)
             pause = root / 'sleep'
             pause.write_text('#!/bin/sh\nexit 0\n')
