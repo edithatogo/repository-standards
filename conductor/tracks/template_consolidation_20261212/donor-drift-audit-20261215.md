@@ -1,3 +1,10 @@
+> Historical audit captured before paper PR #39 was repaired and received, and
+> before this continuation reconciled the latest owner instructions. Current
+> reception and consumer evidence is in [receiving-reconciliation.md](receiving-reconciliation.md).
+> Preserve the project-page donor's public fork relationship. The earlier
+> detachment proposal below is superseded; no detachment, visibility change,
+> archival or deletion is authorized in this chat.
+
 # Public donor drift audit — 15 December 2026
 
 Observed 15 December 2026 (UTC) via unauthenticated public GitHub REST API
