@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+"""Unit tests for scripts/sync_conductor_views.py."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+
+import sync_conductor_views as scv
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _write_track(
+    conductor_dir: Path,
+    track_id: str,
+    metadata: dict | str | None,
+    *,
+    heading: str | None = None,
+    plan_text: str | None = None,
+    extra_files: dict[str, str] | None = None,
+) -> Path:
+    track_dir = conductor_dir / "tracks" / track_id
+    track_dir.mkdir(parents=True, exist_ok=True)
+    if heading is not None:
+        (track_dir / "index.md").write_text(f"# {heading}\n\nSummary.\n", encoding="utf-8")
+    if plan_text is not None:
+        (track_dir / "plan.md").write_text(plan_text, encoding="utf-8")
+    if extra_files:
+        for rel, body in extra_files.items():
+            target = track_dir / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(body, encoding="utf-8")
+    if metadata is not None:
+        if isinstance(metadata, str):
+            (track_dir / "metadata.json").write_text(metadata, encoding="utf-8")
+        else:
+            (track_dir / "metadata.json").write_text(
+                json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+            )
+    return track_dir
+
+
+class TestSyncConductorViews(unittest.TestCase):
+    def _build_clean_fixture(self, root: Path) -> Path:
+        conductor = root / "conductor"
+        (conductor / "tracks").mkdir(parents=True)
+        (conductor / "merge-note.md").write_text("# Reconciliation\n", encoding="utf-8")
+
+        _write_track(
+            conductor,
+            "frontier_01_alpha_20261113",
+            {
+                "track_id": "frontier_01_alpha_20261113",
+                "type": "reconciliation",
+                "priority": "P0",
+                "status": "in_progress",
+                "created_at": "2026-11-13",
+                "updated_at": "2026-12-15",
+                "dependencies": [],
+                "implementation_complete": False,
+                "hosted_canary_verified": False,
+                "estate_rollout_verified": False,
+                "frontier_certified": False,
+                "reconciliation_record": "../../merge-note.md",
+                "blockers": [{"id": "B1", "state": "open"}],
+            },
+            heading="Alpha inventory",
+            plan_text="- [x] Step 1\n- [ ] Step 2\n",
+        )
+        _write_track(
+            conductor,
+            "frontier_05_release_20261113",
+            {
+                "track_id": "frontier_05_release_20261113",
+                "type": "supply-chain",
+                "priority": "P1",
+                "status": "new",
+                "created_at": "2026-11-13",
+                "updated_at": "2026-12-15",
+                "dependencies": ["frontier_01_alpha_20261113"],
+                "implementation_complete": False,
+                "hosted_canary_verified": False,
+                "estate_rollout_verified": False,
+                "frontier_certified": False,
+                "open_external_gates": ["gate_a", "gate_b"],
+            },
+            heading="Release supply chain",
+            plan_text="- [ ] Step 1\n",
+        )
+        _write_track(
+            conductor,
+            "active_policy_20261110",
+            {
+                "track_id": "active_policy_20261110",
+                "type": "policy",
+                "status": "completed",
+                "created_at": "2026-11-10",
+                "updated_at": "2026-12-01",
+                "plan_tasks_completed": 2,
+                "plan_tasks_total": 2,
+            },
+            heading="Completed policy track",
+            plan_text="- [x] Done 1\n- [X] Done 2\n",
+        )
+        _write_track(
+            conductor,
+            "blocked_rollout_20261120",
+            {
+                "track_id": "blocked_rollout_20261120",
+                "type": "security",
+                "status": "blocked",
+                "created_at": "2026-11-20",
+                "updated_at": "2026-12-10",
+            },
+            heading="Blocked rollout",
+        )
+
+        # Mix single-line and multi-line checkbox bullets as in real conductor/tracks.md
+        (conductor / "tracks.md").write_text(
+            "# Tracks\n\n"
+            "- [~] **P0 Alpha inventory** — [Track](tracks/frontier_01_alpha_20261113/index.md).\n"
+            "- [ ] **P1 Release supply chain** — [Track](tracks/frontier_05_release_20261113/index.md).\n"
+            "- [x] **Completed policy track**\n"
+            "  [Track](tracks/active_policy_20261110/index.md)\n"
+            "- [!] **Blocked rollout** — [Track](tracks/blocked_rollout_20261120/index.md).\n",
+            encoding="utf-8",
+        )
+        return conductor
+
+    def test_clean_check_and_json_report_determinism(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = self._build_clean_fixture(root)
+
+            out1 = io.StringIO()
+            with redirect_stdout(out1):
+                rc1 = scv.main(["--conductor-dir", str(conductor), "--check", "--format", "json"])
+            self.assertEqual(rc1, 0)
+            payload1 = json.loads(out1.getvalue())
+            self.assertTrue(payload1["ok"])
+            self.assertTrue(payload1["metadata_ok"])
+            self.assertEqual(payload1["authority"]["write_authorized"], False)
+            self.assertEqual(payload1["authority"]["live_gate_evaluated"], False)
+            self.assertEqual(payload1["summary"]["total_tracks"], 4)
+            self.assertEqual(payload1["summary"]["frontier_tracks"], 2)
+            self.assertEqual(payload1["summary"]["total_findings"], 0)
+
+            # Frontier tracks sorted first by F-number
+            ids = [t["track_id"] for t in payload1["tracks"]]
+            self.assertEqual(ids[:2], ["frontier_01_alpha_20261113", "frontier_05_release_20261113"])
+            self.assertEqual(payload1["tracks"][0]["frontier_code"], "F01")
+            self.assertEqual(payload1["tracks"][0]["open_gates_count"], 1)
+            self.assertEqual(payload1["tracks"][1]["frontier_code"], "F05")
+            self.assertEqual(payload1["tracks"][1]["open_gates_count"], 2)
+            self.assertIn("merge-note.md", payload1["tracks"][0]["linked_artifacts"])
+
+            out2 = io.StringIO()
+            with redirect_stdout(out2):
+                rc2 = scv.main(["--conductor-dir", str(conductor), "--report", "--format", "json"])
+            self.assertEqual(rc2, 0)
+            self.assertEqual(out1.getvalue(), out2.getvalue())
+
+            out_md = io.StringIO()
+            with redirect_stdout(out_md):
+                rc_md = scv.main(["--conductor-dir", str(conductor), "--report", "--format", "markdown"])
+            self.assertEqual(rc_md, 0)
+            self.assertIn("| F01 | `frontier_01_alpha_20261113` |", out_md.getvalue())
+            self.assertIn("| F05 | `frontier_05_release_20261113` |", out_md.getvalue())
+
+    def test_status_drift_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = self._build_clean_fixture(root)
+            # Introduce real-world F05 drift: metadata says in_progress, tracks.md has [ ]
+            f05_meta = conductor / "tracks" / "frontier_05_release_20261113" / "metadata.json"
+            data = json.loads(f05_meta.read_text(encoding="utf-8"))
+            data["status"] = "in_progress"
+            f05_meta.write_text(json.dumps(data), encoding="utf-8")
+
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = scv.main(["--conductor-dir", str(conductor), "--check", "--format", "json"])
+            self.assertEqual(rc, 2)
+            report = json.loads(out.getvalue())
+            self.assertFalse(report["ok"])
+            self.assertTrue(report["metadata_ok"])
+            codes = [(f["code"], f["track_id"]) for f in report["findings"]]
+            self.assertIn(("status_drift", "frontier_05_release_20261113"), codes)
+
+    def test_missing_and_unparseable_metadata_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = self._build_clean_fixture(root)
+            _write_track(conductor, "missing_meta_20261201", None, heading="Missing meta")
+            _write_track(conductor, "bad_json_20261201", "{not valid json", heading="Bad JSON")
+            _write_track(
+                conductor,
+                "dup_key_20261201",
+                '{"track_id":"dup_key_20261201","status":"new","status":"in_progress"}',
+            )
+            _write_track(
+                conductor,
+                "nan_json_20261201",
+                '{"track_id":"nan_json_20261201","status":"new","score":NaN}',
+            )
+
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc_check = scv.main(["--conductor-dir", str(conductor), "--check", "--format", "json"])
+            self.assertEqual(rc_check, 2)
+            report = json.loads(out.getvalue())
+            self.assertFalse(report["metadata_ok"])
+            found = {(f["code"], f["track_id"]) for f in report["findings"]}
+            self.assertIn(("missing_metadata", "missing_meta_20261201"), found)
+            self.assertIn(("malformed_metadata", "bad_json_20261201"), found)
+            self.assertIn(("malformed_metadata", "dup_key_20261201"), found)
+            self.assertIn(("malformed_metadata", "nan_json_20261201"), found)
+
+            # --report also exits 2 when metadata is missing/malformed
+            out_rep = io.StringIO()
+            with redirect_stdout(out_rep):
+                rc_rep = scv.main(["--conductor-dir", str(conductor), "--report", "--format", "json"])
+            self.assertEqual(rc_rep, 2)
+
+            # --render refuses to render or write when metadata is missing/malformed
+            tracks_before = (conductor / "tracks.md").read_bytes()
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc_ren = scv.main(["--conductor-dir", str(conductor), "--render", "--write"])
+            self.assertEqual(rc_ren, 2)
+            self.assertEqual((conductor / "tracks.md").read_bytes(), tracks_before)
+
+    def test_rejects_booleans_for_ints_and_ints_for_bools(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = root / "conductor"
+            (conductor / "tracks").mkdir(parents=True)
+            _write_track(
+                conductor,
+                "bool_as_int_20261201",
+                {
+                    "track_id": "bool_as_int_20261201",
+                    "status": "in_progress",
+                    "created_at": "2026-12-01",
+                    "updated_at": "2026-12-02",
+                    "plan_tasks_completed": True,
+                    "plan_tasks_total": False,
+                    "related_issues": [True],
+                    "implementation_complete": 1,
+                    "source_candidate_receipt": {"pull_request": True},
+                },
+            )
+            result = scv.audit_conductor(conductor, use_tracks_md=False)
+            self.assertFalse(result.ok)
+            self.assertFalse(result.metadata_ok)
+            messages = [f.message for f in result.findings if f.code == "malformed_metadata"]
+            joined = "\n".join(messages)
+            self.assertIn("plan_tasks_completed", joined)
+            self.assertIn("plan_tasks_total", joined)
+            self.assertIn("related_issues", joined)
+            self.assertIn("implementation_complete", joined)
+            self.assertIn("pull_request", joined)
+
+    def test_rejects_bad_timestamps_task_counts_and_completed_open_tasks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = root / "conductor"
+            (conductor / "tracks").mkdir(parents=True)
+            _write_track(
+                conductor,
+                "bad_dates_20261201",
+                {
+                    "track_id": "wrong_id_name",
+                    "status": "unknown_state",
+                    "created_at": "2026-12-10",
+                    "updated_at": "2026-12-01",
+                    "plan_tasks_completed": 5,
+                    "plan_tasks_total": 3,
+                    "dependencies": ["bad_dates_20261201", "nonexistent_track"],
+                },
+            )
+            _write_track(
+                conductor,
+                "premature_done_20261201",
+                {
+                    "track_id": "premature_done_20261201",
+                    "status": "completed",
+                    "created_at": "2026-12-01",
+                    "updated_at": "2026-12-02",
+                },
+                plan_text="- [x] Done\n- [ ] Still open\n",
+            )
+            result = scv.audit_conductor(conductor, use_tracks_md=False)
+            self.assertFalse(result.ok)
+            codes = {(f.code, f.track_id) for f in result.findings}
+            self.assertIn(("malformed_metadata", "bad_dates_20261201"), codes)
+            self.assertIn(("dangling_dependency", "bad_dates_20261201"), codes)
+            self.assertIn(("completed_with_open_plan_tasks", "premature_done_20261201"), codes)
+
+    def test_rejects_path_traversal_and_symlinks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            outside = root / "outside.txt"
+            outside.write_text("secret", encoding="utf-8")
+            conductor = root / "conductor"
+            (conductor / "tracks").mkdir(parents=True)
+
+            # Traversal in *_record and in source_candidate_receipt.artifacts
+            _write_track(
+                conductor,
+                "escape_track_20261201",
+                {
+                    "track_id": "escape_track_20261201",
+                    "status": "in_progress",
+                    "created_at": "2026-12-01",
+                    "acceptance_record": "../../../outside.txt",
+                    "source_candidate_receipt": {
+                        "artifacts": ["../outside.txt"],
+                    },
+                },
+            )
+            # Symlink track directory
+            sym_dir = conductor / "tracks" / "symlink_track_20261201"
+            os.symlink(outside.parent, sym_dir)
+
+            # Unsafe link inside tracks.md
+            (conductor / "tracks.md").write_text(
+                "# Tracks\n\n"
+                "- [~] **Escape** — [Track](tracks/escape_track_20261201/../../outside.txt).\n"
+                "- [~] **Orphan** — [Track](tracks/ghost_track_20261201/index.md).\n",
+                encoding="utf-8",
+            )
+            result = scv.audit_conductor(conductor, repo_root=root)
+            self.assertFalse(result.ok)
+            codes = {f.code for f in result.findings}
+            self.assertIn("unsafe_path", codes)
+            self.assertIn("orphan_tracks_md_entry", codes)
+
+    def test_render_does_not_overwrite_without_write_and_round_trips_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = self._build_clean_fixture(root)
+            tracks_md = conductor / "tracks.md"
+            # Introduce drift in tracks.md
+            tracks_md.write_text("# Stale tracks\n\n- [ ] **Old** — [Track](tracks/frontier_01_alpha_20261113/index.md).\n", encoding="utf-8")
+            stale_bytes = tracks_md.read_bytes()
+
+            # --render without --write MUST NOT overwrite tracks.md
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = scv.main(["--conductor-dir", str(conductor), "--render"])
+            self.assertEqual(rc, 0)
+            self.assertEqual(tracks_md.read_bytes(), stale_bytes)
+            self.assertIn("tracks/frontier_01_alpha_20261113/index.md", out.getvalue())
+
+            # --write without --render is rejected
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc_bad = scv.main(["--conductor-dir", str(conductor), "--check", "--write"])
+            self.assertEqual(rc_bad, 2)
+            self.assertEqual(tracks_md.read_bytes(), stale_bytes)
+
+            # --render --output without --write is rejected
+            err2 = io.StringIO()
+            with redirect_stderr(err2):
+                rc_bad2 = scv.main([
+                    "--conductor-dir", str(conductor), "--render", "--output", str(root / "out.md")
+                ])
+            self.assertEqual(rc_bad2, 2)
+            self.assertFalse((root / "out.md").exists())
+
+            # --render --write updates tracks.md deterministically and passes --check
+            out_w1 = io.StringIO()
+            with redirect_stdout(out_w1):
+                rc_w1 = scv.main(["--conductor-dir", str(conductor), "--render", "--write"])
+            self.assertEqual(rc_w1, 0)
+            written1 = tracks_md.read_bytes()
+            self.assertNotEqual(written1, stale_bytes)
+
+            # Round-trip --check passes cleanly with 0 findings
+            out_chk = io.StringIO()
+            with redirect_stdout(out_chk):
+                rc_chk = scv.main(["--conductor-dir", str(conductor), "--check", "--format", "json"])
+            self.assertEqual(rc_chk, 0)
+            self.assertTrue(json.loads(out_chk.getvalue())["ok"])
+
+            # Idempotent second render produces identical bytes
+            out_w2 = io.StringIO()
+            with redirect_stdout(out_w2):
+                rc_w2 = scv.main(["--conductor-dir", str(conductor), "--render", "--write"])
+            self.assertEqual(rc_w2, 0)
+            self.assertEqual(tracks_md.read_bytes(), written1)
+
+    def test_optional_tracks_md_modes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = self._build_clean_fixture(root)
+            (conductor / "tracks.md").unlink()
+
+            # Absent default tracks.md works cleanly when auditing metadata.json
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = scv.main(["--conductor-dir", str(conductor), "--check", "--format", "json"])
+            self.assertEqual(rc, 0)
+            payload = json.loads(out.getvalue())
+            self.assertFalse(payload["tracks_md_present"])
+            self.assertTrue(payload["ok"])
+
+            # Explicit --tracks-md pointing to missing file fails closed
+            err = io.StringIO()
+            with redirect_stderr(err):
+                rc_miss = scv.main([
+                    "--conductor-dir", str(conductor),
+                    "--tracks-md", str(conductor / "missing.md"),
+                    "--check",
+                ])
+            self.assertEqual(rc_miss, 2)
+
+    def test_live_repository_conductor_readonly_inspection(self) -> None:
+        conductor_dir = REPO_ROOT / "conductor"
+        tracks_md = conductor_dir / "tracks.md"
+        before_sha = hashlib.sha256(tracks_md.read_bytes()).hexdigest()
+
+        result = scv.audit_conductor(conductor_dir, repo_root=REPO_ROOT)
+        frontier_codes = {t.frontier_code for t in result.tracks if t.frontier_code is not None}
+        self.assertEqual(frontier_codes, {"F01", "F02", "F03", "F04", "F05", "F06", "F07"})
+
+        # All present metadata.json files on main must parse without schema false positives
+        malformed = [f for f in result.findings if f.code == "malformed_metadata"]
+        self.assertEqual(malformed, [], f"unexpected malformed metadata on main: {malformed}")
+
+        # CLI --check exit code must match audit status and never mutate tracks.md
+        out = io.StringIO()
+        with redirect_stdout(out):
+            rc = scv.main(["--root", str(REPO_ROOT), "--check", "--format", "json"])
+        self.assertEqual(rc, 0 if result.ok else 2)
+        payload = json.loads(out.getvalue())
+        self.assertEqual(payload["authority"], scv.AUTHORITY_READONLY)
+        self.assertEqual(payload["summary"]["frontier_tracks"], 7)
+
+        after_sha = hashlib.sha256(tracks_md.read_bytes()).hexdigest()
+        self.assertEqual(before_sha, after_sha)
+
+
+if __name__ == "__main__":
+    unittest.main()
