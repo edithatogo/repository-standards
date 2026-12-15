@@ -151,6 +151,21 @@ F03 remote stale-OID proof, F04 actual consumer execution, F05 release
 and F06 model/provider qualification remain held as previously
 recorded. All seven operational frontier gates remain open.
 
+### Metadata and plan reconciliation checkpoint — 15 December 2026
+
+Reconciled Conductor track metadata and plans against observed repository and
+hosted evidence at base `a4622db` without archiving any track or marking any
+unpassed external or hosted gate complete:
+
+| Track | Reconciled state (2026-12-15) | Remaining open gates |
+| --- | --- | --- |
+| F01 | Scheduled `estate-conformance.yml` run [49238933169](https://github.com/edithatogo/repository-standards/actions/runs/49238933169) (`2026-12-14T07:52:20Z`, `6faa4ea62a`) passed all 3 jobs (`151480458649`, `151481591957`, `151482590317`; artifact `estate-evidence-49238933169-1` id `16727834019`), updating [#16](https://github.com/edithatogo/repository-standards/issues/16) to 2 observed owned repositories (`protection: 2 pass`, `current_ci: 0 pass / 1 fail / 1 unknown`); `estate_credential_unavailable` is superseded by this live 2-repo credential | Full-estate owned-repository credential scope, independent attestation verification, `lifecycle_lineage_native_canary_verified` (`false`), and track completion |
+| F02 | Reconciled PR `#356` (`c7b12a8`) alongside PR `#343` (`3302b98`) in `metadata.json` and added explicit deliverable/acceptance checkboxes to `plan.md` (Deliverable 6 offline source only) | Deliverables 1–5 unbuilt; live lifecycle admission, canary enforcement, and write-authority gates open |
+| F03 / F04 | Reconciled stale `2026-11-30` `metadata.json` timestamps with merged source increments (`F03` through `e5575a1` / PR `#441` on `2026-12-13`; `F04` through `c691926` / PR `#425` on `2026-12-12`) | Hosted continuation qualification, remote stale-OID proof, writer activation (`F03`), and consumer/artifact acceptance (`F04`) remain open |
+| F06 | Added explicit unchecked track-level gates to `plan.md` alongside the 9 completed 15 December `#458`/`#451` sub-increment checkboxes (`metadata.json` remains `implementation_complete: false`) | Open [#460](https://github.com/edithatogo/repository-standards/issues/460), 14/14 model roles on `hold_missing_admission`, deliverables 1–5, and System One D02–D10 gates |
+| Privacy & secrets | Reconciled `metadata.json` to Python `3.15.2`, release tag `privacy-secrets/v2026.12.12-py3152` (`1b455b4`), and PR `#463` (`1de3e2d`; 290 reviewed secret / 225 reviewed privacy findings) while preserving the `2026-11-10` 303-repo baseline required by `estate_evidence.py::baselines` | Estate-wide consumer deployment, default-branch pin verification, and execution verification remain open |
+| Bounded execution & Merkle lineage | Reconciled `metadata.json` status from `new` to `in_progress` to align with `- [~]` below and merged PR `#202` (`b99a2cd`) synthetic source candidates (0/5 `plan.md` items complete) | All 5 `plan.md` deliverables (`B01`–`B03`), central policy completion, and consumer runtime acceptance remain open |
+
 ## Existing tracks (retained)
 
 - [~] **Scientific ecosystem alignment: ownership, dependencies and build qualification**

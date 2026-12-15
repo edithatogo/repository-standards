@@ -42,3 +42,16 @@ Do not post a token in a PR, issue, chat, source file or command log.
 
 See [the acceptance record](acceptance-20261114.md) for the criterion mapping.
 Track-level completion, hosted live canary, estate and frontier flags remain false.
+
+## 15 December 2026 reconciliation
+
+The 2026-11-14 `estate_credential_unavailable` observation above remains historical
+evidence. Scheduled `estate-conformance.yml` run `49238933169`
+(`2026-12-14T07:52:20Z`, `sha=6faa4ea62a`) subsequently passed all three jobs
+(`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
+`publish-aggregate` `151482590317`; artifact `estate-evidence-49238933169-1` id
+`16727834019`), updating Issue `#16` to 2 observed owned repositories
+(`protection: 2 pass`; `current_ci: 0 pass / 1 fail / 1 unknown`). A 2-repository
+authenticated credential is live, while full-estate scope, independent attestation
+verification, `lifecycle_lineage_native_canary_verified` (`false`), and track-level
+completion flags remain open (`false`).
