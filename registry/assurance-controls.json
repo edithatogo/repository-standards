@@ -11,7 +11,8 @@
     "slsa_verification": {
       "status": "implemented_as_reusable_workflow",
       "scope": "repositories_with_published_artifacts",
-      "evidence": ".github/workflows/slsa-verification.yml"
+      "evidence": "managed-files/templates/slsa-verification.yml",
+      "attestation_workflow": ".github/workflows/supply-chain-evidence.yml"
     },
     "best_practices_badge": {
       "status": "pilot_gated",
@@ -27,12 +28,14 @@
       "status": "shared_action_verified_rollout_in_progress",
       "scope": "all_owned_active_repositories_including_forks",
       "evidence": ".github/actions/privacy-secrets/action.yml",
-      "implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
-      "source_pull_request": 122,
+      "implementation_commit": "61bb1a8d74bf58400111444bc1eb70162d83ee24",
+      "source_pull_request": 437,
       "coverage": "Gitleaks submitted/all-reachable secret history; Presidio selected committed text and six identifier types",
       "exclusions": "archived or inaccessible repositories remain explicit; unsupported file formats are reported",
       "acceptance": "workflow deployment, required-branch gating and scan execution are distinct",
-      "managed_consumer_commit": "5fd6efc1953ad18ff01a29e3da7597387253f114",
+      "managed_consumer_commit": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+      "initial_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+      "qualification_evidence": "conductor/tracks/template_consolidation_20261212/privacy-review-qualification.json",
       "rollout_evidence": "conductor/tracks/privacy_secrets_rollout_20261110/rollout-status.md"
     }
   },

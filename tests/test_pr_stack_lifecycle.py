@@ -3,7 +3,10 @@
 import copy
 import unittest
 
-import test_merge_conflict_candidate as native
+try:
+    import test_merge_conflict_candidate as native
+except ModuleNotFoundError:
+    from tests import test_merge_conflict_candidate as native
 from pr_stack_lifecycle import plan_stack_lifecycle
 
 POLICY = 'a' * 64
