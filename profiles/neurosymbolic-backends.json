@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-12-14",
+  "reviewed_on": "2026-12-15",
   "policy_status": "assessment-not-qualification",
   "default_provider": "existing-qualified-domain-engine",
   "universal_backend": false,
@@ -126,14 +126,14 @@
       "name": "Lemmalog",
       "repo": "JordyZomer/lemmalog",
       "licence": "MIT",
-      "status": "rejected-default-incremental-provenance-authority",
+      "status": "rejected-incremental-and-full-recompute-source-receipts",
       "formalism": "Stratified semi-naive Datalog with customizable annotation carrier; default confidence product/max and source-id sets; temporal columns and scoped recomputation.",
       "neural": "Extractor/embedding integration is separate from inference. Cargo mcp is JSON transport; llm adds real model calls. Default confidence arithmetic is not autodiff or calibrated probability.",
       "rust": "Rust library, MIT; native isolated build with default features disabled compiled no transitive crate. MCP and LLM features remained off. Cargo version 0.2.0; compiled size and workload latency not measured.",
       "missing": "Default Annotation::negate is explicitly negation-as-absence; missing input is not a native Undetermined clinical judgment.",
-      "provenance": "Four synthetic source-freshness assertions failed: descendant source sets and why() trees retained withdrawn/replaced sources or omitted new sources. Witness storage is capped; confidence and aggregate annotations remain unqualified.",
-      "updates": "Boolean retraction passed selected fixtures. Explicit invalidate_derived() then run() refreshed receipts in selected mitigation fixtures only; broader full-recompute and incremental update qualification remains open.",
-      "recommendation": "Reject default incremental provenance as the source-receipt or claim-invalidation authority. A separate full-recompute experiment requires an authoritative external source ledger, complete invalidation triggers and broader conformance; no consumer engine is admitted.",
+      "provenance": "Original incremental experiment: four stale/incomplete descendant source-receipt failures. Separate fresh-rebuild experiment: two incomplete recursive source-union failures out of four tests, including an acyclic unequal-path graph. Reachable-pair keys matched; relabeling a graph changed source completeness. Witness storage is capped; confidence and aggregate annotations remain unqualified.",
+      "updates": "Boolean retraction passed selected original fixtures. Explicit invalidation repaired those flat receipt fixtures only. A separate complete-snapshot rebuild and repeated invalidate_derived()/run() both retained incomplete recursive source unions. General complete source-attribution authority is rejected at this pin.",
+      "recommendation": "Retain existing domain provenance. Reject the inspected default incremental and full-recompute profiles for complete recursive source attribution. A changed upstream revision must pass both preserved experiments before broader qualification; no consumer engine is admitted. Boolean or nonrecursive uses require their own demonstrated contract and are not universally rejected.",
       "sources": [
         "Cargo.toml",
         "LICENSE",
@@ -154,7 +154,8 @@
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/src/semantics.rs",
         "https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/README.md"
       ],
-      "experiment_receipt": "experiments/lemmalog-conformance/receipt.json"
+      "experiment_receipt": "experiments/lemmalog-conformance/receipt.json",
+      "recompute_experiment_receipt": "experiments/lemmalog-recompute-conformance/receipt.json"
     },
     {
       "id": "stateset-nsr",
@@ -422,6 +423,7 @@
     }
   ],
   "build_scope": [
-    "lemmalog_bounded_native_conformance_only"
+    "lemmalog_bounded_native_conformance_only",
+    "lemmalog_fresh_rebuild_recursive_source_conformance_only"
   ]
 }

@@ -1,0 +1,416 @@
+{
+  "comparison": {
+    "all_candidate_pool_hashes_equal": true,
+    "all_second_fallbacks_disabled": true,
+    "candidate_pool_hashes_checked": 120,
+    "coverage_totals_equal": true,
+    "encoder_identity_and_companion_digests_equal": true,
+    "first_coverage": {
+      "branches-covered": "0",
+      "branches-valid": "0",
+      "line-rate": "1",
+      "lines-covered": "379",
+      "lines-valid": "379"
+    },
+    "first_non_timing_payload_sha256": "sha256:a4da41ae345aea0b0d138d47b6a8fd457b991125ef7d24a9d9476393e3e063de",
+    "installed_package_changes": {
+      "first_only": [],
+      "second_only": []
+    },
+    "installed_packages_equal_excluding_checkout": true,
+    "maximum_absolute_numeric_non_timing_difference": 0,
+    "non_timing_differences": [],
+    "non_timing_payloads_exact_equal": true,
+    "numeric_non_timing_difference_count": 0,
+    "prediction_hashes_equal": {
+      "HP": {
+        "gnn": true,
+        "gnn_zero": true,
+        "hybrid_rule": true,
+        "linear": true,
+        "neural": true,
+        "no_graph": true,
+        "semantic": true
+      },
+      "MONDO": {
+        "gnn": true,
+        "gnn_zero": true,
+        "hybrid_rule": true,
+        "linear": true,
+        "neural": true,
+        "no_graph": true,
+        "semantic": true
+      }
+    },
+    "ranking_metric_values_exact_equal": {
+      "HP": {
+        "gnn": true,
+        "gnn_zero": true,
+        "hybrid_rule": true,
+        "linear": true,
+        "neural": true,
+        "no_graph": true,
+        "semantic": true
+      },
+      "MONDO": {
+        "gnn": true,
+        "gnn_zero": true,
+        "hybrid_rule": true,
+        "linear": true,
+        "neural": true,
+        "no_graph": true,
+        "semantic": true
+      }
+    },
+    "reference_manifest_hashes_equal": {
+      "HP": {
+        "calibration": true,
+        "test": true
+      },
+      "MONDO": {
+        "calibration": true,
+        "development": true,
+        "test": true
+      }
+    },
+    "review_and_fallback_records_exact_equal": true,
+    "second_coverage": {
+      "branches-covered": "0",
+      "branches-valid": "0",
+      "line-rate": "1",
+      "lines-covered": "379",
+      "lines-valid": "379"
+    },
+    "second_non_timing_payload_sha256": "sha256:a4da41ae345aea0b0d138d47b6a8fd457b991125ef7d24a9d9476393e3e063de",
+    "source_receipts_equal": true,
+    "timing_differences": [
+      {
+        "first": 173.60572969600003,
+        "kind": "value",
+        "pointer": "/results/HP/partitions/calibration/elapsed_seconds",
+        "second": 170.721897602,
+        "second_minus_first": -2.883832094000013
+      },
+      {
+        "first": 13.985284554000032,
+        "kind": "value",
+        "pointer": "/results/HP/partitions/test/elapsed_seconds",
+        "second": 13.667347010000071,
+        "second_minus_first": -0.3179375439999603
+      },
+      {
+        "first": 26.007047322999995,
+        "kind": "value",
+        "pointer": "/results/MONDO/partitions/calibration/elapsed_seconds",
+        "second": 25.24054395899998,
+        "second_minus_first": -0.7665033640000161
+      },
+      {
+        "first": 309.682799036,
+        "kind": "value",
+        "pointer": "/results/MONDO/partitions/development/elapsed_seconds",
+        "second": 297.81001017499995,
+        "second_minus_first": -11.87278886100006
+      },
+      {
+        "first": 14.295070210000063,
+        "kind": "value",
+        "pointer": "/results/MONDO/partitions/test/elapsed_seconds",
+        "second": 13.730025965000095,
+        "second_minus_first": -0.5650442449999673
+      }
+    ],
+    "trained_model_hashes_equal": {
+      "gnn": true,
+      "gnn_zero": true,
+      "linear": true,
+      "neural": true,
+      "no_graph": true
+    }
+  },
+  "first_run": {
+    "actual_checkout": "ed795f1dcb91a4d5cea24acd364982ed92fbdc31",
+    "archive": {
+      "bytes": 13063,
+      "sha256": "3a3f42ec5eeb19a8e15f3e2ec0c7e78fcca5a9835cfe5178d6a53b91dba36b65",
+      "source_url": "https://github.com/edithatogo/Iatonoesis/blob/e7bf69ad4126e5776379bba4f449d55302c7571c/results/benchmarks/ontology-factorial-transfer-v0.1.1-aggregate.zip"
+    },
+    "artifact_id": 16833867045,
+    "members": {
+      "SHA256SUMS": {
+        "bytes": 97,
+        "sha256": "6ebf4d5e1ebf655669a725162736c8ed6ffea1b37d9b0a3fbd14691f927b3e5c"
+      },
+      "coverage.xml": {
+        "bytes": 14582,
+        "sha256": "c1628f94e888d87992f2a67e88d164115c59993c17bf8ff98f4cea8a9774d0e9"
+      },
+      "environment.txt": {
+        "bytes": 568,
+        "sha256": "3930af93a5de53085e8b103005d738a0d3c6a573c7d15ca013546a3402958027"
+      },
+      "result.json": {
+        "bytes": 69827,
+        "sha256": "d342105984d25060fc26d28900ec7638d9fbdc734eabdb6c08404dfbeb1d500a"
+      }
+    },
+    "run_id": 49441489777
+  },
+  "limits": [
+    "This comparison does not execute a new experiment or change the frozen design.",
+    "Equality of aggregate values/hashes is not clinical or source-family validation.",
+    "The actual overall workflow conclusion is recorded separately from payload consistency.",
+    "Prior supplemental privacy findings remain nonpassing; this comparison is not a privacy scan.",
+    "Per-query prediction bytes and trained tensors were not retained, only their existing aggregate digests."
+  ],
+  "member_comparison": {
+    "all_four_members_byte_identical": false,
+    "coverage_bytes_equal_after_removing_timestamp_attribute": true,
+    "coverage_timestamp": {
+      "first": "1797299975523",
+      "second": "1797301784135"
+    },
+    "environment_bytes_equal_after_removing_checkout_line": true,
+    "environment_difference": "Only the actual checkout SHA line changed.",
+    "result_difference": "Exactly five partition elapsed_seconds values changed; every other JSON value and type is equal.",
+    "scope": "Complete member-byte and parsed-field comparison, not execution of a second privacy scan.",
+    "sha256sums_difference": "Only the correctly recomputed result.json digest changed.",
+    "sha256sums_target_exact_equal": true
+  },
+  "privacy_scope": {
+    "automatic_clean_claim": false,
+    "first_public_byte_proof_receipt": "research/results/T03-ontology-factorial-transfer-v0.1.1.md at 9053f965bae0f928dea59c2ad1a1770b3554461d",
+    "flagged_fields_exact_equal_in_second_result": true,
+    "flagged_first_result_fields": [
+      {
+        "line": 7,
+        "pointer": "/model/files/special_tokens_map.json",
+        "publisher_bytes": 112
+      },
+      {
+        "line": 8,
+        "pointer": "/model/files/tokenizer_config.json",
+        "publisher_bytes": 198
+      }
+    ],
+    "historical_supplemental_exit_code": 1,
+    "historical_supplemental_generic_api_key_findings": 2,
+    "historical_supplemental_numeric_advisories": 15,
+    "historical_supplemental_registry_admissions": 0,
+    "historical_supplemental_scan_scope": "All seven UTF-8 members of the first successful archive and the retained prior failed archive.",
+    "independent_public_companion_byte_matches": 2,
+    "provider_revision": "b30b07bcdaa6aebad2c6a57a4d0adc3616dabfe4",
+    "scanner_rule_or_registry_changes": false,
+    "second_archive_manual_review": "All four members compared completely against the previously reviewed first archive; the only differences are explicitly enumerated in member_comparison. No patient/case records, raw ontology, model tensors or credentials were introduced; the first two exact public companion-digest findings and original supplemental nonpassing disposition remain preserved. This is manual unsupported-binary coverage review, not automatic admission or a clean second scan.",
+    "second_archive_scanned_by_this_comparison": false,
+    "supplemental_nonpassing_status_preserved": true
+  },
+  "qualification_conclusion": {
+    "all_four_archive_members_reviewed": true,
+    "changed_elapsed_seconds_fields": 5,
+    "clinical_or_canonical_task_acceptance": false,
+    "full_archives_byte_identical": false,
+    "non_timing_scientific_differences": 0,
+    "source_model_or_default_promotion": false,
+    "statement": "The second automatic PR run reproduced all recorded non-timing scientific values and digests exactly on unchanged scientific source. Five timing values, the checkout line, coverage timestamp and dependent checksum/archive bytes differ. The normal receiving merge has the same complete tree as the executed checkout.",
+    "status": "matched_existing_frozen_scientific_result"
+  },
+  "receiving_merge": {
+    "acquisition": "GitHub Git commit API for executed checkout and actual receiving commit; PR API for merged status and receiving SHA; exact-ref scientific file bytes independently checked.",
+    "executed_checkout": "447024f041770b8122c4515d89762fadb426d985",
+    "executed_tree": "ccfc5e22a7b6c02520325cd6391f7a02a392b730",
+    "git_metadata_urls": [
+      "https://api.github.com/repos/edithatogo/Iatonoesis/git/commits/447024f041770b8122c4515d89762fadb426d985",
+      "https://api.github.com/repos/edithatogo/Iatonoesis/git/commits/e7bf69ad4126e5776379bba4f449d55302c7571c"
+    ],
+    "merged": true,
+    "merged_at": "2026-12-15T02:32:29Z",
+    "note": "The receiving evidence tree differs from the original b811f65fa5e12adda7d742b755bd9c070e93e516 tree; all seven scientific files remain equal to cabcc3cd7516b70eaf0435e3d31b61a606ce4242.",
+    "pull_request_number": 146,
+    "pull_request_url": "https://github.com/edithatogo/Iatonoesis/pull/146",
+    "receiving_commit": "e7bf69ad4126e5776379bba4f449d55302c7571c",
+    "receiving_tree": "ccfc5e22a7b6c02520325cd6391f7a02a392b730",
+    "receiving_tree_equal_to_executed_tree": true,
+    "scientific_files_unchanged_from_original_freeze": true,
+    "submitted_head": "9053f965bae0f928dea59c2ad1a1770b3554461d",
+    "submitted_head_tree": "ccfc5e22a7b6c02520325cd6391f7a02a392b730"
+  },
+  "repository": "edithatogo/Iatonoesis",
+  "schema_version": "0.1.0",
+  "scientific_source_identity": {
+    "acquisition": "GitHub connector exact-ref file content; API Git blob identity and locally frozen bytes independently compared",
+    "files": [
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 15930,
+        "git_blob": "3c0f3c8d352eab1445d99aac163b6c5c663f1c38",
+        "path": "src/iatonoesis/ontology_factorial.py",
+        "sha256": "sha256:c1e792e6fc9a567ef7dba7c49e2019de6d9aeaa466c6570868d34b1a39a0b6d8"
+      },
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 15857,
+        "git_blob": "fe8c4ebefeb33962c854ecce9570d03275087619",
+        "path": "src/iatonoesis/mondo_temporal.py",
+        "sha256": "sha256:b16e9ac9e162e699962e6a0007df21909b7ae7a356f828a9586c7a123485ca20"
+      },
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 8455,
+        "git_blob": "26b7b583a5f8a60a885c0e35eb301c202e8317ce",
+        "path": "tests/test_ontology_factorial.py",
+        "sha256": "sha256:8ce3fd15c2d37fe5b960d19f5e81e45ff41df6cd752cc7425d77de0392bafe24"
+      },
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 6205,
+        "git_blob": "fe58c2f1aac123e665a380bfa187f27cd728eca1",
+        "path": "tests/test_mondo_temporal.py",
+        "sha256": "sha256:e442ef6685da6fc3b73f46b1d211bf253da971b1a785a6476901006766f5a19f"
+      },
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 2717,
+        "git_blob": "935c4e283e6d1fdb708662a0a13fd3774ce479b1",
+        "path": ".github/workflows/ontology-factorial-transfer.yml",
+        "sha256": "sha256:8998aca69e9c31939cab956f97eecdbb8acad619343c118fdd8e803583200a63"
+      },
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 3674,
+        "git_blob": "1c7076c0ced2e0540aa48872d589c7ff32b77b1b",
+        "path": "research/protocols/ontology-factorial-transfer-v0.1.0.md",
+        "sha256": "sha256:425afe32af75f28141504b8d09c4401781898276ab634f7401877f96d6ec948e"
+      },
+      {
+        "byte_equal_to_frozen_source": true,
+        "bytes": 404,
+        "git_blob": "da9b5c744a22f58f2c64037fb9c8ae25fe8d2866",
+        "path": "pyproject.toml",
+        "sha256": "sha256:12df4de75007aa6af7e60ba938f771674879cc448f98004412ef25bd2ca1037b"
+      }
+    ],
+    "frozen_source": "cabcc3cd7516b70eaf0435e3d31b61a606ce4242",
+    "inspected_checkout": "447024f041770b8122c4515d89762fadb426d985"
+  },
+  "scope": "receiving_revision_qualification_of_existing_frozen_ontology_experiment",
+  "second_run": {
+    "actual_checkout": "447024f041770b8122c4515d89762fadb426d985",
+    "actual_tree": "ccfc5e22a7b6c02520325cd6391f7a02a392b730",
+    "all_job_steps_success": true,
+    "archive": {
+      "bytes": 13065,
+      "path": "ontology-factorial-transfer-49445775566.zip",
+      "sha256": "57a224b3000b4d904bd6e5092ec6ffecb8acc67f9e83c0afa2c2366d4a548413"
+    },
+    "artifact_created_at": "2026-12-15T02:29:45Z",
+    "artifact_digest": "sha256:57a224b3000b4d904bd6e5092ec6ffecb8acc67f9e83c0afa2c2366d4a548413",
+    "artifact_id": 16836586128,
+    "artifact_name": "ontology-factorial-transfer-aggregate",
+    "artifact_size_in_bytes": 13065,
+    "conclusion": "success",
+    "dedicated_tests": {
+      "evidence": "Workflow job log",
+      "passed": 18,
+      "seconds": 1.95
+    },
+    "event": "pull_request",
+    "job_conclusion": "success",
+    "job_id": 152206445462,
+    "job_status": "completed",
+    "job_steps": [
+      {
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "number": 2,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "number": 3,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Isolated CPU runtime",
+        "number": 4,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run dedicated tests and coverage",
+        "number": 5,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Replay historical published releases and SapBERT",
+        "number": 6,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "number": 7,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Run codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "number": 8,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "number": 15,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "number": 16,
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 17,
+        "status": "completed"
+      }
+    ],
+    "members": {
+      "SHA256SUMS": {
+        "bytes": 97,
+        "sha256": "36e6593c05c0119273d054906f46c778502afc4a7ff7675f479753bfb8f693a6"
+      },
+      "coverage.xml": {
+        "bytes": 14582,
+        "sha256": "18cddb9ccbb2b9075fbb27ebd59f023d70844ea87413310101c60b5456975834"
+      },
+      "environment.txt": {
+        "bytes": 568,
+        "sha256": "93b7ae112c474494168f867a8031de28db6231c66f003934f8045a342e404af1"
+      },
+      "result.json": {
+        "bytes": 69826,
+        "sha256": "e34bb3dac3dbda32cc36327352d91141e3c95e350f7bb5a2442330819911fcff"
+      }
+    },
+    "reviewed_head": "9053f965bae0f928dea59c2ad1a1770b3554461d",
+    "run_attempt": 1,
+    "run_created_at": "2026-12-15T02:19:32Z",
+    "run_id": 49445775566,
+    "run_updated_at": "2026-12-15T02:29:49Z",
+    "run_url": "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775566",
+    "status": "completed",
+    "workflow_path": ".github/workflows/ontology-factorial-transfer.yml"
+  }
+}

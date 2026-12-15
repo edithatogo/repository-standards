@@ -1,4 +1,4 @@
-"""Exercise the Dapane caller boundary and its actual receipt acceptance code."""
+"""Exercise both hosted caller boundaries and the actual receipt acceptance code."""
 
 from copy import deepcopy
 import hashlib
@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/reusable-ai-sec-dapane.yml"
 PRODUCER = "bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d"
 CONSUMER_POLICY = "d71c7e8614a6e570b4970600a8a65307958d4d9b"
+RCAGENT_POLICY = "b5a12d0e53467b553d813e224a0b14ef080d9327"
 IMAGE = "localhost/offline-ai-security@sha256:" + "a" * 64
 CONTROLS = ["runtime", "network-preflight", "manifest-binding", "asset-preflight",
             "gitleaks-fixtures", "sast-fixtures", "dlp-model", "promptfoo-mock"]
@@ -46,20 +47,52 @@ class DapaneHostedWorkflowTests(unittest.TestCase):
                 self.assertEqual(step["with"]["submodules"], "false")
         policies = {step["with"]["path"]: step["with"]["ref"] for step in self.steps
                     if step.get("with", {}).get("repository") == "edithatogo/repository-standards"}
-        self.assertEqual(policies, {"policy": CONSUMER_POLICY, "image-policy": PRODUCER})
+        self.assertEqual(policies, {"policy": "${{ steps.profile.outputs.consumer_policy }}",
+                                    "image-policy": PRODUCER})
         self.assertEqual(self.named["Checkout consumer without credentials"]["with"]["fetch-depth"], "0")
 
     def scope(self, **overrides):
         environment = {**os.environ, "GITHUB_REPOSITORY": "edithatogo/dapane",
                        "EVENT_NAME": "pull_request", "PR_REPOSITORY": "edithatogo/dapane",
-                       "HOSTED": "true", "VERIFY_MODEL": "true", **overrides}
+                       "HOSTED": "true", "VERIFY_MODEL": "true", "ENFORCE_AI": "false",
+                       "GITHUB_OUTPUT": os.devnull, **overrides}
         return subprocess.run(["bash", "-c", self.steps[0]["run"]], env=environment,
                               capture_output=True, text=True, check=False, timeout=5)
 
     def test_actual_scope_guard_accepts_only_supported_caller_events(self):
-        for event in ("pull_request", "push", "workflow_dispatch"):
-            with self.subTest(event=event):
-                self.assertEqual(self.scope(EVENT_NAME=event).returncode, 0)
+        for repository in ("edithatogo/dapane", "edithatogo/rcagent"):
+            for event in ("pull_request", "push", "workflow_dispatch"):
+                with self.subTest(repository=repository, event=event):
+                    self.assertEqual(self.scope(EVENT_NAME=event, GITHUB_REPOSITORY=repository,
+                                                PR_REPOSITORY=repository).returncode, 0)
+
+    def test_actual_scope_selects_only_the_received_policy_for_each_repository(self):
+        for repository, policy, prefix in (
+            ("edithatogo/dapane", CONSUMER_POLICY, "dapane"),
+            ("edithatogo/rcagent", RCAGENT_POLICY, "rcagent"),
+        ):
+            with self.subTest(repository=repository), tempfile.TemporaryDirectory() as directory:
+                output = Path(directory) / "outputs"
+                result = self.scope(GITHUB_REPOSITORY=repository, PR_REPOSITORY=repository,
+                                    GITHUB_OUTPUT=str(output))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertRegex(policy, r"^[0-9a-f]{40}$")
+                self.assertTrue(output.exists())
+                self.assertEqual(dict(line.split("=", 1) for line in output.read_text().splitlines()),
+                                 {"consumer_policy": policy, "evidence_prefix": prefix})
+
+    def test_rcagent_scope_rejects_enforcement_model_opt_out_and_foreign_pr(self):
+        for change in ({"ENFORCE_AI": "true"}, {"ENFORCE_AI": ""},
+                       {"VERIFY_MODEL": "false"}, {"HOSTED": "false"},
+                       {"PR_REPOSITORY": "someone/rcagent"},
+                       {"EVENT_NAME": "pull_request_target"}, {"EVENT_NAME": "schedule"}):
+            with self.subTest(change=change):
+                environment = {"GITHUB_REPOSITORY": "edithatogo/rcagent",
+                               "PR_REPOSITORY": "edithatogo/rcagent", **change}
+                self.assertNotEqual(self.scope(**environment).returncode, 0)
+
+    def test_dapane_existing_enforced_profile_is_not_removed(self):
+        self.assertEqual(self.scope(ENFORCE_AI="true").returncode, 0)
 
     def test_actual_scope_guard_rejects_weakened_model_foreign_repo_and_events(self):
         for change in ({"GITHUB_REPOSITORY": "edithatogo/aegisworkbench"},
@@ -162,10 +195,12 @@ class DapaneHostedWorkflowTests(unittest.TestCase):
             environment = {**os.environ, "RUNNER_TEMP": directory, "CANDIDATE_IMAGE": IMAGE,
                            "TARGET_SHA": "c" * 40, "GITHUB_REPOSITORY": "edithatogo/dapane",
                            "CONSUMER_OUTCOME": "success", "VERIFY_SCANNER_MODEL": "true",
+                           "CONSUMER_POLICY_SHA": CONSUMER_POLICY, "ENFORCE_AI": "false",
                            "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "1", **overrides}
             result = subprocess.run([sys.executable, "-I", "-c", self.receipt_code],
                                     env=environment, capture_output=True, text=True, timeout=10)
-            output = evidence / "dapane-hosted-receipt.json"
+            prefix = "rcagent" if environment["GITHUB_REPOSITORY"] == "edithatogo/rcagent" else "dapane"
+            output = evidence / f"{prefix}-hosted-receipt.json"
             receipt = json.loads(output.read_bytes()) if output.exists() else None
             return result, receipt
 
@@ -179,6 +214,35 @@ class DapaneHostedWorkflowTests(unittest.TestCase):
         self.assertTrue(receipt["scanner_model_verified"])
         self.assertFalse(receipt["release_qualified"])
         self.assertFalse(receipt["runner_registration_qualified"])
+
+    def test_rcagent_receipt_preserves_the_same_image_and_bounded_scanner_contract(self):
+        result, receipt = self.run_receipt(GITHUB_REPOSITORY="edithatogo/rcagent",
+                                          CONSUMER_POLICY_SHA=RCAGENT_POLICY)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(receipt["kind"], "rcagent-hosted-offline-security")
+        self.assertEqual(receipt["repository"], "edithatogo/rcagent")
+        self.assertEqual(receipt["consumer_policy_commit"], RCAGENT_POLICY)
+        self.assertEqual(receipt["image_producer_commit"], PRODUCER)
+        self.assertEqual(receipt["image_controls"], CONTROLS)
+        self.assertTrue(receipt["scanner_model_verified"])
+        self.assertTrue(receipt["consumer_scan_passed"])
+        for field in ("scanner_network_access", "application_adapters_qualified",
+                      "image_redistribution_qualified", "release_qualified",
+                      "runner_registration_qualified"):
+            self.assertFalse(receipt[field])
+
+    def test_receipt_rejects_cross_repository_policy_and_rcagent_enforcement(self):
+        for changes in (
+            {"CONSUMER_POLICY_SHA": RCAGENT_POLICY},
+            {"CONSUMER_POLICY_SHA": "a" * 40},
+            {"GITHUB_REPOSITORY": "edithatogo/rcagent", "CONSUMER_POLICY_SHA": CONSUMER_POLICY},
+            {"GITHUB_REPOSITORY": "edithatogo/rcagent", "CONSUMER_POLICY_SHA": RCAGENT_POLICY,
+             "ENFORCE_AI": "true"},
+        ):
+            with self.subTest(changes=changes):
+                result, receipt = self.run_receipt(**changes)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIsNone(receipt)
 
     def test_receipt_rejects_missing_failed_and_empty_image_controls(self):
         for stages in ([], [{"name": name, "status": "passed"} for name in CONTROLS[:-1]],
