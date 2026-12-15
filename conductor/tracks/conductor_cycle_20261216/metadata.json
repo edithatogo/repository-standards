@@ -13,7 +13,9 @@
     "frontier_06_agent_assurance_20261113",
     "work-packages-20261210"
   ],
-  "source_qualified": false,
+  "source_qualified": true,
+  "qualified_source_head": "a13ea1f5d4a0e11bc8d875fe4f93cda897e3d111",
+  "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/505",
   "hosted_checks_verified": false,
   "received_on_main": false,
   "actual_model_pilot_verified": false,

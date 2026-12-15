@@ -4,6 +4,11 @@ This is the pre-reception source record for the Conductor execution cycle.
 Hosted checks and receiving-main evidence belong to the delivery PR. Actual
 model execution and deployment on a consumer runner remain separate gates.
 
+Delivery PR: [#505](https://github.com/edithatogo/repository-standards/pull/505).
+The source qualification below is bound to candidate
+`a13ea1f5d4a0e11bc8d875fe4f93cda897e3d111`; subsequent evidence-only edits retain
+the same implementation and tests. The PR's live checks govern final reception.
+
 ## Implemented and reviewed
 
 The delivered source includes deterministic phase/track selection, existing
@@ -49,6 +54,27 @@ paths on its supported runner. The full local log SHA-256 is
 `bacd350298c7e9260ffcc8e5906d45b7876010df4cb80fe0f9064aa53fb42a40`;
 the baseline comparison log SHA-256 is
 `15892206869ab9962800efdcb824ccfda4523096a295ac2d0f21e213d7f9b1b9`.
+
+The final canonical local gate exercised **2,618 tests** across **230 modules**.
+All **70 new cycle tests** passed; the same seven baseline environment failures
+remained, with 67 skips and no crashes or timeouts. Its JSON receipt SHA-256 is
+`fba3ced09774e02e833beac2a27ca5591fbe7494891b077291b5fed8e7ca344a`.
+
+## Hosted source qualification
+
+On candidate `a13ea1f5d4a0e11bc8d875fe4f93cda897e3d111`, the
+[full policy gate](https://github.com/edithatogo/repository-standards/actions/runs/49676349796/job/153013656876)
+passed on Python 3.15.2: **230/230 modules, 2,618 tests, zero failures/errors,
+67 skips, zero crashes/timeouts**. This includes the seven tests unavailable in
+the local executor. The hosted run took 37.27 seconds including static checks.
+
+The same source passed
+[privacy and secrets](https://github.com/edithatogo/repository-standards/actions/runs/49676350181),
+[Conductor installation/context](https://github.com/edithatogo/repository-standards/actions/runs/49676349761),
+and [workflow security lint](https://github.com/edithatogo/repository-standards/actions/runs/49676349763).
+These establish source qualification. Final PR checks and actual receiving-main
+verification remain the receiving lane's authority, and do not establish model
+or consumer-runner operation.
 
 ## Actual runtime attempt and open deployment gate
 

@@ -23,7 +23,7 @@
 
 ## Phase 4: Source qualification and reception
 
-- [~] Run focused behavioral checks and the qualified complete policy suite.
+- [x] Run focused behavioral checks and the qualified complete policy suite.
 - [x] Obtain independent read-only review and apply material findings.
 - [~] Publish the coherent candidate and observe hosted checks for its head.
 - [ ] Verify receipt on main and record the actual evidence and limitations.
