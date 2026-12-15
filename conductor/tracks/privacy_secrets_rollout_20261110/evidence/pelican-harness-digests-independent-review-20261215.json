@@ -1,0 +1,222 @@
+{
+  "broader_policy_result": {
+    "disposition": "Full suite is not represented as passing; require hosted producer policy receiving gate. No socket tests changed.",
+    "independently_rerun": false,
+    "reported_environment_failure": {
+      "affected_existing_tests": [
+        "test_bind_failure_preserves_original_error",
+        "test_normal_local_round_trip_and_cleanup",
+        "test_permission_failure_cleans_up_owned_socket"
+      ],
+      "error": "PermissionError errno 1 Operation not permitted",
+      "hosted_full_policy_gate_required": true,
+      "kind": "unavailable_AF_UNIX_socket_creation",
+      "source_and_tests_equal_receiving_base": true,
+      "tests_or_guards_changed": false
+    },
+    "reported_totals": {
+      "capability_skips": 49,
+      "errors": 1,
+      "failures": 2,
+      "full_local_pass": false,
+      "passed": 2424,
+      "run": 2476
+    }
+  },
+  "conflict_of_interest": "none identified for the scoped producer change; not a human or scientific review",
+  "consumer_commit": "f646322ffa5336028079e8836720f1e0cc5caaf0",
+  "consumer_receipt_path": "benchmark/evidence/all-tracks-2026-12-15/validation/attempt2-full-harness-receipt.json",
+  "consumer_repository": "edithatogo/pelican-bench",
+  "github_blob_readback": [
+    {
+      "git_blob": "65616545edda79d933f68fd660445503cc7e1e99",
+      "immutable_github_blob_matches_local": true,
+      "matched_value_is_exact_source_digest": true,
+      "matched_value_sha256": "sha256:5d5269d9880519f90fd3145941a07f0dc372b965d3649f38456c0bdbc7ba9b0d",
+      "receipt_line": 37,
+      "size_bytes": 1170
+    },
+    {
+      "git_blob": "2511398214efad2e29b8c11943ec094f3ea7bd75",
+      "immutable_github_blob_matches_local": true,
+      "matched_value_is_exact_source_digest": true,
+      "matched_value_sha256": "sha256:ea359064907e217b69ee46bafd8ccb145fc221c74628e9f88e7d73a4919a65b0",
+      "receipt_line": 390,
+      "size_bytes": 2351
+    }
+  ],
+  "immutable_source_binding": {
+    "consumer_commit": "f646322ffa5336028079e8836720f1e0cc5caaf0",
+    "findings": [
+      {
+        "exact_registry_admission_count": 1,
+        "line": 37,
+        "matched_value_sha256": "5d5269d9880519f90fd3145941a07f0dc372b965d3649f38456c0bdbc7ba9b0d",
+        "source_bytes": 1170,
+        "source_digest_matches_private_finding": true,
+        "source_git_blob": "65616545edda79d933f68fd660445503cc7e1e99",
+        "source_path": ".github/workflows/privacy-secrets.yml"
+      },
+      {
+        "exact_registry_admission_count": 1,
+        "line": 390,
+        "matched_value_sha256": "ea359064907e217b69ee46bafd8ccb145fc221c74628e9f88e7d73a4919a65b0",
+        "source_bytes": 2351,
+        "source_digest_matches_private_finding": true,
+        "source_git_blob": "2511398214efad2e29b8c11943ec094f3ea7bd75",
+        "source_path": "tests/integration/test_provider_secret_retention.py"
+      }
+    ],
+    "private_values_emitted": false,
+    "receipt_path": "benchmark/evidence/all-tracks-2026-12-15/validation/attempt2-full-harness-receipt.json"
+  },
+  "independent_actual_wrapper": {
+    "base": "d7f128830a7f5c89248ce22fcb6e300b773ed187",
+    "duration_seconds": 0.785,
+    "exit_code": 0,
+    "head": "f646322ffa5336028079e8836720f1e0cc5caaf0",
+    "summary": {
+      "counts_by_rule": {},
+      "detected_finding_count": 2,
+      "finding_count": 0,
+      "findings": [],
+      "mode": "commit_range",
+      "reviewed_nonsecret_count": 2,
+      "scanner": "gitleaks",
+      "status": "reviewed_nonsecret",
+      "summary_truncated": false
+    }
+  },
+  "independent_controls": {
+    "actual_finding_identity_changes_rejected": [
+      {
+        "changed_field": "Commit",
+        "line": 37,
+        "rejected": true
+      },
+      {
+        "changed_field": "File",
+        "line": 37,
+        "rejected": true
+      },
+      {
+        "changed_field": "RuleID",
+        "line": 37,
+        "rejected": true
+      },
+      {
+        "changed_field": "StartLine",
+        "line": 37,
+        "rejected": true
+      },
+      {
+        "changed_field": "Secret",
+        "line": 37,
+        "rejected": true
+      },
+      {
+        "changed_field": "Commit",
+        "line": 390,
+        "rejected": true
+      },
+      {
+        "changed_field": "File",
+        "line": 390,
+        "rejected": true
+      },
+      {
+        "changed_field": "RuleID",
+        "line": 390,
+        "rejected": true
+      },
+      {
+        "changed_field": "StartLine",
+        "line": 390,
+        "rejected": true
+      },
+      {
+        "changed_field": "Secret",
+        "line": 390,
+        "rejected": true
+      }
+    ],
+    "disabled_admissions_rejected": 2,
+    "focused_tests": {
+      "command": "GITLEAKS_BINARY=/home/agent/pelican-gitleaks/gitleaks PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_secrets_scan.py -v",
+      "duration_seconds": 17.75,
+      "exit_code": 0,
+      "log": "/home/agent/pelican-private-scanner/independent-focused-secrets-tests.log",
+      "python": "3.15.2",
+      "summary": [
+        "Ran 47 tests in 17.681s",
+        "OK"
+      ]
+    },
+    "gitleaks_integration_exercised": true,
+    "matched_values_absent_from_candidate_publication": true,
+    "staged_mismatch_and_extra_secret_controls_passed": true
+  },
+  "initial_base_commit": "262e21910c84712a7caf40861e4c614ab584b3f6",
+  "kind": "independent-exact-historical-source-digest-review",
+  "outcome": "pass for the exact two historical integrity-digest admissions; no unresolved scoped finding",
+  "producer_repository": "edithatogo/repository-standards",
+  "raw_scanner_report_or_matched_values_published": false,
+  "receiving_base_commit": "57ae9bfef3a36479b2ee1dc6f4f581e58ffde4cc",
+  "registry_preservation": {
+    "added_records": 2,
+    "candidate_bytes": 224084,
+    "candidate_records": 292,
+    "initial_and_receiving_baseline_bytes_identical": true,
+    "previous_records": 290,
+    "previous_registry_sha256": "sha256:529c81bd3306b88a803045b2f65b0274bc2fb571d35456833c29c22900326d0a",
+    "prior_record_order_preserved": true,
+    "removed_or_modified_prior_records": 0,
+    "unchanged_limit_bytes": 229376
+  },
+  "remaining_gates": [
+    "Protected producer CI and receiving-main checks",
+    "Explicit consumer tooling-pin update and receiving privacy/full-policy checks"
+  ],
+  "reviewed_at": "2026-12-15T13:02:00.754495+00:00",
+  "reviewed_candidate": {
+    "privacy/reviewed-findings.json": {
+      "sha256": "sha256:2959afcca10c03b3842a7ea6f87707cd4b8409ef56a54bbaff395a3ae7c1e673",
+      "size_bytes": 224084
+    },
+    "tests/test_secrets_scan.py": {
+      "sha256": "sha256:691b8b996586cf05ef9679e8f77772fc987a60108e48f2d8bc35b92aaf9f5a42",
+      "size_bytes": 55862
+    }
+  },
+  "reviewer": "/root/remaining_t04_t05",
+  "reviewer_role": "separate automated reviewer; no producer implementation authorship",
+  "runtime": {
+    "gitleaks_binary_sha256": "sha256:88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "gitleaks_version": "8.30.1",
+    "python": "3.15.2"
+  },
+  "schema_version": "1.0.0",
+  "scientific_or_source_rights_authority": false,
+  "trusted_policy_preservation": {
+    "files": {
+      "privacy/gitleaks.toml": {
+        "same_as_initial_and_receiving_base": true,
+        "sha256": "sha256:5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330",
+        "size_bytes": 72
+      },
+      "scripts/install_gitleaks.py": {
+        "same_as_initial_and_receiving_base": true,
+        "sha256": "sha256:5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
+        "size_bytes": 3863
+      },
+      "scripts/secrets_scan.py": {
+        "same_as_initial_and_receiving_base": true,
+        "sha256": "sha256:a64465d41bb1337da4f1948b7a7e0d8c5a7a672d75bcfcbe0f6a19fc65c54924",
+        "size_bytes": 18982
+      }
+    },
+    "generic_hash_or_path_allowlist_added": false,
+    "scanner_rule_or_staged_handling_changed": false,
+    "shared_action_unchanged": true
+  }
+}
