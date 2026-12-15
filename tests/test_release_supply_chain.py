@@ -686,13 +686,229 @@ class AdversarialHardeningTests(unittest.TestCase):
         return rsc.verify_release_contract(raw, **kwargs)
 
     def test_mutable_toolchain_references_are_rejected(self):
-        for ref in ("latest", "main", "python:latest", "ghcr.io/owner/img:main"):
+        mutable_refs = (
+            "latest",
+            "main",
+            "stable",
+            "canary",
+            "refs/heads/main",
+            "refs/tags/v1.2.3",
+            "python:latest",
+            "python:3.15.2",
+            "ghcr.io/owner/img:main",
+            "ghcr.io/owner/toolchain:canary",
+            "ghcr.io/owner/toolchain:1.2.3",
+            "python:latest@sha256:" + "1" * 64,
+            "ghcr.io/owner/toolchain@sha256:" + "0" * 64,
+            "python:3.15.2@sha256:not-a-hex-digest",
+            "refs/heads/main@sha256:" + "1" * 64,
+            "https://github.com/owner/toolchain",
+            "https://github.com/owner/toolchain@main",
+            "https://github.com/owner/toolchain@v1.2.3",
+            "https://github.com/owner/toolchain@" + "0" * 40,
+            "http://github.com/owner/toolchain@" + "a" * 40,
+            "owner/toolchain@main",
+            "python:3.15.2@sha256:" + "1" * 64 + " ",
+        )
+        for ref in mutable_refs:
             doc = load_fixture()
             doc["toolchain"]["immutable_ref"] = ref
             with self.subTest(ref=ref), self.assertRaisesRegex(
                 rsc.SupplyChainError, "^mutable_toolchain_reference$"
             ):
                 self.verify(doc)
+
+    def test_valid_immutable_toolchain_references_are_accepted(self):
+        immutable_refs = (
+            "python:3.15.2@sha256:" + "1" * 64,
+            "ghcr.io/owner/toolchain@sha256:" + "1" * 64,
+            "ghcr.io/owner/toolchain:1.2.3@sha256:" + "1" * 64,
+            "localhost:5000/owner/toolchain:2.0@sha512:" + "a" * 128,
+            "https://github.com/owner/toolchain@" + "a" * 40,
+            "git+https://github.com/owner/toolchain.git@" + "b" * 64,
+            "https://releases.example.org/toolchains/python-3.15.2.tar.gz@sha256:" + "c" * 64,
+            "owner/toolchain@" + "a" * 40,
+        )
+        for ref in immutable_refs:
+            doc = load_fixture()
+            doc["toolchain"]["immutable_ref"] = ref
+            with self.subTest(ref=ref):
+                result = self.verify(doc)
+                self.assertEqual(result["status"], "held")
+
+    def test_assemble_rejects_mutable_toolchain_reference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            artifact = root / "example-1.2.3-py3-none-any.whl"
+            artifact.write_bytes(b"wheel payload")
+            sbom_path = root / "example-1.2.3.cdx.json"
+            sbom_path.write_text(json.dumps(sample_cyclonedx()), encoding="utf-8")
+            report_path = root / "grype-report.json"
+            report_path.write_text(json.dumps(sample_grype_report()), encoding="utf-8")
+            db_path = root / "db-status.json"
+            db_path.write_text(json.dumps({"built": "2026-12-14T12:00:00Z", "valid": True}), encoding="utf-8")
+            for bad_ref in ("refs/heads/main", "ghcr.io/owner/toolchain:canary"):
+                with self.subTest(ref=bad_ref), self.assertRaisesRegex(
+                    rsc.SupplyChainError, "^mutable_toolchain_reference$"
+                ):
+                    rsc.assemble_release_evidence(
+                        repository=REPOSITORY,
+                        release_tag="v1.2.3",
+                        archetype="python_wheel",
+                        source_sha=COMMIT_SHA,
+                        source_ref="refs/tags/v1.2.3",
+                        toolchain={
+                            "immutable_ref": bad_ref,
+                            "lockfile_sha256": "2" * 64,
+                            "components": [{"name": "python", "version": "3.15.2", "digest_sha256": "3" * 64}],
+                        },
+                        artifact_paths=[artifact],
+                        sbom_path=sbom_path,
+                        grype_report_path=report_path,
+                        grype_exit_code=0,
+                        db_status_path=db_path,
+                        severity_cutoff="critical",
+                        mode="enforce",
+                        builder_id=TRUSTED_BUILDERS[0],
+                        rollback={
+                            "strategy": "yank_and_republish_patch",
+                            "instructions": ["Yank affected wheel and cut patch release."],
+                            "yank_or_revoke_supported": True,
+                        },
+                        action_refs=[f"actions/checkout@{'a' * 40}"],
+                        publication={
+                            "stage_separated_from_validation": True,
+                            "trigger_event": "release",
+                            "explicit_authorization": True,
+                            "authorizer_role": "repository_owner",
+                            "target_channel": "pypi",
+                            "dry_run": True,
+                            "publish_authorized": False,
+                        },
+                        now=NOW,
+                    )
+
+    def test_passing_status_requires_hosted_mode_verified_provenance_and_closed_gates(self):
+        # 1. Mutating only verification.status to "pass" on the offline fixture must fail closed
+        #    even when hosted_attestation_verified=True (both API and CLI).
+        only_pass = load_fixture()
+        only_pass["verification"]["status"] = "pass"
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^verification_status_mismatch$"):
+            self.verify(only_pass, hosted_attestation_verified=True)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            contract_path = Path(tmp) / "only-pass.json"
+            raw = json.dumps(only_pass).encode("utf-8")
+            contract_path.write_bytes(raw)
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = rsc.main(
+                    [
+                        "verify",
+                        str(contract_path),
+                        "--sha256",
+                        hashlib.sha256(raw).hexdigest(),
+                        "--repository",
+                        REPOSITORY,
+                        "--source-uri",
+                        SOURCE_URI,
+                        "--source-sha",
+                        COMMIT_SHA,
+                        "--trusted-builder",
+                        TRUSTED_BUILDERS[0],
+                        "--not-before",
+                        NOT_BEFORE.isoformat(),
+                        "--hosted-attestation-verified",
+                    ],
+                    now=NOW,
+                )
+            self.assertEqual(code, 2)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(payload["status"], "invalid")
+            self.assertEqual(payload["reason"], "verification_status_mismatch")
+            self.assertFalse(payload["hosted_attestation_verified"])
+
+        # 2. Hosted mode + closed gates + pass status with unverified_offline signing fails closed.
+        unverified_signing = load_fixture()
+        unverified_signing["verification"].update(
+            mode="hosted_attested", status="pass", hosted_gates_open=[]
+        )
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^verification_status_mismatch$"):
+            self.verify(unverified_signing, hosted_attestation_verified=True)
+
+        # 3. Hosted mode + verified_hosted signing + pass status with open hosted gates fails closed.
+        open_gate = load_fixture()
+        open_gate["provenance"]["signing_status"] = "verified_hosted"
+        open_gate["verification"].update(
+            mode="hosted_attested",
+            status="pass",
+            hosted_gates_open=["downstream_canary_verification"],
+        )
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^verification_status_mismatch$"):
+            self.verify(open_gate, hosted_attestation_verified=True)
+
+        # 4. Offline mode + verified_hosted signing + pass status fails closed.
+        offline_mode_pass = load_fixture()
+        offline_mode_pass["provenance"]["signing_status"] = "verified_hosted"
+        offline_mode_pass["verification"].update(
+            mode="offline_contract_only",
+            status="pass",
+            hosted_gates_open=["live_release_tag_and_build"],
+        )
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^verification_status_mismatch$"):
+            self.verify(offline_mode_pass, hosted_attestation_verified=True)
+
+        # 5. Hosted mode + held status with unverified_offline signing fails closed.
+        hosted_unverified_held = load_fixture()
+        hosted_unverified_held["verification"].update(
+            mode="hosted_attested", status="held", hosted_gates_open=[]
+        )
+        with self.assertRaisesRegex(rsc.SupplyChainError, "^verification_status_mismatch$"):
+            self.verify(hosted_unverified_held, hosted_attestation_verified=True)
+
+        # 6. Coherent hosted-verified contract passes API and CLI with exit code 0.
+        coherent_pass = load_fixture()
+        coherent_pass["provenance"]["signing_status"] = "verified_hosted"
+        coherent_pass["verification"].update(
+            mode="hosted_attested", status="pass", hosted_gates_open=[]
+        )
+        res = self.verify(coherent_pass, hosted_attestation_verified=True)
+        self.assertEqual(res["mode"], "hosted_attested")
+        self.assertEqual(res["status"], "pass")
+        self.assertTrue(res["hosted_attestation_verified"])
+        self.assertEqual(res["hosted_gates_open"], [])
+        self.assertFalse(res["write_authorized"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            contract_path = Path(tmp) / "coherent-pass.json"
+            raw = json.dumps(coherent_pass).encode("utf-8")
+            contract_path.write_bytes(raw)
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = rsc.main(
+                    [
+                        "verify",
+                        str(contract_path),
+                        "--sha256",
+                        hashlib.sha256(raw).hexdigest(),
+                        "--repository",
+                        REPOSITORY,
+                        "--source-uri",
+                        SOURCE_URI,
+                        "--source-sha",
+                        COMMIT_SHA,
+                        "--trusted-builder",
+                        TRUSTED_BUILDERS[0],
+                        "--not-before",
+                        NOT_BEFORE.isoformat(),
+                        "--hosted-attestation-verified",
+                    ],
+                    now=NOW,
+                )
+            self.assertEqual(code, 0)
+            payload = json.loads(out.getvalue())
+            self.assertEqual(payload["status"], "pass")
+            self.assertTrue(payload["hosted_attestation_verified"])
 
     def test_stale_future_and_naive_timestamps_are_rejected(self):
         for bad_ts, reason in (

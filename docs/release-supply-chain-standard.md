@@ -32,8 +32,10 @@ Every release evidence contract binds:
 
 1. **Source identity**: exact repository, `https://github.com/<owner>/<repo>`
    URI, full non-zero commit SHA, and source ref.
-2. **Immutable toolchain**: non-mutable digest/version reference, lockfile
-   SHA-256, and pinned component digests.
+2. **Immutable toolchain**: positively validated immutable reference (OCI or
+   HTTPS content digest `@sha256:`/`@sha512:`, or full 40-/64-hex commit-SHA
+   pin on an HTTPS or repository reference; bare tags, branch refs, and
+   unpinned URIs are rejected), lockfile SHA-256, and pinned component digests.
 3. **Artifacts**: exact filenames, archetype kinds, sizes, and SHA-256 digests
    for Python wheels (`python_wheel`), Rust crates (`rust_crate`), Node packages
    (`node_package`), container images (`container_image`), data/DOI releases
@@ -68,6 +70,12 @@ and `verify`) prove only structural, digest, and policy consistency:
 - Any SLSA level claim (`build_l1`, `build_l2`, `build_l3`) is rejected unless
   the caller independently established hosted cryptographic attestation
   (`--hosted-attestation-verified`) and `signing_status == "verified_hosted"`.
+- A `verification.status = "pass"` verdict is accepted only when
+  `verification.mode == "hosted_attested"`, independent hosted attestation was
+  established (`--hosted-attestation-verified`),
+  `provenance.signing_status == "verified_hosted"`, `hosted_gates_open` is
+  empty, the dependency audit is non-blocking, and all workflow actions are
+  SHA-pinned.
 - Workflow wiring follow-up (calling `scripts/release_supply_chain.py` from
   `.github/workflows/supply-chain-evidence.yml` and reconciling
   `managed-files/templates/slsa-verification.yml`) is intentionally deferred to
