@@ -5389,7 +5389,13 @@
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
       "exceptions": [],
-      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+      "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md",
+      "fair_software": {
+        "enabled": true,
+        "assessment_status": "requested",
+        "evidence": "https://github.com/edithatogo/pelican-bench/pull/249",
+        "notes": "Owner-directed advisory assessment requested 2026-12-15. A local provisional assessment is recorded in the consumer PR; hosted/default-branch results, durable preservation and owner acceptance remain pending. Existing scientific, rights and release gates remain separate."
+      }
     },
     {
       "repository": "edithatogo/aegisworkbench",

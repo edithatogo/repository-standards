@@ -187,3 +187,34 @@ identifiers. It proves exact historical admission, rejection on each identity
 axis, continued staged rejection, a clean current representation, retained
 historical detection and blocking of an additional unreviewed credential pattern.
 No production matched value or raw scanner report enters the fixture or record.
+
+## PelicanBench community workflow digest — 15 December 2026
+
+One exact historical admission covers the community-assessment receipt at
+`docs/evidence/community-bootstrap-2026-12-15-context.json:34`, introduced by
+PelicanBench commit `702ad2e9c91a49447d8c006592f1e4e278f43d98`. Independent
+review recomputed the SHA-256 identifier from the exact 1,170-byte public privacy
+workflow at that revision and verified equality with the scanner's matched value.
+The field records inspected source integrity; it has no authentication role.
+The registry stores the matched-value digest and immutable receipt/workflow/blob
+links. The raw matched value and scanner report are not copied into this review.
+
+The consumer represents current content identifiers with an explicit `sha256:`
+prefix while retaining the original immutable receipt. All 48 original inspected
+file identifiers were rechecked against their source bytes before this
+representation change. The historical match remains detectable and requires
+its exact admission. No temporary PR-merge occurrence is admitted.
+
+The separate real-Gitleaks regression uses invented workflow bytes and temporary
+Git commits. It verifies admission only at the original commit, path, rule, line
+and value; rejection on every identity mismatch; continued staged rejection;
+rejection of a repeated finding in a synthetic PR merge; a clean current
+identifier representation; and blocking of an additional unreviewed credential
+pattern. All 290 previous entries, scanner rules, registry bounds and staged
+semantics remain unchanged. The registry has 291 entries within its 224 KiB bound.
+
+The [qualification record](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/pelican-community-workflow-digest-20261215.json)
+retains actual test and scan outcomes. Central publication through protected
+checks, independent review, the explicit consumer action-pin update and the
+receiving hosted privacy check remain separate gates. This admission grants no
+scientific, release or FAIR acceptance.
