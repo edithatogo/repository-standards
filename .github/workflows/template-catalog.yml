@@ -1,6 +1,21 @@
 name: Starter catalogue
 on:
   pull_request:
+    paths:
+      - 'templates/**'
+      - 'profiles/**'
+      - 'scripts/create_project.py'
+      - 'scripts/conductor_runtime.py'
+      - 'tooling/conductor-lock.json'
+      - 'tooling/conductor-cli/**'
+      - 'tooling/npm-cli/**'
+      - '.repo-tools/conductor'
+      - 'LICENSE'
+      - '.github/workflows/*-ci.yml'
+      - '.github/workflows/template-catalog.yml'
+      - 'tests/test_create_project*.py'
+      - 'tests/test_template_catalog*.py'
+      - 'tests/test_conductor_runtime.py'
   push:
     branches: [main]
   workflow_dispatch:

@@ -21,8 +21,9 @@ class AutomationTests(unittest.TestCase):
         # Keep the existing observer routes without direct PR execution events.
         self.assertEqual(set(workflow['on']),
                          {'push', 'workflow_run', 'workflow_dispatch', 'schedule'})
+        expected_workflows = ['Policy gate', 'Pull request integration plan'] if central else ['*']
         self.assertEqual(workflow['on']['workflow_run'],
-                         {'workflows': ['*'], 'types': ['completed']})
+                         {'workflows': expected_workflows, 'types': ['completed']})
         self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
@@ -136,6 +137,10 @@ class AutomationTests(unittest.TestCase):
             workflow = deepcopy(source)
             workflow['on']['workflow_run']['types'] = ['requested', 'completed']
             mutants.append(workflow)
+            if central:
+                workflow = deepcopy(source)
+                workflow['on']['workflow_run']['workflows'] = ['*']
+                mutants.append(workflow)
             for event in ('pull_request', 'pull_request_target'):
                 workflow = deepcopy(source)
                 workflow['on'][event] = {'types': ['opened', 'synchronize']}

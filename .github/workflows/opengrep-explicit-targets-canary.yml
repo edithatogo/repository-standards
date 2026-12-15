@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: opengrep-explicit-targets-canary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   explicit-targets:
     if: github.event.pull_request.head.repo.full_name == github.repository
