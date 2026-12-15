@@ -389,12 +389,52 @@ class SelfBoundPolicySourceTests(unittest.TestCase):
                 '[[ "${{ job.workflow_repository }}" = "$expected_repo" ]]',
             )),
             ("mixed-pin-and-self-bound", self.workflow_text + "\n          ref: " + "c" * 40 + "\n"),
+            ("emitted-ancestor-sha", self.workflow_text.replace(
+                "printf 'sha=%s\\n' \"$WORKFLOW_SHA\" >> \"$GITHUB_OUTPUT\"",
+                "printf 'sha=%s\\n' '" + "e" * 40 + "' >> \"$GITHUB_OUTPUT\"",
+            )),
+            ("appended-output-override", self.workflow_text.replace(
+                "printf 'sha=%s\\n' \"$WORKFLOW_SHA\" >> \"$GITHUB_OUTPUT\"\n",
+                "printf 'sha=%s\\n' \"$WORKFLOW_SHA\" >> \"$GITHUB_OUTPUT\"\n"
+                "          printf 'sha=%s\\n' '" + "d" * 40 + "' >> \"$GITHUB_OUTPUT\"\n",
+            )),
+            ("commented-out-repo-guard", self.workflow_text.replace(
+                '[[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]]',
+                '# [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]]',
+            )),
+            ("or-true-post-verify-bypass", self.workflow_text.replace(
+                'test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
+                '          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"',
+                'test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA" || true\n'
+                '          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"',
+            )),
+            ("extra-checkout-option", self.workflow_text.replace(
+                "          submodules: false\n          path: policy\n",
+                "          submodules: false\n          path: policy\n          clean: false\n",
+            )),
+            ("missing-container-recheck", self.workflow_text.replace(
+                '          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
+                '          archive_mount=()',
+                '          archive_mount=()',
+            )),
         )
         for label, mutated in mutations:
             with self.subTest(label=label):
                 self.workflow.write_text(mutated, encoding="utf-8")
                 self.commit(f"mutate {label}")
                 self.assert_rejected()
+
+    def test_selector_accepts_pinned_checkout_action_sha_bump(self):
+        updated = self.workflow_text.replace(
+            "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1\n        with:\n          repository: edithatogo/repository-standards",
+            "uses: actions/checkout@" + "f" * 40 + " # v7.0.2\n        with:\n          repository: edithatogo/repository-standards",
+        )
+        self.assertNotEqual(updated, self.workflow_text)
+        self.workflow.write_text(updated, encoding="utf-8")
+        head = self.commit("chore: bump checkout pin")
+        result, output, worktree = self.select()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(output.read_text(), f"path={worktree}\nsha={head}\n")
 
     def test_selector_rejects_dirty_checkout_in_self_bound_mode(self):
         (self.repo / "untracked.txt").write_text("dirty\n", encoding="utf-8")
