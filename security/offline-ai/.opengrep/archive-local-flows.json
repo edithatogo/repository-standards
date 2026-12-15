@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "b52a3200cae2a76f5dd67260cd9b6bae3009611dd9d5fd3398d01f0886b4e459",
+  "source_sha256": "a4a7512eb1ca4e698d675857fc1fcde396fed67e167197ddaccc55a80141b780",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
   "targets_sha256": "d0b093dcd66a12d6886f01f70f691c2cccae60a13a108edfe8d609e282ad2d9b",
   "reviewed": [
@@ -16,9 +16,9 @@
     {
       "path": "modules/aegis-knowledge/knowledge.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1370,
+      "start_line": 1374,
       "start_col": 9,
-      "end_line": 1370,
+      "end_line": 1374,
       "end_col": 81,
       "reason": "Explicit Knowledge CLI operation returns the selected collection result as JSON on the invoking terminal."
     },
