@@ -1,0 +1,299 @@
+name: F02 enforcement canary
+
+on:
+  pull_request:
+    paths:
+      - 'schemas/enforcement-policy.schema.json'
+      - 'scripts/f02_enforcement_policy.py'
+      - 'tests/test_f02_enforcement_policy.py'
+      - '.github/workflows/f02-enforcement-canary.yml'
+      - 'profiles/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f02-enforcement-canary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  f02-enforcement-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+      - name: Prepare private copied test interpreter
+        shell: bash
+        run: python -I -S -B scripts/prepare_ci_python.py --with-pip
+      - name: Install hash-verified schema tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
+      - name: Run F02 enforcement policy tests under strict warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python -W error -m unittest -v tests/test_f02_enforcement_policy.py
+      - name: Exercise F02 CLI render, merge-gate, and fail-closed hold cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH="scripts${PYTHONPATH:+:$PYTHONPATH}" python -W error - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          import estate_evidence as evidence
+
+          root = Path.cwd()
+          script = root / "scripts" / "f02_enforcement_policy.py"
+          profiles = root / "profiles" / "archetype-profiles.json"
+          registry = root / "registry" / "repositories.json"
+          schema = root / "schemas" / "enforcement-policy.schema.json"
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "f02-enforcement-canary"
+          out_dir.mkdir(parents=True, exist_ok=True)
+          head_sha = "a" * 40
+          as_of = dt.datetime.now(dt.UTC).date().isoformat()
+          env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(root / "scripts"), *(p for p in [os.environ.get("PYTHONPATH")] if p)])}
+
+          def run_cli(*args):
+              proc = subprocess.run(
+                  [sys.executable, "-W", "error", str(script), *args],
+                  env=env,
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  timeout=60,
+              )
+              payload = json.loads(proc.stdout)
+              return proc.returncode, payload
+
+          with tempfile.TemporaryDirectory(prefix="f02-canary-") as tmp:
+              work = Path(tmp)
+              fixture_reg = work / "fixture-registry.json"
+              fixture_entry = {
+                  "repositories": [
+                      {
+                          "repository": "edithatogo/f02-canary-fixture",
+                          "visibility": "public",
+                          "archetype": "software",
+                          "profile": "python",
+                          "default_branch": "main",
+                          "sole_developer": True,
+                          "mandatory_human_approvals": 0,
+                          "support_status": "active",
+                          "maintenance_tier": "maintained",
+                          "release_maturity": "stable",
+                          "canonical_status": "canonical",
+                          "supply_chain_profile": "high_risk",
+                          "exceptions": [],
+                      }
+                  ]
+              }
+              fixture_reg.write_text(json.dumps(fixture_entry), encoding="utf-8")
+              rendered_path = work / "rendered-policy.json"
+
+              rc_render, render_summary = run_cli(
+                  "render",
+                  "--registry", str(fixture_reg),
+                  "--profiles", str(profiles),
+                  "--repository", "edithatogo/f02-canary-fixture",
+                  "--output", str(rendered_path),
+              )
+              assert rc_render == 0, (rc_render, render_summary)
+              rendered = json.loads(rendered_path.read_text(encoding="utf-8"))
+              assert rendered["controls"]["required_human_approvals"] == 0
+              assert rendered["risk_tier"] == "high_risk"
+              req_checks = rendered["controls"]["required_status_checks"]
+              assert req_checks, "expected non-empty required checks"
+
+              passing_checks = [
+                  {"context": ctx, "head_sha": head_sha, "status": "completed", "conclusion": "success"}
+                  for ctx in req_checks
+              ]
+
+              # 1. Pass case: valid merge PR with zero human approvals and passing required checks.
+              allow_event = work / "allow-event.json"
+              allow_event.write_text(
+                  json.dumps({
+                      "action": "merge_pr",
+                      "actor": "edithatogo",
+                      "head_sha": head_sha,
+                      "approval_count": 0,
+                      "unresolved_conversations": 0,
+                      "branch_up_to_date": True,
+                      "checks": passing_checks,
+                      "bypass_requested": False,
+                  }),
+                  encoding="utf-8",
+              )
+              rc_allow, allow_verdict = run_cli(
+                  "evaluate-gate", "--policy", str(rendered_path), "--event", str(allow_event)
+              )
+              assert rc_allow == 0 and allow_verdict["decision"] == "allow" and allow_verdict["allowed"] is True
+
+              # 2. Fail-closed deny case: skipped required check.
+              skipped_checks = [dict(row) for row in passing_checks]
+              skipped_checks[0]["conclusion"] = "skipped"
+              deny_skip_event = work / "deny-skip-event.json"
+              deny_skip_event.write_text(
+                  json.dumps({
+                      "action": "merge_pr",
+                      "actor": "edithatogo",
+                      "head_sha": head_sha,
+                      "approval_count": 0,
+                      "unresolved_conversations": 0,
+                      "branch_up_to_date": True,
+                      "checks": skipped_checks,
+                      "bypass_requested": False,
+                  }),
+                  encoding="utf-8",
+              )
+              rc_deny_skip, deny_skip = run_cli(
+                  "evaluate-gate", "--policy", str(rendered_path), "--event", str(deny_skip_event)
+              )
+              assert rc_deny_skip == 1 and deny_skip["decision"] == "deny" and deny_skip["allowed"] is False
+              assert any(r.startswith("check_bypassed_skipped_or_cancelled:") for r in deny_skip["reasons"])
+
+              # 3. Fail-closed deny case: missing unresolved_conversations observation.
+              deny_conv_event = work / "deny-conv-event.json"
+              deny_conv_event.write_text(
+                  json.dumps({
+                      "action": "merge_pr",
+                      "actor": "edithatogo",
+                      "head_sha": head_sha,
+                      "approval_count": 0,
+                      "branch_up_to_date": True,
+                      "checks": passing_checks,
+                      "bypass_requested": False,
+                  }),
+                  encoding="utf-8",
+              )
+              rc_deny_conv, deny_conv = run_cli(
+                  "evaluate-gate", "--policy", str(rendered_path), "--event", str(deny_conv_event)
+              )
+              assert rc_deny_conv == 1 and deny_conv["decision"] == "deny"
+              assert "missing_conversation_resolution_observation" in deny_conv["reasons"]
+
+              # 4. Fail-closed dry-run plan against real registry with empty observations.
+              empty_obs = work / "empty-observations.json"
+              empty_obs.write_text("{}\n", encoding="utf-8")
+              plan_path = work / "dry-run-plan.json"
+              rc_plan, plan_summary = run_cli(
+                  "plan",
+                  "--registry", str(registry),
+                  "--profiles", str(profiles),
+                  "--observations", str(empty_obs),
+                  "--as-of", as_of,
+                  "--limit", "25",
+                  "--output", str(plan_path),
+              )
+              assert rc_plan == 0
+              plan_doc = json.loads(plan_path.read_text(encoding="utf-8"))
+              evidence.schema_check(plan_doc, schema)
+              assert plan_doc["mode"] == "dry_run"
+              assert plan_doc["write_authorized"] is False
+              assert plan_doc["live_enforcement_verified"] is False
+              assert plan_doc["counts"]["aligned"] == 0
+              assert plan_doc["counts"]["drifted"] == 0
+              assert (
+                  plan_doc["counts"]["manual_external_blocker"] + plan_doc["counts"]["held"]
+                  == plan_doc["repository_count"]
+              )
+
+              # 5. Fail-closed invalid input hold: duplicate JSON key.
+              dup_reg = work / "dup-registry.json"
+              dup_reg.write_text('{"repositories": [], "repositories": []}', encoding="utf-8")
+              dup_out = work / "dup-out.json"
+              rc_dup, dup_summary = run_cli(
+                  "plan",
+                  "--registry", str(dup_reg),
+                  "--profiles", str(profiles),
+                  "--observations", str(empty_obs),
+                  "--as-of", as_of,
+                  "--output", str(dup_out),
+              )
+              assert rc_dup == 2
+              assert dup_summary["status"] == "held_invalid_input"
+              assert dup_summary["reason"] == "duplicate_json_key"
+              assert dup_summary["write_authorized"] is False
+              assert not dup_out.exists()
+
+          report = {
+              "schema_version": 1,
+              "canary": "f02-enforcement-canary",
+              "source_sha": os.environ.get("GITHUB_SHA", ""),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "as_of": as_of,
+              "write_authorized": False,
+              "live_enforcement_verified": False,
+              "claim_boundary": (
+                  "read-only offline policy render, merge-gate simulation, and dry-run plan only; "
+                  "live GitHub ruleset write and enforcement verification remain open"
+              ),
+              "cases": {
+                  "render_high_risk_fixture": {
+                      "returncode": rc_render,
+                      "risk_tier": render_summary["risk_tier"],
+                      "policy_sha256": render_summary["policy_sha256"],
+                      "required_checks_count": len(req_checks),
+                  },
+                  "gate_allow_zero_approvals": {
+                      "returncode": rc_allow,
+                      "decision": allow_verdict["decision"],
+                      "allowed": allow_verdict["allowed"],
+                  },
+                  "gate_deny_skipped_check": {
+                      "returncode": rc_deny_skip,
+                      "decision": deny_skip["decision"],
+                      "reasons": deny_skip["reasons"],
+                  },
+                  "gate_deny_missing_conversation_observation": {
+                      "returncode": rc_deny_conv,
+                      "decision": deny_conv["decision"],
+                      "reasons": deny_conv["reasons"],
+                  },
+                  "plan_fail_closed_unobserved_registry": {
+                      "returncode": rc_plan,
+                      "repository_count": plan_summary["repository_count"],
+                      "counts": plan_summary["counts"],
+                      "plan_sha256": plan_summary["plan_sha256"],
+                  },
+                  "plan_fail_closed_duplicate_json_key": {
+                      "returncode": rc_dup,
+                      "status": dup_summary["status"],
+                      "reason": dup_summary["reason"],
+                  },
+              },
+          }
+          evidence_path = out_dir / "evidence.json"
+          evidence_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: f02-enforcement-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/f02-enforcement-canary/evidence.json
+          if-no-files-found: error
+          retention-days: 30

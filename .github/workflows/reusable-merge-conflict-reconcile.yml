@@ -18,10 +18,36 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Require immutable central source
+        shell: bash
         env:
           STANDARDS_REVISION: ${{ inputs.standards_revision }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_REF: ${{ github.ref }}
+          CALLER_SHA: ${{ github.sha }}
         run: |
-          [[ "$STANDARDS_REVISION" =~ ^[0-9a-f]{40}$ ]]
+          set -euo pipefail
+          LC_ALL=C
+          expected_repo=edithatogo/repository-standards
+          expected_file=.github/workflows/reusable-merge-conflict-reconcile.yml
+          expected_path="${expected_repo}/${expected_file}"
+          [[ "${#STANDARDS_REVISION}" -eq 40 && "$STANDARDS_REVISION" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]] || exit 2
+          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]] || exit 2
+          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          [[ "$STANDARDS_REVISION" = "$WORKFLOW_SHA" ]] || exit 2
+          case "$WORKFLOW_REF" in
+            "${expected_path}@${WORKFLOW_SHA}"|"${expected_path}@"|"${expected_path}") ;;
+            "${expected_path}@refs/heads/main")
+              [[ "$CALLER_REPOSITORY" = "$expected_repo" ]] || exit 2
+              [[ "$CALLER_REF" = refs/heads/main ]] || exit 2
+              [[ "$CALLER_SHA" = "$WORKFLOW_SHA" ]] || exit 2
+              ;;
+            *) exit 2 ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
