@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "a4a7512eb1ca4e698d675857fc1fcde396fed67e167197ddaccc55a80141b780",
+  "source_sha256": "1478c9719b5ecbd6b022a67fcc03ad05ee2d36ad391436c601d5b076d9870907",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
   "targets_sha256": "d0b093dcd66a12d6886f01f70f691c2cccae60a13a108edfe8d609e282ad2d9b",
   "reviewed": [
@@ -97,27 +97,27 @@
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 165,
+      "start_line": 175,
       "start_col": 40,
-      "end_line": 165,
+      "end_line": 175,
       "end_col": 115,
       "reason": "Only completed and total query counts go to the local benchmark progress stream."
     },
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 167,
+      "start_line": 177,
       "start_col": 25,
-      "end_line": 168,
-      "end_col": 80,
+      "end_line": 178,
+      "end_col": 113,
       "reason": "An operator-requested pause returns the completed count, local journal path and digest."
     },
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 222,
+      "start_line": 233,
       "start_col": 5,
-      "end_line": 222,
+      "end_line": 233,
       "end_col": 110,
       "reason": "The CLI prints aggregate benchmark scores and timings with the selected local report path and digest. Per-case data stays in the report."
     },
@@ -142,27 +142,27 @@
     {
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 586,
+      "start_line": 592,
       "start_col": 14,
-      "end_line": 586,
+      "end_line": 592,
       "end_col": 87,
       "reason": "Explicit model generation passes the acknowledged non-sensitive prompt to a manifest-verified local runner invoked in offline mode."
     },
     {
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 981,
+      "start_line": 990,
       "start_col": 9,
-      "end_line": 981,
+      "end_line": 990,
       "end_col": 78,
       "reason": "Explicit local Workbench command returns its console action, evaluation or report as JSON on the invoking terminal."
     },
     {
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1002,
+      "start_line": 1011,
       "start_col": 9,
-      "end_line": 1002,
+      "end_line": 1011,
       "end_col": 78,
       "reason": "Explicit local Workbench model, search or indexing command returns its result as JSON on the invoking terminal after the workspace integrity check."
     }
