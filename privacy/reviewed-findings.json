@@ -3383,6 +3383,19 @@
         "https://github.com/edithatogo/pelican-bench/blob/f646322ffa5336028079e8836720f1e0cc5caaf0/benchmark/evidence/all-tracks-2026-12-15/validation/attempt2-full-harness-receipt.json#L390",
         "https://api.github.com/repos/edithatogo/pelican-bench/git/blobs/2511398214efad2e29b8c11943ec094f3ea7bd75"
       ]
+    },
+    {
+      "commit": "702ad2e9c91a49447d8c006592f1e4e278f43d98",
+      "path": "docs/evidence/community-bootstrap-2026-12-15-context.json",
+      "rule_id": "generic-api-key",
+      "line": 34,
+      "value_sha256": "5d5269d9880519f90fd3145941a07f0dc372b965d3649f38456c0bdbc7ba9b0d",
+      "reason": "Independently recomputed SHA-256 of the exact 1,170-byte public privacy workflow at the introducing commit. This receipt field binds inspected source integrity, not an API credential or access key. Admission covers only the original historical occurrence; no temporary PR-merge occurrence is admitted.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/pelican-bench/blob/702ad2e9c91a49447d8c006592f1e4e278f43d98/docs/evidence/community-bootstrap-2026-12-15-context.json#L34",
+        "https://github.com/edithatogo/pelican-bench/blob/702ad2e9c91a49447d8c006592f1e4e278f43d98/.github/workflows/privacy-secrets.yml",
+        "https://api.github.com/repos/edithatogo/pelican-bench/git/blobs/65616545edda79d933f68fd660445503cc7e1e99"
+      ]
     }
   ]
 }
