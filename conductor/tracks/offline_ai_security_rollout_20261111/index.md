@@ -10,6 +10,8 @@ Earlier consumer review at #464 and #466: [Workbench attended dictation — 15 D
 
 Workbench #147 merged after the review of `836d0bc` in #465 and #467. The combined source at `5bafe08` has 19 reviewed locations in 130 scanned files. The additional location is the attended same-origin Dictate request from #464 and #466. Three terminal locations moved without a change to their matched code. Only the caller's policy SHA is normalized. Any other source change requires another review.
 
+The [Windows standard-user run](https://github.com/edithatogo/aegisworkbench/actions/runs/49488078883) on Workbench #149 could not read the private export. The [focused check](https://github.com/edithatogo/aegisworkbench/actions/runs/49490117908) at `e528d26` exercised the staged copy with read and execute access for the disposable account. This changes the reviewed source digest only. The 130 targets, rules and all 19 reviewed locations are unchanged.
+
 ## Estate discovery and rollout receipts
 
 GitHub search `user:edithatogo archived:false fork:false` returned 177 repositories on 2026-11-11, including `repository-standards`. An additional accessible repository (`academic-research-skills`) was included via owner-affiliation discovery. Search `is:pr is:open head:security/offline-ai-security-rollout-20261111` reported **175 open consumer PRs**. These are proposals, **not** active controls.
