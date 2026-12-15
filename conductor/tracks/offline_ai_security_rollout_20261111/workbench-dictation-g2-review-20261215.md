@@ -1,25 +1,26 @@
 # Workbench Dictate preparation source review — 15 December 2026
 
-Status: **code-control review complete for the frozen first receiving source;
+Status: **code-control review complete for the frozen combined receiving source;
 central reception and exact consumer qualification remain pending**. Engineering
 closure and clinical G2 remain open. This note approves neither a release nor a
 replacement for a recorded failed attempt.
 
 ## Source and controls
 
-This review covers Aegis Workbench `d7cf9ceeff5ed164d4ba7916fc7f0f3d17253cea`.
-The clean, unchanged tracked source has normalized SHA-256
+This review initially covered Aegis Workbench `d7cf9ceeff5ed164d4ba7916fc7f0f3d17253cea`.
+That original clean tracked source has normalized SHA-256
 `c47d41574c82b2188807d486baea3a0ff2aa50bee11a8ae780992e4514642a4d`.
 All tracked files contribute to this identity, including Conductor, documentation
 and evidence files. Only the exact central workflow SHA in
-`.github/workflows/offline-ai-security.yml` is normalized. The first receiving source stays frozen apart from that caller pin. Candidate
+`.github/workflows/offline-ai-security.yml` is normalized. The active combined
+source below stays frozen apart from that caller pin. Candidate
 execution receipts and receiving confirmation stay external or in PR metadata
 for this phase. A later engineering closure or archive changes the tracked
 source and needs its own exact-source review; T4 is not predeclared complete.
 
 The unchanged strict OpenGrep 2.0.0 executable, SHA-256
 `37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0`,
-ran once with the existing strict/no-suppression/intrafile flags, 30-second rule
+ran once on d7 with the existing strict/no-suppression/intrafile flags, 30-second rule
 limit and 600-second process limit. It completed in 3.315 seconds with exit 1,
 20 findings, 133 targets and zero scanner errors. Exit 1 records detected findings.
 
@@ -31,6 +32,50 @@ The complete target digest is
 `64cd0e6e02b61c38aa38dd4f113911e98a0832772ce2ae6c3b7f7ee2b33d7099`.
 The private report digest is
 `7be2e5af694a2774acfb2f55c87c6c260b00badb5241ce6c8500170c67a9b84c`.
+
+## Combined export and licence review
+
+The active frozen application source is
+`1e92f09f34ffffe4f4d452d9c4ca5cb18240ee90`, tree
+`35be1912b6627e7c55abf633677e1ffaf3bf4e02`, with d7 and the reviewed PR153
+candidate `c4d743eb9e0ba2422040773284bf893abae3154e` as parents. Its clean
+normalized source is
+`eb7d8be264a04c39b8eebf44e911721d660dfcefc0b3c94da1c61124b9975629`.
+PR153 was independently received as
+`4b70cf8671d2cbc76fd4b073c3b0c6d78218b15d`, tree
+`e26064965d97af000c2406f80201e2c065510038`, identical to the adopted c4 tree.
+This history observation does not change the frozen combined application bytes.
+
+The retained strict d7 report is reused only after independently comparing every
+one of its 133 target files with both committed and checked-out combined bytes.
+All are identical. None of the 23 changed paths is a scan target; no ignore file
+changed and no Python, JavaScript or TypeScript source file was added. Rules,
+checker, target digest and all 20 disposition entries remain verbatim. The old
+source receipt rejects the combined tree. The updated exact matcher reports
+20 reviewed and zero blocking; all seven mismatch/incomplete-evidence probes
+still reject. This is unchanged-scan-input revalidation, not a newly executed
+local OpenGrep scan. A fresh actual hosted consumer scan remains mandatory.
+
+The export changes were reviewed separately. Archive-local Git attributes omit
+four historical machine-evidence groups from repository and subtree exports,
+while preserving their original records in Git. The exported review notes lose
+machine-local paths; this does not establish general anonymisation. Four exact
+module-relative LF rules preserve Archive's licence, speech lock, evaluation
+plan and notice as their existing Git bytes. The new regression compares both
+export roots with Git blobs, avoiding a matching-CRLF-checkout false assurance.
+The provider, model, native patch, browser controls and supplied Windows-runtime
+licence are separate unchanged inputs.
+
+The first paired software candidate remains historical. Its full Workbench
+manifest includes the excluded records, and both packages carried Archive's
+licence in CRLF form; the standalone allowlist contained none of those records.
+A corrected pair therefore needs a new source-bound package and fresh existing
+software qualification. Five prospective documentation/planning updates keep
+T4 and G2 open and preserve the frozen comparison procedure. The required second
+ordered CPU comparison stays separate from the first; no pooling, selected-best
+result, new acceptance threshold or documentation-model diagnostic rerun is
+introduced. The original recording packet, workbook and saved handover remain
+historical until a verified replacement handover is issued.
 
 ## Reconciled local flows
 
@@ -136,8 +181,15 @@ available for the separate Workbench PR153 source
 `2c20bd00a4a04d0b161e07ef94a4fea5820a8a7dc0fde68b205421a66a71528b`
 and its 131 targets. This new policy revision retains the independently
 reviewed d7 source and its 133 targets; it does not extend either review to the
-other consumer. The combined central tree requires fresh complete hosted
-policy, image and receiving checks before the Dictate consumer advances.
+other consumer. Intermediate head
+`cb87c3c953ec4602795097c6cc59aee7498a6c94` and its qualification remain bound
+to the earlier d7 receipt. This later receipt updates only the source fingerprint
+for the explicitly reviewed combined application above. Its new central tree
+requires fresh complete hosted policy, image and receiving checks before the
+Dictate consumer advances. Earlier qualifications are not relabelled.
+The subsequently received central base
+`57ae9bfef3a36479b2ee1dc6f4f581e58ffde4cc` is merged without altering its
+four unrelated canary-workflow consolidation paths.
 
 This source review does not establish complete detector recall, interception
 of every output, vulnerability disposition, scanner redistribution, isolated
