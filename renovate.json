@@ -5,6 +5,11 @@
   ],
   "packageRules": [
     {
+      "description": "Group GitHub Actions updates into one atomic PR to preserve cross-workflow SHA pin coherence",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
       "description": "Keep Conductor gitlink updates with the qualified release lock and runtime checks",
       "matchManagers": ["git-submodules"],
       "matchDepNames": [".repo-tools/conductor"],
