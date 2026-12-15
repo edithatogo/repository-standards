@@ -4,7 +4,11 @@ Status: **central source received; bounded hosted image controls passed; residua
 
 Latest bounded receiving work: [Dapane/MCHS hosted scanner integration — 12 December 2026](dapane-hosted-receiving-20261212.md).
 
+Earlier consumer review at #464 and #466: [Workbench attended dictation — 15 December 2026](workbench-dictation-review-20261215.md). Source-bound local-flow review only; hosted policy/image and consumer receiving gates remain required.
+
 [Specification](spec.md) · [Implementation plan](plan.md)
+
+The Workbench beta review covers the integrated tree at `836d0bc` and its normalized workflow pin. The separate Dictate candidate retains its own immutable policy revision. Combining the candidates requires a new scan and review.
 
 ## Estate discovery and rollout receipts
 
