@@ -1,12 +1,13 @@
 # Reproducible release and supply-chain evidence
 
-Status: **new / not implemented** · Priority: **P1** · Created: 2026-11-13
+Status: **in progress (local contract/verifier increment; hosted gates open)** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-15
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
 - [Track metadata](metadata.json)
+- [Release supply-chain standard](../../../docs/release-supply-chain-standard.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
 Dependencies: `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
 
-Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
+Existing related tracks remain independently open. Completion requires observed hosted test, attestation, and deployment receipts, not just local contract validation.
