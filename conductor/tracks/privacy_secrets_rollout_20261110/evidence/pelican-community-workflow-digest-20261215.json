@@ -1,0 +1,208 @@
+{
+  "action_pin_review": {
+    "candidate_base": "c2a24268d26b7557e191a6c0e433ee211f8f2d33",
+    "comparison_url": "https://github.com/edithatogo/repository-standards/compare/1de3e2df249ea8971145324b2a22b7e7e9b9740a...c2a24268d26b7557e191a6c0e433ee211f8f2d33",
+    "current_pin": "1de3e2df249ea8971145324b2a22b7e7e9b9740a",
+    "material_transitive_privacy_behavior_change": false,
+    "privacy_action_installers_wrappers_locks_configs_and_registries_changed": false,
+    "upstream_changed_files": 61
+  },
+  "after_admission": {
+    "consumer_commit_range": {
+      "counts_by_rule": {},
+      "detected_finding_count": 1,
+      "finding_count": 0,
+      "findings": [],
+      "mode": "commit_range",
+      "reviewed_nonsecret_count": 1,
+      "scanner": "gitleaks",
+      "status": "reviewed_nonsecret",
+      "summary_truncated": false
+    },
+    "focused_elapsed_seconds": 21.486,
+    "focused_log_sha256": "sha256:55dbe032381dcbd9507c3bf9011b1eea926cac28f7206a077659747139896ed2",
+    "focused_native_tests_passed": 55,
+    "focused_native_tests_run": 55,
+    "focused_native_tests_skipped": 0,
+    "ruff_format": "passed",
+    "ruff_lint": "passed"
+  },
+  "before_admission": {
+    "consumer_commit_range": {
+      "counts_by_rule": {
+        "generic-api-key": 1
+      },
+      "detected_finding_count": 1,
+      "finding_count": 1,
+      "findings": [
+        {
+          "file": "docs/evidence/community-bootstrap-2026-12-15-context.json",
+          "line": 34,
+          "rule_id": "generic-api-key"
+        }
+      ],
+      "mode": "commit_range",
+      "reviewed_nonsecret_count": 0,
+      "scanner": "gitleaks",
+      "status": "findings",
+      "summary_truncated": false
+    },
+    "expected_missing_registry_failure": 1,
+    "new_regressions_run": 2,
+    "real_scanner_behavior_passed": 1,
+    "regression_log_sha256": "sha256:edde2963a31486c1da272313b6669c934e2712565688d456454493a5156a1f73"
+  },
+  "consumer": "edithatogo/pelican-bench",
+  "consumer_pr": "https://github.com/edithatogo/pelican-bench/pull/249",
+  "consumer_representation": {
+    "current_receipt_sha256": "sha256:6fb2fc3c7ffef0209eee49803e76c628852b228e7325bf464f75ce626e4cf44e",
+    "inspected_file_identifiers_rechecked": 48,
+    "original_immutable_source_preserved": true,
+    "pinned_staged_scan": {
+      "counts_by_rule": {},
+      "detected_finding_count": 0,
+      "finding_count": 0,
+      "findings": [],
+      "mode": "staged",
+      "reviewed_nonsecret_count": 0,
+      "scanner": "gitleaks",
+      "status": "clean",
+      "summary_truncated": false
+    },
+    "representation": "sha256:<digest> with explicit historical-source link",
+    "underlying_digests_changed": 0
+  },
+  "consumer_source_commit": "702ad2e9c91a49447d8c006592f1e4e278f43d98",
+  "finding_identity": {
+    "commit": "702ad2e9c91a49447d8c006592f1e4e278f43d98",
+    "line": 34,
+    "path": "docs/evidence/community-bootstrap-2026-12-15-context.json",
+    "rule_id": "generic-api-key",
+    "value_sha256": "5d5269d9880519f90fd3145941a07f0dc372b965d3649f38456c0bdbc7ba9b0d"
+  },
+  "human_validation_claimed": false,
+  "producer_base": "c2a24268d26b7557e191a6c0e433ee211f8f2d33",
+  "real_scanner_negative_controls": [
+    "every identity-axis mismatch remains blocking",
+    "a repeated occurrence under a synthetic PR merge remains blocking",
+    "staged content cannot use historical admissions",
+    "an additional unreviewed credential pattern remains blocking"
+  ],
+  "remaining_gates": [
+    "Protected hosted current-source full policy checks, including privacy scanner canary; local execution retains three identical base socket-capability failures.",
+    "Receiving-main verification after protected producer checks; independent local central candidate review found no blocker.",
+    "Explicit immutable consumer action-pin adoption, current staged validation and required hosted privacy check."
+  ],
+  "reviewed_on": "2026-12-15",
+  "runtime": {
+    "binary_verification": "Version and SHA-256 match the retained binary qualification in the already-pinned rare-venomics-provenance-20261213.json record; source installer retains its upstream archive digest. No fresh archive download is claimed.",
+    "gitleaks_archive_sha256": "sha256:551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb",
+    "gitleaks_binary_sha256": "sha256:88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "gitleaks_version": "8.30.1",
+    "python": "3.15.2"
+  },
+  "schema": "pelican-community-workflow-digest-qualification-v1",
+  "scientific_release_or_fair_acceptance_claimed": false,
+  "scope": {
+    "consumer_pins_changed_by_this_producer": false,
+    "new_exact_entries": 1,
+    "prior_registry_entries_preserved": 290,
+    "raw_matched_values_or_reports_published": false,
+    "registry_bytes": 223247,
+    "registry_entries": 291,
+    "registry_limit_bytes": 229376,
+    "scanner_source_rules_bounds_or_staged_semantics_changed": false,
+    "transient_pr_merge_admissions": 0
+  },
+  "source_bindings": [
+    {
+      "path": "privacy/reviewed-findings.json",
+      "sha256": "sha256:91c7b3f939021138ea5c4cbf8a6929335cd20289f64fb7e6f26ef436e1c85bc3"
+    },
+    {
+      "path": "privacy/reviewed-findings.md",
+      "sha256": "sha256:5a5b62f23eea3d368c2c6902db9098712960c6ffb83884e7c9b5da89d49d869d"
+    },
+    {
+      "path": "tests/test_pelican_workflow_digest_review.py",
+      "sha256": "sha256:dcab3c6b57eed57e33965f1d9e67748dc8198ae653c94f75147e43117bacf199"
+    },
+    {
+      "path": "scripts/secrets_scan.py",
+      "sha256": "sha256:a64465d41bb1337da4f1948b7a7e0d8c5a7a672d75bcfcbe0f6a19fc65c54924"
+    },
+    {
+      "path": "scripts/privacy_guard.py",
+      "sha256": "sha256:e2ab2ecb706afc6052e79d1304262810840b11b64739cffae82d6ca7f80b8150"
+    },
+    {
+      "path": "scripts/privacy_scan.py",
+      "sha256": "sha256:de38d36f1af8cccc31d2c105f2d6fef30c36c16dda24a246115db66ac8f17fd9"
+    },
+    {
+      "path": "scripts/install_gitleaks.py",
+      "sha256": "sha256:5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711"
+    },
+    {
+      "path": "scripts/build_privacy_wheels.py",
+      "sha256": "sha256:150e7a72bbcd00215a0b26e5a5fa5020f467e72e98b0819fa836b4401426987c"
+    },
+    {
+      "path": "privacy/install.sh",
+      "sha256": "sha256:135faf50fa255569828e603cd2e4c0c90e53a857451685c601f7186df0d4eb62"
+    },
+    {
+      "path": "privacy/gitleaks.toml",
+      "sha256": "sha256:5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330"
+    },
+    {
+      "path": "privacy/requirements.lock",
+      "sha256": "sha256:ef97c7145cabfe4fc1c9b170e885fd4aab58adc6648e0ca5b40ca5e6523f8cd1"
+    },
+    {
+      "path": "privacy/build-requirements.lock",
+      "sha256": "sha256:ce050323fbcce580de7c1bf25e4ac88833aaec79789cbeeb8460ee037d523cef"
+    }
+  ],
+  "source_proof": {
+    "actual_scanner_value_matches_recomputed_workflow_sha256": true,
+    "credential_role_found": false,
+    "original_receipt_blob": "c659c3bda69345eaf70a4db6aff34fb47c7f57d3",
+    "public_visibility_is_not_the_basis_for_admission": true,
+    "workflow_blob": "65616545edda79d933f68fd660445503cc7e1e99",
+    "workflow_bytes": 1170,
+    "workflow_path": ".github/workflows/privacy-secrets.yml"
+  },
+  "status": "local_candidate_qualified_with_identical_base_socket_capability_failures; protected hosted checks and reception remain separate",
+  "whole_policy_suite": {
+    "base_comparison_sha256": "sha256:c2ed02d6588f9fb43229fc3ab6b8d53af086733cc292e0e1ec3f59f21c2af598",
+    "candidate_inputs_unchanged_during_execution": true,
+    "command": "GITLEAKS_BINARY=/home/agent/pelican-gitleaks/gitleaks PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+    "environment_boundary": "AF_UNIX socket creation is denied with EPERM on the unchanged c2a242 base and the candidate; no source, test or gate is weakened.",
+    "exit_code": 1,
+    "failure_cases": [
+      "ERROR: test_normal_local_round_trip_and_cleanup (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_normal_local_round_trip_and_cleanup)",
+      "FAIL: test_bind_failure_preserves_original_error (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_bind_failure_preserves_original_error)",
+      "FAIL: test_permission_failure_cleans_up_owned_socket (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_permission_failure_cleans_up_owned_socket)"
+    ],
+    "hosted_gate_remaining": "protected hosted current-source full policy execution and privacy scanner canary before receiving; no local full-suite pass claimed",
+    "local_full_suite_pass_claimed": false,
+    "log_sha256": "sha256:b385bcede5c3044aafb1f7d47f257641f5b23cb44aaa35249357a8b0cc0952ca",
+    "owner": "standards agent; source bindings and evidence hashes independently checked by security reviewer",
+    "same_base_and_candidate_failures": true,
+    "status": "executed_with_identical_base_local_socket_capability_failures",
+    "tests": {
+      "elapsed_seconds": 128.966,
+      "errors": 1,
+      "failed": 2,
+      "native_pelican_regressions_passed": [
+        "test_only_the_reviewed_historical_occurrence_is_registered",
+        "test_exact_history_projection_staged_and_merge_boundaries"
+      ],
+      "passed": 2450,
+      "run": 2502,
+      "skipped": 49
+    },
+    "validation_record_sha256": "sha256:04331c3788290d52b6d6b2cda141272d8072777fbb43d0f4be846ee193183a66"
+  }
+}

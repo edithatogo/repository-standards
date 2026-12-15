@@ -67,12 +67,25 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(set(steps[2]), {'uses', 'with'})
         self.assertEqual(set(steps[2]['with']), {'python-version'})
         self.assertEqual(set(steps[4]), {'uses', 'if', 'with'})
+        self.assertEqual(set(steps[0]), {'name', 'shell', 'env', 'run'})
+        self.assertEqual(steps[0]['shell'], 'bash')
+        self.assertEqual(set(steps[3]), {'name', 'env', 'run'})
         for index in (0, 3):
-            self.assertEqual(set(steps[index]), {'name', 'env', 'run'})
             self.assertNotIn('${{', steps[index]['run'])
             self.assertNotIn('GITHUB_ENV', steps[index]['run'])
-        self.assertEqual(steps[0]['env'], {'STANDARDS_REVISION': '${{ inputs.standards_revision }}'})
-        self.assertEqual(steps[0]['run'].strip(), '[[ "$STANDARDS_REVISION" =~ ^[0-9a-f]{40}$ ]]')
+        self.assertEqual(steps[0]['env'], {
+            'STANDARDS_REVISION': '${{ inputs.standards_revision }}',
+            'WORKFLOW_REPOSITORY': '${{ job.workflow_repository }}',
+            'WORKFLOW_FILE_PATH': '${{ job.workflow_file_path }}',
+            'WORKFLOW_SHA': '${{ job.workflow_sha }}',
+            'WORKFLOW_REF': '${{ job.workflow_ref }}',
+            'CALLER_REPOSITORY': '${{ github.repository }}',
+            'CALLER_REF': '${{ github.ref }}',
+            'CALLER_SHA': '${{ github.sha }}',
+        })
+        self.assertNotIn('github.workflow_sha', steps[0]['run'])
+        self.assertIn('LC_ALL=C', steps[0]['run'])
+        self.assertIn('[[ "$STANDARDS_REVISION" = "$WORKFLOW_SHA" ]] || exit 2', steps[0]['run'])
         self.assertEqual(steps[2]['with']['python-version'], '3.15.3')
         self.assertEqual(steps[3]['env'], {
             'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
