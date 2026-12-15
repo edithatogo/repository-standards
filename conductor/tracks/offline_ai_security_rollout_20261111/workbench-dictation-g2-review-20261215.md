@@ -367,3 +367,39 @@ runner registration or a product release. Clinical G2 still requires actual
 managed-device/microphone acceptance, representative licensed documentation
 recordings with independent references, specialist adjudication and the owner's
 acceptance decision. Public-fixture software results do not satisfy those gates.
+
+## Receiving the separate keyboard-routing correction
+
+Central head `5a0411cc15bf856d5b1939833656fd81e1a0d1ba` passed all 21
+emitted checks. Its policy run tested GitHub merge
+`1fea453b9de4e33287ac2af5c606d47bf5bc45a2`, tree
+`2cd2c08d46678fba1acb9ac2dd3b111491cdee4a`, combining received 44d with
+5a: 225 of 225 modules, 2,539 tests, 67 skips and no failures, errors,
+crashes or timeouts. The two image jobs separately qualified their explicit
+producers, 5a and pinned Dapane bd1, with all eight actual controls each.
+Their fresh evidence retained 220 and three all-layer matches respectively,
+zero ignored matches, and the exact three Dapane backport dispositions.
+Those receipts retain their original source identities and wider holds.
+
+The protected squash then failed with an actual merge-conflict response after
+main received `c9b75bc61ea261a1c30d6778ea6d4d6e1a2585d5` (PR502).
+That received correction changes only the separate keyboard-focus review note
+and its consumer source digest. It covers Workbench
+`203cae08d39bb76124d4fc87f1efbbd32501bc11`, normalized source
+`068a02fd9e4ef59b00c8d946896289bd77d75d7f06393f1bb2aa40852bb7a31e`,
+with 131 targets and the previously reviewed keyboard-source coordinates.
+The immutable c9 policy remains available for that source. Its complete updated
+note and all other received files are preserved. This forward reconciliation
+resolves only the conflicting active receipt to the unchanged 27e binding;
+it does not reinterpret or reverse the separate keyboard-source review.
+
+The complete offline security subtree and image workflows are byte-identical
+to 5a after that resolution. The verified 5a image evidence therefore remains
+relevant evidence for those unchanged components, with its original producer
+identity. It is not relabelled as a new-head execution or used to suppress a
+required check. The current image workflow triggers on the receipt path and
+selects the new immutable head; it provides no existing evidence-reuse mode.
+The changed-head qualification required by AGENTS and all emitted hosted
+checks remain mandatory before reception. No scanner, model or native dictation
+operation is repeated for this central conflict resolution. Application 27e,
+its 133 targets, all 20 dispositions and the original open G2 gates stay unchanged.
