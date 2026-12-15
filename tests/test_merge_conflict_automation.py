@@ -71,9 +71,8 @@ class AutomationTests(unittest.TestCase):
             self.assertNotIn('${{', steps[index]['run'])
             self.assertNotIn('GITHUB_ENV', steps[index]['run'])
         self.assertEqual(steps[0]['env'], {'STANDARDS_REVISION': '${{ inputs.standards_revision }}'})
-        self.assertEqual(steps[0]['run'].strip(),
-                         'python3 -I -S -c \'import os,re; assert re.fullmatch(r"[0-9a-f]{40}", '
-                         'os.environ["STANDARDS_REVISION"])\'')
+        self.assertEqual(steps[0]['run'].strip(), '[[ "$STANDARDS_REVISION" =~ ^[0-9a-f]{40}$ ]]')
+        self.assertEqual(steps[2]['with']['python-version'], '3.15.3')
         self.assertEqual(steps[3]['env'], {
             'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
             'EVENT_PR': "${{ github.event.pull_request.number || '' }}",
@@ -81,7 +80,9 @@ class AutomationTests(unittest.TestCase):
         # Keep event inputs out of shell programs and queue writes out of repository mode.
         self.assertEqual(steps[3]['run'].splitlines(), [
             'set -euo pipefail', 'umask 077',
-            'python standards/scripts/merge_conflict_github.py \\',
+            'python -I -m venv --without-pip standards/.venv',
+            "standards/.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'",
+            'standards/.venv/bin/python -B standards/scripts/merge_conflict_github.py \\',
             '  --repository "$TARGET_REPOSITORY" \\',
             '  --prepare-limit 2 \\',
             '  --run-number "$GITHUB_RUN_NUMBER" \\',
