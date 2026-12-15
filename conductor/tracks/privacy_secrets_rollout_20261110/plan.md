@@ -234,3 +234,24 @@ one is an archive-page payload size. The exact original source blobs and all
 current producer policy and hosted qualification, independent review, then the
 PelicanBench action repin and receiving scan remain separate gates. No scanner
 policy, consumer override, empirical acceptance or estate closure is granted.
+
+## 15 December 2026 — PelicanBench harness digest review
+
+The isolated `codex/pelican-harness-digest-review-20261215` branch starts from
+`262e21910c84712a7caf40861e4c614ab584b3f6`. The two open candidates inspected,
+#490 (Dictate offline privacy flow review) and #446 (Go dependency), own different
+paths. Unrelated workflow consolidation #491 was then received at `57ae9bfe`;
+all owned paths and scanner sources remained unchanged. This increment reviews
+two exact original-commit Gitleaks identities
+against immutable PelicanBench source bytes. It preserves all 290 prior secret
+registry entries, the scanner implementation, its 224 KiB bound and staged
+handling. The dedicated regression initially failed because both identities
+were absent, then passed after only those identities were added.
+
+See [the qualification record](evidence/pelican-harness-digests-20261215.json).
+Independent review, real-scanner controls, complete policy validation, protected
+producer publication and the separate consumer pin/receiving scan are required.
+This bounded repair does not close estate rollout or grant release, source-rights
+or scientific authority.
+
+The continuation independently recomputed both immutable source digests, verified all 290 prior records remained exact, and received the separate automated review in `evidence/pelican-harness-digests-independent-review-20261215.json`. All 47 focused secrets tests passed. A fresh canonical 2,476-test run retained the same three local AF_UNIX permission failures and 49 capability skips; its full log is `evidence/pelican-harness-digests-policy-attempt2.txt`. Protected hosted policy and actual scanner/canary receiving checks remain required before consumer repinning.
