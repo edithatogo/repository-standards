@@ -13,6 +13,9 @@ on:
       - ".github/workflows/evidence-gate.yml"
 permissions:
   contents: read
+concurrency:
+  group: evidence-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   native:
     runs-on: ubuntu-24.04

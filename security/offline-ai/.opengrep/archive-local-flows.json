@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_sha256": "2c20bd00a4a04d0b161e07ef94a4fea5820a8a7dc0fde68b205421a66a71528b",
+  "source_sha256": "96ab85ba36b0fa9917a0e2ee1df21d74900479d1731c2ced286125a2d5b3b863",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "9d581d3d1e2f566ffe44017ace17e054a638665eae1a4986120b2cba09f1d63a",
+  "targets_sha256": "64cd0e6e02b61c38aa38dd4f113911e98a0832772ce2ae6c3b7f7ee2b33d7099",
   "reviewed": [
     {
       "path": "modules/aegis-forge/forge.py",
@@ -70,11 +70,11 @@
     {
       "path": "modules/aegisarchive/portable/dictation_web/app.js",
       "rule_id": "offline-ts-raw-to-egress",
-      "start_line": 41,
+      "start_line": 43,
       "start_col": 28,
-      "end_line": 43,
+      "end_line": 45,
       "end_col": 50,
-      "reason": "Explicit attended actions send the selected WAV and optional deterministic formatting text to fixed /transcribe and /format routes on the current loopback origin. The /status caller is also fixed. The server binds 127.0.0.1, requires exact Host, Origin and session bearer token, implements no redirects, and supplies CSP connect-src self. Browser credentials are omitted; reviewed export uses a local Blob download."
+      "reason": "Explicit attended actions send the selected WAV and optional deterministic formatting text to fixed /transcribe and /format routes on the current loopback origin. The /status caller is also fixed. The server binds 127.0.0.1, requires exact Host, Origin and session bearer token, implements no redirects, and supplies CSP connect-src self. Browser credentials are omitted. Prepared-WAV and unreviewed raw-result exports, alongside reviewed exports, use explicit local Blob downloads. Raw export preserves transcription and source provenance, remains reviewed:false and excludes editor changes. Prepared/raw filenames use a normalized-audio hash prefix; the downloaded files remain under the operator's storage policy."
     },
     {
       "end_col": 30,
@@ -141,11 +141,11 @@
     },
     {
       "end_col": 111,
-      "end_line": 208,
+      "end_line": 222,
       "path": "scripts/workbench_browser_acceptance.cjs",
       "rule_id": "offline-ts-raw-to-egress",
       "start_col": 9,
-      "start_line": 205,
+      "start_line": 219,
       "reason": "The synthetic browser check prints fixed workflow names, booleans and platform, architecture and browser version. It blocks off-origin requests and keeps the session URL and fixture data out of the log."
     },
     {

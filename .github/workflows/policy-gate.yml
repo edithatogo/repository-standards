@@ -2,6 +2,8 @@ name: Policy gate
 
 on:
   pull_request:
+  merge_group:
+    types: [checks_requested]
   workflow_dispatch:
 
 permissions:
@@ -35,15 +37,8 @@ jobs:
           PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
       - name: Validate policy control plane
         run: |
-          python -m json.tool profiles/archetype-profiles.json >/dev/null
-          python -m json.tool registry/repositories.json >/dev/null
-          python -m json.tool registry/canaries.json >/dev/null
-          python -m json.tool managed-files/manifest.json >/dev/null
-          python -m json.tool schemas/repository-entry.schema.json >/dev/null
-          python -m json.tool schemas/verification-receipt.schema.json >/dev/null
-          python scripts/scientific_ecosystem.py policy profiles/scientific-native.json
-          python -m compileall -q scripts tests
-          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
+          # Canonical runner executes JSON/policy/compileall checks and parallel python -m unittest workers.
+          python scripts/run_policy_gate.py --full --workers 4
 
   community-standards:
     runs-on: ubuntu-24.04
