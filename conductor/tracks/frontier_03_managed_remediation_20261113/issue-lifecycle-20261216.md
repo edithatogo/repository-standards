@@ -141,3 +141,10 @@ The same two failures and one error were reproduced from an isolated archive
 of unchanged starting main `a3c1b1e4dda6a6072a157729b3207c861e4be52a`.
 The native adapter and CLI were rerun together after final integration:
 all 32 tests passed.
+
+During reception, [Conductor cycle #505](https://github.com/edithatogo/repository-standards/pull/505)
+landed at `18eea779f4bf0d7e300755ee9536c96faa7a14cf`. Its shared instructions
+and links are retained. The issue patch path protects the new cycle controllers
+and does not replace their phase/track state or nest repair loops. A future
+automatic issue-to-phase handoff requires a native receipt/claim binding.
+This issue package is [PR #506](https://github.com/edithatogo/repository-standards/pull/506).

@@ -94,3 +94,10 @@ its plan reconciled. `python3.15 scripts/conductor_runtime.py check --track ID`
 validates the installation and selected context; `prompt implement` exposes
 the upstream protocol to agents without Gemini CLI. Readiness checks do not
 replace actual receiving CI or grant operational authority.
+
+For bounded phase/track execution use the [Conductor cycle](docs/conductor-cycle.md).
+One invocation handles one selected unit; related units share the existing work
+package. Use fresh read-only reviews and repair on the same candidate branch.
+Preserve private durable attempt state and all consumer receiving requirements.
+The controller records candidate readiness; it does not complete external gates,
+publish a branch, close an issue or activate the shadow PR-review lane.

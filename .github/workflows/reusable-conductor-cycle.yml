@@ -1,0 +1,64 @@
+name: Reusable Conductor cycle
+
+on:
+  workflow_call:
+    inputs:
+      standards-ref:
+        description: Reviewed 40-character standards commit, matching the caller's workflow pin
+        required: true
+        type: string
+      config-path:
+        description: Configuration path inside the persistent isolated consumer checkout
+        default: conductor/cycle.json
+        type: string
+      mode:
+        description: plan, run or status; run invokes the configured agent
+        default: plan
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conductor-cycle-${{ github.repository_id }}
+  cancel-in-progress: false
+
+jobs:
+  cycle:
+    # Trusted default-branch callers only. A dedicated runner and durable private
+    # checkout/state are commissioned explicitly; PR and fork events never run.
+    if: >-
+      vars.CONDUCTOR_CYCLE_ENABLED == 'true' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    runs-on: [self-hosted, linux, conductor-cycle]
+    timeout-minutes: 55
+    steps:
+      - name: Validate immutable tooling selector
+        env:
+          STANDARDS_REF: ${{ inputs.standards-ref }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          if not re.fullmatch(r'[0-9a-f]{40}', os.environ['STANDARDS_REF']):
+              raise SystemExit('standards-ref must be an immutable commit')
+          PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards-ref }}
+          path: .conductor-tooling
+          submodules: true
+          persist-credentials: false
+      - name: Execute one configured unit
+        env:
+          CONDUCTOR_CYCLE_ENABLED: ${{ vars.CONDUCTOR_CYCLE_ENABLED }}
+          CONDUCTOR_CYCLE_MODE: ${{ inputs.mode }}
+          CONDUCTOR_CONFIG_PATH: ${{ inputs.config-path }}
+          CONDUCTOR_EXPECTED_REPOSITORY: ${{ github.repository }}
+          CONDUCTOR_CHECKOUT_ROOT: ${{ vars.CONDUCTOR_CHECKOUT_ROOT }}
+          CONDUCTOR_STATE_ROOT: ${{ vars.CONDUCTOR_STATE_ROOT }}
+          CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ inputs.standards-ref }}
+        run: |
+          umask 077
+          python3.15 .conductor-tooling/scripts/conductor_cycle_workflow.py

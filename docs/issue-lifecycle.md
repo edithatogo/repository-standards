@@ -30,6 +30,19 @@ nor changes issues.
 
 ## Work states and outcomes
 
+For whole Conductor phases or tracks, use the received
+[Conductor cycle](conductor-cycle.md). It owns unit selection, plan markers,
+local checkpoints and its own bounded repairs. The issue worker here handles
+a bounded issue patch and leaves Conductor plan markers unchanged. The cycle
+is not a drop-in `implementation_argv` program: it edits a persistent candidate
+and returns a different receipt. Do not nest its repair loop inside the issue
+patch loop or fabricate an issue-worker pass from `candidate_ready`.
+
+The owning integrator selects one execution path for a package. A future
+automatic phase handoff must bind the issue claim to the native cycle receipt
+and its actual reviewed candidate; the cycle's local Git lock alone does not
+participate in the issue ledger. Both paths retain the existing receiving owner.
+
 | Stage | Evidence and resulting behavior |
 | --- | --- |
 | Observe | Numeric repository/issue identities; all bounded comment pages; two identical observations. |

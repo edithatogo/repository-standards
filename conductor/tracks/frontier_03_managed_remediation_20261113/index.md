@@ -3,6 +3,7 @@
 Status: **Autonomous commissioning authorized; central hosted continuation under qualification** · Priority: **P0** · Created: 2026-11-13 · Updated: 2026-12-12
 
 - [Specification](spec.md)
+- [Conductor phase/track execution and existing PR handoff (16 December)](../conductor_cycle_20261216/index.md)
 - [Execution plan](plan.md)
 - [Issue assessment, implementation and verified closure (16 December)](issue-lifecycle-20261216.md)
 - [Consume-once execution reservation (6 December)](consume-once-execution-reservation-20261206.md)

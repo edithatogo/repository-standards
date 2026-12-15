@@ -18,6 +18,12 @@ bounded Conductor implementation/review and native-evidence closure to F03.
 Its read-only observer is available through the existing estate workflow;
 unattended execution remains subject to the recorded runtime and writer gates.
 
+The [Conductor execution cycle](docs/conductor-cycle.md) adds opt-in phase/track
+implementation, fresh read-only review and bounded repair on one candidate branch.
+It reuses existing work-package ownership and retains receiving-main acceptance
+as a separate gate. The [consumer example](examples/conductor-cycle/config.json)
+is disabled until its actual repository, runner and model runtime are configured.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.

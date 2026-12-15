@@ -1,5 +1,12 @@
 # Tracks
 
+## Conductor execution cycle (16 December 2026)
+
+- [~] **Bounded implementation, independent review and repair by phase or track** —
+  [Track](tracks/conductor_cycle_20261216/index.md). Reuses existing work-package
+  ownership and the pinned Conductor protocols. Source, hosted reception and
+  actual model/consumer execution are separate acceptance steps.
+
 ## Frontier control-plane programme (13 November 2026)
 
 The [16 December issue-lifecycle increment](tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)

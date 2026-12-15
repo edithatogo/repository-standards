@@ -46,6 +46,12 @@ PROTECTED_NAMES = {
     ".gitattributes", ".gitignore", "renovate.json", "package.json",
     "package-lock.json", "pyproject.toml", "uv.lock", "Cargo.toml", "Cargo.lock",
 }
+PROTECTED_CONTROLLERS = {
+    "scripts/remediation_ledger.py", "scripts/maintenance_completion.py",
+    "scripts/maintenance_track_patch.py", "scripts/conductor_runtime.py",
+    "scripts/bounded_process.py", "scripts/conductor_cycle.py",
+    "scripts/conductor_cycle_runtime.py", "scripts/conductor_cycle_workflow.py",
+}
 WORKER_FIELDS = {
     "schema_version", "outcome", "reason", "worker_dispatch_attempted", "worker_executed",
     "review_dispatch_attempted", "review_executed", "inference_verified",
@@ -168,7 +174,9 @@ def allowed_path(value):
             or any(part in ("", ".", "..") for part in value.split("/"))
             or any(part.lower() == ".git" for part in value.split("/"))):
         return False
-    return (not value.lower().startswith(tuple(x.lower() for x in PROTECTED_PREFIXES))
+    return (value.lower() not in PROTECTED_CONTROLLERS
+            and not value.lower().startswith(("scripts/issue_lifecycle", "tests/test_issue_lifecycle"))
+            and not value.lower().startswith(tuple(x.lower() for x in PROTECTED_PREFIXES))
             and Path(value).name.lower() not in {x.lower() for x in PROTECTED_NAMES})
 
 

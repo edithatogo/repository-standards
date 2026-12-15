@@ -207,6 +207,8 @@ class IntakeTests(unittest.TestCase):
 
     def test_bad_paths_and_duplicate_criteria_are_rejected(self):
         for paths in (["../secret"], [".git/config"], ["AGENTS.md"],
+                      ["scripts/conductor_cycle.py"], ["scripts/conductor_cycle_runtime.py"],
+                      ["scripts/conductor_cycle_workflow.py"],
                       [".github/workflows/ci.yml"], ["scripts/a.py", "scripts/a.py"]):
             p = proposal()
             p["owned_paths"] = paths

@@ -36,7 +36,8 @@ PROTECTED_NAMES = {'agents.md', 'claude.md', 'gemini.md', 'constraints.md',
                    'security.md', 'codeowners', '.gitmodules', '.gitattributes'}
 PROTECTED_CONTROLLERS = {'scripts/remediation_ledger.py', 'scripts/maintenance_completion.py',
                          'scripts/maintenance_track_patch.py', 'scripts/conductor_runtime.py',
-                         'scripts/bounded_process.py'}
+                         'scripts/bounded_process.py', 'scripts/conductor_cycle.py',
+                         'scripts/conductor_cycle_runtime.py', 'scripts/conductor_cycle_workflow.py'}
 GIT = shutil.which('git')
 
 
