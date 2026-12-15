@@ -121,6 +121,24 @@ the beta history and require actual hosted identity, policy, image and consumer
 checks before reception. Consumer repinning waits for the qualified received
 policy; no inferred workflow identity substitutes for observed execution.
 
+The first published head `a908144281bf477c3a0e482fe444027528e3c717`
+passed the complete hosted policy gate: 2,475 tests in 95.889 seconds,
+66 skips and no failures or errors. Both hosted image jobs executed all eight
+controls and their fresh artifact bindings were verified. These results apply
+to that historical head, not to a later merged tree.
+
+During qualification, main advanced through PR489 to
+`262e21910c84712a7caf40861e4c614ab584b3f6`. This review merges that received
+history without rewriting it. Its explicit failure exits in the reusable
+workflow, matching selector and tests are preserved byte for byte, along with
+the Windows export and beta review history. That immutable policy remains
+available for the separate Workbench PR153 source
+`2c20bd00a4a04d0b161e07ef94a4fea5820a8a7dc0fde68b205421a66a71528b`
+and its 131 targets. This new policy revision retains the independently
+reviewed d7 source and its 133 targets; it does not extend either review to the
+other consumer. The combined central tree requires fresh complete hosted
+policy, image and receiving checks before the Dictate consumer advances.
+
 This source review does not establish complete detector recall, interception
 of every output, vulnerability disposition, scanner redistribution, isolated
 runner registration or a product release. Clinical G2 still requires actual

@@ -299,6 +299,8 @@ class SelfBoundPolicySourceTests(unittest.TestCase):
             {"WORKFLOW_FILE_PATH": ""},
             {"WORKFLOW_SHA": ""},
             {"WORKFLOW_SHA": "main"},
+            # A matching ref must never compensate for an invalid digest.
+            {"WORKFLOW_SHA": "A" * 40, "WORKFLOW_REF": f"{expected_path}@" + "A" * 40},
             {"WORKFLOW_SHA": "a" * 39},
             {"WORKFLOW_SHA": "a" * 41},
             {"WORKFLOW_SHA": "A" * 40},
