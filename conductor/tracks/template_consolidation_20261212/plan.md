@@ -5,6 +5,7 @@
 - [x] Audit the fifteen named template repositories and their receiving boundaries.
 - [x] Receive eleven ordinary PRs in the seven public code starters; record exact commits.
 - [x] Repair and receive public paper and thesis source PRs with native checks; separate two private source donors remain held below.
+- [x] Repair and receive the later paper dependency PR #39 at `7a657c3a861c5f5e1dad69e322b665be05f8bf59` after all seven fresh checks; receive its three-file delta without replacing the original provenance.
 - [!] Receive two private code donors after GitHub's account billing restriction is resolved.
 - [x] Publish the offline handoff and close all seven code-starter donor drafts as expressly superseded; source PR lists were rechecked empty.
 
@@ -19,11 +20,23 @@
 
 ## Integration and retirement
 
-- [ ] Complete independent agent review and all applicable receiving CI.
-- [ ] Merge the receiving work and record actual main-branch verification.
+- [x] Receive central PR #437 at `c8ca38b069c7388303863fdc2d80080303dca2f9`; the received tree equals the exact PR head's tree and remains an ancestor of current main.
+- [x] Recheck the existing Conductor repair and immutable policy-source selection on received main; do not replay already received fixes.
+- [x] Independently review the local Conductor update protection and receiving reconciliation; preserve the failed full-suite result and capability limits.
+- [x] Apply Ponytail review to the existing standards continuation; retain the minimal update guard and reconcile the owner's sequential-integration authorization.
+- [~] Complete the existing integrations sequentially: standards source and the policy binding owned by #485/#487, received thesis engines, then remaining optional consumers. Read current heads and candidate ownership before each integration.
+- [x] Verify original receiving-main starter/publication/Conductor results and the latest protected-branch contexts through the existing GitHub connection; record #478's exact image controls separately.
+- [ ] Verify this continuation's own exact-head protected checks and the final policy-source/image qualification through its existing owners; do not substitute baseline checks or create a duplicate pin integrator.
+- [x] Receive thesis PR #44 at `173e178cf6b01c06fde78ed8d8cc3497826edb28`: 19 applicable candidate and 17 applicable receiving-main checks passed, with source trees, history, releases and engine boundaries preserved.
 - [ ] Reconcile donor issues, documentation references and active workflow consumers.
-- [ ] Make eligible donors private, archive them and verify settings.
-- [ ] Reconcile this plan and publish an evidence-based completion report.
+- [x] Reconcile active central starter ownership pointers; retain transferred Python/data backlog and disclosed docs dependency residuals.
+- [!] Reserve any eligible donor retirement for the owner on the Mac after the documented go/no-go gates pass. No visibility, archive or deletion operation is authorized in this continuation.
+- [ ] Reconcile this plan against actual sequential reception and deliver the completion report; no package, release or manuscript publication.
+
+The [current receiving record](receiving-reconciliation.md) separates Git-proven
+reception from actual hosted checks. Historical successful runs at `539f273`
+remain evidence for those historical bytes. The public project-page fork
+relationship and both canonical receivers must be preserved.
 
 The [offline handoff](offline-security-handoff.md) remains an open deployment
 dependency even when obsolete donor drafts close. It does not prevent importing

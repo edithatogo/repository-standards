@@ -42,7 +42,7 @@ Never commit credentials or sensitive data. Keep generated files reproducible. P
 - `managed-files/` describes delivery ownership; consumer-specific content is preserved.
 - `conductor/` records scope, acceptance evidence, open gates and concurrent work.
 - Shared community defaults belong to `edithatogo/.github`; runtime and build
-  guidance belongs to each `template-solo-*` starter.
+  guidance belongs to the seven maintained starter profiles under `templates/`.
 
 Read the relevant track before editing owned paths. Use one writer for each path,
 reconcile the actual current base, and never overwrite another active branch's

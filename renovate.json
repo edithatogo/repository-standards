@@ -5,6 +5,13 @@
   ],
   "packageRules": [
     {
+      "description": "Keep Conductor gitlink updates with the qualified release lock and runtime checks",
+      "matchManagers": ["git-submodules"],
+      "matchDepNames": [".repo-tools/conductor"],
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
       "description": "Keep reviewed Gitleaks build inputs behind coherent source and binary qualification",
       "matchFileNames": [
         "security/offline-ai/provision/gitleaks-reviewed/**"
