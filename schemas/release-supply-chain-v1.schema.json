@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/release-supply-chain-v1.schema.json",
+  "title": "F05 release and supply-chain evidence contract v1",
+  "description": "Structural contract binding source revision, immutable toolchain, resolved SBOM, dependency audit, provenance claims, reproducibility comparison, publication separation, pinned action monitoring, and rollback instructions. Offline structural validation never establishes cryptographic provenance or publication authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "repository",
+    "release_tag",
+    "archetype",
+    "source",
+    "toolchain",
+    "artifacts",
+    "sbom",
+    "dependency_audit",
+    "provenance",
+    "reproducibility",
+    "publication",
+    "rollback",
+    "pinned_actions_monitoring",
+    "verification"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+    },
+    "release_tag": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$"
+    },
+    "archetype": {
+      "enum": [
+        "python_wheel",
+        "rust_crate",
+        "node_package",
+        "container_image",
+        "data_release",
+        "documentation"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository_uri",
+        "commit_sha",
+        "ref"
+      ],
+      "properties": {
+        "repository_uri": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9][A-Za-z0-9-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "immutable_ref",
+        "lockfile_sha256",
+        "components"
+      ],
+      "properties": {
+        "immutable_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "lockfile_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "version",
+              "digest_sha256"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "digest_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "sha256",
+          "size_bytes"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,255}$"
+          },
+          "kind": {
+            "enum": [
+              "python_wheel",
+              "rust_crate",
+              "node_package",
+              "container_image",
+              "data_release",
+              "documentation"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "sbom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "filename",
+        "sha256",
+        "identified_packages",
+        "claim_boundary"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "cyclonedx",
+            "spdx",
+            "syft"
+          ]
+        },
+        "filename": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,255}\\.json$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "identified_packages": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "claim_boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "dependency_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scanner",
+        "scanner_version",
+        "mode",
+        "severity_cutoff",
+        "outcome",
+        "blocking_matches",
+        "total_matches",
+        "database_built_at",
+        "database_age_hours",
+        "report_sha256"
+      ],
+      "properties": {
+        "scanner": {
+          "enum": [
+            "grype"
+          ]
+        },
+        "scanner_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "mode": {
+          "enum": [
+            "advisory",
+            "enforce"
+          ]
+        },
+        "severity_cutoff": {
+          "enum": [
+            "negligible",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "findings",
+            "blocked",
+            "error"
+          ]
+        },
+        "blocking_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_matches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "database_built_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "database_age_hours": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "report_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "predicate_type",
+        "builder_id",
+        "source_uri",
+        "source_digest",
+        "subject_digests",
+        "signing_status",
+        "slsa_level_claim",
+        "trust_revoked"
+      ],
+      "properties": {
+        "predicate_type": {
+          "const": "https://slsa.dev/provenance/v1"
+        },
+        "builder_id": {
+          "type": "string",
+          "pattern": "^https://[^\\s]{1,512}$"
+        },
+        "source_uri": {
+          "type": "string",
+          "pattern": "^https://[^\\s]{1,512}$"
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        },
+        "subject_digests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sha256"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,255}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "signing_status": {
+          "enum": [
+            "unverified_offline",
+            "verified_hosted",
+            "unsigned",
+            "tampered",
+            "expired_trust",
+            "revoked_trust"
+          ]
+        },
+        "slsa_level_claim": {
+          "enum": [
+            "none",
+            "build_l1",
+            "build_l2",
+            "build_l3"
+          ]
+        },
+        "run_invocation_uri": {
+          "type": "string",
+          "pattern": "^https://[^\\s]{1,512}$"
+        },
+        "trust_not_before": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "trust_not_after": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "trust_revoked": {
+          "type": "boolean"
+        }
+      }
+    },
+    "reproducibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "build_digests",
+        "known_nondeterminism"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "reproducible",
+            "nondeterministic_documented",
+            "not_compared"
+          ]
+        },
+        "build_digests": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "known_nondeterminism": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage_separated_from_validation",
+        "trigger_event",
+        "explicit_authorization",
+        "authorizer_role",
+        "target_channel",
+        "dry_run",
+        "publish_authorized"
+      ],
+      "properties": {
+        "stage_separated_from_validation": {
+          "type": "boolean"
+        },
+        "trigger_event": {
+          "enum": [
+            "release",
+            "workflow_dispatch",
+            "push_tag",
+            "pull_request",
+            "pull_request_target"
+          ]
+        },
+        "explicit_authorization": {
+          "type": "boolean"
+        },
+        "authorizer_role": {
+          "enum": [
+            "repository_owner",
+            "signed_tag",
+            "environment_approval",
+            "none"
+          ]
+        },
+        "target_channel": {
+          "enum": [
+            "none",
+            "github_release",
+            "pypi",
+            "crates_io",
+            "npm",
+            "oci_registry",
+            "zenodo_doi",
+            "huggingface_dataset",
+            "docs_site"
+          ]
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "publish_authorized": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rollback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "instructions",
+        "yank_or_revoke_supported"
+      ],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "instructions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "yank_or_revoke_supported": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pinned_actions_monitoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "all_actions_sha_pinned",
+        "dependency_freshness_checked_at",
+        "unpinned_references"
+      ],
+      "properties": {
+        "all_actions_sha_pinned": {
+          "type": "boolean"
+        },
+        "dependency_freshness_checked_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "unpinned_references": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "status",
+        "verified_at",
+        "claim_boundary",
+        "hosted_gates_open"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "offline_contract_only",
+            "hosted_attested"
+          ]
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "held"
+          ]
+        },
+        "verified_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "claim_boundary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "hosted_gates_open": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  }
+}
