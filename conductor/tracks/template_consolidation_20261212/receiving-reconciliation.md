@@ -16,6 +16,7 @@ historical receipts or grant repository-retirement authority.
 | Main received during final verification | `43f65dc7ea0b574d1cce18ea2a7f2e4f42e8786d` |
 | Main observed on the sequential-integration continuation | `ef561c63f00dbe8eeefda721c3784fa8ba7fd2b2` |
 | Main verified through the existing GitHub connection | `51500990198d49a83181624d4d840aa002ca9136` |
+| Concurrent F02/F05 and maintenance source preserved during integration | `18f079381a0420eebdbd0f43f9d8a3ff2e4fa306` |
 
 The received commit is an ancestor of that main. No second integration of #437
 is needed. The old remote consolidation branch was not advertised. This
@@ -83,6 +84,15 @@ source/pin preview may exercise the unchanged selector, but cannot qualify a
 future squash commit or replace actual image, model, scanner, vulnerability,
 runner and release gates. No gate has been relaxed.
 
+Current policy integration already has owners in [#485](https://github.com/edithatogo/repository-standards/pull/485)
+and [#487](https://github.com/edithatogo/repository-standards/pull/487).
+The former owns the Workbench source-digest repair; the latter proposes a new
+workflow-identity binding. They overlap in the reusable workflow. This template
+continuation must not create a competing pin integrator or treat either proposal
+as received. Final binding and both real image jobs follow whichever contract
+actually lands. Image-build success alone does not prove a newly proposed
+reusable-workflow identity guard has executed in a real caller.
+
 ## Successors and consumer cutover
 
 Seven public code starters and the three publication components are received
@@ -128,30 +138,52 @@ advisory paths stay with their maintained successors, without claiming those
 items have been implemented or resolved.
 
 Pelican's original consumer PR
-[#197](https://github.com/edithatogo/pelican-bench/pull/197) is an ancestor of its
-observed main `45fc51bb759ecf2890752fc13de6a6e7db8008a9`. Its received publication
-preparation workflow uses central provider `18cb345a12664b9564e7c86f9b6e08ab31f8c234`.
-The consumer's committed receipt records
-[run 49459846361](https://github.com/edithatogo/pelican-bench/actions/runs/49459846361),
-eight provider checks and an audited two-page PDF. This is repository-recorded
-evidence, not a fresh API verification. It qualifies preparation in the recorded
-TeX Live 2023 environment, not the separate 2024/2026 matrix or submission.
-Do not replay the old consumer patch or create a competing integrator.
+[#197](https://github.com/edithatogo/pelican-bench/pull/197) was received through
+[#200](https://github.com/edithatogo/pelican-bench/pull/200) at
+`d50dc36700206052453a5c357b493dc5d467e3bb`, an ancestor of observed main
+`79e258124f34c3d98b6677dc2c9a9f736e2e3d80`. Its active workflow uses central
+provider `18cb345a12664b9564e7c86f9b6e08ab31f8c234`, without a donor runtime clone.
+Fresh Actions readback and the actual log confirm the successful preparation
+[job 152253900502](https://github.com/edithatogo/pelican-bench/actions/runs/49459846361/job/152253900502):
+eight internal tests, a real two-page PDF, embedded-font audit and qpdf pass on
+TeX Live 2023, with `submission_performed=false`. These are eight tests in one
+job, not eight CI jobs. That exact canary belongs to
+`53efee37b0d33df01c1c3d449c1e0a56d392b67b`; no fresh whole-main canary or
+TeX Live 2024/2026 result is inferred for Pelican. Its existing owner retains
+follow-up.
 
-The optional documentation candidates in voiage #1453 and closer-to-whom #256
-retain their own receiving boundaries. Fresh consumer source checks and any
-remaining requirements belong in the owner handoff, not a claim that all
-external references have been cut over. Their existing main-push workflows can
-deploy GitHub Pages; receipt must preserve the owner's publication hold while
-retaining the normal build and security checks.
+[Voiage #1453](https://github.com/edithatogo/voiage/pull/1453) now carries the
+received-provider pointer and explicit manual Pages guard at
+`4f4838bcc405fe91f83655739ee53ec16946cff5`. All 37 applicable hosted checks
+passed; two event-conditioned jobs skipped. The repository's separate full
+`tox run-parallel -p 2` requirement remains open. Its focused harness and version
+checks passed on the same tree. This is optional architecture/discovery
+metadata, not a new scientific or runtime dependency.
 
-The canonical thesis receiver remains `unimelb-thesis-template-typst`. Its
-[#44](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/44) head is
-`3807e136f1403b4a43c80fee80ae19028b2bdcd7`; its observed main is
-`a993b442fad7565db271dcdeaf9f874e6501fc83`, without the engine import. A local
-resolution can preserve the candidate's `utils/style.typ`, which already
-contains main's three newer package pins. The two thesis donors remain held
-until this candidate, native builds and release-asset preservation are received.
+[Closer-to-whom #256](https://github.com/edithatogo/closer-to-whom/pull/256)
+remains the existing draft, now at
+`94587735867b573fdf4dae86feed076617c4dd46`. Native Python 3.14.11 with the locked
+PyYAML 6.0.3 regenerated its successor views and passed workflow/hygiene checks.
+It preserves all 165 registry identities and the project's fork classification.
+Existing #253 owns dependency-audit and test-count repairs; missing frozen
+national-demand/routing/stratifier inputs and full native checks remain held.
+The new consumer head still requires its own hosted acceptance. Both consumer
+continuations require explicit confirmed main-branch dispatch before Pages
+deployment; ordinary build and security checks remain active. No publication
+dispatch was performed.
+
+The canonical thesis receiver's
+[#44](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/44) is now
+received at `173e178cf6b01c06fde78ed8d8cc3497826edb28`, after all 19 applicable
+candidate checks passed on `6681254d70a8465ebf851b82b2d63d55fe8c9f83`.
+The received tree is identical:
+`1dd5351614ab5256730f977f3ff4164ec89feb7e`.
+All 17 applicable receiving-main checks passed, including all native engines
+and standalone CodeQL. Both donors' captured histories passed independent
+restoration. Current release inventory confirms only the preserved LaTeX v1.2.0
+PDF; v1.2.1 is a Git tag without a release object, and Quarto has no releases.
+The thesis owner track records source receipt separately from the unchanged
+offline-security and whole-programme thesis-acceptance boundaries.
 
 ## Retirement and remaining work
 
@@ -191,5 +223,6 @@ does not establish complete release-asset or GitHub-metadata preservation.
 
 Local verification and preserved restoration evidence are recorded in the
 continuation handoff. This track remains in progress until exact receiving CI,
-the remaining consumers, thesis reception and applicable preservation gates are
-satisfied.
+the remaining consumer and policy qualification gates are satisfied. Thesis
+source reception and its preservation are now complete; private source and
+operational security qualification remain distinct unresolved boundaries.

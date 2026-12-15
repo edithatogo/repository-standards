@@ -24,10 +24,10 @@
 - [x] Recheck the existing Conductor repair and immutable policy-source selection on received main; do not replay already received fixes.
 - [x] Independently review the local Conductor update protection and receiving reconciliation; preserve the failed full-suite result and capability limits.
 - [x] Apply Ponytail review to the existing standards continuation; retain the minimal update guard and reconcile the owner's sequential-integration authorization.
-- [ ] Complete the existing code integrations sequentially: standards source and its separately qualified policy pin, thesis receiver, then remaining optional consumers. Read current heads and candidate ownership before each integration.
+- [~] Complete the existing integrations sequentially: standards source and the policy binding owned by #485/#487, received thesis engines, then remaining optional consumers. Read current heads and candidate ownership before each integration.
 - [x] Verify original receiving-main starter/publication/Conductor results and the latest protected-branch contexts through the existing GitHub connection; record #478's exact image controls separately.
-- [ ] Verify this continuation's own exact-head protected checks and its separate post-reception policy-pin/image qualification; do not substitute the baseline checks.
-- [!] Receive thesis PR #44 through the canonical thesis repository's existing checks; preserve its release and engine boundaries.
+- [ ] Verify this continuation's own exact-head protected checks and the final policy-source/image qualification through its existing owners; do not substitute baseline checks or create a duplicate pin integrator.
+- [x] Receive thesis PR #44 at `173e178cf6b01c06fde78ed8d8cc3497826edb28`: 19 applicable candidate and 17 applicable receiving-main checks passed, with source trees, history, releases and engine boundaries preserved.
 - [ ] Reconcile donor issues, documentation references and active workflow consumers.
 - [x] Reconcile active central starter ownership pointers; retain transferred Python/data backlog and disclosed docs dependency residuals.
 - [!] Reserve any eligible donor retirement for the owner on the Mac after the documented go/no-go gates pass. No visibility, archive or deletion operation is authorized in this continuation.
