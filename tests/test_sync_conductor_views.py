@@ -449,5 +449,104 @@ class TestSyncConductorViews(unittest.TestCase):
         self.assertEqual(before_sha, after_sha)
 
 
+    def test_rejects_output_overwriting_conductor_source_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            conductor = root / "conductor"
+            _write_track(
+                conductor,
+                "frontier_01_alpha_20261113",
+                {
+                    "track_id": "frontier_01_alpha_20261113",
+                    "type": "frontier",
+                    "status": "in_progress",
+                    "created_at": "2026-11-13T00:00:00Z",
+                    "updated_at": "2026-12-01T00:00:00Z",
+                    "description": "Frontier 01: Alpha",
+                },
+                plan_text="# Plan\n- [ ] open task\n",
+            )
+            (conductor / "index.md").write_text("# Conductor Index\n", encoding="utf-8")
+            tracks_md = conductor / "tracks.md"
+            tracks_md.write_text(
+                "- [~] **F01 Alpha** — [Track](tracks/frontier_01_alpha_20261113/index.md)\n",
+                encoding="utf-8",
+            )
+            meta_file = conductor / "tracks" / "frontier_01_alpha_20261113" / "metadata.json"
+            plan_file = conductor / "tracks" / "frontier_01_alpha_20261113" / "plan.md"
+            index_file = conductor / "index.md"
+
+            orig_meta = meta_file.read_text(encoding="utf-8")
+            orig_plan = plan_file.read_text(encoding="utf-8")
+            orig_index = index_file.read_text(encoding="utf-8")
+            orig_tracks = tracks_md.read_text(encoding="utf-8")
+
+            # Hardlink and symlink aliases pointing to metadata.json outside conductor/
+            hardlink_alias = root / "meta_hardlink.json"
+            os.link(meta_file, hardlink_alias)
+            symlink_alias = root / "meta_symlink.json"
+            os.symlink(meta_file, symlink_alias)
+
+            # --report and --check must reject writing to any Conductor source file or alias
+            forbidden_report_targets = [
+                meta_file,
+                plan_file,
+                index_file,
+                tracks_md,
+                conductor / "new_report.json",
+                hardlink_alias,
+                symlink_alias,
+            ]
+            for mode_flag in ("--report", "--check"):
+                for target in forbidden_report_targets:
+                    err = io.StringIO()
+                    with redirect_stderr(err):
+                        rc = scv.main([
+                            "--conductor-dir", str(conductor),
+                            mode_flag, "--format", "json",
+                            "--output", str(target),
+                        ])
+                    self.assertEqual(rc, 2, f"{mode_flag} should reject --output {target}")
+                    self.assertIn("refusing", err.getvalue().lower())
+
+            # --render --write must reject overwriting metadata, plans, index.md, or anything inside tracks/
+            forbidden_render_calls = [
+                ["--conductor-dir", str(conductor), "--render", "--write", "--output", str(meta_file)],
+                ["--conductor-dir", str(conductor), "--render", "--write", "--output", str(plan_file)],
+                ["--conductor-dir", str(conductor), "--render", "--write", "--output", str(index_file)],
+                ["--conductor-dir", str(conductor), "--render", "--write", "--tracks-md", str(meta_file)],
+                ["--conductor-dir", str(conductor), "--render", "--write", "--output", str(hardlink_alias)],
+            ]
+            for argv in forbidden_render_calls:
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    rc = scv.main(argv)
+                self.assertEqual(rc, 2, f"expected failure for {argv}")
+
+            # Verify every Conductor source file remained byte-for-byte untouched
+            self.assertEqual(meta_file.read_text(encoding="utf-8"), orig_meta)
+            self.assertEqual(plan_file.read_text(encoding="utf-8"), orig_plan)
+            self.assertEqual(index_file.read_text(encoding="utf-8"), orig_index)
+            self.assertEqual(tracks_md.read_text(encoding="utf-8"), orig_tracks)
+
+            # Legitimate external report path and canonical tracks.md render must still succeed
+            safe_report = root / "readiness_report.json"
+            rc_report = scv.main([
+                "--conductor-dir", str(conductor),
+                "--report", "--format", "json",
+                "--output", str(safe_report),
+            ])
+            self.assertEqual(rc_report, 0)
+            self.assertTrue(safe_report.exists())
+            parsed_report = json.loads(safe_report.read_text(encoding="utf-8"))
+            self.assertEqual(parsed_report["summary"]["total_tracks"], 1)
+
+            out_render = io.StringIO()
+            with redirect_stdout(out_render):
+                rc_render = scv.main(["--conductor-dir", str(conductor), "--render", "--write"])
+            self.assertEqual(rc_render, 0)
+            self.assertEqual(meta_file.read_text(encoding="utf-8"), orig_meta)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -388,5 +388,126 @@ class TestPrOverlapCheck(unittest.TestCase):
             self.assertEqual(rc, 2)
 
 
+    def test_file_versus_directory_conflicts_detected_and_separated_in_waves(self) -> None:
+        # Exact Git tree D/F conflict: concrete file `config` vs `config/default.json`
+        self.assertEqual(
+            poc.compute_path_intersection(("config",), ("config/default.json",)),
+            ("config", "config/default.json"),
+        )
+        # Symmetric check
+        self.assertEqual(
+            poc.compute_path_intersection(("config/default.json",), ("config",)),
+            ("config", "config/default.json"),
+        )
+        # Deep nested D/F conflict
+        self.assertEqual(
+            poc.compute_path_intersection(("a/b",), ("a/b/c/d.json",)),
+            ("a/b", "a/b/c/d.json"),
+        )
+        # Concrete file vs explicit directory prefix
+        self.assertEqual(
+            poc.compute_path_intersection(("config",), ("config/",)),
+            ("config", "config/"),
+        )
+        self.assertEqual(
+            poc.compute_path_intersection(("config/",), ("config",)),
+            ("config", "config/"),
+        )
+        # Non-boundary sibling names and sibling files must NOT conflict
+        self.assertEqual(
+            poc.compute_path_intersection(
+                ("config",),
+                ("config_v2/default.json", "config.json"),
+            ),
+            (),
+        )
+        self.assertEqual(
+            poc.compute_path_intersection(
+                ("config/a.json",),
+                ("config/b.json",),
+            ),
+            (),
+        )
+
+        # End-to-end CLI check: fails closed with exit 2 and separates into 2 waves
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = Path(tmp) / "df_conflict.json"
+            snap.write_text(
+                json.dumps([
+                    {"number": 10, "files": ["config"]},
+                    {"number": 20, "files": ["config/default.json"]},
+                    {"number": 30, "files": ["config_v2/default.json"]},
+                ]),
+                encoding="utf-8",
+            )
+            out = io.StringIO()
+            with redirect_stdout(out):
+                rc = poc.main(["--prs-json", str(snap), "--fail-on-overlap", "--format", "json"])
+            self.assertEqual(rc, 2)
+            report = json.loads(out.getvalue())
+            self.assertTrue(report["summary"]["has_overlaps"])
+            self.assertEqual(report["summary"]["overlap_pair_count"], 1)
+            self.assertEqual(
+                report["pairwise_overlaps"][0]["shared_paths"],
+                ["config", "config/default.json"],
+            )
+            self.assertEqual(report["summary"]["wave_count"], 2)
+            # PR#10 and PR#20 must never appear in the same wave
+            for wave in report["parallel_waves"]:
+                self.assertFalse({"PR#10", "PR#20"}.issubset(set(wave["members"])))
+
+    def test_rejects_output_overwriting_input_snapshot_or_source_files(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            repo_dir = root / "repo"
+            (repo_dir / "scripts").mkdir(parents=True)
+            (repo_dir / ".git").mkdir(parents=True)
+            tracked_file = repo_dir / "scripts" / "tool.py"
+            tracked_file.write_text("print('source')\n", encoding="utf-8")
+
+            snap = root / "prs.json"
+            orig_snap = json.dumps([{"number": 1, "files": ["scripts/tool.py"]}])
+            snap.write_text(orig_snap, encoding="utf-8")
+
+            hardlink_snap = root / "prs_hardlink.json"
+            os.link(snap, hardlink_snap)
+            symlink_snap = root / "prs_symlink.json"
+            os.symlink(snap, symlink_snap)
+
+            forbidden_targets = [
+                snap,
+                hardlink_snap,
+                symlink_snap,
+                tracked_file,
+                repo_dir / ".git" / "report.json",
+            ]
+            for target in forbidden_targets:
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    rc = poc.main([
+                        "--prs-json", str(snap),
+                        "--repo-dir", str(repo_dir),
+                        "--output", str(target),
+                    ])
+                self.assertEqual(rc, 2, f"should reject --output {target}")
+                self.assertIn("refusing", err.getvalue().lower())
+
+            # Source and input snapshot remain byte-for-byte intact
+            self.assertEqual(snap.read_text(encoding="utf-8"), orig_snap)
+            self.assertEqual(tracked_file.read_text(encoding="utf-8"), "print('source')\n")
+
+            # Safe report path succeeds
+            safe_out = root / "overlap_report.json"
+            rc_ok = poc.main([
+                "--prs-json", str(snap),
+                "--repo-dir", str(repo_dir),
+                "--output", str(safe_out),
+            ])
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue(safe_out.exists())
+            parsed = json.loads(safe_out.read_text(encoding="utf-8"))
+            self.assertEqual(parsed["summary"]["open_pr_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

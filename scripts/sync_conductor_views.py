@@ -1218,12 +1218,161 @@ def render_canonical_tracks_md(result: AuditResult) -> str:
     return "\n".join(lines)
 
 
-def _atomic_write_text(target: Path, content: str) -> None:
+PROTECTED_CONDUCTOR_FILENAMES = frozenset({
+    "metadata.json",
+    "plan.md",
+    "spec.md",
+    "index.md",
+})
+
+
+def _path_within(candidate: Path, ancestor: Path) -> bool:
+    try:
+        candidate.relative_to(ancestor)
+        return True
+    except ValueError:
+        return False
+
+
+def _canonical_target_path(target: Path) -> Path:
     if target.is_symlink():
         raise ConductorSyncError(f"refusing to write through symlink: {target}")
+    if target.exists() and target.is_dir():
+        raise ConductorSyncError(f"refusing to write output to directory: {target}")
     parent = target.parent
     if not parent.exists() or not parent.is_dir():
         raise ConductorSyncError(f"output parent directory does not exist: {parent}")
+    return parent.resolve(strict=True) / target.name
+
+
+def _aliases_path(target: Path, target_real: Path, protected: Path) -> bool:
+    try:
+        if protected.exists():
+            protected_real = protected.resolve(strict=True)
+        elif protected.parent.exists():
+            protected_real = protected.parent.resolve(strict=True) / protected.name
+        else:
+            protected_real = protected.resolve(strict=False)
+    except OSError:
+        return False
+    if target_real == protected_real:
+        return True
+    if target.exists() and protected.exists():
+        try:
+            return os.path.samefile(target, protected)
+        except OSError:
+            return False
+    return False
+
+
+def _collect_protected_conductor_files(
+    conductor_real: Path,
+    result: AuditResult | None,
+    repo_root: Path | None,
+) -> list[Path]:
+    protected: list[Path] = []
+    for name in ("index.md", "product.md", "tech-stack.md", "workflow.md", "product-guidelines.md"):
+        candidate = conductor_real / name
+        if candidate.exists():
+            protected.append(candidate)
+
+    tracks_dir = conductor_real / "tracks"
+    if tracks_dir.exists() and tracks_dir.is_dir():
+        try:
+            for child in sorted(tracks_dir.iterdir(), key=lambda p: p.name):
+                if child.is_dir() and not child.is_symlink():
+                    for fname in PROTECTED_CONDUCTOR_FILENAMES:
+                        fpath = child / fname
+                        if fpath.exists():
+                            protected.append(fpath)
+        except OSError:
+            pass
+
+    if result is not None:
+        base_roots = [conductor_real]
+        if repo_root is not None and repo_root.exists():
+            base_roots.append(repo_root.resolve(strict=False))
+        for track in result.tracks:
+            for rel in track.linked_artifacts:
+                if not rel or rel.startswith("/") or ".." in Path(rel).parts:
+                    continue
+                for base in base_roots:
+                    candidate = base / rel
+                    if candidate.exists():
+                        protected.append(candidate)
+    return protected
+
+
+def validate_output_destination(
+    target: Path,
+    *,
+    mode: str,
+    conductor_dir: Path,
+    tracks_md_path: Path | None,
+    result: AuditResult | None = None,
+    repo_root: Path | None = None,
+) -> Path:
+    """Fail closed if an output path would overwrite Conductor or repository source files."""
+    target_real = _canonical_target_path(target)
+    conductor_real = conductor_dir.resolve(strict=True)
+    tracks_dir_real = conductor_real / "tracks"
+
+    if repo_root is not None and repo_root.exists():
+        git_dir = repo_root.resolve(strict=False) / ".git"
+        if _path_within(target_real, git_dir):
+            raise ConductorSyncError(f"refusing to write output inside .git directory: {target}")
+
+    protected_files = _collect_protected_conductor_files(conductor_real, result, repo_root)
+
+    if mode in ("check", "report"):
+        if _path_within(target_real, conductor_real):
+            raise ConductorSyncError(
+                f"refusing to write --{mode} output inside Conductor directory "
+                f"(source files are read-only): {target}"
+            )
+        if tracks_md_path is not None and _aliases_path(target, target_real, tracks_md_path):
+            raise ConductorSyncError(
+                f"refusing to overwrite tracks.md source with --{mode} output: {target}"
+            )
+        for protected in protected_files:
+            if _aliases_path(target, target_real, protected):
+                raise ConductorSyncError(
+                    f"refusing to overwrite Conductor source artifact with --{mode} output: {target}"
+                )
+        return target_real
+
+    if mode == "render":
+        if _path_within(target_real, tracks_dir_real):
+            raise ConductorSyncError(
+                f"refusing to write rendered tracks.md inside tracks/ directory: {target}"
+            )
+        if target_real.name.lower() in PROTECTED_CONDUCTOR_FILENAMES:
+            raise ConductorSyncError(
+                f"refusing to overwrite protected Conductor source filename "
+                f"{target_real.name!r} with rendered tracks.md: {target}"
+            )
+        for protected in protected_files:
+            if _aliases_path(target, target_real, protected):
+                raise ConductorSyncError(
+                    f"refusing to overwrite Conductor source artifact with rendered tracks.md: {target}"
+                )
+        if _path_within(target_real, conductor_real):
+            allowed_targets: list[Path] = [conductor_real / "tracks.md"]
+            if tracks_md_path is not None:
+                allowed_targets.append(tracks_md_path)
+            if not any(_aliases_path(target, target_real, allowed) for allowed in allowed_targets):
+                raise ConductorSyncError(
+                    f"refusing to write rendered tracks.md to non-tracks.md path "
+                    f"inside Conductor directory: {target}"
+                )
+        return target_real
+
+    raise ConductorSyncError(f"unsupported output mode: {mode!r}")
+
+
+def _atomic_write_text(target: Path, content: str) -> None:
+    _canonical_target_path(target)
+    parent = target.parent
     fd, tmp_name = tempfile.mkstemp(prefix=".tracks_sync_", suffix=".tmp", dir=str(parent))
     tmp_path = Path(tmp_name)
     try:
@@ -1338,6 +1487,14 @@ def main(argv: list[str] | None = None) -> int:
                 target = args.output if args.output is not None else (
                     args.tracks_md if args.tracks_md is not None else (conductor_dir / "tracks.md")
                 )
+                validate_output_destination(
+                    target,
+                    mode="render",
+                    conductor_dir=conductor_dir,
+                    tracks_md_path=args.tracks_md,
+                    result=result,
+                    repo_root=repo_root,
+                )
                 _atomic_write_text(target, rendered)
                 sys.stdout.write(rendered)
             else:
@@ -1353,6 +1510,15 @@ def main(argv: list[str] | None = None) -> int:
             payload = render_readiness_markdown(result)
 
         if args.output is not None:
+            mode_name = "check" if args.check else "report"
+            validate_output_destination(
+                args.output,
+                mode=mode_name,
+                conductor_dir=conductor_dir,
+                tracks_md_path=args.tracks_md,
+                result=result,
+                repo_root=repo_root,
+            )
             _atomic_write_text(args.output, payload)
         else:
             sys.stdout.write(payload)

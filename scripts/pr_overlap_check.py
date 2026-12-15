@@ -629,8 +629,30 @@ def collect_git_diff_files(
     return sorted(files)
 
 
+def _ancestor_paths(path: str) -> tuple[str, ...]:
+    """Return component-boundary ancestor paths for file-vs-directory conflict checks.
+
+    For concrete file ``a/b/c.txt``, returns ``("a", "a/b")``.
+    For directory prefix ``a/b/``, returns ``("a", "a/b")`` so a concrete file
+    ``a/b`` is flagged as conflicting with directory ``a/b/``.
+    """
+    is_prefix = path.endswith("/")
+    bare = path[:-1] if is_prefix else path
+    parts = bare.split("/")
+    limit = len(parts) if is_prefix else len(parts) - 1
+    if limit <= 0:
+        return ()
+    ancestors: list[str] = []
+    acc = parts[0]
+    ancestors.append(acc)
+    for part in parts[1:limit]:
+        acc = f"{acc}/{part}"
+        ancestors.append(acc)
+    return tuple(ancestors)
+
+
 def compute_path_intersection(files_a: tuple[str, ...], files_b: tuple[str, ...]) -> tuple[str, ...]:
-    """Compute exact file intersections and component-boundary prefix overlaps."""
+    """Compute exact intersections, directory-prefix overlaps, and file-vs-directory conflicts."""
     exact_a = {p for p in files_a if not p.endswith("/")}
     exact_b = {p for p in files_b if not p.endswith("/")}
     pref_a = [p for p in files_a if p.endswith("/")]
@@ -647,6 +669,22 @@ def compute_path_intersection(files_a: tuple[str, ...], files_b: tuple[str, ...]
             for item in files_a:
                 if item == pref or item.startswith(pref):
                     shared.add(item)
+
+    # Detect Git tree file-versus-directory conflicts at component boundaries
+    # (e.g. concrete file `config` vs `config/default.json` or `config/`).
+    if exact_a:
+        for item in files_b:
+            for anc in _ancestor_paths(item):
+                if anc in exact_a:
+                    shared.add(anc)
+                    shared.add(item)
+    if exact_b:
+        for item in files_a:
+            for anc in _ancestor_paths(item):
+                if anc in exact_b:
+                    shared.add(anc)
+                    shared.add(item)
+
     return tuple(sorted(shared))
 
 
@@ -878,12 +916,87 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _atomic_write_text(target: Path, content: str) -> None:
+def _path_within(candidate: Path, ancestor: Path) -> bool:
+    try:
+        candidate.relative_to(ancestor)
+        return True
+    except ValueError:
+        return False
+
+
+def _canonical_target_path(target: Path) -> Path:
     if target.is_symlink():
         raise OverlapCheckError(f"refusing to write through symlink: {target}")
+    if target.exists() and target.is_dir():
+        raise OverlapCheckError(f"refusing to write output to directory: {target}")
     parent = target.parent
     if not parent.exists() or not parent.is_dir():
         raise OverlapCheckError(f"output parent directory does not exist: {parent}")
+    return parent.resolve(strict=True) / target.name
+
+
+def _aliases_path(target: Path, target_real: Path, protected: Path) -> bool:
+    try:
+        if protected.exists():
+            protected_real = protected.resolve(strict=True)
+        elif protected.parent.exists():
+            protected_real = protected.parent.resolve(strict=True) / protected.name
+        else:
+            protected_real = protected.resolve(strict=False)
+    except OSError:
+        return False
+    if target_real == protected_real:
+        return True
+    if target.exists() and protected.exists():
+        try:
+            return os.path.samefile(target, protected)
+        except OSError:
+            return False
+    return False
+
+
+def validate_output_destination(
+    target: Path,
+    *,
+    prs_json_path: Path | None = None,
+    repo_dir: Path | None = None,
+    analyzed_paths: list[str] | None = None,
+) -> Path:
+    """Fail closed if report output would overwrite input snapshots or analyzed sources."""
+    target_real = _canonical_target_path(target)
+
+    if prs_json_path is not None and _aliases_path(target, target_real, prs_json_path):
+        raise OverlapCheckError(
+            f"refusing to overwrite --prs-json input snapshot with report output: {target}"
+        )
+
+    if repo_dir is not None and repo_dir.exists() and repo_dir.is_dir():
+        repo_real = repo_dir.resolve(strict=True)
+        if _path_within(target_real, repo_real / ".git"):
+            raise OverlapCheckError(f"refusing to write report output inside .git directory: {target}")
+
+        for rel in analyzed_paths or ():
+            if not rel:
+                continue
+            if rel.endswith("/"):
+                dir_candidate = repo_real / rel.rstrip("/")
+                if _path_within(target_real, dir_candidate):
+                    raise OverlapCheckError(
+                        f"refusing to write report output inside analyzed directory path {rel!r}: {target}"
+                    )
+            else:
+                file_candidate = repo_real / rel
+                if _aliases_path(target, target_real, file_candidate):
+                    raise OverlapCheckError(
+                        f"refusing to overwrite analyzed repository path {rel!r} with report output: {target}"
+                    )
+
+    return target_real
+
+
+def _atomic_write_text(target: Path, content: str) -> None:
+    _canonical_target_path(target)
+    parent = target.parent
     fd, tmp_name = tempfile.mkstemp(prefix=".pr_overlap_", suffix=".tmp", dir=str(parent))
     tmp_path = Path(tmp_name)
     try:
@@ -1049,6 +1162,17 @@ def main(argv: list[str] | None = None) -> int:
             rendered = json.dumps(report, indent=2, sort_keys=True) + "\n"
 
         if args.output is not None:
+            analyzed_paths: list[str] = []
+            for pr in prs:
+                analyzed_paths.extend(pr.files)
+            if candidate_files is not None:
+                analyzed_paths.extend(normalize_repo_path(p) for p in candidate_files)
+            validate_output_destination(
+                args.output,
+                prs_json_path=args.prs_json,
+                repo_dir=args.repo_dir,
+                analyzed_paths=analyzed_paths,
+            )
             _atomic_write_text(args.output, rendered)
         else:
             sys.stdout.write(rendered)
