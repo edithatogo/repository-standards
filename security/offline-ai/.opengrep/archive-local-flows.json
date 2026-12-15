@@ -56,7 +56,7 @@
       "start_col": 13,
       "end_line": 974,
       "end_col": 58,
-      "reason": "Explicit ActivityWatch observation returns local session, revision, counts and coverage metadata. Raw events stay in the selected local ledger."
+      "reason": "Explicit ActivityWatch observation returns local session, revision, counts and coverage metadata. The selected ledger stores normalized intervals, source IDs, states and provenance. Raw provider responses are discarded."
     },
     {
       "path": "modules/aegis-motion/motion.py",
