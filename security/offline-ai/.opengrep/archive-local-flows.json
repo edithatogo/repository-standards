@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_sha256": "96ab85ba36b0fa9917a0e2ee1df21d74900479d1731c2ced286125a2d5b3b863",
+  "source_sha256": "675dd50067569bcaa76550148cb44b1439404431ee84ab3e99dcd73b560e0155",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "64cd0e6e02b61c38aa38dd4f113911e98a0832772ce2ae6c3b7f7ee2b33d7099",
+  "targets_sha256": "6158c3045930f90c5876ae355c48e77447e69ede0517ff6cd7533901e2c3b260",
   "reviewed": [
     {
       "path": "modules/aegis-forge/forge.py",
