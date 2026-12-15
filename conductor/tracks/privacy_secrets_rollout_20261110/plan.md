@@ -218,3 +218,19 @@ The branch `fix/rcagent-blood-gas-privacy-review-20261213` starts from
 (#437 and #438) own unrelated paths. Existing scanner semantics and 201 prior
 records remain intact. Actual producer qualification and rcagent PR 267 receiving
 are separate gates. This increment leaves the estate rollout open.
+
+## 15 December 2026 — PelicanBench numeric-span review candidate
+
+The isolated branch `codex/pelican-privacy-spans-20261215` starts from
+`43733316ea9aeca0e4226be31c7ddca5e1747589` and was fast-forwarded to
+`ab462f8c17a3ec69f2e5f7ad215ba8673ad80c3e` after unrelated PR #461 landed.
+The current open candidates, the hosted-policy pin in PR #462 and the Go
+dependency update in PR #446, own different paths.
+This increment owns five exact registry entries, their
+[source review note](../../../privacy/reviewed-privacy-findings.md#pelicanbench-artwork-geometry-and-acquisition-size--15-december-2026)
+and focused real-recognizer tests. Four spans are SVG drawing coordinates;
+one is an archive-page payload size. The exact original source blobs and all
+220 prior registry entries remain unchanged. Local scanner controls pass;
+current producer policy and hosted qualification, independent review, then the
+PelicanBench action repin and receiving scan remain separate gates. No scanner
+policy, consumer override, empirical acceptance or estate closure is granted.
