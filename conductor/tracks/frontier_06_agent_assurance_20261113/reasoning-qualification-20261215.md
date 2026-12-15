@@ -263,3 +263,74 @@ this source document does not predeclare its own future CI. The current
 17 historical source reviews and every prior delivery while appending these
 two received changes. The whole F06 programme and wider scientific, model,
 clinical and owner-device acceptance remain open.
+
+## Boundary and distribution continuation — #460
+
+The user's subsequent 15 December instruction to complete remaining work is
+tracked in [#460](https://github.com/edithatogo/repository-standards/issues/460).
+The prior received commits and failures above remain historical evidence.
+This continuation reuses the same consumer owners and independent references.
+
+rcagent's prepared package adds pure Operation/request/result mappings, exactly
+two canonical schema resources in its existing wheel, and a standard archive
+of the tested native executable. It re-extracts the package and repeats the
+existing 256/256/12 parity checker. No runtime registration, provider dispatch,
+retry authority, new installer or default change is introduced. Independent
+review found no blocking issue. The required local gate remains nonpassing:
+6,507 passed, 11 skipped and 52 unchanged AF_UNIX failures, with 94.66% coverage;
+all static/governance checks and seven benchmarks passed. Submitted and receiving
+hosted package checks are still required for this new increment.
+
+Iatonoesis [PR #147](https://github.com/edithatogo/Iatonoesis/pull/147) freezes
+source `25744c71b744dbd0a59f2179fab096848a05a01c`, tree
+`bbe95d1e3ffcaa1e1962e12c0d4ffd4029f31176`. One existing metrics helper validates
+calibration evidence for the ontology and both SciFact gates; the existing NER
+import receives it without another implementation. Unknown/nonboolean outcomes,
+nonfinite scores and invalid public controls fail before selection. Both SciFact
+runners reuse their previously executed immutable model pins through one shared
+validator. All original scientific grids, formulas, splits, labels, inputs and
+results remain unchanged. Independent review reverified the original SciFact
+freeze and the necessary ontology support bound: the fixed calibration pools
+contain at most 49/107 confirmable queries against at least 110 required across
+two disjoint halves. This is a necessary bound, not a new calibration policy.
+
+The full local research suite passed 914 tests with six optional skips and three
+subtests; all 175 focused CPU tests passed. All 1,452 valid-input differential
+checks matched the prior gate outputs. The prospective amendment and 13 exact
+source/protocol/workflow hashes were recorded on #460 before opening the PR.
+The three external replay workflows retain their existing inputs and model
+identities. The unchanged synthetic temporal-information workflow also runs for
+the shared metrics module; the amendment's three-workflow instruction describes
+the external comparisons. New execution artifacts, comparisons and receiving
+checks must be recorded separately before acceptance.
+
+### Hosted rcagent scanner preparation
+
+The historical unassigned self-hosted job above is not the only available route.
+The [existing shared hosted route](../../../security/offline-ai/provision/DAPANE_HOSTED.md)
+now has an explicit rcagent profile using the previously accepted image producer
+`bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d`. The actual source/model/image and
+vulnerability controls, isolation and Dapane profile remain intact. rcagent
+requires scanner-model verification and `enforce_ai=false`; no application
+interception or release qualification is inferred.
+
+Consumer-policy dependency `b5a12d0e53467b553d813e224a0b14ef080d9327`, tree
+`8ea0c7ba02b3225e3d3a8a108e1d1b58773eddee`, is a direct child of the accepted
+Dapane policy. Its sole change copies one already admitted exact rcagent template
+fingerprint. All 161 prior reviews and the strict scanner source remain intact;
+the 126,198-byte registry remains under the unchanged 128 KiB cap. Current-main
+registry/scanner files are not replaced by the historical dependency lineage.
+The real Gitleaks suite passed 57 tests with no skips. Its full local historical
+suite passed 319 tests with 55 capability skips. Actual staged and full-history/
+current-text privacy checks passed, retaining four previously reviewed nonsecrets
+and nine existing public-metadata/numeric advisories in the full scan.
+
+The shared workflow's 16 actual guard/receipt tests, 12 existing selector tests
+and syntax checks for 19 Bash scripts passed. The required central local suite
+ran 2,387 tests: 2,323 passed, 61 capability skips, two failures and one error.
+All three unsuccessful cases are the unchanged AF_UNIX tests denied locally;
+no gate was weakened. The complete central hosted policy/privacy/image checks,
+then fresh actual rcagent PR and receiving scans, remain required. Publication
+uses the existing source S followed by a pin-only child P, retaining the strict
+source selector and preserving ancestry on reception. A published dependency
+or passing source test alone does not qualify the consumer.

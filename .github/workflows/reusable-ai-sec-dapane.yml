@@ -25,22 +25,37 @@ jobs:
       UV_NO_CACHE: "1"
     steps:
       - name: Check the Dapane hosted review scope
+        id: profile
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           HOSTED: ${{ inputs.github_hosted }}
           VERIFY_MODEL: ${{ inputs.verify_scanner_model }}
+          ENFORCE_AI: ${{ inputs.enforce_ai }}
           PR_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
         run: |
           set -euo pipefail
-          test "$GITHUB_REPOSITORY" = edithatogo/dapane
           test "$HOSTED" = true
           test "$VERIFY_MODEL" = true
+          case "$GITHUB_REPOSITORY" in
+            edithatogo/dapane)
+              consumer_policy=d71c7e8614a6e570b4970600a8a65307958d4d9b
+              evidence_prefix=dapane
+              ;;
+            edithatogo/rcagent)
+              test "$ENFORCE_AI" = false
+              consumer_policy=b5a12d0e53467b553d813e224a0b14ef080d9327
+              evidence_prefix=rcagent
+              ;;
+            *) exit 2 ;;
+          esac
+          [[ "$consumer_policy" =~ ^[0-9a-f]{40}$ ]]
           case "$EVENT_NAME" in
             pull_request) test "$PR_REPOSITORY" = "$GITHUB_REPOSITORY" ;;
             push|workflow_dispatch) ;;
             *) exit 2 ;;
           esac
+          printf 'consumer_policy=%s\nevidence_prefix=%s\n' "$consumer_policy" "$evidence_prefix" >> "$GITHUB_OUTPUT"
       - name: Checkout consumer without credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -54,7 +69,7 @@ jobs:
         with:
           repository: edithatogo/repository-standards
           # Dapane rules, full-history checks, hosted SAST and mandatory model checks.
-          ref: d71c7e8614a6e570b4970600a8a65307958d4d9b
+          ref: ${{ steps.profile.outputs.consumer_policy }}
           persist-credentials: false
           submodules: false
           path: policy
@@ -88,11 +103,13 @@ jobs:
           TARGET_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
           EVENT_NAME: ${{ github.event_name }}
+          POLICY_SHA: ${{ steps.profile.outputs.consumer_policy }}
         run: |
           set -euo pipefail
           [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git --no-replace-objects -C consumer rev-parse HEAD)" = "$TARGET_SHA"
-          test "$(git --no-replace-objects -C policy rev-parse HEAD)" = d71c7e8614a6e570b4970600a8a65307958d4d9b
+          test "$(git --no-replace-objects -C policy rev-parse HEAD)" = "$POLICY_SHA"
           test "$(git --no-replace-objects -C image-policy rev-parse HEAD)" = bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d
           printf 'Verified consumer source %s\n' "$TARGET_SHA"
           case "$EVENT_NAME" in
@@ -241,6 +258,8 @@ jobs:
           CANDIDATE_IMAGE: ${{ steps.prepare.outputs.image }}
           CONSUMER_OUTCOME: ${{ steps.consumer.outcome }}
           VERIFY_SCANNER_MODEL: ${{ inputs.verify_scanner_model }}
+          CONSUMER_POLICY_SHA: ${{ steps.profile.outputs.consumer_policy }}
+          ENFORCE_AI: ${{ inputs.enforce_ai }}
         run: |
           set -euo pipefail
           test "$(git --no-replace-objects -C consumer rev-parse HEAD)" = "$TARGET_SHA"
@@ -253,14 +272,23 @@ jobs:
 
           evidence = Path(os.environ["RUNNER_TEMP"]) / "offline-runtime/evidence"
           producer = "bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d"
-          consumer_policy = "d71c7e8614a6e570b4970600a8a65307958d4d9b"
+          profiles = {
+              "edithatogo/dapane": ("d71c7e8614a6e570b4970600a8a65307958d4d9b", "dapane"),
+              "edithatogo/rcagent": ("b5a12d0e53467b553d813e224a0b14ef080d9327", "rcagent"),
+          }
+          repository = os.environ["GITHUB_REPOSITORY"]
+          assert repository in profiles
+          consumer_policy, evidence_prefix = profiles[repository]
+          assert re.fullmatch(r"[0-9a-f]{40}", consumer_policy)
+          assert os.environ["CONSUMER_POLICY_SHA"] == consumer_policy
+          if repository == "edithatogo/rcagent":
+              assert os.environ["ENFORCE_AI"] == "false"
           image = os.environ["CANDIDATE_IMAGE"]
           target = os.environ["TARGET_SHA"]
           controls = ["runtime", "network-preflight", "manifest-binding", "asset-preflight",
                       "gitleaks-fixtures", "sast-fixtures", "dlp-model", "promptfoo-mock"]
           assert re.fullmatch(r"localhost/offline-ai-security@sha256:[0-9a-f]{64}", image)
           assert re.fullmatch(r"[0-9a-f]{40}", target)
-          assert os.environ["GITHUB_REPOSITORY"] == "edithatogo/dapane"
           assert os.environ["CONSUMER_OUTCOME"] == "success"
           assert os.environ["VERIFY_SCANNER_MODEL"] == "true"
           def read(name):
@@ -294,9 +322,9 @@ jobs:
           assert all(item["disposition"] == "verified_backport" for item in review["findings"])
           receipt = {
               "schema_version": 1,
-              "kind": "dapane-hosted-offline-security",
+              "kind": f"{evidence_prefix}-hosted-offline-security",
               "status": "passed",
-              "repository": "edithatogo/dapane",
+              "repository": repository,
               "consumer_commit": target,
               "consumer_policy_commit": consumer_policy,
               "image_producer_commit": producer,
@@ -314,7 +342,7 @@ jobs:
               "image_redistribution_qualified": False,
               "release_qualified": False,
           }
-          with (evidence / "dapane-hosted-receipt.json").open("x", encoding="utf-8") as stream:
+          with (evidence / f"{evidence_prefix}-hosted-receipt.json").open("x", encoding="utf-8") as stream:
               json.dump(receipt, stream, indent=2, sort_keys=True)
               stream.write("\n")
           PY
@@ -322,7 +350,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: dapane-hosted-offline-security-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ steps.profile.outputs.evidence_prefix }}-hosted-offline-security-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/offline-runtime/evidence/*.json
             ${{ runner.temp }}/offline-runtime/evidence/*.txt
