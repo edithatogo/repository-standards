@@ -403,3 +403,58 @@ The changed-head qualification required by AGENTS and all emitted hosted
 checks remain mandatory before reception. No scanner, model or native dictation
 operation is repeated for this central conflict resolution. Application 27e,
 its 133 targets, all 20 dispositions and the original open G2 gates stay unchanged.
+
+## Combined source after actual keyboard-correction reception
+
+Workbench PR154 was actually received as
+`ad15edcee288ecec70b157e6a428fc21595fbd6e` after central b522 was published.
+The new clean consumer is `381abc257c5de93e992e8f34794e082bccb87bcd`, tree
+`3e305d3faf3dece42e9bfc6e5ec522623b8c622b`, with parents frozen 27e and
+received ad15. Its normalized source is
+`96ab85ba36b0fa9917a0e2ee1df21d74900479d1731c2ced286125a2d5b3b863`.
+Only five incoming paths differ from 27e: the reusable caller pin, received
+verification history, Workbench UI script and HTML, and its browser
+acceptance runner. Standalone Dictate, shared speech/provider/model files,
+frozen evaluation protocols and G2 requirements are unchanged. The qualified
+27e software candidates remain evidence for their original packaged source;
+this merge does not relabel them as packages built from 381abc2.
+
+A fresh actual OpenGrep 2.0.0 scan used the unchanged strict, suppression-disabled,
+intrafile-taint command, rules and checker. The reacquired executable matched
+its original 161,274,624-byte pin and SHA-256
+`37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0`.
+The scan completed in 3.659 seconds with exit 1, 133 targets, 20 findings and
+zero scanner errors. Clean normalized source was checked before and after.
+Report SHA-256 is
+`d1cdbd78251030e8663306c26f54b096498fe7a729d66effaabbb8b021590bdd`;
+the target digest remains
+`64cd0e6e02b61c38aa38dd4f113911e98a0832772ce2ae6c3b7f7ee2b33d7099`.
+Rules remain `06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0`
+and checker remains `3e7bdfd95947f5ab244fa8c9b3572142dd95499549a4d48d875e57d27580c9d4`.
+
+Direct committed-byte comparison confirms 131 unchanged targets and exactly
+two changed inputs: `ui/app.js` and `scripts/workbench_browser_acceptance.cjs`.
+The UI change preserves focus on the active, available action during a request;
+the existing `perform()` busy guard still refuses repeated execution before
+invoking the action. It adds no endpoint, download, storage or logging sink.
+The browser test holds only the exact loopback `/api` request inside its single
+context route, after the existing origin rejection, releases it in `finally`,
+and verifies two Enter presses produce one request while focus is retained.
+External-navigation rejection and fixed diagnostic output remain intact.
+
+The only reported coordinate change is that runner's summary, from
+205:9–208:111 to 219:9–222:111. Its exact span bytes, and all other 19 reported
+spans, are identical. The same 20 disposition reasons remain applicable;
+only the source digest and those two line numbers change in the receipt.
+The old receipt blocks all 20 findings. The current receipt matches all 20
+with zero blocking findings. Altered source, rules and target scope each block
+all 20; missing findings and scanner errors are rejected; duplicate and extra
+findings each produce one blocker. No target, rule, suppression or permission
+was broadened to obtain these results.
+
+Received keyboard-review history and all previous failed and passed attempts
+remain intact. The b522 qualification stays attached to its original 27e
+binding. This new central source requires complete fresh hosted policy, actual
+image-control and receiving checks, followed by the fresh consumer scan using
+the received policy. No local full pinned-runtime pass, new native operation,
+clinical accuracy approval or G2 completion is asserted by this source review.

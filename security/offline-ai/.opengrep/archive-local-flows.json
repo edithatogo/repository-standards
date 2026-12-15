@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "0f67155a2504a7e559e15893e740e3ecf5bc75264da48111fe309e21d4a5fb61",
+  "source_sha256": "96ab85ba36b0fa9917a0e2ee1df21d74900479d1731c2ced286125a2d5b3b863",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
   "targets_sha256": "64cd0e6e02b61c38aa38dd4f113911e98a0832772ce2ae6c3b7f7ee2b33d7099",
   "reviewed": [
@@ -141,11 +141,11 @@
     },
     {
       "end_col": 111,
-      "end_line": 208,
+      "end_line": 222,
       "path": "scripts/workbench_browser_acceptance.cjs",
       "rule_id": "offline-ts-raw-to-egress",
       "start_col": 9,
-      "start_line": 205,
+      "start_line": 219,
       "reason": "The synthetic browser check prints fixed workflow names, booleans and platform, architecture and browser version. It blocks off-origin requests and keeps the session URL and fixture data out of the log."
     },
     {
