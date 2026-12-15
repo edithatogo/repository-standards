@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "1478c9719b5ecbd6b022a67fcc03ad05ee2d36ad391436c601d5b076d9870907",
+  "source_sha256": "847c651bc8e16375d824fad85a77003e2cec4d616d624f8e0ce60192504c3a03",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
   "targets_sha256": "d0b093dcd66a12d6886f01f70f691c2cccae60a13a108edfe8d609e282ad2d9b",
   "reviewed": [
@@ -25,45 +25,45 @@
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 953,
+      "start_line": 978,
       "start_col": 13,
-      "end_line": 954,
+      "end_line": 979,
       "end_col": 92,
       "reason": "The local operator requests temporal candidates for one actor and revision. The output includes source IDs and signal intervals with review required."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 959,
+      "start_line": 984,
       "start_col": 13,
-      "end_line": 960,
+      "end_line": 985,
       "end_col": 91,
-      "reason": "Local review returns the selected decisions, labels, reasons and evidence references to the requesting terminal after revision and proposal checks."
+      "reason": "After revision and proposal checks, the requesting terminal receives decisions, labels, reasons and evidence IDs. Accepted tasks also carry the selected actor, signal states, interval, covered seconds and unobserved gaps. No raw window content is returned."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 966,
+      "start_line": 991,
       "start_col": 13,
-      "end_line": 966,
+      "end_line": 991,
       "end_col": 97,
       "reason": "Explicit local Motion recording returns its session receipt after writing the selected local revision."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 972,
+      "start_line": 997,
       "start_col": 13,
-      "end_line": 974,
+      "end_line": 999,
       "end_col": 58,
       "reason": "Explicit ActivityWatch observation returns local session, revision, counts and coverage metadata. The selected ledger stores normalized intervals, source IDs, states and provenance. Raw provider responses are discarded."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1030,
+      "start_line": 1055,
       "start_col": 9,
-      "end_line": 1030,
+      "end_line": 1055,
       "end_col": 133,
       "reason": "Explicit Motion analysis returns the local output directory and artifact digests."
     },
