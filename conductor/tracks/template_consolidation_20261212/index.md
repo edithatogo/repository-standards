@@ -33,3 +33,5 @@ source evidence remains private; only cleared material may enter this repository
 - [History-preserving project-page fork retirement](fork-retirement.md)
 
 - [Cancelled obsolete donor rollout runs](code-donor-offline-cancellation.json)
+
+- [Public donor drift audit (15 December 2026)](donor-drift-audit-20261215.md)
