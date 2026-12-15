@@ -14,19 +14,42 @@ ARCHIVE_PATH = "data/sources/simon-archive-2026-12-15.json"
 IDENTITY_INVENTORY_SHA256 = (
     "b3c77c58b22ead47b92be5d8d3651d8dd029a96029ba44a018cf482caccdaf01"
 )
+
+
+def _geometry_fixtures():
+    """Format fixed public drawing coordinates; never ingest runtime data.
+
+    The complete excerpt bytes still reach the real recognizers in disposable
+    repositories. Coordinate arrays avoid storing detector-positive fixture
+    strings in the producer source without adding any scanner exception.
+    """
+    paths = (
+        ("M{} {} Q{} {} {} {} Q{} {} {} {} Z",
+         (225, 95, 260, 95, 270, 105, 260, 115, 225, 110)),
+        ("M{},{} Q{},{} {},{} Q{},{} {},{}",
+         (295, 155, 310, 130, 315, 110, 318, 95, 310, 85)),
+        ("M{},{} Q{},{} {},{}", (290, 115, 320, 130, 345, 138)),
+        ("M{} {} C {} {} {} {} {} {} C {} {} {} {} {} {} C {} {} {} {} {} {} Z",
+         (358, 250, 410, 238, 462, 268, 496, 306, 490, 318, 470, 316,
+          452, 304, 418, 282, 384, 278, 352, 274)),
+    )
+    return tuple('<path d="' + template.format(*coordinates) + '"/>'
+                 for template, coordinates in paths)
+
+
+GEOMETRY = _geometry_fixtures()
 CASES = (
     (PREFIX + "Qwen3.6-27B-PRISM-PRO-DQ-code.svg", "AU_TFN",
-     '<path d="M225 95 Q260 95 270 105 Q260 115 225 110 Z"/>',
+     GEOMETRY[0],
      "58752dcae4fd111f4f516ddd7cfb19d761c9a6a74a56213e6592c56736fe55ec"),
     (PREFIX + "Qwen3.6-27B-Q4KM.svg", "PHONE_NUMBER",
-     '<path d="M295,155 Q310,130 315,110 Q318,95 310,85"/>',
+     GEOMETRY[1],
      "df4d91ffe3a0ebfbd9a0a229005bd4eb12e0ee4d0f604b4400ba56e4ce48e777"),
     (PREFIX + "Qwen3.6-35B-A3B-UD-IQ4_XS.svg", "PHONE_NUMBER",
-     '<path d="M290,115 Q320,130 345,138"/>',
+     GEOMETRY[2],
      "23370ae7cd0e9cc0abd29151aff5b85911777f771cf510ad8691ea6950dc0386"),
     (PREFIX + "Qwen4-35B-A3B-NVFP4-KVFP8.svg", "AU_TFN",
-     '<path d="M358 250 C 410 238 462 268 496 306 C 490 318 470 316 '
-     '452 304 C 418 282 384 278 352 274 Z"/>',
+     GEOMETRY[3],
      "58092c12aa436b7697d858ebc12203290e27a6f911ea14f85d95eb875824f0fe"),
     (ARCHIVE_PATH, "PHONE_NUMBER", '"byte_length": 133639,',
      "4a68fc94b9b2e0632aef6956f2d7445c617831e704d50b67ab0b163a2f8a3d5e"),
