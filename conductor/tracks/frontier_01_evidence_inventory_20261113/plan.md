@@ -34,10 +34,10 @@ Every in-scope accessible repo is accounted for once; unavailable identities are
 - [x] Implement historical scope reconciliation without modifying original inputs.
 - [x] Pass full hosted source suite and explicit schema/pipeline cases on Python 3.15.2.
 - [x] Merge source PR #138 after the separate security alert gates passed.
-- [ ] Supply an estate-readable credential to the main-branch workflow.
-- [ ] Observe successful authenticated live inventory and inspect the actual aggregate receipt.
-- [ ] Verify actual artifact attestation and bounded public issue publication.
-- [ ] Record full acceptance and archive the track only after the preceding gates pass.
+- [~] Supply an estate-readable credential to the main-branch workflow (2-repo authenticated credential live in run `49238933169`; full-estate scope remains open).
+- [~] Observe successful authenticated live inventory and inspect the actual aggregate receipt (2 observed owned repositories in run `49238933169`, artifact `16727834019`; full-estate inventory remains open).
+- [~] Verify actual artifact attestation and bounded public issue publication (Issue `#16` updated for 2 observed repositories by job `151482590317`; independent attestation verification and full-estate publication remain open).
+- [ ] Record full acceptance and archive the track only after the preceding gates and the native lifecycle lineage canary pass.
 
 Evidence: [acceptance record](acceptance-20261114.md). The live attempt failed at
 the credential boundary before scanning; synthetic tests cannot replace it.
@@ -59,3 +59,17 @@ explicitly classified, counted issue snapshot; see the
 verify the snapshot, prevent issue creation, close trackers or enable the F03
 writer. Keep the live duplicate guard, owner disposition and credential-dependent
 inventory gates open until separately evidenced.
+
+## 15 December 2026 — live bounded-scope reconciliation
+
+Scheduled `estate-conformance.yml` run
+[49238933169](https://github.com/edithatogo/repository-standards/actions/runs/49238933169)
+(`2026-12-14T07:52:20Z`, `sha=6faa4ea62abd85e5036ddc1f3d477de41b78a12c`) passed all
+three jobs (`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
+`publish-aggregate` `151482590317`; artifact `estate-evidence-49238933169-1` id
+`16727834019`), updating Issue `#16` to 2 observed owned repositories
+(`protection: 2 pass`; `current_ci: 0 pass / 1 fail / 1 unknown`). The prior
+`estate_credential_unavailable` blocker is stale because a 2-repository
+authenticated credential is live. Full-estate scope, independent attestation
+verification, `lifecycle_lineage_native_canary_verified` (`false`), and track
+archival remain open.
