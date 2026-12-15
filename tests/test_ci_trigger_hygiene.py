@@ -83,7 +83,13 @@ class CITriggerHygieneTests(unittest.TestCase):
                 continue
             group = concurrency.get("group")
             cancel = concurrency.get("cancel-in-progress")
-            if not isinstance(group, str) or not group.strip() or not isinstance(cancel, bool):
+            valid_cancel = isinstance(cancel, bool) or (
+                isinstance(cancel, str)
+                and cancel.strip().startswith("${{")
+                and cancel.strip().endswith("}}")
+                and len(cancel.strip()) > 5
+            )
+            if not isinstance(group, str) or not group.strip() or not valid_cancel:
                 invalid.append((path.name, concurrency))
 
         self.assertGreater(pr_workflow_count, 0)
