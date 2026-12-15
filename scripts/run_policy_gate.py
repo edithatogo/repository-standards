@@ -46,16 +46,18 @@ FAST_FALLBACK_MODULES: tuple[str, ...] = (
 # Known critical-path heavy modules scheduled first (LPT) so they overlap with
 # smaller modules; printed output and JSON receipts remain alphabetically sorted.
 PRIORITY_MODULES: tuple[str, ...] = (
-    "test_auto_update_prs_workflow.py",
     "test_merge_conflict_remote_transaction.py",
-    "test_merge_conflict_verify.py",
     "test_integration_model_timeout.py",
-    "test_offline_image_qualification.py",
-    "test_merge_conflict_install.py",
-    "test_merge_conflict_batch.py",
+    "test_auto_update_prs_workflow.py",
     "test_merge_conflict_canary.py",
+    "test_offline_image_qualification.py",
     "test_merge_conflict_tree.py",
+    "test_merge_conflict_install.py",
+    "test_merge_conflict_verify.py",
+    "test_run_policy_gate.py",
+    "test_release_supply_chain.py",
     "test_qodana_profiles.py",
+    "test_merge_conflict_batch.py",
     "test_offline_policy_source.py",
     "test_secrets_scan.py",
     "test_universal_health_markdown.py",
@@ -620,6 +622,7 @@ def _run_module_in_forked_child(
     *,
     root: Path,
     tests_dir: Path,
+    scripts_dir: Path,
     verbose: bool,
     timeout_s: float,
 ) -> ModuleResult:
@@ -646,10 +649,31 @@ def _run_module_in_forked_child(
                 os.close(devnull_fd)
                 os.close(out_fd)
                 os.close(err_fd)
-                # Ensure tests_dir is on sys.path identically to `unittest discover -s tests`.
+                # Match `PYTHONPATH=scripts python -m unittest discover -s <start> -t <tests> -p <name>`:
+                # sys.path starts with [tests_dir, root, scripts_dir, ...] so top-level repo
+                # packages (e.g. `opengrep`, `scripts`) and direct `scripts/` modules both resolve
+                # even when PYTHONPATH is unset or --root points to a different directory.
                 tests_str = str(tests_dir)
-                if tests_str not in sys.path:
-                    sys.path.insert(0, tests_str)
+                root_str = str(root)
+                scripts_str = str(scripts_dir)
+                runner_dir_str = str(Path(__file__).resolve().parent)
+                cleaned_path = [
+                    entry
+                    for entry in sys.path
+                    if entry not in (tests_str, root_str, scripts_str)
+                    and not (entry == runner_dir_str and runner_dir_str != scripts_str)
+                ]
+                sys.path[:] = [tests_str, root_str, scripts_str, *cleaned_path]
+                sys.argv = [
+                    "unittest",
+                    "discover",
+                    "-s",
+                    str(start_dir),
+                    "-t",
+                    tests_str,
+                    "-p",
+                    rel.name,
+                ]
                 loader = unittest.TestLoader()
                 suite = loader.discover(
                     start_dir=str(start_dir),
@@ -732,7 +756,13 @@ def _run_module_in_forked_child(
         return _classify_process_outcome(module, returncode, stdout, stderr, dt)
 
 
-def _fork_worker_loop(root: Path, tests_dir: Path, verbose: bool, timeout_s: float) -> int:
+def _fork_worker_loop(
+    root: Path,
+    tests_dir: Path,
+    scripts_dir: Path,
+    verbose: bool,
+    timeout_s: float,
+) -> int:
     """Single-threaded worker loop reading module requests on stdin and replying JSON lines."""
     for raw_line in sys.stdin:
         line = raw_line.strip()
@@ -744,6 +774,7 @@ def _fork_worker_loop(root: Path, tests_dir: Path, verbose: bool, timeout_s: flo
             module,
             root=root,
             tests_dir=tests_dir,
+            scripts_dir=scripts_dir,
             verbose=verbose,
             timeout_s=timeout_s,
         )
@@ -1172,7 +1203,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     scripts_dir = root / "scripts"
 
     if getattr(args, "_fork_worker", False):
-        return _fork_worker_loop(root, tests_dir, args.verbose, timeout_s)
+        return _fork_worker_loop(root, tests_dir, scripts_dir, args.verbose, timeout_s)
 
     if args.full and args.modules:
         print("ERROR: --modules cannot be combined with --full", file=sys.stderr)

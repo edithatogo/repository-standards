@@ -359,5 +359,59 @@ class PolicyGateRunnerTests(unittest.TestCase):
         self.assertIn("community-standards", workflow["jobs"])
 
 
+    def test_fork_worker_resolves_repo_root_and_scripts_imports_without_pythonpath(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _create_fixture_repo(
+                root,
+                {
+                    "test_imports.py": (
+                        "import sys, unittest\n"
+                        "from pathlib import Path\n"
+                        "from toppkg.helper import TOP_VALUE\n"
+                        "from scripts.local_tool import SCRIPT_VALUE\n"
+                        "import local_tool\n"
+                        "class ImportParityTest(unittest.TestCase):\n"
+                        "    def test_imports_and_argv(self):\n"
+                        "        self.assertEqual(TOP_VALUE, 'from-root')\n"
+                        "        self.assertEqual(SCRIPT_VALUE, 'from-scripts')\n"
+                        "        self.assertEqual(local_tool.SCRIPT_VALUE, 'from-scripts')\n"
+                        "        self.assertNotIn('--_fork-worker', sys.argv)\n"
+                        "        self.assertEqual(Path(sys.path[0]).resolve(), (Path.cwd() / 'tests').resolve())\n"
+                        "        self.assertEqual(Path(sys.path[1]).resolve(), Path.cwd().resolve())\n"
+                        "        self.assertEqual(Path(sys.path[2]).resolve(), (Path.cwd() / 'scripts').resolve())\n"
+                    ),
+                },
+            )
+            (root / "toppkg").mkdir()
+            (root / "toppkg" / "__init__.py").write_text("", encoding="utf-8")
+            (root / "toppkg" / "helper.py").write_text("TOP_VALUE = 'from-root'\n", encoding="utf-8")
+            (root / "scripts" / "local_tool.py").write_text("SCRIPT_VALUE = 'from-scripts'\n", encoding="utf-8")
+
+            env = dict(os.environ)
+            env.pop("PYTHONPATH", None)
+            receipt_path = root / "receipt.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts" / "run_policy_gate.py"),
+                    "--full",
+                    "--workers",
+                    "2",
+                    "--root",
+                    str(root),
+                    "--json-out",
+                    str(receipt_path),
+                ],
+                cwd=str(ROOT),
+                env=env,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["status"], "pass")
+            self.assertEqual(receipt["test_summary"]["modules_passed"], 1)
+
 if __name__ == "__main__":
     unittest.main()
