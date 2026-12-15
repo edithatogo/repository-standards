@@ -500,10 +500,11 @@ source before the Workbench caller advances. No release or deployment.
 
 ## Workbench beta export review, 15 December 2026
 
-Candidate 86ad7fc4edb00ae7ef955811ff3f39be2e16101c removes local identifiers from
-handoff text, excludes machine records in both Git export roots and checks
+Candidate 35617f2a3bfb2804fdd6fd98074ac135ad7972b8 removes local identifiers from
+handoff text, labels Git-only evidence, excludes machine records in both
+Git export roots and checks
 the frozen evaluation inputs. The normalized source digest is
-5b1bdb67c1885f67df70a4dcb72b8fea86a2d3b8269ff728387683fb22e15aa8.
+a20c4bfbe1ab57f5ff699f5ffcb21579a4c30829d1bb3b1f66ea0807f8bd7e1f.
 Strict OpenGrep 2.0.0 scanned the same 131 targets. All 20 reviewed spans,
 locations and rules matched the prior assessment. The old receipt blocked
 the new tree. Seven controls rejected changes to source, rules, targets,
