@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_sha256": "9dfd892691f687c540781e4ab98689c35f7a306285db6fc896dd1d675c146d64",
+  "source_sha256": "04a45eb55c26c75302fbe72b7e0ec70854279ea5ee2b7e4479d31f14a8dc93ca",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "d0b093dcd66a12d6886f01f70f691c2cccae60a13a108edfe8d609e282ad2d9b",
+  "targets_sha256": "12e57d1b61dd8f4df2376143e0a6b899b19e44c925a4484fddbb5f345fa3552e",
   "reviewed": [
     {
       "path": "modules/aegis-forge/forge.py",
@@ -66,6 +66,15 @@
       "end_line": 1030,
       "end_col": 133,
       "reason": "Explicit Motion analysis returns the local output directory and artifact digests."
+    },
+    {
+      "path": "modules/aegisarchive/portable/dictation_web/app.js",
+      "rule_id": "offline-ts-raw-to-egress",
+      "start_line": 41,
+      "start_col": 28,
+      "end_line": 43,
+      "end_col": 50,
+      "reason": "Explicit attended actions send the selected WAV and optional deterministic formatting text to fixed /transcribe and /format routes on the current loopback origin. The /status caller is also fixed. The server binds 127.0.0.1, requires exact Host, Origin and session bearer token, implements no redirects, and supplies CSP connect-src self. Browser credentials are omitted; reviewed export uses a local Blob download."
     },
     {
       "end_col": 30,
@@ -151,18 +160,18 @@
     {
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 981,
+      "start_line": 989,
       "start_col": 9,
-      "end_line": 981,
+      "end_line": 989,
       "end_col": 78,
       "reason": "Explicit local Workbench command returns its console action, evaluation or report as JSON on the invoking terminal."
     },
     {
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1002,
+      "start_line": 1010,
       "start_col": 9,
-      "end_line": 1002,
+      "end_line": 1010,
       "end_col": 78,
       "reason": "Explicit local Workbench model, search or indexing command returns its result as JSON on the invoking terminal after the workspace integrity check."
     }
