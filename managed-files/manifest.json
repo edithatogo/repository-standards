@@ -119,7 +119,7 @@
     "auditor": "scripts/audit_community_bootstrap.py",
     "sources": {
       "community": "edithatogo/.github",
-      "starters": "template-solo-{python,rust,node,data,docs,latex,typst}"
+      "starters": "edithatogo/repository-standards/templates/{python,rust,node,data,docs,latex,typst}"
     },
     "inheritance": "Resolve supported GitHub defaults before remediation; local issue directories replace the default group.",
     "delivery": "Focused reviewed PRs; preserve local extensions. F03 apply mode remains gated.",

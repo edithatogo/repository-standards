@@ -29,6 +29,14 @@ reviewable commits, qualified dependencies and zero mandatory human approvals.
    reference and active consumers have a verified successor. Fork restrictions
    and unavailable private CI are material constraints, not completed work.
 
+The latest owner instruction narrows acceptance item 7 to a retirement-readiness
+handoff. Any eligible settings changes are for the owner on the Mac, outside
+this continuation. Keep the canonical receivers and the project-page donor's
+public fork relationship. The subsequent instruction authorizes sequential
+integration of the existing code work through ordinary receiving checks.
+Do not detach, delete/recreate, publish packages/releases/manuscripts, add spend
+or credentials, force-push, bypass security gates or introduce another integrator.
+
 ## Ownership
 
 Central standards owns starter generation, shared workflow contracts and generic
