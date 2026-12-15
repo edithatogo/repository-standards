@@ -187,3 +187,19 @@ identifiers. It proves exact historical admission, rejection on each identity
 axis, continued staged rejection, a clean current representation, retained
 historical detection and blocking of an additional unreviewed credential pattern.
 No production matched value or raw scanner report enters the fixture or record.
+
+## PelicanBench harness source digests — 15 December 2026
+
+Two exact findings introduced by consumer commit
+`f646322ffa5336028079e8836720f1e0cc5caaf0` are SHA-256 digests of source files
+in the full-harness receipt. Independent recomputation of the immutable privacy
+workflow and provider-retention test blobs establishes their source-integrity
+role. They are not credentials. The registry binds only that introducing commit,
+receipt path, original lines 37 and 390, rule and matched-value digest.
+
+All 290 prior records, scanner rules, staged handling and the 224 KiB bound remain
+unchanged. The 292-entry candidate uses 224,084 bytes. No path, generic hash pattern
+or temporary PR merge is admitted. The consumer retains the original immutable
+receipt blob and uses explicit content identifiers in its current representation.
+Actual qualification and producer/consumer receiving evidence are recorded in
+[the bounded review record](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/pelican-harness-digests-20261215.json).

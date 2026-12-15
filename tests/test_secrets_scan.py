@@ -515,6 +515,28 @@ GITLEAKS_BINARY = os.environ.get("GITLEAKS_BINARY") or shutil.which("gitleaks")
 
 
 class PublishedReceiptReviewTests(unittest.TestCase):
+    def test_pelican_harness_digests_bind_only_the_verified_history(self) -> None:
+        commit = "f646322ffa5336028079e8836720f1e0cc5caaf0"
+        path = (
+            "benchmark/evidence/all-tracks-2026-12-15/validation/"
+            "attempt2-full-harness-receipt.json"
+        )
+        expected = {
+            (commit, path, "generic-api-key", 37,
+             "5d5269d9880519f90fd3145941a07f0dc372b965d3649f38456c0bdbc7ba9b0d"),
+            (commit, path, "generic-api-key", 390,
+             "ea359064907e217b69ee46bafd8ccb145fc221c74628e9f88e7d73a4919a65b0"),
+        }
+        reviewed = scanner.load_reviewed_findings()
+        self.assertEqual({item for item in reviewed if item[0] == commit}, expected)
+        for identity in expected:
+            for index, replacement in enumerate(
+                ("0" * 40, "another-receipt.json", "github-pat", 1, "0" * 64)
+            ):
+                altered = list(identity)
+                altered[index] = replacement
+                self.assertNotIn(tuple(altered), reviewed)
+
     def test_clinical_provenance_reviews_bind_exact_history_occurrences(self) -> None:
         commit = "4a164af28f78562d081cef26fc44ff702ce2a2a9"
         prefix = "research/analyses/irukandji-clinical-information-2026-12-13/"

@@ -321,6 +321,46 @@ verified GitHub objects and a leased forward ref update. No local complete
 suite pass or saved post-disconnection filesystem record is claimed; the
 new head's complete hosted qualification remains mandatory.
 
+## Receiving conflict with the keyboard-focus source
+
+The published central head `ece0864c8c10e0117eba394231c3c9220f89abfe`
+passed all 21 emitted checks. Its canonical hosted policy run completed
+224 of 224 modules, 2,536 tests and 66 skips with no failures, errors, crashes
+or timeouts. Both actual image artifacts and all eight controls per image
+were independently bound to their sources and evidence. Main retained 220
+all-layer advisory matches; Dapane retained three matches and their exact
+recorded backport dispositions. Existing raw review-pending and wider holds
+remain. These results stay attached to ECE and do not qualify a later tree.
+
+Receiving then encountered actual server rejections: the merge method was
+rejected by linear-history policy, and the following squash attempt was
+rejected because the base had changed. The new received base is
+`c831a90a98f97055089675212e1309fd48633717`. A three-way reconciliation from
+the shared c90 base conflicts only in the source-bound Archive receipt.
+This refresh addresses that actual conflict; it is not a qualification reset
+solely because an unrelated base advanced.
+
+Received PR499's [keyboard-focus review](workbench-keyboard-focus-20261215.md)
+covers separate Workbench `a7faddfefd7eef6b01f279229c599b0b672f01b9`,
+normalized source
+`a3f5b36821094c6d1fb79cd5831a46f584281216e8634030a61725c672e0cd71`,
+with 131 targets. Its browser-summary span is 219:9–222:111. Frozen 27e has
+133 targets and the independently verified span 205:9–208:111. A receipt
+cannot describe both source identities or borrow the other source's coordinates.
+The exact 27e receipt therefore remains unchanged, SHA-256
+`446cd8d398ae551c8b1c999e98eade5b45ba4325c2339ab5494f09a47c5c56a2`.
+The immutable c831 policy and its keyboard-focus review remain available for
+that separate source. This new revision does not extend or overturn that review.
+
+Every other received c831 file, including the keyboard-focus note, Pelican
+review records and their tests, is preserved byte for byte. The existing Dictate
+index entry is already at its Workbench-specific anchor and required no move.
+Application 27e, its 133 scanner inputs, all 20 dispositions, rules, checker,
+workflows, settings and G2 requirements are unchanged. No scanner or native
+operation is repeated for this reconciliation. The new central head requires
+fresh complete hosted policy, actual image-control and receiving checks; the
+eventual squash identity and consumer execution must be observed separately.
+
 This source review does not establish complete detector recall, interception
 of every output, vulnerability disposition, scanner redistribution, isolated
 runner registration or a product release. Clinical G2 still requires actual
