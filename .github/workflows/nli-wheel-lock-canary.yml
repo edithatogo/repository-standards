@@ -18,6 +18,7 @@ on:
       - 'scripts/nli_asset_evidence.py'
       - 'scripts/integration_model_benchmark.py'
       - 'scripts/runtime_isolation_canary.py'
+      - 'tests/test_runtime_isolation_canary.py'
       - 'scripts/attested_evidence.py'
       - 'scripts/inventory_coverage.py'
       - 'scripts/bounded_process.py'
@@ -46,6 +47,7 @@ on:
       - 'scripts/nli_asset_evidence.py'
       - 'scripts/integration_model_benchmark.py'
       - 'scripts/runtime_isolation_canary.py'
+      - 'tests/test_runtime_isolation_canary.py'
       - 'scripts/attested_evidence.py'
       - 'scripts/inventory_coverage.py'
       - 'scripts/bounded_process.py'
@@ -92,6 +94,7 @@ jobs:
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_probe.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_canary.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_evidence.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_runtime_isolation_canary.py -v
       - name: Acquire exact CPU image and public binary wheels
         run: |
           set -euo pipefail
@@ -115,6 +118,12 @@ jobs:
             --no-cache-dir --require-hashes --index-url https://pypi.org/simple --dest /wheels -r /candidate.lock
           test -z "$(docker ps -aq --filter "name=^/$name$")"
           chmod -R a+rX "$RUNNER_TEMP/nli-input"
+      - name: Exercise native isolation and synthetic offline wheel closure
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'Tested source: %s\n' "$(git rev-parse HEAD)"
+          python -I scripts/runtime_isolation_canary.py > "$RUNNER_TEMP/nli-evidence/runtime-isolation.json"
       - name: Match downloaded wheels to release metadata and create candidate lock
         run: |
           set -euo pipefail

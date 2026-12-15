@@ -8,11 +8,22 @@ on:
       - .github/actions/download-release-sbom/**
       - .github/workflows/grype-*.yml
       - scripts/grype_scan.py
+      - scripts/cargo_dependency_update.py
       - scripts/cargo_lock_sbom.py
       - scripts/released_sbom.py
+      - tests/cargo_native_update_probe.py
+      - tests/test_cargo_native_update_probe.py
       - tests/test_grype_scan.py
       - tests/test_cargo_lock_sbom.py
       - tests/test_released_sbom.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/grype-policy-tests.yml
+      - scripts/cargo_dependency_update.py
+      - scripts/cargo_lock_sbom.py
+      - tests/cargo_native_update_probe.py
+      - tests/test_cargo_native_update_probe.py
   workflow_dispatch:
 
 permissions:
@@ -20,11 +31,11 @@ permissions:
 
 concurrency:
   group: grype-policy-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   behavior:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,14 +44,33 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.2'
-      - name: Run vulnerability policy and inventory negative controls
+      - name: Run vulnerability policy, inventory, and Cargo fixture controls
         env:
-          PYTHONPATH: scripts
+          PYTHONPATH: scripts:tests
         run: |
           python -m unittest discover -s tests -p test_grype_scan.py -v
           python -m unittest discover -s tests -p test_cargo_lock_sbom.py -v
           python -m unittest discover -s tests -p test_released_sbom.py -v
+          python -m unittest discover -s tests -p test_cargo_native_update_probe.py -v
+      - name: Resolve and test fixed synthetic local vendor updates
+        id: native_cargo
+        if: >-
+          (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+          || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=scripts python tests/cargo_native_update_probe.py > "$RUNNER_TEMP/cargo-native-update.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: >-
+          !cancelled() && (steps.native_cargo.outcome == 'success' || steps.native_cargo.outcome == 'failure')
+        with:
+          name: cargo-native-update-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cargo-native-update.json
+          retention-days: 90
+          if-no-files-found: error
   real-scanner:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
