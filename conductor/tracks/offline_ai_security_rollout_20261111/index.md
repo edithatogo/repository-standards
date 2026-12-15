@@ -8,7 +8,7 @@ Earlier consumer review at #464 and #466: [Workbench attended dictation — 15 D
 
 [Specification](spec.md) · [Implementation plan](plan.md)
 
-Workbench #147 merged after the review of `836d0bc` in #465 and #467. The combined source at `305e59c` has 19 reviewed locations in 130 scanned files. The additional location is the attended same-origin Dictate request from #464 and #466. Three terminal locations moved without a change to their matched code. Only the caller's policy SHA is normalized. Any other source change requires another review.
+Workbench #147 merged after the review of `836d0bc` in #465 and #467. The combined source at `5bafe08` has 19 reviewed locations in 130 scanned files. The additional location is the attended same-origin Dictate request from #464 and #466. Three terminal locations moved without a change to their matched code. Only the caller's policy SHA is normalized. Any other source change requires another review.
 
 ## Estate discovery and rollout receipts
 
