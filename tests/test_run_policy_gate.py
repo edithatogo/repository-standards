@@ -64,6 +64,16 @@ class PolicyGateRunnerTests(unittest.TestCase):
             timeout=60,
         )
 
+    def _invoke_main(self, *args: str) -> tuple[int, str, str]:
+        import contextlib, io
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                rc = gate.main(list(args))
+            except SystemExit as exc:
+                rc = exc.code if isinstance(exc.code, int) else 2
+        return rc, out.getvalue(), err.getvalue()
+
     def test_static_checks_pass_on_real_repository(self):
         results = gate.run_static_checks(ROOT, python_executable=sys.executable)
         expected_names = [f"json:{rel}" for rel in gate.AUTHORITATIVE_JSON_FILES] + [
@@ -92,10 +102,10 @@ class PolicyGateRunnerTests(unittest.TestCase):
                         (root / "scripts" / "broken_syntax.py").write_text("def broken(:\n", encoding="utf-8")
 
                     receipt_path = root / "receipt.json"
-                    proc = self._invoke_cli(
+                    rc, out, err = self._invoke_main(
                         "--full", "--workers", "2", "--root", str(root), "--json-out", str(receipt_path)
                     )
-                    self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                    self.assertNotEqual(rc, 0, out + err)
                     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
                     self.assertEqual(receipt["status"], "fail")
                     self.assertEqual(receipt["modules"], [])
@@ -198,10 +208,10 @@ class PolicyGateRunnerTests(unittest.TestCase):
                     root = Path(tmp)
                     _create_fixture_repo(root, {"test_crash.py": body})
                     receipt_path = root / "receipt.json"
-                    proc = self._invoke_cli(
+                    rc, out, err = self._invoke_main(
                         "--full", "--workers", "1", "--root", str(root), "--json-out", str(receipt_path)
                     )
-                    self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                    self.assertNotEqual(rc, 0, out + err)
                     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
                     self.assertEqual(receipt["status"], "fail")
                     self.assertEqual(receipt["modules"][0]["status"], "crash")
@@ -320,8 +330,10 @@ class PolicyGateRunnerTests(unittest.TestCase):
 
         for cli_bad in ("0", "-1", "true", "false", "1.5"):
             with self.subTest(cli_workers=cli_bad):
-                proc = self._invoke_cli("--fast", "--workers", cli_bad)
-                self.assertNotEqual(proc.returncode, 0)
+                rc, _, _ = self._invoke_main("--fast", "--workers", cli_bad)
+                self.assertNotEqual(rc, 0)
+        proc = self._invoke_cli("--fast", "--workers", "0")
+        self.assertNotEqual(proc.returncode, 0)
 
     def test_policy_gate_workflow_uses_canonical_runner_and_merge_group(self):
         raw = WORKFLOW_PATH.read_text(encoding="utf-8")

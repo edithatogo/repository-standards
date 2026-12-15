@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 import json
 import os
 from pathlib import Path
 import platform
+import queue
 import re
+import signal
 import subprocess
 import sys
+import tempfile
 import time
+import unittest
 from typing import Sequence
 
 SCHEMA_VERSION = "1.0"
@@ -43,11 +47,20 @@ FAST_FALLBACK_MODULES: tuple[str, ...] = (
 # smaller modules; printed output and JSON receipts remain alphabetically sorted.
 PRIORITY_MODULES: tuple[str, ...] = (
     "test_auto_update_prs_workflow.py",
-    "test_offline_image_qualification.py",
     "test_merge_conflict_remote_transaction.py",
+    "test_merge_conflict_verify.py",
+    "test_integration_model_timeout.py",
+    "test_offline_image_qualification.py",
+    "test_merge_conflict_install.py",
+    "test_merge_conflict_batch.py",
+    "test_merge_conflict_canary.py",
+    "test_merge_conflict_tree.py",
     "test_qodana_profiles.py",
     "test_offline_policy_source.py",
     "test_secrets_scan.py",
+    "test_universal_health_markdown.py",
+    "test_public_ci_failure_intake.py",
+    "test_queue_continuation_publication.py",
 )
 
 _RAN_RE = re.compile(r"^Ran\s+(\d+)\s+tests?\s+in\s+[0-9.]+s\s*$", re.MULTILINE)
@@ -91,6 +104,25 @@ class ModuleResult:
         if self.detail:
             data["detail"] = self.detail
         return data
+
+    def to_ipc_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+    @classmethod
+    def from_ipc_dict(cls, data: dict[str, object]) -> "ModuleResult":
+        return cls(
+            module=str(data["module"]),
+            status=str(data["status"]),
+            returncode=None if data.get("returncode") is None else int(data["returncode"]),
+            tests_run=int(data["tests_run"]),
+            failures=int(data["failures"]),
+            errors=int(data["errors"]),
+            skipped=int(data["skipped"]),
+            duration_s=float(data["duration_s"]),
+            stdout=str(data.get("stdout", "")),
+            stderr=str(data.get("stderr", "")),
+            detail=str(data.get("detail", "")),
+        )
 
 
 def default_workers() -> int:
@@ -410,6 +442,92 @@ def parse_unittest_stderr(stderr: str) -> tuple[bool, int, int, int, int]:
     return True, tests_run, failures, errors, skipped
 
 
+def _classify_process_outcome(
+    module: str,
+    returncode: int,
+    stdout: str,
+    stderr: str,
+    duration_s: float,
+) -> ModuleResult:
+    """Fail-closed classification shared by fork-worker and subprocess modes."""
+    found, tests_run, failures, errors, skipped = parse_unittest_stderr(stderr)
+
+    if returncode < 0:
+        return ModuleResult(
+            module=module,
+            status="crash",
+            returncode=returncode,
+            tests_run=tests_run,
+            failures=failures,
+            errors=max(errors, 1),
+            skipped=skipped,
+            duration_s=duration_s,
+            stdout=stdout,
+            stderr=stderr,
+            detail=f"subprocess terminated by signal {-returncode}",
+        )
+
+    if returncode != 0:
+        status = "fail" if found else "crash"
+        detail = "" if found else f"subprocess exited {returncode} without unittest summary"
+        return ModuleResult(
+            module=module,
+            status=status,
+            returncode=returncode,
+            tests_run=tests_run,
+            failures=failures,
+            errors=errors if (failures or errors) else 1,
+            skipped=skipped,
+            duration_s=duration_s,
+            stdout=stdout,
+            stderr=stderr,
+            detail=detail,
+        )
+
+    if not found:
+        return ModuleResult(
+            module=module,
+            status="crash",
+            returncode=returncode,
+            tests_run=0,
+            failures=0,
+            errors=1,
+            skipped=0,
+            duration_s=duration_s,
+            stdout=stdout,
+            stderr=stderr,
+            detail="subprocess exited 0 without unittest summary",
+        )
+
+    if failures > 0 or errors > 0:
+        return ModuleResult(
+            module=module,
+            status="fail",
+            returncode=returncode,
+            tests_run=tests_run,
+            failures=failures,
+            errors=errors,
+            skipped=skipped,
+            duration_s=duration_s,
+            stdout=stdout,
+            stderr=stderr,
+            detail="unittest reported failures/errors despite exit code 0",
+        )
+
+    return ModuleResult(
+        module=module,
+        status="pass",
+        returncode=0,
+        tests_run=tests_run,
+        failures=0,
+        errors=0,
+        skipped=skipped,
+        duration_s=duration_s,
+        stdout=stdout,
+        stderr=stderr,
+    )
+
+
 def build_worker_env(scripts_dir: Path, base_env: dict[str, str] | None = None) -> dict[str, str]:
     env = dict(os.environ if base_env is None else base_env)
     scripts_str = str(scripts_dir)
@@ -433,7 +551,7 @@ def run_test_module(
     verbose: bool = False,
     timeout_s: float = DEFAULT_MODULE_TIMEOUT_S,
 ) -> ModuleResult:
-    """Run one test module in an isolated subprocess and fail closed on any anomaly."""
+    """Run one test module in a fresh subprocess (fallback / direct helper)."""
     rel = Path(module)
     start_dir = tests_dir / rel.parent if rel.parent != Path(".") else tests_dir
     cmd = [
@@ -494,83 +612,144 @@ def run_test_module(
         )
 
     dt = time.perf_counter() - t0
-    found, tests_run, failures, errors, skipped = parse_unittest_stderr(proc.stderr)
+    return _classify_process_outcome(module, proc.returncode, proc.stdout, proc.stderr, dt)
 
-    if proc.returncode < 0:
-        return ModuleResult(
-            module=module,
-            status="crash",
-            returncode=proc.returncode,
-            tests_run=tests_run,
-            failures=failures,
-            errors=max(errors, 1),
-            skipped=skipped,
-            duration_s=dt,
-            stdout=proc.stdout,
-            stderr=proc.stderr,
-            detail=f"subprocess terminated by signal {-proc.returncode}",
+
+def _run_module_in_forked_child(
+    module: str,
+    *,
+    root: Path,
+    tests_dir: Path,
+    verbose: bool,
+    timeout_s: float,
+) -> ModuleResult:
+    """Fork a clean, isolated OS child process from a single-threaded worker to run one module."""
+    rel = Path(module)
+    start_dir = tests_dir / rel.parent if rel.parent != Path(".") else tests_dir
+    with tempfile.TemporaryDirectory(prefix="policy-gate-mod-") as tmpdir:
+        out_path = Path(tmpdir) / "stdout.txt"
+        err_path = Path(tmpdir) / "stderr.txt"
+        out_fd = os.open(out_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+        err_fd = os.open(err_path, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        t0 = time.perf_counter()
+        pid = os.fork()
+        if pid == 0:
+            try:
+                os.setpgrp()
+                os.chdir(str(root))
+                devnull_fd = os.open(os.devnull, os.O_RDONLY)
+                os.dup2(devnull_fd, 0)
+                os.dup2(out_fd, 1)
+                os.dup2(err_fd, 2)
+                os.close(devnull_fd)
+                os.close(out_fd)
+                os.close(err_fd)
+                # Ensure tests_dir is on sys.path identically to `unittest discover -s tests`.
+                tests_str = str(tests_dir)
+                if tests_str not in sys.path:
+                    sys.path.insert(0, tests_str)
+                loader = unittest.TestLoader()
+                suite = loader.discover(
+                    start_dir=str(start_dir),
+                    pattern=rel.name,
+                    top_level_dir=tests_str,
+                )
+                runner = unittest.TextTestRunner(
+                    stream=sys.stderr,
+                    verbosity=2 if verbose else 1,
+                )
+                res = runner.run(suite)
+                sys.stdout.flush()
+                sys.stderr.flush()
+                if not res.wasSuccessful():
+                    os._exit(1)
+                if res.testsRun == 0:
+                    os._exit(5)
+                os._exit(0)
+            except BaseException:
+                import traceback
+                traceback.print_exc(file=sys.stderr)
+                sys.stderr.flush()
+                os._exit(1)
+
+        os.close(out_fd)
+        os.close(err_fd)
+        deadline = time.monotonic() + timeout_s
+        waitstatus: int | None = None
+        poll_sleep = 0.002
+        while True:
+            wpid, status = os.waitpid(pid, os.WNOHANG)
+            if wpid == pid:
+                waitstatus = status
+                break
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                try:
+                    os.killpg(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                except OSError:
+                    try:
+                        os.kill(pid, signal.SIGKILL)
+                    except OSError:
+                        pass
+                try:
+                    os.waitpid(pid, 0)
+                except ChildProcessError:
+                    pass
+                dt = time.perf_counter() - t0
+                stdout = out_path.read_text(encoding="utf-8", errors="replace") if out_path.exists() else ""
+                stderr = err_path.read_text(encoding="utf-8", errors="replace") if err_path.exists() else ""
+                return ModuleResult(
+                    module=module,
+                    status="timeout",
+                    returncode=None,
+                    tests_run=0,
+                    failures=0,
+                    errors=1,
+                    skipped=0,
+                    duration_s=dt,
+                    stdout=stdout,
+                    stderr=stderr,
+                    detail=f"subprocess timed out after {timeout_s}s",
+                )
+            time.sleep(min(poll_sleep, remaining))
+            if poll_sleep < 0.02:
+                poll_sleep = min(0.02, poll_sleep * 1.5)
+
+        dt = time.perf_counter() - t0
+        stdout = out_path.read_text(encoding="utf-8", errors="replace") if out_path.exists() else ""
+        stderr = err_path.read_text(encoding="utf-8", errors="replace") if err_path.exists() else ""
+        assert waitstatus is not None
+        if os.WIFSIGNALED(waitstatus):
+            returncode = -os.WTERMSIG(waitstatus)
+        elif os.WIFEXITED(waitstatus):
+            returncode = os.WEXITSTATUS(waitstatus)
+        else:
+            returncode = 1
+        return _classify_process_outcome(module, returncode, stdout, stderr, dt)
+
+
+def _fork_worker_loop(root: Path, tests_dir: Path, verbose: bool, timeout_s: float) -> int:
+    """Single-threaded worker loop reading module requests on stdin and replying JSON lines."""
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        req = json.loads(line)
+        module = str(req["module"])
+        result = _run_module_in_forked_child(
+            module,
+            root=root,
+            tests_dir=tests_dir,
+            verbose=verbose,
+            timeout_s=timeout_s,
         )
-
-    if proc.returncode != 0:
-        status = "fail" if found else "crash"
-        detail = "" if found else f"subprocess exited {proc.returncode} without unittest summary"
-        return ModuleResult(
-            module=module,
-            status=status,
-            returncode=proc.returncode,
-            tests_run=tests_run,
-            failures=failures,
-            errors=errors if (failures or errors) else 1,
-            skipped=skipped,
-            duration_s=dt,
-            stdout=proc.stdout,
-            stderr=proc.stderr,
-            detail=detail,
-        )
-
-    if not found:
-        # Fail closed if a module exited 0 unexpectedly (e.g. os._exit(0)) before unittest finished.
-        return ModuleResult(
-            module=module,
-            status="crash",
-            returncode=proc.returncode,
-            tests_run=0,
-            failures=0,
-            errors=1,
-            skipped=0,
-            duration_s=dt,
-            stdout=proc.stdout,
-            stderr=proc.stderr,
-            detail="subprocess exited 0 without unittest summary",
-        )
-
-    if failures > 0 or errors > 0:
-        return ModuleResult(
-            module=module,
-            status="fail",
-            returncode=proc.returncode,
-            tests_run=tests_run,
-            failures=failures,
-            errors=errors,
-            skipped=skipped,
-            duration_s=dt,
-            stdout=proc.stdout,
-            stderr=proc.stderr,
-            detail="unittest reported failures/errors despite exit code 0",
-        )
-
-    return ModuleResult(
-        module=module,
-        status="pass",
-        returncode=0,
-        tests_run=tests_run,
-        failures=0,
-        errors=0,
-        skipped=skipped,
-        duration_s=dt,
-        stdout=proc.stdout,
-        stderr=proc.stderr,
-    )
+        sys.stdout.write(json.dumps(result.to_ipc_dict()) + "\n")
+        sys.stdout.flush()
+    return 0
 
 
 def schedule_modules(modules: Sequence[str], tests_dir: Path) -> list[str]:
@@ -589,6 +768,130 @@ def schedule_modules(modules: Sequence[str], tests_dir: Path) -> list[str]:
     return sorted(modules, key=sort_key)
 
 
+def _run_parallel_fork_pool(
+    ordered_modules: Sequence[str],
+    *,
+    root: Path,
+    tests_dir: Path,
+    scripts_dir: Path,
+    max_workers: int,
+    python_executable: str,
+    verbose: bool,
+    timeout_s: float,
+) -> list[ModuleResult]:
+    work_queue: queue.Queue[str] = queue.Queue()
+    for mod in ordered_modules:
+        work_queue.put(mod)
+
+    env = build_worker_env(scripts_dir)
+    worker_cmd = [
+        python_executable,
+        str(Path(__file__).resolve()),
+        "--_fork-worker",
+        "--root",
+        str(root),
+        "--timeout",
+        str(timeout_s),
+    ]
+    if verbose:
+        worker_cmd.append("--verbose")
+
+    def _drive_worker() -> list[ModuleResult]:
+        local_results: list[ModuleResult] = []
+        proc: subprocess.Popen[str] | None = None
+
+        def _ensure_proc() -> subprocess.Popen[str]:
+            nonlocal proc
+            if proc is None or proc.poll() is not None:
+                proc = subprocess.Popen(
+                    worker_cmd,
+                    cwd=str(root),
+                    env=env,
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+            return proc
+
+        try:
+            while True:
+                try:
+                    mod = work_queue.get_nowait()
+                except queue.Empty:
+                    break
+                try:
+                    p = _ensure_proc()
+                    assert p.stdin is not None and p.stdout is not None
+                    p.stdin.write(json.dumps({"module": mod}) + "\n")
+                    p.stdin.flush()
+                    reply = p.stdout.readline()
+                    if not reply:
+                        err_text = p.stderr.read() if p.stderr is not None else ""
+                        rc = p.wait(timeout=5)
+                        proc = None
+                        local_results.append(
+                            ModuleResult(
+                                module=mod,
+                                status="crash",
+                                returncode=rc,
+                                tests_run=0,
+                                failures=0,
+                                errors=1,
+                                skipped=0,
+                                duration_s=0.0,
+                                stderr=err_text,
+                                detail=f"fork-worker exited unexpectedly (rc={rc})",
+                            )
+                        )
+                    else:
+                        local_results.append(ModuleResult.from_ipc_dict(json.loads(reply)))
+                except Exception as exc:
+                    if proc is not None:
+                        try:
+                            proc.kill()
+                            proc.wait(timeout=5)
+                        except Exception:
+                            pass
+                        proc = None
+                    local_results.append(
+                        ModuleResult(
+                            module=mod,
+                            status="crash",
+                            returncode=None,
+                            tests_run=0,
+                            failures=0,
+                            errors=1,
+                            skipped=0,
+                            duration_s=0.0,
+                            detail=f"worker communication error: {exc}",
+                        )
+                    )
+        finally:
+            if proc is not None:
+                try:
+                    if proc.stdin is not None:
+                        proc.stdin.close()
+                    proc.wait(timeout=10)
+                except Exception:
+                    try:
+                        proc.kill()
+                        proc.wait(timeout=5)
+                    except Exception:
+                        pass
+        return local_results
+
+    collected: list[ModuleResult] = []
+    if max_workers == 1:
+        collected.extend(_drive_worker())
+    else:
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = [executor.submit(_drive_worker) for _ in range(max_workers)]
+            for future in futures:
+                collected.extend(future.result())
+    return collected
+
+
 def run_parallel_tests(
     modules: Sequence[str],
     *,
@@ -600,59 +903,70 @@ def run_parallel_tests(
     verbose: bool = False,
     timeout_s: float = DEFAULT_MODULE_TIMEOUT_S,
 ) -> tuple[list[ModuleResult], float]:
-    """Execute test modules across up to `workers` isolated subprocesses and return sorted results."""
+    """Execute test modules across up to `workers` isolated OS processes and return sorted results."""
     validated_workers = validate_workers(workers)
     ordered = schedule_modules(modules, tests_dir)
     max_workers = min(validated_workers, max(1, len(ordered)))
     t0 = time.perf_counter()
-    collected: list[ModuleResult] = []
 
-    if max_workers == 1:
-        for mod in ordered:
-            collected.append(
-                run_test_module(
-                    mod,
-                    root=root,
-                    tests_dir=tests_dir,
-                    scripts_dir=scripts_dir,
-                    python_executable=python_executable,
-                    verbose=verbose,
-                    timeout_s=timeout_s,
-                )
-            )
+    if hasattr(os, "fork") and ordered:
+        collected = _run_parallel_fork_pool(
+            ordered,
+            root=root,
+            tests_dir=tests_dir,
+            scripts_dir=scripts_dir,
+            max_workers=max_workers,
+            python_executable=python_executable,
+            verbose=verbose,
+            timeout_s=timeout_s,
+        )
     else:
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            future_map = {
-                executor.submit(
-                    run_test_module,
-                    mod,
-                    root=root,
-                    tests_dir=tests_dir,
-                    scripts_dir=scripts_dir,
-                    python_executable=python_executable,
-                    verbose=verbose,
-                    timeout_s=timeout_s,
-                ): mod
-                for mod in ordered
-            }
-            for future in as_completed(future_map):
-                mod = future_map[future]
-                try:
-                    collected.append(future.result())
-                except Exception as exc:
-                    collected.append(
-                        ModuleResult(
-                            module=mod,
-                            status="crash",
-                            returncode=None,
-                            tests_run=0,
-                            failures=0,
-                            errors=1,
-                            skipped=0,
-                            duration_s=0.0,
-                            detail=f"worker future failed: {exc}",
-                        )
+        collected = []
+        if max_workers == 1:
+            for mod in ordered:
+                collected.append(
+                    run_test_module(
+                        mod,
+                        root=root,
+                        tests_dir=tests_dir,
+                        scripts_dir=scripts_dir,
+                        python_executable=python_executable,
+                        verbose=verbose,
+                        timeout_s=timeout_s,
                     )
+                )
+        else:
+            with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                futures = [
+                    executor.submit(
+                        run_test_module,
+                        mod,
+                        root=root,
+                        tests_dir=tests_dir,
+                        scripts_dir=scripts_dir,
+                        python_executable=python_executable,
+                        verbose=verbose,
+                        timeout_s=timeout_s,
+                    )
+                    for mod in ordered
+                ]
+                for mod, future in zip(ordered, futures):
+                    try:
+                        collected.append(future.result())
+                    except Exception as exc:
+                        collected.append(
+                            ModuleResult(
+                                module=mod,
+                                status="crash",
+                                returncode=None,
+                                tests_run=0,
+                                failures=0,
+                                errors=1,
+                                skipped=0,
+                                duration_s=0.0,
+                                detail=f"worker future failed: {exc}",
+                            )
+                        )
 
     wall_s = time.perf_counter() - t0
     collected.sort(key=lambda item: item.module)
@@ -809,7 +1123,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--workers",
         type=_parse_workers_arg,
         default=default_workers(),
-        help=f"Number of parallel test worker subprocesses (default: {default_workers()}).",
+        help=f"Number of parallel test worker processes (default: {default_workers()}).",
     )
     parser.add_argument(
         "--timeout",
@@ -834,6 +1148,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Print per-module verbose unittest output in deterministic order.",
     )
+    parser.add_argument(
+        "--_fork-worker",
+        action="store_true",
+        help=argparse.SUPPRESS,
+    )
     return parser
 
 
@@ -848,14 +1167,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
 
+    root = args.root.resolve()
+    tests_dir = root / "tests"
+    scripts_dir = root / "scripts"
+
+    if getattr(args, "_fork_worker", False):
+        return _fork_worker_loop(root, tests_dir, args.verbose, timeout_s)
+
     if args.full and args.modules:
         print("ERROR: --modules cannot be combined with --full", file=sys.stderr)
         return 2
 
     mode = "fast" if (args.fast or args.modules) else "full"
-    root = args.root.resolve()
-    tests_dir = root / "tests"
-    scripts_dir = root / "scripts"
 
     t_start = time.perf_counter()
     static_checks = run_static_checks(root, python_executable=sys.executable)
