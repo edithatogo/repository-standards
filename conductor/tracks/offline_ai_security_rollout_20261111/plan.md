@@ -12,7 +12,7 @@ tasks 03 and 08.
 - [x] Review the combined Dictate Actions source against the latest beta
   dispositions: 131 targets, 20 retained local flows, including the explicit
   standard-user readiness output. Preserve original execution failures and G2.
-- [x] Review the frozen [Dictate G2 preparation source](workbench-dictation-g2-review-20261215.md): 133 targets and 20 explicit local flows, including the moved Dictate request and attended WAV/raw-result exports. Keep engineering closure and G2 open.
+- [x] Review the frozen [Dictate G2 preparation source](workbench-dictation-g2-review-20261215.md): fresh strict scan of diagnostic source 23ff and complete unchanged-input revalidation for fixture-corrected source 27e preserve 133 targets and 20 explicit local flows, including the moved Dictate request and attended WAV/raw-result exports. Keep engineering closure and G2 open.
 - [ ] Verify each consumer against the permanent policy and workflow pins
   after the corresponding central changes pass receiving checks.
 - [ ] Complete the remaining vulnerability dispositions, isolated runner

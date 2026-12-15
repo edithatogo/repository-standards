@@ -18,6 +18,14 @@ from typing import Any
 
 from audit_estate_conformance import active_exception, exception_dates, inherited_profile
 from estate_evidence import digest, schema_check
+from policy_validation_primitives import (
+    PolicyValidationError,
+    assert_closed_gate_prerequisites,
+    require_bool,
+    require_hex_sha40,
+    require_nonbool_int,
+    require_nonempty_str,
+)
 
 SCHEMA_VERSION = 1
 DEFAULT_SCHEMA_PATH = Path(__file__).resolve().parents[1] / "schemas" / "enforcement-policy.schema.json"
@@ -25,7 +33,6 @@ RISK_TIER_ORDER = ("high_risk", "published", "baseline", "unclassified")
 RISK_RANK = {tier: idx for idx, tier in enumerate(reversed(RISK_TIER_ORDER))}
 VALID_VISIBILITIES = ("public", "private", "internal")
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$")
-SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 MAX_REPOSITORIES = 10_000
 MAX_LIMIT = 100
@@ -80,15 +87,27 @@ def _valid_repo_name(value: Any) -> bool:
 
 
 def _valid_sha(value: Any) -> bool:
-    return isinstance(value, str) and SHA_PATTERN.fullmatch(value) is not None
+    try:
+        require_hex_sha40(value, "sha")
+    except PolicyValidationError:
+        return False
+    return True
 
 
 def _valid_positive_int(value: Any) -> bool:
-    return type(value) is int and value > 0
+    try:
+        require_nonbool_int(value, "value", minimum=1)
+    except PolicyValidationError:
+        return False
+    return True
 
 
 def _valid_nonempty_str(value: Any, max_len: int = 120) -> bool:
-    return isinstance(value, str) and 0 < len(value.strip()) <= max_len
+    try:
+        require_nonempty_str(value, "value", max_length=max_len, strip=True)
+    except PolicyValidationError:
+        return False
+    return True
 
 
 def _normalize_check_list(values: Any) -> list[str]:
@@ -144,23 +163,37 @@ def _extract_defaults(profiles_doc: Any) -> tuple[dict[str, Any], dict[str, list
     ruleset_defaults = defaults.get("ruleset")
     if not isinstance(ruleset_defaults, dict):
         raise EnforcementPolicyError("missing_ruleset_defaults")
-    if (
-        defaults.get("sole_developer") is not True
-        or type(defaults.get("mandatory_human_approvals")) is not int
-        or defaults.get("mandatory_human_approvals") != 0
-        or type(ruleset_defaults.get("required_human_approvals")) is not int
-        or ruleset_defaults.get("required_human_approvals") != 0
-    ):
-        raise EnforcementPolicyError("sole_developer_policy_violation")
-    for required_flag in (
-        "require_stable_automated_checks",
-        "block_force_push",
-        "block_branch_deletion",
-        "require_conversation_resolution",
-        "owner_recovery_path",
-    ):
-        if ruleset_defaults.get(required_flag) is not True:
-            raise EnforcementPolicyError("weakened_ruleset_defaults")
+    try:
+        if require_bool(defaults.get("sole_developer"), "defaults.sole_developer") is not True:
+            raise EnforcementPolicyError("sole_developer_policy_violation")
+        require_nonbool_int(
+            defaults.get("mandatory_human_approvals"),
+            "defaults.mandatory_human_approvals",
+            minimum=0,
+            maximum=0,
+        )
+        require_nonbool_int(
+            ruleset_defaults.get("required_human_approvals"),
+            "defaults.ruleset.required_human_approvals",
+            minimum=0,
+            maximum=0,
+        )
+    except PolicyValidationError as exc:
+        raise EnforcementPolicyError("sole_developer_policy_violation") from exc
+    try:
+        assert_closed_gate_prerequisites(
+            ruleset_defaults,
+            required_gates=(
+                "require_stable_automated_checks",
+                "block_force_push",
+                "block_branch_deletion",
+                "require_conversation_resolution",
+                "owner_recovery_path",
+            ),
+            closed_statuses=(),
+        )
+    except PolicyValidationError as exc:
+        raise EnforcementPolicyError("weakened_ruleset_defaults") from exc
     return ruleset_defaults, supply_profiles, profiles
 
 
@@ -193,11 +226,20 @@ def render_ruleset_policy(
     repo = entry.get("repository")
     if not _valid_repo_name(repo):
         raise EnforcementPolicyError("invalid_repository_name")
-    if entry.get("sole_developer") is not True:
-        raise EnforcementPolicyError("sole_developer_required")
-    approvals = entry.get("mandatory_human_approvals")
-    if type(approvals) is not int or approvals != 0:
-        raise EnforcementPolicyError("nonzero_human_approvals_forbidden")
+    try:
+        if require_bool(entry.get("sole_developer"), "entry.sole_developer") is not True:
+            raise EnforcementPolicyError("sole_developer_required")
+    except PolicyValidationError as exc:
+        raise EnforcementPolicyError("sole_developer_required") from exc
+    try:
+        require_nonbool_int(
+            entry.get("mandatory_human_approvals"),
+            "entry.mandatory_human_approvals",
+            minimum=0,
+            maximum=0,
+        )
+    except PolicyValidationError as exc:
+        raise EnforcementPolicyError("nonzero_human_approvals_forbidden") from exc
     default_branch = entry.get("default_branch")
     if not _valid_nonempty_str(default_branch, 120):
         raise EnforcementPolicyError("invalid_default_branch")
@@ -284,8 +326,7 @@ def render_ruleset_policy(
         if existing_protection.get("require_signed_tags") is True and not require_signed_tags:
             require_signed_tags = True
             preserved_stronger_controls.append("require_signed_tags")
-        existing_approvals = existing_protection.get("required_human_approvals")
-        if type(existing_approvals) is int and existing_approvals > 0:
+        if _valid_positive_int(existing_protection.get("required_human_approvals")):
             policy_conflicts.append("existing_human_approvals_conflict")
 
     preserved_stronger_controls.sort()
@@ -422,15 +463,22 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
     except (fastjsonschema.JsonSchemaException, OSError, ValueError, KeyError, TypeError):
         return False
 
+    try:
+        require_nonbool_int(
+            policy.get("schema_version"),
+            "policy.schema_version",
+            minimum=SCHEMA_VERSION,
+            maximum=SCHEMA_VERSION,
+        )
+        require_bool(policy.get("classification_required"), "policy.classification_required")
+    except PolicyValidationError:
+        return False
     if (
-        type(policy.get("schema_version")) is not int
-        or policy.get("schema_version") != SCHEMA_VERSION
-        or not _valid_repo_name(policy.get("repository"))
+        not _valid_repo_name(policy.get("repository"))
         or not _valid_nonempty_str(policy.get("profile"), 80)
         or not _valid_nonempty_str(policy.get("default_branch"), 120)
         or policy.get("visibility") not in VALID_VISIBILITIES
         or policy.get("risk_tier") not in RISK_TIER_ORDER
-        or type(policy.get("classification_required")) is not bool
         or not isinstance(policy.get("github_ruleset_payload"), dict)
         or not isinstance(policy.get("policy_sha256"), str)
         or SHA256_PATTERN.fullmatch(policy["policy_sha256"]) is None
@@ -440,23 +488,32 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
     controls = policy.get("controls")
     if not isinstance(controls, dict):
         return False
-    if (
-        type(controls.get("required_human_approvals")) is not int
-        or controls.get("required_human_approvals") != 0
-        or controls.get("block_force_push") is not True
-        or controls.get("block_branch_deletion") is not True
-        or controls.get("require_conversation_resolution") is not True
-        or controls.get("require_strict_status_checks") is not True
-    ):
+    try:
+        require_nonbool_int(
+            controls.get("required_human_approvals"),
+            "controls.required_human_approvals",
+            minimum=0,
+            maximum=0,
+        )
+        assert_closed_gate_prerequisites(
+            controls,
+            required_gates=(
+                "block_force_push",
+                "block_branch_deletion",
+                "require_conversation_resolution",
+                "require_strict_status_checks",
+            ),
+            closed_statuses=(),
+        )
+        for bool_flag in (
+            "protect_release_tags",
+            "require_signed_tags",
+            "require_signed_commits",
+            "require_linear_history",
+        ):
+            require_bool(controls.get(bool_flag), f"controls.{bool_flag}")
+    except PolicyValidationError:
         return False
-    for bool_flag in (
-        "protect_release_tags",
-        "require_signed_tags",
-        "require_signed_commits",
-        "require_linear_history",
-    ):
-        if type(controls.get(bool_flag)) is not bool:
-            return False
     req_checks = controls.get("required_status_checks")
     if not isinstance(req_checks, list) or any(not _valid_nonempty_str(item, 120) for item in req_checks):
         return False
@@ -464,11 +521,17 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
     owner_recovery = policy.get("owner_recovery")
     if not isinstance(owner_recovery, dict):
         return False
+    try:
+        assert_closed_gate_prerequisites(
+            owner_recovery,
+            required_gates=("enabled", "audit_required"),
+            closed_statuses=(),
+        )
+    except PolicyValidationError:
+        return False
     allowed_actors = owner_recovery.get("allowed_actors")
     if (
-        owner_recovery.get("enabled") is not True
-        or owner_recovery.get("mode") != "repository_admin_audited_only"
-        or owner_recovery.get("audit_required") is not True
+        owner_recovery.get("mode") != "repository_admin_audited_only"
         or not isinstance(allowed_actors, list)
         or not allowed_actors
         or any(not _valid_nonempty_str(actor, 100) for actor in allowed_actors)
@@ -518,23 +581,36 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
         if controls.get("block_branch_deletion") is True:
             reasons.append("branch_deletion_blocked")
     else:
-        approvals = event.get("approval_count", 0)
         checks = event.get("checks")
-        if type(approvals) is not int or approvals < 0 or not isinstance(checks, list):
+        try:
+            require_nonbool_int(event.get("approval_count", 0), "event.approval_count", minimum=0)
+        except PolicyValidationError:
+            return invalid_verdict
+        if not isinstance(checks, list):
             return invalid_verdict
 
         if controls.get("require_conversation_resolution") is True:
             if "unresolved_conversations" not in event or event.get("unresolved_conversations") is None:
                 reasons.append("missing_conversation_resolution_observation")
             else:
-                unresolved = event.get("unresolved_conversations")
-                if type(unresolved) is not int or unresolved < 0:
+                try:
+                    unresolved = require_nonbool_int(
+                        event.get("unresolved_conversations"),
+                        "event.unresolved_conversations",
+                        minimum=0,
+                    )
+                except PolicyValidationError:
                     return invalid_verdict
                 if unresolved > 0:
                     reasons.append("unresolved_conversations_blocked")
         elif "unresolved_conversations" in event and event.get("unresolved_conversations") is not None:
-            unresolved = event.get("unresolved_conversations")
-            if type(unresolved) is not int or unresolved < 0:
+            try:
+                require_nonbool_int(
+                    event.get("unresolved_conversations"),
+                    "event.unresolved_conversations",
+                    minimum=0,
+                )
+            except PolicyValidationError:
                 return invalid_verdict
         if controls.get("require_strict_status_checks") is True and event.get("branch_up_to_date") is not True:
             reasons.append("stale_branch_behind_base")
@@ -649,15 +725,22 @@ def reconcile_privacy_status(privacy_status: dict[str, Any] | None) -> str:
 
 
 def _compute_drift_items(desired: dict[str, Any], observed: dict[str, Any]) -> list[str]:
-    active = observed.get("active")
-    if type(active) is not bool:
-        raise EnforcementPolicyError("protection_active_state_unconfirmed")
+    try:
+        active = require_bool(observed.get("active"), "observed.active")
+    except PolicyValidationError as exc:
+        raise EnforcementPolicyError("protection_active_state_unconfirmed") from exc
     if active is False:
         return ["protection_absent"]
     controls = desired["controls"]
     drift: list[str] = []
-    obs_approvals = observed.get("required_human_approvals")
-    if type(obs_approvals) is not int or obs_approvals != 0:
+    try:
+        require_nonbool_int(
+            observed.get("required_human_approvals"),
+            "observed.required_human_approvals",
+            minimum=0,
+            maximum=0,
+        )
+    except PolicyValidationError:
         drift.append("human_approval_nonzero")
     for flag in (
         "block_force_push",
@@ -762,15 +845,22 @@ def evaluate_ruleset_drift(
             blocker_kind="protection_observation_unavailable",
         )
 
-    if rulesets_readable is not True or bp_readable is not True:
+    try:
+        assert_closed_gate_prerequisites(
+            observed,
+            required_gates=("rulesets_readable", "branch_protection_readable"),
+            closed_statuses=(),
+        )
+    except PolicyValidationError:
         return _result(
             "manual_external_blocker",
             "protection_readability_unconfirmed",
             blocker_kind="protection_observation_unavailable",
         )
 
-    active = observed.get("active")
-    if type(active) is not bool:
+    try:
+        require_bool(observed.get("active"), "observed.active")
+    except PolicyValidationError:
         return _result(
             "manual_external_blocker",
             "protection_active_state_unconfirmed",
@@ -825,8 +915,10 @@ def generate_enforcement_plan(
     schema_path: Path | None = None,
 ) -> dict[str, Any]:
     """Generate a schema-validated, bounded, dry-run risk-tiered F02 enforcement plan."""
-    if type(limit) is not int or not 1 <= limit <= MAX_LIMIT:
-        raise EnforcementPolicyError("invalid_limit")
+    try:
+        require_nonbool_int(limit, "limit", minimum=1, maximum=MAX_LIMIT)
+    except PolicyValidationError as exc:
+        raise EnforcementPolicyError("invalid_limit") from exc
     if not isinstance(as_of, date):
         raise EnforcementPolicyError("invalid_as_of_date")
     if not isinstance(registry_doc, dict) or not isinstance(registry_doc.get("repositories"), list):

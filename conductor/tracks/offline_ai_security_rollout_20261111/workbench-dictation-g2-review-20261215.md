@@ -1,6 +1,6 @@
 # Workbench Dictate preparation source review — 15 December 2026
 
-Status: **code-control review complete for the frozen combined receiving source;
+Status: **code-control review complete for the frozen fixture-corrected receiving source;
 central reception and exact consumer qualification remain pending**. Engineering
 closure and clinical G2 remain open. This note approves neither a release nor a
 replacement for a recorded failed attempt.
@@ -35,7 +35,7 @@ The private report digest is
 
 ## Combined export and licence review
 
-The active frozen application source is
+The preceding frozen combined application source was
 `1e92f09f34ffffe4f4d452d9c4ca5cb18240ee90`, tree
 `35be1912b6627e7c55abf633677e1ffaf3bf4e02`, with d7 and the reviewed PR153
 candidate `c4d743eb9e0ba2422040773284bf893abae3154e` as parents. Its clean
@@ -76,6 +76,104 @@ ordered CPU comparison stays separate from the first; no pooling, selected-best
 result, new acceptance threshold or documentation-model diagnostic rerun is
 introduced. The original recording packet, workbook and saved handover remain
 historical until a verified replacement handover is issued.
+
+## Diagnostic repair and fresh scan
+
+The preceding diagnostic application source was
+`23ffbdef2d455c8cc592c860c5e89d0a81053638`, tree
+`3b563c5d69110c4e385f4181ef5da50dad82b2b2`, with parents
+`1e92f09f34ffffe4f4d452d9c4ca5cb18240ee90` and received PR153
+`4b70cf8671d2cbc76fd4b073c3b0c6d78218b15d`. Its clean normalized source is
+`c7a888b5dacd41ec30d72734ecbe2b762f1ad0dfc513132f471d16a628fb7fbb`.
+The eight changed paths contain two qualification helpers, their two tests and
+four prospective diagnostic/planning records. Target membership is unchanged;
+131 target files are byte-identical to the preceding source. The two changed
+targets are `scripts/qualify_dictation.py` and `scripts/compare_dictation_cpu.py`.
+Their changed input bytes require a new scan; the old report is not reused for
+this source.
+
+The same hash-verified OpenGrep 2.0.0 executable and unchanged rules/checker ran
+the complete strict profile once on this clean tree. It completed in 3.247
+seconds with exit 1, 133 targets, 20 findings and zero scanner errors. Source
+identity was checked before and after scanning. The fresh private report
+SHA-256 is
+`61dc2842198dd7943800c3d1e4fa39a9389615afe45d2b226b18e41963d3c5c9`.
+All 20 actual finding coordinates and disposition reasons match the preceding
+review verbatim. The updated exact-source matcher reports 20 reviewed and zero
+blocking findings. Rules, checker, target membership and normalization remain
+unchanged; this does not establish complete detector recall.
+
+The diagnostic delta was reviewed separately. On a failed child invocation,
+the existing wrapper now retains the exit code, measured elapsed time and only
+an explicitly allowed error category. Recognition requires exit 2, empty
+stdout, at most 256 stderr characters and the CLI's exact single-line error
+format. Unknown, extra or private output is classified without copying it.
+The comparison records these value-only fields and re-raises before a second
+attempt. No captured stdout, stderr, command, recording path or transcript is
+added to the diagnostic receipt. Successful parsing, nonzero rejection,
+fixture/model/settings, order, source patch, inner 300-second ASR limit and
+outer 600-second process limit remain unchanged. This is qualification
+observability, not an application ASR or scoring change.
+
+Seven fresh negative receipt probes reject changed source, rules or targets,
+missing, duplicate or extra findings, and scanner errors. The five existing
+source-binding tests passed under supplemental Python 3.12.16. The Conductor
+check initially could not run because its pinned submodule was absent; after
+preparing the unchanged exact submodule, the check passed. These focused
+results do not replace the required complete hosted Python 3.15.2 policy gate.
+The earlier local nonpass and interrupted suite remain recorded below.
+
+Replacement operation
+[49546006465](https://github.com/edithatogo/aegisworkbench/actions/runs/49546006465)
+at the preceding 1e92 source remains failed. Its native preparation, repeated
+standalone assembly and relocated native/browser qualification passed before
+the conservative comparison child returned exit 2. The retained evidence did
+not establish that child's inner error or elapsed time. It did not reach the
+dispatch comparison, paired Workbench qualification or candidate upload. The
+failure index SHA-256 remains
+`6b8d8205344f86bd7b660b821378422160ad9ca999a80f1d42d71486ccbff5bd`.
+The prospective repair authorizes one subsequent source-bound operation with
+every existing limit and acceptance assertion preserved. Another failure ends
+candidate attempts in this lane. Neither this code review nor that prospective
+operation supplies actual-device, microphone, representative-corpus,
+specialist or owner acceptance. G2 remains unchanged and open.
+
+## Test-fixture corrected receiving source
+
+The active frozen application source is
+`27e659f531cdcd6c10fcc40f055e3e2c796ac31b`, tree
+`561217153a6a517a9e4c6be0e46d64c06a645e85`, with sole parent 23ff. Its clean
+normalized source is
+`0f67155a2504a7e559e15893e740e3ecf5bc75264da48111fe309e21d4a5fb61`.
+Every one of the 133 actual 23ff scan inputs was compared against both the
+committed and clean checked-out 27e bytes; all are identical. The four changed
+paths comprise one test and append-only protocol, review and ledger records.
+None is a scanner target. No ignore control, target membership, rule, checker
+or runtime source was added or changed. The actual 23ff report is retained and
+reused on that complete byte comparison; no new scan is claimed for 27e.
+The stale 23ff receipt rejects the new all-tree fingerprint. The updated
+receipt retains every disposition verbatim and matches all 20 findings with
+zero blocking findings. Fresh hosted consumer execution remains required.
+
+Operation
+[49553079013](https://github.com/edithatogo/aegisworkbench/actions/runs/49553079013)
+at 23ff failed its synthetic comparison regression before native preparation
+or any real ASR. The global subprocess mock saw two calls where the test
+required one. Actual failed-run mock arguments were not retained. Pinned
+CPython source supports a possible live `platform.machine()` subprocess
+fallback; that exact invocation remains an inference. The isolated repair
+adds only a synthetic `AMD64` machine beside the existing synthetic Windows
+system. Every assertion, including the one-call check, is retained. Production
+helpers, native recipe, model, workflow, settings, process limits, order and
+success-only upload gates remain unchanged.
+
+The new prospective protocol explicitly records the test-only continuation
+after this pre-native failure. It permits one execution of the corrected
+tests and the still-unexecuted native diagnostic operation, preserving both
+failed workflows. It authorizes no retry or selection of a failed native
+measurement. The original G2 requirements and owner acceptance remain open.
+The prepared central 23ff commit was never published; its scan and review
+remain retained, not relabelled as an actual 27e scan or a receiving pass.
 
 ## Reconciled local flows
 
@@ -190,6 +288,38 @@ Dictate consumer advances. Earlier qualifications are not relabelled.
 The subsequently received central base
 `57ae9bfef3a36479b2ee1dc6f4f581e58ffde4cc` is merged without altering its
 four unrelated canary-workflow consolidation paths.
+
+Historical head `4bbca9213e095bdadcbedd9278ee2a0b32df0e71`, bound to the
+preceding 1e92 source, passed all 21 emitted checks. Its complete hosted policy
+suite ran 2,475 tests in 143.997 seconds with 66 skips and no failures or errors.
+Both fresh image artifacts and all eight actual controls per image were
+verified. The main image retained 220 all-layer vulnerability matches; Dapane
+retained three matches with their exact recorded backport dispositions.
+Raw review-pending and release holds remain in force. Those results are not
+relabelled for this diagnostic source or the next central head.
+
+This forward reconciliation preserves received central
+`c90ac14df0e3bb524fac302fa0e540b6c796068d` and its ancestry, including the
+previously reviewed `24100b7d9b632d8837c7e2aa3f091ed76c505722`. Its 18 changed
+paths since 57ae concern validation primitives, coordination helpers/tests,
+unrelated canary/conflict-reconciliation workflows, registry evidence and the
+received parallel policy runner. None overlaps these four review paths or
+changes the offline scanner inputs. The received changes are preserved without
+edits, including the canonical full policy runner with four workers. This
+newly combined central head requires its own complete hosted policy and actual
+image-control qualification. A fresh hosted consumer scan and actual receiving
+identity remain required before advancing the consumer pin. Subsequent
+unrelated main movement is not silently represented as qualification of
+different bytes.
+
+The executor disconnected after the actual scan, 27e input comparison and
+local preparation, before publication. The four files were reconstructed from
+immutable published 4bb content and the reviewed bounded edits. All four
+intermediate 23ff file hashes matched their already recorded local values;
+the final 27e receipt also matches its recorded hash. Publication uses the
+verified GitHub objects and a leased forward ref update. No local complete
+suite pass or saved post-disconnection filesystem record is claimed; the
+new head's complete hosted qualification remains mandatory.
 
 This source review does not establish complete detector recall, interception
 of every output, vulnerability disposition, scanner redistribution, isolated
