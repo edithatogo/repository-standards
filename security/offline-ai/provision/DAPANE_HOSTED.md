@@ -20,7 +20,7 @@ still required. This source increment does not claim a receiving rcagent scan.
 
 | Component | Immutable source | Purpose |
 | --- | --- | --- |
-| Image producer | `bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect all-layer SBOM/vulnerability evidence; verify installed backport bytes. |
+| Image producer | `bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
 | Consumer policy | Exact profile pin above | Preserve full-history Gitleaks, tracked-source SAST, positive/negative fixtures, Python/Node policy suites, mandatory real-model qualification and mock red-team checks. |
 | Consumer source | Exact event head SHA | Scan the PR head, push commit or manually selected commit with the full Git history and immutable base identity. |
 
@@ -118,6 +118,11 @@ subsequently passed at PR #427 head
 `343e7e924055a4e3923bef4cf3ff5b78cd2db419cce89ade4128af612a3a0120`.
 All eight controls passed; the all-layer scan retained three findings, zero
 ignored matches and a passing byte-bound backport disposition.
+
+The producer's SBOM collector records `scope=squashed`; the separate Grype
+vulnerability collector records `scope=all-layers`. Both bind the exact tested
+image and their actual output bytes. The all-layer vulnerability review does
+not turn the retained SPDX SBOM into an all-layer inventory.
 
 The actual [Dapane receiving run 48958128012](https://github.com/edithatogo/dapane/actions/runs/48958128012)
 passed at `d28dfdb01a53e7cd3e1bdef451d16d1b3cfa4a98`. Artifact `16610427611`
