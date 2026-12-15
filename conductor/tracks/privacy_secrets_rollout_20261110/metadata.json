@@ -3,7 +3,7 @@
   "type": "security",
   "status": "in_progress",
   "created_at": "2026-11-10",
-  "updated_at": "2026-11-10",
+  "updated_at": "2026-12-15",
   "inventory_complete": true,
   "inventory_counts": {
     "total": 303,
@@ -16,8 +16,8 @@
   "consumer_rollout": "all_active_changes_prepared_deployment_in_progress",
   "consumer_execution_verified": false,
   "archived_repositories": "preserved_unchanged",
-  "tooling_python": "3.12",
-  "runtime_exception": "Isolated scanner tooling only; Presidio 2.2.366 requires Python >=3.11,<3.15. Consumer product interpreters and locks are unchanged.",
+  "tooling_python": "3.15.2",
+  "runtime_exception": "Isolated scanner tooling uses source-verified Python 3.15.2 with rebuilt Presidio 2.2.366 wheels (metadata updated for Python 3.15.2, NumPy 2.5.4, and preshed 3.0.15; upstream MIT notice preserved; originally Python 3.12 on 2026-11-10). Consumer product interpreters and locks are unchanged.",
   "public_evidence_policy": "Aggregate counts only. Keep private repository identities, paths, PR URLs and source content in private evidence.",
   "source_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
   "source_consumer_commit": "5fd6efc1953ad18ff01a29e3da7597387253f114",
@@ -45,5 +45,21 @@
     },
     "shared_pin": "985503bc8eae58e7d6ef36a6e5427d0077e0193c"
   },
-  "installation_qualification": "Verified shared source and hosted canaries plus exact consumer workflow review; queued or pre-runner-refused execution remains unverified; native and instruction gates remain binding."
+  "installation_qualification": "Verified shared source and hosted canaries plus exact consumer workflow review; queued or pre-runner-refused execution remains unverified; native and instruction gates remain binding.",
+  "historical_tooling_python": "3.12",
+  "release_tags": {
+    "privacy-secrets/v2026.11.16-py3151": "5faba2c520775e61d5a7032eda6677ec1c022d21",
+    "privacy-secrets/v2026.12.12-py3152": "1b455b4ec8ba66554a1269ae495a1efd17e7dd00"
+  },
+  "current_reconciliation_checkpoint": {
+    "as_of": "2026-12-15",
+    "tooling_python": "3.15.2",
+    "latest_release_tag": "privacy-secrets/v2026.12.12-py3152",
+    "latest_release_commit": "1b455b4ec8ba66554a1269ae495a1efd17e7dd00",
+    "latest_track_commit": "1de3e2df249ea8971145324b2a22b7e7e9b9740a",
+    "latest_track_pr": 463,
+    "reviewed_secret_findings_count": 290,
+    "reviewed_privacy_findings_count": 225,
+    "historical_baseline_preserved": "inventory_counts (303 total as of 2026-11-10) and rollout_checkpoint (as_of 2026-11-10T08:09:07+00:00) are preserved verbatim as historical baseline inputs read by scripts/estate_evidence.py::baselines; estate-wide consumer deployment and execution remain open and unverified."
+  }
 }
