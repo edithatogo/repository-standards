@@ -2,7 +2,9 @@
 
 Status: **central source received; bounded hosted image controls passed; residual vulnerability, isolated runner and consumer qualification open**.
 
-Current bounded Dictate follow-up: [Actions qualification source review — 15 December 2026](workbench-dictation-actions-review-20261215.md). Retains the received beta review and adds one explicitly local readiness flow; final source and receiving identities remain required.
+Current bounded Dictate archive: [Engineering closure and unchanged G2 handover — 15 December 2026](workbench-dictation-archive-review-20261215.md). Only the consumer source digest changes; all 20 dispositions, rules and targets are unchanged. Final policy and consumer receiving gates remain mandatory.
+
+Earlier bounded Dictate follow-up: [Actions qualification source review — 15 December 2026](workbench-dictation-actions-review-20261215.md). Retains the received beta review and adds one explicitly local readiness flow; final source and receiving identities remain required.
 
 Latest bounded receiving work: [Dapane/MCHS hosted scanner integration — 12 December 2026](dapane-hosted-receiving-20261212.md).
 

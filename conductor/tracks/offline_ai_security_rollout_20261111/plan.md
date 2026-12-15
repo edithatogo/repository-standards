@@ -12,6 +12,9 @@ tasks 03 and 08.
 - [x] Review the combined Dictate Actions source against the latest beta
   dispositions: 131 targets, 20 retained local flows, including the explicit
   standard-user readiness output. Preserve original execution failures and G2.
+- [x] Review the documentation-only Dictate engineering archive and verbatim G2
+  handover; fresh strict scan retains 131 targets, all 20 reviewed flows and
+  zero blocking findings. [Closure binding](workbench-dictation-archive-review-20261215.md).
 - [ ] Verify each consumer against the permanent policy and workflow pins
   after the corresponding central changes pass receiving checks.
 - [ ] Complete the remaining vulnerability dispositions, isolated runner
