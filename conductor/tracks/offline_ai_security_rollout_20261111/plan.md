@@ -9,6 +9,9 @@ tasks 03 and 08.
   description using the collector and its synthetic privacy check.
 - [x] Reconcile all 19 locations after Workbench #147. Confirm the same
   reviewed code spans and reject changed sources, rules, targets and results.
+- [x] Review the combined Dictate Actions source against the latest beta
+  dispositions: 131 targets, 20 retained local flows, including the explicit
+  standard-user readiness output. Preserve original execution failures and G2.
 - [ ] Verify each consumer against the permanent policy and workflow pins
   after the corresponding central changes pass receiving checks.
 - [ ] Complete the remaining vulnerability dispositions, isolated runner
