@@ -55,9 +55,10 @@ jobs:
           node-version: '24.24.0'
       - name: Verify native dependency discovery and replacement
         run: |
-          npm install --global renovate@45.38.0 --no-audit --no-fund
-          renovate-config-validator --strict --no-global renovate.json
-          NODE_PATH="$(npm root -g)" node --test tests/test_skill_update_managers.mjs
+          npm ci --prefix tooling/renovate-validation --ignore-scripts --no-audit --no-fund
+          npm rebuild re2 --prefix tooling/renovate-validation
+          tooling/renovate-validation/node_modules/.bin/renovate-config-validator --strict --no-global renovate.json
+          NODE_PATH="$PWD/tooling/renovate-validation/node_modules" node --test tests/test_skill_update_managers.mjs
       - name: Install the hash-verified APM CLI
         working-directory: tooling/agent-skills-apm
         run: |

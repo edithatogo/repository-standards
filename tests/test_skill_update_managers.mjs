@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 // Exercise the actual managers, including their replacement verification.
-// CI selects Renovate 45.38.0; NODE_PATH can select the same local installation.
+// NODE_PATH selects CI's locked tooling/renovate-validation installation.
 const require = createRequire(import.meta.url);
 const renovate = dirname(require.resolve('renovate/package.json'));
 const native = (path) => import(pathToFileURL(join(renovate, 'dist', path)));

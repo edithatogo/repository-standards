@@ -80,6 +80,12 @@ Use the documented frozen install and audit on a clean checkout. Update tracked
 deployment files together when a consumer commits them; this pilot ignores its
 deployed copies and reconstructs them from the lock.
 
+The existing [Conductor CI workflow](../.github/workflows/conductor.yml) verifies
+the actual dependency managers using the npm-locked
+[Renovate validation runtime](../tooling/renovate-validation/package.json), then
+installs the hash-verified APM CLI and checks frozen deployment and installed
+behavior. It does not require inference or a new updater credential.
+
 Dependabot also documents native `gitsubmodule` and `apm` ecosystems. It is not
 enabled over the same dependencies here. On 16 December 2026, its APM deployment
 repair [PR #16792](https://github.com/dependabot/dependabot-core/pull/16792) remained
