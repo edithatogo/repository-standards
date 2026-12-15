@@ -116,8 +116,12 @@ def conflicting_candidates(get, policy, item):
         paths = {row["filename"] for row in files}
         previous = {row.get("previous_filename") for row in files}
         overlap = bool(set(item["owned_paths"]) & (paths | previous))
-        linked = re.search(r"(?<![A-Za-z0-9])#" + str(item["issue_number"]) + r"\b",
-                           detail.get("body") or "") is not None
+        number = str(item["issue_number"])
+        repository = re.escape(policy["repository"])
+        references = (r"#" + number, repository + r"#" + number,
+                      r"https?://github\.com/" + repository + r"/issues/" + number)
+        linked = re.search(r"(?<![\w./-])(?:" + "|".join(references) + r")(?![\w])",
+                           detail.get("body") or "", flags=re.IGNORECASE) is not None
         if overlap or linked or pr["number"] == item["existing_pr"]:
             conflicts.append(pr["number"])
     # Existing work is never dispatched again, even if its head happens to match.

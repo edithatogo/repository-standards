@@ -1,6 +1,6 @@
 # Issue assessment, implementation and verified closure
 
-Status: source implementation and local verification; hosted reception pending.
+Status: source implementation verified; current reception is tracked in PR #506.
 Owner: existing F03/#192 integrator. Unattended operation remains held.
 Requested and authorized by the owner on 16 December 2026. Starting source:
 `a3c1b1e4dda6a6072a157729b3207c861e4be52a`.
@@ -78,7 +78,7 @@ record. Its existing qualified writer and runtime boundaries still apply.
   failed/newer receiving checks, scope violations and ambiguous closure.
 - [x] Run focused validation and independent review on Python 3.15.2.
 - [ ] Receive through applicable hosted checks and verify receiving main.
-- [ ] Record actual source and test evidence in this package and link the
+- [x] Record actual source and test evidence in this package and link the
   remaining operational gates from F03/#192.
 - [ ] Commission a qualified worker, durable private coordinator and scoped
   existing writer with a real end-to-end issue before unattended rollout.
@@ -148,3 +148,15 @@ and links are retained. The issue patch path protects the new cycle controllers
 and does not replace their phase/track state or nest repair loops. A future
 automatic issue-to-phase handoff requires a native receipt/claim binding.
 This issue package is [PR #506](https://github.com/edithatogo/repository-standards/pull/506).
+All 185 combined cycle/lifecycle integration tests passed after reconciliation.
+The PR's automated review then identified full-URL issue references missing
+from candidate conflict detection. Repository-qualified and full-URL references
+are now covered, including foreign-repository and numeric-prefix negative
+controls. All 33 native-adapter/CLI tests passed after this correction.
+
+Hosted integration-head qualification:
+[`3c6b8c9559bafe3fdf7632a2b7d9bf8f7b934bab` policy run](https://github.com/edithatogo/repository-standards/actions/runs/49678148221)
+passed all 235 modules: 2,721 tests, zero failures/errors, 67 capability skips,
+zero crashes/timeouts. Required Actions and Python CodeQL checks also passed.
+The final URL-reference correction requires its own current-head checks before
+merge. PR #506 remains the native source of current check and receiving status.

@@ -301,6 +301,26 @@ class ClosureTests(unittest.TestCase):
         self.provider.candidate(401, files)
         self.assertEqual(conflicting_candidates(self.provider.get, ENABLED, self.record["work_item"]), [401])
 
+    def test_candidate_issue_references_are_repository_scoped(self):
+        repo = POLICY["repository"]
+        cases = (
+            ("Refs #283", True),
+            (f"Refs {repo}#283", True),
+            (f"Refs https://github.com/{repo}/issues/283", True),
+            (f"[issue](https://github.com/{repo}/issues/283#issuecomment-42)", True),
+            (f"Refs HTTPS://GITHUB.COM/{repo.upper()}/issues/283.", True),
+            (f"Refs https://github.com/{repo}/issues/2830", False),
+            ("Refs https://github.com/another/repository/issues/283", False),
+            ("Refs another/repository#283", False),
+            (f"Refs https://example.test/github.com/{repo}/issues/283", False),
+        )
+        for body, linked in cases:
+            with self.subTest(body=body):
+                provider = NativeProvider()
+                provider.candidate(401, [{"filename": "docs/elsewhere.md"}], body=body)
+                conflicts = conflicting_candidates(provider.get, ENABLED, self.record["work_item"])
+                self.assertEqual(conflicts, [401] if linked else [])
+
     def test_candidate_over_api_file_limit_cannot_authorize_dispatch(self):
         files = [{"filename": f"docs/other-{index}.md"} for index in range(3000)]
         files.append({"filename": "scripts/fixture.py"})
