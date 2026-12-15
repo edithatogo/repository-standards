@@ -6,6 +6,12 @@ existing zero-human-approval archetype contract. Stable automated checks and
 independent agent review of material changes support the maintainer's decisions.
 No second person or CODEOWNERS approval is a prerequisite.
 
+The [Conductor execution cycle](conductor-cycle.md) implements bounded phase/track
+implementation, independent review and repair for configured isolated consumers.
+It reuses work-package ownership and hands a reviewed candidate to the receiving
+PR lane. Source, actual model execution and consumer enrollment are separately
+recorded in its [track](../conductor/tracks/conductor_cycle_20261216/index.md).
+
 ## Working loop
 
 1. Read `AGENTS.md`, the Conductor index and the relevant product context.

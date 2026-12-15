@@ -1,0 +1,16 @@
+# Conductor implementation, review and repair cycle
+
+- [Specification](spec.md)
+- [Implementation plan](plan.md)
+- [Metadata](metadata.json)
+- [Qualification evidence and open gates](qualification.md)
+- [Agentic development](../../../docs/agentic-development.md)
+- [Existing work-package contract](../../../docs/work-package-standard.md)
+
+This delivery increment connects the pinned Conductor protocols to bounded
+execution. It extends the F03/F04/F06 work without replacing their existing
+writer, verification, provider or consumer acceptance records. The owner's
+16 December 2026 instruction authorizes incorporating the proposed cycle in
+Conductor and implementing it. Consumer enrollment and actual model execution
+must use an available, appropriately configured runtime and the consumer's
+existing authorization.

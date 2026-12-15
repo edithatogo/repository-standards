@@ -13,6 +13,12 @@ Use the [agentic development workflow](docs/agentic-development.md), the
 Material changes carry executable acceptance evidence and receive through automated
 checks and independent agent review, with zero mandatory human approvals.
 
+The [Conductor execution cycle](docs/conductor-cycle.md) adds opt-in phase/track
+implementation, fresh read-only review and bounded repair on one candidate branch.
+It reuses existing work-package ownership and retains receiving-main acceptance
+as a separate gate. The [consumer example](examples/conductor-cycle/config.json)
+is disabled until its actual repository, runner and model runtime are configured.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.

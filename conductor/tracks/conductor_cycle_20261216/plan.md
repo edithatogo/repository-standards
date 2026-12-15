@@ -1,0 +1,39 @@
+# Implementation plan
+
+## Phase 1: Contract and integration boundaries
+
+- [x] Record the selected scope, ownership, existing authorization and acceptance.
+- [x] Reuse existing Conductor and work-package interfaces; define strict inputs.
+- [x] Review phase/track semantics and candidate-versus-received completion.
+
+## Phase 2: Bounded implementation, review and repair
+
+- [x] Implement deterministic scope selection and context/ownership validation.
+- [x] Add the configured Codex adapter and fresh read-only review protocol.
+- [x] Run native checks, validate result identity and repair on the same branch.
+- [x] Preserve attempts across restart and enforce lock, timeout and stop rules.
+- [x] Verify phase/track behavior and failure boundaries with subprocess fixtures.
+
+## Phase 3: Reusable consumer entry point
+
+- [x] Add the persistent-runner reusable workflow and consumer configuration.
+- [x] Document setup, invocation, resumption, PR handoff and private state.
+- [x] Reconcile the central workflow, interface index and related Conductor tracks.
+- [x] Check workflow inputs, immutable dependencies and consumer opt-in behavior.
+
+## Phase 4: Source qualification and reception
+
+- [~] Run focused behavioral checks and the qualified complete policy suite.
+- [x] Obtain independent read-only review and apply material findings.
+- [~] Publish the coherent candidate and observe hosted checks for its head.
+- [ ] Verify receipt on main and record the actual evidence and limitations.
+
+## Phase 5: Operational qualification
+
+- [!] Exercise an actual configured model on one authorized consumer phase.
+- [ ] Verify persistent runner resumption and handoff through the consumer PR lane.
+
+Fixture tests, source reception and operational qualification are separate
+evidence. Keep the operational tasks open until their actual executions pass.
+The [qualification record](qualification.md) preserves the local environment
+failures and actual model-startup blocker without treating them as passes.
