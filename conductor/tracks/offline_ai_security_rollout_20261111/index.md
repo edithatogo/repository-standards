@@ -471,3 +471,15 @@ runner acceptance remain separate #180 holds.
 ## Runtime applicability and receiving ancestry — 7 December 2026
 
 [Actual SQLite runtime observation and #380 receiving correction](sqlite-runtime-applicability-20261207.md). No release or VEX authorization.
+
+## Workbench PRs 139 through 144 on 15 December 2026
+
+The combined candidate 16d7373d7a696987a7981fea98362d9c1c4bd966 integrates support guidance, the read-only observer,
+builder and dependency updates after Workbench #148. Its normalized source
+fingerprint is d704ab2f6332518bddf7e366321178bd613d82f0b3020a0f1a67a7d0113a3a0f.
+Strict OpenGrep 2.0.0 checked the same 131 targets. All 20 reviewed flows
+matched their original code spans, locations and rules. The previous receipt
+blocked all 20. Seven negative controls rejected mismatched source, targets
+and rules, missing, duplicated and additional results, and scanner errors.
+Keep earlier consumers pinned. Receive the policy and verify its permanent
+source before the Workbench caller advances. No release or deployment.
