@@ -6,6 +6,7 @@ Status: **Containment, shared reasoning boundaries and bounded runtime qualifica
 - [Source-aware evidence and explainable reasoning received (15 December)](reasoning-capabilities-20261215.md)
 - [Six scoped consumers received; bounded provenance rejection (14 December)](neurosymbolic-standardisation-20261214.md)
 - [Specification](spec.md)
+- [Bounded Conductor execution increment (16 December)](../conductor_cycle_20261216/index.md)
 - [Execution plan](plan.md)
 - [System One frontier extension (6 December)](systemone-frontier-20261206.md)
 - [Local reconciler reception and remaining execution gates](../frontier_03_managed_remediation_20261113/local-reconciler-reception-20261206.md)

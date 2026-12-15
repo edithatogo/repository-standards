@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Conductor implementation, review and repair cycle](tracks/conductor_cycle_20261216/index.md)
+
 - [Work-package contracts and rare-venomics receiving pilot](tracks/work-packages-20261210/index.md)
 
 - [Product](product.md)
