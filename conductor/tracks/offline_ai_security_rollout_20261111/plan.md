@@ -12,6 +12,7 @@ tasks 03 and 08.
 - [x] Review the combined Dictate Actions source against the latest beta
   dispositions: 131 targets, 20 retained local flows, including the explicit
   standard-user readiness output. Preserve original execution failures and G2.
+- [x] Review the combined [Dictate G2 preparation source](workbench-dictation-g2-review-20261215.md): fresh strict scan of 381abc2 after actual keyboard-correction reception retains 133 targets and 20 explicit local flows. Review both changed inputs and the browser summary at lines 219–222, preserve all prior source/package evidence, and keep fresh central/consumer receiving, engineering closure and G2 open.
 - [ ] Verify each consumer against the permanent policy and workflow pins
   after the corresponding central changes pass receiving checks.
 - [ ] Complete the remaining vulnerability dispositions, isolated runner
