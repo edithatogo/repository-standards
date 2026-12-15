@@ -1,5 +1,19 @@
 # Execution plan — Agent harness, context and change safety
 
+## Open track-level gates — reconciled 15 December 2026
+
+The nine `[x]` items in the dated 15 December sub-increment sections below record
+scoped `#458` and `#451` milestones only. Track-level F06 completion remains open
+(`implementation_complete: false` in `metadata.json`), all 14 canonical model roles
+in `registry/model-roles.json` remain on `hold_missing_admission` (zero admitted
+champions), and [#460](https://github.com/edithatogo/repository-standards/issues/460)
+remains open.
+
+- [ ] Complete [#460](https://github.com/edithatogo/repository-standards/issues/460) boundary and distribution continuation (hosted rcagent wheel/archive parity qualification, Iatonoesis PR #147 external replay receipts, and fresh hosted rcagent scanner receiving scans; see [reasoning qualification](reasoning-qualification-20261215.md#boundary-and-distribution-continuation--460)).
+- [ ] Qualify and admit candidates across the 14 model roles in `registry/model-roles.json` (currently 0/14 admitted; all 14 roles remain on `hold_missing_admission` pending rights, asset/runtime closure, isolated execution, and independent paired evaluation).
+- [ ] Complete track-level incremental deliverables 1–5 (testable instruction hierarchy/context-pack format, adversarial benign/malicious injection and forged-receipt corpus, bounded token/tool budgets, semantic-diff review, and repeated seeded canary false-pass/rework metrics).
+- [ ] Clear System One D02–D10 staged acceptance, independent egress/spend/rights/runtime/admission gates, and F06 release-gate certification before marking `implementation_complete` or archiving this track.
+
 ## 15 December 2026 — remaining runtime and research qualification
 
 Owner direction: proceed with the remaining work after #451/#455. The coherent
