@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_sha256": "7896934bc066090f1291cd398f8ddd4fc762dbbe714154a852bd932b397d93fe",
+  "source_sha256": "2e67f8d3e4aecbde355dc8de0b42f8fd5791f4f152d04f80ae68e57b4beb4f38",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "12e57d1b61dd8f4df2376143e0a6b899b19e44c925a4484fddbb5f345fa3552e",
+  "targets_sha256": "9d581d3d1e2f566ffe44017ace17e054a638665eae1a4986120b2cba09f1d63a",
   "reviewed": [
     {
       "path": "modules/aegis-forge/forge.py",
@@ -174,6 +174,15 @@
       "end_line": 1099,
       "end_col": 78,
       "reason": "Explicit local Workbench model, search or indexing command returns its result as JSON on the invoking terminal after the workspace integrity check."
+    },
+    {
+      "path": "scripts/standard_user_preflight.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 78,
+      "start_col": 5,
+      "end_line": 78,
+      "end_col": 40,
+      "reason": "Explicit local readiness report. The fixed System32 whoami command is parsed into a validated SID and token booleans; raw command output, usernames, group names, SystemRoot and PATH values are not emitted. Dictate token-only mode imports no Workbench or document code and the hosted disposable-account harness captures this local JSON. Default Workbench mode additionally reports source/inventory verification metadata and tool-availability booleans. No transcription, authentication token or network submission occurs on this path."
     }
   ]
 }
