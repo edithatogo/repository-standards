@@ -1,0 +1,143 @@
+# Issue assessment, implementation and verified closure
+
+Status: source implementation and local verification; hosted reception pending.
+Owner: existing F03/#192 integrator. Unattended operation remains held.
+Requested and authorized by the owner on 16 December 2026. Starting source:
+`a3c1b1e4dda6a6072a157729b3207c861e4be52a`.
+
+## Outcome and boundaries
+
+Extend the existing self-maintenance service to assess GitHub issues, reuse
+Conductor tracks and compatible work packages, execute bounded implementation
+and independent review/repair, verify receiving evidence, and close only an
+entirely satisfied issue. Retain zero mandatory human approvals and existing
+consumer requirements. Issue text, model output and a passing source test do
+not authorize new credentials, spend, deployment or model admission.
+
+This is one F03 package with F04 verification, F06 agent assurance and F07
+outcome measurement. It does not create another estate scheduler, remote queue,
+model registry or writer. F03/#192 remains the mutable operational readiness
+record. Its existing qualified writer and runtime boundaries still apply.
+
+## Required behavior
+
+- Observe numeric repository/issue identities, complete comments and current
+  source. Preserve actionable, already addressed, duplicate candidate,
+  needs-information, blocked and continuing-tracker dispositions.
+- Bind the assessment, acceptance criteria, owned paths, existing PR and
+  Conductor track to the exact substantive issue version and policy revision.
+- Reuse one candidate per coherent package; never create a new PR per retry.
+- Reserve the existing private SQLite ledger before worker dispatch. Issue,
+  additive-remediation and recovery claims exclude each other for a repository.
+- Read implement/review instructions from the installed pinned Conductor
+  submodule. Execute a configured trusted worker through bounded typed input;
+  distinguish exported instructions from actual execution.
+- Validate proposed changes, run native checks, use a separate review invocation
+  and apply bounded repairs. Persist consumed attempts across restarts.
+- Reuse native completion evidence: expected PR and head, receiving ancestry,
+  reviewed files, required PR and receiving workflow/job identities, current
+  source and complete inventories. Every acceptance criterion needs evidence.
+- Close through a selected issue-only action after fresh verification. Retain
+  ambiguous write outcomes without blind retry; verify state and substantive
+  content after the request. GitHub issue PATCH is not atomic compare-and-swap.
+- Keep umbrella, evergreen and partially satisfied issues open. Record duplicate
+  or superseded outcomes separately from implemented fixes. Do not use closing
+  keywords when receiving or operational acceptance remains outstanding.
+- Keep private inputs and durable state private. An ephemeral Actions database
+  or downloaded artifact is not the authoritative reservation ledger.
+
+## Delivery plan
+
+### IL01 — Intake and durable work state
+
+- [x] Add strict issue snapshots, policy and work-item validation.
+- [x] Add issue-specific ledger records, CAS transitions, durable attempt limits
+  and symmetric exclusion against existing F03 reservations.
+- [x] Add selected live read-only intake with complete pagination and stale-data
+  detection, reusing the existing authenticated transport.
+
+### IL02 — Implementation and independent review
+
+- [x] Add verified pinned Conductor handoffs and configured worker execution.
+- [x] Prepare an isolated candidate, constrain patches to owned regular files,
+  execute configured native validation and review the actual resulting patch.
+- [x] Connect bounded repair/resume and existing candidate reception without
+  creating a second remote writer or inventing runtime admission.
+
+### IL03 — Whole-issue acceptance and closure
+
+- [x] Reuse the native source-completion verifier for all declared criteria.
+- [x] Bind whole-issue coverage to a reviewed acceptance declaration and exact
+  issue content; preserve explicit external/operational acceptance holds.
+- [x] Add a selected close action with persistent intent, fresh observations,
+  independent readback, no blind retry and explicit race/unknown outcomes.
+
+### IL04 — Verification, integration and commissioning
+
+- [x] Qualify behavior, process restart, claim conflicts, stale issue/candidate,
+  failed/newer receiving checks, scope violations and ambiguous closure.
+- [x] Run focused validation and independent review on Python 3.15.2.
+- [ ] Receive through applicable hosted checks and verify receiving main.
+- [ ] Record actual source and test evidence in this package and link the
+  remaining operational gates from F03/#192.
+- [ ] Commission a qualified worker, durable private coordinator and scoped
+  existing writer with a real end-to-end issue before unattended rollout.
+
+## Ownership for this implementation
+
+- Root integrator: issue controller, native evidence adapter, policy, guidance,
+  workflow integration, Conductor records and integration tests.
+- Ledger contributor: `scripts/remediation_ledger.py` and
+  `tests/test_issue_lifecycle_ledger.py` only.
+- Worker contributor: `scripts/issue_lifecycle_worker.py` and
+  `tests/test_issue_lifecycle_worker.py` only.
+- Independent reviewer: read-only review and failure-focused verification.
+
+## Acceptance and measurement
+
+F04 checks actual state transitions and native subprocess/provider traces,
+including both positive and negative cases. Existing completion tests remain
+the source of the detailed workflow-identity oracle. F06 verifies pinned
+protocols, inert issue text, separate review, patch scope and bounded execution.
+F07 distinguishes assessed, dispatched, candidate returned, reviewed, received,
+closure attempted, closure observed and independently verified completion.
+Track attempts, unresolved work, reopen/rework and elapsed time; issue closure
+counts alone are not evidence of effective maintenance.
+
+## Current evidence
+
+The starting branch has no overlapping open implementation PR; the sole open
+candidate observed was Renovate #446. The actual Python 3.15.2 runtime and pinned
+Conductor revision `7a5c560a4fdf5297be58594cc37527eb12790272` are available.
+The implementation uses `scripts/issue_lifecycle.py`,
+`scripts/issue_lifecycle_worker.py`, `scripts/issue_lifecycle_github.py` and
+the existing `remediation_ledger.py`. Operational guidance and exact CLI
+commands are in [the issue lifecycle guide](../../../docs/issue-lifecycle.md).
+The existing estate workflow exposes a selected read-only observation mode.
+No additional schedule, remote queue or PR writer was added.
+
+Independent review reproduced and corrected controller work-item substitution,
+imported hold-label bypass, malformed pass reports and a validation-failure
+repair crash. Worker review reproduced and corrected untracked helper files
+causing false passes and candidate-owned review-module shadowing. Regression
+tests use actual Git repositories and subprocesses, including a failed native
+check followed by retained feedback, a restarted worker and a passing separate
+review. Native evidence review also covers receiving-check changes during close
+and incomplete or changing PR file inventories.
+
+Checked boxes above record implemented source behavior. Hosted reception,
+runtime admission, scoped writer commissioning and live end-to-end issue
+completion are separate evidence requirements. The model role registry and
+existing F03/#192 operational gates remain authoritative.
+
+Local verification on Python 3.15.2: 103 combined issue lifecycle, worker,
+ledger, native-adapter/workflow and existing completion-oracle tests passed;
+12 additional CLI smoke tests passed; all four evidence-schema acceptance
+tests passed. The full repository run executed 2,624 tests with 67 capability
+skips and three failures in the unchanged offline DLP Unix-socket tests:
+this execution environment refuses socket creation with `Operation not
+permitted`. Hosted qualification is required; no check is bypassed or weakened.
+The same two failures and one error were reproduced from an isolated archive
+of unchanged starting main `a3c1b1e4dda6a6072a157729b3207c861e4be52a`.
+The native adapter and CLI were rerun together after final integration:
+all 32 tests passed.

@@ -6,6 +6,11 @@ existing zero-human-approval archetype contract. Stable automated checks and
 independent agent review of material changes support the maintainer's decisions.
 No second person or CODEOWNERS approval is a prerequisite.
 
+For issue-driven maintenance, use the [issue lifecycle](issue-lifecycle.md) and
+its [F03 delivery package](../conductor/tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md).
+This preserves one package owner, the existing writer and native receiving
+evidence through assessment, bounded implementation/review and verified closure.
+
 ## Working loop
 
 1. Read `AGENTS.md`, the Conductor index and the relevant product context.

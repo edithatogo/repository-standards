@@ -4,6 +4,7 @@ Status: **Native signed coverage retention and local recovery verified; durable 
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
+- [Issue lifecycle outcome accounting (16 December)](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md) — distinguish actual execution, candidate reception, attempted close and independently verified completion.
 - [Track metadata](metadata.json)
 - [Metric definitions and qualification](metric-dictionary.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)

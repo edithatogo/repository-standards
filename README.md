@@ -13,6 +13,11 @@ Use the [agentic development workflow](docs/agentic-development.md), the
 Material changes carry executable acceptance evidence and receive through automated
 checks and independent agent review, with zero mandatory human approvals.
 
+The [issue lifecycle](docs/issue-lifecycle.md) adds selected issue assessment,
+bounded Conductor implementation/review and native-evidence closure to F03.
+Its read-only observer is available through the existing estate workflow;
+unattended execution remains subject to the recorded runtime and writer gates.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.
