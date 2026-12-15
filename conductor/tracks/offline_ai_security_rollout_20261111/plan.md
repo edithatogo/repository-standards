@@ -1,0 +1,13 @@
+# Offline AI security plan
+
+Follow the [rollout tasks](index.md#executable-tracks) and retain each
+receiving result with its revision. The Workbench review contributes to
+tasks 03 and 08.
+
+- [x] Reconcile the Workbench terminal, loopback and local model flows
+  against the 18 reported locations. Correct the ActivityWatch retention
+  description using the collector and its synthetic privacy check.
+- [ ] Verify each consumer against the permanent policy and workflow pins
+  after the corresponding central changes pass receiving checks.
+- [ ] Complete the remaining vulnerability dispositions, isolated runner
+  and consumer qualifications in the rollout record.
