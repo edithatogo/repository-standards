@@ -1,8 +1,8 @@
 # Capability opportunities beyond replacement
 
 Status: shared boundary improvements and bounded capability implementations are
-recorded below. One native experiment rejected default incremental Lemmalog
-provenance as an authority. Larger relational, temporal-streaming and learning
+recorded below. Two native experiments rejected the inspected incremental and
+full-recompute Lemmalog profiles for complete source attribution. Larger relational, temporal-streaming and learning
 experiments remain conditional; no general inference engine or clinical policy
 is admitted by these implementations.
 
@@ -31,19 +31,26 @@ disposition/explanation kernel is Rust. This is modular reuse at established
 boundaries, without requiring every repository to implement the same reasoning
 engine or fact store.
 
+The [qualification follow-up #458](https://github.com/edithatogo/repository-standards/issues/458)
+records the subsequent native-target checks, rejected fresh-rebuild profile and
+repair of Iatonoesis's existing source-gated factorial. Its
+[separate receipt](../conductor/tracks/frontier_06_agent_assurance_20261113/reasoning-qualification-20261215.md)
+preserves the earlier delivery and distinguishes the received source and observed
+executions from wider scientific, model and clinical acceptance.
+
 ## Further opportunities and qualification boundaries
 
 | Capability | Repositories/library surfaces | Useful advancement | Smallest justified implementation | Qualification boundary |
 |---|---|---|---|---|
-| Source-aware support invalidation | CiteLattice/CiteWeft/Sourceright evidence and claim graphs | Explain which source revisions support a derived completeness flag, and invalidate only affected results when an attachment is replaced or withdrawn. Distinguish attachment, permitted use, textual support and domain entailment as separate edge types. | Extend the existing graph/provenance records. Default incremental Lemmalog source receipts failed the bounded comparison; consider an explicitly invalidated full-recompute profile only for a demonstrated relational need and after broader qualification. | Two independent supports must survive removal of either one; deleting the last support must retract the conclusion. A proof path is not evidence that an extracted premise is true. Preserve all required receipts outside a capped engine witness cache. |
+| Source-aware support invalidation | CiteLattice/CiteWeft/Sourceright evidence and claim graphs | Explain which source revisions support a derived completeness flag, and invalidate only affected results when an attachment is replaced or withdrawn. Distinguish attachment, permitted use, textual support and domain entailment as separate edge types. | Extend the existing graph/provenance records. The pinned Lemmalog incremental and fresh-rebuild profiles both failed source completeness; retain the existing domain implementation. Reconsider a changed engine revision only against the preserved counterexamples and a demonstrated relational need. | Two independent supports must survive removal of either one; deleting the last support must retract the conclusion. A proof path is not evidence that an extracted premise is true. Preserve all required receipts outside a capped engine witness cache. |
 | Temporal derived facts and version-aware review queues | foi-o process/evidence layer; rulespec-nz and axiom-rules-engine temporal judgments | Mark a candidate stale when its source pack, effective date, observation interval or rule version changes. Explain why an event is currently eligible for review and what changed since the previous evaluation. | Keep the current typed judgment engine as the authority. Evaluate Kolibrie core only for a concrete RDF/stream-window workload; use snapshot recomputation as the correctness oracle. | Engine event-time/window semantics must match the application's valid-time/assertion-time distinction. Missing observations remain unknown. Some streaming/proof/retraction combinations require recomputation rather than unrestricted incremental execution. |
 | Constraint-informed extraction and ranking | standards_check applicability/NLI; private directional competency-alignment consumers | Use permissible entity types, roles, evidence scope and global allocation constraints to prune or rerank neural proposals, and return a specific reason for rejection. | Reuse current schemas, typed domain validators and Z3 allocation logic first. Preserve the neural score separately from the exact feasibility/entailment result. A framework is useful only if the repeated relational rules become substantial. | A feasible assignment is not proof of equivalence or entailment. Validate directional coverage explicitly; do not turn model confidence, lexical similarity or solver satisfiability into an accepted claim. |
 | Explanations for unknown/conflicting results; bounded what-if | axiom-rules-engine, rulespec-nz, CareOps, rcagent evidence gates | Return which missing observation, conflicting source, temporal ambiguity or hard veto prevents a conclusion. Compare hypothetical added/retracted facts without mutating the accepted evidence state. | Add explanation/witness output to the existing exact runtime and preserve the independent reference. Enumerate small perturbations first; use the existing solver for interacting allocation constraints. | Keep Holds/NotHolds/Undetermined, explicit conflict, timeout and solver unknown distinct. A what-if consequence is conditional on the hypothetical premises and cannot authorize an action. |
-| Weak supervision and differentiable relational learning | Iatonoesis research suites; later, a labeled standards_check ranking task | Train an extractor or ranker from a relational outcome or trusted high-precision constraints when direct labels are scarce; measure whether the rules improve robustness on held-out compositions. | Use existing Torch components for the neural part. Run a separate Scallop differentiable-Datalog experiment; use DeepProbLog as a small exact probabilistic comparator only if that probability semantics is required. | Unknown is not a negative label. Preserve frozen baselines and the CQL/reference oracle. Report approximation/gradient error, calibration, subgroup and perturbation results; keep learned scores outside hard validation gates. |
+| Weak supervision and differentiable relational learning | Iatonoesis research suites; later, a labeled standards_check ranking task | Train an extractor or ranker from a relational outcome or trusted high-precision constraints when direct labels are scarce; measure whether the rules improve robustness on held-out compositions. | Reuse the existing Torch and MONDO/HPO lexical-semantic-graph factorial before adding a framework. Its source-admission repair and frozen replay distinguish candidate coverage from ranking. Consider Scallop only for a demonstrated need for gradients through relations; use DeepProbLog only when an exact probabilistic comparator is needed. | Unknown is not a negative label. Preserve frozen baselines and the CQL/reference oracle. Report approximation/gradient error, calibration, subgroup and perturbation results; keep learned scores outside hard validation gates. |
 
 ## Why the candidates support these experiments
 
-**Lemmalog** exposes explicit base-fact retraction and scoped DRed-style recomputation, including changes to negated predicates, in its [reviewed evaluator](https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/src/eval.rs). Its default negation is absence-based. Duplicate-fact annotations merge without a fresh delta, aggregate annotations default to one, and witness storage is capped. The [native experiment](../experiments/lemmalog-conformance/README.md) found four stale/incomplete descendant source-receipt failures despite correct Boolean presence on selected fixtures. Default incremental provenance is rejected as authority. Explicit full invalidation repaired selected cases only; a complete application-owned source ledger and broader qualification remain necessary. The [manifest](https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/Cargo.toml) has no nonoptional dependencies; MCP and LLM features are separate. No latency or production maturity is inferred from that footprint.
+**Lemmalog** exposes explicit base-fact retraction and scoped DRed-style recomputation, including changes to negated predicates, in its [reviewed evaluator](https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/src/eval.rs). Its default negation is absence-based. Duplicate-fact annotations merge without a fresh delta, aggregate annotations default to one, and witness storage is capped. The [native experiment](../experiments/lemmalog-conformance/README.md) found four stale/incomplete descendant source-receipt failures despite correct Boolean presence on selected fixtures. Default incremental provenance is rejected as authority. Full invalidation repaired selected flat cases only. The separate [fresh-rebuild experiment](../experiments/lemmalog-recompute-conformance/README.md) then failed two recursive source-union assertions even with the complete input snapshot and repeated invalidation, rejecting that profile for complete source attribution as well. The [manifest](https://github.com/JordyZomer/lemmalog/blob/9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d/Cargo.toml) has no nonoptional dependencies; MCP and LLM features are separate. No latency or production maturity is inferred from that footprint.
 
 **Kolibrie** has actual [DRed implementation](https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/datalog/src/reasoning/materialisation/dred.rs) and [proved materialisation APIs](https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/kolibrie/src/database/entailment.rs). Its [documented stream modes](https://github.com/StreamIntelligenceLab/Kolibrie/blob/3b3c0aff51ca0f8dd93b732d3e5d250f4f39c902/kolibrie/src/rsp_engine/mod.rs) constrain combinations: expiration is unsuitable for negation/aggregation, and SRL cross-window DRed with proof logging is rejected. Stable Rust core is promising for RDF workloads; the optional ML feature also enables PyO3, and the licence is MPL-2.0. Treat neural training as a separate experiment.
 
@@ -54,7 +61,7 @@ engine or fact store.
 ## Proposed order
 
 1. Extend receipts and explanation output on existing deterministic paths. Add source-version invalidation and small what-if fixtures where the repositories already own those facts.
-2. Select **one** demonstrated relational update workload. The bounded Lemmalog result below rejects its default incremental source-receipt behavior. A separate full-recompute profile or an actual RDF/stream Kolibrie workload must preserve the canonical oracle and pass broader semantic fixtures before adoption.
+2. Select **one** demonstrated relational workload. Both pinned Lemmalog source-attribution profiles are rejected below. A changed engine revision or an actual RDF/stream Kolibrie workload must preserve the canonical oracle and pass the retained semantic fixtures before adoption.
 3. Start a separate differentiable-learning study only when there is a concrete task, immutable evaluation split and independent acceptance metric. Scallop can be investigated there without changing production judgments.
 
 The first experiment should report correctness under deletion, overlapping support, delayed negative evidence and source-version changes before measuring latency or memory. If current code remains shorter, clearer and fully correct for its bounded contract, retain it.
@@ -93,9 +100,13 @@ was not a complete remedy. Keep the failing assertions and reject default
 incremental provenance as source-receipt or claim-invalidation authority.
 
 Explicit `invalidate_derived()` plus `run()` repaired only the selected
-new-source, withdrawal and revision fixtures. A full-recompute profile remains a
-separate, unqualified experiment: require the external source ledger, all relevant
-invalidation triggers, broader deletion/concurrency/time cases and measured cost.
+new-source, withdrawal and revision fixtures in that original experiment. The
+separate [fresh-rebuild challenge](../experiments/lemmalog-recompute-conformance/README.md)
+subsequently found incomplete source union even from a fresh complete snapshot:
+two of four tests failed. Repeating full invalidation preserved the same omissions.
+An external ledger cannot repair incomplete propagation inside this inspected
+profile. It is rejected for complete recursive source attribution; any changed
+upstream revision must pass the retained counterexamples before broader qualification.
 No engine is deployed; the normal CI gate does not run these deliberately retained
 failing experiment assertions. A proof remains a consequence of supplied premises,
 not verification of source truth or semantic support.

@@ -1,5 +1,35 @@
 # Execution plan — Agent harness, context and change safety
 
+## 15 December 2026 — remaining runtime and research qualification
+
+Owner direction: proceed with the remaining work after #451/#455. The coherent
+[continuation package #458](https://github.com/edithatogo/repository-standards/issues/458)
+retains this F06 owner and the existing consumer tracks. One central integrator
+owns these records and publication; the rcagent writer owns its existing native
+parity workflow, and the experiment writer owns only the separate
+`experiments/lemmalog-recompute-conformance/` profile. Any Iatonoesis research
+increment must first reconcile T03, the existing public MONDO contract and its
+immutable pre-execution evidence requirements. The [qualification receipt](reasoning-qualification-20261215.md)
+retains actual local results, received consumer commits and separate scientific
+execution identities. The central PR's exact-source and receiving checks are
+recorded separately on #458; this document does not predeclare those results.
+
+- [x] Qualify the existing Rust gate and actual adapter on hosted Linux, macOS
+  and Windows, preserving the frozen oracle, protocols, provider pin and defaults.
+- [x] Challenge fresh-rebuild source attribution with a bounded recursive graph
+  and independent oracle: 2 passes / 2 source-union failures, exit 101. Retain
+  those failures and reject the pinned profile for complete source attribution.
+- [x] Advance a concrete existing research bottleneck before introducing a
+  differentiable challenger; preserve fixed splits, reference labels and history.
+- [x] Observe the queued offline scanner's unassigned self-hosted runner and
+  verified-image requirements; retain those requirements and the explicit queue.
+- [x] Receive reviewed consumer source through its existing gates and reconcile
+  actual source/experiment/receiving results in the current central records.
+
+The original incremental Lemmalog failure evidence remains unchanged. No new
+general engine, model admission, clinical rule, device deployment, paid resource
+or archived repository mutation is authorised by a successful source check.
+
 ## 15 December 2026 — explanatory and source-aware capability increment
 
 Owner direction: proceed with the accepted capability recommendations. Reuse the

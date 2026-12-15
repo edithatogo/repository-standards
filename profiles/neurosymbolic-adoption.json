@@ -30,14 +30,55 @@
       ],
       "delivery": {
         "status": "merged",
-        "pr": 145,
-        "commit": "b01becbdf6e8aecb247d433068269023a3bb60ae",
-        "receiving_checks": [
-          "https://github.com/edithatogo/Iatonoesis/actions/runs/49299979319",
-          "https://github.com/edithatogo/Iatonoesis/actions/runs/49299977997"
+        "pr": 146,
+        "pr_url": "https://github.com/edithatogo/Iatonoesis/pull/146",
+        "source_freeze_commit": "cabcc3cd7516b70eaf0435e3d31b61a606ce4242",
+        "pr_head": "9053f965bae0f928dea59c2ad1a1770b3554461d",
+        "commit": "e7bf69ad4126e5776379bba4f449d55302c7571c",
+        "tree": "ccfc5e22a7b6c02520325cd6391f7a02a392b730",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Repair the malformed June HPO source digest and reject malformed source declarations before acquisition/model work. Reuse the existing MONDO/HPO lexical-semantic-graph factorial, Torch models, protocol and workflow. First replay and final evidence-head replay succeeded; all scientific values match apart from five recorded timing fields. Receive original successful and failed aggregate archives, retaining candidate misses and all fourteen disabled fallback policies.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775566",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775801",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775486",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775608"
         ],
-        "pr_url": "https://github.com/edithatogo/Iatonoesis/pull/145"
-      }
+        "scientific_execution": {
+          "first_run": "https://github.com/edithatogo/Iatonoesis/actions/runs/49441489777",
+          "first_actual_checkout": "ed795f1dcb91a4d5cea24acd364982ed92fbdc31",
+          "final_run": "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775566",
+          "final_actual_checkout": "447024f041770b8122c4515d89762fadb426d985",
+          "scientific_values_reproduced": true,
+          "non_timing_numeric_differences": 0,
+          "timing_fields_changed": 5,
+          "active_fallbacks": 0,
+          "ontology_arm_pairs": 14,
+          "receiving_push_replays_science": false
+        },
+        "scientific_receipt": "https://github.com/edithatogo/Iatonoesis/blob/e7bf69ad4126e5776379bba4f449d55302c7571c/research/results/T03-ontology-factorial-transfer-v0.1.1.md",
+        "receiving_status": "all_four_observed_push_workflows_passed_scientific_source_tree_identical",
+        "receiving_checks": [
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597756",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597480",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597590",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597463"
+        ],
+        "limits": "Retrospective ontology-curation benchmark with dependent sources, unchanged controls and aggregate-only retention. No production policy selection, model/clinical admission or T03/T14 completion. Receiving push does not trigger the scientific workflow; submitted execution identities remain explicit."
+      },
+      "prior_deliveries": [
+        {
+          "status": "merged",
+          "pr": 145,
+          "commit": "b01becbdf6e8aecb247d433068269023a3bb60ae",
+          "receiving_checks": [
+            "https://github.com/edithatogo/Iatonoesis/actions/runs/49299979319",
+            "https://github.com/edithatogo/Iatonoesis/actions/runs/49299977997"
+          ],
+          "pr_url": "https://github.com/edithatogo/Iatonoesis/pull/145"
+        }
+      ]
     },
     {
       "repository": "edithatogo/rcagent",
@@ -59,50 +100,46 @@
       ],
       "delivery": {
         "status": "merged",
-        "pr": 275,
-        "pr_url": "https://github.com/edithatogo/rcagent/pull/275",
-        "pr_head": "94ef16ce6ffeaf4178677bacfa16ed12c0a0f76a",
-        "tree": "1868b8c5e52e96af3fab236d5fa21318d759e2a1",
+        "pr": 276,
+        "pr_url": "https://github.com/edithatogo/rcagent/pull/276",
+        "pr_head": "4863a9c64277747128e4376f29bc39be65d510ed",
+        "initial_pr_head": "e698b127c588be431f62caaae0cdff33858cb95e",
+        "commit": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+        "tree": "53df2b44c4e5ab3a3206be4e003184ad322ca959",
         "provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
         "state_checked_on": "2026-12-15",
         "archived_at_state_check": false,
-        "summary": "Native selected-tier explanations and bounded immutable hypothetical comparison at the existing DM02 seam; D3 explanations reuse replayed recipient/cutoff/source-version views. Frozen Python gate and v1 protocol retained. All six ordinary PR workflows passed, including required platform checks and combined coverage. Native parity passed 256 inputs in both protocols plus 12 independent reason cases. Existing queued offline AI and unrelated reconciliation startup failure remain explicit limitations; no clinical or deployment admission.",
-        "commit": "4208e77be9eb0a23b2c4d6e0123f5b0d43b6d1b7",
-        "receiving_status": "all_eight_ordinary_push_workflows_passed_existing_offline_ai_queued",
+        "summary": "Existing Rust DM02 gate and production subprocess adapter qualified on actual hosted Linux x86_64, macOS arm64 and Windows x86_64. Each passed all 256 disposition inputs, 256 explanation inputs and 12 independent reason fixtures. Windows Cargo checkout configuration fixed without changing the provider, lock, oracle or default Python runtime. Original checkout failure and one unchanged macOS Quality bounded-reap failure retained beside the successful bounded retry.",
         "qualified_pr_checks": [
-          "https://github.com/edithatogo/rcagent/actions/runs/49402124298",
-          "https://github.com/edithatogo/rcagent/actions/runs/49402124494",
-          "https://github.com/edithatogo/rcagent/actions/runs/49402124387",
-          "https://github.com/edithatogo/rcagent/actions/runs/49402124518",
-          "https://github.com/edithatogo/rcagent/actions/runs/49402125113",
-          "https://github.com/edithatogo/rcagent/actions/runs/49402124265"
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056131",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056118",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056115",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056105",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056370",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443057176"
+        ],
+        "native_receiving_check": "https://github.com/edithatogo/rcagent/actions/runs/49446794339",
+        "native_evidence": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/receipt.json",
+        "receiving_status": "all_eight_ordinary_push_workflows_passed_existing_offline_ai_queued",
+        "receiving_checks": [
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794182",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794339",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794231",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794311",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794956",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794243",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794879",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794237"
         ],
         "automation_limits": [
           {
             "workflow": "Offline AI security",
-            "run": "https://github.com/edithatogo/rcagent/actions/runs/49402125286",
+            "receiving_run": "https://github.com/edithatogo/rcagent/actions/runs/49446794848",
             "observed_status": "queued",
-            "scope": "existing optional workflow; not counted as passed",
-            "receiving_run": "https://github.com/edithatogo/rcagent/actions/runs/49405396524"
-          },
-          {
-            "workflow": "Merge conflict reconciliation",
-            "run": "https://github.com/edithatogo/rcagent/actions/runs/49402124857",
-            "observed_status": "startup_failure",
-            "scope": "unchanged pre-existing pull_request_target startup failure also observed on unrelated dependency heads; separate receiving push observer passed",
-            "receiving_push_check": "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
+            "scope": "Existing optional self-hosted job; runner and verified image prerequisites retained; not counted as passed."
           }
         ],
-        "receiving_checks": [
-          "https://github.com/edithatogo/rcagent/actions/runs/49405395467",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405395554",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405395389",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405396475",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405395565",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405395258",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405395231",
-          "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
-        ]
+        "limits": "Observed hosted targets and synthetic parity only; other hardware, owner-device installation, performance, clinical/model admission and full DM02.3 remain separately qualified."
       },
       "prior_deliveries": [
         {
@@ -121,6 +158,53 @@
             "https://github.com/edithatogo/rcagent/actions/runs/49307201375",
             "https://github.com/edithatogo/rcagent/actions/runs/49307201172",
             "https://github.com/edithatogo/rcagent/actions/runs/49307200971"
+          ]
+        },
+        {
+          "status": "merged",
+          "pr": 275,
+          "pr_url": "https://github.com/edithatogo/rcagent/pull/275",
+          "pr_head": "94ef16ce6ffeaf4178677bacfa16ed12c0a0f76a",
+          "tree": "1868b8c5e52e96af3fab236d5fa21318d759e2a1",
+          "provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+          "state_checked_on": "2026-12-15",
+          "archived_at_state_check": false,
+          "summary": "Native selected-tier explanations and bounded immutable hypothetical comparison at the existing DM02 seam; D3 explanations reuse replayed recipient/cutoff/source-version views. Frozen Python gate and v1 protocol retained. All six ordinary PR workflows passed, including required platform checks and combined coverage. Native parity passed 256 inputs in both protocols plus 12 independent reason cases. Existing queued offline AI and unrelated reconciliation startup failure remain explicit limitations; no clinical or deployment admission.",
+          "commit": "4208e77be9eb0a23b2c4d6e0123f5b0d43b6d1b7",
+          "receiving_status": "all_eight_ordinary_push_workflows_passed_existing_offline_ai_queued",
+          "qualified_pr_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124298",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124494",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124387",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124518",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402125113",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124265"
+          ],
+          "automation_limits": [
+            {
+              "workflow": "Offline AI security",
+              "run": "https://github.com/edithatogo/rcagent/actions/runs/49402125286",
+              "observed_status": "queued",
+              "scope": "existing optional workflow; not counted as passed",
+              "receiving_run": "https://github.com/edithatogo/rcagent/actions/runs/49405396524"
+            },
+            {
+              "workflow": "Merge conflict reconciliation",
+              "run": "https://github.com/edithatogo/rcagent/actions/runs/49402124857",
+              "observed_status": "startup_failure",
+              "scope": "unchanged pre-existing pull_request_target startup failure also observed on unrelated dependency heads; separate receiving push observer passed",
+              "receiving_push_check": "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
+            }
+          ],
+          "receiving_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395467",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395554",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395389",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405396475",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395565",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395258",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395231",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
           ]
         }
       ]
