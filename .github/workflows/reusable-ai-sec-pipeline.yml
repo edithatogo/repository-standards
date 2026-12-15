@@ -44,7 +44,7 @@ jobs:
         with:
           repository: edithatogo/repository-standards
           # Immutable snapshot containing the offline scanner rules and replay controls.
-          ref: 8d9c34c5be17fd555e7c1a62361a9a928e719cba
+          ref: 79a68a702d63e499eff5bf85c74051e2d30ffa8e
           persist-credentials: false
           submodules: false
           path: policy
