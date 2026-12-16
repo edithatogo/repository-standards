@@ -1,0 +1,26 @@
+[
+  {
+    "filename": "parse-differential.test.ts",
+    "url": "https://github.com/isaacs/node-tar/blob/f351e5b4a8916bc8c8f821d0ad926a17d26ea237/test/parse-differential.test.ts",
+    "github_blob_sha": "7eb7f38d5bfb745dbe257bbf42952b13352b3415",
+    "adaptations": [
+      "No test-source modifications; a source-directory symlink maps original imports to compiled ESM."
+    ]
+  },
+  {
+    "filename": "symlink-linkpath-escape.test.ts",
+    "url": "https://github.com/isaacs/node-tar/blob/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d/test/symlink-linkpath-escape.test.ts",
+    "github_blob_sha": "c70ddf4a6da3981e310e59d5292e951ddf9530dc",
+    "adaptations": [
+      "No test-source modifications; a source-directory symlink maps original imports to compiled ESM."
+    ]
+  },
+  {
+    "filename": "resource-limits.test.ts",
+    "url": "https://github.com/isaacs/node-tar/blob/73b352e0010d6c99794ea7374800816a46d3bdb2/test/resource-limits.test.ts",
+    "github_blob_sha": "06211a2c025c5adb76df113a5e5bf075f531db7a",
+    "adaptations": [
+      "No test-source modifications; a source-directory symlink maps original imports to compiled ESM."
+    ]
+  }
+]

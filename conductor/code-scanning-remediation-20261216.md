@@ -27,6 +27,11 @@ Unresolved upstream vulnerabilities and unsupported attestations remain visible.
 
 ## 1. Alert 76 — vulnerable dependencies
 
+The observations below describe received PR #512. The subsequent
+[individual Dependabot remediation](../security/dependabot-remediation-20261216.md)
+owns the complete dependency follow-through and its current receiving gates;
+the earlier measurements below remain historical evidence for this package.
+
 Scorecard reports 28 distinct advisory identities. The authenticated Dependabot
 inventory has 50 open findings, all in `tooling/npm-cli/package-lock.json` and
 `tooling/renovate-validation/package-lock.json`. The already-received

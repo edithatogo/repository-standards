@@ -1,11 +1,16 @@
 {
   "name": "repository-standards-npm-cli",
   "private": true,
-  "description": "Locked npm CLI for starter qualification; no globally installed runtime replacement.",
+  "description": "Locked npm CLI with explicitly audited downstream security backports.",
+  "dependencies": {
+    "npm": "file:vendor/npm-12.2.3-unbundled.tgz"
+  },
+  "overrides": {
+    "glob": "14.0.9",
+    "minimatch": "11.0.13",
+    "tar": "file:vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz"
+  },
   "engines": {
     "node": ">=26.15.0"
-  },
-  "dependencies": {
-    "npm": "12.2.3"
   }
 }

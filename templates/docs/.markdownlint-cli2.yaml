@@ -3,3 +3,5 @@ config:
 ignores:
   - "**/node_modules/**"
   - .repo-tools/**
+  # Preserved upstream documentation is verified by the distribution manifest.
+  - tooling/npm-cli/vendor/tar-distribution-README.md

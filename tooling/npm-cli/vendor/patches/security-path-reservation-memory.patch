@@ -1,0 +1,280 @@
+Description: limit the memory that long paths use in an async extraction
+ Backport of upstream commit de87900, adapted to the 7.x reservation code.
+ Keep the queues in a tree with one node per path part instead of one
+ string per parent path, delete reservation entries when done, and do not
+ cache paths longer than 256 characters in normalizeUnicode. Test additions
+ are not included.
+Author: isaacs <i@izs.me>
+Bug: https://github.com/advisories/GHSA-7c32-79xj-j3jp
+Origin: upstream, https://github.com/isaacs/node-tar/commit/de87900752566867b422de0ebfe6592b30fa9786
+Forwarded: not-needed
+Applied-Upstream: 8.0.2
+Last-Update: 2026-12-02
+
+--- a/src/normalize-unicode.ts
++++ b/src/normalize-unicode.ts
+@@ -7,7 +7,16 @@
+ // Limit the size of this. Very low-sophistication LRU cache
+ const MAX = 10000
+ const cache = new Set<string>()
++// A longer string is not cached. Long paths do not repeat, and the
++// cache would keep them for the life of the process.
++const MAX_LENGTH = 256
+ export const normalizeUnicode = (s: string): string => {
++  if (s.length > MAX_LENGTH) {
++    return s
++      .normalize('NFD')
++      .toLocaleLowerCase('en')
++      .toLocaleUpperCase('en')
++  }
+   if (!cache.has(s)) {
+     // shake out identical accents and ligatures
+     normalizeCache[s] = s
+--- a/src/path-reservations.ts
++++ b/src/path-reservations.ts
+@@ -13,94 +13,74 @@
+ const platform = process.env.TESTING_TAR_FAKE_PLATFORM || process.platform
+ const isWindows = platform === 'win32'
+ 
+-export type Reservation = {
+-  paths: string[]
+-  dirs: Set<string>
+-}
+-
+ export type Handler = (clear: () => void) => void
+ 
+-// return a set of parent dirs for a given path
+-// '/a/b/c/d' -> ['/', '/a', '/a/b', '/a/b/c', '/a/b/c/d']
+-const getDirs = (path: string) => {
+-  const dirs = path
+-    .split('/')
+-    .slice(0, -1)
+-    .reduce((set: string[], path) => {
+-      const s = set.at(-1)
+-      if (s !== undefined) {
+-        path = join(s, path)
+-      }
+-      set.push(path || '/')
+-      return set
+-    }, [])
+-  return dirs
++type Queue = (Handler | Set<Handler>)[]
++
++// One part of a path. `queue` has the tasks that wait for the path,
++// in order. A function has the path for itself. A Set of functions
++// shares the path as a parent directory. So a path uses memory for
++// its own parts only, and not for each of its parent paths.
++type Node = {
++  queue: Queue
++  name: string
++  up?: Node
++  kids?: Map<string, Node>
++}
++
++export type Reservation = {
++  paths: Set<Node>
++  dirs: Set<Node>
+ }
+ 
+ export class PathReservations {
+-  // path => [function or Set]
+-  // A Set object means a directory reservation
+-  // A fn is a direct reservation on that path
+-  #queues = new Map<string, (Handler | Set<Handler>)[]>()
++  // the tree of path parts
++  #root: Node = { queue: [], name: '' }
+ 
+-  // fn => {paths:[path,...], dirs:[path, ...]}
++  // fn => {paths, dirs}
+   #reservations = new Map<Handler, Reservation>()
+ 
+   // functions currently running
+   #running = new Set<Handler>()
+ 
+   reserve(paths: string[], fn: Handler) {
+-    paths =
+-      isWindows ?
+-        ['win32 parallelization disabled']
+-      : [
+-          ...new Set(
+-            paths.map(p => {
+-              // don't need normPath, because we skip this entirely for windows
+-              return stripTrailingSlashes(join(normalizeUnicode(p)))
+-            }),
+-          ),
+-        ]
+-
+-    const dirs = new Set<string>(
+-      paths.map(path => getDirs(path)).reduce((a, b) => a.concat(b)),
+-    )
+-    // A direct reservation on a path is exclusive, so it also covers
+-    // the use of that path as a parent directory of another path.
+-    for (const p of paths) {
+-      dirs.delete(p)
+-    }
+-    this.#reservations.set(fn, { dirs, paths })
+-    for (const p of paths) {
+-      const q = this.#queues.get(p)
+-      if (!q) {
+-        this.#queues.set(p, [fn])
+-      } else {
+-        q.push(fn)
+-      }
+-    }
+-    for (const dir of dirs) {
+-      const q = this.#queues.get(dir)
+-      if (!q) {
+-        this.#queues.set(dir, [new Set([fn])])
+-      } else {
+-        const l = q.at(-1)
+-        if (l instanceof Set) {
+-          l.add(fn)
+-        } else {
+-          q.push(new Set([fn]))
+-        }
+-      }
++    const root = this.#root
++    const reserved = new Set<Node>()
++    const dirs = new Set<Node>()
++    for (const name of
++      isWindows ? ['win32 parallelization disabled'] : paths) {
++      // don't need normPath, because we skip this entirely for windows
++      const path =
++        isWindows ? name : (
++          stripTrailingSlashes(join(normalizeUnicode(name)))
++        )
++      let node = root
++      for (const part of path.split('/')) {
++        if (node !== root) dirs.add(node)
++        const kids = (node.kids ??= new Map<string, Node>())
++        let kid = kids.get(part)
++        if (!kid)
++          kids.set(part, (kid = { queue: [], name: part, up: node }))
++        node = kid
++      }
++      reserved.add(node)
++    }
++    // A path of the task is exclusive, so it also covers the use of
++    // that path as a parent directory of another path.
++    for (const p of reserved) dirs.delete(p)
++    this.#reservations.set(fn, { dirs, paths: reserved })
++    for (const p of reserved) p.queue.push(fn)
++    for (const { queue } of dirs) {
++      const last = queue[queue.length - 1]
++      if (last instanceof Set) last.add(fn)
++      else queue.push(new Set([fn]))
+     }
+     return this.#run(fn)
+   }
+ 
+   // return the queues for each path the function cares about
+   // fn => {paths, dirs}
+-  #getQueues(fn: Handler): {
+-    paths: Handler[][]
+-    dirs: (Handler | Set<Handler>)[][]
+-  } {
++  #getQueues(fn: Handler): { paths: Queue[]; dirs: Queue[] } {
+     const res = this.#reservations.get(fn)
+     /* c8 ignore start */
+     if (!res) {
+@@ -108,13 +88,8 @@
+     }
+     /* c8 ignore stop */
+     return {
+-      paths: res.paths.map((path: string) =>
+-        this.#queues.get(path),
+-      ) as Handler[][],
+-      dirs: [...res.dirs].map(path => this.#queues.get(path)) as (
+-        | Handler
+-        | Set<Handler>
+-      )[][],
++      paths: [...res.paths].map(p => p.queue),
++      dirs: [...res.dirs].map(d => d.queue),
+     }
+   }
+ 
+@@ -123,8 +98,8 @@
+   check(fn: Handler) {
+     const { paths, dirs } = this.#getQueues(fn)
+     return (
+-      paths.every(q => q && q[0] === fn) &&
+-      dirs.every(q => q && q[0] instanceof Set && q[0].has(fn))
++      paths.every(q => q[0] === fn) &&
++      dirs.every(q => q[0] instanceof Set && q[0].has(fn))
+     )
+   }
+ 
+@@ -151,46 +126,44 @@
+     const { paths, dirs } = res
+ 
+     const next = new Set<Handler>()
+-    for (const path of paths) {
+-      const q = this.#queues.get(path)
++    for (const { queue } of paths) {
++      // A running task is first in the queue of each of its paths.
+       /* c8 ignore start */
+-      if (!q || q?.[0] !== fn) {
++      if (queue[0] !== fn) {
+         continue
+       }
+       /* c8 ignore stop */
+-      const q0 = q[1]
+-      if (!q0) {
+-        this.#queues.delete(path)
+-        continue
+-      }
+-      q.shift()
+-      if (typeof q0 === 'function') {
+-        next.add(q0)
+-      } else {
+-        for (const f of q0) {
++      queue.shift()
++      const after = queue[0] as Handler | Set<Handler> | undefined
++      if (typeof after === 'function') {
++        next.add(after)
++      } else if (after) {
++        for (const f of after) {
+           next.add(f)
+         }
+       }
+     }
+ 
+-    for (const dir of dirs) {
+-      const q = this.#queues.get(dir)
+-      const q0 = q?.[0]
++    for (const { queue } of dirs) {
++      // A running task is in the first set of each of its directories.
++      const first = queue[0]
+       /* c8 ignore next - type safety only */
+-      if (!q || !(q0 instanceof Set)) continue
+-      if (q0.size === 1 && q.length === 1) {
+-        this.#queues.delete(dir)
+-        continue
+-      } else if (q0.size === 1) {
+-        q.shift()
+-        // next one must be a function,
+-        // or else the Set would've been reused
+-        const n = q[0]
+-        if (typeof n === 'function') {
+-          next.add(n)
+-        }
++      if (!(first instanceof Set)) continue
++      if (first.size > 1) {
++        first.delete(fn)
+       } else {
+-        q0.delete(fn)
++        queue.shift()
++        // Two sets in a row would be one set, so this is a function.
++        if (queue.length) next.add(queue[0] as Handler)
++      }
++    }
++
++    // Remove each node that no task uses. Each directory of the task
++    // is above one of its paths.
++    for (let node of paths) {
++      while (node.up && !node.queue.length && !node.kids?.size) {
++        node.up.kids?.delete(node.name)
++        node = node.up
+       }
+     }
+ 

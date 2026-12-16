@@ -1,0 +1,11 @@
+{
+  "name": "@repository-standards/literal-rimraf",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Literal-path deletion for the two reviewed mv 2.1.1 callback call sites; not a general rimraf implementation.",
+  "main": "index.cjs",
+  "engines": {
+    "node": ">=24.24.0"
+  }
+}

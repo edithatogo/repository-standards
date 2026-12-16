@@ -1,0 +1,82 @@
+name: npm tooling security
+on:
+  pull_request:
+    paths:
+      - '.gitattributes'
+      - 'tooling/npm-cli/**'
+      - 'scripts/create_project.py'
+      - 'tests/test_create_project.py'
+      - '.github/workflows/npm-tooling-security.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.gitattributes'
+      - 'tooling/npm-cli/**'
+      - 'scripts/create_project.py'
+      - 'tests/test_create_project.py'
+      - '.github/workflows/npm-tooling-security.yml'
+  schedule:
+    - cron: '43 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: npm-tooling-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm-tooling:
+    name: Reviewed npm distribution and upstream advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+          cache: npm
+          cache-dependency-path: tooling/npm-cli/package-lock.json
+      - name: Verify the distribution archives and evidence before installation
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python -c 'from create_project import ROOT, collect_npm_tooling; files = collect_npm_tooling(ROOT); print(f"Verified {len(files)} npm distribution inputs")'
+      - name: Install the frozen npm distribution without lifecycle scripts
+        id: npm_install
+        run: |
+          npm ci --prefix tooling/npm-cli --ignore-scripts --no-audit --no-fund
+          node --version
+          node tooling/npm-cli/node_modules/npm/bin/npm-cli.js --version
+      - name: Test original upstream advisory monitoring
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: python -m unittest discover -s tooling/npm-cli -p test_backport_monitor.py -v
+      - name: Exercise ordinary npm CLI operations
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          python tooling/npm-cli/verify_npm_cli.py \
+            --npm tooling/npm-cli/node_modules/npm/bin/npm-cli.js --label ci
+      - name: Exercise ordinary installed archive streams
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: node tooling/npm-cli/ordinary_stream_matrix.mjs tooling/npm-cli/node_modules/tar
+      - name: Audit the installed npm dependency graph
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: node tooling/npm-cli/node_modules/npm/bin/npm-cli.js audit --prefix tooling/npm-cli
+      - name: Audit the minimal reconstruction toolchain
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          node tooling/npm-cli/node_modules/npm/bin/npm-cli.js audit \
+            --prefix tooling/npm-cli/build-tools --package-lock-only --audit-level=low
+      - name: Check the original upstream identity for new advisories
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          python tooling/npm-cli/audit_upstream_backport.py tooling/npm-cli/backport-manifest.json \
+            --installed tooling/npm-cli/node_modules/tar

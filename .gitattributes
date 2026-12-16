@@ -1,0 +1,5 @@
+# Distribution evidence is verified byte for byte; retain its recorded line endings.
+tooling/npm-cli/** -text
+# Unified patch context includes space-only lines, including final context lines.
+# Preserve the reviewed upstream patches verbatim instead of rewriting that syntax.
+tooling/npm-cli/vendor/patches/*.patch whitespace=-blank-at-eol,-blank-at-eof

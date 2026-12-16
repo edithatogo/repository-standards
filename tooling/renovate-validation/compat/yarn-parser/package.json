@@ -1,0 +1,14 @@
+{
+  "name": "@repository-standards/renovate-yarn-parser",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reviewed Yarn 4.9.3 parsing functions for the isolated Renovate 45.38.0 validator",
+  "type": "module",
+  "exports": {
+    ".": "./index.js"
+  },
+  "license": "BSD-2-Clause",
+  "engines": {
+    "node": "^24.22.3 || ^26.13.1"
+  }
+}

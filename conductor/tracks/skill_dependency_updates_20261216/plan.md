@@ -110,6 +110,57 @@ remaining tests passed. The complete log SHA-256 is
 Actual current-head hosted checks remain required; these local failures are
 recorded, without weakening or skipping the socket controls.
 
+## Phase 5: individual Dependabot remediation
+
+The owner requested every open Dependabot alert be addressed individually on
+16 December 2026. The initial authenticated inventory contains 50 open alerts:
+28 in the bundled npm CLI and 22 in the Renovate validation installation.
+This is one dependency-remediation work package; the original received work
+and its evidence above remain intact.
+
+Root is the integrator and owns the Renovate manifests, locks, workflow wiring,
+the literal-deletion adapter and this readiness record. The parser writer owns
+`tooling/renovate-validation/compat/yarn-parser/` and its native test, and then
+the explicit starter-copy contract and catalogue/advisory workflow integration.
+The npm writer owns `tooling/npm-cli/` and its native tests. Independent
+reviewers do not write overlapping paths.
+
+- [x] Read every listed alert and reconcile its package, advisory and manifest
+  with fresh native audits; preserve the individual inventory.
+- [x] Remove the validator's unnecessary vulnerable archive dependency using
+  its actual three-function parser contract, attributed upstream source and
+  native caller tests that reject changes to the reviewed consumer contract.
+- [x] Repair the cache and metadata-client dependency paths and replace the
+  legacy mover's explicitly literal deletion dependency with Node's native
+  removal operation; exercise actual cache, HTTP and filesystem behavior.
+- [x] Evaluate the npm bundle separately, including supported releases and
+  maintained backports; do not hide vulnerable bytes or substitute incompatible
+  tar APIs. Record the evidence and exact disposition for every alert.
+- [x] Run fresh frozen installation, native qualification and the documented
+  Python 3.15.2 policy suite; obtain independent review and repair its findings.
+- [ ] Receive the reviewed head through required hosted checks and verify the
+  resulting main and authenticated Dependabot state before claiming closure.
+
+The Renovate candidate audits with zero findings and passes the strict native
+validator plus 24 actual manager, parser, cache, HTTP-client, glob and mover
+checks. The parser matches 125 observations captured from the original Yarn
+package. Independent review narrowed the metadata override to version 8.1.4,
+preserving the separate metadata 9.3.0/gaxios 8.4.0 path; both paths retain their
+JSON and HTTP-error behavior. No Renovate findings remain in source review.
+
+Concurrent [PR #512](https://github.com/edithatogo/repository-standards/pull/512)
+landed at `dd02619fe3b82c09d484e86b3dbf8d5f38c2e4e1`. Its provenance, badge
+and source records are retained. Its compatibility cases now resolve through
+the surviving actual glob callers, while the removed HTTP client's rimraf
+dependency is checked for absence. The replacement mover's literal deletion
+contract remains separately tested. Independent review accepted this
+reconciliation; the combined 23 native checks pass.
+
+The first complete policy run exercised 2,754 tests with 68 capability skips.
+Three unchanged socket-contract cases encountered this executor's denial of
+Unix socket creation; no test or production control was relaxed. The final
+local policy result is recorded below; actual hosted checks remain required.
+
 ## Evidence and remaining work
 
 The central installation remains conductor-v0.4.1 at
@@ -179,3 +230,77 @@ Native Renovate 44.166.0 can validate the shared policy but does not provide the
 APM branch-digest behavior exercised by 45.38.0. The first update from the executing
 Renovate service remains an operational observation, distinct from these actual
 native-manager tests. No whole-estate or host-plugin rollout is included.
+
+### Final integration follow-through
+
+Concurrent [PR #513](https://github.com/edithatogo/repository-standards/pull/513)
+landed at `f84d069a3b14e40185de6ca098737dbc982ad1b2`. Its candidate-freshness
+controls and additional controller tests are retained without overlap. The final
+policy run includes this received source. The subsequent documentation-only
+[PR #514](https://github.com/edithatogo/repository-standards/pull/514), received at
+`edaf70b54f58e0261f8051a85d3e54001b48d9b0`, is also preserved without overlap.
+
+The starter-copy contract passes 15 tests, including rejection of unqualified
+metadata, missing or modified files and linked files/directories before any
+destination is created. It requires both the runtime distribution and minimal
+reconstruction manifests, their locks and all declared evidence.
+
+A separate audit rejected the inherited full upstream test/documentation build
+graph (45 findings). The reconstruction now uses a conventional, minimal
+compiler/bundler/type lock whose 67 dependencies audit clean. Both build and
+runtime graphs remain in ongoing native audits. The upstream release input and
+native npm tooling updates retain both Renovate automerge holds until coherent
+reconstruction and qualification complete. The five actual native manager tests
+pass with these rules. Clean reconstruction reproduces both complete final
+archives byte for byte. The qualified source passes 21,271 upstream tar assertions,
+85 unchanged published regressions, 18 ordinary stream cases for each CommonJS
+and ESM export, 13 actual npm CLI checks and 13 advisory-monitor tests. Independent
+review verifies the archive identities, 37 evidence hashes, 256 installed tar
+files, 246 compiled files, 416 unchanged npm source files, licences and actual
+unguarded stream behavior. No material source findings remain.
+
+The local Python 3.15.2 policy run before nonoverlapping PR #515 executes
+2,790 tests in 233.633 seconds:
+2,719 pass, 68 capability skips, two failures and one error. All three failures
+are the unchanged Unix-socket cases blocked by this executor. They remain
+required in the actual hosted policy gate. The 15 generator tests also pass
+after the final byte-preserving attributes change. Generated Node and docs
+projects retain all 40 declared distribution inputs byte for byte and pass
+their original-identity monitor and both runtime/build audits. The Node and docs
+native harnesses and the tracked project-page overlay install/lint pass. The preserved
+upstream tar README is excluded by exact path from generated documentation
+style lint; its recorded bytes and hashes remain unchanged.
+
+The receiving PR is authoritative for the final source SHA, fresh hosted checks,
+protected merge, task-branch cleanup and authenticated Dependabot verification.
+This source qualification does not claim a future merge or dismiss any alert.
+
+Concurrent [PR #515](https://github.com/edithatogo/repository-standards/pull/515)
+was received at `ba326aafba144923a283f4e4238af1318a30082d` before publication.
+Its 13 issue-lifecycle/controller paths are retained without overlap. The
+receiving PR records the repeated full policy suite and fresh hosted checks
+for this combined source; earlier counts above remain attributed to their
+actual tested source.
+
+### Hosted provenance representation correction
+
+The first candidate in [PR #516](https://github.com/edithatogo/repository-standards/pull/516)
+passes all 2,842 hosted policy tests, all seven native starters and every other
+applicable check except privacy scanning. The scanner reports 14 distinct
+public source-file and Debian public-key identifiers, duplicated across the
+proposed commit and its merge. Independent review recomputes the hashes and
+verifies the public key fingerprints and Debian signature. The corrected source
+uses explicit SHA-256 and OpenPGP fingerprint notation; decoding it preserves
+all original identifier values. Scanner rules and exclusions remain unchanged.
+
+Only the tar archive's embedded provenance member changes. All 246 compiled
+files, source hashes, six patches and the complete npm archive are unchanged.
+The corrected distribution passes fresh frozen installation, native audit,
+original-identity monitoring, 13 monitor tests, 13 npm checks, 18 ordinary stream
+cases per export and a clean reconstruction of both archives. The additional
+metadata qualification receipt increases the current envelope to 41 declared
+inputs and 38 evidence files; the earlier 40-input observations above remain
+historical. The receipt attributes the 21,271/85 earlier suite results to their
+unchanged executable/source bytes without claiming those suites were rerun.
+The receiving PR will record the corrected source identity, unchanged scanner
+result and fresh hosted reception when those gates complete.

@@ -1,0 +1,306 @@
+{
+  "GHSA-wpwg-r92p-fjjh": {
+    "advisory_url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-parser-match-other-tar-programs.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-ffhw-4r4q-5cwv": {
+    "advisory_url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-parser-match-other-tar-programs.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-mpg7-vg3p-wc3m": {
+    "advisory_url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-parser-match-other-tar-programs.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-qv2w-fc3h-pm27": {
+    "advisory_url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-parser-match-other-tar-programs.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-p96f-8xj2-g85p": {
+    "advisory_url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-parser-match-other-tar-programs.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-rgjp-p5j7-w36x": {
+    "advisory_url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-parser-match-other-tar-programs.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-gvrf-jx37-rjv5": {
+    "advisory_url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-4pf9-5fpx-xmr6": {
+    "advisory_url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-mhqm-9wj8-w7r4": {
+    "advisory_url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-hqgx-p3r3-2cfg": {
+    "advisory_url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-6wwr-g865-f46r": {
+    "advisory_url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-3wwj-8j6r-q339": {
+    "advisory_url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-jmj2-9c5q-vw73": {
+    "advisory_url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-symlink-linkpath-containment.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-25mm-r35j-6hgm": {
+    "advisory_url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-98v3-7xjr-fg83": {
+    "advisory_url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-72fp-85cc-g945": {
+    "advisory_url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-7c32-79xj-j3jp": {
+    "advisory_url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      },
+      {
+        "filename": "security-path-reservation-memory.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/de87900752566867b422de0ebfe6592b30fa9786"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests; independent source review of path-part tree storage, pruning and bounded Unicode cache"
+  },
+  "GHSA-xm6h-2993-3ch9": {
+    "advisory_url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-5qxq-cgm8-6j7r": {
+    "advisory_url": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-343g-5v7x-x325": {
+    "advisory_url": "https://github.com/advisories/GHSA-343g-5v7x-x325",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-9239-v992-p74f": {
+    "advisory_url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-resource-limits.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2"
+      },
+      {
+        "filename": "security-decompression-ratio-backpressure.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/da66090c7a44b2140bd4a6343c478a8e411e1aa7"
+      }
+    ],
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  },
+  "GHSA-9hmx-4f52-v64x": {
+    "advisory_url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+    "upstream_affected_version": "7.5.24",
+    "upstream_fixed_major": 8,
+    "status": "fixed_in_downstream_distribution",
+    "patches": [
+      {
+        "filename": "security-decompression-ratio-backpressure.patch",
+        "upstream_commit": "https://github.com/isaacs/node-tar/commit/da66090c7a44b2140bd4a6343c478a8e411e1aa7"
+      },
+      {
+        "filename": "ordinary-end-backpressure.patch",
+        "origin": "Repository stream-state correction"
+      }
+    ],
+    "validation": "Debian input/output limits, corrected end/drain readiness, 18 ordinary streaming cases across three codecs and two reader modes, full tar7 suite"
+  },
+  "GHSA-ph3c-p786-j4rp": {
+    "advisory_url": "https://github.com/advisories/GHSA-ph3c-p786-j4rp",
+    "status": "fixed_by_upstream_base_release_7.5.24",
+    "upstream_affected_version": "7.5.22",
+    "validation": "Verified upstream patch source, full tar7 suite and applicable published regression tests"
+  }
+}
