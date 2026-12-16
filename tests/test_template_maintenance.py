@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,10 @@ import tempfile
 import tomllib
 import unittest
 
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError:  # pragma: no cover - bare stdlib verification fallback
+    yaml = None
 
 from create_project import create_project
 
@@ -22,6 +26,17 @@ STARTER_PROFILES = (
     ("python", "replace-me", "replace_me", 1),
     ("data", "replace-me-data", "replace_me_data", 2),
 )
+
+
+def _extract_ci_test_command(ci_text: str) -> str:
+    """Return jobs.ci.with.test-command from a starter CI workflow."""
+    if yaml is not None:
+        ci_doc = yaml.safe_load(ci_text)
+        return str(ci_doc["jobs"]["ci"]["with"]["test-command"])
+    match = re.search(r"(?m)^\s+test-command:\s*(.+)\s*$", ci_text)
+    if match is None:
+        raise AssertionError("Starter CI workflow missing jobs.ci.with.test-command")
+    return match.group(1).strip()
 
 
 def _prepare_generated_starter_env(project_dir: Path, dist_name: str, module_name: str) -> dict[str, str]:
@@ -45,7 +60,9 @@ class StarterLocalSelectionAndCIContractTests(unittest.TestCase):
     def test_python_and_data_pyproject_define_bounded_testpaths_and_strict_slow_marker(self) -> None:
         for profile, _, _, _ in STARTER_PROFILES:
             with self.subTest(profile=profile):
-                pyproject = tomllib.loads((ROOT / f"templates/{profile}/pyproject.toml").read_text(encoding="utf-8"))
+                template_pyproject_path = ROOT / f"templates/{profile}/pyproject.toml"
+                template_lock_path = ROOT / f"templates/{profile}/uv.lock"
+                pyproject = tomllib.loads(template_pyproject_path.read_text(encoding="utf-8"))
                 pytest_cfg = pyproject["tool"]["pytest"]["ini_options"]
                 self.assertEqual(pytest_cfg["testpaths"], ["tests"])
                 addopts = pytest_cfg.get("addopts", "")
@@ -64,6 +81,17 @@ class StarterLocalSelectionAndCIContractTests(unittest.TestCase):
                 # Do not force coverage core=sysmon (incompatible with dynamic contexts/plugins).
                 cov_run = pyproject.get("tool", {}).get("coverage", {}).get("run", {})
                 self.assertNotEqual(cov_run.get("core"), "sysmon")
+
+                # Verify create_project preserves bounded pytest config and uv.lock unconditionally.
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    dest = Path(tmpdir) / f"starter-{profile}"
+                    create_project(ROOT, profile, dest)
+                    generated_pyproject = tomllib.loads((dest / "pyproject.toml").read_text(encoding="utf-8"))
+                    self.assertEqual(generated_pyproject["tool"]["pytest"]["ini_options"], pytest_cfg)
+                    self.assertEqual(
+                        (dest / "uv.lock").read_bytes(),
+                        template_lock_path.read_bytes(),
+                    )
 
     def test_makefile_and_ci_preserve_full_verification_while_exposing_opt_in_fast_target(self) -> None:
         for profile, _, _, _ in STARTER_PROFILES:
@@ -84,12 +112,21 @@ class StarterLocalSelectionAndCIContractTests(unittest.TestCase):
                 fast_body = fast_match.group(1)
                 self.assertIn('uv run --locked --extra test python -m pytest -m "not slow"', fast_body)
 
-                ci_doc = yaml.safe_load((ROOT / f"templates/{profile}/.github/workflows/ci.yml").read_text(encoding="utf-8"))
-                test_cmd = ci_doc["jobs"]["ci"]["with"]["test-command"]
+                ci_text = (ROOT / f"templates/{profile}/.github/workflows/ci.yml").read_text(encoding="utf-8")
+                test_cmd = _extract_ci_test_command(ci_text)
                 self.assertIn("make verify", test_cmd)
                 self.assertNotIn("test-fast", test_cmd)
                 self.assertNotIn("not slow", test_cmd)
 
+                contributing = (ROOT / f"templates/{profile}/CONTRIBUTING.md").read_text(encoding="utf-8")
+                self.assertIn("make verify", contributing)
+                self.assertIn("make test-fast", contributing)
+
+    @unittest.skipUnless(
+        importlib.util.find_spec("pytest") is not None,
+        "pytest is not installed in the hash-verified policy-gate stdlib interpreter; "
+        "starter pytest execution is qualified in template-catalog native starter jobs and local benchmark runs",
+    )
     def test_generated_starters_enforce_testpaths_strict_markers_and_local_selection_parity(self) -> None:
         for profile, dist_name, module_name, expected_count in STARTER_PROFILES:
             with self.subTest(profile=profile):
