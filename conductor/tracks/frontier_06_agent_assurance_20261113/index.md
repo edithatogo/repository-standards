@@ -3,6 +3,7 @@
 Status: **Containment, shared reasoning boundaries and bounded runtime qualification; model admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-15
 
 - [Native targets, research replay and remaining boundary qualification (15 December)](reasoning-qualification-20261215.md)
+- [Requested decision model trial candidates (16 December)](decision-candidates-20261216.md)
 - [Source-aware evidence and explainable reasoning received (15 December)](reasoning-capabilities-20261215.md)
 - [Six scoped consumers received; bounded provenance rejection (14 December)](neurosymbolic-standardisation-20261214.md)
 - [Specification](spec.md)

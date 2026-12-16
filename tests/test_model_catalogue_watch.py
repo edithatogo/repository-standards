@@ -313,6 +313,43 @@ class CatalogueTests(unittest.TestCase):
         self.assertFalse(report['promotion_authorized'])
         self.assertFalse(report['write_authorized'])
 
+    def test_requested_decision_models_keep_source_pins_and_resource_holds(self):
+        from model_catalogue_watch import SEEDS
+        expected = {
+            'mammoth_decision': ('baselabs/mammoth-1',
+                                  '858aab610d4d124315ebf72d2f36c5e7341f758f', 27_356_728_560),
+            'elephant_decision': ('baselabs/elephant-1',
+                                   '2e80345f1e41b2c1eaff8ae2538c0ac657210c44', 9_409_813_744),
+            'nemotron_decision': ('nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16',
+                                   '23d5cfcfa6df559b92b1d4be81c7d980055f829e', 8_489_553_920),
+        }
+        by_id = {name: (revision, size) for name, revision, size in expected.values()}
+
+        def exact(model_id):
+            item = row(model_id)
+            if model_id in by_id:
+                item['sha'], size = by_id[model_id]
+                item['safetensors'] = {'total': size}
+                item['tags'] = ['license:other', 'safetensors']
+                item['pipeline_tag'] = 'zero-shot-classification'
+            return json.dumps(item).encode()
+
+        report = catalogue(lambda *_: b'[]', fetch_exact=exact)
+        decision = report['roles']['decision']
+        candidates = {item['id']: item for item in decision['candidates']}
+        for label, (name, revision, _) in expected.items():
+            with self.subTest(model=name):
+                self.assertEqual(SEEDS[label], (name, ('decision',), revision))
+                self.assertEqual(decision['seed_sources'][label], 'same_revision')
+                self.assertEqual(candidates[name]['revision'], revision)
+                self.assertEqual(candidates[name]['status'], 'unqualified')
+                self.assertIn('outside_initial_cpu_parameter_budget', candidates[name]['screening_holds'])
+                self.assertIn('license_review', candidates[name]['screening_holds'])
+        self.assertEqual(decision['benchmark_state'], 'not_run')
+        self.assertFalse(report['inference_authorized'])
+        self.assertFalse(report['promotion_authorized'])
+        self.assertFalse(report['write_authorized'])
+
 
 if __name__ == '__main__':
     unittest.main()

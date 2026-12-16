@@ -57,6 +57,30 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(result['unobserved_comparators'][0], {'id': name, 'status': 'access_excluded'})
         self.assertEqual(result['comparators'], [])
 
+    def test_all_declared_decision_trials_survive_queue_and_missing_observations(self):
+        from model_catalogue_watch import SEEDS
+        assigned = {key: value for key, value in SEEDS.items() if 'decision' in value[1]}
+        requested = {'baselabs/mammoth-1', 'baselabs/elephant-1',
+                     'nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16'}
+        self.assertTrue(requested <= {value[0] for value in assigned.values()})
+        observations, rows = {}, []
+        for label, (name, _, pin) in assigned.items():
+            row = candidate(name, 'zero-shot-classification', holds=['license_review'])
+            row['revision'] = pin or row['revision']
+            rows.append(row)
+            observations[label] = {'status': 'same_revision' if pin else 'observed'}
+        queue = local_review_queue('decision', rows, SEEDS, observations)
+        self.assertEqual({row['id'] for row in queue['comparators']}, {v[0] for v in assigned.values()})
+        self.assertTrue(all(row['status'] == 'hold_screening' for row in queue['comparators']))
+        self.assertFalse(queue['evaluation_authorized'])
+
+        for item in observations.values():
+            item['status'] = 'unavailable'
+        missing = local_review_queue('decision', [], SEEDS, observations)
+        self.assertEqual({row['id'] for row in missing['unobserved_comparators']},
+                         {v[0] for v in assigned.values()})
+        self.assertFalse(missing['evaluation_authorized'])
+
     def test_no_unreviewed_graph_or_world_candidates(self):
         result = local_review_queue('world', [candidate('x/world', 'text-generation')], {}, {})
         self.assertEqual(result['comparators'], [])

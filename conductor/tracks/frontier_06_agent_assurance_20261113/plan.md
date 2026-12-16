@@ -1,5 +1,13 @@
 # Execution plan — Agent harness, context and change safety
 
+## 16 December — requested decision model trials
+
+The [candidate increment](decision-candidates-20261216.md) adds source-pinned
+Mammoth, Elephant and Nemotron Decision seeds to the existing surveillance and
+review queue. Preserve every declared comparator rather than truncating the
+decision queue after three entries. Candidate enrollment and passing source
+tests do not clear the existing runtime, evaluation or admission gates.
+
 ## 16 December — F03 issue worker assurance
 
 The [F03 issue lifecycle package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
