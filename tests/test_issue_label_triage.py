@@ -71,12 +71,180 @@ class IssueLabelClassificationTests(unittest.TestCase):
     def test_taxonomy_label_specs_have_valid_hex_colors(self) -> None:
         self.assertEqual(
             set(ilt.TAXONOMY_LABELS),
-            {"scorecard", "conformance", "tooling", "frontier", "dependencies", "external-hold"},
+            {
+                "scorecard",
+                "conformance",
+                "tooling",
+                "documentation",
+                "frontier",
+                "dependencies",
+                "external-hold",
+            },
         )
         for name, spec in ilt.TAXONOMY_LABELS.items():
             self.assertEqual(spec.name, name)
             self.assertRegex(spec.color, r"^[0-9a-f]{6}$")
             self.assertTrue(spec.description.strip())
+
+    def test_typesetting_standards_rules(self) -> None:
+        cases = (
+            (
+                "[Typesetting standards] Govern LaTeX and Typst templates",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Typesetting standards] Classify and migrate remaining document repositories",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Typesetting standards] Automate dependency drift and publication safety",
+                ("conformance", "dependencies", "documentation"),
+            ),
+            (
+                "[typesetting standards] Pin dependencies with Renovate",
+                ("conformance", "dependencies", "documentation"),
+            ),
+            (
+                "[Typesetting standards] Replace Dependabot config for templates",
+                ("conformance", "dependencies", "documentation"),
+            ),
+        )
+        for title, expected in cases:
+            with self.subTest(title=title):
+                labels, _ = ilt.classify_title(title)
+                self.assertEqual(labels, expected)
+
+    def test_repository_product_metadata_rules(self) -> None:
+        cases = (
+            (
+                "[Repository product metadata] Standardise identity, citation, rights, versions, and logging",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Repository product metadata] Standardise descriptions, topics, READMEs, and badges",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Repository product metadata] Add and validate citation metadata where warranted",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Repository product metadata] Validate metadata schema across repositories",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Repository product metadata] Resolve licences and third-party rights",
+                ("conformance",),
+            ),
+            (
+                "[Repository product metadata] Establish one authoritative version source",
+                ("conformance",),
+            ),
+            (
+                "[Repository product metadata] Standardise safe structured logging where warranted",
+                ("conformance",),
+            ),
+            (
+                "[Repository product metadata] Operate the scheduled audit and drift backlog",
+                ("conformance",),
+            ),
+        )
+        for title, expected in cases:
+            with self.subTest(title=title):
+                labels, _ = ilt.classify_title(title)
+                self.assertEqual(labels, expected)
+
+    def test_continuous_conformance_assurance_innovation_and_provider_rollout(self) -> None:
+        cases = (
+            (
+                "[Continuous conformance] Operate the executable repository registry",
+                ("conformance",),
+            ),
+            (
+                "[Continuous conformance] Verify community health baselines across estate",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Assurance] Add repository-specific community health and citation metadata",
+                ("conformance", "documentation"),
+            ),
+            (
+                "[Assurance] Verify quarterly control attestations",
+                ("conformance",),
+            ),
+            (
+                "[Innovation] Roll out attested policy, quality telemetry and blast-radius gates",
+                ("conformance", "tooling"),
+            ),
+            (
+                "[Provider rollout] Activate Codecov and verify real coverage ingestion estate-wide",
+                ("conformance", "tooling"),
+            ),
+            (
+                "[Provider rollout] Activate Renovate and safely retire Dependabot estate-wide",
+                ("conformance", "dependencies", "tooling"),
+            ),
+            (
+                "[Provider rollout] Enable Renovate preset inheritance",
+                ("conformance", "dependencies", "tooling"),
+            ),
+        )
+        for title, expected in cases:
+            with self.subTest(title=title):
+                labels, _ = ilt.classify_title(title)
+                self.assertEqual(labels, expected)
+
+    def test_scientific_ecosystem_and_frontier_tooling_rules(self) -> None:
+        self.assertEqual(
+            ilt.classify_title("Scientific ecosystem alignment: coordinating track")[0],
+            ("conformance",),
+        )
+        for title in (
+            "Complete shared reasoning boundaries, distribution checks and rcagent scanner qualification",
+            "Tighten shared reasoning boundaries for local executors",
+            "Qualify rcagent release artifacts",
+            "Run scanner qualification against benchmark fixtures",
+        ):
+            with self.subTest(title=title):
+                labels, rules = ilt.classify_title(title)
+                self.assertEqual(labels, ("frontier", "tooling"))
+                self.assertTrue(any(r.startswith("frontier-tooling:") for r in rules))
+
+    def test_negative_controls_zero_false_positives(self) -> None:
+        unrelated_titles = (
+            "General discussion without taxonomy",
+            "Fix broken link in contributing guide",
+            "Discuss typesetting standards and repository product metadata",
+            "Review continuous conformance, assurance, innovation, and provider rollout notes",
+            "Update README, citation guidelines, and community health files",
+            "Configure Renovate or Dependabot policy documentation",
+            "Scientific ecosystem overview notes",
+            "Inspect superrcagent helper script",
+            "Add scanner integration test",
+            "Shared reasoning notes for design review",
+        )
+        for title in unrelated_titles:
+            with self.subTest(title=title):
+                labels, rules = ilt.classify_title(title)
+                self.assertEqual(labels, ())
+                self.assertEqual(rules, ())
+
+    def test_all_new_rules_emit_only_defined_taxonomy_labels(self) -> None:
+        sample_titles = (
+            "[Typesetting standards] Automate dependency drift and publication safety",
+            "[Repository product metadata] Add and validate citation metadata where warranted",
+            "[Continuous conformance] Operate the executable repository registry",
+            "[Assurance] Add repository-specific community health and citation metadata",
+            "[Innovation] Roll out attested policy, quality telemetry and blast-radius gates",
+            "[Provider rollout] Activate Renovate and safely retire Dependabot estate-wide",
+            "Scientific ecosystem alignment: coordinating track",
+            "Complete shared reasoning boundaries, distribution checks and rcagent scanner qualification",
+        )
+        for title in sample_titles:
+            with self.subTest(title=title):
+                labels, _ = ilt.classify_title(title)
+                self.assertTrue(labels)
+                self.assertTrue(set(labels).issubset(set(ilt.TAXONOMY_LABELS)))
 
     def test_additive_idempotency_and_pr_closed_skips(self) -> None:
         issues = [
