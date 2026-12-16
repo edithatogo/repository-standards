@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import socket
 import sys
@@ -33,7 +32,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-HTTP_TIMEOUT_SECONDS = 30
+from _github_api import (
+    ALLOWED_API_HOSTS,
+    DEFAULT_API_BASE,
+    DEFAULT_TIMEOUT_SECONDS,
+    GitHubAPIClient,
+    GitHubAPIError,
+    redact_secrets,
+    resolve_github_token,
+    validate_repo_slug,
+)
+
+HTTP_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
 socket.setdefaulttimeout(HTTP_TIMEOUT_SECONDS)
 
 SCHEMA_VERSION = "1.0"
@@ -45,13 +55,11 @@ DEFAULT_PACKAGE_JSON_PATH = (
 )
 NPM_PACKAGE_NAME = "micromark-extension-math"
 NPM_LATEST_URL = f"https://registry.npmjs.org/{NPM_PACKAGE_NAME}/latest"
-GITHUB_API_BASE = "https://api.github.com"
+GITHUB_API_BASE = DEFAULT_API_BASE
 EXTERNAL_HOLD_LABEL = "external-hold"
 MAX_GITHUB_PAGES = 50
 GITHUB_PER_PAGE = 100
 USER_AGENT = "repository-standards-external-hold-recheck/1.0"
-
-_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _SEMVER_FULL_RE = re.compile(
     r"^v?(?P<major>0|[1-9][0-9]*)\.(?P<minor>0|[1-9][0-9]*)\.(?P<patch>0|[1-9][0-9]*)"
     r"(?:-(?P<pre>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?"
@@ -65,7 +73,6 @@ _PARTIAL_VERSION_RE = re.compile(
     r"(?:\+(?P<build>[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?)?)?$"
 )
 _COMPARATOR_RE = re.compile(r"^(?P<op><=|>=|<|>|=|\^|~)?(?P<ver>.+)$")
-_LINK_NEXT_RE = re.compile(r'<([^>]+)>\s*;\s*[^,]*rel="next"')
 _OVERRIDE_PREFIX_RE = re.compile(r"^(?:<=|>=|<|>|=|\^|~)\s*")
 
 
@@ -387,13 +394,6 @@ def evaluate_semver_range(
     return False, None
 
 
-def _sanitize_error(message: str, token: str | None = None) -> str:
-    cleaned = message
-    if token:
-        cleaned = cleaned.replace(token, "[REDACTED]")
-    return cleaned
-
-
 def default_http_fetcher(url: str, headers: dict[str, str]) -> FetchResponse:
     """Perform a bounded read-only HTTP GET request returning JSON and headers."""
     socket.setdefaulttimeout(HTTP_TIMEOUT_SECONDS)
@@ -425,20 +425,6 @@ def _call_fetcher(fetcher: Fetcher, url: str, headers: dict[str, str]) -> FetchR
             headers={str(k).lower(): str(v) for k, v in result[1].items()},
         )
     return FetchResponse(payload=result, headers={})
-
-
-def _extract_next_link(headers: dict[str, str]) -> str | None:
-    link_header = headers.get("link")
-    if not link_header:
-        return None
-    match = _LINK_NEXT_RE.search(link_header)
-    if not match:
-        return None
-    next_url = match.group(1)
-    parsed = urllib.parse.urlparse(next_url)
-    if parsed.scheme != "https" or parsed.netloc != "api.github.com":
-        raise ValueError(f"Unexpected pagination host in Link header: {next_url!r}")
-    return next_url
 
 
 def _parse_iso_utc(raw: str) -> datetime:
@@ -593,7 +579,7 @@ def probe_npm_katex_readiness(
             "katex_target": resolved_target,
             "override_retirable": False,
             "parse_warning": None,
-            "error": _sanitize_error(f"{type(exc).__name__}: {exc}"),
+            "error": redact_secrets(f"{type(exc).__name__}: {exc}"),
         }
 
 
@@ -620,8 +606,7 @@ def probe_github_external_holds(
     token: str | None = None,
 ) -> dict[str, Any]:
     """Audit open `external-hold` and unlabeled non-PR issues via GitHub REST API."""
-    if not _REPO_RE.fullmatch(repo):
-        raise ValueError(f"Invalid GitHub repository slug: {repo!r}")
+    validate_repo_slug(repo)
     if stale_days_threshold < 0:
         raise ValueError(
             f"stale_days_threshold must be >= 0, got {stale_days_threshold}"
@@ -629,52 +614,44 @@ def probe_github_external_holds(
 
     reference_now = (now or datetime.now(UTC)).astimezone(UTC)
     auth_token = (
-        token
+        (token.strip() or None)
         if token is not None
-        else (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+        else resolve_github_token(env_vars=("GH_TOKEN", "GITHUB_TOKEN"))
     )
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": USER_AGENT,
-    }
-    if auth_token:
-        headers["Authorization"] = f"Bearer {auth_token}"
-
-    all_items: list[dict[str, Any]] = []
+    client = GitHubAPIClient(
+        token=auth_token,
+        api_base=GITHUB_API_BASE,
+        timeout=HTTP_TIMEOUT_SECONDS,
+        user_agent=USER_AGENT,
+        allowed_hosts=ALLOWED_API_HOSTS,
+    )
+    req_headers = client.headers()
     pages_fetched = 0
-    page = 1
-    next_url: str | None = (
-        f"{GITHUB_API_BASE}/repos/{repo}/issues"
-        f"?state=open&per_page={GITHUB_PER_PAGE}&page={page}"
-    )
+    issues_base = f"/repos/{repo}/issues?state=open&per_page={GITHUB_PER_PAGE}"
+
+    def _fetch_page(page_url: str) -> tuple[Any, dict[str, str]]:
+        nonlocal pages_fetched
+        if fetcher is default_http_fetcher:
+            payload, resp_headers = client.request_json("GET", page_url, return_headers=True)
+        else:
+            response = _call_fetcher(fetcher, page_url, req_headers)
+            payload, resp_headers = response.payload, response.headers
+        pages_fetched += 1
+        if not isinstance(payload, list):
+            raise TypeError("GitHub issues API payload is not a JSON list")
+        if any(not isinstance(item, dict) for item in payload):
+            raise TypeError("GitHub issues API element is not a JSON object")
+        if "link" not in resp_headers and len(payload) == GITHUB_PER_PAGE:
+            fallback_next = f"{GITHUB_API_BASE}{issues_base}&page={pages_fetched + 1}"
+            resp_headers = {**resp_headers, "link": f'<{fallback_next}>; rel="next"'}
+        return payload, resp_headers
 
     try:
-        while next_url is not None:
-            if pages_fetched >= MAX_GITHUB_PAGES:
-                raise ValueError(
-                    f"Pagination exceeded safety cap of {MAX_GITHUB_PAGES} pages"
-                )
-            response = _call_fetcher(fetcher, next_url, headers)
-            pages_fetched += 1
-            payload = response.payload
-            if not isinstance(payload, list):
-                raise TypeError("GitHub issues API payload is not a JSON list")
-            for item in payload:
-                if not isinstance(item, dict):
-                    raise TypeError("GitHub issues API element is not a JSON object")
-                all_items.append(item)
-
-            if "link" in response.headers:
-                next_url = _extract_next_link(response.headers)
-            elif len(payload) == GITHUB_PER_PAGE:
-                page += 1
-                next_url = (
-                    f"{GITHUB_API_BASE}/repos/{repo}/issues"
-                    f"?state=open&per_page={GITHUB_PER_PAGE}&page={page}"
-                )
-            else:
-                next_url = None
+        all_items = client.get_paginated(
+            f"{issues_base}&page=1",
+            max_pages=MAX_GITHUB_PAGES,
+            page_fetcher=_fetch_page,
+        )
 
         external_hold_issues: list[dict[str, Any]] = []
         unlabeled_issues: list[dict[str, Any]] = []
@@ -750,6 +727,7 @@ def probe_github_external_holds(
             "error": None,
         }
     except (
+        GitHubAPIError,
         urllib.error.URLError,
         TimeoutError,
         OSError,
@@ -757,6 +735,10 @@ def probe_github_external_holds(
         ValueError,
         json.JSONDecodeError,
     ) as exc:
+        if isinstance(exc, GitHubAPIError) and exc.error_code == "cross_origin_next_link":
+            detail = f"Unexpected pagination host in Link header: {exc.url!r}"
+        else:
+            detail = str(exc)
         return {
             "status": "error",
             "repo": repo,
@@ -769,7 +751,7 @@ def probe_github_external_holds(
             "external_hold_issues": [],
             "unlabeled_count": 0,
             "unlabeled_issues": [],
-            "error": _sanitize_error(f"{type(exc).__name__}: {exc}", auth_token),
+            "error": redact_secrets(f"{type(exc).__name__}: {detail}", auth_token),
         }
 
 
@@ -787,8 +769,7 @@ def run_recheck(
     package_json_path: Path | str = DEFAULT_PACKAGE_JSON_PATH,
 ) -> dict[str, Any]:
     """Execute enabled read-only probes and build the structured report."""
-    if not _REPO_RE.fullmatch(repo):
-        raise ValueError(f"Invalid --repo value: {repo!r}")
+    validate_repo_slug(repo)
     if stale_days < 0:
         raise ValueError(f"--stale-days must be >= 0, got {stale_days}")
     resolved_target = (
@@ -1071,8 +1052,10 @@ def main(
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    if not _REPO_RE.fullmatch(args.repo):
-        parser.error(f"Invalid --repo value: {args.repo!r}")
+    try:
+        validate_repo_slug(args.repo)
+    except ValueError as exc:
+        parser.error(f"Invalid --repo value: {exc}")
     resolved_katex_target = (
         args.katex_target
         if args.katex_target is not None

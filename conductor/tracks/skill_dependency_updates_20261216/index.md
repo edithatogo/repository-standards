@@ -1,10 +1,11 @@
 # Versioned agent skill updates
 
-Status: central skill-update implementation, APM 0.42 follow-through and locked-tooling
-Dependabot remediation received on `main` (`#504` `4ffa433`, `#508` `b754ce5`, `#516` `ece689c`),
-with 0 open Dependabot alerts and all 50 tracked alerts verified `fixed`. Whole-estate consumer
-rollout remains explicitly separate and out of scope; first live Renovate APM source-pin
-update PR remains a separate operational observation.
+Status: **completed** (`2026-12-16`) — central skill-update implementation, shared Renovate preset,
+PelicanBench pilot (`#255`), APM 0.42 follow-through, and locked-tooling Dependabot remediation
+are all verified received on `main` (`#504` `4ffa433`, `#508` `b754ce5`, `#516` `ece689c`; 22/22
+plan tasks complete, 0 open gates), with 0 open Dependabot alerts and all 50 tracked alerts
+verified `fixed`. Whole-estate consumer rollout remains explicitly separate and out of scope;
+first live Renovate APM source-pin update PR remains a separate operational observation.
 
 - [Specification](spec.md)
 - [Implementation plan and evidence](plan.md)
