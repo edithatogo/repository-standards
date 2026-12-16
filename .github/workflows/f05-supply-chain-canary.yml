@@ -35,7 +35,7 @@ jobs:
           submodules: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Prepare private copied test interpreter
         shell: bash
         run: python -I -S -B scripts/prepare_ci_python.py --with-pip
@@ -238,7 +238,7 @@ jobs:
 
               # 6. Negative control: mutable toolchain reference.
               mutable_tc = copy.deepcopy(base_fixture)
-              mutable_tc["toolchain"]["immutable_ref"] = "python:3.15.2"
+              mutable_tc["toolchain"]["immutable_ref"] = "python:3.15.3"
               p_mutable = work / "mutable-toolchain.json"
               rc_mutable, res_mutable = verify_doc(p_mutable, write_doc(p_mutable, mutable_tc))
               assert rc_mutable == 2 and res_mutable["reason"] == "mutable_toolchain_reference"

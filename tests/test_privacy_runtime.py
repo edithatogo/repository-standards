@@ -55,7 +55,7 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
         with tempfile.TemporaryDirectory() as temporary:
             destination = Path(temporary) / "wheels"
             with (
-                patch.object(wheels, "PYTHON_VERSION", (3, 15, 3)),
+                patch.object(wheels.sys, "version_info", (3, 15, 1)),
                 self.assertRaisesRegex(RuntimeError, "requires Python 3.15.2"),
             ):
                 wheels.build(destination)

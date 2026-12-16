@@ -17,7 +17,7 @@ import sys
 import venv
 
 
-VERSION = (3, 15, 2)
+VERSION = (3, 15, 3)
 MAX_EXECUTABLE_BYTES = 64 * 1024 * 1024
 DESTINATION = 'standards-test-python'
 
@@ -116,7 +116,7 @@ def prepare(*, with_pip=False):
              'sys.flags.no_site, sys.flags.dont_write_bytecode)'],
             env={'PATH': os.defpath, 'LC_ALL': 'C'}, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, timeout=15, check=False)
-        if probe.returncode != 0 or probe.stdout != b'(3, 15, 2)\n1 1 1\n':
+        if probe.returncode != 0 or probe.stdout != f'{VERSION}\n1 1 1\n'.encode('ascii'):
             raise ValueError('isolated_startup_failed')
         # Source modes and bytes stay unchanged; no shared-runtime chmod.
         if (_identity(source.stat()) != _identity(source_stat) or

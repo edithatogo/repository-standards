@@ -1268,7 +1268,14 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
             self.assertIn("verify_contract=true", out_text)
             self.assertIn(f"standards_sha={wf_sha}", out_text)
 
+            longest = {**env_contract, "TRUSTED_BUILDER_ID": "https://" + "a" * 512}
+            boundary = subprocess.run(["bash", "-c", guard_run], env=longest, capture_output=True, text=True, check=False)
+            self.assertEqual(boundary.returncode, 0, boundary.stderr)
+
             bad_cases = [
+                {**env_contract, "TRUSTED_BUILDER_ID": "https://" + "a" * 513},
+                {**env_contract, "TRUSTED_BUILDER_ID": "https://"},
+                {**env_contract, "TRUSTED_BUILDER_ID": "https://a b"},
                 {"EVENT_NAME": "pull_request_target"},
                 {"ARTIFACT_PATH": "../outside.tar.gz"},
                 {"CONTRACT_SHA256": "c" * 64},

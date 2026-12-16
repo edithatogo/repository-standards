@@ -183,7 +183,9 @@ class RemoteTransactionTests(unittest.TestCase):
                     raise github.TransportError('api_unavailable', 404)
                 return super().request(method, path, payload, **kwargs)
 
-        with tempfile.TemporaryDirectory() as directory, patch.object(remote.time, 'sleep') as sleep:
+        with tempfile.TemporaryDirectory() as directory, patch.object(remote, 'time', wraps=remote.time) as clock:
+            sleep = clock.sleep
+            sleep.return_value = None
             api = DelayedVisibility(directory)
             result = remote.qualify(api, run_id='134', run_attempt='1', nonce='6' * 32)
             self.assertTrue(result['passed'], result)
@@ -208,7 +210,9 @@ class RemoteTransactionTests(unittest.TestCase):
                     raise github.TransportError('api_unavailable', 404)
                 return super().request(method, path, payload, **kwargs)
 
-        with tempfile.TemporaryDirectory() as directory, patch.object(remote.time, 'sleep') as sleep:
+        with tempfile.TemporaryDirectory() as directory, patch.object(remote, 'time', wraps=remote.time) as clock:
+            sleep = clock.sleep
+            sleep.return_value = None
             api = InvisibleCreation(directory)
             result = remote.qualify(api, run_id='135', run_attempt='1', nonce='7' * 32)
             self.assertFalse(result['passed'])

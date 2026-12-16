@@ -75,7 +75,7 @@ class CanaryWorkflowContractTests(unittest.TestCase):
                 self.assertEqual(step["with"]["persist-credentials"], "false")
                 self.assertEqual(step["with"]["submodules"], "false")
             if step.get("uses") == SETUP_PYTHON_PIN:
-                self.assertEqual(step["with"]["python-version"], "3.15.2")
+                self.assertEqual(step["with"]["python-version"], "3.15.3")
             if step.get("uses") == UPLOAD_ARTIFACT_PIN:
                 self.assertEqual(step["if"], "always()")
                 self.assertEqual(step["with"]["if-no-files-found"], "error")

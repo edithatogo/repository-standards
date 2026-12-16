@@ -5,7 +5,6 @@ archive validation, SQLite transactions, backup and restore run normally.
 """
 
 import hashlib
-import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -23,13 +22,12 @@ from test_inventory_coverage_receipt import (
 from test_inventory_interval_history import BOUNDS, observation, failure
 
 
-@unittest.skipUnless(os.name == "posix" and Path("/proc/self/fd").is_dir(),
-                     "Linux fd paths required")
+@unittest.skipUnless(store.supported(), "Descriptor-backed private storage required")
 class PrivateCoverageHistoryTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve(strict=True)
         self.live = self.directory("live")
         self.backup = self.directory("backup")
         self.restored = self.directory("restored")
