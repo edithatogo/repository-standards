@@ -113,3 +113,22 @@ adjudicated sequestered evaluation remain separate requirements. This increment'
 source review and native loading cannot substitute for that service clearance.
 No new human approver, inference API, training, paid compute, consumer rollout or
 workstation-wide installation is introduced.
+
+## 17 December 2026 — public image acquisition
+
+Both attempts at [the receiving run](https://github.com/edithatogo/repository-standards/actions/runs/49895769392)
+stopped at the public Python image pull. Docker Hub returned an authentication
+error before the wheel download. A missing receipt is a consequence of that
+failure.
+
+Use the same fresh Docker configuration as the existing external check
+workflow. The pull receives a private, newly created home and configuration
+directory, the executable search path and the C locale. The image digest,
+Linux AMD64 identity check, wheel hashes, offline steps and separate attestation
+job stay in force. The host jobs use CPython 3.15.3. The locked model container
+still requires 3.12.16. This change does not qualify a new model runtime.
+
+The local test substitutes a failing Docker command. It verifies the exact
+public pull, exclusion of inherited configuration and immediate failure
+propagation. Native acquisition, isolated loading and attestation require
+fresh hosted evidence for this workflow revision.
