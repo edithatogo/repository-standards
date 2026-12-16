@@ -135,15 +135,31 @@ def conflicting_candidates(get, policy, item):
     return conflicts
 
 
-def bind_candidate(get, policy, database, record, number, *, now):
+def bind_candidate(get, policy, database, record, number, *, now, allow_merged_native=False):
     """Bind a PR created by the existing writer to the exact reviewed candidate tree."""
     _persisted_record(database, record)
     item = validate_work_item(record["work_item"], policy)
+    require(type(allow_merged_native) is bool, "invalid_candidate_binding_mode")
     require(record["state"] == "awaiting_pr" and positive(number), "candidate_not_ready")
     require(same_version(item["snapshot"], observe_issue(get, policy, item["issue_number"])), "issue_changed")
     prefix = "/repos/" + policy["repository"]
     pr = get(prefix + f"/pulls/{number}")
-    require(pr.get("number") == number and pr.get("state") == "open"
+
+    def identity(candidate):
+        require(type(candidate) is dict and type(candidate.get("head")) is dict
+                and type(candidate.get("base")) is dict
+                and type(candidate["head"].get("repo")) is dict
+                and type(candidate["base"].get("repo")) is dict, "invalid_candidate")
+        return (candidate.get("number"), candidate.get("state"), candidate.get("merged"),
+                candidate.get("merge_commit_sha"), candidate["head"].get("sha"),
+                candidate["head"]["repo"].get("id"), candidate["base"]["repo"].get("id"),
+                candidate["base"].get("ref"))
+
+    before = identity(pr)
+    received = (allow_merged_native and item["schema_version"] == 2
+                and pr.get("state") == "closed" and pr.get("merged") is True
+                and hexadecimal(pr.get("merge_commit_sha"), 40))
+    require(pr.get("number") == number and (pr.get("state") == "open" or received)
             and pr["head"]["repo"].get("id") == policy["repository_id"]
             and pr["base"]["repo"].get("id") == policy["repository_id"]
             and pr["base"].get("ref") == "main"
@@ -161,7 +177,15 @@ def bind_candidate(get, policy, database, record, number, *, now):
     require(commit.get("sha") == pr["head"]["sha"]
             and hexadecimal(commit.get("tree", {}).get("sha"), 40)
             and commit["tree"]["sha"] == record["receipt"].get("candidate_tree"), "candidate_tree_mismatch")
+    if allow_merged_native:
+        require(identity(get(prefix + f"/pulls/{number}")) == before, "candidate_changed")
+        require(same_version(item["snapshot"], observe_issue(get, policy, item["issue_number"])),
+                "issue_changed")
     receipt = {**record["receipt"], "event": "candidate_bound", "pr": number, "head": pr["head"]["sha"]}
+    if received:
+        # This observation only recovers a missed binding wake-up. The existing
+        # receiving and whole-issue oracle remains the sole closure authority.
+        receipt.update(event="received_candidate_bound", observed_merge_sha=pr["merge_commit_sha"])
     record = transition(database, record, "awaiting_receiving", receipt, now)
     return {"outcome": "bound", "record": record, "write_authorized": False, "close_authorized": False}
 

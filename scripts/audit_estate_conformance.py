@@ -10,15 +10,20 @@ import sys
 import time
 import urllib.error
 from urllib.parse import quote
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime
 from pathlib import Path
-from threading import Lock
+from threading import Lock, local
 from typing import Any
 
+try:
+    import _github_api as _gh
+except ImportError:  # pragma: no cover - package import fallback
+    from scripts import _github_api as _gh
 
-API = "https://api.github.com"
+
+API = _gh.DEFAULT_API_BASE
 START = "<!-- estate-conformance:start -->"
 END = "<!-- estate-conformance:end -->"
 ACTION_REF = re.compile(r"(?m)^\s*uses:\s*([^#\s]+)")
@@ -27,80 +32,81 @@ SCHEDULE = re.compile(r"(?m)^\s*schedule\s*:")
 WORKFLOW_PATH = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$", re.I)
 
 
+class _ImmediateHTTPError(Exception):
+    def __init__(self, error: urllib.error.HTTPError) -> None:
+        self.error = error
+
+
 class GitHub:
-    def __init__(self, token: str) -> None:
-        self.headers = {
-            "Accept": "application/vnd.github+json",
-            "Authorization": f"Bearer {token}",
-            "User-Agent": "estate-conformance-audit",
-            "X-GitHub-Api-Version": "2022-11-28",
-        }
+    """GitHub REST and GraphQL client backed by ``_github_api``."""
+
+    def __init__(self, token: str, *, api_base: str = API, opener: Any = None, sleep: Any = None) -> None:
+        self._custom_opener, self._custom_sleep = opener, sleep
+        self._tls = local()
         self._action_resolution: dict[str, bool] = {}
         self._action_resolution_lock = Lock()
         self._metrics_lock = Lock()
         self.metrics = {"requests": 0, "retries": 0, "tolerated_errors": 0}
+        self._api = _gh.GitHubAPIClient(
+            token=token, api_base=api_base, timeout=60, max_retries=3,
+            backoff_base=1.0, user_agent="estate-conformance-audit",
+            opener=self._open, sleep=self._sleep,
+        )
+        self.headers = self._api.headers()
 
-    def _execute_request(self, request: Request) -> Any:
+    def _open(self, request: Any, timeout: float = 60) -> Any:
         with self._metrics_lock:
             self.metrics["requests"] += 1
-        with urlopen(request, timeout=60) as response:
-            content = response.read()
-            return json.loads(content) if content else None
+        self._tls.last_error = None
+        self._tls.last_has_retry_after = False
+        try:
+            return (self._custom_opener or urlopen)(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            if error.code in getattr(self._tls, "stop_statuses", ()):
+                raise _ImmediateHTTPError(error) from None
+            self._tls.last_error = error
+            headers = getattr(error, "headers", None)
+            raw_ra = headers.get("Retry-After") if hasattr(headers, "get") else None
+            self._tls.last_has_retry_after = _gh.parse_retry_after(raw_ra) is not None
+            raise
+        except (TimeoutError, urllib.error.URLError) as error:
+            self._tls.last_error = error
+            raise
 
-    def _handle_http_error(
-        self, error: urllib.error.HTTPError, attempt: int,
-        tolerated: set[int], fail_fast: set[int] | None,
-    ) -> bool:
-        if error.code in tolerated:
-            with self._metrics_lock:
-                self.metrics["tolerated_errors"] += 1
-            return True
-        if error.code in (fail_fast or set()):
-            raise error
-        if error.code not in {403, 429, 500, 502, 503, 504} or attempt == 3:
-            raise error
-        retry_after = error.headers.get("Retry-After")
-        if retry_after and retry_after.isdigit():
-            time.sleep(min(int(retry_after), 60))
-        else:
+    def _sleep(self, seconds: float) -> None:
+        if not getattr(self._tls, "last_has_retry_after", False):
             with self._metrics_lock:
                 self.metrics["retries"] += 1
-            time.sleep(2**attempt)
-        return False
+        (self._custom_sleep or time.sleep)(seconds)
+
+    def _reraise_or_fallback(self, fallback: Exception | None = None) -> None:
+        last_error = getattr(self._tls, "last_error", None)
+        self._tls.last_error = None
+        if last_error is not None:
+            raise last_error from None
+        if fallback is not None:
+            raise fallback from None
 
     def request(
-        self,
-        method: str,
-        path: str,
-        payload: dict[str, Any] | None = None,
-        *,
-        tolerated: set[int] | None = None,
-        fail_fast: set[int] | None = None,
+        self, method: str, path: str, payload: dict[str, Any] | None = None, *,
+        tolerated: set[int] | None = None, fail_fast: set[int] | None = None,
     ) -> Any:
-        data = None if payload is None else json.dumps(payload).encode()
-        request = Request(
-            f"{API}{path}",
-            data=data,
-            method=method,
-            headers={
-                **self.headers,
-                **({"Content-Type": "application/json"} if payload is not None else {}),
-            },
-        )
-        tolerated = {404, 409, 422} if tolerated is None else tolerated
-        for attempt in range(4):
-            try:
-                return self._execute_request(request)
-            except urllib.error.HTTPError as error:
-                if self._handle_http_error(error, attempt, tolerated, fail_fast):
-                    return None
-            except (TimeoutError, urllib.error.URLError):
-                if attempt == 3:
-                    raise
+        tolerated_codes = {404, 409, 422} if tolerated is None else set(tolerated)
+        self._tls.stop_statuses = tolerated_codes | set(fail_fast or ())
+        self._tls.last_error = None
+        try:
+            return self._api.request_json(method, path, payload)
+        except _ImmediateHTTPError as immediate:
+            if immediate.error.code in tolerated_codes:
                 with self._metrics_lock:
-                    self.metrics["retries"] += 1
-                time.sleep(2**attempt)
-        raise RuntimeError("unreachable retry state")
+                    self.metrics["tolerated_errors"] += 1
+                return None
+            raise immediate.error from None
+        except _gh.GitHubAPIError:
+            self._reraise_or_fallback()
+            raise
+        finally:
+            self._tls.stop_statuses = ()
 
     def get(
         self, path: str, *, tolerated: set[int] | None = None,
@@ -109,34 +115,24 @@ class GitHub:
         return self.request("GET", path, tolerated=tolerated, fail_fast=fail_fast)
 
     def tree(self, repository: str, branch: str) -> list[dict[str, Any]]:
-        result = self.get(
-            f"/repos/{repository}/git/trees/"
-            f"{quote(branch, safe='')}?recursive=1"
-        )
+        result = self.get(f"/repos/{repository}/git/trees/{quote(branch, safe='')}?recursive=1")
         return [] if not result else result.get("tree", [])
 
     def text(self, repository: str, path: str, branch: str) -> str:
-        result = self.get(
-            f"/repos/{repository}/contents/{quote(path, safe='/')}"
-            f"?ref={quote(branch, safe='')}"
-        )
+        result = self.get(f"/repos/{repository}/contents/{quote(path, safe='/')}?ref={quote(branch, safe='')}")
         if not result or result.get("encoding") != "base64":
             return ""
         return base64.b64decode(result["content"]).decode("utf-8", errors="replace")
 
     def graphql(self, query: str, variables: dict[str, Any] | None = None) -> Any:
-        payload: dict[str, Any] = {"query": query}
-        if variables is not None:
-            payload["variables"] = variables
-        result = self.request("POST", "/graphql", payload, tolerated=set())
-        if (
-            not isinstance(result, dict)
-            or "errors" in result
-            or not isinstance(result.get("data"), dict)
-        ):
+        self._tls.stop_statuses = ()
+        self._tls.last_error = None
+        try:
+            return self._api.graphql(query, variables)
+        except _gh.GitHubAPIError:
             # Error messages may contain private repository names or file data.
-            raise RuntimeError("GitHub GraphQL response unavailable")
-        return result["data"]
+            self._reraise_or_fallback(RuntimeError("GitHub GraphQL response unavailable"))
+            raise
 
 
     def texts(self, repository: str, paths: list[str], branch: str) -> list[str]:
@@ -418,8 +414,8 @@ def audit_one(
             tolerated={404},
             fail_fast={403},
         )
-    except urllib.error.HTTPError as error:
-        if error.code != 403:
+    except (urllib.error.HTTPError, _gh.GitHubAPIError) as error:
+        if getattr(error, "code", getattr(error, "status", None)) != 403:
             raise
         rulesets_accessible = False
         rulesets = None
@@ -430,8 +426,8 @@ def audit_one(
             tolerated={404},
             fail_fast={403},
         )
-    except urllib.error.HTTPError as error:
-        if error.code != 403:
+    except (urllib.error.HTTPError, _gh.GitHubAPIError) as error:
+        if getattr(error, "code", getattr(error, "status", None)) != 403:
             raise
         branch_protection_accessible = False
         branch_protection = None
@@ -648,7 +644,7 @@ def audit_safely(
     try:
         return audit_one(client, entry, profiles_document, managed_document)
     except Exception as error:  # Preserve estate progress while failing the run.
-        status = getattr(error, "code", None)
+        status = getattr(error, "code", getattr(error, "status", None))
         return {
             "repository": entry["repository"],
             "profile": entry["profile"],
@@ -770,9 +766,10 @@ def main() -> int:
     parser.add_argument("--issue-number", type=int)
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
-    estate_token = os.environ.pop("ESTATE_AUDIT_TOKEN", None)
-    github_token = os.environ.pop("GITHUB_TOKEN", None)
-    audit_token = estate_token or github_token
+    audit_token = _gh.resolve_github_token(
+        env_vars=("ESTATE_AUDIT_TOKEN", "GITHUB_TOKEN"),
+        environ={k: os.environ.pop(k, "") for k in ("ESTATE_AUDIT_TOKEN", "GITHUB_TOKEN")},
+    )
     if not audit_token:
         print("ESTATE_AUDIT_TOKEN or GITHUB_TOKEN is required", file=sys.stderr)
         return 2
@@ -814,7 +811,10 @@ def main() -> int:
     )
     issue_url = None
     scan_failures = sum(bool(row.get("scan_error")) for row in rows)
-    issue_token = os.environ.pop("ISSUE_TOKEN", None)
+    issue_token = _gh.resolve_github_token(
+        env_vars=("ISSUE_TOKEN",),
+        environ={"ISSUE_TOKEN": os.environ.pop("ISSUE_TOKEN", "")},
+    )
     if not scan_failures and args.issue_repository and args.issue_number and issue_token:
         issue_url = reconcile_issue(
             GitHub(issue_token),

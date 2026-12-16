@@ -11,6 +11,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-15.
 - [Execution ledger](execution-ledger-20261114.md)
 - [Bounded lifecycle lineage probe and 6 December receiving checkpoint](lifecycle-lineage-20261206.md)
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
+- [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
