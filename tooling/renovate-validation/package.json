@@ -7,7 +7,13 @@
   },
   "overrides": {
     "renovate": {
-      "node-html-parser": "9.0.22"
+      "node-html-parser": "9.0.22",
+      "cacache": {
+        "glob": "14.0.8"
+      },
+      "rimraf@5.0.10": {
+        "glob": "14.0.8"
+      }
     }
   }
 }
