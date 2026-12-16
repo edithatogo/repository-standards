@@ -436,11 +436,15 @@ class TestSyncConductorViews(unittest.TestCase):
         malformed = [f for f in result.findings if f.code == "malformed_metadata"]
         self.assertEqual(malformed, [], f"unexpected malformed metadata on main: {malformed}")
 
-        # CLI --check exit code must match audit status and never mutate tracks.md
+        # Live repository Conductor state must be drift-free (zero findings)
+        self.assertEqual(result.findings, [], f"unexpected live Conductor drift: {result.findings}")
+        self.assertTrue(result.ok)
+
+        # CLI --check must exit 0 and never mutate tracks.md
         out = io.StringIO()
         with redirect_stdout(out):
             rc = scv.main(["--root", str(REPO_ROOT), "--check", "--format", "json"])
-        self.assertEqual(rc, 0 if result.ok else 2)
+        self.assertEqual(rc, 0)
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["authority"], scv.AUTHORITY_READONLY)
         self.assertEqual(payload["summary"]["frontier_tracks"], 7)
@@ -546,6 +550,15 @@ class TestSyncConductorViews(unittest.TestCase):
                 rc_render = scv.main(["--conductor-dir", str(conductor), "--render", "--write"])
             self.assertEqual(rc_render, 0)
             self.assertEqual(meta_file.read_text(encoding="utf-8"), orig_meta)
+
+    def test_conductor_workflow_enforces_view_sync_check(self) -> None:
+        workflow_path = REPO_ROOT / ".github" / "workflows" / "conductor.yml"
+        text = workflow_path.read_text(encoding="utf-8")
+        self.assertIn("python3 scripts/sync_conductor_views.py --root . --check --format json", text)
+        self.assertIn("concurrency:", text)
+        self.assertIn("timeout-minutes:", text)
+        self.assertIn("persist-credentials: false", text)
+        self.assertIn("contents: read", text)
 
 
 if __name__ == "__main__":
