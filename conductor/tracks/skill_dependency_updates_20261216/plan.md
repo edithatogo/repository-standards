@@ -48,7 +48,7 @@ fetch returned that same qualified commit; no newer release is claimed.
 | Native Renovate behavior | Strict configuration validation and all three extraction/replacement tests passed with Renovate 45.38.0 and native RE2. Both APM dependencies use branch digests. |
 | Native APM pilot | APM 0.41.0 installed pinned Authentext and Ponytail. Fresh frozen installation preserved the complete lock. All 15 local audit checks and five pilot tests passed, including actual installed behavior. Organization policy was not supplied and was not assessed. |
 | Independent review | Shared-preset author separately reviewed the central runtime, rollback controls, source policy, tests, complete APM deployment and isolated CI job. No blocking findings remain. All 621 installed file hashes match the lock. |
-| PelicanBench | [PR #255](https://github.com/edithatogo/pelican-bench/pull/255), source `0d07545312cfb299b96bf2f5bc507058e03447b3`: independently accepted `f06add33b598f4262a190f234828dda551db70d7` → `6e8f9a860bcdd6a2c423473c12e745200688c633`. Six adapted bodies are preserved; upstream changes are eleven catalogue URL corrections. All 28 source hashes and six adapter hashes match the reviewed receipt. The [hosted full harness](https://github.com/edithatogo/pelican-bench/actions/runs/49676833121/job/153015346385) passed: 2,519 tests, 12 capability skips, 58 subtests and 92.24% coverage against a 90% gate. Use the PR's current checks for clean-clone and protected reception status. |
+| PelicanBench | [PR #255](https://github.com/edithatogo/pelican-bench/pull/255) merged at `e91ad36bdd826c39e24335df245077fc0a9dbded`: independently accepted `f06add33b598f4262a190f234828dda551db70d7` → `6e8f9a860bcdd6a2c423473c12e745200688c633`. Six adapted bodies are preserved; upstream changes are eleven catalogue URL corrections. All 28 source hashes and six adapter hashes match the reviewed receipt. The [hosted full harness](https://github.com/edithatogo/pelican-bench/actions/runs/49676833121/job/153015346385) passed: 2,519 tests, 12 capability skips, 58 subtests and 92.24% coverage against a 90% gate. Linux and macOS clean-clone checks and their replay comparison passed before protected reception. |
 
 Both complete local runs exercised 2,559 tests on Python 3.15.2. Three unchanged
 offline-DLP Unix-socket controls encounter `PermissionError: Operation not
@@ -77,6 +77,23 @@ The subsequent [issue-lifecycle PR #506](https://github.com/edithatogo/repositor
 landed at `663135b58d4373d4b362e31d4220088a52d4ed5c` before reception. Its accepted
 source and operating gates are also retained. Both reconciliations preserve the
 reviewed skill-update implementation and require fresh checks on the combined head.
+
+The combined checks exposed an older issue-worker test fixture without the now
+required Conductor repository, Git origin and release label. The fixture now
+models those real installation fields; the production provenance guard and
+negative controls are unchanged. Both the contributor and independent integrator
+ran all 58 issue-worker/lifecycle tests successfully on Python 3.15.2.
+
+A hosted concurrent replay test also exposed a real SQLite sidecar-removal race:
+one worker observed a regular journal with zero links during unlink and refused
+the otherwise valid replay. The single-attempt charge remained intact. A bounded
+recheck now handles only that transient regular-sidecar case. Database paths,
+symlinks, hardlinks and persistently unlinked entries retain their refusal checks.
+Deterministic regressions exercise journal, WAL and shared-memory removal plus
+unsafe replacements; the SQL transition, budget and replay contracts are unchanged.
+Independent review accepted the repair; 34 related ledger tests and 300 real
+four-worker repetitions passed. The integrator separately passed all 73 combined
+issue-worker, lifecycle and issue-ledger tests on Python 3.15.2.
 
 PelicanBench's initial full Python stage passed locally. Its subsequent complete
 local harness was terminated with exit 137; that attempt is not recorded as a
