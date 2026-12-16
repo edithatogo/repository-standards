@@ -7,45 +7,387 @@ on:
         description: Built artifact or directory to inventory and attest
         required: true
         type: string
+      contract-path:
+        description: Optional repository-relative path to an assembled F05 v1 release supply-chain contract JSON to verify fail-closed
+        required: false
+        type: string
+        default: ""
+      contract-sha256:
+        description: Expected 64-character lowercase hex SHA-256 digest of contract-path (required when contract-path is provided)
+        required: false
+        type: string
+        default: ""
+      trusted-builder-id:
+        description: Expected trusted builder identity URI for F05 contract verification
+        required: false
+        type: string
+        default: https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml
+      not-before:
+        description: Optional RFC 3339 UTC freshness floor for F05 contract verification (defaults to 24 hours before verification)
+        required: false
+        type: string
+        default: ""
+      standards-ref:
+        description: Optional 40-character commit SHA of edithatogo/repository-standards matching the caller workflow pin
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
-  id-token: write
-  attestations: write
+
+concurrency:
+  group: supply-chain-evidence-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  evidence:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  verify-contract:
+    name: Verify F05 release supply-chain contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      verify-contract: ${{ steps.guard.outputs.verify_contract }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate trigger boundary, inputs, and central workflow identity
+        id: guard
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ARTIFACT_PATH: ${{ inputs.artifact-path }}
+          CONTRACT_PATH: ${{ inputs.contract-path }}
+          CONTRACT_SHA256: ${{ inputs.contract-sha256 }}
+          TRUSTED_BUILDER_ID: ${{ inputs.trusted-builder-id }}
+          STANDARDS_REF: ${{ inputs.standards-ref }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_REF: ${{ github.ref }}
+          CALLER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          LC_ALL=C
+
+          if [[ "$EVENT_NAME" = "pull_request_target" ]]; then
+            echo "Refusing untrusted pull_request_target trigger for supply-chain evidence" >&2
+            exit 2
+          fi
+
+          if [[ -z "$ARTIFACT_PATH" || "$ARTIFACT_PATH" == -* || "$ARTIFACT_PATH" == *$'\n'* || "$ARTIFACT_PATH" == *$'\r'* || "$ARTIFACT_PATH" == *..* ]]; then
+            echo "Invalid artifact-path input" >&2
+            exit 2
+          fi
+
+          if [[ -z "$CONTRACT_PATH" ]]; then
+            if [[ -n "$CONTRACT_SHA256" ]]; then
+              echo "contract-sha256 provided without contract-path" >&2
+              exit 2
+            fi
+            echo "No F05 contract-path supplied; skipping offline contract check (hosted_attestation_verified=false, publish_authorized=false)"
+            printf 'verify_contract=false\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$CONTRACT_PATH" == /* || "$CONTRACT_PATH" == -* || "$CONTRACT_PATH" == *$'\n'* || "$CONTRACT_PATH" == *$'\r'* || "$CONTRACT_PATH" == *..* ]]; then
+            echo "contract-path must be a clean repository-relative path" >&2
+            exit 2
+          fi
+          if [[ ! "$CONTRACT_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "contract-sha256 must be a 64-character lowercase hex SHA-256 digest" >&2
+            exit 2
+          fi
+          if [[ ! "$TRUSTED_BUILDER_ID" =~ ^https://[^[:space:]]{1,512}$ ]]; then
+            echo "trusted-builder-id must be a valid HTTPS URI" >&2
+            exit 2
+          fi
+
+          expected_repo=edithatogo/repository-standards
+          expected_file=.github/workflows/supply-chain-evidence.yml
+          expected_path="${expected_repo}/${expected_file}"
+
+          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]] || { echo "Untrusted workflow repository" >&2; exit 2; }
+          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]] || { echo "Unexpected workflow file path" >&2; exit 2; }
+          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Workflow SHA must be 40 lowercase hex chars" >&2; exit 2; }
+          if [[ -n "$STANDARDS_REF" && "$STANDARDS_REF" != "$WORKFLOW_SHA" ]]; then
+            echo "standards-ref does not match pinned workflow SHA" >&2
+            exit 2
+          fi
+
+          case "$WORKFLOW_REF" in
+            "${expected_path}@${WORKFLOW_SHA}"|"${expected_path}@"|"${expected_path}") ;;
+            "${expected_path}@refs/heads/main")
+              [[ "$CALLER_REPOSITORY" = "$expected_repo" ]] || { echo "Mutable refs/heads/main disallowed for remote callers" >&2; exit 2; }
+              [[ "$CALLER_REF" = refs/heads/main ]] || { echo "Local mutable ref allowed only on refs/heads/main" >&2; exit 2; }
+              [[ "$CALLER_SHA" = "$WORKFLOW_SHA" ]] || { echo "Local workflow SHA mismatch" >&2; exit 2; }
+              ;;
+            *)
+              echo "Workflow must be pinned to an immutable 40-character commit SHA" >&2
+              exit 2
+              ;;
+          esac
+
+          printf 'verify_contract=true\nstandards_sha=%s\n' "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout caller repository without credentials
+        if: steps.guard.outputs.verify_contract == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+          submodules: false
+          path: caller
+
+      - name: Checkout pinned central standards repository without credentials
+        if: steps.guard.outputs.verify_contract == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ steps.guard.outputs.standards_sha }}
+          persist-credentials: false
+          submodules: false
+          path: standards
+
+      - name: Verify checked-out central standards commit identity
+        if: steps.guard.outputs.verify_contract == 'true'
+        shell: bash
+        env:
+          STANDARDS_SHA: ${{ steps.guard.outputs.standards_sha }}
+        run: |
+          set -euo pipefail
+          LC_ALL=C
+          [[ "${#STANDARDS_SHA}" -eq 40 && "$STANDARDS_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          test "$(git --no-replace-objects -C standards rev-parse --verify HEAD^{commit})" = "$STANDARDS_SHA"
+          test -z "$(git --no-replace-objects -C standards status --porcelain --untracked-files=all)"
+
+      - name: Set up Python
+        if: steps.guard.outputs.verify_contract == 'true'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.2"
+
+      - name: Prepare private copied Python interpreter
+        if: steps.guard.outputs.verify_contract == 'true'
+        shell: bash
+        run: python -I -S -B standards/scripts/prepare_ci_python.py --with-pip
+
+      - name: Install hash-verified contract schema tooling
+        if: steps.guard.outputs.verify_contract == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r standards/tooling/estate-evidence-requirements.txt
+
+      - name: Verify F05 release supply-chain contract (offline fail-closed)
+        if: steps.guard.outputs.verify_contract == 'true'
+        shell: bash
+        env:
+          CONTRACT_PATH: ${{ inputs.contract-path }}
+          CONTRACT_SHA256: ${{ inputs.contract-sha256 }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
+          TRUSTED_BUILDER_ID: ${{ inputs.trusted-builder-id }}
+          NOT_BEFORE: ${{ inputs.not-before }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -W error - <<'PY'
+          import datetime as dt
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          event_name = os.environ.get("EVENT_NAME", "")
+          if event_name == "pull_request_target":
+              raise SystemExit("Refusing untrusted pull_request_target event")
+
+          caller_root = (Path.cwd() / "caller").resolve()
+          standards_root = (Path.cwd() / "standards").resolve()
+          verifier = standards_root / "scripts" / "release_supply_chain.py"
+          if verifier.is_symlink() or not verifier.is_file():
+              raise SystemExit("Pinned release_supply_chain.py verifier is unavailable")
+
+          raw_rel = os.environ.get("CONTRACT_PATH", "")
+          rel = Path(raw_rel)
+          if not raw_rel or rel.is_absolute() or ".." in rel.parts or raw_rel.startswith("-"):
+              raise SystemExit("Invalid repository-relative contract-path")
+
+          # Reject any symlink component inside caller checkout before reading.
+          cursor = caller_root
+          for part in rel.parts:
+              cursor = cursor / part
+              if cursor.is_symlink():
+                  raise SystemExit("Symlinked contract-path is rejected")
+          contract_file = cursor.resolve()
+          if not contract_file.is_relative_to(caller_root) or not contract_file.is_file():
+              raise SystemExit("Contract file missing or escapes caller repository")
+
+          expected_sha = os.environ.get("CONTRACT_SHA256", "")
+          expected_repo = os.environ.get("EXPECTED_REPOSITORY", "")
+          expected_source_sha = os.environ.get("EXPECTED_SOURCE_SHA", "")
+          trusted_builder = os.environ.get("TRUSTED_BUILDER_ID", "")
+          not_before = os.environ.get("NOT_BEFORE", "").strip()
+          if not not_before:
+              not_before = (dt.datetime.now(dt.UTC) - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+          env = {
+              **os.environ,
+              "PYTHONPATH": os.pathsep.join(
+                  [str(standards_root / "scripts"), *(p for p in [os.environ.get("PYTHONPATH")] if p)]
+              ),
+          }
+
+          # Offline contract verification NEVER passes --hosted-attestation-verified,
+          # never fabricates SLSA-level claims, and never authorizes publication.
+          proc = subprocess.run(
+              [
+                  sys.executable,
+                  "-W",
+                  "error",
+                  str(verifier),
+                  "verify",
+                  str(contract_file),
+                  "--sha256",
+                  expected_sha,
+                  "--repository",
+                  expected_repo,
+                  "--source-uri",
+                  f"https://github.com/{expected_repo}",
+                  "--source-sha",
+                  expected_source_sha,
+                  "--trusted-builder",
+                  trusted_builder,
+                  "--not-before",
+                  not_before,
+              ],
+              env=env,
+              capture_output=True,
+              text=True,
+              check=False,
+              timeout=60,
+          )
+
+          try:
+              verdict = json.loads(proc.stdout)
+          except ValueError as exc:
+              raise SystemExit(f"Contract verifier returned non-JSON output (rc={proc.returncode})") from exc
+
+          if proc.returncode != 1:
+              reason = verdict.get("reason", verdict.get("status", "unexpected_exit"))
+              raise SystemExit(f"F05 contract verification failed closed (rc={proc.returncode}, reason={reason})")
+
+          required_checks = {
+              "mode_offline": verdict.get("mode") == "offline_contract_only",
+              "status_held": verdict.get("status") == "held",
+              "no_hosted_attestation": verdict.get("hosted_attestation_verified") is False,
+              "no_publish_authority": verdict.get("publish_authorized") is False,
+              "no_write_authority": verdict.get("write_authorized") is False,
+              "no_slsa_level_claim": verdict.get("slsa_level_claim") == "none",
+              "actions_sha_pinned": verdict.get("all_actions_sha_pinned") is True,
+              "audit_not_blocked": verdict.get("audit_outcome") not in ("blocked", "error"),
+              "open_hosted_gates_recorded": bool(verdict.get("hosted_gates_open")),
+          }
+          failed = [name for name, ok in required_checks.items() if not ok]
+          if failed:
+              raise SystemExit(f"F05 contract failed offline gate invariants: {','.join(failed)}")
+
+          receipt = {
+              "schema_version": 1,
+              "workflow": ".github/workflows/supply-chain-evidence.yml",
+              "verifier": "scripts/release_supply_chain.py",
+              "mode": "offline_contract_only",
+              "status": verdict["status"],
+              "contract_sha256": verdict["contract_sha256"],
+              "repository": verdict["repository"],
+              "release_tag": verdict["release_tag"],
+              "archetype": verdict["archetype"],
+              "audit_outcome": verdict["audit_outcome"],
+              "reproducibility_status": verdict["reproducibility_status"],
+              "all_actions_sha_pinned": verdict["all_actions_sha_pinned"],
+              "slsa_level_claim": verdict["slsa_level_claim"],
+              "hosted_attestation_verified": False,
+              "publish_authorized": False,
+              "write_authorized": False,
+              "hosted_gates_open": verdict["hosted_gates_open"],
+              "claim_boundary": (
+                  "offline F05 contract and digest consistency only; "
+                  "not live Sigstore/OIDC attestation or consumer release acceptance"
+              ),
+          }
+          out_path = Path(os.environ["RUNNER_TEMP"]) / "f05-contract-verification.json"
+          out_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, indent=2, sort_keys=True))
+          PY
+
+      - name: Upload F05 contract verification receipt
+        if: steps.guard.outputs.verify_contract == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: supply-chain-contract-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/f05-contract-verification.json
+          if-no-files-found: error
+          retention-days: 90
+
+  evidence:
+    name: Generate SBOMs and build provenance attestation
+    needs: verify-contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout caller repository without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ inputs.artifact-path }}
           format: spdx-json
           output-file: sbom.spdx.json
-      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: ${{ inputs.artifact-path }}
           format: cyclonedx-json
           output-file: sbom.cyclonedx.json
+
       - name: Generate checksums
+        shell: bash
         run: sha256sum sbom.spdx.json sbom.cyclonedx.json > CHECKSUMS.sha256
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ inputs.artifact-path }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+
+      - name: Upload supply-chain evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: supply-chain-evidence-${{ github.run_id }}
+          name: supply-chain-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             sbom.spdx.json
             sbom.cyclonedx.json
             CHECKSUMS.sha256
+          if-no-files-found: error
           retention-days: 90

@@ -18,7 +18,7 @@ For every numbered increment: define fixtures and negative controls, demonstrate
 - `docs/release-supply-chain-standard.md`
 - `conductor/tracks/frontier_05_release_supplychain_20261113/`
 
-Deferred workflow-wiring follow-up (owned separately to avoid overlapping writers):
+Workflow-wiring increment (reconciled):
 - `.github/workflows/supply-chain-evidence.yml`
 - `managed-files/templates/slsa-verification.yml`
 - `docs/assurance-scorecards.md`
@@ -26,13 +26,13 @@ Deferred workflow-wiring follow-up (owned separately to avoid overlapping writer
 ## Release gate
 Canary verifier rejects mismatched provenance/artifacts; publication stays separate from validation; evidence bound to exact source and output digest; no unsupported SLSA-level claims.
 
-## Acceptance checkpoint — 2026-12-15 (local contract and verifier increment)
+## Acceptance checkpoint — 2026-12-16 (local contract, verifier, and workflow-wiring increments)
 
 - [x] Define versioned v1 publication and release supply-chain contract (`schemas/release-supply-chain-v1.schema.json`) covering source SHA, immutable toolchain, CycloneDX/SPDX/Syft SBOM, Grype audit, provenance envelope, reproducibility accounting, publication separation, pinned action monitoring, and rollback instructions across all six archetypes (`python_wheel`, `rust_crate`, `node_package`, `container_image`, `data_release`, `documentation`).
 - [x] Implement offline evidence assembler and fail-closed contract verifier (`scripts/release_supply_chain.py`) reusing `grype_scan.py`, `released_sbom.py`, `attested_evidence.py`, `verify_receipt.py`, and `action_dependency_update.py`.
 - [x] Add TDD fixture and adversarial negative-control suite (`tests/test_release_supply_chain.py`, `tests/fixtures/release-supply-chain-v1.json`) proving rejection of artifact substitution, wrong source URI/digest, mismatched builder ID, unsigned/tampered provenance, expired/revoked signing trust, unsupported offline SLSA-level claims, undocumented build nondeterminism, untrusted PR publication, missing explicit release/DOI authorization, mutable toolchain refs, and spoofed audit outcomes.
 - [x] Document central contract, reuse boundaries, and deferred workflow wiring (`docs/release-supply-chain-standard.md`).
-- [ ] Wire `scripts/release_supply_chain.py` into `.github/workflows/supply-chain-evidence.yml` and reconcile `managed-files/templates/slsa-verification.yml` under workflow-owning review.
+- [x] Wire `scripts/release_supply_chain.py` into `.github/workflows/supply-chain-evidence.yml` and reconcile `managed-files/templates/slsa-verification.yml` under workflow-owning review (with `docs/assurance-scorecards.md` and executable workflow/template negative-control tests in `tests/test_release_supply_chain.py`).
 - [ ] Run full hosted policy suite and independent code/security review on the exact receiving commit.
 - [ ] Execute live canary release tag/build and hosted Sigstore/OIDC attestation verification (`gh attestation verify` / `slsa-verifier`) against actual release artifacts.
 - [ ] Execute hosted Grype release-SBOM rescan (`grype-release-rescan.yml`) on a published immutable release SBOM asset.
