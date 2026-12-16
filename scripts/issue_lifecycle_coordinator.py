@@ -154,8 +154,17 @@ def _summary(report, record, outcome, reason):
     return result
 
 
+def _admit_execution(config, item, policy, max_cycle_seconds):
+    """Check a new execution's host budget before reserving or charging work."""
+    _require(policy["execution_enabled"], "execution_disabled")
+    if max_cycle_seconds is not None:
+        native = cycle.load_config(Path(config["candidate_root"]), item["execution"]["config_path"])
+        _require(cycle._digest(native) == item["execution"]["config_digest"], "cycle_configuration_changed")
+        _require(native["limits"]["max_seconds"] <= max_cycle_seconds, "cycle_exceeds_host_budget")
+
+
 def coordinate(config_path, *, root=ROOT, expected_issue=None, forbidden_roots=(),
-               get=None, patch=None, now=None, adapter=None, check_runner=None):
+               max_cycle_seconds=None, get=None, patch=None, now=None, adapter=None, check_runner=None):
     """Perform bounded state-directed continuation; never publish or replay work."""
     report = {"schema_version": 1, "outcome": "held", "reason": "coordinator_unavailable",
               "repository_id": None, "issue_id": None, "issue_number": None, "state": None,
@@ -163,6 +172,7 @@ def coordinate(config_path, *, root=ROOT, expected_issue=None, forbidden_roots=(
               "closure_request_attempted": False, "completion_verified": False, "retired": False}
     record, config, item = None, None, None
     try:
+        _require(max_cycle_seconds is None or lifecycle.positive(max_cycle_seconds), "invalid_cycle_time_budget")
         config, item, policy = load_configuration(config_path, root)
         _require(expected_issue is None or lifecycle.positive(expected_issue)
                  and expected_issue == config["issue_number"], "selected_issue_mismatch")
@@ -202,7 +212,7 @@ def coordinate(config_path, *, root=ROOT, expected_issue=None, forbidden_roots=(
         found = ledger.get_issue(config["database"], repository_id=item["repository_id"], issue_id=item["issue_id"])
         _require(found["outcome"] in ("found", "not_found"), "issue_ledger_unavailable")
         if found["outcome"] == "not_found":
-            _require(policy["execution_enabled"], "execution_disabled")
+            _admit_execution(config, item, policy, max_cycle_seconds)
             _require(lifecycle.same_version(item["snapshot"], snapshot), "enrolled_issue_changed")
             original = {key: deepcopy(value) for key, value in item.items() if key != "execution"}
             original["schema_version"] = 1
@@ -223,7 +233,7 @@ def coordinate(config_path, *, root=ROOT, expected_issue=None, forbidden_roots=(
                          candidate_conflicts=lambda selected: github.conflicting_candidates(get, policy, selected),
                          now=lambda: _now(now))
         if record["state"] == "ready":
-            _require(policy["execution_enabled"], "execution_disabled")
+            _admit_execution(config, item, policy, max_cycle_seconds)
             report["execution_attempted"] = True
             result = bridge.execute_cycle(config["candidate_root"], config["database"], record,
                                           policy, config["cycle_state"], adapter=adapter,

@@ -72,7 +72,7 @@ class IssueWorkflowTests(unittest.TestCase):
     def write_event(self):
         self.event.write_text(json.dumps(self.payload))
 
-    def enroll_native_fixture(self, *, execution_enabled=True):
+    def enroll_native_fixture(self, *, execution_enabled=True, max_seconds=120):
         import issue_lifecycle as lifecycle
         import issue_lifecycle_cycle as bridge
         from test_conductor_cycle import CycleTests
@@ -89,6 +89,7 @@ class IssueWorkflowTests(unittest.TestCase):
         executable.write_text('#!/bin/sh\nexit 97\n')
         executable.chmod(0o755)
         native.config['runtime']['command'] = [str(executable)]
+        native.config['limits']['max_seconds'] = max_seconds
         native.save_config()
         native.checkpoint()
         policy = {**deepcopy(POLICY), 'execution_enabled': execution_enabled, 'closure_enabled': True}
@@ -301,13 +302,14 @@ class IssueWorkflowTests(unittest.TestCase):
         self.assertEqual(second['outcome'], first['outcome'])
         self.assertEqual(calls[0], calls[1])
         self.assertEqual(calls[0]['config_path'], self.config)
+        self.assertEqual(calls[0]['max_cycle_seconds'], 3000)
 
     def test_real_coordinator_keeps_ledger_and_attempts_across_jobs(self):
         from functools import partial
         from issue_lifecycle_coordinator import coordinate
         from remediation_ledger import get_issue
         from test_issue_lifecycle import NOW
-        native, config, item, get, write, adapter, _ = self.enroll_native_fixture()
+        native, config, item, get, write, adapter, _ = self.enroll_native_fixture(max_seconds=3000)
         coordinator = partial(coordinate, get=get, patch=write, now=NOW, adapter=adapter)
         first = workflow.run({**self.env, 'GITHUB_RUN_ID': '1'}, self.tooling, coordinator=coordinator)
         self.assertEqual(first['outcome'], 'awaiting_publisher', first)
@@ -326,6 +328,71 @@ class IssueWorkflowTests(unittest.TestCase):
                            issue_id=item['issue_id'])['record']
         self.assertEqual((record['state'], record['attempts']), ('awaiting_pr', 1))
         self.assertIn('- [ ] Document the capability', (native.track / 'plan.md').read_text())
+
+    def test_workflow_rejects_oversized_cycle_before_claim_or_attempt(self):
+        from functools import partial
+        import issue_lifecycle as lifecycle
+        from issue_lifecycle_coordinator import coordinate
+        from remediation_ledger import get_issue
+        from test_issue_lifecycle import NOW
+        native, config, item, get, write, adapter, _ = self.enroll_native_fixture(max_seconds=3001)
+        coordinator = partial(coordinate, get=get, patch=write, now=NOW, adapter=adapter)
+        database, state = Path(config['database']), Path(config['cycle_state'])
+        head, plan = native.git('rev-parse', 'HEAD'), (native.track / 'plan.md').read_bytes()
+        config_bytes = self.config.read_bytes()
+        first = workflow.run(self.env, self.tooling, coordinator=coordinator)
+        self.assertEqual(first['outcome'], 'held', first)
+        self.assertEqual(first['reason'], 'coordinator_held')
+        self.assertFalse(first['execution_attempted'])
+        self.assertFalse(first['closure_request_attempted'])
+        self.assertFalse(database.exists())
+        self.assertFalse(state.exists())
+        self.assertEqual(adapter.calls, [])
+
+        policy = json.loads((self.tooling / lifecycle.POLICY_PATH).read_bytes())
+        reserved = lifecycle.claim(database, item, policy, claimant=config['claimant'], now=NOW)
+        self.assertEqual(reserved['outcome'], 'reserved', reserved)
+        before = get_issue(database, repository_id=workflow.REPOSITORY_ID,
+                           issue_id=item['issue_id'])['record']
+        self.assertEqual((before['state'], before['attempts']), ('ready', 0))
+        saved_database = database.read_bytes()
+        second = workflow.run(self.env, self.tooling, coordinator=coordinator)
+        self.assertEqual(second['outcome'], 'held', second)
+        self.assertFalse(second['execution_attempted'])
+        self.assertFalse(second['closure_request_attempted'])
+        self.assertEqual(get_issue(database, repository_id=workflow.REPOSITORY_ID,
+                                   issue_id=item['issue_id'])['record'], before)
+        self.assertEqual(database.read_bytes(), saved_database)
+        self.assertFalse(state.exists())
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(self.config.read_bytes(), config_bytes)
+        self.assertEqual(native.git('rev-parse', 'HEAD'), head)
+        self.assertEqual((native.track / 'plan.md').read_bytes(), plan)
+
+    def test_workflow_preserves_completed_large_budget_history(self):
+        from functools import partial
+        from issue_lifecycle_coordinator import coordinate
+        from remediation_ledger import get_issue
+        from test_issue_lifecycle import NOW
+        _, config, item, get, write, adapter, _ = self.enroll_native_fixture(max_seconds=10800)
+        coordinator = partial(coordinate, get=get, patch=write, now=NOW, adapter=adapter)
+        # A non-Actions host can have completed a larger, independently bounded unit.
+        accepted = coordinator(config_path=self.config, root=self.tooling)
+        self.assertEqual(accepted['outcome'], 'awaiting_publisher', accepted)
+        database = Path(config['database'])
+        before = get_issue(database, repository_id=workflow.REPOSITORY_ID,
+                           issue_id=item['issue_id'])['record']
+        saved_database, calls = database.read_bytes(), deepcopy(adapter.calls)
+        with patch('issue_lifecycle_cycle.execute_cycle', side_effect=AssertionError('unexpected execution')):
+            with patch.object(adapter, 'run', side_effect=AssertionError('unexpected agent dispatch')):
+                observed = workflow.run(self.env, self.tooling, coordinator=coordinator)
+        self.assertEqual(observed['outcome'], 'awaiting_publisher', observed)
+        self.assertFalse(observed['execution_attempted'])
+        self.assertFalse(observed['closure_request_attempted'])
+        self.assertEqual(get_issue(database, repository_id=workflow.REPOSITORY_ID,
+                                   issue_id=item['issue_id'])['record'], before)
+        self.assertEqual(database.read_bytes(), saved_database)
+        self.assertEqual(adapter.calls, calls)
 
     def test_real_coordinator_honors_committed_disabled_policy(self):
         from functools import partial
@@ -372,8 +439,9 @@ class IssueWorkflowTests(unittest.TestCase):
         wrapper = scripts / 'issue_lifecycle_workflow.py'
         wrapper.write_bytes(Path(workflow.__file__).read_bytes())
         (scripts / 'issue_lifecycle_coordinator.py').write_text(
-            'def coordinate(config_path, *, root, expected_issue, forbidden_roots):\n'
+            'def coordinate(config_path, *, root, expected_issue, forbidden_roots, max_cycle_seconds):\n'
             '    assert expected_issue == 123\n'
+            '    assert max_cycle_seconds == 3000\n'
             '    assert len(forbidden_roots) == 2\n'
             '    assert config_path.is_file()\n'
             f'    return {self.summary!r}\n')

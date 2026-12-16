@@ -24,6 +24,7 @@ REPOSITORY = 'edithatogo/repository-standards'
 REPOSITORY_ID = 1318044577
 QUALIFIED_PYTHON = (3, 15, 2)
 MAX_EVENT_BYTES = 1024 * 1024
+MAX_CYCLE_SECONDS = 3000  # Retain five minutes within the 55-minute Actions job.
 OUTCOME_REASONS = {
     'held': 'coordinator_held',
     'awaiting_publisher': 'candidate_awaiting_existing_writer',
@@ -220,7 +221,7 @@ def run(env=None, tooling_root=ROOT, *, coordinator=None):
                 sys.path.insert(0, str(scripts))
                 from issue_lifecycle_coordinator import coordinate
                 coordinator = coordinate
-            result = coordinator(**request)
+            result = coordinator(**request, max_cycle_seconds=MAX_CYCLE_SECONDS)
         return public_summary(result)
     except Exception:
         # Private provider/configuration details never become Actions output.

@@ -294,6 +294,11 @@ the worker isolated from the coordinator ledger, credentials and other checkouts
 The runner's disposable Actions workspace and temporary directory are not
 persistent state. Do not recover the ledger from uploaded Actions artifacts.
 
+For Actions execution, the native cycle's `limits.max_seconds` must be at most
+`3000`, leaving a five-minute margin within the 55-minute job. A larger budget
+is rejected before claiming or dispatching new work. Retained completion and
+closure evidence can still be reconciled without another execution.
+
 Prepare one version-2 work item with the commands above, then create a private
 mode-0600 enrollment file under an owner-only persistent directory. For example:
 
