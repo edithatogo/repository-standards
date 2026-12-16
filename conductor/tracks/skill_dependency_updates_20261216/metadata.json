@@ -1,7 +1,7 @@
 {
   "track_id": "skill_dependency_updates_20261216",
   "title": "Versioned agent skill updates",
-  "status": "completed",
+  "status": "in_progress",
   "created_at": "2026-12-16",
   "updated_at": "2026-12-16",
   "type": "feature",
@@ -11,7 +11,7 @@
     "template_consolidation_20261212",
     "conductor_cycle_20261216"
   ],
-  "implementation_complete": true,
+  "implementation_complete": false,
   "completion_scope": "source implementation and qualification; protected reception is recorded by the linked PRs",
   "receiving_prs": [
     "https://github.com/edithatogo/renovate-config/pull/17",
@@ -19,5 +19,5 @@
     "https://github.com/edithatogo/pelican-bench/pull/255"
   ],
   "estate_rollout": "not_in_scope",
-  "operational_observation": "first native APM update from the executing Renovate service remains to be observed"
+  "operational_observation": "executing Renovate detects both APM source pins and the available CLI/tool update; first source-pin update PR remains unobserved"
 }
