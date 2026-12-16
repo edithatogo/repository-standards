@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: criticality-score-${{ inputs.repository || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   score:
     runs-on: ubuntu-latest
