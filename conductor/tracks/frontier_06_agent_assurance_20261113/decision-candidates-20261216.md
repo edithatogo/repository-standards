@@ -73,3 +73,87 @@ was invoked.
 
 Rollback consists of reverting this coherent catalogue/queue increment and its
 matching producer pins. Historical trials and existing role gates are unaffected.
+
+## Offline native maintenance adapter — 16 December 2026
+
+The next F06/#192 increment makes these candidates usable with the existing
+maintenance experiment through `scripts/decision_candidate_trial.py`.
+It reuses the frozen 16-case fixture and both normal/reversed option orders from
+`decision_native_batch`, with the existing split-level probability, Brier,
+threshold and order-sensitivity evaluators. Each candidate has 32 ordered
+requests. The two arms are option orders of the same candidate, not a new
+incumbent comparison or independent reference set.
+
+The protocol is `tests/fixtures/native-maintenance-trial-v1.protocol.json`,
+SHA-256 `dfee0266956019b0efa643b092aa361c6f7221f0eb68f509fda08d6d7c4e08e3`.
+It freezes the existing question, criteria orders, fixture identity and declared
+denominator. Candidate/checkpoint identities come from the three existing
+catalogue seeds. The shared package at models_lang commit
+`ae72bcc2c39e2ea91319af5b11e29d69547ec987` owns native choice/noul/score parsing
+and transport. This consumer's frozen question is a binary native choice;
+it does not reinterpret another primitive as eligibility.
+
+Saved evaluation rebuilds the expected bundle, verifies its actual file hash
+and validates the complete ordered run ledger through that shared contract.
+Every error remains recorded and counted as invalid evidence in the existing
+probability diagnostic; it cannot enter a successful-response denominator.
+The frozen eligible denominators remain eight cases per split and order.
+The evaluator retains probability vectors, separate provider confidence and
+reported usage counters. Native output counters need not be zero and are not
+interpreted as generated prose. The PPM projection retains the existing
+round-half-even evaluation convention; no probability renormalization occurs.
+
+This path never calls transport or loads a model. It reports zero new requests,
+preserves the saved source execution mode separately and cannot score preflight
+as model measurements. A saved response does not attest loaded weights:
+`executed_checkpoint_revision` stays null. Existing Liquid-only APIs, CPU probe,
+hosted accounting, catalogue holds and role-admission policy remain separate.
+No independent labels, calibrated correctness, admission, promotion or writer
+authority follows from software validation or synthetic response fixtures.
+
+### Use with saved evidence
+
+Install the source-pinned shared contract using the README development command.
+The policy CI lane installs the same reviewed source without resolving additional
+dependencies, then runs these tests within its existing full suite.
+The isolated preflight explicitly permits this source-pinned first-party package;
+its import guard still rejects unapproved dependencies. The held integration-model
+job keeps its original three-module validation and unconditional model hold;
+only the full policy suite needs the native-contract source preparation.
+
+```sh
+.venv/bin/python scripts/decision_candidate_trial.py \
+  --export-model baselabs/elephant-1 --output /tmp/elephant-maintenance.bundle.json
+.venv/bin/python -m models_lang_decisions.runner \
+  --bundle /tmp/elephant-maintenance.bundle.json \
+  --output /tmp/elephant-maintenance.preflight.json
+```
+
+Repeat export with the Mammoth or Nemotron checkpoint ID for its own bundle.
+The shared recorder owns saved-response replay and separately admitted execution.
+After it has produced a complete response ledger for these exact bundle bytes:
+
+```sh
+.venv/bin/python scripts/decision_candidate_trial.py \
+  --bundle /tmp/elephant-maintenance.bundle.json \
+  --evaluate-run /tmp/elephant-maintenance.run.json \
+  --output /tmp/elephant-maintenance.evaluation.json
+```
+
+Output paths must be new; frozen bundles and reports are never overwritten.
+The initial missing-adapter regression failed before implementation, then all
+eight new adapter tests and 13 existing native boundary tests passed on Python
+3.15.2. A transitive import-guard regression failed before that dependency was
+declared, then all 23 preflight tests passed. The first full unittest run executed
+3,085 tests with 69 skips: 31 failure subcases exposed the held-workflow setup
+comparison, which was corrected without changing that workflow; its 11 focused
+tests then passed. Two failures and one error came from this executor denying
+Unix-domain socket creation (`EPERM`) in the existing offline-DLP socket tests.
+Those tests and their requirements were retained. Conductor installation/context
+and diff checks passed. After the fixes, the canonical full policy runner
+executed 3,087 tests in 251 modules: 250 modules passed, with only those same two
+socket failures and one socket error remaining; there were 69 skips, zero crashes
+and zero timeouts. Changed-only preflight passed all five checks, including all
+three changed test modules under the isolated import guard. Exact-head hosted
+acceptance remains required for this increment. No inference, weight download,
+paid request or credential access was used for these tests.

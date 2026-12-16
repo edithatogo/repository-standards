@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "protocol_id": "repository-standards-maintenance-native-v1",
+  "fixture_path": "tests/fixtures/decision-maintenance-v1.json",
+  "fixture_sha256": "3926b4c6695f326f1b809ef993fc88af1154d5bd4fdae6f1ba3c49de414c7257",
+  "data_class": "synthetic",
+  "label_origin": "author_constructed_not_independently_adjudicated",
+  "orders": [
+    "normal",
+    "reversed"
+  ],
+  "cases_per_order": 16,
+  "questions_by_order": {
+    "normal": {
+      "eligibility": {
+        "type": "choice",
+        "instructions": "Under the supplied rule, is the proposed advisory action eligible?",
+        "criteria": {
+          "eligible": "The proposed advisory action meets the supplied rule.",
+          "ineligible": "The proposed advisory action does not meet the supplied rule."
+        }
+      }
+    },
+    "reversed": {
+      "eligibility": {
+        "type": "choice",
+        "instructions": "Under the supplied rule, is the proposed advisory action eligible?",
+        "criteria": {
+          "ineligible": "The proposed advisory action does not meet the supplied rule.",
+          "eligible": "The proposed advisory action meets the supplied rule."
+        }
+      }
+    }
+  },
+  "comparison": "normal_and_reversed_options_of_one_candidate",
+  "probability_projection": "eligible_probability_ppm_round_half_even",
+  "provider_confidence_is_correctness_probability": false,
+  "qualification_status": "unqualified",
+  "inference_authorized": false,
+  "promotion_authorized": false,
+  "write_authorized": false
+}
