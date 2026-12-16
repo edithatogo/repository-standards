@@ -6,16 +6,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Reconciliation, CI checkpoint, selected issue or native security observation'
+        description: 'Reconciliation, CI checkpoint, selected issue observation/execution or security observation'
         type: choice
-        options: [reconcile, public_ci_continuation, issue_observe, security_observe]
+        options: [reconcile, public_ci_continuation, issue_observe, issue_execute, security_observe]
         default: reconcile
       expected_queue_head:
         description: 'Exact existing queue head; required only for continuation qualification'
         type: string
         default: ''
       issue_number:
-        description: 'Selected central issue; required only for issue_observe'
+        description: 'Required for issue_observe; optional matching enrolled issue for issue_execute'
         type: string
         default: ''
   push:
@@ -31,7 +31,10 @@ on:
       - 'scripts/maintenance_track_patch.py'
       - 'scripts/issue_lifecycle.py'
       - 'scripts/issue_lifecycle_github.py'
+      - 'scripts/issue_lifecycle_coordinator.py'
+      - 'scripts/issue_lifecycle_workflow.py'
       - 'profiles/issue-lifecycle.json'
+      - 'profiles/issue-lifecycle-acceptance.json'
       - 'scripts/security_alerts.py'
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-criteria.json'
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-acceptance.md'
@@ -48,7 +51,7 @@ jobs:
   public-estate:
     if: >-
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
-      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'security_observe'
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -83,7 +86,7 @@ jobs:
   completion:
     if: >-
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
-      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'security_observe'
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -121,7 +124,7 @@ jobs:
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' &&
-      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'security_observe' &&
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' &&
       github.run_attempt == 1 &&
       vars.MAINTENANCE_COMPLETION_RECEIPTS_ENABLED == 'true'
     runs-on: ubuntu-24.04
@@ -189,6 +192,39 @@ jobs:
           path: ${{ runner.temp }}/issue-observation.json
           if-no-files-found: error
           retention-days: 30
+
+  issue-execute:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      vars.ISSUE_LIFECYCLE_ENABLED == 'true' && vars.ISSUE_LIFECYCLE_CONFIG_PATH != '' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.mode == 'issue_execute'))
+    runs-on: [self-hosted, linux, conductor-cycle]
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: write # Existing verifier permits only the enrolled issue's completed closure.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .issue-tooling
+          submodules: true
+          persist-credentials: false
+      - name: Continue the enrolled issue from private durable state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_LIFECYCLE_ENABLED: ${{ vars.ISSUE_LIFECYCLE_ENABLED }}
+          ISSUE_LIFECYCLE_CONFIG_PATH: ${{ vars.ISSUE_LIFECYCLE_CONFIG_PATH }}
+          ISSUE_LIFECYCLE_MODE: ${{ inputs.mode }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          ISSUE_LIFECYCLE_EXPECTED_STANDARDS_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3.15 -I -B .issue-tooling/scripts/issue_lifecycle_workflow.py
 
   security-observe:
     if: >-

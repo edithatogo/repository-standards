@@ -121,6 +121,13 @@ class ClosureTests(unittest.TestCase):
             bind_candidate(self.provider.get, ENABLED, self.database, self.record, 284, now=NOW)
         self.assertEqual(self.current()["state"], "awaiting_pr")
 
+    def test_legacy_patch_candidate_cannot_opt_into_received_binding(self):
+        with self.assertRaisesRegex(LifecycleError, "invalid_candidate"):
+            bind_candidate(self.provider.get, ENABLED, self.database, self.record, 284,
+                           now=NOW, allow_merged_native=True)
+        self.assertEqual(self.current()["state"], "awaiting_pr")
+        self.assertEqual(self.provider.writes, [])
+
     def test_native_evidence_allows_exact_single_close_and_readback(self):
         self.received()
         result = self.close()
@@ -425,6 +432,86 @@ class CycleCandidateBindingTests(unittest.TestCase):
             bind_candidate(self.provider.get, ENABLED, self.database, record, 284, now=NOW)
         current = get_issue(self.database, repository_id=POLICY['repository_id'], issue_id=123)
         self.assertEqual(current['record']['state'], 'awaiting_pr')
+
+    def test_received_native_candidate_requires_opt_in_and_preserves_provenance(self):
+        record = self.ready()
+        self.provider.pr.update(state='closed', merged=True, merge_commit_sha=MERGE)
+        with self.assertRaisesRegex(LifecycleError, 'invalid_candidate'):
+            bind_candidate(self.provider.get, ENABLED, self.database, record, 284, now=NOW)
+        result = bind_candidate(self.provider.get, ENABLED, self.database, record, 284,
+                                now=NOW, allow_merged_native=True)
+        self.assertEqual(result['record']['state'], 'awaiting_receiving')
+        self.assertEqual(result['record']['attempts'], 1)
+        receipt = result['record']['receipt']
+        for key in ('executor', 'work_item_sha256', 'cycle_binding_sha256',
+                    'candidate_head', 'candidate_tree'):
+            self.assertEqual(receipt[key], record['receipt'][key])
+        self.assertEqual(receipt['event'], 'received_candidate_bound')
+        self.assertEqual(receipt['observed_merge_sha'], MERGE)
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(result['close_authorized'])
+        self.assertEqual(self.provider.writes, [])
+
+    def test_received_binding_rejects_incomplete_merge_or_foreign_identity(self):
+        record = self.ready()
+        original = copy.deepcopy(self.provider.pr)
+        for case in ('unmerged', 'missing_merge', 'malformed_merge', 'wrong_head_repo',
+                     'wrong_base_repo', 'wrong_base'):
+            with self.subTest(case=case):
+                self.provider.pr = copy.deepcopy(original)
+                self.provider.pr.update(state='closed', merged=True, merge_commit_sha=MERGE)
+                if case == 'unmerged':
+                    self.provider.pr['merged'] = False
+                elif case == 'missing_merge':
+                    self.provider.pr['merge_commit_sha'] = None
+                elif case == 'malformed_merge':
+                    self.provider.pr['merge_commit_sha'] = 'not-a-commit'
+                elif case == 'wrong_head_repo':
+                    self.provider.pr['head']['repo']['id'] += 1
+                elif case == 'wrong_base_repo':
+                    self.provider.pr['base']['repo']['id'] += 1
+                else:
+                    self.provider.pr['base']['ref'] = 'another-branch'
+                with self.assertRaisesRegex(LifecycleError, 'invalid_candidate'):
+                    bind_candidate(self.provider.get, ENABLED, self.database, record, 284,
+                                   now=NOW, allow_merged_native=True)
+                current = get_issue(self.database, repository_id=POLICY['repository_id'], issue_id=123)
+                self.assertEqual(current['record']['state'], 'awaiting_pr')
+        self.assertEqual(self.provider.writes, [])
+
+    def test_received_binding_keeps_exact_native_head_and_tree_requirement(self):
+        self.provider.pr.update(state='closed', merged=True, merge_commit_sha=MERGE)
+        for field, reason in (('candidate_head', 'candidate_head_mismatch'),
+                              ('candidate_tree', 'candidate_tree_mismatch')):
+            with self.subTest(field=field):
+                self.database = self.fixture.directory / (field + '.sqlite')
+                record = self.ready(**{field: 'd' * 40})
+                with self.assertRaisesRegex(LifecycleError, reason):
+                    bind_candidate(self.provider.get, ENABLED, self.database, record, 284,
+                                   now=NOW, allow_merged_native=True)
+                current = get_issue(self.database, repository_id=POLICY['repository_id'], issue_id=123)
+                self.assertEqual(current['record']['state'], 'awaiting_pr')
+        self.assertEqual(self.provider.writes, [])
+
+    def test_received_binding_holds_when_candidate_changes_during_readback(self):
+        record = self.ready()
+        self.provider.pr.update(state='closed', merged=True, merge_commit_sha=MERGE)
+        reads = 0
+
+        def changing(path):
+            nonlocal reads
+            if path == ROOT + '/pulls/284':
+                reads += 1
+                if reads == 2:
+                    self.provider.pr['head']['sha'] = 'd' * 40
+            return self.provider.get(path)
+
+        with self.assertRaisesRegex(LifecycleError, 'candidate_changed'):
+            bind_candidate(changing, ENABLED, self.database, record, 284,
+                           now=NOW, allow_merged_native=True)
+        current = get_issue(self.database, repository_id=POLICY['repository_id'], issue_id=123)
+        self.assertEqual(current['record']['state'], 'awaiting_pr')
+        self.assertEqual(self.provider.writes, [])
 
     def test_cycle_claim_rejects_patch_or_foreign_work_item_receipt(self):
         for changed in ({'executor': 'patch_worker'}, {'work_item_sha256': 'a' * 64},

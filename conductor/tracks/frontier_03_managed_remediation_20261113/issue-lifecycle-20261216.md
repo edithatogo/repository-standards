@@ -1,9 +1,11 @@
 # Issue assessment, implementation and verified closure
 
 Status: patch-worker source received through PR #506; native Conductor handoff
-source implemented, with native receiving evidence in the owning PR. Operational
-commissioning remains open.
-Owner: existing F03/#192 integrator. Unattended operation remains held.
+received through PR #515. Unattended execution and automatic closure are now
+owner-authorized; IL06 enables the policy and existing scheduled continuation.
+Persistent runner deployment and actual end-to-end commissioning remain open.
+Owner: existing F03/#192 integrator. No additional owner approval is required
+for the explicitly authorized execution and closure scope.
 Requested and authorized by the owner on 16 December 2026. Starting source:
 `a3c1b1e4dda6a6072a157729b3207c861e4be52a`.
 
@@ -125,6 +127,67 @@ connecting to the default control endpoint. The adapter already uses
 launched or runtime/authentication configuration changed for this inspection.
 The earlier actual initialization failure and IL04 commissioning gate remain
 unresolved; these observations do not establish an exact failing write syscall.
+
+### IL06 — Unattended activation
+
+The owner's subsequent instruction on 16 December 2026 is to enable unattended
+execution and automatic issue closure. This supersedes the earlier disabled
+policy for this repository's issue lane. The broader estate writer, model
+admission and unrelated F03/F06 permissions remain independently scoped.
+
+Continue from received main `cda49f3afcaec2006fa1089720282ab608cc1fc8`. The
+committed issue policy now enables execution and closure. One new coordinator
+resumes an explicitly enrolled native version-2 item using the existing private
+ledger, native cycle, PR binding and verified close APIs. The estate workflow
+adds `issue_execute` and uses its existing six-hour schedule and concurrency;
+it does not introduce another schedule, queue, publisher or merger.
+
+- [x] Implement bounded state continuation, readback-only recovery for uncertain
+  execution/closure, and retirement only after independently verified completion.
+- [x] Wire the trusted default-branch job to a persistent private enrollment,
+  exact tooling revision and scoped issue-write token, with public summaries
+  excluding private inputs, paths, state and model diagnostics.
+- [x] Qualify restart, owner exclusion, stale policy/source, uncertain close,
+  event/runner/configuration rejection and native receiving behavior.
+- [x] Complete independent review of the activation and native continuation.
+- [ ] Complete protected source reception; retain the
+  owning PR's exact-head and receiving results as the live source receipt.
+- [ ] Provision the persistent host and qualified runtime, enroll an actual
+  selected issue, receive its exact candidate and reviewed whole-issue
+  declaration, and verify automatic closure plus a later idempotent wake-up.
+
+The current [runner settings](https://github.com/edithatogo/repository-standards/settings/actions/runners)
+were inspected through the connected GitHub session and explicitly showed no
+self-hosted runners. Desktop Commander also returned no connected devices.
+The existing local Codex initialization failure remains recorded above; no
+credential, runtime configuration, inference retry or new provider was used to
+turn that failure into a qualification claim. The owner has been asked which
+persistent machine to connect while source implementation continues.
+
+The workflow requires `ISSUE_LIFECYCLE_ENABLED=true` and an actual
+`ISSUE_LIFECYCLE_CONFIG_PATH`. The latter stays unset until the private enrollment
+exists, so an absent runner is not represented as a working unattended service.
+The acceptance manifest is still empty: only independently received whole-issue
+declarations can make individual issues eligible for automatic closure.
+Deployment steps and the exact enrollment contract are in the
+[operating guide](../../../docs/issue-lifecycle.md#persistent-unattended-coordinator).
+
+Independent review passed six disposable integration scenarios using real Git,
+SQLite and three fresh isolated Python recovery processes. Lost execution
+returns reconciled without another dispatch; failed receiving jobs and stale
+main withheld closure; a lost successful close response required readback before
+retirement, and a later wake-up was idempotent. A native PR merged before binding
+can now be recovered with exact reviewed-head/tree and fresh identity checks,
+while closure still waits for native receiving acceptance. Two separate wrapper
+checks qualified isolated imports and public-output redaction. These fixtures
+used deterministic workers and provider observations, not a live model or
+remote issue mutation. The first local canonical full-suite attempt lost its
+executor connection before a final result; it is incomplete, not a pass.
+
+Root owns activation policy, the estate workflow, documentation and integration.
+The coordinator contributor owns its new module and state-routing tests; the
+workflow contributor owns its wrapper and runner-preflight tests. Independent
+review remains read-only. No source or result here closes the broader #192.
 
 ## Ownership for this implementation
 
