@@ -1,5 +1,28 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 17 December — typesetting component and receipt acceptance
+
+Continue central #5 within F04; use the [current readiness record](../../../docs/typesetting-acceptance.md)
+for scope, source identities, validation and remaining F05/F07 gates. The central
+package owns `scripts/audit_estate_conformance.py`,
+`scripts/verify_typesetting_receipt.py`, their focused tests, the affected registry
+entries and linked assessments. One integrator receives the two nonoverlapping
+writers; fresh independent reviewers remain read-only. Consumer replay retention
+has its own receiving boundary in the existing thesis consolidation track.
+
+- [~] Require existing executable controls for mixed document/Python components
+  and reject incomplete source inventory without changing document profiles.
+- [~] Consume the actual central-v1 Typst wrapper, bound artifact bytes and native
+  sidecars; retain partial status and all 51 unmet requirement dispositions.
+- [~] Correct stale arXiv coverage applicability, preserve historical provider
+  revisions, and reconcile current maintained receiver ownership.
+- [ ] Pass focused adverse cases, the qualified Python 3.15.3 full policy command,
+  changed-path preflight, independent review and exact-head hosted reception.
+
+Do not close #5, F04 or the consumer programme from this source increment.
+Actual settings readback, institutional/accessibility decisions, cross-environment
+replay and artifact-bound published-release assurance remain with their owners.
+
 ## 17 December — macOS policy verification
 
 Reproduce the 21 failing modules on a clean commit with a private temporary

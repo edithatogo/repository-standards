@@ -1,0 +1,166 @@
+# Typesetting acceptance and maintained ownership
+
+Current observation: **17 December 2026, Australia/Brisbane**.
+Owner: [central #5](https://github.com/edithatogo/repository-standards/issues/5).
+Implementation belongs to [F04](../conductor/tracks/frontier_04_verification_harness_20261113/index.md),
+release evidence to [F05](../conductor/tracks/frontier_05_release_supplychain_20261113/index.md),
+and outcome/claim boundaries to [F07](../conductor/tracks/frontier_07_observability_certification_20261113/index.md).
+
+**The original build baseline is received; the full document programme remains
+open.** This package repairs executable applicability, consumes native receipts
+with linked artifacts, and preserves LaTeX replay evidence in the maintained
+receiver. Implementation and hosted reception remain distinct from institutional,
+accessibility and publication acceptance.
+
+This is the mutable current readiness record. The dated
+[Typst](typesetting-unimelb-typst-assessment.md) and
+[LaTeX](typesetting-unimelb-latex-assessment.md) assessments remain historical
+evidence with their original source identities and measurement denominators.
+
+## Maintained ownership
+
+| Capability | Maintained location | Evidence and boundary |
+| --- | --- | --- |
+| Generic LaTeX/Typst starters | `templates/latex`, `templates/typst` here | [Template consolidation](../conductor/tracks/template_consolidation_20261212/index.md) retains imported lineage and native receiving gates. |
+| arXiv publication and distinct CSL/style variant | `publishing/arxiv`, `publishing/arxiv-latex` here | [Source receipt](../conductor/tracks/template_consolidation_20261212/publication-sources.md); root `publication-tools.yml` executes the maintained packages. Nested donor workflows remain provenance. |
+| UniMelb Typst, LaTeX and Quarto | [unimelb-thesis-template-typst](https://github.com/edithatogo/unimelb-thesis-template-typst), including `engines/latex` and `engines/quarto` | [Receiver #44](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/44) and [receiving record](https://github.com/edithatogo/unimelb-thesis-template-typst/blob/b4f7b155d25c9cca83cf845a0efc7234d20666f4/conductor/tracks/thesis_consolidation_20261212/receiving-main-2026-12-15.md). |
+
+The thesis receiver imported all 87 LaTeX files from
+`846566cac172774d8d5a0168e9ea9fb7120cb84c` and 54 Quarto files from
+`ba1bbc0d3122ec3897f96228c5dc1cf004dde2cb`. Observed receiver source is
+`b4f7b155d25c9cca83cf845a0efc7234d20666f4`, tree
+`32db17309d019654d4800eeed3e2465b2dde746b`.
+
+New engine governance belongs in that receiver. Preserve donor issue history
+and transfer unfinished acceptance to existing receiver owners. Closed LaTeX
+#18 did not establish full shared-contract acceptance; its remaining obligations
+belong to receiver UMTHESIS #13/#22 and central #5. No archival, visibility,
+deletion or publication action is part of this reconciliation.
+
+## Executable applicability and coverage
+
+The document profile remains `latex`, `typst` or `research-paper`. The legacy
+auditor now combines inherited executable applicability, bounded regular Python
+source observations and explicit coverage/receipt declarations. Incomplete trees
+remain unavailable. Source inventory selects controls; it does not prove tests,
+provider uploads or passing receipts. This does not add a coverage collector to
+the separate F01 estate-evidence pipeline.
+
+The `arxiv-paper-template` registry's previous
+`not_applicable_no_executable_coverage` assertion is withdrawn. Observed source
+[`7a657c3a861c5f5e1dad69e322b665be05f8bf59`](https://github.com/edithatogo/arxiv-paper-template/tree/7a657c3a861c5f5e1dad69e322b665be05f8bf59)
+contains seven Python helpers and `tests/test_readiness.py`. Coverage is warranted;
+current provider processing is unverified. The receiving package preserves seven
+helper roles. This does not revive donor development or rewrite import pins.
+
+| Current native component | Actual measured scope | Observation and limit |
+| --- | --- | --- |
+| Typst maintenance | Eleven named helpers; 2,919 statements, 1,174 branches | [Coverage job](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/49532354743/job/152499682758): coverage.py combined **94.11%**. Successful Codecov patch status does not supply a new global provider percentage. |
+| Consolidated LaTeX | Nine helpers; 1,075/1,144 lines, 465/500 branches covered | [Engine job](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/49532354722/job/152499683532): **164 passing tests**, displayed combined **94%**, line **93.97%**, branch **93.00%**. |
+
+Both concern the receiver revision above. TeX/Typst layout, PDF semantics and
+whole-repository coverage are outside these denominators. Historical provider
+evidence revisions in the registry remain unchanged. Current measurements do
+not silently replace earlier Codecov qualification or change coverage floors.
+
+## Current native evidence
+
+The [Typst native job](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/49532355468/job/152499685692)
+executed 127 contract and 349 maintenance test methods, native/rendered corpora,
+21 bounded adapter cases, 64 supplied-data policy fixtures, eleven replay controls
+and ten actual receipt/tamper controls. These remain different denominators.
+
+| Native object | Identity |
+| --- | --- |
+| Provider artifact | `16876106157`, `template-verification`, 35,803,445 bytes |
+| ZIP SHA-256 | `0598469faada06f73087c103f3cff4dd542bd16e80f25f09be3fe2dfa2e859d7` |
+| Central-v1 wrapper SHA-256 | `aea7cf6597e2913148c4f223af19fb581d341f8583601ad09b609a238df400ae` |
+| Generated | `2026-12-15T11:49:14.704574+00:00` |
+| Producer review deadline | `2026-12-22T11:49:14.436458+00:00` |
+
+The wrapper result is **partial: two passes and 52 skips**. Its native sidecar
+records all **51 requirements: 15 blocked and 36 unexecuted**. All 1,397 distinct
+wrapper-listed artifact digests were checked; the native producer's 1,395 payload
+count excludes two derived outputs. Preserve both scopes. Schema v1 is unchanged.
+
+The central consumer reuses `verify_receipt.py` for expected digest, repository,
+revision, required checks and time bounds, then checks confined artifact bytes
+and source-bound native sidecars. It preserves partial status. The complete
+bundle is internal provenance, not a public/reviewer-safe projection. Byte
+consistency is not independent producer authentication or release authorization.
+
+Run `scripts/verify_typesetting_receipt.py` with the extracted bundle directory
+and independently sourced `--sha256`, `--repository`, `--revision`, `--tree`,
+`--not-before` and `--review-by` expectations. Repeat `--require-check` for the
+complete expected check inventory and `--requirement-id` for all expected
+requirement identifiers. Do not derive those expectations from the bundle being
+checked. The command emits JSON to stdout without executing bundle contents.
+Exit **1** means a consistent partial/failing result; exit **2** means invalid,
+unavailable or inconsistent evidence. This bounded projection cannot return
+whole-programme acceptance. See `--help` for optional receipt/sidecar paths.
+
+LaTeX artifact `16875651812` has ZIP digest
+`053bcfc46a4c485cf195178a4f559fb09529e1c8f57a1e1638721f8232789e40`.
+It contains a fresh 20-page example, 18 canonical fixtures and one rendered
+metadata/abstract specimen. Logs show matching PDF bytes, normalized text and
+page counts across two same-toolchain clean builds. A later fresh provenance
+step deletes replay output before upload; the receiver repair retains it first
+in a separate evidence directory. Successful replay logs are distinct from a
+retained replay sidecar or independent cross-environment reproducibility.
+
+## Protection and remaining acceptance
+
+The [live receiver ruleset](https://github.com/edithatogo/unimelb-thesis-template-typst/rules/27266891)
+already requires conversation resolution, zero approving reviews, no CODEOWNERS
+dependency, strict current-base checks and owner recovery. All thirteen desired Actions-bound contexts are now active. The five additional
+checks were saved through GitHub and independently read back through the
+connector, all with integration `15368`:
+
+- `LaTeX engine and preserved capabilities`;
+- `Quarto Typst and HTML books`;
+- `Quarto LuaLaTeX books`;
+- `CodeQL CI (actions)`;
+- `CodeQL CI (python)`.
+
+Live ruleset `27266891` records the update at `2026-12-17T08:46:35.817+11:00`.
+The prior reauthentication hold is resolved. The complete thirteen-context set,
+strict checking, zero approvals, conversation resolution and owner recovery were
+read back after the save; no bypass or protection weakening was used.
+
+| Acceptance requirement | Current disposition and existing owner |
+| --- | --- |
+| Original reusable/template smoke baseline | Received; [central #6](https://github.com/edithatogo/repository-standards/issues/6) is closed. Qualified compiler floors and exact build pins are retained. |
+| Mixed-component applicability and receipt consumption | This F04 package; exact-head local and hosted results below precede reception. |
+| Receiver protection delta | Complete: all thirteen desired contexts saved and independently read back on 17 December; existing protection/recovery settings retained. |
+| Full shared metadata/order/invalid-input contract | Receiver UMTHESIS #13/#22; compatibility contract remains planned/unexecuted for full adapter acceptance. |
+| Institutional, rights and accessibility acceptance | Existing consumer owners; actual approvals, final binary rights projection and PDF/UA/PDF/A qualification remain absent. |
+| Reproducibility | Bounded synthetic replay in one observed environment; complete environment image, independent rebuild and release-bundle qualification remain open. |
+| Published-artifact supply chain | F05 and consumer release owners; artifact-bound SBOM/provenance and independent published-bundle verification remain open. Existing `published` applicability is retained. |
+| Programme and estate completion | F07 and central #5 remain open. No exception or certification flag suppresses incomplete requirements. |
+
+## Implementation and validation
+
+Central base: `f5ddb9438ee5fcd2583fb256549cc3a477a1d3af`.
+Candidate: `codex/issue-5-typesetting-acceptance-20261217`.
+One integrator owns registry/docs/Conductor and reception; separate writers own
+the applicability auditor and receipt consumer. The thesis receiver owns its
+separate evidence-retention package. Independent reviewers are read-only.
+
+On qualified Python 3.15.3, the applicability change passed 68 focused tests and
+the linked-artifact consumer passed 19 tests. The actual native bundle consumer
+verified 1,397 linked artifacts (24,324,148 bytes) while preserving its partial
+result. Canonical changed-path preflight passed isolated tests, all 17
+pin/integrity checks, four Conductor coherence checks and compile/diff checks.
+No workflow-hygiene check was applicable to the central source increment.
+
+Independent source review found no material correctness or security defect in
+the applicability change, linked-artifact consumer or receiver replay repair.
+Its registry whitespace finding was corrected. Independent supplemental Python
+3.12.16 runs passed all 19 consumer tests and four receiver regression tests;
+these are separate from qualified Python 3.15.3 evidence.
+
+The full documented policy command was attempted but interrupted before its
+summary by workspace disconnections. No complete local result is claimed.
+Exact-head hosted full-suite acceptance and protected reception remain required.
+Temporary checkouts were restored from exact remote revisions after an earlier
+workspace reset. No checks or failures were suppressed to obtain a passing result.

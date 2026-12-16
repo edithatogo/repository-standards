@@ -255,7 +255,8 @@
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/arxiv-paper-template",
@@ -278,9 +279,11 @@
         }
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "executable_tests_observed_provider_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "7a657c3a861c5f5e1dad69e322b665be05f8bf59",
+        "assessment": "docs/typesetting-acceptance.md"
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/5",
       "policy_version": 1,
@@ -292,7 +295,8 @@
       "supply_chain_profile": "baseline",
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/asreview",
@@ -4440,7 +4444,8 @@
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/template-solo-node",
@@ -4564,7 +4569,8 @@
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/tobac",
@@ -4960,7 +4966,8 @@
       "supply_chain_profile": "published",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/unimelb-thesis-template-quarto",
@@ -4991,7 +4998,8 @@
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/unimelb-thesis-template-typst",
@@ -5025,7 +5033,8 @@
       "supply_chain_profile": "published",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/UniMelb-Thesis-v2",

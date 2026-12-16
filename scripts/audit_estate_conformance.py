@@ -30,6 +30,11 @@ ACTION_REF = re.compile(r"(?m)^\s*uses:\s*([^#\s]+)")
 FULL_SHA = re.compile(r"@[0-9a-f]{40}$", re.I)
 SCHEDULE = re.compile(r"(?m)^\s*schedule\s*:")
 WORKFLOW_PATH = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$", re.I)
+TREE_MODES = {
+    "blob": {"100644", "100755", "120000"},
+    "tree": {"040000"},
+    "commit": {"160000"},
+}
 
 
 class _ImmediateHTTPError(Exception):
@@ -116,7 +121,28 @@ class GitHub:
 
     def tree(self, repository: str, branch: str) -> list[dict[str, Any]]:
         result = self.get(f"/repos/{repository}/git/trees/{quote(branch, safe='')}?recursive=1")
-        return [] if not result else result.get("tree", [])
+        # A partial inventory cannot establish that a document repository has
+        # no executable components. Preserve an unavailable audit instead.
+        if (not isinstance(result, dict) or result.get("truncated") is not False
+                or not isinstance(result.get("tree"), list)
+                or not isinstance(result.get("sha"), str)
+                or not re.fullmatch(r"[0-9a-f]{40}", result["sha"])):
+            raise RuntimeError("GitHub tree response unavailable")
+        seen: set[str] = set()
+        for item in result["tree"]:
+            if not isinstance(item, dict):
+                raise RuntimeError("GitHub tree response unavailable")
+            path, kind, mode = item.get("path"), item.get("type"), item.get("mode")
+            if (not isinstance(path, str) or not path or "\\" in path
+                    or any(part in {"", ".", ".."} for part in path.split("/"))
+                    or any(ord(char) < 32 or ord(char) == 127 for char in path)
+                    or path in seen or not isinstance(kind, str)
+                    or not isinstance(mode, str) or mode not in TREE_MODES.get(kind, ())
+                    or not isinstance(item.get("sha"), str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", item["sha"])):
+                raise RuntimeError("GitHub tree response unavailable")
+            seen.add(path)
+        return result["tree"]
 
     def text(self, repository: str, path: str, branch: str) -> str:
         result = self.get(f"/repos/{repository}/contents/{quote(path, safe='/')}?ref={quote(branch, safe='')}")
@@ -209,6 +235,54 @@ def inherited_profile(name: str, profiles: dict[str, Any]) -> dict[str, Any]:
     current = dict(profiles[name])
     parent = current.pop("extends", None)
     return {**(inherited_profile(parent, profiles) if parent else {}), **current}
+
+
+def execution_applicability(
+    tree: list[dict[str, Any]], entry: dict[str, Any], profile: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve existing helper checks without changing the document profile.
+
+    The caller supplies a complete GitHub tree. Regular Python source outside
+    test/fixture paths is a bounded applicability signal, not proof of runtime
+    execution, measured coverage, CodeQL language coverage or provider activity.
+    Explicit declarations remain useful for other languages and source layouts.
+    """
+    coverage = entry.get("codecov", {})
+    receipt = entry.get("verification_receipt")
+    if (not isinstance(coverage, dict)
+            or receipt not in (None, "required", "profile_specific")):
+        raise RuntimeError("Executable applicability declarations unavailable")
+    warranted = coverage.get("warranted")
+    executable = profile.get("executable")
+    if (warranted is not None and type(warranted) is not bool
+            or executable is not None and type(executable) is not bool):
+        raise RuntimeError("Executable applicability declarations unavailable")
+    excluded_parts = {"test", "tests", "fixture", "fixtures", "__pycache__"}
+    python_sources = []
+    for item in tree:
+        if item.get("type") != "blob" or item.get("mode") not in {"100644", "100755"}:
+            continue
+        path = item["path"]
+        parts = path.casefold().split("/")
+        filename = parts[-1]
+        if (filename.endswith(".py") and not excluded_parts.intersection(parts[:-1])
+                and not filename.startswith("test_") and not filename.endswith("_test.py")
+                and filename != "conftest.py"):
+            python_sources.append(path)
+    required = []
+    if executable is True or python_sources or warranted is True:
+        required.extend(["harness", "verification_receipt", "deterministic_seed"])
+    elif receipt == "required":
+        required.append("verification_receipt")
+    return {
+        "profile_executable": executable is True,
+        "python_sources": sorted(python_sources),
+        "python_source_scope": "regular .py blobs excluding tests, fixtures, test modules and __pycache__",
+        "coverage_warranted": warranted,
+        "receipt_required": receipt == "required",
+        "required_controls": required,
+        "assurance": "source_inventory_and_declarations_not_execution",
+    }
 
 
 def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
@@ -446,7 +520,7 @@ def audit_one(
 
     profile_name = entry["profile"]
     profile = inherited_profile(profile_name, profiles_document["profiles"])
-    executable = bool(profile.get("executable"))
+    applicability = execution_applicability(tree, entry, profile)
     supply_chain_profile = entry.get(
         "supply_chain_profile", profile.get("supply_chain", "baseline")
     )
@@ -578,8 +652,7 @@ def audit_one(
         "maintenance_classified",
         "exceptions_current",
     ]
-    if executable:
-        required.extend(["harness", "verification_receipt", "deterministic_seed"])
+    required.extend(applicability["required_controls"])
     if profile.get("data_governance") == "required":
         required.append("data_governance")
     if profile.get("schedule_health") == "required" or scheduled:
@@ -604,6 +677,7 @@ def audit_one(
     return {
         "repository": repository,
         "profile": profile_name,
+        "execution_applicability": applicability,
         "workflow_count": len(workflow_paths),
         "workflow_paths": workflow_paths,
         "unpinned_actions": unpinned,
