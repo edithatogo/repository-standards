@@ -1,0 +1,12 @@
+{
+  "track_id": "grype_rollout_20261120",
+  "type": "security",
+  "status": "in_progress",
+  "created_at": "2026-11-20",
+  "updated_at": "2026-12-01",
+  "description": "Roll out Grype vulnerability scanning, resolved SBOM inventories, and released-asset monitoring across owned repositories",
+  "reconciliation_record": "reconciliation-20261130.md",
+  "implementation_complete": false,
+  "estate_rollout_verified": false,
+  "release_qualified": false
+}

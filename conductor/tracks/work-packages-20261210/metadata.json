@@ -1,0 +1,14 @@
+{
+  "track_id": "work-packages-20261210",
+  "type": "feature",
+  "status": "in_progress",
+  "created_at": "2026-12-10",
+  "updated_at": "2026-12-10",
+  "description": "Work-package delivery contract, deterministic context resolver, and initial rare-venomics consumer pilot",
+  "qualification_record": "qualification.json",
+  "plan_tasks_completed": 4,
+  "plan_tasks_total": 8,
+  "implementation_complete": false,
+  "estate_rollout_verified": false,
+  "consumer_execution_verified": false
+}

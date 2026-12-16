@@ -1,0 +1,11 @@
+{
+  "track_id": "opengrep_sast_20261120",
+  "type": "security",
+  "status": "in_progress",
+  "created_at": "2026-11-20",
+  "updated_at": "2026-12-10",
+  "description": "Shared pinned OpenGrep SAST Python pilot, Qodana full-snapshot profiles, and bounded severity coverage across owned repositories",
+  "profiles_record": "profiles-20261130.md",
+  "implementation_complete": false,
+  "estate_rollout_verified": false
+}
