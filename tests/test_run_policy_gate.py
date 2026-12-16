@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,7 +64,8 @@ class PolicyGateRunnerTests(unittest.TestCase):
         )
 
     def _invoke_main(self, *args: str) -> tuple[int, str, str]:
-        import contextlib, io
+        import contextlib
+        import io
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:

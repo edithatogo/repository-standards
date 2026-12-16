@@ -430,7 +430,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         api = API(os.environ.get("GH_TOKEN", ""))
-        get = lambda path: api.request("GET", path)
+        def get(path):
+            return api.request("GET", path)
         if args.action == "observe":
             report = observe_alerts(get, lambda path: api.request("GET", path, include_link=True),
                 args.repository, kinds=(args.kind,) if args.kind else KINDS, limit=args.limit)

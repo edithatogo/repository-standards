@@ -2062,7 +2062,8 @@ def generate_enforcement_plan(
         else:
             raise EnforcementPolicyError("unexpected_evaluation_status")
 
-    tier_order_key = lambda item: (RISK_TIER_ORDER.index(item["risk_tier"]), item["repository"].casefold())
+    def tier_order_key(item):
+        return (RISK_TIER_ORDER.index(item["risk_tier"]), item["repository"].casefold())
     drifted_candidates.sort(key=tier_order_key)
     aligned.sort(key=tier_order_key)
     blockers.sort(key=tier_order_key)
@@ -3506,7 +3507,8 @@ def simulate_ruleset_changes(
         )
 
     batches = plan_conflict_free_batches(eligible_items, batch_size=batch_size)
-    tier_order_key = lambda item: (RISK_TIER_ORDER.index(item["risk_tier"]), item["repository"].casefold())
+    def tier_order_key(item):
+        return (RISK_TIER_ORDER.index(item["risk_tier"]), item["repository"].casefold())
     simulations.sort(key=tier_order_key)
     aligned_repos.sort(key=tier_order_key)
     held_repos.sort(key=tier_order_key)

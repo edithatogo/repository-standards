@@ -3,7 +3,6 @@
 import copy
 import json
 import io
-import os
 import stat
 import tempfile
 import unittest

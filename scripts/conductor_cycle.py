@@ -15,6 +15,7 @@ import json
 import os
 from pathlib import Path
 import re
+import selectors
 import stat
 import subprocess
 import time
@@ -916,25 +917,78 @@ def _operation_changes(root, before):
     return changes
 
 
+def _committed_blob_digest(repository, revision, size, deadline):
+    """Hash referenced Git bytes with a bounded read, not their short object name."""
+    process = None
+    digest = hashlib.sha256(f'blob {size}\0'.encode('ascii'))
+    received = 0
+    try:
+        if time.monotonic() >= deadline:
+            raise CycleError('git_command_failed')
+        process = subprocess.Popen(
+            ['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', str(repository),
+             'cat-file', 'blob', revision], stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        with selectors.DefaultSelector() as ready:
+            ready.register(process.stdout, selectors.EVENT_READ)
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise CycleError('git_command_failed')
+                if not ready.select(remaining):
+                    continue
+                chunk = os.read(process.stdout.fileno(), min(65536, size + 1 - received))
+                if not chunk:
+                    break
+                received += len(chunk)
+                if received > size:
+                    raise CycleError('candidate_blob_size_mismatch')
+                digest.update(chunk)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or process.wait(timeout=remaining) != 0:
+            raise CycleError('git_command_failed')
+        if received != size:
+            raise CycleError('candidate_blob_size_mismatch')
+        return digest.hexdigest()
+    except (OSError, subprocess.SubprocessError):
+        raise CycleError('git_command_failed') from None
+    finally:
+        if process is not None:
+            if process.poll() is None:
+                process.kill()
+            process.wait()
+            process.stdout.close()
+
+
 def _committed_source_matches(repository):
     """Prove checkout bytes against Git objects without trusting index stat caches."""
     source = _files_snapshot(repository, [0, 0])
-    for entry in filter(None, _git(repository, 'ls-tree', '-r', '-z', 'HEAD', raw=True).split(b'\0')):
+    entries = _git(repository, 'ls-tree', '-r', '--long', '-z', 'HEAD', raw=True)
+    deadline, total = time.monotonic() + 30, 0
+    for entry in filter(None, entries.split(b'\0')):
         header, raw_path = entry.split(b'\t', 1)
-        mode, kind, revision = header.split()
+        mode, kind, revision, raw_size = header.split()
         if mode == b'160000':
             continue  # Initialized modules are separately bound and checked.
+        if (kind != b'blob' or re.fullmatch(rb'[0-9a-f]{40}|[0-9a-f]{64}', revision) is None
+                or re.fullmatch(rb'[0-9]{1,10}', raw_size) is None):
+            raise CycleError('candidate_bytes_differ_from_commit')
+        size = int(raw_size)
+        total += size
+        if total > MAX_SNAPSHOT_BYTES:
+            raise CycleError('candidate_snapshot_limit')
         path = raw_path.decode('utf-8')
         actual = source.get(path)
-        expected = revision.decode('ascii')
+        # The object name locates the committed blob. The independent strong
+        # digest binds its actual bytes to the already captured checkout.
+        committed = _committed_blob_digest(repository, revision.decode('ascii'), size, deadline)
         if actual and kind == b'blob' and mode in (b'100644', b'100755') and actual[0] == 'file':
-            content = actual[2] if len(expected) == 40 else actual[3]
-            if content == expected and bool(actual[1] & 0o100) == (mode == b'100755'):
+            if actual[3] == committed and bool(actual[1] & 0o100) == (mode == b'100755'):
                 continue
         elif actual and kind == b'blob' and mode == b'120000' and actual[0] == 'link':
             target = os.fsencode(actual[2])
             content = f'blob {len(target)}\0'.encode('ascii') + target
-            if hashlib.new('sha1' if len(expected) == 40 else 'sha256', content).hexdigest() == expected:
+            if hashlib.sha256(content).hexdigest() == committed:
                 continue
         raise CycleError('candidate_bytes_differ_from_commit')
 

@@ -30,6 +30,7 @@ READ_PERMISSIONS = {
 SENSITIVE_ENV = ('ESTATE_AUDIT_TOKEN', 'ESTATE_AUDIT_APP_PRIVATE_KEY',
                  'ESTATE_AUDIT_REPOSITORY_IDS', 'GH_TOKEN', 'GITHUB_TOKEN')
 MAX_RESPONSE = 8 * 1024 * 1024
+MIN_RSA_BITS = 2048
 
 
 class CredentialError(ValueError):
@@ -155,6 +156,24 @@ def encode(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).rstrip(b'=').decode('ascii')
 
 
+def _validate_rsa_key(descriptor: int) -> None:
+    """Let OpenSSL check the private key; inspect only its public modulus."""
+    result = subprocess.run(
+        ['/usr/bin/openssl', 'rsa', '-in', f'/proc/self/fd/{descriptor}',
+         '-check', '-noout', '-modulus', '-passin', 'pass:'],
+        capture_output=True, timeout=10, pass_fds=(descriptor,),
+        env={'PATH': '/usr/bin:/bin', 'LANG': 'C'}, check=False)
+    # -check verifies RSA consistency; -noout prevents private-key output.
+    # Unexpected output fails closed and is never included in diagnostics.
+    lines = result.stdout.splitlines()
+    if result.returncode or len(lines) != 2 or lines.count(b'RSA key ok') != 1:
+        raise CredentialError('audit_app_signing_failed')
+    modulus_line = next(line for line in lines if line != b'RSA key ok')
+    modulus = re.fullmatch(rb'Modulus=([0-9A-Fa-f]{1,8192})', modulus_line)
+    if modulus is None or int(modulus[1], 16).bit_length() < MIN_RSA_BITS:
+        raise CredentialError('audit_app_signing_failed')
+
+
 def sign_jwt(scope: AppScope, now: datetime) -> str:
     """Use the hosted Linux OpenSSL backend; no key file, shell or secret env."""
     timestamp = int(now.timestamp())
@@ -171,9 +190,12 @@ def sign_jwt(scope: AppScope, now: datetime) -> str:
         if os.write(descriptor, key) != len(key):
             raise CredentialError('audit_app_signing_failed')
         os.lseek(descriptor, 0, os.SEEK_SET)
+        _validate_rsa_key(descriptor)
+        os.lseek(descriptor, 0, os.SEEK_SET)
         result = subprocess.run(
             ['/usr/bin/openssl', 'dgst', '-sha256', '-sign', f'/proc/self/fd/{descriptor}',
-             '-passin', 'pass:'], input=unsigned, capture_output=True, timeout=10,
+             '-sigopt', 'rsa_padding_mode:pkcs1', '-passin', 'pass:'],
+            input=unsigned, capture_output=True, timeout=10,
             pass_fds=(descriptor,), env={'PATH': '/usr/bin:/bin', 'LANG': 'C'}, check=False)
         if result.returncode or not result.stdout:
             raise CredentialError('audit_app_signing_failed')

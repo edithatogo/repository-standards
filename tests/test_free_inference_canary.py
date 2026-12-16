@@ -634,7 +634,8 @@ class CanaryTests(unittest.TestCase):
             status = 200
         class Opener:
             def open(self, req, timeout): return Response(b'x' * (MAX_RESPONSE+1))
-        with self.assertRaises(Unavailable): post_canary('kilo', None, opener=Opener())
+        with self.assertRaises(Unavailable):
+            post_canary('kilo', None, opener=Opener())
         env = {'GITHUB_REPOSITORY': 'edithatogo/repository-standards', 'GITHUB_REPOSITORY_ID': '1318044577',
                'GITHUB_REF': 'refs/heads/main', 'GITHUB_EVENT_NAME': 'workflow_dispatch', 'GITHUB_RUN_ATTEMPT': '1',
                'MAINTENANCE_FREE_INFERENCE_CANARY_ENABLED': 'true'}

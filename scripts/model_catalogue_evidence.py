@@ -113,7 +113,8 @@ def select_monthly_run(get, *, repository, repository_id, now):
         _require(start <= _time(row.get('created_at')) <= end, 'outside_selection_window')
     scheduled = [row for row in rows if row['event'] == 'schedule']
     _require(bool(scheduled), 'scheduled_catalogue_missing')
-    order = lambda row: (_time(row['created_at']), row['id'])
+    def order(row):
+        return (_time(row['created_at']), row['id'])
     latest, recent_schedule = max(rows, key=order), max(scheduled, key=order)
     if latest['id'] != recent_schedule['id']:
         _require(recent_schedule.get('status') == 'completed' and recent_schedule.get('conclusion') == 'success',

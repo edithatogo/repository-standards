@@ -1,0 +1,476 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-16",
+  "timezone": "Australia/Brisbane",
+  "status": "local_warning_checks_passed_receiving_checks_pending",
+  "base_revision": "9551fb291a8b335848addee3ab5cdcd45b57e4a2",
+  "source_scope": "Tracked project Python and shell source in the candidate worktree. The source overrides below distinguish current bytes from the base revision. Other-language native workflows retain their own scopes.",
+  "runtime": {
+    "python": "3.15.2",
+    "ruff": "0.14.10",
+    "shellcheck": "0.12.0",
+    "platform": "Linux x86_64"
+  },
+  "tools": {
+    "ruff": {
+      "url": "https://github.com/astral-sh/ruff/releases/download/0.14.10/ruff-x86_64-unknown-linux-gnu.tar.gz",
+      "archive_sha256": "4695e6375b1fa2b9c5f839218d695d8e701cfccb15d3f622b6a6feedb086bffb",
+      "sha256_verified_before_execution": true,
+      "rules": "Unchanged Ruff defaults; no new exclusions or warning baseline."
+    },
+    "shellcheck": {
+      "url": "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.gz",
+      "archive_sha256": "11b3672390576d2dc9d7172d52d51a90f917100b07e0f840a1a96bcc6bc9294e",
+      "sha256_verified_before_execution": true,
+      "rules": "ShellCheck defaults over every tracked .sh file."
+    }
+  },
+  "source_census": {
+    "python": {
+      "files": 476,
+      "sha256": "ce4b6f64131019bbad0d4ff88a2d1faa5d43c4445a7da6ef373c5627338a3cfa",
+      "encoding": "UTF-8 sorted relative path, NUL, lowercase file SHA256, newline; one row per tracked file"
+    },
+    "shell": {
+      "files": 11,
+      "sha256": "cab1ca9c6d3e98fe14fab8f57c93a197a7415267ad0ea7d052254225f2e6bb6f",
+      "encoding": "UTF-8 sorted relative path, NUL, lowercase file SHA256, newline; one row per tracked file"
+    }
+  },
+  "source_overrides": {
+    "publishing/arxiv-latex/scripts/score_arxiv_submission.py": "sha256:da12122126c12d9d5527d61dba0615a5a61f6a01024f70c6db0f42da956ff3d2",
+    "scripts/conductor_cycle.py": "sha256:ca15863de9259817ab7ed408f06b95c73b3c49ec20e942ae000bba665e33967d",
+    "scripts/decision_cpu_research.py": "sha256:67e6ae43be250125f4693b78ceed35d04ef93519fdf1a6fb173076b0a252f412",
+    "scripts/estate_audit_credential.py": "sha256:839bcbeed5bb36a8b65b9034e801d50b41c992b7053c8ad07437e318906235c9",
+    "scripts/f02_enforcement_policy.py": "sha256:59ddf6b891b2f17d571cca143697c672cee02b3f05bfdaf8240ca610f6a09706",
+    "scripts/inventory_coverage_receipt.py": "sha256:768d2190d919b42633c26bf6a5014bc67f0378d36b01b75cb97d45922964eb65",
+    "scripts/issue_lifecycle.py": "sha256:bd152b9f0d518297712c58f2f498403b0cf2abf011b53b16f7ce7693fee82353",
+    "scripts/issue_triage.py": "sha256:f27895ef240680b555f3f03d179466d4308407976286b9133002ba6f89e05cda",
+    "scripts/maintenance_completion.py": "sha256:817f2532f806285a64c6284cae51a0d1049bb77ad379fe12205c4b34068f04e3",
+    "scripts/merge_conflict_external_check.py": "sha256:fcce4c868218eec0882cc562d328c5e15bdc099a6c0858a5c8b8001ce29eba58",
+    "scripts/merge_conflict_github.py": "sha256:2381277e8b4e7c8766011905886b3b649de25b03b4bffb73e89ed15d6258c23d",
+    "scripts/merge_conflict_install.py": "sha256:741ca1e3fa99e48f5a28d68195db0d69a4d178dad75bd324c4ac459138022aff",
+    "scripts/merge_conflict_remote_transaction.py": "sha256:db0abc64bec8dbe13615e7f668e5ab03c07b17c4c33b731e01a44ee1ed95aa5a",
+    "scripts/merge_conflict_tree.py": "sha256:bd642af0ec12237c8019845626f8c824ba8003d2688f1e179f9fb2445b6b56cf",
+    "scripts/merge_conflict_uv_canary.py": "sha256:bdfed0bbfdce0537a736914c1a0cd94b6a621ea70676c34ccce7149e1e19f8fb",
+    "scripts/merge_conflict_verify.py": "sha256:fc8a87be65b125539c123a7d047ca39b36ad0e282d75e5d9ebc385e1035016d1",
+    "scripts/model_catalogue_evidence.py": "sha256:943e9ea46e79339a0bff27068e6d32f2215166d1447a1373e4e8682672da2cc7",
+    "scripts/public_ci_failure_intake.py": "sha256:457de4f281e7612ecff1060bdbfe360da8189cb949ec4db5e466b163f118fa9f",
+    "scripts/security_alerts.py": "sha256:692b85e8d09478bc2b8b0ee09d8605cf5fa514c875d4066b540da14cfaa3b3bd",
+    "security/offline-ai/provision/prepare_model.py": "sha256:f1e48bc04e403de5a283548fc253edf9df1bfc13d7251139c4513f971abd1f7e",
+    "security/offline-ai/provision/resolve_candidate.py": "sha256:0d65e4de77af842ec8c16d6b00f0f559dfe4f27f51892e729c66c35678f720c7",
+    "security/offline-ai/scripts/verify_gitleaks.py": "sha256:5fe53bce152b017f943e2f426ad62ebecb95cad7c5cc032e310f0a343368e6db",
+    "security/offline-ai/security/local_dlp.py": "sha256:89adb855c827604f26ad887faa8dcc3ab4f0f631818d5539cb3c7f595d6b133b",
+    "security/offline-ai/tests/test_identifier_properties.py": "sha256:ed8a4c66c07ca5681455094a186e12ef2e639e11a97d49f34027786eabacbbb7",
+    "security/offline-ai/tests/test_local_dlp.py": "sha256:6d238a64daa53c9ff9f57c3854c2bec17dad53a02239a2c764d5a540c27f4b08",
+    "tests/test_bounded_execution_standard.py": "sha256:cfd9127413209a8d3fa0ba5ad40b1ccdc36ff55d26efc9ccab4d9d1ae5356d15",
+    "tests/test_cargo_lock_sbom.py": "sha256:2a94646b458018647c8c648a8728b2ed551d31343d2e137b8a8a1460872199b5",
+    "tests/test_central_ci_continuation.py": "sha256:91d3b92d2d904a5ba5603e1c505017a3639dd1b9baa31829dd75897fb8f3dac4",
+    "tests/test_conductor_cycle.py": "sha256:e3c670ab6eceec5328e378f938ba5d1620b93f56d3c6dd1719cd947107c4e22e",
+    "tests/test_conductor_cycle_runtime.py": "sha256:56b7e8401a4dcca3afa5669ba033c0290fd8578e660440dcf55f4674534bcfe2",
+    "tests/test_conductor_cycle_workflow.py": "sha256:930729ad5e23e2af61d7e8e26c2971ff1b625237233156e60f7cd2f7c53cf219",
+    "tests/test_estate_audit_credential.py": "sha256:be7ab19fa64930c5cc975a72e7d2f1b8fdd7bd4ecd9cc5873955a1930dd33806",
+    "tests/test_estate_evidence.py": "sha256:0974e2fc39a6497a4d764da5338aa0fd3cef542e7aea236e891721761c812607",
+    "tests/test_free_inference_canary.py": "sha256:a0e32d756dda433368f034d524b8e940eb08c8e6c9cf024ef5e5c4b0773759cd",
+    "tests/test_grype_scan.py": "sha256:b0ac71ade773999d24d2c500661c5683eddfd3c25ea23bb74e0f294ad2de1cc1",
+    "tests/test_inventory_coverage_receipt.py": "sha256:86fe59f7476dce03e82762fed8dc83a735c6424718e0fb217f6c08340bfb0a4b",
+    "tests/test_inventory_coverage_storage.py": "sha256:cede9e5dbe5fcdc839e6ed5f9b7e5e4a39f2551ca20b82419e528a0deef018e0",
+    "tests/test_issue_lifecycle.py": "sha256:71e16b51e914bc53036820b9b3de1c36df6093268483b6ea90c24c636b5ef59e",
+    "tests/test_issue_lifecycle_github.py": "sha256:6a74cd32e1877afde772f9fd5f1f18f4c302cf8046f0bdd5c843a3e97c41675d",
+    "tests/test_maintenance_completion.py": "sha256:88eed749ce2de2531e55adf292dc8318fdd11204b36f350bb38050121397b5d8",
+    "tests/test_maintenance_completion_receipts.py": "sha256:5c3bdc05f32153a46c16b94a25bae421ccd9c3fbf629b79c154c378a15ce9541",
+    "tests/test_maintenance_track_patch.py": "sha256:355a271321ed86d4a7921003faad71c71e45d10008424e8f9eed9736044dc2ac",
+    "tests/test_merge_conflict_controller.py": "sha256:4fe8aa100fbcc2cf786297851e69aac7ee25014e0fb43245abf39b82f9b0e271",
+    "tests/test_merge_conflict_external_check.py": "sha256:ddf6f0af16c76ced34607b6aefc96c40ab40e4b855222772fe77bead8aaf68df",
+    "tests/test_merge_conflict_recovery_drill.py": "sha256:7d0cd36c157c2b96521f9cf5442194d9c5d8183b62567534feddeabbea1a3b3c",
+    "tests/test_merge_conflict_remote_transaction.py": "sha256:c4f68535b2284b588922ac52770b0ef430de8ea3da657a9822abf66433924e77",
+    "tests/test_merge_conflict_tree.py": "sha256:7174254f663f5b49c54c5f21d96f5d64352741382f7ec952df85a7a5bdc844a2",
+    "tests/test_merge_conflict_uv_canary.py": "sha256:c685662c812cb70e45e64bdc6d212407c04e5be911ff8bd64cc5a7b7154c1c3e",
+    "tests/test_merge_conflict_verify.py": "sha256:41f8b068e8f8fd1abb161c337120b9a299b627790ef1245c43938edf85099bfa",
+    "tests/test_model_catalogue_evidence.py": "sha256:3c8178d261fa07ab7c1a2b2b5dca7f85e46ad267b2f6e9c6a500bc421ee12f6b",
+    "tests/test_model_review_queue.py": "sha256:2b51f07c9eaefb08e3e09c10455db635fb51b6f1e7d00013568e411d5a08058d",
+    "tests/test_nli_model_load_canary.py": "sha256:813c9f4a1e63cfd73f132ae7f514d10c562be77f04c580d040d26a582c1e9fbb",
+    "tests/test_policy_control_plane.py": "sha256:ae9d23f48ebe5e378b3bae674a298a904798bfddcde7a6beeb3e123071eff41a",
+    "tests/test_recovery_arbitration.py": "sha256:963b901e539e0ca3487b850398b346dee12998cbf53b00acdeccc838cc270558",
+    "tests/test_release_supply_chain.py": "sha256:a9773f8dfc509e7d8bad9681f89650891769b56516550e5dacf5aad0a94347e8",
+    "tests/test_research_evidence.py": "sha256:6e84ca49d12b8c2e9ad2a694dd1eb647b5c106f74c535d9977d5ba690ea745ab",
+    "tests/test_run_policy_gate.py": "sha256:716c9d9ac96c9a1c9497c473b6615751d914b639ae9fb358276bd4132b3fe816",
+    "tests/test_security_alerts.py": "sha256:d8589d88d3cd6e665f16ac9fa71b0e46dd800543a46b4a30aa822b4f80a96a05",
+    "tooling/npm-cli/test_backport_monitor.py": "sha256:18d803da226e2943c8d2cc1d7c9fa0975aef6f4a1586c8623f641d1cf4673d65",
+    "tooling/npm-cli/verify_npm_cli.py": "sha256:e2cd45dbd311597d983111f385b95d88224952d21f682361eb309295bd6c4874"
+  },
+  "check_definition_sha256": {
+    ".github/workflows/source-quality.yml": "5af7d7e9a61d4a48a600b2ce894dbec916ea2c23912429e848c7e473cbad4cb6",
+    ".github/workflows/python-quality.yml": "9128bae5c1d366608e57dc4d4e1ddaf5ce62b4f65b67b4503fd3c1b7dc0670be",
+    "tooling/npm-cli/backport-manifest.json": "94636e8e386459153a91bf5618fb784888dfa892bd46cc62d38161b06abb7562",
+    "security/offline-ai/provision/sources.json": "d945d49f3e763d56d88c1b749227e1417aba6febfad41cb57b413af299833385",
+    ".github/workflows/npm-tooling-security.yml": "e7aee8e42172d29b78c70aa05a3e202e52f439471a62871dbc3b508e34ab8419"
+  },
+  "checks": {
+    "ruff_tracked_python": {
+      "files": 476,
+      "before_findings": 176,
+      "before_by_rule": {
+        "E401": 2,
+        "E402": 2,
+        "E701": 95,
+        "E702": 27,
+        "E731": 16,
+        "F401": 33,
+        "F841": 1
+      },
+      "after_findings": 0,
+      "exit_code": 0
+    },
+    "ruff_workflow_command": {
+      "command": "ruff check .",
+      "findings": 0,
+      "exit_code": 0
+    },
+    "shellcheck_tracked_shell": {
+      "files": 11,
+      "findings": 0,
+      "exit_code": 0
+    },
+    "negative_controls": [
+      {
+        "input": "A scratch Python file containing an unused os import.",
+        "tool": "ruff",
+        "exit_code": 1
+      },
+      {
+        "input": "A scratch POSIX shell file expanding an unquoted variable.",
+        "tool": "shellcheck",
+        "exit_code": 1
+      }
+    ],
+    "mechanical_change_review": {
+      "python_files": 48,
+      "unused_import_bindings_removed": 30,
+      "lambda_assignments_replaced_by_equivalent_local_definitions": 13,
+      "inline_path_initialisations": 2,
+      "unused_path_assignment_removed": 1,
+      "normalised_ast_equal": true,
+      "normalisation_scope": "Ignore only reviewed unused-import removals, represent lambda assignments and equivalent one-return local definitions identically, and account for the two explicit path-expression inlinings and one unused path assignment. Statement expansion preserves the unnormalised AST. The separate credential change is not part of this mechanical equivalence result. This is the original 48-file mechanical-only review, not the substantive RSA or three source-admission repairs and their regression tests. The later npm failed-install verification-contract repair is substantive and recorded separately, outside this original mechanical comparison."
+    },
+    "create_project_tests": {
+      "passed": 15,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "upstream_backport_monitor_tests": {
+      "passed": 13,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "reviewed_npm_renovate_tests": {
+      "passed": 1,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "npm_distribution_collector": {
+      "verified_inputs": 41,
+      "exit_code": 0
+    },
+    "backport_manifest_refresh": {
+      "changed_json_paths": [
+        "evidence_files.test_backport_monitor.py",
+        "evidence_files.verify_npm_cli.py",
+        "evidence_files.README.md"
+      ],
+      "all_other_values_identical": true,
+      "archive_patch_and_advisory_identities_unchanged": true
+    },
+    "diff_whitespace_check": {
+      "exit_code": 0
+    },
+    "additional_mechanical_reconciliation": {
+      "received_pr": 517,
+      "files": [
+        "scripts/security_alerts.py",
+        "tests/test_security_alerts.py"
+      ],
+      "unused_imports_removed": 1,
+      "equivalent_lambda_to_local_function": 1,
+      "focused_tests_passed": 16,
+      "independent_overlap_review": "Exact three-way adapter merge retains additive GET pagination and the original unused-sys removal."
+    },
+    "source_admission_repairs": {
+      "substantive": true,
+      "modules": [
+        "scripts/conductor_cycle.py",
+        "scripts/merge_conflict_tree.py",
+        "scripts/merge_conflict_verify.py"
+      ],
+      "tests_passed": 153,
+      "new_controls": 9,
+      "negative_controls_failed_before_fix": 4,
+      "outside_mechanical_equivalence_scope": true
+    },
+    "npm_integrity_failure_contract": {
+      "failed_head": "a5fefe4a44b02595e5b9b8de852ce92e8145277d",
+      "failed_job_url": "https://github.com/edithatogo/repository-standards/actions/runs/49775016185/job/153343238441",
+      "failed_log_sha256": "sha256:43a2ade94b65c0953c380e9f49e5c620aebf5b07a63f9d0ef3bd41a45b473b3f",
+      "observation": "The failure was the unsupported atomic-cleanup assertion after expected exit 1 and EINTEGRITY had already passed. Exact filesystem cause was not retained by the original workflow.",
+      "substantive": true,
+      "outside_original_mechanical_equivalence_scope": true,
+      "production_archives_dependencies_and_runtime_source_unchanged": true,
+      "controls": [
+        "Expected exit status 1",
+        "EINTEGRITY in stderr",
+        "Rejected project manifest and lock remain byte-identical",
+        "No successful hidden installation lock",
+        "Residual package-file presence recorded without execution or reuse"
+      ],
+      "pinned_source_review": [
+        {
+          "package": "ssri@14.0.0",
+          "path": "lib/index.js",
+          "sha256": "sha256:e36be1a5e67217f423148f206bce2ea3aa04bb1271e5ea8069836c4a331f4d3b"
+        },
+        {
+          "package": "pacote@22.0.1",
+          "path": "lib/fetcher.js",
+          "sha256": "sha256:b7d5a642322323017f778d113729a87dd340d4155bab90c44089b8b0ffced486"
+        },
+        {
+          "package": "@npmcli/arborist@10.0.5",
+          "path": "lib/arborist/reify.js",
+          "sha256": "sha256:d43747975102489ed4f7579e779e68c099688f16192b4f8b9599eaf647112766"
+        },
+        {
+          "package": "npm@12.2.3",
+          "path": "lib/commands/ci.js",
+          "sha256": "sha256:f592777c4270b6ecc2fb4abd4e81acfa78b490c79157ce2c4e446e44bb9ff983"
+        }
+      ],
+      "bounded_local_observations": {
+        "node": "v26.15.0",
+        "original_checks_passed": 13,
+        "corrected_checks_passed": 14,
+        "corrected_command_count": 20,
+        "failed_install_observation": {
+          "package_manifest_leftover": false,
+          "completion_lock_present": false,
+          "interpretation": "Rejected installation; any residual files are untrusted and never executed or reused."
+        },
+        "corrected_receipt_sha256": "sha256:ebd8e01c43ffd8b1322f82196f993fbc0d95973c92a3c1104b82eb127c736cd6",
+        "focused_generator_distribution_tests_passed": 16
+      },
+      "independent_review": "No blocker in verifier/README changes; completion metadata assertion verified against pinned Arborist order.",
+      "retention": "Pinned read-only workflow now uploads the JSON command/observation receipt for 14 days even after failure.",
+      "receiving": "Fresh hosted qualification is required on the updated candidate.",
+      "packaging_follow_up": {
+        "failed_head": "28e6ae61c612490cc3e489ec34ca6346af0781d8",
+        "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/49777426978/job/153351575996",
+        "cause": "The changed README retained its earlier digest in the current npm evidence manifest; preinstallation verification correctly rejected it.",
+        "repair": "Refresh only evidence_files.README.md to the current reviewed bytes. All other 39 manifest bindings already match.",
+        "current_distribution_inputs_verified": 41
+      }
+    }
+  },
+  "publication_gate": {
+    "required_by": "publishing/arxiv-latex/AGENTS.md",
+    "command": "make required-gate PYTHON=<qualified Python 3.15.2 interpreter>",
+    "completed_stage": "Manuscript citation check passed: 2 citations, 2 bibitems, 2 CSL references.",
+    "status": "blocked_by_automatic_approval_review",
+    "rejected_stage": "scripts/build_manuscript_pdf.py --require-pdf",
+    "rejection_reason": "The broad publication required-gate invokes repository build/test tooling that triggered an HTTPS connection to the unverified relay.fullyjustified.net destination; the transcript does not establish what repository-derived data or credentials the relay receives, and the user's request to fix the code-scanning issue does not authorize potentially sensitive egress to this external host.",
+    "retry_attempted": false,
+    "read_only_inspection": {
+      "project_command": "The source invokes a local TeX engine with the committed manuscript path and local output directory; the selected runtime supplied Tectonic.",
+      "upstream_reference": "https://docs.rs/tectonic_bundles/latest/src/tectonic_bundles/lib.rs.html",
+      "upstream_fact": "The upstream bundle crate defines relay.fullyjustified.net as its default TeX support-file bundle prefix.",
+      "relay_reference": "https://github.com/tectonic-typesetting/tectonic-relay-service",
+      "limitation": "This upstream documentation does not establish the exact rejected runtime request or qualify the candidate PDF build. No alternative compiler or network route was executed after denial."
+    },
+    "separate_publication_test_attempt": {
+      "command": "python -m pytest -q publishing/arxiv-latex/tests",
+      "status": "not_executed_missing_pytest",
+      "exit_code": 1
+    },
+    "receiving_native_gate": "Pending. The existing publication workflow and its gates remain unchanged."
+  },
+  "receiving_status": "Full policy validation, independent review and hosted candidate/receiving-main observations are recorded by the integrator separately. This local receipt does not assert those outcomes or a passing badge.",
+  "initial_observation": {
+    "base_revision": "ece689c342512afd7ab6bb92de06a99a2c073f65",
+    "source_census": {
+      "python": {
+        "files": 469,
+        "sha256": "c30f809f95f4f2a4b11c5d97c3084619a4aaee7e8b18063bddcca5d03a51ef99",
+        "encoding": "UTF-8 sorted relative path, NUL, lowercase file SHA256, newline; one row per tracked file"
+      },
+      "shell": {
+        "files": 11,
+        "sha256": "cab1ca9c6d3e98fe14fab8f57c93a197a7415267ad0ea7d052254225f2e6bb6f",
+        "encoding": "UTF-8 sorted relative path, NUL, lowercase file SHA256, newline; one row per tracked file"
+      }
+    },
+    "ruff_tracked_python": {
+      "files": 469,
+      "before_findings": 171,
+      "before_by_rule": {
+        "E401": 2,
+        "E402": 2,
+        "E701": 95,
+        "E702": 27,
+        "E731": 14,
+        "F401": 30,
+        "F841": 1
+      },
+      "after_findings": 0,
+      "exit_code": 0
+    },
+    "mechanical_change_review": {
+      "python_files": 48,
+      "unused_import_bindings_removed": 30,
+      "lambda_assignments_replaced_by_equivalent_local_definitions": 13,
+      "inline_path_initialisations": 2,
+      "unused_path_assignment_removed": 1,
+      "normalised_ast_equal": true,
+      "normalisation_scope": "Ignore only reviewed unused-import removals, represent lambda assignments and equivalent one-return local definitions identically, and account for the two explicit path-expression inlinings and one unused path assignment. Statement expansion preserves the unnormalised AST. The separate credential change is not part of this mechanical equivalence result."
+    }
+  },
+  "reconciled_after_source_review": {
+    "received_pr": 519,
+    "base_revision": "c94109daaf7cecf29c678c6184d954aa08aa47a6",
+    "preserved_behavior": "Allowlisted integer HTTP refusal status only; provider text and bodies remain suppressed.",
+    "focused_security_alert_tests": 17,
+    "passed": 17
+  },
+  "source_override_encoding": "Explicit sha256:<lowercase hexadecimal> content identifiers; remove the algorithm prefix to compare file SHA-256 values.",
+  "concurrent_supply_chain_integration": {
+    "pull_request": 520,
+    "base_revision": "401a34fa053f3766e99a7e64db928c0dcc02692d",
+    "focused_tests_passed": 40,
+    "mechanical_cleanup": "Removed one newly received unused re import; executable test logic and supply-chain workflows are unchanged."
+  },
+  "first_hosted_candidate": {
+    "head": "31cb6005674a00061f8aeafecdec889a60c72971",
+    "policy_gate": {
+      "modules": 239,
+      "tests": 2886,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 68,
+      "crashes": 0,
+      "timeouts": 0,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49767794553/job/153318546856"
+    },
+    "source_quality": "Python and ShellCheck passed",
+    "publication_gate": {
+      "status": "success",
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49767794649/job/153318547732"
+    },
+    "privacy_scan": {
+      "status": "failed",
+      "detected_findings": 4,
+      "distinct_values": 2,
+      "rule": "generic-api-key",
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json",
+      "lines": [
+        44,
+        71
+      ],
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49767794487/job/153318546448",
+      "disposition": "Independent review recomputed both public source-file digests and all 58 original overrides. Algorithm prefixes preserve every digest; source bytes, scanner rules, allowlists and pinned action remain unchanged. The unmerged candidate is rebuilt with an explicit branch lease so obsolete metadata formatting is not reintroduced as history. Final-head hosted validation remains required.",
+      "replacement_receipt_scan": {
+        "scanner": "Gitleaks 8.30.1",
+        "mode": "Single-file representation control before adding this result; final candidate scan remains required.",
+        "exit_code": 0,
+        "findings": 0,
+        "configuration": "Unchanged privacy/gitleaks.toml extending upstream defaults; inline allow comments ignored."
+      }
+    }
+  },
+  "concurrent_bounded_execution_integration": {
+    "pull_request": 518,
+    "base_revision": "bf60d09842daf88a7eaed8601d1c9e9cc1a9d0fe",
+    "focused_tests_passed": 29,
+    "mechanical_cleanup": "Removed one newly received unused bounded_process import; all executable test logic and implementation are unchanged."
+  },
+  "second_hosted_candidate": {
+    "head": "9c7f9799f2d51ebf302981f1b7e75670a7837170",
+    "policy_gate": {
+      "modules": 239,
+      "tests": 2893,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 68,
+      "crashes": 0,
+      "timeouts": 0,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49770047679/job/153326227043"
+    },
+    "privacy_scan": {
+      "gitleaks_findings": 0,
+      "reviewed_exceptions": 0,
+      "presidio_files_scanned": 74,
+      "presidio_files_selected": 74,
+      "presidio_blockers": 0,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49770047230/job/153326225574"
+    },
+    "scope": "This candidate received successful policy, privacy, CodeQL, source-quality, starter, npm and publication checks. New final-head qualification is required after the later B01-B03 integration."
+  },
+  "concurrent_innovation_integration": {
+    "pull_request": 521,
+    "base_revision": "15010236bfbdd7cc43628dbb823dea893a097b2c",
+    "focused_tests_passed": 24,
+    "implementation_changed_by_this_follow_up": false,
+    "warning_findings_after_rebase": 0
+  },
+  "third_hosted_candidate": {
+    "head": "9702586d9626ee98ac264ecbf9b96747201d95c6",
+    "policy_gate": {
+      "modules": 240,
+      "tests": 2913,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 68,
+      "crashes": 0,
+      "timeouts": 0,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49771287592/job/153330455028"
+    },
+    "privacy_scan": {
+      "gitleaks_findings": 0,
+      "reviewed_exceptions": 0,
+      "presidio_files_scanned": 75,
+      "presidio_files_selected": 75,
+      "presidio_blockers": 0,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49771287250/job/153330429573"
+    },
+    "scope": "Policy, all four CodeQL analyses, privacy, source quality and npm checks passed on this exact head. Required up-to-date-branch protection then requires incorporation of subsequently received PR #521. Final receiving results belong to the integrating PR."
+  },
+  "concurrent_enforcement_integration": {
+    "pull_request": 522,
+    "base_revision": "4f35f01b43d916e3a5b6205d242b5988324cecbe",
+    "focused_tests_passed": 49,
+    "mechanical_cleanup": "Replaced one newly received assigned sort-key lambda with the equivalent local return function; contract, schema and offline ruleset behavior are preserved."
+  },
+  "concurrent_template_integration": {
+    "pull_request": 523,
+    "base_revision": "9551fb291a8b335848addee3ab5cdcd45b57e4a2",
+    "focused_tests": {
+      "reported": 6,
+      "passed": 5,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "skip_reason": "pytest is not installed in the hash-verified policy-gate stdlib interpreter; native starter execution is qualified separately by the template catalogue."
+    },
+    "scope": "Inherited all template implementation and tests unchanged. Documented the optional local test-fast target; full verify and CI retain complete-suite execution."
+  },
+  "fourth_hosted_candidate": {
+    "head": "de1297edc8bec64794e0f2ed4ebb050ffa0a6606",
+    "policy_gate": {
+      "modules": 240,
+      "tests": 2942,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 68,
+      "crashes": 0,
+      "timeouts": 0,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49773299731/job/153337298959"
+    },
+    "scope": "All three required checks, four CodeQL analyses, source quality, privacy, npm and publication checks passed at this head. The final protected-branch update inherits PR #523; receiving results remain bound to that final PR head."
+  }
+}

@@ -303,7 +303,8 @@ def execute(snapshot, check_bytes, *, command=None, deadline=False, clock=time.m
     with tempfile.TemporaryDirectory(prefix='merge-external-check-') as directory:
         parent = Path(directory)
         view, checker, config = parent / 'view', parent / runtime['checker'].lstrip('/'), parent / 'docker'
-        view.mkdir(); config.mkdir(mode=0o700)
+        view.mkdir()
+        config.mkdir(mode=0o700)
         manifest = {'schema_version': 1, 'tree_sha': snapshot['tree_sha'], 'files': snapshot['files'],
                     'check_source_sha256': sha(check_bytes)}
         raw = canonical(manifest)
