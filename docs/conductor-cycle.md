@@ -44,6 +44,36 @@ and evidence. A valid response shape is not proof of its claims. Observed checks
 and source comparisons remain independent. Medium and higher findings require
 resolution; low-severity observations remain in the review evidence.
 
+### Candidate files and verification
+
+Prepare the isolated candidate without ignored or untracked input files. Keep
+virtual environments, dependency caches and generated build output outside that
+checkout. A clean `git status` alone is insufficient: a native test can depend on
+an ignored helper that will never reach the PR. Newly implemented files must be
+visible to Git and inside the selected package's owned paths.
+
+Implementation may change its declared source files, while Git controls and
+existing submodule contents remain fixed. Native checks and review are read-only
+over the complete candidate, including ignored files. Direct their temporary
+outputs elsewhere and disable in-tree bytecode or cache writes. Candidate
+integrity is inspected immediately after each invocation, before subsequent
+controller Git operations. Detected mutation retains a held attempt and prevents
+`candidate_ready`; it does not silently clean or discard the unexpected files.
+
+Admission and each controller checkpoint compare actual file contents with the
+committed Git blobs independently of the index's cached file metadata. Existing
+provisioned file modes are retained; introduced file modes must be `0644` or
+`0755`, which the regular/executable Git modes can represent. The verifier bounds
+each snapshot to 100,000 entries and 128 MiB of source and mutable-control bytes.
+Immutable Git object files are checked through their filesystem identities;
+ordinary index cache refreshes are allowed when logical entries remain unchanged.
+Unreadable, incomplete or oversized snapshots hold execution.
+
+These checks establish source consistency within the qualified runner. They do
+not replace host isolation or grant the issue lifecycle permission to dispatch a
+whole phase. The [issue lifecycle](issue-lifecycle.md) retains its distinct claim,
+repair-budget and receiving contracts.
+
 ## Configuration and commands
 
 Use a reviewed tooling revision with qualified Python 3.15.2. Initialize its

@@ -11,14 +11,15 @@
 - [~] **Bounded implementation, independent review and repair by phase or track** —
   [Track](tracks/conductor_cycle_20261216/index.md). Reuses existing work-package
   ownership and the pinned Conductor protocols. Source and hosted reception
-  passed in #505; actual model and consumer-runner qualification remain open.
+  passed in #505; a candidate-integrity repair is under qualification. Actual
+  model and consumer-runner qualification remain open.
 
 ## Frontier control-plane programme (13 November 2026)
 
 The [16 December issue-lifecycle increment](tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
-is in progress under F03/#192, with F04 verification, F06 agent review and F07
-outcome evidence. It extends the existing service and keeps operational
-commissioning separate from source implementation.
+has received its source through #506 under F03/#192, with F04 verification,
+F06 agent review and F07 outcome evidence. Operational commissioning and the
+automatic issue-to-phase handoff remain open.
 
 [Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05
 retain open track-specific canaries. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for current evidence. Merged source changes are not completed estate

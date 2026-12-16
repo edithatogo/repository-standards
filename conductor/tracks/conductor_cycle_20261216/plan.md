@@ -28,6 +28,16 @@
 - [x] Publish the coherent candidate and observe hosted checks for its head.
 - [x] Verify receipt on main and record the actual evidence and limitations.
 
+## Phase 4 follow-up: Candidate integrity
+
+- [x] Reproduce false readiness from ignored helpers, read-only writes, forged
+  index stat caches and permission-only test dependencies.
+- [x] Bind implementation, native checks and review to committed candidate bytes
+  and Git controls; preserve valid worktree and submodule operation.
+- [x] Run the regression controls, complete local suite and independent review;
+  reproduce the executor-specific failures against unchanged received source.
+- [ ] Pass applicable hosted checks and verify the corrected source on main.
+
 ## Phase 5: Operational qualification
 
 - [!] Exercise an actual configured model on one authorized consumer phase.

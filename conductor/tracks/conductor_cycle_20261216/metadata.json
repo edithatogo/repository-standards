@@ -22,5 +22,12 @@
   "reception_observed_at_main": "4ffa433445e516337dde35f7041d6352905baa36",
   "actual_model_pilot_verified": false,
   "consumer_runner_verified": false,
-  "estate_rollout_verified": false
+  "estate_rollout_verified": false,
+  "candidate_integrity_followup": {
+    "record": "qualification.md#candidate-integrity-follow-up",
+    "stage": "source_reviewed_hosted_reception_pending",
+    "source_sha256": "ea958078b8f10370467afaedd24894368c319f3d8fa2691330aaf6fe64293e48",
+    "focused_tests_passed": 54,
+    "received_on_main": false
+  }
 }
