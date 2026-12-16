@@ -1,10 +1,10 @@
 # Versioned agent skill updates
 
-Status: received skill-update implementation; dependency-security source qualified.
-Protected reception and branch cleanup are recorded by the linked PRs.
-The initial implementation is received.
-On 16 December 2026 the owner requested continued implementation, PR review and
-repair, protected merge and branch cleanup.
+Status: central skill-update implementation, APM 0.42 follow-through and locked-tooling
+Dependabot remediation received on `main` (`#504` `4ffa433`, `#508` `b754ce5`, `#516` `ece689c`),
+with 0 open Dependabot alerts and all 50 tracked alerts verified `fixed`. Whole-estate consumer
+rollout remains explicitly separate and out of scope; first live Renovate APM source-pin
+update PR remains a separate operational observation.
 
 - [Specification](spec.md)
 - [Implementation plan and evidence](plan.md)
@@ -19,5 +19,5 @@ This track owns skill dependency installation and update coherence. It reuses
 Renovate and existing repository checks; it does not replace the separate
 Conductor execution or issue-management workflow work. Central source, shared
 preset reception, consumer reception and APM execution are recorded separately.
-The linked PRs are authoritative for protected merge and current receiving checks;
-this source completion record does not grant merge authority or replace those checks.
+The linked PRs and observed `main` merge commits are authoritative for protected
+merge and receiving checks; whole-estate consumer rollout is not claimed here.

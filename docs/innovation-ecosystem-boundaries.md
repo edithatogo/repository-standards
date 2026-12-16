@@ -48,3 +48,24 @@ For each useful application method, record source/provenance, intended generic s
 Innovate PR 570 contains the granular 52-packet programme. Each task has named paths, target interfaces, failing assertions, commands, dependencies and receipts. The shared controls here remain additive: no automatic estate-wide migration, ruleset change, mandatory second human reviewer or publication.
 
 The new policy tests verify central policy contents only. Consumer conformance still requires actual source/dependency scans, Python-absent native execution, clean supported installations, independent numerical/uncertainty validation, FFI safety and exact-artifact release checks.
+
+## Central read-only native-boundary checker
+
+`scripts/innovation_native_boundaries.py` implements the central read-only conformance checker for `scientific-native` consumer snapshots, reusing `scripts/policy_validation_primitives.py` for fail-closed schema, SHA-40, immutable-ref and closed-gate validation.
+
+### Execution and safety contract
+
+- **Strictly read-only:** Inspects a consumer snapshot directory (`boundary-snapshot.json` or `consumer-snapshot.json`) or manifest file without executing consumer commands, importing consumer code or mutating consumer files/settings. Symlinks and path traversal outside the snapshot root fail closed (`UNSAFE_PATH`).
+- **Legacy archetypes unaffected:** Non-scientific and legacy repository archetypes declared in `profiles/archetype-profiles.json` (such as `python`, `rust`, `generic-software`, `documentation` and `data-pipeline`) exit `0` with `applicable: false` and `status: "not_applicable"`, leaving their `source_scan`, `resolved_dependency`, `native_execution` and `release_evidence` states explicitly `"unrun"`. Unrecognized archetypes fail closed (`UNKNOWN_ARCHETYPE`, exit `2`).
+- **Deterministic machine-readable output:** Prints sorted JSON diagnostics and exits `0` on pass or `not_applicable`, `1` on boundary violations, and `2` on missing, malformed or unsafe inputs.
+
+### Enforced central boundary checks
+
+1. **Hidden Python subprocesses and shell-outs (`hidden_python_subprocess`):** Scans native execution paths (`*.rs`, `*.c`, `*.cpp`, `*.h`, `*.hpp`, excluding declared isolated oracle paths) for `Command::new("python"|"python3"|"uv"|"pip")` invocations, shell indirection calling Python, PyO3 fallback shell-outs/runtime imports of `subprocess`/`pandas`/`xarray`, and undeclared subprocess bridges (`HIDDEN_PYTHON_SUBPROCESS`, `PYO3_FALLBACK_SHELLOUT`, `UNDECLARED_SUBPROCESS_BRIDGE`).
+2. **Unsupported tabular dependencies and transitive extras (`unsupported_tabular_dependencies`):** Parses `pyproject.toml`, `uv.lock` and `requirements*.txt` (following `-r` includes inside the snapshot root) to reject `pandas`/`xarray` directly or transitively across supported runtime graphs and extras, including leaks from isolated oracle extras into supported extras (`UNSUPPORTED_TABULAR_DEPENDENCY`, `UNSUPPORTED_TRANSITIVE_EXTRA`).
+3. **Native binary and extension artifacts (`native_binary_artifacts`):** Verifies that required Rust/native binaries or compiled extension modules exist, are non-empty, carry a valid compiled binary header (ELF/Mach-O/PE/WASM rather than a `.py` stub), and match any declared SHA-256 digest (`ABSENT_NATIVE_BINARY`, `MISSING_NATIVE_EXTENSION`, `INVALID_NATIVE_ARTIFACT`, `INVALID_ARTIFACT_DIGEST`). When a `native_execution_receipt` is attached, its `source_revision` and closed execution gates are verified fail-closed (`STALE_RECEIPT_REVISION`, `UNCLOSED_NATIVE_EXECUTION_GATE`).
+4. **Provider revision pins and directed ownership graph (`provider_pins_and_graph`):** Requires exact lowercase 40-hex commit SHAs (and immutable references where provided) matching accepted provider pins, rejects mutable branches/tags and stale receipts, and validates acyclicity and ownership direction across `Atlas -> Innovate -> Voiage`, `Kairos`, `MARS` and `Paignia` (`game-runtime`) with no library-to-application edges (`MUTABLE_PROVIDER_PIN`, `STALE_PROVIDER_PIN`, `WRONG_REVISION_PROVIDER_PIN`, `STALE_RECEIPT_REVISION`, `OWNERSHIP_GRAPH_CYCLE`, `REVERSE_LIBRARY_APPLICATION_EDGE`).
+
+### Claim boundaries
+
+The checker emits independent `declared_policy`, `source_scan`, `resolved_dependency`, `native_execution` and `release_evidence` states where `"unrun"` and `"unknown"` never become `"pass"`, and always reports `"runtime_acceptance_granted": false`. Passing this central read-only check verifies snapshot policy/static/artifact boundaries only; it does not certify cross-repository consumer migrations, live Python-absent execution on target hosts, scientific or numerical accuracy, publishability or release acceptance.

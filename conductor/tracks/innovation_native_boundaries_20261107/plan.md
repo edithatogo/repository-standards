@@ -37,12 +37,14 @@ the seed, any consumer or a release.
 
 ## S02 — Extend actual consumer conformance auditing
 
-Files: `scripts/audit_estate_conformance.py`; create `tests/test_native_consumer_controls.py` and scope-specific fixtures.
+Files: `scripts/innovation_native_boundaries.py`, `tests/test_innovation_scope_policy.py`, `docs/innovation-ecosystem-boundaries.md` (central read-only boundary checker and fixtures); future estate wiring in `scripts/audit_estate_conformance.py`.
 Interface: per-repository audit emits separate declared-policy, source-scan, resolved-dependency, native-execution and release-evidence states; unknown/unrun never becomes pass.
 
-- [ ] Add failing fixtures for hidden Python subprocess, pandas/xarray transitive supported extras, absent native binary and stale/wrong-revision receipts.
-- [ ] Implement read-only checks without executing untrusted repository commands or mutating consumer settings.
+- [x] Add failing fixtures for hidden Python subprocess, pandas/xarray transitive supported extras, absent native binary and stale/wrong-revision receipts.
+- [x] Implement read-only checks without executing untrusted repository commands or mutating consumer settings.
 - [ ] Run `PYTHONPATH=scripts python -m unittest discover -s tests -v`; verify old archetypes unaffected; review and commit.
+
+Central read-only boundary checker update, 16 December 2026: `scripts/innovation_native_boundaries.py` implements the strictly read-only central checker reusing `scripts/policy_validation_primitives.py` (no `subprocess` import, no snapshot mutation, symlink/traversal rejection, separate five-state reporting, `runtime_acceptance_granted: false`). Synthetic passing and negative fixtures for all four failure classes plus non-scientific/legacy archetype non-impact (`python`, `generic-software`, `documentation`, `data-pipeline`, `rust`) and fail-closed schema/path tests are verified in `tests/test_innovation_scope_policy.py` (21 tests passed locally on Python 3.12.16). Estate-wide `scripts/audit_estate_conformance.py` wiring, full repository `unittest discover` hosted runs, cross-repo consumer migrations (Kairos, Innovate, MARS, Voiage, CareOps Sim, tobac, VOP), publishability checks and scientific accuracy gates remain open.
 
 ## S03 — Provider ownership/extraction handoffs
 
