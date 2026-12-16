@@ -36,11 +36,11 @@
   },
   "status_handoff_followup": {
     "record": "qualification.md#fresh-status-and-handoff-follow-up",
-    "stage": "source_candidate_pending_hosted",
+    "stage": "source_received_operational_pending",
     "based_on_main": "7a7eb98f4990025a811124fead870a51d6d165db",
-    "source_qualified": false,
-    "hosted_checks_verified": false,
-    "received_on_main": false,
+    "source_qualified": true,
+    "hosted_checks_verified": true,
+    "received_on_main": true,
     "source_sha256": "d612bedb05ed0c7149fd398b2bb6141854bd21d4993d28d22b9ea60a00cc77ec",
     "focused_tests_passed": 82,
     "local_policy": {
@@ -59,6 +59,30 @@
     },
     "synchronized_base": "dd02619fe3b82c09d484e86b3dbf8d5f38c2e4e1",
     "tests_sha256": "2f2a3677a01b0702881d856b078fff08fde23fa6d909f63f541a6e59aedc4a9c",
-    "independent_review_verified": true
+    "independent_review_verified": true,
+    "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/513",
+    "qualified_source_head": "b68453a71dffd3e091c710da65ec6d9884684b0f",
+    "receiving_commit": "f84d069a3b14e40185de6ca098737dbc982ad1b2",
+    "candidate_and_receiving_tree": "62b92d044d06171ad1abcbc423543c6ffba673b4",
+    "hosted_policy": {
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/49746130893/job/153246098353",
+      "tests_run": 2782,
+      "modules_passed": 236,
+      "modules_total": 236,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 68,
+      "crashes": 0,
+      "timeouts": 0,
+      "duration_seconds": 71.51
+    },
+    "receiving_checks": {
+      "total": 25,
+      "successful": 22,
+      "skipped": 3,
+      "pending": 0,
+      "failed": 0
+    },
+    "source_branch_pruned": true
   }
 }

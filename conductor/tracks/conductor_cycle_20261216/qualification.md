@@ -334,3 +334,57 @@ The complete gate was rerun on the synchronized candidate: 2,782 tests,
 crashes or timeouts in 85.25 seconds. All 82 controller tests passed in that
 invocation. Its log SHA-256 is
 `fb1996b58a073ce43767ce4c6f1694769e1f18e280110ff1fdd8640ee639af62`.
+
+### Status and handoff reception
+
+[PR #513](https://github.com/edithatogo/repository-standards/pull/513) received
+candidate `b68453a71dffd3e091c710da65ec6d9884684b0f` at main
+`f84d069a3b14e40185de6ca098737dbc982ad1b2` on 16 December 2026 at
+17:46 AEST (07:46 UTC). Candidate and receiving commit have the identical tree
+`62b92d044d06171ad1abcbc423543c6ffba673b4`; the controller and test hashes
+recorded above are unchanged.
+
+All ten candidate checks passed. The
+[hosted full policy gate](https://github.com/edithatogo/repository-standards/actions/runs/49746130893/job/153246098353)
+passed **236/236 modules and 2,782 tests**, with zero failures/errors, 68 skips
+and no crashes/timeouts in 71.51 seconds. All 82 controller tests passed.
+The [Codex review](https://github.com/edithatogo/repository-standards/pull/513#issuecomment-7763070103)
+completed against the exact candidate head with no findings or unresolved
+findings. These hosted results include the seven executor-sensitive tests
+that failed locally; the local failures remain preserved above.
+
+All 25 checks reported for the receiving commit completed: **22 succeeded and
+three event-dependent maintenance observers were skipped**. The successful
+checks include
+[Conductor and skill updates](https://github.com/edithatogo/repository-standards/actions/runs/49746755313),
+[CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/49746753866),
+[privacy](https://github.com/edithatogo/repository-standards/actions/runs/49746755345),
+[starter verification](https://github.com/edithatogo/repository-standards/actions/runs/49746755272),
+[workflow security lint](https://github.com/edithatogo/repository-standards/actions/runs/49746755248),
+and [integration attestation](https://github.com/edithatogo/repository-standards/actions/runs/49746755349).
+The skipped [maintenance observers](https://github.com/edithatogo/repository-standards/actions/runs/49746823472)
+are not operational qualification. A fresh branch inventory confirmed deletion
+of `fix/conductor-handoff-freshness-20261216`. The local candidate branch was
+removed after verifying tree equality, receiving ancestry and a clean checkout.
+
+This checkpoint supersedes the status repair's pre-reception observations and
+completes its Phase 4 source tasks. The actual-model, persistent-consumer-runner
+and estate-rollout fields remain false.
+
+### Remaining runtime and external app gates
+
+A configuration-only check of the installed Codex `0.172.0-alpha.2` used its
+documented `app-server --print-startup-config` entry point with `--strict-config`
+and fresh private log/database directories. It exited before starting an app
+server or model because the existing user configuration contains the unknown
+field `features.experimental_use_rmcp_client`. This strict diagnostic does not
+establish the cause of the earlier runtime filesystem error or a working remedy.
+No configuration, authentication, model provider or pilot attempt budget was
+changed. The actual-model pilot was not retried; Phase 5 remains held.
+
+The owner's instruction to remove Qodo was also investigated. No tracked Qodo,
+Codium or pr-agent integration exists in the current repository, its templates
+or the pinned Conductor installation. The Qodo Code Review GitHub App remains
+installed, and its configuration page requires GitHub administrator
+reauthentication before removal. Removal is therefore pending and is not
+claimed by this source receipt. Qodana is a separate JetBrains integration.
