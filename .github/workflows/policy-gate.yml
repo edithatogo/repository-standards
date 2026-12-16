@@ -46,7 +46,11 @@ jobs:
       - name: Install the shared stdlib contract for offline regressions
         run: |
           test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" = ae72bcc2c39e2ea91319af5b11e29d69547ec987
-          python -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation ./.generated/native-decision-runtime
+          python -I -B scripts/install_verified_local_package.py \
+            --source .generated/native-decision-runtime \
+            --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
+            --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
+            --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
           python -m pip check
       - name: Validate policy control plane
         run: |
