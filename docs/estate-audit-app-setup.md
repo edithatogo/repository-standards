@@ -6,6 +6,11 @@ optional: the existing `ESTATE_AUDIT_TOKEN` mode remains available. Source
 qualification does not establish that an App is installed, that credentials have
 been configured, or that live F01 acceptance has passed.
 
+The central security observer reuses this credential path through the fixed
+`security-observe` mode. It requests only the current repository and its separate
+alert-read permission map; it does not inherit the estate collector's broader
+repository allowlist or Administration access.
+
 ## App configuration
 
 Use the reviewed [registration configuration](../config/estate-audit-app.json)
@@ -26,9 +31,33 @@ read implicitly. The remaining repository grants are:
 Install the App on **Only select repositories**, explicitly selecting the
 authorized owned repositories to audit. Include intended private repositories,
 forks and archived repositories in the selected scope. The wrapper rejects an
-installation configured for all repositories, an App or installation with extra
-permissions, a different owner, a mismatched App/installation ID, and a suspended
+installation configured for all repositories, an App or installation with
+unapproved permissions, a different owner, a mismatched App/installation ID, and a suspended
 installation. Use a separate App from any PR writer.
+
+### Optional native security observation
+
+For the existing central security observer, add the following **read-only**
+repository permissions to the same dedicated App, then approve the changed
+permissions on its existing selected-repository installation:
+
+| GitHub setting | API permission | Reader purpose |
+| --- | --- | --- |
+| Code scanning alerts | `security_events` | Native alert inventory and analysis reads |
+| Dependabot alerts | `vulnerability_alerts` | Native dependency vulnerability and malware alert inventory |
+| Secret scanning alerts | `secret_scanning_alerts` | Native secret alert inventory with literal values hidden |
+
+The wrapper accepts exactly the base permission set above or the base set plus
+all three security reads. Partial, additional or write grants are refused. The
+base registration JSON remains suitable for F01-only use. F01 tokens retain
+their original permission map even when the App has the optional security
+grants. Security tokens contain only Contents, Metadata and the three alert
+reads, and only the current workflow repository's stable numeric ID. That ID
+must already be in the private allowlist; the wrapper cannot enroll a repository.
+
+An App permission change is an administrative access change, separate from
+source reception. Do not enable the scheduled security observer until its
+manual run has complete native observations for all three alert families.
 
 Record the App ID from its settings and the installation ID from its installation
 settings. Record the selected repositories' stable numeric IDs in a private JSON
@@ -62,13 +91,17 @@ token, `GH_PAT` or the job's default `GITHUB_TOKEN`. To return to the existing
 mode, select `token` and supply a separately scoped audit token. Fine-grained PATs
 still have GitHub's documented private Checks limitation; additional writes do
 not resolve that capability gap.
+The fixed security mode also requires the native current repository ID in
+`ESTATE_AUDIT_REPOSITORY_IDS` when using an explicit token. The wrapper cannot
+introspect that token's complete grants; this mode does not claim that the token
+itself is restricted to the observer's read-only behavior.
 
 ## Execution and secret handling
 
 Only main-branch push, schedule or manual workflow events can use the App path.
 The wrapper first verifies the App and installation identities and their read
 permissions. It always supplies both the exact `repository_ids` list and the
-fixed read-only permission map in the token request. It verifies the issued
+fixed read-only permission map for the selected purpose in the token request. It verifies the issued
 token's repository IDs, owners, permissions, selected scope and bounded expiry
 before invoking the existing collector. It neither discovers installations nor
 derives authorization from the mutable registry.
@@ -80,11 +113,15 @@ remote errors and repository identities are not logged. No new Python package
 or unpinned package installation is introduced. The existing hash-verified schema
 tooling remains unchanged.
 
-The collector runs in its own isolated Python process, receives only the selected
-audit token, and retains the existing private/public evidence boundary. The
+The collector runs in its own Python process, receives only the selected
+audit token, and retains the existing private/public evidence boundary. F01
+retains Python isolated mode. The fixed security child ignores Python environment
+configuration and the user site while resolving its trusted sibling modules;
+it accepts no caller-selected executable or extra command-line options. The
 wrapper revokes a newly issued token on success, collector failure, scope refusal
 or a handled termination signal. Collection is bounded to 40 minutes inside the
-existing 45-minute job. Revocation failure fails the job and prevents publication.
+existing 45-minute job; security observation is bounded to eight minutes inside
+its ten-minute job. Revocation failure fails the job and prevents acceptance.
 Forced process termination or an unavailable revocation endpoint can prevent
 immediate cleanup; the installation token still has GitHub's one-hour expiry.
 Each subsequent run creates a new token. Rotate the App private key separately

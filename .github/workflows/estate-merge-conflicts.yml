@@ -200,7 +200,6 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      security-events: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -209,14 +208,19 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.2'
-      - name: Observe native security alerts without values or writes
+      - name: Observe native security alerts with the scoped audit credential
         env:
-          GH_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN || github.token }}
-          SECURITY_REPOSITORY: ${{ github.repository }}
+          ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
+          ESTATE_AUDIT_AUTH_MODE: ${{ vars.ESTATE_AUDIT_AUTH_MODE }}
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
+          ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
         run: |
           set -euo pipefail
           umask 077
-          python scripts/security_alerts.py observe --repository "$SECURITY_REPOSITORY" > "$RUNNER_TEMP/security-observation.json"
+          python -I scripts/estate_audit_credential.py security-observe > "$RUNNER_TEMP/security-observation.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

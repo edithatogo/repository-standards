@@ -56,6 +56,24 @@ def responses():
     ]
 
 
+def security_environment():
+    env = environment()
+    env.update(GITHUB_ACTIONS='true', GITHUB_REF='refs/heads/main',
+               GITHUB_EVENT_NAME='workflow_dispatch',
+               GITHUB_REPOSITORY='example-owner/consumer', GITHUB_REPOSITORY_ID='101')
+    del env['ESTATE_AUDIT_TOKEN']
+    return env
+
+
+def security_responses():
+    rows = responses()
+    for row in rows[:2]:
+        row['permissions'] = dict(credential.APP_PERMISSIONS)
+    rows[2]['permissions'] = dict(credential.SECURITY_PERMISSIONS)
+    rows[2]['repositories'] = [repository(101)]
+    return rows
+
+
 class AuditCredentialTests(unittest.TestCase):
     def run_app(self, replies=None, collector=None, env=None):
         api = Mock()
@@ -216,6 +234,224 @@ class AuditCredentialTests(unittest.TestCase):
         self.assertEqual(config['repository_selection'], 'selected')
         self.assertIs(config['public'], False)
         self.assertIs(config['webhooks_enabled'], False)
+
+
+class SecurityObservationCredentialTests(unittest.TestCase):
+    def run_security(self, *, rows=None, env=None, collector=None):
+        api, signer = Mock(), Mock(return_value='signed-jwt')
+        api.request.side_effect = security_responses() if rows is None else rows
+        collect = collector or Mock(return_value=0)
+        settings = security_environment() if env is None else env
+        code = credential.run(['security-observe'], settings, api=api, signer=signer,
+                              collector=collect, now=NOW)
+        return code, api, signer, collect
+
+    def test_current_repository_gets_only_security_reads_and_is_revoked(self):
+        code, api, signer, collect = self.run_security()
+        self.assertEqual(code, 0)
+        self.assertEqual(signer.call_args.args[0].repository_ids, (101,))
+        self.assertEqual(api.request.call_args_list[2].kwargs['payload'], {
+            'repository_ids': [101], 'permissions': {
+                'contents': 'read', 'metadata': 'read', 'security_events': 'read',
+                'vulnerability_alerts': 'read', 'secret_scanning_alerts': 'read'}})
+        collect.assert_called_once_with(SYNTHETIC_TOKEN, 'example-owner/consumer')
+        self.assertEqual(api.request.call_args_list[-1].args,
+                         ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+
+    def test_expanded_app_keeps_f01_token_at_original_permissions(self):
+        for app_expanded, installation_expanded in [(True, True), (True, False), (False, True)]:
+            with self.subTest(app=app_expanded, installation=installation_expanded):
+                rows, api = responses(), Mock()
+                for index, expanded in enumerate((app_expanded, installation_expanded)):
+                    if expanded:
+                        rows[index]['permissions'] = dict(credential.APP_PERMISSIONS)
+                api.request.side_effect = rows
+                self.assertEqual(credential.run([], environment(), api=api,
+                    signer=Mock(return_value='jwt'), collector=Mock(return_value=0), now=NOW), 0)
+                self.assertEqual(api.request.call_args_list[2].kwargs['payload'], {
+                    'repository_ids': [101, 102], 'permissions': credential.READ_PERMISSIONS})
+
+    def test_native_scope_is_validated_before_key_signing_or_any_api_call(self):
+        cases = {
+            'GITHUB_REPOSITORY': ['', 'other-owner/consumer', 'example-owner',
+                                  'example-owner/..', 'example-owner/a/b',
+                                  'example-owner/consumer?extra=1', 'example-owner/consumer\n'],
+            'GITHUB_REPOSITORY_ID': ['', '0', '-1', '0101', 'true', '101\n', '103'],
+            'ESTATE_AUDIT_REPOSITORY_IDS': ['', '[]', '[101,101]', '[true]', '["101"]'],
+        }
+        for name, values in cases.items():
+            for value in values:
+                with self.subTest(name=name, value=value):
+                    env, api, signer, collect = security_environment(), Mock(), Mock(), Mock()
+                    env[name] = value
+                    with self.assertRaises(credential.CredentialError):
+                        credential.run(['security-observe'], env, api=api, signer=signer,
+                                       collector=collect, now=NOW)
+                    signer.assert_not_called()
+                    api.request.assert_not_called()
+                    collect.assert_not_called()
+
+    def test_both_app_and_installation_need_all_security_grants_before_mint(self):
+        for index, reason in [(0, 'audit_app_security_permissions_missing'),
+                              (1, 'audit_installation_security_permissions_missing')]:
+            with self.subTest(index=index):
+                rows, api, collect = security_responses(), Mock(), Mock()
+                rows[index]['permissions'] = dict(credential.READ_PERMISSIONS)
+                api.request.side_effect = rows
+                with self.assertRaisesRegex(credential.CredentialError, '^' + reason + '$'):
+                    credential.run(['security-observe'], security_environment(), api=api,
+                        signer=Mock(return_value='jwt'), collector=collect, now=NOW)
+                self.assertEqual(api.request.call_count, index + 1)
+                self.assertTrue(all(call.args[0] == 'GET' for call in api.request.call_args_list))
+                collect.assert_not_called()
+
+    def test_partial_security_grants_extra_permissions_and_writes_are_rejected(self):
+        permissions = [
+            dict(credential.READ_PERMISSIONS, security_events='read'),
+            dict(credential.APP_PERMISSIONS, issues='read'),
+            dict(credential.APP_PERMISSIONS, contents='write'),
+            dict(credential.APP_PERMISSIONS, secret_scanning_alerts='write'),
+        ]
+        for index in (0, 1):
+            for value in permissions:
+                with self.subTest(index=index, permissions=value):
+                    rows, api = security_responses(), Mock()
+                    rows[index]['permissions'] = value
+                    api.request.side_effect = rows
+                    with self.assertRaises(credential.CredentialError):
+                        credential.run(['security-observe'], security_environment(), api=api,
+                            signer=Mock(return_value='jwt'), collector=Mock(), now=NOW)
+                    self.assertTrue(all(call.args[0] == 'GET' for call in api.request.call_args_list))
+
+    def test_wrong_token_permissions_or_repository_are_revoked_without_observation(self):
+        cases = {
+            'permissions': [credential.READ_PERMISSIONS, credential.APP_PERMISSIONS, {},
+                            dict(credential.SECURITY_PERMISSIONS, security_events='write'),
+                            dict(credential.SECURITY_PERMISSIONS, issues='read')],
+            'repositories': [[repository(101), repository(102)], [repository(102)], [],
+                             [{'id': 101, 'owner': {'login': 'other-owner'}}]],
+            'repository_selection': ['all'],
+        }
+        for field, values in cases.items():
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    rows, api, collect = security_responses(), Mock(), Mock()
+                    rows[2][field] = value
+                    api.request.side_effect = rows
+                    with self.assertRaises(credential.CredentialError):
+                        credential.run(['security-observe'], security_environment(), api=api,
+                            signer=Mock(return_value='jwt'), collector=collect, now=NOW)
+                    collect.assert_not_called()
+                    self.assertEqual(api.request.call_args_list[-1].args,
+                                     ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+
+    def test_implicit_metadata_read_and_casefolded_owner_remain_supported(self):
+        rows, env = security_responses(), security_environment()
+        for row in rows[:3]:
+            del row['permissions']['metadata']
+        env['GITHUB_REPOSITORY'] = 'EXAMPLE-OWNER/consumer'
+        self.assertEqual(self.run_security(rows=rows, env=env)[0], 0)
+
+    def test_only_fixed_security_mode_is_accepted_before_credentials_are_used(self):
+        for argv in [['security-observe', '--include-records'],
+                     ['security-observe', '--repository', 'example-owner/other'],
+                     ['security-observe', '--kind', 'secret-scanning'],
+                     ['security-observe', 'verify-closure'], ['arbitrary-program']]:
+            with self.subTest(argv=argv):
+                api, signer, collect = Mock(), Mock(), Mock()
+                with self.assertRaises(credential.CredentialError):
+                    credential.run(argv, security_environment(), api=api, signer=signer,
+                                   collector=collect, now=NOW)
+                api.request.assert_not_called()
+                signer.assert_not_called()
+                collect.assert_not_called()
+
+    def test_explicit_token_still_requires_allowlist_and_never_uses_job_token(self):
+        env = security_environment()
+        env.update(ESTATE_AUDIT_AUTH_MODE='token', ESTATE_AUDIT_TOKEN='explicit-audit-token')
+        code, api, signer, collect = self.run_security(env=env)
+        self.assertEqual(code, 0)
+        api.request.assert_not_called()
+        signer.assert_not_called()
+        collect.assert_called_once_with('explicit-audit-token', 'example-owner/consumer')
+        for token, identifier in [('', '101'), ('explicit-audit-token', '103')]:
+            with self.subTest(token_present=bool(token), identifier=identifier):
+                env = security_environment()
+                env.update(ESTATE_AUDIT_AUTH_MODE='token', ESTATE_AUDIT_TOKEN=token,
+                           GITHUB_REPOSITORY_ID=identifier)
+                collect = Mock()
+                with self.assertRaises(credential.CredentialError):
+                    self.run_security(env=env, collector=collect)
+                collect.assert_not_called()
+
+    def test_security_subprocess_is_fixed_aggregate_only_and_receives_only_its_token(self):
+        env = security_environment()
+        env['KEEP'] = 'kept'
+        with patch.dict(os.environ, env, clear=True), \
+                patch.object(credential.subprocess, 'run', return_value=Mock(returncode=2)) as run:
+            self.assertEqual(credential.observe_security(SYNTHETIC_TOKEN, 'example-owner/consumer'), 2)
+        command = run.call_args.args[0]
+        self.assertEqual(command, [credential.sys.executable, '-E', '-s', '-B',
+            str(Path(credential.__file__).resolve().with_name('security_alerts.py')),
+            'observe', '--repository', 'example-owner/consumer'])
+        child_env = run.call_args.kwargs['env']
+        self.assertEqual(child_env['GH_TOKEN'], SYNTHETIC_TOKEN)
+        self.assertEqual(child_env['KEEP'], 'kept')
+        self.assertTrue(all(name not in child_env for name in credential.SENSITIVE_ENV
+                            if name != 'GH_TOKEN'))
+        self.assertNotIn(SYNTHETIC_TOKEN, repr(command))
+        self.assertEqual(run.call_args.kwargs['timeout'], 480)
+
+    def test_real_security_child_ignores_pythonpath_and_untrusted_working_directory(self):
+        real_run = subprocess.run
+        captured = []
+        with tempfile.TemporaryDirectory(prefix='audit-untrusted-python-') as directory:
+            for name in ('security_alerts.py', 'merge_conflict_controller.py', 'sitecustomize.py'):
+                (Path(directory) / name).write_text('raise RuntimeError("UNTRUSTED_IMPORT")\n')
+            def capture(*args, **kwargs):
+                result = real_run(*args, **kwargs, cwd=directory, capture_output=True, text=True)
+                captured.append(result)
+                return result
+            with patch.dict(os.environ, {'PYTHONPATH': directory, 'PYTHONHOME': directory}), \
+                    patch.object(credential.subprocess, 'run', side_effect=capture):
+                self.assertEqual(credential.observe_security(SYNTHETIC_TOKEN, 'invalid-repository'), 2)
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(json.loads(captured[0].stdout)['reason'], 'invalid_repository')
+        self.assertNotIn('UNTRUSTED_IMPORT', captured[0].stderr)
+
+    def test_security_failure_interruption_and_timeout_revoke(self):
+        self.assertEqual(self.run_security(collector=Mock(return_value=2))[0], 2)
+        for failure in [credential.CredentialError('audit_collection_interrupted'),
+                        RuntimeError('synthetic collector failure')]:
+            with self.subTest(failure=type(failure).__name__):
+                api = Mock()
+                api.request.side_effect = security_responses()
+                with self.assertRaises(type(failure)):
+                    credential.run(['security-observe'], security_environment(), api=api,
+                        signer=Mock(return_value='jwt'), collector=Mock(side_effect=failure), now=NOW)
+                self.assertEqual(api.request.call_args_list[-1].args,
+                                 ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+        api = Mock()
+        api.request.side_effect = security_responses()
+        with patch.object(credential.subprocess, 'run',
+                          side_effect=subprocess.TimeoutExpired('fixed-security-command', 480)):
+            with self.assertRaisesRegex(credential.CredentialError, '^audit_collection_timeout$'):
+                credential.run(['security-observe'], security_environment(), api=api,
+                               signer=Mock(return_value='jwt'), now=NOW)
+        self.assertEqual(api.request.call_args_list[-1].args,
+                         ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+
+    def test_security_revocation_failure_and_scope_diagnostics_are_safe(self):
+        rows = security_responses()
+        rows[-1] = credential.CredentialError('audit_app_http_failure')
+        with self.assertRaisesRegex(credential.CredentialError, '^audit_app_revocation_failed$'):
+            self.run_security(rows=rows)
+        env, stream = security_environment(), io.StringIO()
+        env['GITHUB_REPOSITORY_ID'] = '103'
+        with patch.dict(os.environ, env, clear=True), redirect_stdout(stream):
+            self.assertEqual(credential.main(['security-observe']), 2)
+        self.assertEqual(json.loads(stream.getvalue()), {
+            'error': 'audit_security_repository_not_allowlisted'})
 
 
 class AppTransportTests(unittest.TestCase):
