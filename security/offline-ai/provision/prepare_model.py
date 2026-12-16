@@ -16,8 +16,7 @@ import tempfile
 import time
 import urllib.request
 
-OFFLINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(OFFLINE))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from security.model_assets import MODEL_ID, read_object, validate_model_bundle
 
 CATALOG = Path(__file__).with_name("model-sources.json")

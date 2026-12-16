@@ -1,5 +1,43 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
+## 16 December — OpenSSF alert #9 follow-up
+
+The owner requested remediation of the remaining Best Practices alert. The
+receiving base is `ece689c342512afd7ab6bb92de06a99a2c073f65`; the live application
+is saved at 73%, with twelve mandatory answers unresolved. PR #516 subsequently
+received the locked-tooling dependency repairs. Reassess against those current
+bytes and the official criterion scope; retain earlier applications as history.
+Root integrates one work package and owns the application and receiving record.
+The documentation writer owns interface/release references and their index;
+separate writers own warning/build controls and signer key-strength validation.
+Independent review is read-only.
+
+- [x] Complete the external-interface census and readable release notes for
+  existing tagged/source deliveries, including upgrade impact.
+- [x] Qualify actual build and warning controls; address observed warnings and
+  retain existing receiving protections.
+- [x] Enforce and test supported RSA key strength; classify default cryptographic
+  mechanisms and interoperability identifiers.
+- [x] Reconcile vulnerability dispositions and bounded response history without
+  inventing owner attestations or treating unknown history as compliant.
+- [ ] Independently review the candidate, run canonical policy and applicable
+  native checks, receive the reviewed head, then verify main.
+- [ ] Save supported answers and verify external persistence. Close alert #9 only
+  after the provider receives a supported badge; otherwise report exact gaps.
+
+This increment does not activate F01/F03, release an optional scanner image,
+commission the unqualified Rust socket adapter, change credentials or introduce
+mandatory human approval. Existing acceptance boundaries remain separate from
+the badge's documentation, build and analysis criteria.
+
+The [follow-up report](best-practices-follow-up-20261216.md) and
+[complete application proposal](evidence/best-practices-application-follow-up-20261216.json)
+record the implementation, complete public-history census and explicit optional
+limits. Existing-source build receipts and candidate lint/credential checks are
+qualified separately. The initial full policy run and local publication-build
+approval rejection remain recorded; actual candidate receiving and external
+submission are still the final two actions above.
+
 ## 16 December — F03 issue lifecycle accounting
 
 The [F03 delivery package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)

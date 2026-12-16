@@ -1,7 +1,5 @@
 """Negative controls for release vulnerability evidence (no network required)."""
-import copy
 import datetime as dt
-import json
 import tempfile
 import unittest
 from pathlib import Path

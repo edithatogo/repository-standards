@@ -24,7 +24,6 @@ def main() -> None:
     parser.add_argument("--label", required=True)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent
     npm = args.npm.resolve()
     node = Path(shutil.which(args.node) or args.node).resolve()
     fixture = Path(tempfile.mkdtemp(prefix="repository-standards-npm-check-")) / args.label
@@ -126,9 +125,23 @@ def main() -> None:
     lock = json.loads((corrupt / "package-lock.json").read_text())
     lock["packages"]["node_modules/semver"]["integrity"] = "sha512-" + "A" * 86 + "=="
     (corrupt / "package-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
+    rejected_lock = (corrupt / "package-lock.json").read_bytes()
+    rejected_manifest = (corrupt / "package.json").read_bytes()
     rejected = cli("ci", "--ignore-scripts", "--fetch-retries=0", cwd=corrupt, expected=1)
     check("ci rejects incorrect tarball integrity", "EINTEGRITY" in rejected.stderr)
-    check("failed integrity does not install the package", not (corrupt / "node_modules/semver/package.json").exists())
+    # Extraction streams before the final digest is known. Rejection must not
+    # be confused with atomic filesystem rollback; never execute this tree.
+    completion_lock = corrupt / "node_modules/.package-lock.json"
+    report["failed_install_observation"] = {
+        "package_manifest_leftover": (corrupt / "node_modules/semver/package.json").exists(),
+        "completion_lock_present": completion_lock.exists(),
+        "interpretation": "Rejected installation; any residual files are untrusted and never executed or reused.",
+    }
+    save()
+    check("failed integrity preserves project inputs",
+          (corrupt / "package-lock.json").read_bytes() == rejected_lock
+          and (corrupt / "package.json").read_bytes() == rejected_manifest)
+    check("failed integrity creates no successful installation lock", not completion_lock.exists())
 
     workspace = fixture / "workspaces"
     manifest(workspace, {"name": "rs-workspaces", "version": "1.0.0", "private": True, "workspaces": ["packages/*"]})

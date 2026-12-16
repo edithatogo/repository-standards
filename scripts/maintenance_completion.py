@@ -325,7 +325,8 @@ def main(argv=None):
         tasks = decode(git('show', revision + ':' + MANIFEST))
         track = git('show', revision + ':' + TRACK).decode('utf-8')
         api = API(os.environ.get('GH_TOKEN', ''))
-        get = lambda path: api.request('GET', path)
+        def get(path):
+            return api.request('GET', path)
         reviewed_trees = {}
         report = reconcile(get, ancestor, blob, revision, tasks, track,
                            reviewed_blob=lambda rev, path: reviewed_tree_blob(get, reviewed_trees, rev, path))

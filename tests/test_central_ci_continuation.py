@@ -127,8 +127,9 @@ class CentralContinuationTests(unittest.TestCase):
         self.assertEqual(second['expected_queue_head'], first['publication']['queue_commit'])
         self.assertEqual(second['input_continuation_sha256'], first['publication']['continuation_sha256'])
         self.assertEqual(second['intake']['continuation_status'], 'resumed')
-        attempted = lambda receipt: {row['ref'] for row in receipt['intake']['subjects']
-                                     if row['state'] != 'deferred_budget'}
+        def attempted(receipt):
+            return {row['ref'] for row in receipt['intake']['subjects']
+                    if row['state'] != 'deferred_budget'}
         self.assertEqual(attempted(first) | attempted(second), {row['name'] for row in self.public.branches})
         self.assertNotEqual(second['intake']['continuation_last_attempted'],
                             first['intake']['continuation_last_attempted'])
@@ -297,8 +298,9 @@ class CentralContinuationTests(unittest.TestCase):
         self.assertEqual(metadata['state'], 'held_metadata_ref')
         self.assertEqual(metadata['hold_reason'], 'controller_state_branch')
         self.assertNotEqual(second['intake']['continuation_last_attempted']['ref'], runtime.STATE_BRANCH)
-        attempted = lambda receipt: {row['ref'] for row in receipt['intake']['subjects']
-                                     if row['state'] not in ('deferred_budget', 'held_metadata_ref')}
+        def attempted(receipt):
+            return {row['ref'] for row in receipt['intake']['subjects']
+                    if row['state'] not in ('deferred_budget', 'held_metadata_ref')}
         self.assertEqual(attempted(first) | attempted(second),
                          {row['name'] for row in self.public.branches if row['name'] != runtime.STATE_BRANCH})
         self.assertFalse(second['coverage_complete'])

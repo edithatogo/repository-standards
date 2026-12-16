@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import urllib.error
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -288,16 +288,21 @@ class AppTransportTests(unittest.TestCase):
 @unittest.skipUnless(hasattr(os, 'memfd_create') and Path('/usr/bin/openssl').is_file(),
                      'hosted Linux OpenSSL signing capability is required')
 class NativeSigningTests(unittest.TestCase):
-    def test_signature_and_claims_verify_without_persisting_private_key(self):
-        key = subprocess.run(['/usr/bin/openssl', 'genpkey', '-algorithm', 'RSA',
-                              '-pkeyopt', 'rsa_keygen_bits:2048'], capture_output=True,
-                             timeout=15, check=True).stdout
+    @staticmethod
+    def private_key(algorithm, option):
+        return subprocess.run(['/usr/bin/openssl', 'genpkey', '-algorithm', algorithm,
+                               '-pkeyopt', option], capture_output=True,
+                              timeout=15, check=True).stdout
+
+    def assert_rs256_signature(self, key):
         public = subprocess.run(['/usr/bin/openssl', 'pkey', '-pubout'], input=key,
                                 capture_output=True, timeout=10, check=True).stdout
         scope = credential.AppScope(41, 73, 'example-owner', (101, 102), key.decode('ascii'))
         token = credential.sign_jwt(scope, NOW)
         header, claims, signature = token.split('.')
-        decode = lambda value: base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
+        def decode(value):
+            return base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
+
         self.assertEqual(json.loads(decode(header)), {'alg': 'RS256', 'typ': 'JWT'})
         self.assertEqual(json.loads(decode(claims)), {
             'iat': int(NOW.timestamp()) - 60, 'exp': int(NOW.timestamp()) + 540, 'iss': '41'})
@@ -310,6 +315,50 @@ class NativeSigningTests(unittest.TestCase):
                                     input=(header + '.' + claims).encode('ascii'),
                                     capture_output=True, timeout=10, check=False)
         self.assertEqual(result.returncode, 0)
+
+    def test_signature_and_claims_verify_without_persisting_private_key(self):
+        self.assert_rs256_signature(self.private_key('RSA', 'rsa_keygen_bits:2048'))
+
+    def test_traditional_pkcs1_and_larger_rsa_keys_remain_compatible(self):
+        key = self.private_key('RSA', 'rsa_keygen_bits:3072')
+        traditional = subprocess.run(['/usr/bin/openssl', 'rsa', '-traditional'],
+                                     input=key, capture_output=True,
+                                     timeout=10, check=True).stdout
+        self.assertTrue(traditional.startswith(b'-----BEGIN RSA PRIVATE KEY-----'))
+        self.assert_rs256_signature(traditional)
+
+    def test_weak_or_non_rsa_keys_are_rejected_before_signing(self):
+        for algorithm, option in [('RSA', 'rsa_keygen_bits:1024'),
+                                  ('RSA', 'rsa_keygen_bits:2047'),
+                                  ('EC', 'ec_paramgen_curve:prime256v1')]:
+            with self.subTest(algorithm=algorithm, option=option):
+                key = self.private_key(algorithm, option)
+                scope = credential.AppScope(41, 73, 'example-owner', (101,),
+                                            key.decode('ascii'))
+                with patch.object(credential.subprocess, 'run', wraps=subprocess.run) as run:
+                    with self.assertRaisesRegex(credential.CredentialError,
+                                                '^audit_app_signing_failed$'):
+                        credential.sign_jwt(scope, NOW)
+                self.assertNotIn('dgst', [call.args[0][1] for call in run.call_args_list])
+
+    def test_rsa_pss_key_cannot_emit_a_token_labelled_rs256(self):
+        key = self.private_key('RSA-PSS', 'rsa_keygen_bits:2048')
+        scope = credential.AppScope(41, 73, 'example-owner', (101,), key.decode('ascii'))
+        with self.assertRaisesRegex(credential.CredentialError, '^audit_app_signing_failed$'):
+            credential.sign_jwt(scope, NOW)
+
+    def test_rejected_key_cli_has_no_key_diagnostics_or_api_request(self):
+        settings = environment()
+        settings['ESTATE_AUDIT_APP_PRIVATE_KEY'] = self.private_key(
+            'RSA', 'rsa_keygen_bits:1024').decode('ascii')
+        stdout, stderr, api = io.StringIO(), io.StringIO(), Mock()
+        with patch.dict(os.environ, settings, clear=True), \
+                patch.object(credential, 'AppAPI', return_value=api), \
+                redirect_stdout(stdout), redirect_stderr(stderr):
+            self.assertEqual(credential.main([]), 2)
+        self.assertEqual(json.loads(stdout.getvalue()), {'error': 'audit_app_signing_failed'})
+        self.assertEqual(stderr.getvalue(), '')
+        api.request.assert_not_called()
 
     def test_invalid_private_key_produces_fixed_error(self):
         scope = credential.AppScope(41, 73, 'example-owner', (101,), 'invalid synthetic key')

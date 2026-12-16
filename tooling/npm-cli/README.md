@@ -31,6 +31,15 @@ The native tar suite passed 21,271 assertions across 36 files on Node 26.15.0/Li
 
 `vendor/metadata-representation-qualification.json` records exact decoded provenance equality, the single changed archive member, fresh frozen installation, both ordinary stream matrices, all 13 ordinary npm checks, the original-identity monitor, native audit and deterministic reconstruction of the metadata-updated distribution.
 
+The current integrity check requires exit status 1 with `EINTEGRITY`, unchanged
+project manifest/lock inputs, and no successful installation lock in
+`node_modules/.package-lock.json`. It records any residual package manifest in
+the JSON receipt. Streaming extraction can write files before the final digest
+is checked, and failed-install rollback is not an atomicity guarantee. A failed
+installation is rejected regardless of whether residual files remain; this
+fixture never executes or reuses them. The earlier 13-check receipt above is
+historical and retains the observations made at that time.
+
 ## Reconstruction and updates
 
 After installing the locked CLI, run `python3 tooling/npm-cli/rebuild_distributions.py` with Node 26.15.0 on PATH. It downloads checksum-pinned upstream sources, applies the recorded patches without fuzz, installs the frozen compiler dependencies from the conventional build-tools/package.json and package-lock.json graph with lifecycle scripts disabled, explicitly runs the inspected build tools, repacks both distributions and requires exact archive SHA256 matches. It does not overwrite committed artifacts.
