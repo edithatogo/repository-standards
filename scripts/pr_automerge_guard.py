@@ -2,8 +2,14 @@
 """Fail-closed solo-maintainer opt-in auto-merge guard.
 
 Evaluates open pull requests against strict repository and PR eligibility gates
-and, only when explicitly invoked with ``--apply``, calls GitHub's GraphQL
-``enablePullRequestAutoMerge`` mutation with ``mergeMethod: SQUASH``.
+and, only when explicitly invoked with ``--apply``:
+- calls GitHub's GraphQL ``enablePullRequestAutoMerge`` mutation
+  (``mergeMethod: SQUASH``) when the PR is waiting on checks/requirements, or
+- executes a protected ``mergePullRequest`` mutation bound strictly to
+  ``expectedHeadOid`` (``mergeMethod: SQUASH``) when the PR is already in
+  ``CLEAN`` merge state (or when ``enablePullRequestAutoMerge`` returns
+  GitHub's ``"Pull request is in clean status"`` error).
+
 Never force-merges, never bypasses branch protection or required status checks,
 and never resolves review threads.
 """
@@ -26,6 +32,8 @@ ALLOWED_API_HOSTS = frozenset({"api.github.com"})
 DEFAULT_BASE_BRANCH = "main"
 REQUIRED_LABEL = "automerge"
 MERGE_METHOD = "SQUASH"
+CLEAN_MERGE_STATE = "CLEAN"
+CLEAN_STATUS_ERROR_MARKER = "pull request is in clean status"
 REQUEST_TIMEOUT_SECONDS = 30
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_PR_PAGES = 5
@@ -43,6 +51,7 @@ isDraft
 isCrossRepository
 baseRefName
 headRefOid
+mergeStateStatus
 author { login }
 labels(first: 50) {
   pageInfo { hasNextPage }
@@ -114,8 +123,24 @@ mutation($pullRequestId: ID!) {
 }
 """.strip()
 
+MERGE_CLEAN_PR_MUTATION = """
+mutation($pullRequestId: ID!, $expectedHeadOid: GitObjectID!) {
+  mergePullRequest(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH, expectedHeadOid: $expectedHeadOid}) {
+    pullRequest {
+      id
+      number
+      merged
+      state
+      mergeCommit {
+        oid
+      }
+    }
+  }
+}
+""".strip()
+
 READ_ONLY_QUERIES = frozenset({OPEN_PRS_QUERY, SINGLE_PR_QUERY})
-ALLOWED_MUTATIONS = frozenset({ENABLE_AUTOMERGE_MUTATION})
+ALLOWED_MUTATIONS = frozenset({ENABLE_AUTOMERGE_MUTATION, MERGE_CLEAN_PR_MUTATION})
 
 
 class GuardAPIError(RuntimeError):
@@ -154,6 +179,18 @@ def strict_json_loads(raw: bytes | str) -> Any:
         text,
         object_pairs_hook=_no_duplicate_keys,
         parse_constant=_reject_nonfinite,
+    )
+
+
+def _is_clean_status_graphql_error(errors: Any) -> bool:
+    """Return True iff every GraphQL error explicitly reports clean PR status."""
+    if type(errors) is not list or not errors:
+        return False
+    return all(
+        type(item) is dict
+        and type(item.get("message")) is str
+        and CLEAN_STATUS_ERROR_MARKER in item["message"].casefold()
+        for item in errors
     )
 
 
@@ -268,6 +305,11 @@ class GitHubGraphQLClient:
         if type(payload) is not dict:
             raise GuardAPIError("invalid_graphql_payload")
         if payload.get("errors"):
+            if (
+                query == ENABLE_AUTOMERGE_MUTATION
+                and _is_clean_status_graphql_error(payload["errors"])
+            ):
+                raise GuardAPIError("graphql_pr_in_clean_status")
             raise GuardAPIError("graphql_errors")
         data = payload.get("data")
         if type(data) is not dict:
@@ -373,6 +415,7 @@ def evaluate_pull_request(
                 "eligible": False,
                 "head_sha": None,
                 "labels": [],
+                "merge_state_status": None,
                 "number": None,
                 "reasons": ["invalid_pr_payload"],
                 "unresolved_review_threads": None,
@@ -393,6 +436,15 @@ def evaluate_pull_request(
     head_sha = pr.get("headRefOid")
     valid_head_sha = (
         head_sha if (type(head_sha) is str and bool(SHA_RE.fullmatch(head_sha))) else None
+    )
+    if valid_head_sha is None:
+        reasons.append("invalid_head_sha")
+
+    raw_merge_state = pr.get("mergeStateStatus")
+    merge_state_status = (
+        raw_merge_state
+        if (type(raw_merge_state) is str and bool(raw_merge_state.strip()))
+        else None
     )
 
     if pr.get("state") != "OPEN":
@@ -472,12 +524,20 @@ def evaluate_pull_request(
             reasons.append("repo_settings_ineligible")
 
     eligible = len(reasons) == 0
+    if not eligible:
+        planned_action = "skip"
+    elif merge_state_status == CLEAN_MERGE_STATE:
+        planned_action = "would_merge_clean"
+    else:
+        planned_action = "would_enable_auto_merge"
+
     decision = {
-        "action": "would_enable" if eligible else "skip",
+        "action": planned_action,
         "author": author_login,
         "eligible": eligible,
         "head_sha": valid_head_sha,
         "labels": labels_list,
+        "merge_state_status": merge_state_status,
         "number": valid_number,
         "reasons": reasons,
         "unresolved_review_threads": unresolved_count,
@@ -561,6 +621,90 @@ def _enable_automerge(
     return type(req) is dict and req.get("mergeMethod") == MERGE_METHOD
 
 
+def _merge_clean_pr(
+    client: GitHubGraphQLClient,
+    *,
+    pr_id: str,
+    pr_number: int,
+    expected_head_oid: str,
+) -> bool:
+    """Execute a protected squash merge bound strictly to ``expectedHeadOid``."""
+    if not isinstance(expected_head_oid, str) or not SHA_RE.fullmatch(expected_head_oid):
+        raise GuardAPIError("invalid_expected_head_oid")
+    data = client.execute(
+        MERGE_CLEAN_PR_MUTATION,
+        {"pullRequestId": pr_id, "expectedHeadOid": expected_head_oid},
+    )
+    payload = data.get("mergePullRequest")
+    if type(payload) is not dict:
+        return False
+    pr_obj = payload.get("pullRequest")
+    if type(pr_obj) is not dict:
+        return False
+    if pr_obj.get("id") != pr_id or pr_obj.get("number") != pr_number:
+        return False
+    return pr_obj.get("merged") is True and pr_obj.get("state") == "MERGED"
+
+
+def _apply_decision(
+    client: GitHubGraphQLClient,
+    *,
+    decision: dict[str, Any],
+    node_id: str | None,
+    repo_ok: bool,
+    errors: list[str],
+) -> None:
+    pr_num = decision["number"]
+    head_sha = decision["head_sha"]
+    if not repo_ok or node_id is None or pr_num is None or head_sha is None:
+        decision["action"] = "error"
+        decision["reasons"].append("apply_precondition_failed")
+        errors.append(f"pr_{pr_num}_apply_precondition_failed")
+        return
+
+    def _run_protected_clean_merge() -> None:
+        try:
+            merged = _merge_clean_pr(
+                client,
+                pr_id=node_id,
+                pr_number=pr_num,
+                expected_head_oid=head_sha,
+            )
+        except GuardAPIError as exc:
+            decision["action"] = "error"
+            decision["reasons"].append(f"merge_clean_pr_{exc.code}")
+            errors.append(f"pr_{pr_num}_merge_clean_pr_{exc.code}")
+            return
+        if merged:
+            decision["action"] = "merged_clean_pr"
+        else:
+            decision["action"] = "error"
+            decision["reasons"].append("merge_clean_pr_unconfirmed")
+            errors.append(f"pr_{pr_num}_merge_clean_pr_unconfirmed")
+
+    if decision["merge_state_status"] == CLEAN_MERGE_STATE:
+        _run_protected_clean_merge()
+        return
+
+    try:
+        confirmed = _enable_automerge(client, pr_id=node_id, pr_number=pr_num)
+    except GuardAPIError as exc:
+        if exc.code == "graphql_pr_in_clean_status":
+            _run_protected_clean_merge()
+            return
+        decision["action"] = "error"
+        decision["reasons"].append(f"enable_automerge_{exc.code}")
+        errors.append(f"pr_{pr_num}_{exc.code}")
+        return
+
+    if confirmed:
+        decision["action"] = "enabled_auto_merge"
+    else:
+        decision["action"] = "error"
+        decision["reasons"].append("enable_automerge_unconfirmed")
+        errors.append(f"pr_{pr_num}_enable_automerge_unconfirmed")
+
+
 def run_guard(
     *,
     repo: str,
@@ -571,7 +715,7 @@ def run_guard(
     apply: bool = False,
     client: GitHubGraphQLClient,
 ) -> dict[str, Any]:
-    """Run the full fail-closed evaluation and optional auto-merge enablement."""
+    """Run the full fail-closed evaluation and optional auto-merge / clean-merge action."""
     repo_owner, repo_name, expected_owner = validate_repo_and_owner(repo, owner)
     target_pr = parse_pr_number(pr_number)
     if not isinstance(base_branch, str) or not base_branch.strip():
@@ -626,28 +770,13 @@ def run_guard(
 
         for decision, node_id in evaluated_pairs:
             if decision["eligible"] and apply:
-                if not repo_ok or node_id is None or decision["number"] is None:
-                    decision["action"] = "error"
-                    decision["reasons"].append("apply_precondition_failed")
-                    errors.append(f"pr_{decision['number']}_apply_precondition_failed")
-                else:
-                    try:
-                        confirmed = _enable_automerge(
-                            client, pr_id=node_id, pr_number=decision["number"]
-                        )
-                    except GuardAPIError as exc:
-                        decision["action"] = "error"
-                        decision["reasons"].append(f"enable_automerge_{exc.code}")
-                        errors.append(f"pr_{decision['number']}_{exc.code}")
-                    else:
-                        if confirmed:
-                            decision["action"] = "enabled"
-                        else:
-                            decision["action"] = "error"
-                            decision["reasons"].append("enable_automerge_unconfirmed")
-                            errors.append(
-                                f"pr_{decision['number']}_enable_automerge_unconfirmed"
-                            )
+                _apply_decision(
+                    client,
+                    decision=decision,
+                    node_id=node_id,
+                    repo_ok=repo_ok,
+                    errors=errors,
+                )
             decisions.append(decision)
     except GuardAPIError as exc:
         errors.append(exc.code)
@@ -657,11 +786,21 @@ def run_guard(
 
     summary = {
         "eligible": sum(1 for d in decisions if d["eligible"]),
-        "enabled": sum(1 for d in decisions if d["action"] == "enabled"),
+        "enabled_auto_merge": sum(
+            1 for d in decisions if d["action"] == "enabled_auto_merge"
+        ),
         "errors": len(errors),
         "evaluated": len(decisions),
+        "merged_clean_pr": sum(
+            1 for d in decisions if d["action"] == "merged_clean_pr"
+        ),
         "skipped": sum(1 for d in decisions if d["action"] == "skip"),
-        "would_enable": sum(1 for d in decisions if d["action"] == "would_enable"),
+        "would_enable_auto_merge": sum(
+            1 for d in decisions if d["action"] == "would_enable_auto_merge"
+        ),
+        "would_merge_clean": sum(
+            1 for d in decisions if d["action"] == "would_merge_clean"
+        ),
     }
 
     return {
@@ -691,6 +830,19 @@ def _write_receipt(output_path: Path | None, receipt: dict[str, Any]) -> None:
         return
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(render_receipt(receipt), encoding="utf-8")
+
+
+def _empty_summary(error_count: int) -> dict[str, int]:
+    return {
+        "eligible": 0,
+        "enabled_auto_merge": 0,
+        "errors": error_count,
+        "evaluated": 0,
+        "merged_clean_pr": 0,
+        "skipped": 0,
+        "would_enable_auto_merge": 0,
+        "would_merge_clean": 0,
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -725,7 +877,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--apply",
         action="store_true",
-        help="Enable GitHub auto-merge (SQUASH) on eligible PRs; default is dry-run.",
+        help="Enable auto-merge or squash-merge clean eligible PRs; default is dry-run.",
     )
     parser.add_argument(
         "--output",
@@ -766,14 +918,7 @@ def main(argv: list[str] | None = None) -> int:
             "repository_owner": args.owner,
             "required_label": args.label,
             "schema_version": SCHEMA_VERSION,
-            "summary": {
-                "eligible": 0,
-                "enabled": 0,
-                "errors": 1,
-                "evaluated": 0,
-                "skipped": 0,
-                "would_enable": 0,
-            },
+            "summary": _empty_summary(1),
         }
         _write_receipt(args.output, failure)
         print(f"pr-automerge-guard error: {exc}")
@@ -801,14 +946,7 @@ def main(argv: list[str] | None = None) -> int:
             "repository_owner": expected_owner,
             "required_label": args.label,
             "schema_version": SCHEMA_VERSION,
-            "summary": {
-                "eligible": 0,
-                "enabled": 0,
-                "errors": 1,
-                "evaluated": 0,
-                "skipped": 0,
-                "would_enable": 0,
-            },
+            "summary": _empty_summary(1),
         }
         _write_receipt(args.output, failure)
         print("pr-automerge-guard error: missing_github_token")
@@ -830,7 +968,10 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"pr-automerge-guard ({receipt['mode']}): "
         f"evaluated={summary['evaluated']} eligible={summary['eligible']} "
-        f"would_enable={summary['would_enable']} enabled={summary['enabled']} "
+        f"would_enable_auto_merge={summary['would_enable_auto_merge']} "
+        f"would_merge_clean={summary['would_merge_clean']} "
+        f"enabled_auto_merge={summary['enabled_auto_merge']} "
+        f"merged_clean_pr={summary['merged_clean_pr']} "
         f"skipped={summary['skipped']} errors={summary['errors']}"
     )
     return 1 if summary["errors"] > 0 else 0

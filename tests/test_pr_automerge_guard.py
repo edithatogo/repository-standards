@@ -30,6 +30,7 @@ def make_pr(**overrides) -> dict:
         "isCrossRepository": False,
         "baseRefName": "main",
         "headRefOid": "a" * 40,
+        "mergeStateStatus": "BLOCKED",
         "author": {"login": OWNER},
         "labels": {
             "pageInfo": {"hasNextPage": False},
@@ -99,14 +100,25 @@ class FakeGraphQLClient(guard.GitHubGraphQLClient):
 
 
 class AutoMergeEligibilityTests(unittest.TestCase):
-    def test_clean_solo_maintainer_pr_is_eligible(self) -> None:
+    def test_pending_solo_maintainer_pr_is_eligible_for_auto_merge(self) -> None:
         decision, node_id = guard.evaluate_pull_request(
-            make_pr(), expected_owner=OWNER
+            make_pr(mergeStateStatus="BLOCKED"), expected_owner=OWNER
         )
         self.assertTrue(decision["eligible"])
-        self.assertEqual(decision["action"], "would_enable")
+        self.assertEqual(decision["action"], "would_enable_auto_merge")
+        self.assertEqual(decision["merge_state_status"], "BLOCKED")
         self.assertEqual(decision["reasons"], [])
         self.assertEqual(decision["unresolved_review_threads"], 0)
+        self.assertEqual(node_id, "PR_kwDOExample1")
+
+    def test_clean_solo_maintainer_pr_plans_protected_clean_merge(self) -> None:
+        decision, node_id = guard.evaluate_pull_request(
+            make_pr(mergeStateStatus="CLEAN"), expected_owner=OWNER
+        )
+        self.assertTrue(decision["eligible"])
+        self.assertEqual(decision["action"], "would_merge_clean")
+        self.assertEqual(decision["merge_state_status"], "CLEAN")
+        self.assertEqual(decision["reasons"], [])
         self.assertEqual(node_id, "PR_kwDOExample1")
 
     def test_pr_with_zero_review_threads_is_eligible(self) -> None:
@@ -180,6 +192,8 @@ class AutoMergeEligibilityTests(unittest.TestCase):
             ),
             ("missing_id", {"id": ""}, "missing_pr_id"),
             ("bool_number", {"number": True}, "invalid_pr_number"),
+            ("invalid_head_sha", {"headRefOid": "not-a-sha"}, "invalid_head_sha"),
+            ("missing_head_sha", {"headRefOid": None}, "invalid_head_sha"),
         ]
         for label, overrides, expected_reason in cases:
             with self.subTest(case=label):
@@ -235,7 +249,8 @@ class AutoMergeEligibilityTests(unittest.TestCase):
 class AutoMergeExecutionTests(unittest.TestCase):
     def test_dry_run_never_invokes_mutation_and_produces_deterministic_receipt(self) -> None:
         prs = [
-            make_pr(id="PR_2", number=102),
+            make_pr(id="PR_3", number=103, mergeStateStatus="CLEAN"),
+            make_pr(id="PR_2", number=102, mergeStateStatus="BLOCKED"),
             make_pr(id="PR_1", number=101, author={"login": "external"}),
         ]
 
@@ -247,25 +262,31 @@ class AutoMergeExecutionTests(unittest.TestCase):
         receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=False, client=client)
 
         self.assertEqual(receipt["mode"], "dry_run")
-        self.assertEqual(receipt["summary"], {
-            "eligible": 1,
-            "enabled": 0,
-            "errors": 0,
-            "evaluated": 2,
-            "skipped": 1,
-            "would_enable": 1,
-        })
-        # Sorted deterministically by PR number even though API returned 102 before 101.
-        self.assertEqual([d["number"] for d in receipt["decisions"]], [101, 102])
+        self.assertEqual(
+            receipt["summary"],
+            {
+                "eligible": 2,
+                "enabled_auto_merge": 0,
+                "errors": 0,
+                "evaluated": 3,
+                "merged_clean_pr": 0,
+                "skipped": 1,
+                "would_enable_auto_merge": 1,
+                "would_merge_clean": 1,
+            },
+        )
+        # Sorted deterministically by PR number even though API returned 103, 102, 101.
+        self.assertEqual([d["number"] for d in receipt["decisions"]], [101, 102, 103])
         self.assertEqual(receipt["decisions"][0]["action"], "skip")
-        self.assertEqual(receipt["decisions"][1]["action"], "would_enable")
+        self.assertEqual(receipt["decisions"][1]["action"], "would_enable_auto_merge")
+        self.assertEqual(receipt["decisions"][2]["action"], "would_merge_clean")
         self.assertEqual(len(client.calls), 1)
         # Re-rendering receipt is byte-identical.
         self.assertEqual(guard.render_receipt(receipt), guard.render_receipt(receipt))
 
-    def test_apply_enables_squash_automerge_only_for_eligible_prs(self) -> None:
+    def test_apply_enables_squash_automerge_only_for_eligible_pending_prs(self) -> None:
         prs = [
-            make_pr(id="PR_eligible", number=10),
+            make_pr(id="PR_eligible", number=10, mergeStateStatus="BLOCKED"),
             make_pr(id="PR_draft", number=11, isDraft=True),
             make_pr(
                 id="PR_unresolved",
@@ -301,17 +322,231 @@ class AutoMergeExecutionTests(unittest.TestCase):
         receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
 
         self.assertEqual(mutated_ids, ["PR_eligible"])
-        self.assertEqual(receipt["summary"]["enabled"], 1)
+        self.assertEqual(receipt["summary"]["enabled_auto_merge"], 1)
+        self.assertEqual(receipt["summary"]["merged_clean_pr"], 0)
         self.assertEqual(receipt["summary"]["skipped"], 2)
         self.assertEqual(receipt["summary"]["errors"], 0)
-        self.assertEqual(receipt["decisions"][0]["action"], "enabled")
+        self.assertEqual(receipt["decisions"][0]["action"], "enabled_auto_merge")
+
+    def test_apply_directly_merges_already_clean_pr_with_expected_head_oid(self) -> None:
+        head_oid = "b" * 40
+        prs = [
+            make_pr(id="PR_clean", number=20, headRefOid=head_oid, mergeStateStatus="CLEAN"),
+            make_pr(id="PR_pending", number=21, headRefOid="c" * 40, mergeStateStatus="BLOCKED"),
+        ]
+        merge_calls: list[dict] = []
+        automerge_calls: list[dict] = []
+
+        def responder(query, variables):
+            if query == guard.OPEN_PRS_QUERY:
+                return {"repository": make_repo_payload(prs)}
+            if query == guard.MERGE_CLEAN_PR_MUTATION:
+                merge_calls.append(variables)
+                return {
+                    "mergePullRequest": {
+                        "pullRequest": {
+                            "id": variables["pullRequestId"],
+                            "number": 20,
+                            "merged": True,
+                            "state": "MERGED",
+                            "mergeCommit": {"oid": "d" * 40},
+                        }
+                    }
+                }
+            if query == guard.ENABLE_AUTOMERGE_MUTATION:
+                automerge_calls.append(variables)
+                return {
+                    "enablePullRequestAutoMerge": {
+                        "pullRequest": {
+                            "id": variables["pullRequestId"],
+                            "number": 21,
+                            "autoMergeRequest": {
+                                "enabledAt": "2026-12-16T00:00:00Z",
+                                "mergeMethod": "SQUASH",
+                            },
+                        }
+                    }
+                }
+            raise AssertionError(f"Unexpected query: {query}")
+
+        client = FakeGraphQLClient(responder, allow_mutations=True)
+        receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+
+        self.assertEqual(
+            merge_calls,
+            [{"pullRequestId": "PR_clean", "expectedHeadOid": head_oid}],
+        )
+        self.assertEqual(automerge_calls, [{"pullRequestId": "PR_pending"}])
+        self.assertEqual(receipt["summary"]["merged_clean_pr"], 1)
+        self.assertEqual(receipt["summary"]["enabled_auto_merge"], 1)
+        self.assertEqual(receipt["summary"]["errors"], 0)
+        self.assertEqual(receipt["decisions"][0]["action"], "merged_clean_pr")
+        self.assertEqual(receipt["decisions"][1]["action"], "enabled_auto_merge")
+
+    def test_clean_status_graphql_error_falls_back_to_protected_merge_end_to_end(self) -> None:
+        """Exercises real GitHubGraphQLClient JSON error parsing and fallback."""
+        head_oid = "e" * 40
+        pr = make_pr(id="PR_race", number=33, headRefOid=head_oid, mergeStateStatus="BLOCKED")
+        seen_requests: list[dict] = []
+
+        def fake_opener(request, timeout=30):
+            payload = json.loads(request.data.decode("utf-8"))
+            seen_requests.append(payload)
+            query = payload["query"]
+            if query == guard.OPEN_PRS_QUERY:
+                body = {"data": {"repository": make_repo_payload([pr])}}
+            elif query == guard.ENABLE_AUTOMERGE_MUTATION:
+                body = {
+                    "data": {"enablePullRequestAutoMerge": None},
+                    "errors": [
+                        {
+                            "type": "UNPROCESSABLE",
+                            "path": ["enablePullRequestAutoMerge"],
+                            "message": "Pull request is in clean status",
+                        }
+                    ],
+                }
+            elif query == guard.MERGE_CLEAN_PR_MUTATION:
+                self.assertEqual(
+                    payload["variables"],
+                    {"pullRequestId": "PR_race", "expectedHeadOid": head_oid},
+                )
+                body = {
+                    "data": {
+                        "mergePullRequest": {
+                            "pullRequest": {
+                                "id": "PR_race",
+                                "number": 33,
+                                "merged": True,
+                                "state": "MERGED",
+                                "mergeCommit": {"oid": "f" * 40},
+                            }
+                        }
+                    }
+                }
+            else:
+                raise AssertionError(f"Unexpected query: {query}")
+            return FakeResponse(json.dumps(body).encode("utf-8"))
+
+        client = guard.GitHubGraphQLClient(
+            "synthetic-token", allow_mutations=True, opener=fake_opener
+        )
+        receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+
+        self.assertEqual(
+            [req["query"] for req in seen_requests],
+            [
+                guard.OPEN_PRS_QUERY,
+                guard.ENABLE_AUTOMERGE_MUTATION,
+                guard.MERGE_CLEAN_PR_MUTATION,
+            ],
+        )
+        self.assertEqual(receipt["summary"]["merged_clean_pr"], 1)
+        self.assertEqual(receipt["summary"]["enabled_auto_merge"], 0)
+        self.assertEqual(receipt["summary"]["errors"], 0)
+        self.assertEqual(receipt["decisions"][0]["action"], "merged_clean_pr")
+        self.assertEqual(receipt["decisions"][0]["reasons"], [])
+
+    def test_other_graphql_errors_fail_closed_without_calling_merge(self) -> None:
+        error_payloads = [
+            (
+                "branch_protection_blocked",
+                [{"message": "Protected branch update failed"}],
+            ),
+            (
+                "permission_denied",
+                [{"message": "Resource not accessible by integration"}],
+            ),
+            (
+                "mixed_clean_and_other_error",
+                [
+                    {"message": "Pull request is in clean status"},
+                    {"message": "Resource not accessible by integration"},
+                ],
+            ),
+        ]
+        for label, gql_errors in error_payloads:
+            with self.subTest(case=label):
+                pr = make_pr(id="PR_err", number=44, mergeStateStatus="BLOCKED")
+                seen_queries: list[str] = []
+
+                def fake_opener(request, timeout=30):
+                    payload = json.loads(request.data.decode("utf-8"))
+                    seen_queries.append(payload["query"])
+                    if payload["query"] == guard.OPEN_PRS_QUERY:
+                        body = {"data": {"repository": make_repo_payload([pr])}}
+                    elif payload["query"] == guard.ENABLE_AUTOMERGE_MUTATION:
+                        body = {"data": None, "errors": gql_errors}
+                    else:
+                        raise AssertionError("mergePullRequest must NOT be called")
+                    return FakeResponse(json.dumps(body).encode("utf-8"))
+
+                client = guard.GitHubGraphQLClient(
+                    "synthetic-token", allow_mutations=True, opener=fake_opener
+                )
+                receipt = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client)
+
+                self.assertEqual(
+                    seen_queries,
+                    [guard.OPEN_PRS_QUERY, guard.ENABLE_AUTOMERGE_MUTATION],
+                )
+                self.assertEqual(receipt["summary"]["errors"], 1)
+                self.assertEqual(receipt["summary"]["merged_clean_pr"], 0)
+                self.assertEqual(receipt["summary"]["enabled_auto_merge"], 0)
+                self.assertEqual(receipt["decisions"][0]["action"], "error")
+                self.assertIn(
+                    "enable_automerge_graphql_errors",
+                    receipt["decisions"][0]["reasons"],
+                )
+
+    def test_clean_merge_rejection_or_unconfirmed_fails_closed(self) -> None:
+        # Case 1: GraphQL error (e.g., head SHA moved concurrently / protection blocked)
+        pr = make_pr(id="PR_stale", number=55, mergeStateStatus="CLEAN")
+
+        def responder_gql_error(query, _variables):
+            if query == guard.OPEN_PRS_QUERY:
+                return {"repository": make_repo_payload([pr])}
+            raise guard.GuardAPIError("graphql_errors")
+
+        client_err = FakeGraphQLClient(responder_gql_error, allow_mutations=True)
+        receipt_err = guard.run_guard(repo=REPO, owner=OWNER, apply=True, client=client_err)
+        self.assertEqual(receipt_err["decisions"][0]["action"], "error")
+        self.assertIn("merge_clean_pr_graphql_errors", receipt_err["decisions"][0]["reasons"])
+        self.assertEqual(receipt_err["summary"]["errors"], 1)
+        self.assertEqual(receipt_err["summary"]["merged_clean_pr"], 0)
+
+        # Case 2: Unconfirmed merge payload (merged=False)
+        def responder_unconfirmed(query, variables):
+            if query == guard.OPEN_PRS_QUERY:
+                return {"repository": make_repo_payload([pr])}
+            return {
+                "mergePullRequest": {
+                    "pullRequest": {
+                        "id": variables["pullRequestId"],
+                        "number": 55,
+                        "merged": False,
+                        "state": "OPEN",
+                        "mergeCommit": None,
+                    }
+                }
+            }
+
+        client_unconf = FakeGraphQLClient(responder_unconfirmed, allow_mutations=True)
+        receipt_unconf = guard.run_guard(
+            repo=REPO, owner=OWNER, apply=True, client=client_unconf
+        )
+        self.assertEqual(receipt_unconf["decisions"][0]["action"], "error")
+        self.assertIn("merge_clean_pr_unconfirmed", receipt_unconf["decisions"][0]["reasons"])
+        self.assertEqual(receipt_unconf["summary"]["errors"], 1)
 
     def test_apply_blocks_when_repo_automerge_or_squash_disabled(self) -> None:
         def responder(query, _variables):
             self.assertEqual(query, guard.OPEN_PRS_QUERY)
             return {
                 "repository": make_repo_payload(
-                    [make_pr()], autoMergeAllowed=False, squashMergeAllowed=True
+                    [make_pr(mergeStateStatus="CLEAN")],
+                    autoMergeAllowed=False,
+                    squashMergeAllowed=True,
                 )
             }
 
@@ -320,7 +555,8 @@ class AutoMergeExecutionTests(unittest.TestCase):
 
         self.assertEqual(len(client.calls), 1)
         self.assertEqual(receipt["summary"]["eligible"], 0)
-        self.assertEqual(receipt["summary"]["enabled"], 0)
+        self.assertEqual(receipt["summary"]["enabled_auto_merge"], 0)
+        self.assertEqual(receipt["summary"]["merged_clean_pr"], 0)
         self.assertEqual(receipt["summary"]["errors"], 0)
         self.assertFalse(receipt["repo_settings"]["eligible"])
         self.assertIn("repo_auto_merge_disabled", receipt["decisions"][0]["reasons"])
@@ -337,7 +573,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
         client = FakeGraphQLClient(responder_found, allow_mutations=False)
         receipt = guard.run_guard(repo=REPO, owner=OWNER, pr_number=555, client=client)
         self.assertEqual(receipt["pr_filter"], 555)
-        self.assertEqual(receipt["summary"]["would_enable"], 1)
+        self.assertEqual(receipt["summary"]["would_enable_auto_merge"], 1)
 
         def responder_missing(query, _variables):
             self.assertEqual(query, guard.SINGLE_PR_QUERY)
@@ -353,7 +589,7 @@ class AutoMergeExecutionTests(unittest.TestCase):
         self.assertEqual(receipt_missing["errors"], ["pull_request_not_found"])
         self.assertEqual(receipt_missing["summary"]["errors"], 1)
 
-    def test_unconfirmed_or_failed_mutation_records_error(self) -> None:
+    def test_unconfirmed_automerge_mutation_records_error(self) -> None:
         def responder_wrong_method(query, variables):
             if query == guard.OPEN_PRS_QUERY:
                 return {"repository": make_repo_payload([make_pr(number=7, id="PR_7")])}
@@ -393,6 +629,11 @@ class AutoMergeExecutionTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             read_only.execute(guard.ENABLE_AUTOMERGE_MUTATION, {"pullRequestId": "PR_1"})
+        with self.assertRaises(ValueError):
+            read_only.execute(
+                guard.MERGE_CLEAN_PR_MUTATION,
+                {"pullRequestId": "PR_1", "expectedHeadOid": "a" * 40},
+            )
         with self.assertRaises(ValueError):
             read_only.execute("mutation { deleteBranch }", {})
 
@@ -443,6 +684,8 @@ class AutoMergeWorkflowContractTests(unittest.TestCase):
         self.assertIn("persist-credentials: false", raw)
         self.assertIn("retention-days: 14", raw)
         self.assertIn("timeout-minutes: 10", raw)
+        # Both dry-run and apply artifact upload steps must preserve failure receipts.
+        self.assertEqual(raw.count("if: always()"), 2)
         for pinned in (
             "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
             "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
