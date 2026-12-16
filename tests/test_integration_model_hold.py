@@ -72,8 +72,12 @@ class IntegrationModelHoldTests(unittest.TestCase):
                 'run': (
                     'test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" '
                     '= ae72bcc2c39e2ea91319af5b11e29d69547ec987\n'
-                    'python -m pip install --disable-pip-version-check --no-index --no-deps '
-                    '--no-build-isolation ./.generated/native-decision-runtime\n'
+                    'python -I -B scripts/install_verified_local_package.py \\\n'
+                    '  --source .generated/native-decision-runtime \\\n'
+                    '  --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \\\n'
+                    '  --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \\\n'
+                    '  --expected-package-sha256 '
+                    'eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa\n'
                     'python -m pip check\n'
                 ),
             },
