@@ -37,7 +37,7 @@
   },
   "go_minimum_before": "1.24.11",
   "go_minimum_after": "1.26.0",
-  "selected_module_entries": 206,
+  "selected_module_entries": 205,
   "updates": [
     {
       "path": "github.com/andybalholm/brotli",
@@ -153,7 +153,7 @@
     "full_closure_verification_observed": false,
     "build_observed": false,
     "fixture_execution_observed": false,
-    "scope": "Public target identity, checksum and dependency requirements only. The 206-entry projected graph and exact go.mod changes must pass the unchanged native candidate verifier before preparation promotion.",
+    "scope": "Public source/checksum observations and native Go resolution count only. The corrected 205-entry graph and all module identities must pass the unchanged closure, build and fixture gates before preparation promotion.",
     "transitive_provenance": {
       "crypto-mod": {
         "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.61.0.mod",
@@ -211,6 +211,20 @@
         "sha256": "234d4b068b32b2ae9c75ca85d7dc51adcc9fe520dcb7f71287db689b912f4f06",
         "size_bytes": 133
       }
+    },
+    "native_resolution_observation": {
+      "source_revision": "30e27cfcd2cd524c6232a5317627abaa0d8cb627",
+      "catalog_sha256": "b6307d493ef1ee0461ac521fd2c070ea12c89e6d6747dbb96832642dc8de2a47",
+      "run_id": 49731694295,
+      "job_id": 153199074622,
+      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/49731694295/job/153199074622",
+      "receipt_sha256": "d64adf6f9ab55ab25d843fac4fa3fd08858e13578f3531688c301774e2410a22",
+      "selected_module_entries": 205,
+      "downloaded_module_entries": 204,
+      "go_mod_projection_verified": true,
+      "go_mod_verify_passed": true,
+      "status": "held_at_expected_count",
+      "scope": "The 206-entry projected count was rejected after native resolution selected 205 entries. Full closure checks, build and fixtures must run again with this observed count."
     }
   },
   "historical_preparation": {
