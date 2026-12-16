@@ -36,7 +36,7 @@
   and Git controls; preserve valid worktree and submodule operation.
 - [x] Run the regression controls, complete local suite and independent review;
   reproduce the executor-specific failures against unchanged received source.
-- [ ] Pass applicable hosted checks and verify the corrected source on main.
+- [x] Pass applicable hosted checks and verify the corrected source on main.
 
 ## Phase 5: Operational qualification
 
