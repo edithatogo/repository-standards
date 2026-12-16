@@ -236,3 +236,12 @@ retains actual test and scan outcomes. Central publication through protected
 checks, independent review, the explicit consumer action-pin update and the
 receiving hosted privacy check remain separate gates. This admission grants no
 scientific, release or FAIR acceptance.
+
+## SearchRight synthetic fixtures and compiler selector — 17 December 2026
+
+Four exact historical identities cover two deterministic redaction fixtures,
+a disposable prohibited-bundle self-test and a dated Rust nightly selector.
+The [source-role review](searchright-reviewed-findings.md) records the immutable
+occurrences, actual scanner reconstruction and receiving boundary. All 293
+prior records remain unchanged. Every identity coordinate remains required;
+staged matches and unreviewed neighbors continue to block.
