@@ -11,10 +11,17 @@
 ## Implementation loop and review
 For every numbered increment: define fixtures and negative controls, demonstrate failing tests, implement the minimum coherent change, run focused and full policy checks, perform independent automated security/behavioral review, fix findings, then verify hosted canary and exact-commit evidence. Update track status only after evidence; archive only after documented acceptance. Use scoped PRs, never force-push or bypass required checks.
 
-## Owned paths (initial candidates; reconcile before edits)
-- `profiles/`
-- `registry/assurance-controls.json`
-- `.github/workflows/privacy-secrets.yml`
+## Owned paths (reconciled)
+- Central enforcement contracts, simulator, schema, registry, standard doc, and tests:
+  - `scripts/f02_enforcement_policy.py`
+  - `schemas/enforcement-policy.schema.json`
+  - `registry/assurance-controls.json`
+  - `tests/test_f02_enforcement_policy.py`
+  - `docs/enforcement-policy-standard.md`
+  - `conductor/tracks/frontier_02_enforcement_20261113/{plan.md,index.md,metadata.json}`
+- Open downstream rollout paths (Deliverables 2 & 3, untouched in central contract PR):
+  - `profiles/`
+  - `.github/workflows/privacy-secrets.yml`
 
 ## Release gate
 Canary ruleset tests show both deny and allow behavior; required gates cannot be bypassed by skipped/cancelled jobs; no human reviewer required; every eligible repository either has verified enforcement or a dated, owned exception/blocker.
@@ -22,12 +29,13 @@ Canary ruleset tests show both deny and allow behavior; required gates cannot be
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
 
-## Deliverable and acceptance checklist — reconciled 15 December 2026
+## Deliverable and acceptance checklist — reconciled 16 December 2026
 
-- [ ] Deliverable 1: Define fail-closed enforcement contract per risk/archetype (unbuilt).
-- [ ] Deliverable 2: Qualify ruleset/protection allow/deny, stale-SHA, and bypass resistance on representative canaries (unbuilt).
-- [ ] Deliverable 3: Reconcile consumer privacy PRs and blocked installations via `privacy_secrets_rollout_20261110` (unbuilt).
-- [ ] Deliverable 4: Record admins-only gaps as manual external blockers and maintain action-level exception/rollback audit (unbuilt).
-- [ ] Deliverable 5: Pilot change simulation and conflict-free risk-tiered ruleset activation in bounded batches (unbuilt).
+- [x] Deliverable 1 (central source, schema, registry, and tests): Fail-closed enforcement contract per risk tier (`high_risk`, `published`, `baseline`, `unclassified`) and archetype implemented in `scripts/f02_enforcement_policy.py`, `schemas/enforcement-policy.schema.json`, `registry/assurance-controls.json`, `docs/enforcement-policy-standard.md`, and `tests/test_f02_enforcement_policy.py` (enforcing `approval_count == 0`, no CODEOWNERS review, required checks, stale-SHA rejection, non-bypass of skipped/cancelled/queued/not-started checks, force-push/deletion protection, release/signed tag protection where applicable, scoped owner recovery, and SHA-256 evidence binding).
+- [ ] Deliverable 2 (live hosted canaries): Qualify ruleset/protection allow/deny, stale-SHA, and bypass resistance on representative live canary repositories (open; `hosted_canary_verified=false`).
+- [ ] Deliverable 3 (consumer rollout): Reconcile consumer privacy PRs and blocked installations via `privacy_secrets_rollout_20261110` (open; never equate PR creation with installation or scan configuration with execution).
+- [x] Deliverable 4 (central source, schema, and tests): Admins-only, HTTP 401/403, and unsupported-entitlement gaps (including User-owned Merge Queue) recorded as dated, owned `manual_external_blocker_record`s (`applied: false`, `write_authorized: false`) with fail-closed rejection of fabricated success; action-level audit records and validators implemented for exceptions (owner, rationale, expiry, creation ordering) and rollback plans.
+- [x] Deliverable 5 (offline simulation & batch planner — central source only): Deterministic offline ruleset change simulator (`simulate_ruleset_changes`), overlapping branch/tag conflict detector (`detect_ruleset_conflicts`), and conflict-free risk-tiered bounded batch planner (`plan_conflict_free_batches`) implemented and verified with adversarial negative controls in `scripts/f02_enforcement_policy.py` and `tests/test_f02_enforcement_policy.py`.
+- [ ] Deliverable 5 (live activation & bounded estate rollout): Execute live conflict-free ruleset activation by risk tier and expand in bounded batches after live canary qualification and explicit write-authority authorization (open; `write_activation_authorized=false`, `estate_rollout_verified=false`).
 - [x] Deliverable 6 (offline source only): Receive offline lifecycle advisory (PR `#343`, merge `3302b98c7c2dda1355c5987b6639a11c0dc9749c`) and scoped offline lifecycle preview (PR `#356`, merge `c7b12a8ffbbba167188d543daf16968656f4c4ed`; policy run `47640756335`, 1,905/1,944 passed, 39 skips; five receiving-main runs passed).
 - [ ] Live lifecycle admission, verified owner approval and private receipt binding, live enforcement canaries, and write-authority gates remain open (`live_lifecycle_admission_verified=false`, `write_activation_authorized=false`, `hosted_canary_verified=false`, `estate_rollout_verified=false`).

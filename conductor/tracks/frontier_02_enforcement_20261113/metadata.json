@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "privacy_secrets_rollout_20261110"
@@ -51,5 +51,22 @@
       47641160680
     ],
     "scope": "offline lifecycle preview only (Deliverable 6); Deliverables 1-5 remain unbuilt; not live enforcement canary or estate acceptance"
+  },
+  "central_deliverables": {
+    "deliverable_1_enforcement_contract": "complete_central_source",
+    "deliverable_2_live_canaries": "open",
+    "deliverable_3_consumer_privacy_reconciliation": "open",
+    "deliverable_4_external_blockers_and_audit": "complete_central_source",
+    "deliverable_5_offline_simulation_and_batch_planner": "complete_central_source",
+    "deliverable_5_live_ruleset_activation": "open",
+    "deliverable_6_offline_lifecycle_preview": "complete_offline_source",
+    "deliverable_6_live_lifecycle_admission": "open",
+    "artifacts": [
+      "scripts/f02_enforcement_policy.py",
+      "schemas/enforcement-policy.schema.json",
+      "registry/assurance-controls.json",
+      "tests/test_f02_enforcement_policy.py",
+      "docs/enforcement-policy-standard.md"
+    ]
   }
 }
