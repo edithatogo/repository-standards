@@ -232,6 +232,18 @@ def _stop_group(process):
             os.killpg(process.pid, sig)
         except ProcessLookupError:
             pass
+        except PermissionError:
+            # On macOS the last descendant can be exiting after SIGTERM.
+            # Accept only verified disappearance after reaping the leader.
+            if sig != signal.SIGKILL or process.returncode is None:
+                raise
+            time.sleep(0.05)
+            try:
+                os.killpg(process.pid, 0)
+            except ProcessLookupError:
+                pass
+            else:
+                raise
         if sig == signal.SIGTERM:
             try:
                 process.wait(timeout=0.2)

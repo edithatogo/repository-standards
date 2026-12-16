@@ -1256,12 +1256,12 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
             self.assertIn("verify_contract=false", gh_out.read_text(encoding="utf-8"))
 
             gh_out.write_text("", encoding="utf-8")
-            env_contract = {
-                **env,
+            contract_inputs = {
                 "CONTRACT_PATH": "evidence/contract.json",
                 "CONTRACT_SHA256": "c" * 64,
                 "STANDARDS_REF": wf_sha,
             }
+            env_contract = {**env, **contract_inputs}
             ok_verify = subprocess.run(["bash", "-c", guard_run], env=env_contract, capture_output=True, text=True, check=False)
             self.assertEqual(ok_verify.returncode, 0, ok_verify.stderr)
             out_text = gh_out.read_text(encoding="utf-8")
@@ -1273,9 +1273,9 @@ class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
             self.assertEqual(boundary.returncode, 0, boundary.stderr)
 
             bad_cases = [
-                {**env_contract, "TRUSTED_BUILDER_ID": "https://" + "a" * 513},
-                {**env_contract, "TRUSTED_BUILDER_ID": "https://"},
-                {**env_contract, "TRUSTED_BUILDER_ID": "https://a b"},
+                {**contract_inputs, "TRUSTED_BUILDER_ID": "https://" + "a" * 513},
+                {**contract_inputs, "TRUSTED_BUILDER_ID": "https://"},
+                {**contract_inputs, "TRUSTED_BUILDER_ID": "https://a b"},
                 {"EVENT_NAME": "pull_request_target"},
                 {"ARTIFACT_PATH": "../outside.tar.gz"},
                 {"CONTRACT_SHA256": "c" * 64},

@@ -4,6 +4,7 @@ All provider and attestation replies are synthetic. The verifier itself, exact
 archive validation, SQLite transactions, backup and restore run normally.
 """
 
+from contextlib import closing
 import hashlib
 from pathlib import Path
 import sqlite3
@@ -166,7 +167,7 @@ class PrivateCoverageHistoryTests(unittest.TestCase):
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 1)
 
     def test_retained_tampering_and_unmanaged_connections_rejected(self):
-        with sqlite3.connect(":memory:") as unmanaged:
+        with closing(sqlite3.connect(":memory:")) as unmanaged:
             with self.assertRaises(store.StoreError):
                 self.ingest(unmanaged)
         with store.open_store(self.live) as db:
