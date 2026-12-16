@@ -158,7 +158,8 @@ class ReconciliationTests(unittest.TestCase):
 
     def test_new_hold_overrides_prepared_candidate_at_same_pair(self):
         snap, state = self.snapshot(), empty_state()
-        prepare = lambda _: {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
+        def prepare(_):
+            return {'disposition': 'candidate_tree', 'candidate_tree_sha': 'd' * 40}
         reconcile(snap, observe=lambda _: snap, prepare=prepare, state=state, policy_digest=POLICY)
         held = dict(snap, hold_label=True)
         result = reconcile(held, observe=lambda _: held, prepare=lambda _: self.fail('held'),

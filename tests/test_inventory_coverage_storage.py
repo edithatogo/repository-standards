@@ -18,7 +18,7 @@ import inventory_coverage_receipt as receipt
 from inventory_snapshot_ledger import record_snapshot, snapshot_history
 from test_inventory_snapshot_ledger import context, fixture
 from test_inventory_coverage_receipt import (
-    REPO, RID, WID, RUN, ATTEMPT, ART, REV, archive, provider,
+    REPO, RID, WID, RUN, ATTEMPT, ART, archive, provider,
 )
 from test_inventory_interval_history import BOUNDS, observation, failure
 

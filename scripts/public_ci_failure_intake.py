@@ -403,7 +403,8 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
             if exact_run(run, subject, rid):
                 key = run['workflow_id'], run['event']
                 previous = latest.get(key)
-                order = lambda r: (str(r.get('created_at', '')), r['id'], r['run_attempt'])
+                def order(r):
+                    return (str(r.get('created_at', '')), r['id'], r['run_attempt'])
                 if previous is None or order(run) > order(previous):
                     latest[key] = run
         subject['state'] = 'exact_runs_observed' if latest else 'no_exact_run_seen'

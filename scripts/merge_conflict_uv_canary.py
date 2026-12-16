@@ -179,7 +179,9 @@ def run_fixture(tool, scratch):
     require(version.returncode == 0 and version.stdout.split()[:2] == [b'uv', VERSION.encode()], 'tool_version')
 
     def workspace(name, manifest, lock=None, missing=False):
-        root = scratch / name; root.mkdir(); (root / 'wheels').mkdir()
+        root = scratch / name
+        root.mkdir()
+        (root / 'wheels').mkdir()
         (root / 'pyproject.toml').write_bytes(contents[manifest])
         for filename in (wheel_name('1.0.0'), wheel_name('2.0.0')):
             if not (missing and filename == wheel_name('2.0.0')):
@@ -216,7 +218,8 @@ def run_fixture(tool, scratch):
     for name in ('regen-a', 'regen-b'):
         root = workspace(name, 'after.toml', old)
         result = command(root, 'lock')
-        raw = read_lock(root); regenerated.append(raw)
+        raw = read_lock(root)
+        regenerated.append(raw)
         regen_ok = regen_ok and result.returncode == 0 and _valid_lock(raw, '2.0.0') and unchanged(root, 'after.toml')
     missing = workspace('missing', 'after.toml', old, missing=True)
     absent = command(missing, 'lock')
