@@ -18,7 +18,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 from issue_lifecycle import digest, hexadecimal, load_json, positive, text, utc
 from merge_conflict_controller import ControllerError, require_repo, require_sha
-from merge_conflict_github import API
+from merge_conflict_github import API, TransportError
 from work_packages import resolve_context
 
 
@@ -53,6 +53,12 @@ def require(condition, reason):
 
 
 def reason(error):
+    if isinstance(error, TransportError) and type(error.status) is int and error.status in {
+        401, 403, 404, 422, 429, 502, 503, 504,
+    }:
+        # HTTP status is safe evidence; response bodies and exception text are not.
+        # A 403 can also mean rate limiting, and a 404 can hide unavailable access.
+        return "provider_http_" + str(error.status)
     value = str(error) if isinstance(error, (AlertError, ControllerError)) else "provider_unavailable"
     return value if value in REASONS else "provider_unavailable"
 
