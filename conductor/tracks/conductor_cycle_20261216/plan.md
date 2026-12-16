@@ -46,7 +46,7 @@
   execution controls; validate saved identity and contract while preserving
   diagnostics and private attempt budgets.
 - [x] Run behavioral regressions, the complete policy suite and independent review.
-- [ ] Pass applicable hosted checks and verify the corrected source on main.
+- [x] Pass applicable hosted checks and verify the corrected source on main.
 
 ## Phase 5: Operational qualification
 

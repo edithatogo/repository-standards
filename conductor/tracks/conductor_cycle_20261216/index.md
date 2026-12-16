@@ -23,5 +23,8 @@ fresh configured-runtime attempt failed before inference; see the
 
 The [fresh status and handoff follow-up](qualification.md#fresh-status-and-handoff-follow-up)
 addresses stale local readiness after a candidate or its contract changes.
-Its source qualification and reception are tracked separately from the
-previously received implementation and the open operational gates.
+It was received through [PR #513](https://github.com/edithatogo/repository-standards/pull/513)
+at `f84d069a3b14e40185de6ca098737dbc982ad1b2`, with all applicable candidate
+and receiving checks passed. The source branch was pruned. Its
+[reception evidence](qualification.md#status-and-handoff-reception) completes
+this source follow-up; the operational gates in Phase 5 remain open.
