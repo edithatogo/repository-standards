@@ -48,9 +48,16 @@ remains intact; this phase owns the subsequent skill-tooling maintenance package
   including generated locks, frozen installation and future update grouping.
 - [x] Repair compatible npm dependency paths implicated in the post-merge
   Dependabot failure; record unsupported upstream fixes without suppression.
-- [ ] Independently review, receive through actual checks, verify main and prune
-  the accepted candidate branch. Keep Gitleaks PR #446's separate binary/image
-  qualification in its own receiving package.
+- [x] Independently review and repair the source candidate, preserve concurrent
+  work and link its protected receiving package. Gitleaks PR #446 retains its
+  separate binary/image qualification and receiving evidence.
+
+Phase 4's protected reception, main verification and branch cleanup are tracked
+by [PR #508](https://github.com/edithatogo/repository-standards/pull/508). Its
+actual final-head checks, merge commit and branch state are authoritative.
+Source completion does not stand in for those receiving checks. The candidate
+is based on `480a7ef8e164f07588530831f336855343bcfbc5`, preserving the separately
+received Gitleaks #446 and Conductor-cycle #507 work.
 
 ### Follow-through observations
 

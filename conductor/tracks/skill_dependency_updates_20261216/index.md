@@ -1,6 +1,8 @@
 # Versioned agent skill updates
 
-Status: updater follow-through in progress. The initial implementation is received.
+Status: source implementation and follow-through qualification complete.
+Protected reception and branch cleanup are recorded by the linked PRs.
+The initial implementation is received.
 On 16 December 2026 the owner requested continued implementation, PR review and
 repair, protected merge and branch cleanup.
 
