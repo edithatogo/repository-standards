@@ -1,0 +1,143 @@
+name: Documentation link check
+
+on:
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - 'SECURITY.md'
+      - 'SUPPORT.md'
+      - 'ACCESSIBILITY.md'
+      - 'AGENTS.md'
+      - 'docs/**'
+      - '.github/workflows/docs-link-check.yml'
+  schedule:
+    - cron: '23 8 * * 1'
+  workflow_dispatch:
+    inputs:
+      check_external:
+        description: 'Run advisory external URL link checks in addition to offline local link checks'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check local documentation links (offline)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --offline
+            --no-progress
+            --root-dir "${{ github.workspace }}"
+            README.md
+            CONTRIBUTING.md
+            SECURITY.md
+            SUPPORT.md
+            ACCESSIBILITY.md
+            AGENTS.md
+            docs
+          output: lychee/out.md
+          fail: true
+          failIfEmpty: false
+
+      - name: Append local link-check report to step summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -s lychee/out.md ]; then
+            {
+              echo "## Documentation local link check"
+              echo ""
+              cat lychee/out.md
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload local link-check report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-local-links-${{ github.run_id }}-${{ github.run_attempt }}
+          path: lychee/out.md
+          retention-days: 14
+          if-no-files-found: warn
+
+  external-links:
+    if: >-
+      github.event_name == 'schedule' ||
+      (github.event_name == 'workflow_dispatch' && inputs.check_external == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check external documentation links (advisory)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --root-dir "${{ github.workspace }}"
+            --max-retries 2
+            --timeout 20
+            README.md
+            CONTRIBUTING.md
+            SECURITY.md
+            SUPPORT.md
+            ACCESSIBILITY.md
+            AGENTS.md
+            docs
+          output: lychee/out.md
+          fail: false
+          failIfEmpty: false
+
+      - name: Append external link-check report to step summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -s lychee/out.md ]; then
+            {
+              echo "## Documentation external link check (advisory)"
+              echo ""
+              cat lychee/out.md
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload external link-check report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-external-links-${{ github.run_id }}-${{ github.run_attempt }}
+          path: lychee/out.md
+          retention-days: 14
+          if-no-files-found: warn
