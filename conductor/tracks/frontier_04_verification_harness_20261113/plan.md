@@ -1,5 +1,14 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 16 December — F03 issue lifecycle verification
+
+The [F03 delivery package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+owns intake, worker and closure implementation. F04 verifies positive and
+negative state transitions, durable replay prevention, whole-issue acceptance,
+exact native receiving evidence and uncertain-write reconciliation. Retain the
+existing completion-oracle tests. Fixture subprocesses do not qualify live
+inference or unattended operation.
+
 ## Incremental deliverables
 1. Define one-command verifier interface plus receipt schema versioning, exact commit/toolchain/dependency locks, command exits, test inventory, seeds, timeout/resource budgets, retries/quarantine expiry and artifacts.
 2. Implement profile canaries: Python (ruff, basedpyright, pytest/hypothesis, bandit, pip-audit, vulture/scalene when justified); Rust (fmt, clippy, nextest, cargo-audit/deny, proptest, fuzz, sanitizer/Miri as applicable); Node, data, docs, LaTeX and Typst analogues.

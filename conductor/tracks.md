@@ -15,6 +15,11 @@
 
 ## Frontier control-plane programme (13 November 2026)
 
+The [16 December issue-lifecycle increment](tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+is in progress under F03/#192, with F04 verification, F06 agent review and F07
+outcome evidence. It extends the existing service and keeps operational
+commissioning separate from source implementation.
+
 [Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05
 retain open track-specific canaries. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for current evidence. Merged source changes are not completed estate
 deployments. See the [2026-11-14 reconciliation](merge-reconciliation-20261114.md)

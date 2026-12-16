@@ -7,7 +7,7 @@
 - [x] Confirm native APM support and current Dependabot deployment/lockfile caveat;
   choose a Renovate/APM pilot without migrating all installations.
 - [x] Establish one integrator and separate writers for central source, shared
-  Renovate policy, pelican-bench and the APM pilot. Current central base:
+  Renovate policy, pelican-bench and the APM pilot. Initial central base:
   a3c1b1e4dda6a6072a157729b3207c861e4be52a.
 
 ## Phase 1: central installation and update policy
@@ -73,6 +73,10 @@ landed at `18eea779f4bf0d7e300755ee9536c96faa7a14cf` during reception. The merge
 preserves its accepted source, workflow check and both sets of context links.
 The final combined branch requires fresh receiving checks; earlier counts above
 are attributed to their actual source rather than substituted for the new head.
+The subsequent [issue-lifecycle PR #506](https://github.com/edithatogo/repository-standards/pull/506)
+landed at `663135b58d4373d4b362e31d4220088a52d4ed5c` before reception. Its accepted
+source and operating gates are also retained. Both reconciliations preserve the
+reviewed skill-update implementation and require fresh checks on the combined head.
 
 PelicanBench's initial full Python stage passed locally. Its subsequent complete
 local harness was terminated with exit 137; that attempt is not recorded as a

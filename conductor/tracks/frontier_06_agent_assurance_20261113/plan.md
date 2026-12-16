@@ -1,5 +1,14 @@
 # Execution plan — Agent harness, context and change safety
 
+## 16 December — F03 issue worker assurance
+
+The [F03 issue lifecycle package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+adds exact pinned Conductor handoffs, strict typed backend responses and separate
+implementation/review invocations. F06 verifies inert issue text, bounded
+execution, regular-file patch scope, independent backend resolution and
+rejection of test/reviewer source mutations. This package admits no model and
+does not satisfy the operational gates below.
+
 ## Open track-level gates — reconciled 15 December 2026
 
 The nine `[x]` items in the dated 15 December sub-increment sections below record

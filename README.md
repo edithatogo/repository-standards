@@ -17,6 +17,11 @@ The [agent skill dependency standard](docs/agent-skill-dependencies.md) covers
 Renovate updates, coherent Conductor release locks and the native APM pilot for
 owned skills and Ponytail.
 
+The [issue lifecycle](docs/issue-lifecycle.md) adds selected issue assessment,
+bounded Conductor implementation/review and native-evidence closure to F03.
+Its read-only observer is available through the existing estate workflow;
+unattended execution remains subject to the recorded runtime and writer gates.
+
 The [Conductor execution cycle](docs/conductor-cycle.md) adds opt-in phase/track
 implementation, fresh read-only review and bounded repair on one candidate branch.
 It reuses existing work-package ownership and retains receiving-main acceptance

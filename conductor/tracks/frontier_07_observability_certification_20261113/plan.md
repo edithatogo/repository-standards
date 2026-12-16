@@ -1,5 +1,15 @@
 # Execution plan — Continuous assurance scorecard and frontier certification
 
+## 16 December — F03 issue lifecycle accounting
+
+The [F03 delivery package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+records semantic assessment origin, actual worker starts, consumed attempts,
+reviewed candidates, native reception and four separate closure observations:
+attempted, acknowledged, state observed and completion verified. Unknown results
+remain unresolved. F07 operational acceptance requires elapsed time, rework and
+reopen evidence from commissioned runs; source tests and closure counts alone
+do not establish maintenance impact.
+
 ## Incremental deliverables
 1. Publish machine-readable metric dictionary and explain how unknown, inapplicable, blocked and failed results differ.
 2. Use risk-weighted scorecards with hard blockers: stale inventory, missing required gate, unresolved executed secret finding, unsupported privacy claims and unverified publication evidence.
