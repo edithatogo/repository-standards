@@ -82,7 +82,7 @@ the existing receiving path.
 
 ## Configuration and commands
 
-Use a reviewed tooling revision with qualified Python 3.15.2. Initialize its
+Use a reviewed tooling revision with qualified Python 3.15.3. Initialize its
 pinned Conductor submodule for official-protocol mode:
 
 ```sh
@@ -249,7 +249,7 @@ assert model execution, consumer runner qualification or receiving acceptance.
 | `missing_checkout_declaration` / `missing_state_declaration` | Set the corresponding nonempty public repository declaration after provisioning its service path. |
 | `missing_checkout_root` / `missing_state_root` | Set the actual persistent path in the dedicated runner service's inherited environment. |
 | `persistent_directory_unavailable` | Provision the declared existing path on that runner. |
-| `qualified_python_required` | Install the qualified Python 3.15.2 on the dedicated runner. |
+| `qualified_python_required` | Install the qualified Python 3.15.3 on the dedicated runner. |
 | `unqualified_tooling_source` | Use the reviewed immutable tooling commit and an unchanged checkout. |
 
 The consumer checkout is separately provisioned and persistent. It is not
