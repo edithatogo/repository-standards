@@ -17,6 +17,7 @@ GUIDES = {
     "CONTRIBUTING.md": "# Contributing\n## Getting started\nCreate a virtual environment and install the package.\n## Validation\nRun python -m unittest to check your changes.\n## Pull requests\nExplain the changes and attach actual evidence.\n",
     "CODE_OF_CONDUCT.md": "# Code of conduct\n## Expected behaviour\nTreat everyone respectfully and protect personal information.\n## Reporting\nUse the private reporting route documented here.\n## Enforcement\nThe maintainer reviews reports and can restrict participation.\n",
     "SECURITY.md": "# Security\n## Supported versions\nUse the latest maintained release; see release notes.\n## Reporting a vulnerability\nUse the repository Security tab to report privately.\n## Response and disclosure\nCoordinate publication with the maintainer.\n",
+    "ACCESSIBILITY.md": "# Accessibility\n## Scope and goals\nMake the documented interfaces usable with assistive technology.\n## Supported surfaces\nThe project provides Markdown documentation and a command line.\n## Known limitations\nAssistive-technology testing and WCAG conformance have not been established.\n## Reporting a barrier\nOpen a non-sensitive issue in the affected repository.\n## Contribution and verification\nRecord keyboard and screen-reader checks for changed interfaces.\n## Ownership and maintenance\nThe repository maintainer reviews reports and updates this page as interfaces change.\n",
     "SUPPORT.md": "# Support\n## Getting help\nRead the usage documentation and search existing issues.\n## What to include\nDescribe the version and a safe minimal example.\n## Availability\nSupport is provided on a best effort basis.\n",
     "AGENTS.md": "# Agent instructions\n## Architecture\nSource lives in src and tests in tests.\n## Validation\nRun python -m unittest before proposing changes.\n",
     ".github/pull_request_template.md": "## Summary\nExplain the purpose.\n## Related work\nLink relevant issues.\n## Validation\nList commands and outcomes.\n## Compatibility and rollout\nDescribe compatibility impacts.\n## Documentation\nDescribe documentation updates.\n",
@@ -55,7 +56,7 @@ class CommunityBootstrapTests(unittest.TestCase):
         self.policy = {
             "schema_version": 1,
             "required": [
-                "readme", "contributing", "code_of_conduct", "security", "support",
+                "readme", "contributing", "code_of_conduct", "security", "accessibility", "support",
                 "issue_templates", "issue_chooser", "pull_request_template", "agents",
                 "workflows", "dependency_updates", "gitignore", "editorconfig",
                 "env_example", "devcontainer", "discussion_templates", "template_repository",
@@ -138,6 +139,39 @@ class CommunityBootstrapTests(unittest.TestCase):
     def test_local_specialized_guidance_precedes_account_default(self):
         self.write(self.defaults, "CONTRIBUTING.md", "# Contributing\nTODO\n")
         self.assertEqual("pass", self.check("contributing")["status"])
+
+    def test_accessibility_uses_local_precedence_and_public_defaults(self):
+        page = GUIDES["ACCESSIBILITY.md"]
+        for root in (self.root, self.defaults):
+            for folder in (".github/", "", "docs/"):
+                self.write(root, folder + "ACCESSIBILITY.md", page)
+        for root, source in ((self.root, "local"), (self.defaults, "inherited")):
+            for folder in (".github/", "", "docs/"):
+                with self.subTest(source=source, folder=folder):
+                    result = self.check("accessibility")
+                    self.assertEqual((result["status"], result["source"], result["paths"]),
+                                     ("pass", source, [folder + "ACCESSIBILITY.md"]))
+                    (root / (folder + "ACCESSIBILITY.md")).unlink()
+        self.assertEqual("fail", self.check("accessibility")["status"])
+        self.assertIn("accessibility", self.run_audit()["failures"])
+
+    def test_accessibility_requires_visible_substantive_guidance(self):
+        for content in ("# Accessibility\n", "<!--\n" + GUIDES["ACCESSIBILITY.md"] + "-->\n",
+                        GUIDES["ACCESSIBILITY.md"].replace("## Reporting a barrier", "## Unrelated section"),
+                        GUIDES["ACCESSIBILITY.md"].replace("Open a non-sensitive issue in the affected repository.", "TODO")):
+            with self.subTest(content=content):
+                self.write(self.root, "ACCESSIBILITY.md", content)
+                self.write(self.defaults, "ACCESSIBILITY.md", GUIDES["ACCESSIBILITY.md"])
+                result = self.check("accessibility")
+                self.assertEqual((result["status"], result["source"]), ("fail", "local"))
+                self.assertIn("accessibility", self.run_audit()["failures"])
+
+    def test_accessibility_symlink_does_not_fall_back_to_valid_default(self):
+        (self.root / "ACCESSIBILITY.md").unlink()
+        self.write(self.defaults, "ACCESSIBILITY.md", GUIDES["ACCESSIBILITY.md"])
+        (self.root / "ACCESSIBILITY.md").symlink_to(self.defaults / "ACCESSIBILITY.md")
+        self.assertEqual("unknown", self.check("accessibility")["status"])
+        self.assertFalse(self.run_audit()["conformant"])
 
     def test_markdown_issue_frontmatter_is_supported(self):
         (self.root / ".github/ISSUE_TEMPLATE/bug.yml").unlink()

@@ -1,5 +1,14 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Security and community automation — 16 December 2026
+
+The owner's instruction to proceed with the security/community recommendations
+using Ponytail is implemented in the
+[security and community work package](security-community-20261216.md). Its
+checklist is authoritative for this increment. Reuse native GitHub evidence,
+the existing transport, Conductor handoff and estate workflow; preserve the
+existing issue-worker and remote-writer qualification boundaries.
+
 ## Issue lifecycle — 16 December 2026
 
 Implement the owner's requested [issue lifecycle](issue-lifecycle-20261216.md)

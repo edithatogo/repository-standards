@@ -27,7 +27,7 @@ class CommunityStandardsTests(unittest.TestCase):
         self.defaults.mkdir()
         self.write(self.root, "README.md", fixtures.GUIDES["README.md"])
         self.write(self.root, "LICENSE", "Existing project licence text.\n")
-        for path in ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", ".github/pull_request_template.md"):
+        for path in ("CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "SECURITY.md", "ACCESSIBILITY.md", ".github/pull_request_template.md"):
             self.write(self.defaults, path, fixtures.GUIDES[path])
         self.write(self.defaults, ".github/ISSUE_TEMPLATE/one.yml", fixtures.FORM)
         self.metadata = {"defaults_visibility": "public"}
@@ -48,6 +48,27 @@ class CommunityStandardsTests(unittest.TestCase):
         self.assertEqual(set(result["checks"]), set(bootstrap.NATIVE_COMMUNITY_CONTROLS) | {"license"})
         self.assertEqual(result["checks"]["issue_templates"]["source"], "inherited")
         self.assertEqual(result["checks"]["license"]["source"], "local")
+        self.assertEqual(result["checks"]["accessibility"]["source"], "inherited")
+        self.assertTrue(any("WCAG conformance are not verified" in limit for limit in result["limitations"]))
+
+    def test_native_accessibility_requires_content_and_preserves_local_override(self):
+        self.write(self.root, ".github/ACCESSIBILITY.md", "# Accessibility\nAccessibility matters.\n")
+        result = self.audit()
+        self.assertEqual(result["checks"]["accessibility"]["source"], "local")
+        self.assertIn("accessibility", result["failures"])
+        self.write(self.root, ".github/ACCESSIBILITY.md", fixtures.GUIDES["ACCESSIBILITY.md"])
+        self.assertTrue(self.audit()["conformant"])
+
+    def test_native_accessibility_missing_unknown_or_private_never_passes(self):
+        (self.defaults / "ACCESSIBILITY.md").unlink()
+        self.assertEqual(self.audit()["checks"]["accessibility"]["status"], "fail")
+        self.assertIn("accessibility", self.audit()["failures"])
+        self.write(self.defaults, "ACCESSIBILITY.md", fixtures.GUIDES["ACCESSIBILITY.md"])
+        for visibility, expected in (("unknown", "unknown"), ("private", "fail"), ("absent", "fail")):
+            with self.subTest(visibility=visibility):
+                self.metadata["defaults_visibility"] = visibility
+                self.assertEqual(self.audit()["checks"]["accessibility"]["status"], expected)
+                self.assertFalse(self.audit()["conformant"])
 
     def test_missing_empty_and_symlink_licence_do_not_inherit_or_pass(self):
         self.write(self.defaults, "LICENSE", "A defaults licence does not license consumers.\n")

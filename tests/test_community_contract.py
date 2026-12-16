@@ -34,6 +34,16 @@ class CommunityContractTests(unittest.TestCase):
         self.assertEqual(set(self.policy["required"]), set(CONTROLS))
         self.assertEqual(self.policy["recommended"], [])
 
+    def test_accessibility_is_required_by_both_profiles_and_cannot_be_omitted_from_native(self):
+        narrow = json.loads((ROOT / "profiles/native-community.json").read_text())
+        for profile in (self.policy, narrow):
+            self.assertIn("accessibility", profile["required"])
+        narrow["required"].remove("accessibility")
+        with self.assertRaises(fastjsonschema.JsonSchemaException):
+            self.policy_schema(copy.deepcopy(narrow))
+        with self.assertRaises(ValueError):
+            validate_policy(narrow)
+
     def test_only_native_community_profile_allows_an_empty_role_mapping(self):
         narrow = json.loads((ROOT / "profiles/native-community.json").read_text())
         self.policy_schema(copy.deepcopy(narrow))

@@ -30,6 +30,7 @@ and adoption need their own receipts.
 | Contribution guidance | Local or inherited instructions on setup, validation and pull requests. Repository-specific commands stay local. |
 | Code of Conduct | Local or inherited behavioral expectations, reporting route and enforcement process. No invented contact or response promise. |
 | Security policy | Local or inherited supported-version policy, private reporting instructions and response expectations. A file does not enable private vulnerability reporting. |
+| Accessibility | Local or inherited `ACCESSIBILITY.md` with scope/goals, supported environments or surfaces, known limitations, reporting, contribution/verification and ownership/maintenance guidance. This does not certify product accessibility or WCAG conformance. |
 | Support | Local or inherited help route, useful report context and availability expectations. |
 | Issue templates | Effective bug, feature and documentation forms or Markdown templates. YAML forms use `.yml`; required structure, unique IDs and meaningful fields are checked. |
 | Issue chooser | Effective `.github/ISSUE_TEMPLATE/config.yml`, with valid blank-issue choice and complete contact links. |
@@ -53,6 +54,54 @@ the archetype. Git does not require a file named `.gitkeep`; no empty placeholde
 directory is required where real files already establish the structure. Template
 generation copies files; later edits to a starter are not automatic updates to
 existing consumers.
+
+## Accessibility guidance and product evaluation
+
+GitHub supports `ACCESSIBILITY.md` as an additional community file and as an
+account default. The existing resolution rules apply: `.github/`, root, then
+`docs/` in the consumer, followed by the public account-default snapshot. A
+local page, even an incomplete one, overrides the shared page. No local
+declaration can remove a required accessibility control.
+
+Both community profiles require readable sections covering scope or goals,
+supported environments or surfaces, known limitations or assessment status,
+reporting, contribution or verification, and ownership or maintenance. Hidden
+HTML comments, empty headings and placeholder bodies do not supply guidance.
+This structural check does not judge whether a statement is accurate; identify
+actual tested surfaces and evidence before claiming conformance. The other
+native Markdown controls continue to accept plain prose without prescribed
+headings.
+
+Use the [account default](https://github.com/edithatogo/.github/blob/main/ACCESSIBILITY.md)
+for shared reporting and contribution guidance. Projects should add a local
+page when they can state specific support, barriers, workarounds and evaluation
+results. Publish the shared page before updating consumers to a central action
+revision requiring it. Existing immutable action pins retain their prior
+policy until their reviewed update is received.
+
+Product evaluation belongs in each consumer's existing test runner, using the
+surface it actually delivers. Do not install a browser suite into a library or
+command-line starter merely to make a check name appear.
+
+| Surface | Evaluation evidence |
+| --- | --- |
+| Web application or rendered documentation | Automated accessibility checks over representative pages and states; keyboard navigation, focus, zoom/reflow and relevant assistive-technology evaluation of complete user journeys. Record the chosen WCAG target and scope. |
+| Native or mobile application | Platform accessibility checks and keyboard/switch/screen-reader evaluation appropriate to supported devices and workflows. |
+| Command-line tools and libraries | Text-readable help, errors and reports; output understandable without colour; evaluation of any actual user-facing documentation or interface. A library does not acquire a web conformance claim from a documentation file. |
+| Exported documents and notebooks | Check reading order, headings, labels, text alternatives and format-specific accessibility; retain evaluation of the generated artefact. |
+
+For each applicable product check, retain its command/tool, source revision,
+tested surfaces and environments, results and remaining manual or unavailable
+checks. Automated checks and human evaluation provide different evidence.
+[W3C's evaluation guidance](https://www.w3.org/WAI/test-evaluate/tools/selecting/)
+explains why automated tools cannot establish accessibility alone. The central
+community report expressly leaves product testing and WCAG conformance
+unverified.
+
+The Node starter has no user interface and the documentation starter runs
+Markdown lint, so this increment adds no browser dependency or unexecuted
+product check. Consumer-specific product evaluation remains required evidence
+before any product accessibility claim.
 
 ## GitHub inheritance and precedence
 
@@ -165,17 +214,18 @@ The shared [Community Standards action](../.github/actions/community-standards/a
 uses [the narrow profile](../profiles/native-community.json) and
 [`check_community_standards.py`](../scripts/check_community_standards.py), which
 calls the existing bootstrap auditor. It requires a local README,
-effective contribution/Code of Conduct/security files, at least one valid
+effective contribution/Code of Conduct/security/accessibility files, at least one valid
 effective issue template, an effective PR template, and a **local nonempty,
 non-placeholder licence file**. Native Markdown checks require readable, nonempty body content
 that is not a placeholder; plain prose and nested sections are accepted without
-requiring particular headings. The full bootstrap audit retains its substantive
+requiring particular headings, except for the accessibility guidance described
+above. The full bootstrap audit retains its substantive
 section requirements. Neither file presence nor this gate rates prose quality.
 
 The narrow profile has no mandatory issue-role names. An empty role mapping is
-accepted only for this exact six-control profile with no recommended controls;
+accepted only for this exact seven-control profile with no recommended controls;
 it still fails when there is no valid effective issue form. The full bootstrap
-policy retains all 17 controls and its bug, feature and documentation roles.
+policy retains all 18 controls and its bug, feature and documentation roles.
 Native checks accept empty optional labels/assignees in legacy Markdown
 frontmatter. Additional invalid forms remain visible in result details when one
 valid effective form exists; full bootstrap checks still reject invalid forms.
@@ -251,6 +301,7 @@ licence or mandatory human approval.
 
 ## GitHub references
 
+- [Accessibility pages](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/adding-an-accessibility-page-to-your-repository)
 - [Default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file)
 - [Issue forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms)
 - [Discussion category forms](https://docs.github.com/en/discussions/managing-discussions-for-your-community/creating-discussion-category-forms)

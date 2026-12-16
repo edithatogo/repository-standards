@@ -210,7 +210,13 @@ class AutomationTests(unittest.TestCase):
         self.assertNotIn('write', workflow['jobs']['completion']['permissions'].values())
         text = (ROOT / '.github/workflows/estate-merge-conflicts.yml').read_text()
         self.assertIn('--public-owner edithatogo', text)
-        self.assertNotIn('secrets.', text)
+        self.assertNotIn('secrets.', str({key: value for key, value in workflow.items() if key != 'jobs'}))
+        for name, job in workflow['jobs'].items():
+            if name != 'security-observe':
+                self.assertNotIn('secrets.', str(job), name)
+        security = workflow['jobs']['security-observe']
+        self.assertEqual(security['permissions'], {'contents': 'read', 'security-events': 'read'})
+        self.assertIn("inputs.mode != 'security_observe'", workflow['jobs']['public-estate']['if'])
         self.assertNotIn('head.ref', text)
         self.assertNotIn('pull_request_target', text)
 
