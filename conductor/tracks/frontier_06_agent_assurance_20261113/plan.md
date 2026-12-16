@@ -8,6 +8,19 @@ review queue. Preserve every declared comparator rather than truncating the
 decision queue after three entries. Candidate enrollment and passing source
 tests do not clear the existing runtime, evaluation or admission gates.
 
+The [current execution restriction](decision-candidates-20261216.md#current-execution-policy-free-public-runners-only)
+sets a USD 0 ceiling and cancels the paid A100 proposal. Only standard public
+GitHub runners for offline checks and anonymous public ZeroGPU within its actual
+free quota are eligible. Existing exact-checkpoint, runtime and admission holds
+still apply; no paid fallback, credential use or workflow activation is authorized.
+Frozen experiment bytes and the held integration-model job remain unchanged.
+
+This documentation-only overlay starts from main
+`a8f3660ae8c8049448de64b3108d74573259f0b8`. Changed-only preflight passed after
+initializing the existing pinned Conductor submodule: all four context checks
+and all four compile/diff checks passed. Exact-head hosted policy checks remain
+the receiving requirement; no inference, model download or paid job was launched.
+
 ## 16 December — F03 issue worker assurance
 
 The [F03 issue lifecycle package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
