@@ -6,12 +6,16 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Existing reconciliation or central CI checkpoint qualification'
+        description: 'Reconciliation, central CI checkpoint, or selected issue observation'
         type: choice
-        options: [reconcile, public_ci_continuation]
+        options: [reconcile, public_ci_continuation, issue_observe]
         default: reconcile
       expected_queue_head:
         description: 'Exact existing queue head; required only for continuation qualification'
+        type: string
+        default: ''
+      issue_number:
+        description: 'Selected central issue; required only for issue_observe'
         type: string
         default: ''
   push:
@@ -25,6 +29,9 @@ on:
       - 'scripts/merge_conflict_repair.py'
       - 'scripts/maintenance_completion.py'
       - 'scripts/maintenance_track_patch.py'
+      - 'scripts/issue_lifecycle.py'
+      - 'scripts/issue_lifecycle_github.py'
+      - 'profiles/issue-lifecycle.json'
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-criteria.json'
       - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-acceptance.md'
 
@@ -40,7 +47,7 @@ jobs:
   public-estate:
     if: >-
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
-      inputs.mode != 'public_ci_continuation'
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -75,7 +82,7 @@ jobs:
   completion:
     if: >-
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
-      inputs.mode != 'public_ci_continuation'
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -113,7 +120,7 @@ jobs:
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' &&
-      inputs.mode != 'public_ci_continuation' &&
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' &&
       github.run_attempt == 1 &&
       vars.MAINTENANCE_COMPLETION_RECEIPTS_ENABLED == 'true'
     runs-on: ubuntu-24.04
@@ -145,6 +152,40 @@ jobs:
         with:
           name: maintenance-completion-publication-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/maintenance-completion-publication.json
+          if-no-files-found: error
+          retention-days: 30
+
+  issue-observe:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      inputs.mode == 'issue_observe'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Observe a selected public issue without executing or writing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/issue_lifecycle.py observe --issue "$ISSUE_NUMBER" > "$RUNNER_TEMP/issue-observation.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: issue-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/issue-observation.json
           if-no-files-found: error
           retention-days: 30
 

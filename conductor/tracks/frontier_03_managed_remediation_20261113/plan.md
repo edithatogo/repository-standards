@@ -1,5 +1,13 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Issue lifecycle — 16 December 2026
+
+Implement the owner's requested [issue lifecycle](issue-lifecycle-20261216.md)
+under F03/#192: assessment, existing Conductor package selection, durable claims,
+bounded implement/review/repair, receiving verification and whole-issue closure.
+The linked IL01–IL04 checklist is authoritative for this increment. Preserve the
+existing scheduler, writer, private persistence and runtime admission boundaries.
+
 ## Scoped updater observation — 13 December 2026
 
 [Scheduled run 49016360846](https://github.com/edithatogo/repository-standards/actions/runs/49016360846)

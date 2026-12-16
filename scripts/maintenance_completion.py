@@ -141,20 +141,27 @@ def reviewed_tree_blob(get, cache, revision, path):
     return entry['sha']
 
 
+def verify_source(get, ancestor, blob, revision, task, *, reviewed_blob=None):
+    """Verify native source acceptance without changing an issue or a checklist."""
+    task_valid(task)
+    pr = get(ROOT + f"/pulls/{task['pr']}")
+    require(pr.get('number') == task['pr'] and pr.get('state') == 'closed' and pr.get('merged') is True
+            and pr['head'].get('sha') == task['head'] and same_repo(pr['head'].get('repo'))
+            and pr['base'].get('ref') == 'main' and same_repo(pr['base'].get('repo')), 'unreceived_pr')
+    merge = pr.get('merge_commit_sha')
+    require(sha(merge) and ancestor(merge, revision), 'unreceived_pr')
+    for path in task['paths']:
+        expected = (reviewed_blob or blob)(task['head'], path)
+        require(sha(expected) and expected == blob(merge, path) == blob(revision, path), 'source_changed')
+    runs = checks(get, 'pull_request', task['head'], task['pr_checks'])
+    runs += checks(get, 'push', merge, task['receiving_checks'])
+    return {'merged_revision': merge, 'evidence_run_ids': runs}
+
+
 def criterion(get, ancestor, blob, revision, task, track, *, reviewed_blob=None):
     row = {'id': task['id'], 'issue': task['issue'], 'pr': task['pr']}
     try:
-        pr = get(ROOT + f"/pulls/{task['pr']}")
-        require(pr.get('number') == task['pr'] and pr.get('state') == 'closed' and pr.get('merged') is True
-                and pr['head'].get('sha') == task['head'] and same_repo(pr['head'].get('repo'))
-                and pr['base'].get('ref') == 'main' and same_repo(pr['base'].get('repo')), 'unreceived_pr')
-        merge = pr.get('merge_commit_sha')
-        require(sha(merge) and ancestor(merge, revision), 'unreceived_pr')
-        for path in task['paths']:
-            expected = (reviewed_blob or blob)(task['head'], path)
-            require(sha(expected) and expected == blob(merge, path) == blob(revision, path), 'source_changed')
-        runs = checks(get, 'pull_request', task['head'], task['pr_checks'])
-        runs += checks(get, 'push', merge, task['receiving_checks'])
+        source = verify_source(get, ancestor, blob, revision, task, reviewed_blob=reviewed_blob)
         issue = get(ROOT + f"/issues/{task['issue']}")
         require(issue.get('number') == task['issue'] and positive(issue.get('id')) and issue.get('state') == 'open'
                 and 'pull_request' not in issue and isinstance(issue.get('updated_at'), str), 'checklist')
@@ -165,7 +172,7 @@ def criterion(get, ancestor, blob, revision, task, track, *, reviewed_blob=None)
         if track_change:
             track_change.update(path=TRACK, revision=revision)
         row.update(outcome='eligible_completion' if issue_change or track_change else 'recorded',
-                   merged_revision=merge, evidence_run_ids=runs, issue_change=issue_change, track_change=track_change)
+                   **source, issue_change=issue_change, track_change=track_change)
     except Hold as error:
         row['outcome'] = 'held_' + str(error)
     except (ValueError, KeyError, TypeError, OSError, AttributeError, RecursionError):
