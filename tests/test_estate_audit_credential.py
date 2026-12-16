@@ -106,6 +106,40 @@ class AuditCredentialTests(unittest.TestCase):
         collector.assert_called_once_with('unused-explicit-token', [], 'example-owner')
         self.assertFalse(any(name in env for name in credential.SENSITIVE_ENV))
 
+    def test_explicit_all_installation_still_mints_only_allowlisted_read_token(self):
+        rows, env = responses(), environment()
+        rows[1]['repository_selection'] = 'all'
+        env['ESTATE_AUDIT_INSTALLATION_SELECTION'] = 'all'
+        code, api, collect, _ = self.run_app(replies=rows, env=env)
+        self.assertEqual(code, 0)
+        self.assertEqual(api.request.call_args_list[2].kwargs['payload'], {
+            'repository_ids': [101, 102], 'permissions': credential.READ_PERMISSIONS})
+        collect.assert_called_once_with(SYNTHETIC_TOKEN, [], 'example-owner')
+        self.assertEqual(api.request.call_args_list[-1].args,
+                         ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+
+    def test_installation_selection_must_match_the_explicit_declaration(self):
+        env, api = environment(), Mock()
+        env['ESTATE_AUDIT_INSTALLATION_SELECTION'] = 'all'
+        api.request.side_effect = responses()
+        with self.assertRaisesRegex(credential.CredentialError, 'audit_app_installation_mismatch'):
+            credential.run([], env, api=api, signer=Mock(return_value='jwt'),
+                           collector=Mock(), now=NOW)
+        self.assertEqual([call.args[0] for call in api.request.call_args_list], ['GET', 'GET'])
+
+    def test_approved_all_installation_never_accepts_an_all_repository_token(self):
+        rows, env, api, collect = responses(), environment(), Mock(), Mock()
+        env['ESTATE_AUDIT_INSTALLATION_SELECTION'] = 'all'
+        rows[1]['repository_selection'] = 'all'
+        rows[2]['repository_selection'] = 'all'
+        api.request.side_effect = rows
+        with self.assertRaisesRegex(credential.CredentialError, 'audit_app_token_permissions_mismatch'):
+            credential.run([], env, api=api, signer=Mock(return_value='jwt'),
+                           collector=collect, now=NOW)
+        collect.assert_not_called()
+        self.assertEqual(api.request.call_args_list[-1].args,
+                         ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+
     def test_missing_explicit_token_cannot_use_default_token_or_app_key(self):
         env = environment()
         env['ESTATE_AUDIT_AUTH_MODE'] = 'token'
@@ -119,6 +153,7 @@ class AuditCredentialTests(unittest.TestCase):
                                             '["101"]', '{}', json.dumps(list(range(1, 502)))],
             'ESTATE_AUDIT_APP_ID': ['', '0', '-1', '41/other', 'true'],
             'ESTATE_AUDIT_INSTALLATION_ID': ['', '0', '73?extra=1'],
+            'ESTATE_AUDIT_INSTALLATION_SELECTION': ['auto', 'ALL', 'all ', None],
             'ESTATE_AUDIT_OWNER': ['', 'other/owner', 'owner\n'],
             'ESTATE_AUDIT_APP_PRIVATE_KEY': [''],
             'ESTATE_AUDIT_AUTH_MODE': ['auto', 'anything'],
@@ -257,6 +292,16 @@ class SecurityObservationCredentialTests(unittest.TestCase):
         collect.assert_called_once_with(SYNTHETIC_TOKEN, 'example-owner/consumer')
         self.assertEqual(api.request.call_args_list[-1].args,
                          ('DELETE', '/installation/token', SYNTHETIC_TOKEN, 204))
+
+    def test_approved_all_installation_keeps_security_observation_single_repository(self):
+        rows, env = security_responses(), security_environment()
+        rows[1]['repository_selection'] = 'all'
+        env['ESTATE_AUDIT_INSTALLATION_SELECTION'] = 'all'
+        code, api, _, collect = self.run_security(rows=rows, env=env)
+        self.assertEqual(code, 0)
+        self.assertEqual(api.request.call_args_list[2].kwargs['payload'], {
+            'repository_ids': [101], 'permissions': credential.SECURITY_PERMISSIONS})
+        collect.assert_called_once_with(SYNTHETIC_TOKEN, 'example-owner/consumer')
 
     def test_expanded_app_keeps_f01_token_at_original_permissions(self):
         for app_expanded, installation_expanded in [(True, True), (True, False), (False, True)]:

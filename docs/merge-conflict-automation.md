@@ -167,16 +167,19 @@ consumer repositories.
 
 GitHub does not reliably deliver every wakeup as an independent queued run.
 Concurrency can coalesce pending runs; scheduled reconciliation recovers missed
-work. `workflow_run` recursion is limited, so the detector excludes its own names
-and the central reconciliation workflow. The wildcard catches newly added or
-renamed CI workflows as metadata-only wakeups; it never consumes their artifacts
-or uses their success to approve a proposal. Observe completion once rather than
-both request and completion; PR lifecycle events and default-branch pushes still
-wake immediately. Scheduled and manual reconciliation remain available. Existing
-pinned consumers require a reviewed caller update to inherit this reduction.
+work. Each caller subscribes to an explicit, bounded list of its upstream CI
+workflow names, and excludes the reconciliation workflows. The central caller
+watches `Policy gate` and `Pull request integration plan`; consumer names must
+match their own workflow `name` fields. Broad wildcard subscriptions repeatedly
+woke the observer after unrelated workflows, increasing pending-run cancellations
+without corresponding repair outcomes. Completion events are metadata-only
+wakeups: their artifacts and conclusions grant no proposal authority.
+Default-branch pushes, scheduled catch-up and manual reconciliation remain
+available. Renaming an upstream workflow requires a corresponding caller update;
+the renderer does not infer or continuously rewrite these subscriptions.
 
-The two trigger lines carry narrow `dangerous-triggers` exceptions following a
-source-to-sink review. These are deliberately retained risky event types, not a
+The `workflow_run` trigger carries a narrow `dangerous-triggers` exception following a
+source-to-sink review. This is a deliberately retained event type, not a
 general declaration that the triggers are safe. Each caller has exactly one
 reusable job, read-only contents/PR permissions and no forwarded secrets. Only
 the immutable central source can execute; consumer objects are data in a fresh
@@ -185,15 +188,13 @@ restore caches or run consumer code. Workflow regression tests cover the actual
 central caller and generated callers, and reject additional jobs, write
 permissions, inherited secrets, PR-head source selection and artifact downloads.
 Any future writer, executor, cache or input change requires a new boundary review.
-The exceptions are restricted to these two lines; unrelated findings remain
+The exception is restricted to this trigger; unrelated findings remain
 subject to their existing security gates.
 
-`pull_request` does not run while a PR has conflicts. Metadata-only
-`pull_request_target` can cover that case when the effective repository event
-policy permits it. GitHub's documented default-policy enforcement for affected
-public repositories begins on 2 December 2026. Installation therefore requires
-observing the actual event behavior, and base pushes plus scheduled catch-up
-remain necessary. This implementation does not change event-security policy.
+The caller does not subscribe directly to `pull_request` or
+`pull_request_target`. Conflicted PRs can prevent ordinary PR CI from starting,
+so base pushes and scheduled catch-up remain necessary. This implementation
+does not change event-security policy.
 
 Current token semantics also matter for a future writer: ordinary token-authored
 pushes do not trigger normal CI, while some token-authored PR events require run
@@ -210,6 +211,8 @@ Render the caller using the reviewed receiving revision:
 python scripts/merge_conflict_enroll.py \
   --revision FULL_REVIEWED_40_CHARACTER_COMMIT \
   --default-branch main \
+  --workflow-name 'Quality' \
+  --workflow-name 'Pull request integration plan' \
   --output /private/staging/merge-conflict-reconcile.yml
 ```
 
@@ -218,6 +221,9 @@ after checking the consumer's instructions, active path ownership and CI. Both
 the `uses` reference and `standards_revision` must be the same exact revision.
 No `secrets: inherit`, model downloads or consumer dependency changes are needed.
 Existing files are not silently overwritten by the renderer.
+Supply one to eight exact upstream workflow names observed in the consumer.
+Empty lists, duplicate names, glob patterns, expression syntax and reconciliation
+workflow names are rejected. The example names are not universal defaults.
 
 Rollout order is confirmed-conflict repositories, then other repositories with
 open PRs, then the rest. Archived/inaccessible repositories are accounted for

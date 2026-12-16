@@ -1,16 +1,21 @@
 """Exercise the persistent-runner boundary without executing a model."""
 
 import copy
+from contextlib import redirect_stdout
+import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import fastjsonschema
 import yaml
 
+import conductor_cycle_workflow as workflow_runner
 from conductor_cycle_workflow import prepare
 
 
@@ -47,6 +52,8 @@ class CycleWorkflowTests(unittest.TestCase):
             'CONDUCTOR_EXPECTED_REPOSITORY': 'example/consumer',
             'CONDUCTOR_CHECKOUT_ROOT': str(self.consumer),
             'CONDUCTOR_STATE_ROOT': str(self.state),
+            'CONDUCTOR_CHECKOUT_DECLARED': 'true',
+            'CONDUCTOR_STATE_DECLARED': 'true',
             'CONDUCTOR_EXPECTED_STANDARDS_REF': self.sha,
         }
 
@@ -120,6 +127,115 @@ class CycleWorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare(self.env, self.tooling)
 
+    def invoke(self, args, env=None):
+        output = io.StringIO()
+        with mock.patch.dict(workflow_runner.os.environ, env or self.env, clear=True), \
+                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 2)), \
+                redirect_stdout(output):
+            status = workflow_runner.main(args)
+        return status, json.loads(output.getvalue())
+
+    def test_disabled_dispatch_has_an_explicit_outcome_before_runner_selection(self):
+        env = {**self.env, 'CONDUCTOR_CYCLE_ENABLED': ''}
+        with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
+            status, result = self.invoke(['--settings-only'], env)
+        self.assertEqual(status, 2)
+        self.assertEqual(result['status'], 'blocked')
+        self.assertEqual(result['reason'], 'cycle_not_enabled')
+        self.assertEqual(result['stage'], 'settings')
+        self.assertFalse(result['model_executed'])
+
+    def test_settings_check_does_not_claim_remote_filesystem_or_runner_qualification(self):
+        env = {key: value for key, value in self.env.items()
+               if key not in {'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'}}
+        with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
+            status, result = self.invoke(['--settings-only'], env)
+        self.assertEqual(status, 0)
+        self.assertEqual(result['status'], 'settings_checked')
+        self.assertFalse(result['consumer_runner_verified'])
+        self.assertFalse(result['model_executed'])
+        self.assertFalse(result['receiving_verified'])
+        self.assertNotIn(str(self.consumer), json.dumps(result))
+
+    def test_settings_failure_identifies_the_missing_variable_without_its_value(self):
+        for variable, reason in [('CONDUCTOR_CHECKOUT_DECLARED', 'missing_checkout_declaration'),
+                                 ('CONDUCTOR_STATE_DECLARED', 'missing_state_declaration')]:
+            with self.subTest(variable=variable):
+                status, result = self.invoke(['--settings-only'], {**self.env, variable: ''})
+                self.assertEqual(status, 2)
+                self.assertEqual(result['reason'], reason)
+
+    def test_settings_reject_invalid_mode_ref_public_path_and_declarations(self):
+        for variable, value in [('CONDUCTOR_CYCLE_MODE', 'execute'),
+                                ('CONDUCTOR_EXPECTED_STANDARDS_REF', 'main'),
+                                ('CONDUCTOR_CONFIG_PATH', '../private.json'),
+                                ('CONDUCTOR_CHECKOUT_DECLARED', 'false'),
+                                ('CONDUCTOR_STATE_DECLARED', '/private/path')]:
+            with self.subTest(variable=variable, value=value):
+                status, result = self.invoke(['--settings-only'], {**self.env, variable: value})
+                self.assertEqual(status, 2)
+                self.assertEqual(result['status'], 'blocked')
+
+    def test_nondefault_dispatch_is_explicitly_rejected_on_the_hosted_runner(self):
+        with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
+            status, result = self.invoke(['--settings-only'],
+                                         {**self.env, 'GITHUB_REF': 'refs/heads/candidate'})
+        self.assertEqual(status, 2)
+        self.assertEqual(result['status'], 'blocked')
+        self.assertEqual(result['reason'], 'untrusted_caller')
+
+    def test_declarations_cannot_replace_private_service_paths(self):
+        for variable, reason in [('CONDUCTOR_CHECKOUT_ROOT', 'missing_checkout_root'),
+                                 ('CONDUCTOR_STATE_ROOT', 'missing_state_root')]:
+            with self.subTest(variable=variable), self.assertRaisesRegex(ValueError, reason):
+                prepare({**self.env, variable: ''}, self.tooling)
+        for variable, value in [('CONDUCTOR_CHECKOUT_ROOT', 'relative/checkout'),
+                                ('CONDUCTOR_STATE_ROOT', '/private/../state'),
+                                ('CONDUCTOR_STATE_ROOT', str(self.consumer / 'state'))]:
+            with self.subTest(variable=variable, value=value), self.assertRaises(ValueError):
+                prepare({**self.env, variable: value}, self.tooling)
+
+    def test_malformed_event_and_unexpected_errors_never_publish_input_contents(self):
+        marker = 'private-provider-and-checkout-data'
+        self.event.write_text(marker)
+        status, result = self.invoke(['--settings-only'])
+        self.assertEqual(status, 2)
+        self.assertEqual(result['reason'], 'invalid_workflow_input')
+        self.assertNotIn(marker, json.dumps(result))
+        with mock.patch.object(workflow_runner, 'prepare', side_effect=ValueError(marker)):
+            status, result = self.invoke([])
+        self.assertEqual(status, 2)
+        self.assertEqual(result['reason'], 'workflow_preflight_failed')
+        self.assertNotIn(marker, json.dumps(result))
+
+    def test_runner_preflight_keeps_exec_replacement_and_reports_only_its_own_stage(self):
+        class ReplacedProcess(BaseException):
+            pass
+
+        output = self.base / 'github-output'
+        summary = self.base / 'github-summary'
+        env = {**self.env, 'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(summary)}
+        command = ['python3.15', 'conductor_cycle.py', 'run', '--execute']
+        with mock.patch.dict(workflow_runner.os.environ, env, clear=True), \
+                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 2)), \
+                mock.patch.object(workflow_runner, 'prepare', return_value=(command, self.state)), \
+                mock.patch.object(workflow_runner.os, 'execv', side_effect=ReplacedProcess) as execute, \
+                self.assertRaises(ReplacedProcess):
+            workflow_runner.main([])
+        execute.assert_called_once_with(command[0], command)
+        self.assertIn('preflight_status=runner_checked', output.read_text())
+        self.assertIn('Model executed: `false`', summary.read_text())
+        self.assertNotIn(str(self.consumer), summary.read_text())
+
+    def test_unqualified_python_has_a_specific_failure(self):
+        output = io.StringIO()
+        with mock.patch.object(workflow_runner.sys, 'version_info', (3, 12, 0)), \
+                mock.patch.dict(workflow_runner.os.environ, self.env, clear=True), \
+                redirect_stdout(output):
+            status = workflow_runner.main(['--settings-only'])
+        self.assertEqual(status, 2)
+        self.assertEqual(json.loads(output.getvalue())['reason'], 'qualified_python_required')
+
     def test_example_validates_and_contract_rejects_missing_checks(self):
         root = Path(__file__).resolve().parents[1]
         schema = json.loads((root / 'schemas/conductor-cycle-config-v1.schema.json').read_text())
@@ -151,20 +267,199 @@ class CycleWorkflowTests(unittest.TestCase):
         self.assertIs(checkout['with']['persist-credentials'], False)
         step = job['steps'][-1]
         self.assertEqual(step['env']['CONDUCTOR_CYCLE_ENABLED'], '${{ vars.CONDUCTOR_CYCLE_ENABLED }}')
-        self.assertIn('vars.CONDUCTOR_STATE_ROOT', step['env']['CONDUCTOR_STATE_ROOT'])
+        self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(step['env']))
         self.assertFalse({'GH_TOKEN', 'GITHUB_TOKEN', 'OPENAI_API_KEY'} & set(step['env']))
-        variables = {'CONDUCTOR_CYCLE_ENABLED': 'true',
-                     'CONDUCTOR_CHECKOUT_ROOT': str(self.consumer),
-                     'CONDUCTOR_STATE_ROOT': str(self.state)}
+        variables = {'CONDUCTOR_CYCLE_ENABLED': 'true'}
         inputs = {'mode': 'plan', 'config-path': 'conductor/cycle.json',
                   'standards-ref': self.sha}
-        bindings = {'${{ github.repository }}': 'example/consumer'}
+        bindings = {'${{ github.repository }}': 'example/consumer',
+                    '${{ job.workflow_sha }}': self.sha}
         bindings.update({'${{ vars.' + key + ' }}': value for key, value in variables.items()})
         bindings.update({'${{ inputs.' + key + ' }}': value for key, value in inputs.items()})
-        actual = {key: value for key, value in self.env.items() if key.startswith('GITHUB_')}
+        # Only the qualified runner service supplies private absolute paths.
+        actual = {key: value for key, value in self.env.items()
+                  if key.startswith('GITHUB_') or
+                  key in {'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'}}
         actual.update({key: bindings[value] for key, value in step['env'].items()})
         command, _ = prepare(actual, self.tooling)
         self.assertEqual(command[2], 'plan')
+        self.assertEqual(command[command.index('--root') + 1], str(self.consumer))
+
+    def test_hosted_settings_check_precedes_the_persistent_runner(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = yaml.safe_load((root / '.github/workflows/reusable-conductor-cycle.yml').read_text())
+        configuration = workflow['jobs']['configuration']
+        self.assertEqual(configuration['runs-on'], 'ubuntu-24.04')
+        self.assertNotIn('if', configuration)
+        self.assertIn('--settings-only', configuration['steps'][-1]['run'])
+        env = configuration['steps'][-1]['env']
+        self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(env))
+        self.assertEqual(env['CONDUCTOR_CHECKOUT_DECLARED'], "${{ vars.CONDUCTOR_CHECKOUT_ROOT != '' }}")
+        self.assertEqual(env['CONDUCTOR_STATE_DECLARED'], "${{ vars.CONDUCTOR_STATE_ROOT != '' }}")
+        # Actions prints step env/inputs before Python starts. No step or job
+        # may bind a private absolute path through that public channel.
+        self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(workflow.get('env', {})))
+        for job in workflow['jobs'].values():
+            self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(job.get('env', {})))
+            for step in job['steps']:
+                self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(step.get('env', {})))
+        self.assertEqual(workflow['jobs']['cycle']['needs'], 'configuration')
+        self.assertIn("needs.configuration.result == 'success'", workflow['jobs']['cycle']['if'])
+
+    def test_central_manual_caller_defaults_to_plan_and_binds_the_received_head(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = yaml.safe_load((root / '.github/workflows/conductor-cycle.yml').read_text())
+        triggers = workflow.get('on', workflow.get(True))
+        self.assertEqual(set(triggers), {'workflow_dispatch'})
+        self.assertEqual(triggers['workflow_dispatch']['inputs']['mode']['default'], 'plan')
+        self.assertEqual(workflow['permissions'], {'contents': 'read'})
+        job = workflow['jobs']['cycle']
+        self.assertEqual(job['uses'], './.github/workflows/reusable-conductor-cycle.yml')
+        self.assertEqual(job['with']['standards-ref'], '${{ github.sha }}')
+        self.assertNotIn('secrets', job)
+        self.assertNotIn('CONDUCTOR_CYCLE_ENABLED', job.get('if', ''))
+
+
+class ToolingSourceBindingTests(unittest.TestCase):
+    WORKFLOW_PATH = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
+
+    def setUp(self):
+        root = Path(__file__).resolve().parents[1]
+        self.workflow = yaml.safe_load(
+            (root / '.github/workflows/reusable-conductor-cycle.yml').read_text())
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.env = {
+            'PATH': str(Path(sys.executable).parent) + os.pathsep + os.defpath,
+            'STANDARDS_REF': '1' * 40,
+            'WORKFLOW_SHA': '1' * 40,
+            'WORKFLOW_REF': self.WORKFLOW_PATH + '@' + '1' * 40,
+            'WORKFLOW_REPOSITORY': 'edithatogo/repository-standards',
+            'WORKFLOW_FILE_PATH': '.github/workflows/reusable-conductor-cycle.yml',
+            'CALLER_EVENT_NAME': 'workflow_dispatch',
+            'CALLER_REPOSITORY': 'example/consumer',
+            'CALLER_SHA': '3' * 40,
+            'CALLER_REF': 'refs/heads/main',
+            'CALLER_DEFAULT_BRANCH': 'main',
+            'CALLER_FORK': 'false',
+        }
+
+    def assert_precheckout(self, changes, succeeds, reason=''):
+        for name, job in self.workflow['jobs'].items():
+            with self.subTest(job=name, changes=changes):
+                step = job['steps'][0]
+                self.assertIn('run', step)
+                self.assertNotIn('continue-on-error', step)
+                result = subprocess.run(
+                    ['bash', '--noprofile', '--norc', '-eo', 'pipefail', '-c', step['run']],
+                    cwd=self.temp.name, env={**self.env, **changes},
+                    text=True, capture_output=True, check=False, timeout=10)
+                self.assertEqual(result.returncode == 0, succeeds,
+                                 result.stdout + result.stderr)
+                if reason:
+                    self.assertIn(reason, result.stdout + result.stderr)
+
+    def test_pinned_consumers_keep_their_own_repository_commit_and_default_branch(self):
+        self.assert_precheckout({}, True)
+        # The reusable job's identity stays canonical when the calling consumer
+        # has a different default branch. A schedule has no dispatch input scope.
+        self.assert_precheckout({'CALLER_DEFAULT_BRANCH': 'trunk',
+                                 'CALLER_REF': 'refs/heads/trunk',
+                                 'CALLER_EVENT_NAME': 'schedule'}, True)
+
+    def test_central_local_main_call_binds_caller_and_reusable_revision(self):
+        self.assert_precheckout({
+            'WORKFLOW_REF': self.WORKFLOW_PATH + '@refs/heads/main',
+            'CALLER_REPOSITORY': 'edithatogo/repository-standards',
+            'CALLER_SHA': self.env['WORKFLOW_SHA'],
+        }, True)
+
+    def test_workflow_selectors_require_literal_full_sha_or_the_bound_central_main_ref(self):
+        selectors = [
+            '', self.WORKFLOW_PATH, self.WORKFLOW_PATH + '@',
+            '@' + '1' * 40,
+            '.github/workflows/reusable-conductor-cycle.yml@' + '1' * 40,
+            'example/other/.github/workflows/reusable-conductor-cycle.yml@' + '1' * 40,
+            self.WORKFLOW_PATH + '@' + '2' * 40,
+            self.WORKFLOW_PATH + '@' + '1' * 8,
+            self.WORKFLOW_PATH + '@main',
+            self.WORKFLOW_PATH + '@refs/heads/candidate',
+            self.WORKFLOW_PATH + '@v1',
+            self.WORKFLOW_PATH + '@refs/tags/v1',
+        ]
+        for selector in selectors:
+            for caller in ({}, {'CALLER_REPOSITORY': 'edithatogo/repository-standards',
+                                'CALLER_SHA': self.env['WORKFLOW_SHA']}):
+                self.assert_precheckout({**caller, 'WORKFLOW_REF': selector},
+                                        False, 'unqualified_workflow_ref')
+        self.assert_precheckout({'WORKFLOW_REF': self.WORKFLOW_PATH + '@refs/heads/main'},
+                                False, 'unqualified_workflow_ref')
+
+    def test_central_main_exception_rejects_missing_or_mismatched_caller_identity(self):
+        central = {
+            'WORKFLOW_REF': self.WORKFLOW_PATH + '@refs/heads/main',
+            'CALLER_REPOSITORY': 'edithatogo/repository-standards',
+            'CALLER_SHA': self.env['WORKFLOW_SHA'],
+        }
+        for changed in [
+            {'CALLER_REPOSITORY': ''},
+            {'CALLER_REPOSITORY': 'example/consumer'},
+            {'CALLER_SHA': ''},
+            {'CALLER_SHA': '2' * 40},
+            {'CALLER_DEFAULT_BRANCH': 'trunk', 'CALLER_REF': 'refs/heads/trunk'},
+        ]:
+            self.assert_precheckout({**central, **changed}, False, 'unqualified_workflow_ref')
+
+    def test_immutable_input_cannot_select_another_tooling_commit(self):
+        self.assert_precheckout({'STANDARDS_REF': '2' * 40}, False,
+                                'standards_ref_mismatch')
+
+    def test_missing_or_invalid_job_identity_has_no_input_fallback(self):
+        for variable in ('WORKFLOW_SHA', 'WORKFLOW_REPOSITORY', 'WORKFLOW_FILE_PATH'):
+            self.assert_precheckout({variable: ''}, False, 'unqualified_workflow_identity')
+        for variable, value in [('WORKFLOW_SHA', 'main'),
+                                ('WORKFLOW_REPOSITORY', 'example/consumer'),
+                                ('WORKFLOW_FILE_PATH', '.github/workflows/conductor-cycle.yml')]:
+            self.assert_precheckout({variable: value}, False, 'unqualified_workflow_identity')
+
+    def test_invalid_input_is_rejected_without_becoming_an_execution_selector(self):
+        for value in ('', 'main', '1' * 39, '1' * 41):
+            self.assert_precheckout({'STANDARDS_REF': value}, False, 'standards_ref_mismatch')
+
+    def test_unsupported_callers_are_rejected_before_any_checkout(self):
+        for variable, value in [('CALLER_EVENT_NAME', 'pull_request'),
+                                ('CALLER_EVENT_NAME', 'pull_request_target'),
+                                ('CALLER_EVENT_NAME', 'workflow_run'),
+                                ('CALLER_REF', 'refs/heads/candidate'),
+                                ('CALLER_DEFAULT_BRANCH', ''),
+                                ('CALLER_FORK', 'true'),
+                                ('CALLER_FORK', '')]:
+            self.assert_precheckout({variable: value}, False, 'untrusted_caller')
+
+    def test_checkout_and_runtime_use_job_identity_after_the_inline_guard(self):
+        expected_bindings = {
+            'STANDARDS_REF': '${{ inputs.standards-ref }}',
+            'WORKFLOW_SHA': '${{ job.workflow_sha }}',
+            'WORKFLOW_REF': '${{ job.workflow_ref }}',
+            'WORKFLOW_REPOSITORY': '${{ job.workflow_repository }}',
+            'WORKFLOW_FILE_PATH': '${{ job.workflow_file_path }}',
+            'CALLER_EVENT_NAME': '${{ github.event_name }}',
+            'CALLER_REPOSITORY': '${{ github.repository }}',
+            'CALLER_SHA': '${{ github.sha }}',
+            'CALLER_REF': '${{ github.ref }}',
+            'CALLER_DEFAULT_BRANCH': '${{ github.event.repository.default_branch }}',
+            'CALLER_FORK': '${{ github.event.repository.fork }}',
+        }
+        for name, job in self.workflow['jobs'].items():
+            with self.subTest(job=name):
+                self.assertEqual(job['steps'][0]['env'], expected_bindings)
+                checkout = job['steps'][1]
+                self.assertTrue(checkout['uses'].startswith('actions/checkout@'))
+                self.assertEqual(checkout['with']['repository'], 'edithatogo/repository-standards')
+                self.assertEqual(checkout['with']['ref'], '${{ job.workflow_sha }}')
+                self.assertNotIn('continue-on-error', checkout)
+                self.assertEqual(job['steps'][-1]['env']['CONDUCTOR_EXPECTED_STANDARDS_REF'],
+                                 '${{ job.workflow_sha }}')
 
 
 if __name__ == '__main__':

@@ -12,6 +12,8 @@ on:
       - "scripts/estate_evidence.py"
       - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
+      - "scripts/install_verified_local_package.py"
+      - "tests/test_install_verified_local_package.py"
       - "tests/*evidence*.py"
       - "tests/test_estate_audit_credential.py"
       - "tooling/estate-evidence-requirements.txt"
@@ -25,8 +27,10 @@ on:
       - "scripts/estate_evidence.py"
       - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
+      - "scripts/install_verified_local_package.py"
       - "schemas/estate-evidence*.json"
       - "tooling/estate-evidence-requirements.txt"
+      - "tooling/community-bootstrap*.txt"
   schedule:
     - cron: "17 18 * * *"
   workflow_dispatch:
@@ -113,13 +117,15 @@ jobs:
           python-version: "3.15.2"
       - name: Install hash-verified schema tooling
         run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
       - name: Collect and validate live evidence
         env:
           ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
           ESTATE_AUDIT_AUTH_MODE: ${{ vars.ESTATE_AUDIT_AUTH_MODE }}
           ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
           ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_INSTALLATION_SELECTION: ${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}
           ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
           ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
           ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}

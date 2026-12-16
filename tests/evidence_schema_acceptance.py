@@ -27,6 +27,27 @@ class SchemaAcceptanceTests(unittest.TestCase):
         with self.assertRaises(e.EvidenceError):
             e.schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')
 
+    def test_schedule_provenance_is_private_and_has_bounded_typed_fields(self):
+        import copy
+        import test_estate_evidence_schedule as schedules
+        root = Path(__file__).resolve().parents[1]
+        row, _ = schedules.collect()
+        snapshot = schedules.snapshot_for(row)
+        e.schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')
+        e.schema_check(e.public_report(snapshot), root / 'schemas/estate-evidence-public.schema.json')
+        detail = snapshot['repositories'][0]['observations']['schedule_history']['details']['observations'][0]['details']
+        for change in ({'workflow_blob_sha': 'unverified'}, {'schedule_crons': ['x'] * 33},
+                       {'schedule_grace_seconds': 86400}, {'arbitrary_source_text': 'private'}):
+            candidate = copy.deepcopy(snapshot)
+            target = candidate['repositories'][0]['observations']['schedule_history']['details']['observations'][0]['details']
+            target.update(change)
+            with self.subTest(change=change), self.assertRaises(e.EvidenceError):
+                e.schema_check(candidate, root / 'schemas/estate-evidence.schema.json')
+        public = e.public_report(snapshot)
+        public['schedule_details'] = detail
+        with self.assertRaises(e.EvidenceError):
+            e.schema_check(public, root / 'schemas/estate-evidence-public.schema.json')
+
 
 
 class PipelineAcceptanceTests(unittest.TestCase):
