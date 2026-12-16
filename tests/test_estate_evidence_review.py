@@ -77,15 +77,15 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(result.reason, 'http_403')
         self.assertNotIn('secret', repr(result))
 
-    def test_rate_limit_retry_is_bounded(self):
+    def test_rate_limit_stops_without_retrying(self):
         api = e.API('test-token')
         api._opener = Mock()
         api._opener.open.side_effect = [urllib.error.HTTPError(
             'https://api.github.com/repos/owner/repo', 429, 'rate limit', {}, io.BytesIO(b'')) for _ in range(4)]
         with patch.object(e.time, 'sleep') as sleep:
             result = api.get('/repos/owner/repo')
-        self.assertEqual(api._opener.open.call_count, 4)
-        self.assertEqual(sleep.call_count, 3)
+        self.assertEqual(api._opener.open.call_count, 1)
+        sleep.assert_not_called()
         self.assertEqual(result.reason, 'rate_limited')
 
     def test_off_origin_redirect_never_receives_authorization(self):

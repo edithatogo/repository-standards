@@ -12,6 +12,8 @@ on:
       - "scripts/estate_evidence.py"
       - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
+      - "scripts/install_verified_local_package.py"
+      - "tests/test_install_verified_local_package.py"
       - "tests/*evidence*.py"
       - "tests/test_estate_audit_credential.py"
       - "tooling/estate-evidence-requirements.txt"
@@ -25,8 +27,10 @@ on:
       - "scripts/estate_evidence.py"
       - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
+      - "scripts/install_verified_local_package.py"
       - "schemas/estate-evidence*.json"
       - "tooling/estate-evidence-requirements.txt"
+      - "tooling/community-bootstrap*.txt"
   schedule:
     - cron: "17 18 * * *"
   workflow_dispatch:
@@ -60,6 +64,23 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
           PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Check out the pinned shared native decision contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/models_lang
+          ref: ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          path: .generated/native-decision-runtime
+          persist-credentials: false
+          submodules: false
+      - name: Install the shared stdlib contract for offline regressions
+        run: |
+          test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" = ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          python -I -B scripts/install_verified_local_package.py \
+            --source .generated/native-decision-runtime \
+            --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
+            --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
+            --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
+          python -m pip check
       - name: Validate policy and adversarial evidence fixtures
         run: |
           python -m json.tool profiles/archetype-profiles.json >/dev/null
@@ -96,13 +117,15 @@ jobs:
           python-version: "3.15.3"
       - name: Install hash-verified schema tooling
         run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
       - name: Collect and validate live evidence
         env:
           ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
           ESTATE_AUDIT_AUTH_MODE: ${{ vars.ESTATE_AUDIT_AUTH_MODE }}
           ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
           ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_INSTALLATION_SELECTION: ${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}
           ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
           ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
           ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}

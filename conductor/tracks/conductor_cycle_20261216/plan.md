@@ -48,6 +48,17 @@
 - [x] Run behavioral regressions, the complete policy suite and independent review.
 - [x] Pass applicable hosted checks and verify the corrected source on main.
 
+## Phase 4 follow-up: Commissioning diagnostics
+
+- [x] Add a manual central caller bound to the received workflow/tooling commit.
+- [x] Report missing opt-in and persistent settings before selecting a runner.
+- [x] Preserve private state, cancellation handling and distinct execution evidence.
+- [x] Bind tooling to the authoritative reusable-job revision and reject invalid
+  callers or mismatched assertions before repository checkout and execution.
+- [x] Require literal full-SHA reusable refs and bind the central main-ref
+  exception to its caller repository, branch and exact commit.
+- [ ] Qualify behavioral tests, independent review, hosted checks and reception.
+
 ## Phase 5: Operational qualification
 
 - [!] Exercise an actual configured model on one authorized consumer phase.

@@ -155,6 +155,7 @@ class AppScope:
     owner: str
     repository_ids: tuple[int, ...] = field(repr=False)
     private_key: str = field(repr=False)
+    installation_selection: str = 'selected'
 
     @classmethod
     def parse(cls, env: dict[str, str], secrets: dict[str, str], *, security: bool = False) -> AppScope:
@@ -167,6 +168,11 @@ class AppScope:
         owner = env.get('ESTATE_AUDIT_OWNER', '')
         if not re.fullmatch(r'[A-Za-z0-9-]{1,39}', owner):
             raise CredentialError('audit_app_owner_unconfigured')
+        selection = env.get('ESTATE_AUDIT_INSTALLATION_SELECTION', '')
+        if selection == '':
+            selection = 'selected'
+        if selection not in ('selected', 'all'):
+            raise CredentialError('audit_app_installation_selection_invalid')
         repositories = repository_ids(secrets['ESTATE_AUDIT_REPOSITORY_IDS'])
         if security:
             _, identifier = security_target(env, owner, repositories)
@@ -174,7 +180,7 @@ class AppScope:
         private_key = secrets['ESTATE_AUDIT_APP_PRIVATE_KEY']
         if not private_key or len(private_key) > 16384:
             raise CredentialError('audit_app_key_unconfigured')
-        return cls(*ids, owner, repositories, private_key)
+        return cls(*ids, owner, repositories, private_key, selection)
 
 
 def encode(value: bytes) -> str:
@@ -246,7 +252,7 @@ def verify_identity(api: Any, jwt: str, scope: AppScope, *, security: bool = Fal
             or type(installation.get('app_id')) is not int or installation['app_id'] != scope.app_id
             or not owner_matches(installation.get('account'), scope.owner)
             or installation.get('suspended_at', 'missing') is not None
-            or installation.get('repository_selection') != 'selected'
+            or installation.get('repository_selection') != scope.installation_selection
             or not (read_permissions(installation.get('permissions'))
                     or read_permissions(installation.get('permissions'), APP_PERMISSIONS))):
         raise CredentialError('audit_app_installation_mismatch')

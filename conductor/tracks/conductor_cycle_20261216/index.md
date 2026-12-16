@@ -33,3 +33,8 @@ The [native issue handoff](../frontier_03_managed_remediation_20261113/issue-lif
 continues in its existing F03 package. It preserves the successful review's
 acceptance binding while adding the durable issue claim, per-dispatch accounting
 and native receiving evidence.
+
+The [commissioning diagnostics follow-up](qualification.md#commissioning-diagnostics-follow-up)
+adds an explicit manual caller and identifies missing settings before selecting
+a dedicated runner. It preserves the Phase 5 holds and the separate issue
+execution and closure qualification gates.
