@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import os
+from email.message import Message
 from pathlib import Path
 import subprocess
 import tempfile
@@ -331,8 +332,9 @@ class RemoteTransactionTests(unittest.TestCase):
         self.assertFalse(remote.expected_oid_rejection(github.MutationResponseError(valid), rows, {name: 'a' * 40}))
 
     def test_receipt_distinguishes_assigned_status_from_actual_http_error(self):
-        cases = [({'errors': [{'message': 'private-provider-detail'}]}, None, 200, 'adapter_assigned', None, False),
+        cases = [({'errors': [{'message': 'private-provider-detail'}]}, None, None, 'unavailable', None, False),
                  ({'errors': [{'type': 'FORBIDDEN'}]}, None, 403, 'adapter_assigned', None, True),
+                 ({'errors': [{'type': 'FORBIDDEN'}]}, None, 403, 'adapter_assigned', 200, True),
                  (None, 403, 403, 'transport_http_error', 403, False),
                  (None, 502, 502, 'transport_http_error', 502, False)]
         for envelope, status, legacy, origin, observed, passed in cases:
@@ -341,7 +343,9 @@ class RemoteTransactionTests(unittest.TestCase):
                     def open(self, request, timeout):
                         if status is not None:
                             raise urllib.error.HTTPError(request.full_url, status, 'private-provider-detail', {}, None)
-                        return io.BytesIO(json.dumps(envelope).encode())
+                        response = io.BytesIO(json.dumps(envelope).encode())
+                        response.status = observed
+                        return response
                 wire = github.API('synthetic-token', opener=Opener())
                 api = NativeProvider(directory)
                 api.graphql_mutation = wire.graphql_mutation
@@ -350,10 +354,63 @@ class RemoteTransactionTests(unittest.TestCase):
                 self.assertEqual(operation['refusal_status'], legacy)
                 self.assertEqual(operation['refusal_status_origin'], origin)
                 self.assertEqual(operation['observed_http_status'], observed)
+                self.assertIsNone(operation['github_request_id'])
                 self.assertEqual(result['passed'], passed)
                 self.assertTrue(result['cleanup_verified'])
                 self.assertEqual(wire.calls, 1)
                 self.assertNotIn('private-provider-detail', repr(result))
+
+    def test_native_trace_does_not_qualify_untyped_repeat_or_change_cleanup(self):
+        native_id = '1C73:26D4:E2E500:1EF78F4:62EC2479'
+        request_counts = []
+        for status, request_id, expected_id in [(200, native_id, native_id),
+                                               (None, None, None),
+                                               (200, 'private-secret', None)]:
+            with self.subTest(status=status, accepted_id=expected_id is not None), tempfile.TemporaryDirectory() as directory:
+                class Opener:
+                    def open(self, request, timeout):
+                        response = io.BytesIO(b'{"errors":[{"message":"private-provider-detail"}]}')
+                        response.status, response.headers = status, Message()
+                        response.headers['X-Unrelated'] = 'private-secret'
+                        if request_id is not None:
+                            response.headers['X-GitHub-Request-Id'] = request_id
+                        return response
+                wire = github.API('synthetic-token', opener=Opener())
+                class UntypedRepeat(NativeProvider):
+                    def graphql_mutation(self, query, variables):
+                        if len(self.mutations) == 2:
+                            self.calls += 1
+                            self.mutations.append(variables)
+                            return wire.graphql_mutation(query, variables)
+                        return super().graphql_mutation(query, variables)
+                api = UntypedRepeat(directory)
+                result = remote.qualify(api, run_id='141', run_attempt='1', nonce='c' * 32)
+                operation = result['operations'][2]
+                self.assertEqual(result['failure'], 'repeat_apply_rejected')
+                self.assertEqual(result['checks'], {'fresh_namespace_created': True,
+                    'candidate_applied_atomically': True, 'repeat_apply_rejected': False})
+                for flag in ('passed', 'remote_ref_transaction_verified', 'remote_app_writer_verified',
+                             'write_authorized', 'merge_authorized'):
+                    self.assertFalse(result[flag])
+                self.assertEqual(operation['refusal'], 'transport_or_provider_refusal')
+                self.assertEqual(operation['outcome'], 'rejected')
+                self.assertEqual(operation['readback_observations'], 1)
+                self.assertEqual(operation['refusal_status'], status)
+                self.assertEqual(operation['refusal_status_origin'],
+                                 'transport_http_response' if status is not None else 'unavailable')
+                self.assertEqual(operation['observed_http_status'], status)
+                self.assertEqual(operation['github_request_id'], expected_id)
+                self.assertEqual(operation['rejection_diagnostic']['error_field_shapes'],
+                                 [{'message': 'expected', 'path': 'missing', 'type': 'missing'}])
+                self.assertTrue(result['cleanup_verified'])
+                self.assertIsNone(result['cleanup_failure'])
+                self.assertEqual(len(api.mutations), 4)
+                self.assertEqual(wire.calls, 1)
+                self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
+                self.assertNotIn('private-provider-detail', repr(result))
+                self.assertNotIn('private-secret', repr(result))
+                request_counts.append(result['api_requests'])
+        self.assertEqual(len(set(request_counts)), 1)
 
     def test_unknown_status_attributes_are_never_http_evidence(self):
         unrelated = github.ControllerError('api_unavailable')

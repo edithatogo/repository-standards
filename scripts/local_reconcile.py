@@ -22,6 +22,9 @@ OWNER = 'edithatogo'
 class ReadOnlyAPI(github.API):
     """Constrain the existing transport to native metadata reads."""
 
+    def graphql_mutation(self, query, variables):
+        raise ControllerError('local_writer_refused')
+
     def request(self, method, path, payload=None, *, read_only_graphql=False):
         if not ((method == 'GET' and payload is None and read_only_graphql is False)
                 or (method == 'POST' and path == '/graphql' and read_only_graphql is True
