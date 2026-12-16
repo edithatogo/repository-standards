@@ -55,6 +55,8 @@
 - [x] Preserve private state, cancellation handling and distinct execution evidence.
 - [x] Bind tooling to the authoritative reusable-job revision and reject invalid
   callers or mismatched assertions before repository checkout and execution.
+- [x] Require literal full-SHA reusable refs and bind the central main-ref
+  exception to its caller repository, branch and exact commit.
 - [ ] Qualify behavioral tests, independent review, hosted checks and reception.
 
 ## Phase 5: Operational qualification

@@ -163,7 +163,7 @@ commit before adoption.
 
 Before either checkout, an inline guard checks the caller event, default branch
 and non-fork status, then verifies the canonical reusable workflow repository,
-file path and immutable commit using GitHub's
+file path, ref and immutable commit using GitHub's
 [`job.workflow_*` identity](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context).
 Both checkouts and the runtime's expected tooling commit use `job.workflow_sha`.
 The supplied `standards-ref` must equal that commit; it cannot select different
@@ -171,6 +171,15 @@ executable source. These fields identify the reusable definition even when
 `github.*` identifies another calling repository. They are available on
 GitHub.com, not GitHub Enterprise Server. Missing identity fails closed without
 a fallback to the input or a moving branch.
+
+The authoritative `job.workflow_ref` must name the canonical reusable path at
+the full `job.workflow_sha`. Branch and tag selectors, abbreviated commits,
+bare paths and missing refs are rejected even when the resolved commit matches
+`standards-ref`. The central local call has one exception: the canonical
+reusable path at `refs/heads/main` is accepted only when `github.repository` is
+`edithatogo/repository-standards`, `github.ref` is `refs/heads/main`, and
+`github.sha` equals `job.workflow_sha`. This exception cannot authorize a
+calling consumer's mutable selector.
 
 This binding establishes which workflow revision defines the job. It does not
 prove that the revision was reviewed or received into main: consumer adoption
@@ -235,6 +244,7 @@ assert model execution, consumer runner qualification or receiving acceptance.
 | `untrusted_caller` | Use a manual or scheduled default-branch call from a non-fork repository. |
 | `unqualified_workflow_identity` | Use the canonical reusable workflow on GitHub.com with its complete authoritative job identity. |
 | `standards_ref_mismatch` | Make the caller's assertion match its reviewed immutable reusable-workflow pin. |
+| `unqualified_workflow_ref` | Use the canonical reusable path at its full commit SHA; only the bound central local main call may use the documented branch ref. |
 | `cycle_not_enabled` | Finish runner and consumer commissioning before setting `CONDUCTOR_CYCLE_ENABLED=true`. |
 | `missing_checkout_declaration` / `missing_state_declaration` | Set the corresponding nonempty public repository declaration after provisioning its service path. |
 | `missing_checkout_root` / `missing_state_root` | Set the actual persistent path in the dedicated runner service's inherited environment. |

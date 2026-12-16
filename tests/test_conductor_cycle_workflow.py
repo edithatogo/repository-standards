@@ -321,6 +321,8 @@ class CycleWorkflowTests(unittest.TestCase):
 
 
 class ToolingSourceBindingTests(unittest.TestCase):
+    WORKFLOW_PATH = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
+
     def setUp(self):
         root = Path(__file__).resolve().parents[1]
         self.workflow = yaml.safe_load(
@@ -331,9 +333,12 @@ class ToolingSourceBindingTests(unittest.TestCase):
             'PATH': str(Path(sys.executable).parent) + os.pathsep + os.defpath,
             'STANDARDS_REF': '1' * 40,
             'WORKFLOW_SHA': '1' * 40,
+            'WORKFLOW_REF': self.WORKFLOW_PATH + '@' + '1' * 40,
             'WORKFLOW_REPOSITORY': 'edithatogo/repository-standards',
             'WORKFLOW_FILE_PATH': '.github/workflows/reusable-conductor-cycle.yml',
             'CALLER_EVENT_NAME': 'workflow_dispatch',
+            'CALLER_REPOSITORY': 'example/consumer',
+            'CALLER_SHA': '3' * 40,
             'CALLER_REF': 'refs/heads/main',
             'CALLER_DEFAULT_BRANCH': 'main',
             'CALLER_FORK': 'false',
@@ -354,13 +359,56 @@ class ToolingSourceBindingTests(unittest.TestCase):
                 if reason:
                     self.assertIn(reason, result.stdout + result.stderr)
 
-    def test_local_and_pinned_consumer_calls_accept_the_same_workflow_identity(self):
+    def test_pinned_consumers_keep_their_own_repository_commit_and_default_branch(self):
         self.assert_precheckout({}, True)
         # The reusable job's identity stays canonical when the calling consumer
         # has a different default branch. A schedule has no dispatch input scope.
         self.assert_precheckout({'CALLER_DEFAULT_BRANCH': 'trunk',
                                  'CALLER_REF': 'refs/heads/trunk',
                                  'CALLER_EVENT_NAME': 'schedule'}, True)
+
+    def test_central_local_main_call_binds_caller_and_reusable_revision(self):
+        self.assert_precheckout({
+            'WORKFLOW_REF': self.WORKFLOW_PATH + '@refs/heads/main',
+            'CALLER_REPOSITORY': 'edithatogo/repository-standards',
+            'CALLER_SHA': self.env['WORKFLOW_SHA'],
+        }, True)
+
+    def test_workflow_selectors_require_literal_full_sha_or_the_bound_central_main_ref(self):
+        selectors = [
+            '', self.WORKFLOW_PATH, self.WORKFLOW_PATH + '@',
+            '@' + '1' * 40,
+            '.github/workflows/reusable-conductor-cycle.yml@' + '1' * 40,
+            'example/other/.github/workflows/reusable-conductor-cycle.yml@' + '1' * 40,
+            self.WORKFLOW_PATH + '@' + '2' * 40,
+            self.WORKFLOW_PATH + '@' + '1' * 8,
+            self.WORKFLOW_PATH + '@main',
+            self.WORKFLOW_PATH + '@refs/heads/candidate',
+            self.WORKFLOW_PATH + '@v1',
+            self.WORKFLOW_PATH + '@refs/tags/v1',
+        ]
+        for selector in selectors:
+            for caller in ({}, {'CALLER_REPOSITORY': 'edithatogo/repository-standards',
+                                'CALLER_SHA': self.env['WORKFLOW_SHA']}):
+                self.assert_precheckout({**caller, 'WORKFLOW_REF': selector},
+                                        False, 'unqualified_workflow_ref')
+        self.assert_precheckout({'WORKFLOW_REF': self.WORKFLOW_PATH + '@refs/heads/main'},
+                                False, 'unqualified_workflow_ref')
+
+    def test_central_main_exception_rejects_missing_or_mismatched_caller_identity(self):
+        central = {
+            'WORKFLOW_REF': self.WORKFLOW_PATH + '@refs/heads/main',
+            'CALLER_REPOSITORY': 'edithatogo/repository-standards',
+            'CALLER_SHA': self.env['WORKFLOW_SHA'],
+        }
+        for changed in [
+            {'CALLER_REPOSITORY': ''},
+            {'CALLER_REPOSITORY': 'example/consumer'},
+            {'CALLER_SHA': ''},
+            {'CALLER_SHA': '2' * 40},
+            {'CALLER_DEFAULT_BRANCH': 'trunk', 'CALLER_REF': 'refs/heads/trunk'},
+        ]:
+            self.assert_precheckout({**central, **changed}, False, 'unqualified_workflow_ref')
 
     def test_immutable_input_cannot_select_another_tooling_commit(self):
         self.assert_precheckout({'STANDARDS_REF': '2' * 40}, False,
@@ -392,9 +440,12 @@ class ToolingSourceBindingTests(unittest.TestCase):
         expected_bindings = {
             'STANDARDS_REF': '${{ inputs.standards-ref }}',
             'WORKFLOW_SHA': '${{ job.workflow_sha }}',
+            'WORKFLOW_REF': '${{ job.workflow_ref }}',
             'WORKFLOW_REPOSITORY': '${{ job.workflow_repository }}',
             'WORKFLOW_FILE_PATH': '${{ job.workflow_file_path }}',
             'CALLER_EVENT_NAME': '${{ github.event_name }}',
+            'CALLER_REPOSITORY': '${{ github.repository }}',
+            'CALLER_SHA': '${{ github.sha }}',
             'CALLER_REF': '${{ github.ref }}',
             'CALLER_DEFAULT_BRANCH': '${{ github.event.repository.default_branch }}',
             'CALLER_FORK': '${{ github.event.repository.fork }}',

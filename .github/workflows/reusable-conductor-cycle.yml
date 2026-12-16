@@ -35,9 +35,12 @@ jobs:
         env:
           STANDARDS_REF: ${{ inputs.standards-ref }}
           WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
           WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
           CALLER_EVENT_NAME: ${{ github.event_name }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_SHA: ${{ github.sha }}
           CALLER_REF: ${{ github.ref }}
           CALLER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           CALLER_FORK: ${{ github.event.repository.fork }}
@@ -57,6 +60,16 @@ jobs:
               raise SystemExit('unqualified_workflow_identity')
           if env.get('STANDARDS_REF') != workflow_sha:
               raise SystemExit('standards_ref_mismatch')
+          workflow_path = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
+          workflow_ref = env.get('WORKFLOW_REF', '')
+          central_local = (
+              workflow_ref == workflow_path + '@refs/heads/main' and
+              env.get('CALLER_REPOSITORY') == 'edithatogo/repository-standards' and
+              env.get('CALLER_REF') == 'refs/heads/main' and
+              env.get('CALLER_SHA') == workflow_sha
+          )
+          if workflow_ref != workflow_path + '@' + workflow_sha and not central_local:
+              raise SystemExit('unqualified_workflow_ref')
           PY
       # Only GitHub's identity of this reusable job selects executable tooling.
       # The caller's input is an assertion, never a checkout selector.
@@ -96,9 +109,12 @@ jobs:
         env:
           STANDARDS_REF: ${{ inputs.standards-ref }}
           WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
           WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
           WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
           CALLER_EVENT_NAME: ${{ github.event_name }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_SHA: ${{ github.sha }}
           CALLER_REF: ${{ github.ref }}
           CALLER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           CALLER_FORK: ${{ github.event.repository.fork }}
@@ -118,6 +134,16 @@ jobs:
               raise SystemExit('unqualified_workflow_identity')
           if env.get('STANDARDS_REF') != workflow_sha:
               raise SystemExit('standards_ref_mismatch')
+          workflow_path = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
+          workflow_ref = env.get('WORKFLOW_REF', '')
+          central_local = (
+              workflow_ref == workflow_path + '@refs/heads/main' and
+              env.get('CALLER_REPOSITORY') == 'edithatogo/repository-standards' and
+              env.get('CALLER_REF') == 'refs/heads/main' and
+              env.get('CALLER_SHA') == workflow_sha
+          )
+          if workflow_ref != workflow_path + '@' + workflow_sha and not central_local:
+              raise SystemExit('unqualified_workflow_ref')
           PY
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

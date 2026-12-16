@@ -490,3 +490,32 @@ review found no material issue and separately passed the same 25 tests in
 2.561 seconds. The changed-file preflight passed all five categories in
 13.5746 seconds, including workflow hygiene and Conductor coherence. A fresh
 hosted CodeQL aggregate result and receiving acceptance remain pending.
+
+#### Explicit reusable-ref contract
+
+A follow-up review of the security comment on
+[PR #548](https://github.com/edithatogo/repository-standards/pull/548) identified
+a remaining contract gap at `0a44aa8f503d3d4a3bc8371cc9634ca80fa15927`.
+Resolved source identity was bound correctly, but it did not require callers
+to select the reusable workflow using the prescribed immutable ref.
+
+The correction reads authoritative `job.workflow_ref` before either checkout.
+It accepts only the canonical reusable path at the full `job.workflow_sha`,
+with one explicit exception for the central local call. The canonical
+`refs/heads/main` workflow ref is accepted only when the caller repository is
+`edithatogo/repository-standards`, the caller ref is `refs/heads/main`, and
+`github.sha` equals the reusable job's SHA. Missing refs, bare paths, incomplete
+`@` selectors, other branches, tags and abbreviated or mismatched SHAs are
+rejected. Checkouts and the runtime expected source still use
+`job.workflow_sha`; no input chooses executable tooling.
+
+Regression source covers pinned consumers with independent repository commits,
+the accepted central local call, malformed and mutable workflow selectors,
+and missing or mismatched caller identity for the central exception. The
+executor was offline while this bounded correction was prepared through GitHub
+Git-object tools. These new tests and a fresh local preflight have not been
+executed; the earlier 25-test passes above apply to the preceding source only.
+Independent source review, native test execution, the CodeQL aggregate,
+live platform-context verification and receiving acceptance remain required.
+No branch was updated by the source producer, and no operational qualification
+flag or permission was changed.
