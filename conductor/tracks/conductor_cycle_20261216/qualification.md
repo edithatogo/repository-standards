@@ -146,3 +146,71 @@ The track therefore remains `in_progress`. Phase 5 requires an available,
 appropriately configured runtime on an opted-in persistent consumer runner,
 followed by actual restart and consumer-PR handoff verification. Source
 reception does not complete those tasks or enroll any additional repository.
+
+
+## Candidate integrity follow-up
+
+The owner's continuation on 16 December 2026 includes implementation, review
+repairs, protected merges and pruning merged branches. Root is the integrator
+and documentation writer; one contributor owns the controller and its tests;
+independent reviewers remain read-only. The separately owned #446 Go dependency
+qualification uses an isolated worktree. Work began at received main
+`4ffa433445e516337dde35f7041d6352905baa36` and was reconciled with the
+concurrent #507 documentation reception at
+`1ece2293cc53ca1b649e20d2bfcc5a0c32b2f81f`, preserving its runtime hold.
+
+### Findings and repairs
+
+Disposable Git reproductions exposed four ways checks could pass without
+qualifying the committed candidate: an ignored helper needed by a check, an
+ignored-file write during read-only review, forged index stat-cache metadata
+hiding changed bytes, and a permission-only change not representable by Git.
+
+The controller now snapshots the complete candidate, including ignored and
+untracked files, and inspects Git controls immediately after an operation,
+even when that operation raises. Admission and checkpoint checks compare actual
+file contents directly with committed Git blob identities; they do not trust
+index stat caches. Newly introduced or changed regular file modes must be
+0644 or 0755. Complete traversal failures and bounded-snapshot limits stop
+execution. Git reads use optional-lock suppression. Ordinary status cache
+refreshes, valid linked worktrees, pinned initialized submodules and new owned
+parent directories remain supported. The example test command disables Python
+bytecode so native verification stays read-only in the candidate.
+
+The final controller SHA-256 is
+`ea958078b8f10370467afaedd24894368c319f3d8fa2691330aaf6fe64293e48`;
+its test module SHA-256 is
+`d46f943773916895be1de7d12354d6792a369165898cf2413f89927293810dc8`.
+Independent re-review reproduced the stat-cache and permission failures against
+these source bytes, confirmed that they now hold, and exercised ordinary
+checkouts, linked worktrees and initialized submodules with real Git status
+reads. No material finding remained within this repair's scope.
+
+### Local qualification
+
+On Python 3.15.2 with hash-locked policy dependencies, all **54 controller
+tests passed in 52.518 seconds**, including 19 new regression cases. The log
+SHA-256 is `e486318ee8479621c5650268a2b234615d488312870613888a3897c9afb6b4cf`.
+
+The documented complete unittest command exercised **2,754 tests in 383.015
+seconds**, with 68 capability skips, two failures and two errors. One error
+was an outdated assertion in the new incomplete-traversal regression: admission
+now refuses the candidate before dispatch instead of recording a dispatched
+attempt. The assertion was corrected without changing controller source; the
+subsequent complete 54-test controller run above passed.
+
+The remaining two failures and one error are all in the unchanged Unix-socket
+module. An independent disposable checkout at the received base reproduced all
+three: the executor refuses native socket creation before the injected bind or
+chmod behavior can run. The full local log SHA-256 is
+`740f68db438842eb3581d5e691a3cad1798e268a0c71a9125f3beb9b89f39901`;
+the six-test baseline reproduction log SHA-256 is
+`ee4a9f96a59caa2a586b649338b3486d5ac3dacb4c3dde2481cf782e3a9355b7`.
+No production gate or test was weakened. Fresh hosted checks on the submitted
+candidate must exercise these tests before merge; source reception remains
+pending until native PR and receiving-main evidence exists.
+
+This repair establishes candidate source consistency within a qualified
+runner. It does not establish an operating-system sandbox, model admission,
+consumer deployment, or automatic issue-to-phase claim and receipt binding.
+The operational tasks in Phase 5 remain open.
