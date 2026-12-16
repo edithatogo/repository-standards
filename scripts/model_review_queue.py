@@ -68,7 +68,9 @@ def local_review_queue(role, rows, seeds, observations):
              and row['pipeline_tag'] in PIPELINES.get(role, ())
              and type(row['parameter_count_hint']) is int]
     lead = min(leads, key=lambda r: (r['parameter_count_hint'], r['id']), default=None)
-    return {'comparators': curated[:3], 'unobserved_comparators': unobserved[:3], 'discovery_lead': item(lead, 'discovery', 'hold_role_review') if lead else None,
+    # The reviewed seed/extra lists already bound this queue. Retain every declared
+    # comparator so later trial additions and missing observations stay visible.
+    return {'comparators': curated, 'unobserved_comparators': unobserved, 'discovery_lead': item(lead, 'discovery', 'hold_role_review') if lead else None,
             'quality_ranked': False, 'evaluation_authorized': False}
 
 
