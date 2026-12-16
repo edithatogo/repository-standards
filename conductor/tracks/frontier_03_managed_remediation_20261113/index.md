@@ -5,7 +5,7 @@ Status: **Autonomous commissioning authorized; central hosted continuation under
 - [Specification](spec.md)
 - [Conductor phase/track execution and existing PR handoff (16 December)](../conductor_cycle_20261216/index.md)
 - [Execution plan](plan.md)
-- [Issue assessment, implementation and verified closure (16 December)](issue-lifecycle-20261216.md)
+- [Issue assessment, native Conductor handoff and verified closure (16 December)](issue-lifecycle-20261216.md)
 - [Consume-once execution reservation (6 December)](consume-once-execution-reservation-20261206.md)
 - [Local reconciler reception and remaining execution gates (6 December)](local-reconciler-reception-20261206.md)
 - [Native CI recovery and receiving evidence (4 December)](native-ci-recovery-20261204.md)

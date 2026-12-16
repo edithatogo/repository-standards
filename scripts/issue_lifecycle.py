@@ -233,8 +233,9 @@ def assess(snapshot, proposal, policy, source_sha):
 
 
 def validate_work_item(item, policy):
-    require(type(item) is dict and set(item) == ITEM_FIELDS
-            and type(item["schema_version"]) is int and item["schema_version"] == 1,
+    require(type(item) is dict and type(item.get("schema_version")) is int
+            and item["schema_version"] in (1, 2)
+            and set(item) == (ITEM_FIELDS if item["schema_version"] == 1 else ITEM_FIELDS | {"execution"}),
             "invalid_work_item")
     validate_snapshot(item["snapshot"], policy)
     hold = eligibility_hold(item["snapshot"], policy)
@@ -248,6 +249,9 @@ def validate_work_item(item, policy):
         "disposition": "actionable", "reason": "Bound accepted work package.",
         **{k: item[k] for k in ("track", "package_id", "owned_paths", "acceptance", "existing_pr")},
     })
+    if item["schema_version"] == 2:
+        from issue_lifecycle_cycle import validate_execution_contract
+        validate_execution_contract(item["execution"], item)
     return item
 
 
@@ -405,6 +409,7 @@ def execute(root, database, record, policy, worker_config, *, observe, now,
         require(digest(record) == digest(durable), "issue_claim_not_current")
         record = durable
         item = validate_work_item(record["work_item"], policy)
+        require(item["schema_version"] == 1, "cycle_work_item_requires_native_cycle")
         require(all(record[key] == item[key] for key in
                     ("repository_id", "issue_id", "issue_number", "issue_digest", "source_sha", "policy_digest"))
                 and record["max_attempts"] == policy["max_attempts"], "work_item_binding")
@@ -494,6 +499,7 @@ def main(argv=None):
     parser.add_argument("action", choices=(
         "observe", "assess", "assess-worker", "claim", "run", "status",
         "handoff", "bind-pr", "verify-close", "close", "reconcile-close", "retire",
+        "prepare-cycle", "run-cycle", "reconcile-cycle",
     ))
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--policy", type=Path)
@@ -505,6 +511,8 @@ def main(argv=None):
     parser.add_argument("--work-item", type=Path)
     parser.add_argument("--database", type=Path)
     parser.add_argument("--worker-config", type=Path)
+    parser.add_argument("--cycle-config")
+    parser.add_argument("--cycle-state", type=Path)
     parser.add_argument("--claimant", default="primary")
     parser.add_argument("--include-context", action="store_true")
     parser.add_argument("--apply", action="store_true")
@@ -544,6 +552,19 @@ def main(argv=None):
                 require(args.worker_config is not None, "qualified_worker_config_required")
                 output = assess_issue(args.root, snapshot, policy, load_json(args.worker_config))
                 require(same_version(snapshot, observe()), "issue_changed_during_assessment")
+        elif args.action == "prepare-cycle":
+            from issue_lifecycle_cycle import prepare_cycle
+            require(args.work_item is not None, "work_item_required")
+            require(args.cycle_config is not None, "cycle_config_required")
+            item = validate_work_item(load_json(args.work_item), policy)
+            fresh = observe_issue(get, policy, item["issue_number"])
+            require(same_version(item["snapshot"], fresh), "issue_changed")
+            prepared = prepare_cycle(args.root, item, policy, args.cycle_config)
+            require(same_version(fresh, observe_issue(get, policy, item["issue_number"])),
+                    "issue_changed_during_preparation")
+            output = {"schema_version": 1, "outcome": "prepared", "work_item": prepared,
+                      "worker_executed": False, "inference_verified": False,
+                      "write_authorized": False, "close_authorized": False}
         else:
             require(args.database is not None, "private_durable_ledger_required")
             if args.action == "claim":
@@ -562,8 +583,12 @@ def main(argv=None):
                     output = found
                 elif args.action == "handoff":
                     from issue_lifecycle_worker import build_handoff
+                    require(record["work_item"]["schema_version"] == 1,
+                            "cycle_work_item_requires_native_cycle")
                     output = build_handoff(args.root, record["work_item"]["track"], record["work_item"])
                 elif args.action == "run":
+                    require(record["work_item"]["schema_version"] == 1,
+                            "cycle_work_item_requires_native_cycle")
                     require(args.worker_config is not None, "qualified_worker_config_required")
                     config = load_json(args.worker_config)
                     for _ in range(policy["max_attempts"]):
@@ -574,6 +599,17 @@ def main(argv=None):
                             break
                         record = output["record"]
                         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                elif args.action in ("run-cycle", "reconcile-cycle"):
+                    from issue_lifecycle_cycle import execute_cycle, reconcile_cycle
+                    require(args.cycle_state is not None, "private_cycle_state_required")
+                    require(args.cycle_config is None, "cycle_config_override_forbidden")
+                    operation = execute_cycle if args.action == "run-cycle" else reconcile_cycle
+                    output = operation(
+                        args.root, args.database, record, policy, args.cycle_state,
+                        observe=observe,
+                        candidate_conflicts=lambda item: conflicting_candidates(get, policy, item),
+                        now=lambda: datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    )
                 elif args.action == "bind-pr":
                     from issue_lifecycle_github import bind_candidate
                     require(positive(args.pr), "candidate_pr_required")

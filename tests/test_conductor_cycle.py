@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import conductor_cycle as cycle
+import conductor_cycle_runtime as runtime
 
 
 class ScriptedAdapter:
@@ -43,6 +44,34 @@ class ScriptedAdapter:
         return {'role': role, 'base_sha': packet['base_sha'], 'head_sha': packet['head_sha'],
                 'status': status, 'summary': 'Synthetic fixture execution',
                 'findings': findings, 'evidence': ['Synthetic fixture; no model inference']}
+
+
+class NativeScriptedAdapter(ScriptedAdapter):
+    """Synthetic semantics with native on-disk evidence; never runs a model."""
+
+    def __init__(self, config, values=None, reviews=None):
+        super().__init__(values=values, reviews=reviews)
+        self.native = runtime.CodexAdapter(config['runtime'], config['skills'])
+
+    def bind_runtime(self, root, expected=None):
+        return self.native.bind_runtime(root, expected=expected)
+
+    def run(self, role, root, packet, output_dir, timeout_seconds):
+        result = super().run(role, root, packet, output_dir, timeout_seconds)
+        output = Path(output_dir)
+        output.chmod(0o700)
+        _, protocol = self.native._protocol(root, role)
+        log = b'Synthetic native-shaped fixture; no model inference.\n'
+        process = {'status': 'passed', 'returncode': 0, 'timed_out': False, 'output_limited': False,
+                   'output_path': str(output / 'process.log'), 'output_sha256': hashlib.sha256(log).hexdigest()}
+        records = {'invocation.json': {'role': role, 'packet': packet, 'protocol': protocol,
+                                      'runtime': self.native.bind_runtime(root)},
+                   'schema.json': runtime.RESULT_SCHEMA, 'process.json': process, 'result.json': result}
+        for name, value in records.items():
+            (output / name).write_bytes(runtime._json_bytes(value))
+        (output / 'process.log').write_bytes(log)
+        (output / 'prompt.txt').write_text('Synthetic selected issue/phase fixture; no inference.\n')
+        return result
 
 
 class CycleTests(unittest.TestCase):
@@ -123,6 +152,53 @@ class CycleTests(unittest.TestCase):
     def run_cycle(self, adapter=None, **kwargs):
         return cycle.run_cycle(self.root, self.config_path, self.state, execute=True,
                                adapter=adapter or ScriptedAdapter(), **kwargs)
+
+    def issue_binding(self, starting_attempts=1, max_attempts=4):
+        executable = self.directory / 'runtime/codex'
+        executable.parent.mkdir()
+        executable.write_text('#!/bin/sh\nexit 97\n')
+        executable.chmod(0o755)
+        self.config['runtime']['command'] = [str(executable)]
+        self.save_config()
+        self.checkpoint()
+        self.base = self.git('rev-parse', 'HEAD')
+        packet = cycle.plan_cycle(self.root, self.config_path)
+        execution = {'kind': 'conductor_cycle', 'config_path': self.config_path,
+                     'config_digest': cycle._digest(self.config), 'unit_id': packet['unit_id'],
+                     'unit': packet['scope']['mode'], 'phase': packet['scope']['heading'],
+                     'branch': packet['branch'], 'plan_path': packet['plan_path'],
+                     'plan_sha256': cycle._digest((self.track / 'plan.md').read_bytes()),
+                     'pending_lines': packet['scope']['pending_lines'],
+                     'control_digest': cycle._digest(packet['control_digests']),
+                     'scope_digest': cycle._digest(packet['scope']), 'owned_paths': sorted(packet['owned_paths'])}
+        return {'schema_version': 1, 'executor': 'issue_lifecycle', 'repository': 'fixture/repo',
+                'repository_id': 12, 'issue_id': 34, 'issue_number': 5, 'issue_digest': 'a' * 64,
+                'work_item_sha256': 'b' * 64, 'policy_digest': 'c' * 64, 'claim_fence': 7,
+                'claimant': 'fixture-worker', 'starting_attempts': starting_attempts,
+                'max_attempts': max_attempts, 'source_sha': self.base, 'track_id': 'demo',
+                'package_id': 'WP-1', 'execution': execution,
+                'issue_context': {'snapshot': {'title': 'Make the value good'},
+                                  'acceptance': ['The selected value is good']}}
+
+    def authorizer(self, binding, observed=None):
+        def authorize(role, packet, unit):
+            common = Path(self.git('rev-parse', '--path-format=absolute', '--git-common-dir'))
+            self.assertTrue((common / 'conductor-cycle.lock').is_dir())
+            self.assertEqual(packet['issue_context'], binding['issue_context'])
+            self.assertEqual(packet['execution_binding_sha256'], cycle._digest(binding))
+            attempt = unit['attempts'] + 1
+            charge = {'schema_version': 1, 'execution_binding_sha256': cycle._digest(binding),
+                      'work_item_sha256': binding['work_item_sha256'], 'claim_fence': binding['claim_fence'],
+                      'claim_version': 10 + attempt, 'issue_attempt': binding['starting_attempts'] + attempt,
+                      'cycle_attempt': attempt, 'role': role}
+            if observed is not None:
+                observed.append(copy.deepcopy(charge))
+            return charge
+        return authorize
+
+    def run_bound(self, binding, adapter=None, before_dispatch=None):
+        return self.run_cycle(adapter or NativeScriptedAdapter(self.config), execution_binding=binding,
+                              before_dispatch=before_dispatch or self.authorizer(binding))
 
     def assert_held_phase_is_incomplete(self, result):
         self.assertEqual(result['status'], 'held')
@@ -718,6 +794,414 @@ class CycleTests(unittest.TestCase):
         self.assertEqual(self.run_cycle(unchanged)['status'], 'candidate_ready')
         self.assertEqual(unchanged.expected, first.identity)
 
+    def test_issue_bound_candidate_requires_complete_native_evidence(self):
+        binding = self.issue_binding()
+        charges = []
+        adapter = NativeScriptedAdapter(self.config)
+        def reserved_before_operation(role, root, packet):
+            if role == 'implement':
+                saved = json.loads(next(self.state.glob('cycle-*.json')).read_bytes())
+                self.assertEqual(saved['units'][0]['attempts'], 1)
+                self.assertEqual(saved['units'][0]['dispatch_authorizations'], charges)
+                self.assertIn('untrusted task data', packet['issue_context_notice'])
+        adapter.mutate = reserved_before_operation
+        result = self.run_bound(binding, adapter, self.authorizer(binding, charges))
+        self.assertEqual(result['status'], 'candidate_ready')
+        evidence = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(evidence['candidate_head'], self.git('rev-parse', 'HEAD'))
+        self.assertEqual(evidence['candidate_tree'], self.git('rev-parse', 'HEAD^{tree}'))
+        self.assertEqual(evidence['base_sha'], binding['source_sha'])
+        self.assertEqual(evidence['attempts'], 1)
+        self.assertEqual(evidence['checks'][0]['argv'], self.config['checks'][0]['argv'])
+        self.assertEqual(evidence['checks'][0]['stage'], 'candidate-head')
+        self.assertEqual(evidence['review']['role'], 'review')
+        self.assertEqual(evidence['patch_sha256'], hashlib.sha256(evidence['patch'].encode()).hexdigest())
+        supplied_digest = evidence.pop('evidence_sha256')
+        self.assertEqual(supplied_digest, cycle._digest(evidence))
+        for field in ('receiving_verified', 'merge_authorized', 'write_authorized', 'close_authorized'):
+            self.assertIs(evidence[field], False)
+        self.assertIn('- [ ] Document the capability', (self.track / 'plan.md').read_text())
+
+    def test_bound_replay_cannot_omit_change_or_reuse_issue_authorization(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        for supplied, callback in ((None, None), (binding, None),
+                                   ({**binding, 'claim_fence': 8}, self.authorizer(binding)),
+                                   (binding, self.authorizer(binding))):
+            with self.subTest(binding=supplied is not None, callback=callback is not None):
+                adapter = NativeScriptedAdapter(self.config)
+                with self.assertRaises(cycle.CycleError):
+                    self.run_cycle(adapter, execution_binding=supplied, before_dispatch=callback)
+                self.assertEqual(adapter.calls, [])
+        self.assertEqual(cycle.candidate_evidence(self.root, self.config_path, self.state, binding)['attempts'], 1)
+
+    def test_binding_locator_prevents_downgrade_after_private_binding_loss(self):
+        binding = self.issue_binding()
+        charges = []
+        self.run_bound(binding, before_dispatch=self.authorizer(binding, charges))
+        charged = copy.deepcopy(charges)
+        self.assertEqual([charge['issue_attempt'] for charge in charged], [binding['starting_attempts'] + 1])
+        head = self.git('rev-parse', 'HEAD')
+        plan = (self.track / 'plan.md').read_bytes()
+        path = next(self.state.glob('cycle-*.json'))
+        locator = next((self.root / '.git').glob('conductor-cycle-*.json'))
+        location = json.loads(locator.read_bytes())
+        saved = json.loads(path.read_bytes())
+        del saved['execution_binding']
+        path.write_text(json.dumps(saved))
+        for remove_locator_binding in (False, True):
+            with self.subTest(remove_locator_binding=remove_locator_binding):
+                if remove_locator_binding:
+                    del location['execution_binding_sha256']
+                    locator.write_text(json.dumps(location))
+                locator_bytes = locator.read_bytes()
+                history = {str(item.relative_to(self.state)): item.read_bytes()
+                           for item in self.state.rglob('*') if item.is_file()}
+                for adapter in (ScriptedAdapter(), NativeScriptedAdapter(self.config)):
+                    with self.assertRaisesRegex(cycle.CycleError, 'execution_binding_mismatch'):
+                        self.run_cycle(adapter)
+                    self.assertEqual(adapter.calls, [])
+                with self.assertRaises(cycle.CycleError):
+                    cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+                self.assertEqual({str(item.relative_to(self.state)): item.read_bytes()
+                                  for item in self.state.rglob('*') if item.is_file()}, history)
+                self.assertEqual(locator.read_bytes(), locator_bytes)
+                self.assertEqual(charges, charged)
+                self.assertEqual(self.git('rev-parse', 'HEAD'), head)
+                self.assertEqual((self.track / 'plan.md').read_bytes(), plan)
+
+    def test_issue_binding_rejects_source_contract_drift_before_dispatch(self):
+        binding = self.issue_binding()
+        for key, value in (('source_sha', 'f' * 40), ('repository', 'fixture/other')):
+            adapter = NativeScriptedAdapter(self.config)
+            changed = {**binding, key: value}
+            with self.subTest(key=key), self.assertRaisesRegex(cycle.CycleError, 'execution_binding_mismatch'):
+                self.run_bound(changed, adapter)
+            self.assertEqual(adapter.calls, [])
+        changed = copy.deepcopy(binding)
+        changed['execution']['pending_lines'] = [8]
+        with self.assertRaisesRegex(cycle.CycleError, 'execution_binding_mismatch'):
+            self.run_bound(changed)
+        self.assertEqual((self.track / 'plan.md').read_text(), self.original_plan)
+
+    def test_denied_issue_guard_holds_without_counting_or_dispatching(self):
+        binding = self.issue_binding()
+        adapter = NativeScriptedAdapter(self.config)
+        def deny(role, packet, unit):
+            self.assertEqual(unit['attempts'], 0)
+            self.assertEqual((self.track / 'plan.md').read_text(), self.original_plan)
+            raise ValueError('private issue admission failure')
+        result = self.run_bound(binding, adapter, deny)
+        self.assertEqual((result['status'], result['reason'], result['attempts']),
+                         ('held', 'dispatch_authorization_failed', 0))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual((self.track / 'plan.md').read_text(), self.original_plan)
+
+    def test_repair_requires_another_issue_charge_before_its_attempt(self):
+        binding = self.issue_binding()
+        charges = []
+        authorize = self.authorizer(binding, charges)
+        def deny_repair(role, packet, unit):
+            if role == 'repair':
+                self.assertEqual(unit['attempts'], 1)
+                raise ValueError('claim was revoked')
+            return authorize(role, packet, unit)
+        adapter = NativeScriptedAdapter(self.config, values=['bad\n', 'good\n'])
+        result = self.run_bound(binding, adapter, deny_repair)
+        self.assertEqual(result['reason'], 'dispatch_authorization_failed')
+        self.assertEqual((result['attempts'], result['repair_rounds']), (1, 0))
+        self.assertEqual([role for role, _ in adapter.calls], ['implement'])
+        self.assertEqual(len(charges), 1)
+
+    def test_native_evidence_reconstructs_charged_repair_and_fresh_review(self):
+        binding = self.issue_binding()
+        charges = []
+        adapter = NativeScriptedAdapter(self.config, values=['bad\n', 'good\n'])
+        result = self.run_bound(binding, adapter, self.authorizer(binding, charges))
+        self.assertEqual(result['status'], 'candidate_ready')
+        evidence = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(evidence['attempts'], 2)
+        self.assertEqual([item['issue_attempt'] for item in charges], [2, 3])
+        self.assertEqual([item['role'] for item in charges], ['implement', 'repair'])
+
+    def test_invalid_charge_receipt_does_not_authorize_native_operation(self):
+        binding = self.issue_binding()
+        valid = self.authorizer(binding)
+        def wrong_charge(role, packet, unit):
+            return {**valid(role, packet, unit), 'issue_attempt': 1}
+        adapter = NativeScriptedAdapter(self.config)
+        result = self.run_bound(binding, adapter, wrong_charge)
+        self.assertEqual(result['reason'], 'invalid_dispatch_authorization')
+        self.assertEqual(result['attempts'], 0)
+        self.assertEqual(adapter.calls, [])
+        with self.assertRaises(cycle.CycleError):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+
+    def test_authorized_but_not_executed_attempt_remains_spent(self):
+        binding = self.issue_binding()
+        charges = []
+        adapter = NativeScriptedAdapter(self.config)
+        with patch.object(cycle, '_mark', side_effect=cycle.CycleError('marker_write_failed')):
+            result = self.run_bound(binding, adapter, self.authorizer(binding, charges))
+        self.assertEqual((result['status'], result['attempts']), ('held', 1))
+        self.assertEqual(adapter.calls, [])
+        saved = json.loads(next(self.state.glob('cycle-*.json')).read_bytes())['units'][0]
+        self.assertEqual(saved['dispatch_authorizations'], charges)
+        self.assertEqual(saved['calls'], [])
+        with self.assertRaisesRegex(cycle.CycleError, 'bound_cycle_already_started'):
+            self.run_bound(binding)
+
+    def test_lost_native_reservation_never_replays_an_external_charge(self):
+        binding = self.issue_binding()
+        charges = []
+        original = cycle._save
+        def interrupt_reservation(path, value):
+            if value.get('units') and value['units'][0]['attempts'] == 1:
+                raise KeyboardInterrupt()
+            return original(path, value)
+        adapter = NativeScriptedAdapter(self.config)
+        with patch.object(cycle, '_save', side_effect=interrupt_reservation), self.assertRaises(KeyboardInterrupt):
+            self.run_bound(binding, adapter, self.authorizer(binding, charges))
+        self.assertEqual(len(charges), 1)
+        self.assertEqual(adapter.calls, [])
+        with self.assertRaisesRegex(cycle.CycleError, 'bound_cycle_already_started'):
+            self.run_bound(binding)
+        with self.assertRaises(cycle.CycleError):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+
+    def test_partial_native_publication_cannot_import_a_ready_summary(self):
+        binding = self.issue_binding()
+        original = cycle._exclusive_artifact
+        def incomplete(path, raw):
+            if path.name == 'candidate.patch':
+                path.write_bytes(raw[:9])
+                raise cycle.CycleError('candidate_artifact_publication_failed')
+            return original(path, raw)
+        with patch.object(cycle, '_exclusive_artifact', side_effect=incomplete):
+            result = self.run_bound(binding)
+        self.assertEqual(result['status'], 'held')
+        saved = json.loads(next(self.state.glob('cycle-*.json')).read_bytes())['units'][0]
+        directory = Path(saved['calls'][0]['output_dir']).parent
+        self.assertEqual(json.loads((directory / 'receipt.json').read_bytes())['status'], 'candidate_ready')
+        self.assertTrue((directory / 'held-receipt.json').is_file())
+        self.assertNotIn('candidate_artifacts', saved)
+        self.assertIn('- [!] Implement good value', (self.track / 'plan.md').read_text())
+        with self.assertRaises(cycle.CycleError):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+
+    def test_missing_native_agent_artifact_is_not_a_successful_call(self):
+        binding = self.issue_binding()
+        adapter = NativeScriptedAdapter(self.config)
+        original = adapter.run
+        def missing(role, root, packet, output, timeout):
+            result = original(role, root, packet, output, timeout)
+            (output / 'process.json').unlink()
+            return result
+        adapter.run = missing
+        result = self.run_bound(binding, adapter)
+        self.assertEqual((result['status'], result['reason']), ('held', 'incomplete_native_call_evidence'))
+        self.assertEqual([role for role, _ in adapter.calls], ['implement'])
+
+    def test_native_reader_rejects_substituted_final_and_call_artifacts(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        unit = json.loads(next(self.state.glob('cycle-*.json')).read_bytes())['units'][0]
+        directory = Path(unit['calls'][0]['output_dir']).parent
+        paths = [directory / 'receipt.json', directory / 'candidate.patch',
+                 Path(unit['calls'][-1]['output_dir']) / 'process.log',
+                 Path(unit['calls'][-1]['output_dir']) / 'result.json']
+        for path in paths:
+            raw = path.read_bytes()
+            with self.subTest(path=path.name):
+                path.write_bytes(raw + b'\nsubstituted\n')
+                with self.assertRaises(cycle.CycleError):
+                    cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+            path.write_bytes(raw)
+        self.assertEqual(cycle.candidate_evidence(self.root, self.config_path, self.state, binding)['status'], 'verified')
+
+    def test_native_reader_rejects_hidden_or_unversioned_candidate_bytes(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        path = self.root / 'value.txt'
+        path.write_text('evil\n')
+        self.forge_index_stat_cache('value.txt')
+        with self.assertRaisesRegex(cycle.CycleError, 'candidate_bytes_differ_from_commit'):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.git('checkout', '--', 'value.txt')
+        (self.root / 'extra-input.txt').write_text('Unversioned input\n')
+        with self.assertRaises(cycle.CycleError):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+
+    def test_native_reader_rejects_summary_check_review_and_charge_substitution(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        path = next(self.state.glob('cycle-*.json'))
+        raw = path.read_bytes()
+        mutations = {
+            'missing check': lambda unit: unit.update(checks=[]),
+            'extra check': lambda unit: unit['checks'].append(copy.deepcopy(unit['checks'][0])),
+            'wrong stage': lambda unit: unit['checks'][0].update(stage='working-tree'),
+            'wrong argv': lambda unit: unit['calls'][-2]['check'].update(argv=['different-check']),
+            'missing review call': lambda unit: unit['calls'].pop(),
+            'wrong review role': lambda unit: unit['review'].update(role='implement'),
+            'wrong charge': lambda unit: unit['dispatch_authorizations'][0].update(claim_fence=99),
+            'wrong unit': lambda unit: unit.update(unit_id='different-unit'),
+        }
+        for label, mutate in mutations.items():
+            value = json.loads(raw)
+            mutate(value['units'][0])
+            path.write_text(json.dumps(value))
+            with self.subTest(label=label), self.assertRaises(cycle.CycleError):
+                cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        path.write_bytes(raw)
+        self.assertEqual(cycle.candidate_evidence(self.root, self.config_path, self.state, binding)['status'], 'verified')
+
+    def test_native_reader_reconstructs_only_selected_base_plan_markers(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        plan = self.track / 'plan.md'
+        plan.write_text(plan.read_text().replace('- [ ] Document', '- [x] Document'))
+        self.checkpoint()
+        path = next(self.state.glob('cycle-*.json'))
+        saved = json.loads(path.read_bytes())
+        saved['head_sha'] = saved['units'][0]['head_sha'] = self.git('rev-parse', 'HEAD')
+        path.write_text(json.dumps(saved))
+        with self.assertRaisesRegex(cycle.CycleError, 'native_selected_plan_mismatch'):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+
+    def test_native_evidence_follows_failed_candidate_check_into_repair(self):
+        counter = self.directory / 'check-count'
+        (self.root / 'check.py').write_text(
+            "from pathlib import Path\nimport sys\n"
+            "assert Path('value.txt').read_text().strip() == 'good'\n"
+            "p = Path(sys.argv[1])\nn = int(p.read_text()) + 1 if p.exists() else 1\n"
+            "p.write_text(str(n))\nassert n != 2\n")
+        self.config['checks'][0]['argv'].append(str(counter))
+        binding = self.issue_binding()
+        result = self.run_bound(binding, NativeScriptedAdapter(self.config, values=['good\n', 'good\n\n']))
+        self.assertEqual(result['status'], 'candidate_ready')
+        evidence = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(evidence['attempts'], 2)
+        self.assertEqual(counter.read_text(), '4')
+
+    def test_bound_cycle_refuses_preexisting_unbound_history(self):
+        binding = self.issue_binding()
+        self.run_cycle()
+        adapter = NativeScriptedAdapter(self.config)
+        with self.assertRaisesRegex(cycle.CycleError, 'unbound_cycle_history_refused'):
+            self.run_bound(binding, adapter)
+        self.assertEqual(adapter.calls, [])
+
+    def test_authorizer_cannot_modify_candidate_before_dispatch(self):
+        binding = self.issue_binding()
+        authorize = self.authorizer(binding)
+        def mutate(role, packet, unit):
+            charge = authorize(role, packet, unit)
+            (self.root / 'value.txt').write_text('Unexpected guard mutation\n')
+            return charge
+        adapter = NativeScriptedAdapter(self.config)
+        result = self.run_bound(binding, adapter, mutate)
+        self.assertEqual(result['reason'], 'dispatch_authorizer_mutated_candidate')
+        self.assertEqual(adapter.calls, [])
+
+    def test_bound_native_evidence_rejects_reviewed_permission_drift(self):
+        (self.root / 'check.py').write_text(
+            "from pathlib import Path\nimport stat\n"
+            "assert Path('value.txt').read_text().strip() == 'good'\n"
+            "assert stat.S_IMODE(Path('value.txt').stat().st_mode) == 0o644\n")
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        accepted = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        state = next(self.state.glob('cycle-*.json'))
+        saved = state.read_bytes()
+        value = self.root / 'value.txt'
+        value.chmod(0o600)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), accepted['candidate_head'])
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        check = subprocess.run(self.config['checks'][0]['argv'], cwd=self.root, capture_output=True)
+        self.assertNotEqual(check.returncode, 0)
+        with self.assertRaisesRegex(cycle.CycleError, 'candidate_changed_since_review'):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(state.read_bytes(), saved)
+        value.chmod(0o644)
+        check = subprocess.run(self.config['checks'][0]['argv'], cwd=self.root, capture_output=True)
+        self.assertEqual(check.returncode, 0)
+        restored = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(restored['evidence_sha256'], accepted['evidence_sha256'])
+
+    def test_bound_native_evidence_rejects_reviewed_local_git_config_drift(self):
+        self.git('config', 'cycle.fixture', 'accepted')
+        (self.root / 'check.py').write_text(
+            "from pathlib import Path\nimport subprocess\n"
+            "assert Path('value.txt').read_text().strip() == 'good'\n"
+            "assert subprocess.check_output(['git', 'config', '--get', 'cycle.fixture'], "
+            "text=True).strip() == 'accepted'\n")
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        accepted = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        config_path = self.root / '.git/config'
+        saved_config = config_path.read_bytes()
+        state = next(self.state.glob('cycle-*.json'))
+        saved_state = state.read_bytes()
+        self.git('config', 'cycle.fixture', 'changed')
+        self.assertEqual(self.git('rev-parse', 'HEAD'), accepted['candidate_head'])
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        check = subprocess.run(self.config['checks'][0]['argv'], cwd=self.root, capture_output=True)
+        self.assertNotEqual(check.returncode, 0)
+        with self.assertRaisesRegex(cycle.CycleError, 'candidate_changed_since_review'):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(state.read_bytes(), saved_state)
+        config_path.write_bytes(saved_config)
+        check = subprocess.run(self.config['checks'][0]['argv'], cwd=self.root, capture_output=True)
+        self.assertEqual(check.returncode, 0)
+        restored = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(restored['evidence_sha256'], accepted['evidence_sha256'])
+
+    def test_bound_native_evidence_requires_saved_review_acceptance_binding(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        state = next(self.state.glob('cycle-*.json'))
+        original = state.read_bytes()
+        saved = json.loads(original)
+        saved['units'][0].pop('acceptance_binding')
+        state.write_text(json.dumps(saved))
+        missing = state.read_bytes()
+        with self.assertRaisesRegex(cycle.CycleError, 'acceptance_binding_missing'):
+            cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(state.read_bytes(), missing)
+        state.write_bytes(original)
+        self.assertEqual(cycle.candidate_evidence(self.root, self.config_path, self.state, binding)['status'], 'verified')
+
+    def test_bound_native_acceptance_survives_linked_worktree_observation_and_fetch(self):
+        binding = self.issue_binding()
+        primary = self.root
+        candidate = self.directory / 'linked'
+        self.git('config', 'extensions.worktreeConfig', 'true')
+        self.git('switch', '-c', 'fixture/source')
+        self.git('worktree', 'add', str(candidate), 'candidate/phase')
+        self.root = candidate
+        self.track = candidate / 'conductor/tracks/demo'
+        self.run_bound(binding)
+        accepted = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+
+        def primary_git(*args):
+            return subprocess.check_output(['git', '-C', str(primary), *args], stderr=subprocess.PIPE)
+        primary_git('switch', '-c', 'fixture/unrelated')
+        primary_git('update-index', '--refresh')
+        primary_git('config', '--worktree', 'user.name', 'Unrelated primary checkout')
+        (primary / 'unrelated.txt').write_text('Different branch; outside this candidate.\n')
+        primary_git('add', 'unrelated.txt')
+        primary_git('commit', '-qm', 'Unrelated remote observation')
+        self.git('fetch', '--no-tags', str(primary),
+                 'refs/heads/fixture/unrelated:refs/remotes/observation/primary')
+        self.git('status', '--porcelain')
+        self.git('update-index', '--refresh')
+        self.git('pack-refs', '--all', '--prune')
+        observed = cycle.candidate_evidence(self.root, self.config_path, self.state, binding)
+        self.assertEqual(observed['evidence_sha256'], accepted['evidence_sha256'])
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
+        self.assertEqual(self.git('rev-parse', 'HEAD'), accepted['candidate_head'])
+
     def read_status_without_writes(self):
         """Observe independent filesystem evidence around the public status API."""
         def files():
@@ -757,6 +1241,65 @@ class CycleTests(unittest.TestCase):
         self.assertIn('- [ ] Document the capability', (self.track / 'plan.md').read_text())
         for key in ('receiving_verified', 'merge_authorized', 'track_completed', 'remote_state_verified'):
             self.assertFalse(result[key])
+
+    def test_status_requires_consistent_issue_binding_in_ledger_and_locator(self):
+        binding = self.issue_binding()
+        accepted = self.run_bound(binding)
+        state = next(self.state.glob('cycle-*.json'))
+        locator = next((self.root / '.git').glob('conductor-cycle-*.json'))
+        original_state, original_locator = state.read_bytes(), locator.read_bytes()
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
+        for change in ('missing_ledger_binding', 'changed_ledger_binding', 'null_ledger_binding',
+                       'missing_locator_binding', 'changed_locator_binding', 'both_bindings_missing'):
+            with self.subTest(change=change):
+                ledger, location = json.loads(original_state), json.loads(original_locator)
+                if change in {'missing_ledger_binding', 'both_bindings_missing'}:
+                    ledger.pop('execution_binding')
+                elif change == 'changed_ledger_binding':
+                    ledger['execution_binding']['claim_fence'] += 1
+                elif change == 'null_ledger_binding':
+                    ledger['execution_binding'] = None
+                if change in {'missing_locator_binding', 'both_bindings_missing'}:
+                    location.pop('execution_binding_sha256')
+                elif change == 'changed_locator_binding':
+                    location['execution_binding_sha256'] = 'f' * 64
+                state.write_text(json.dumps(ledger))
+                locator.write_text(json.dumps(location))
+                result = self.read_status_without_writes()
+                self.assertEqual(result['status'], 'held')
+                self.assertEqual(result['reason'], 'execution_binding_mismatch')
+                self.assertEqual(result['recorded_status'], 'candidate_ready')
+                self.assertFalse(result['candidate_verified'])
+                self.assertEqual(result['attempts'], accepted['attempts'])
+                self.assertEqual(result['head_sha'], accepted['head_sha'])
+        state.write_bytes(original_state)
+        locator.write_bytes(original_locator)
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
+
+    def test_status_rechecks_issue_locator_after_candidate_scan(self):
+        binding = self.issue_binding()
+        self.run_bound(binding)
+        state = next(self.state.glob('cycle-*.json'))
+        saved_state = state.read_bytes()
+        locator = next((self.root / '.git').glob('conductor-cycle-*.json'))
+        location = json.loads(locator.read_bytes())
+        location['execution_binding_sha256'] = 'f' * 64
+        changed_locator = json.dumps(location).encode()
+        operation_changes = cycle._operation_changes
+
+        def concurrent_locator_change(root, before):
+            changes = operation_changes(root, before)
+            locator.write_bytes(changed_locator)
+            return changes
+
+        with patch.object(cycle, '_operation_changes', side_effect=concurrent_locator_change):
+            result = cycle.status_cycle(self.root, self.config_path, self.state)
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_during_status')
+        self.assertEqual(result['recorded_status'], 'candidate_ready')
+        self.assertFalse(result['candidate_verified'])
+        self.assertEqual(state.read_bytes(), saved_state)
+        self.assertEqual(locator.read_bytes(), changed_locator)
 
     def test_status_accepts_history_after_multiple_reviewed_phases(self):
         first = self.run_cycle()

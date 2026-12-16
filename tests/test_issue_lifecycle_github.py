@@ -1,11 +1,12 @@
 """Native-evidence and single-write contracts for whole-issue closure."""
 
 import copy
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from issue_lifecycle import LifecycleError, assess, claim, issue_digest, transition
+from issue_lifecycle import LifecycleError, assess, claim, digest, issue_digest, transition
 from issue_lifecycle_github import (
     bind_candidate, close_issue, conflicting_candidates, observe_issue,
     reconcile_closure, verify_closure,
@@ -361,6 +362,79 @@ class ClosureTests(unittest.TestCase):
                     return result
                 with self.assertRaisesRegex(LifecycleError, "candidate_changed"):
                     conflicting_candidates(moving, ENABLED, self.record["work_item"])
+
+
+class CycleCandidateBindingTests(unittest.TestCase):
+    """Native issue handoffs keep reviewed commit identity through the writer."""
+
+    def setUp(self):
+        from issue_lifecycle_cycle import prepare_cycle
+        from test_conductor_cycle import CycleTests
+
+        # Prepare a real, committed cycle contract. The receiving provider below
+        # independently supplies PR identities; it does not execute a model.
+        self.fixture = CycleTests('test_plan_is_read_only_and_selects_first_phase')
+        self.fixture.setUp()
+        self.addCleanup(self.fixture.doCleanups)
+        self.fixture.git('remote', 'set-url', 'origin',
+                         'https://github.com/' + POLICY['repository'] + '.git')
+        self.fixture.config['repository'] = POLICY['repository']
+        self.fixture.manifest['repository'] = POLICY['repository']
+        (self.fixture.root / 'conductor/work-packages.json').write_text(
+            json.dumps(self.fixture.manifest))
+        self.fixture.save_config()
+        self.fixture.checkpoint()
+        self.provider = NativeProvider()
+        p = proposal()
+        p.update(track='demo', package_id='WP-1', owned_paths=['value.txt'])
+        item = assess(observe_issue(self.provider.get, ENABLED, 283), p, ENABLED,
+                      self.fixture.git('rev-parse', 'HEAD'))['work_item']
+        self.item = prepare_cycle(self.fixture.root, item, ENABLED, self.fixture.config_path)
+        self.database = self.fixture.directory / 'issue.sqlite'
+        self.provider.pr.update(state='open', merged=False)
+
+    def ready(self, **overrides):
+        record = claim(self.database, self.item, ENABLED, claimant='integrator', now=NOW)['record']
+        receipt = {'executor': 'conductor_cycle', 'work_item_sha256': digest(self.item),
+                   'cycle_binding_sha256': 'f' * 64, 'candidate_head': HEAD,
+                   'candidate_tree': 'e' * 40, **overrides}
+        for state in ('implementing', 'reviewing', 'awaiting_pr'):
+            record = transition(self.database, record, state, receipt, NOW,
+                                charge=state == 'implementing')
+        return record
+
+    def test_exact_native_commit_and_tree_bind_without_losing_provenance(self):
+        record = self.ready()
+        result = bind_candidate(self.provider.get, ENABLED, self.database, record, 284, now=NOW)
+        self.assertEqual(result['outcome'], 'bound')
+        self.assertEqual(result['record']['receipt']['candidate_head'], HEAD)
+        self.assertEqual(result['record']['receipt']['cycle_binding_sha256'], 'f' * 64)
+        self.assertEqual(result['record']['receipt']['head'], HEAD)
+
+    def test_equal_tree_on_different_commit_cannot_replace_reviewed_head(self):
+        record = self.ready(candidate_head='d' * 40)
+        with self.assertRaisesRegex(LifecycleError, 'candidate_head_mismatch'):
+            bind_candidate(self.provider.get, ENABLED, self.database, record, 284, now=NOW)
+        current = get_issue(self.database, repository_id=POLICY['repository_id'], issue_id=123)
+        self.assertEqual(current['record']['state'], 'awaiting_pr')
+
+    def test_cycle_claim_rejects_patch_or_foreign_work_item_receipt(self):
+        for changed in ({'executor': 'patch_worker'}, {'work_item_sha256': 'a' * 64},
+                        {'cycle_binding_sha256': None}):
+            with self.subTest(changed=changed):
+                self.database = self.fixture.directory / ('issue-' + next(iter(changed)) + '.sqlite')
+                record = self.ready(**changed)
+                with self.assertRaisesRegex(LifecycleError, 'native_cycle_receipt_required'):
+                    bind_candidate(self.provider.get, ENABLED, self.database, record, 284, now=NOW)
+
+    def test_plan_only_and_renamed_plan_candidates_conflict(self):
+        plan = self.item['execution']['plan_path']
+        self.provider.candidate(401, [{'filename': plan}])
+        self.assertEqual(conflicting_candidates(self.provider.get, ENABLED, self.item), [401])
+        self.provider.files[401] = [{'filename': 'docs/renamed.md', 'previous_filename': plan}]
+        self.assertEqual(conflicting_candidates(self.provider.get, ENABLED, self.item), [401])
+        self.provider.files[401] = [{'filename': 'conductor/tracks/another/plan.md'}]
+        self.assertEqual(conflicting_candidates(self.provider.get, ENABLED, self.item), [])
 
 
 class WorkflowTests(unittest.TestCase):

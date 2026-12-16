@@ -52,6 +52,25 @@ class IssueLifecycleCliTests(unittest.TestCase):
     def selected(self, action, *arguments):
         return self.call(action, '--issue', '17', '--database', str(self.database), *arguments)
 
+    def cycle_item(self):
+        import issue_lifecycle_cycle as bridge
+        import test_conductor_cycle as native_fixtures
+        native = native_fixtures.CycleTests()
+        native.setUp()
+        self.addCleanup(native.doCleanups)
+        self.root = native.root
+        native.config['repository'] = fixtures.REPO
+        native.manifest['repository'] = fixtures.REPO
+        (native.root / 'conductor/work-packages.json').write_text(json.dumps(native.manifest))
+        native.save_config()
+        native.git('remote', 'set-url', 'origin', 'https://github.com/' + fixtures.REPO + '.git')
+        native.checkpoint()
+        supplied = {**fixtures.proposal(), 'track': 'demo', 'package_id': 'WP-1',
+                    'owned_paths': ['value.txt']}
+        base = lifecycle.assess(self.provider.snapshot(), supplied, self.policy,
+                                native.git('rev-parse', 'HEAD'))['work_item']
+        return base, bridge.prepare_cycle(self.root, base, self.policy, native.config_path)
+
     def test_observe_default_output_excludes_issue_and_comment_text(self):
         self.provider.issue['body'] = 'private-observation-marker'
         self.provider.comments = [{
@@ -170,6 +189,75 @@ class IssueLifecycleCliTests(unittest.TestCase):
         self.assertEqual(run.call_count, 1)
         bind.assert_not_called()
         close.assert_not_called()
+
+    def test_prepare_cycle_observes_live_issue_and_requires_no_private_ledger(self):
+        base, expected = self.cycle_item()
+        source = self.directory / 'work-item.json'
+        source.write_text(json.dumps(base))
+        with patch('conductor_cycle.run_cycle') as run:
+            code, output = self.call('prepare-cycle', '--work-item', str(source),
+                                     '--cycle-config', 'conductor/cycle.json')
+        self.assertEqual(code, 0, output)
+        self.assertEqual(output['outcome'], 'prepared')
+        self.assertEqual(output['work_item'], expected)
+        self.assertFalse(output['worker_executed'])
+        self.assertFalse(output['write_authorized'])
+        self.assertFalse(self.database.exists())
+        self.assertGreaterEqual(sum('/issues/17' in call[1] for call in self.transport_calls), 2)
+        run.assert_not_called()
+
+    def test_claim_accepts_prepared_cycle_item_without_running_it(self):
+        _, item = self.cycle_item()
+        source = self.directory / 'work-item.json'
+        source.write_text(json.dumps(item))
+        with patch('conductor_cycle.run_cycle') as run:
+            code, output = self.call('claim', '--work-item', str(source), '--database', str(self.database))
+        self.assertEqual(code, 0, output)
+        self.assertEqual(output['record']['work_item'], item)
+        self.assertEqual(output['record']['attempts'], 0)
+        run.assert_not_called()
+
+    def test_native_cli_routes_one_cycle_call_and_read_only_reconciliation(self):
+        _, item = self.cycle_item()
+        record = lifecycle.claim(self.database, item, self.policy,
+                                 claimant='primary', now=fixtures.NOW)['record']
+        private = self.directory / 'cycle-state'
+        for action, target in (('run-cycle', 'execute_cycle'), ('reconcile-cycle', 'reconcile_cycle')):
+            with self.subTest(action=action), patch(
+                'issue_lifecycle_cycle.' + target, return_value={'outcome': 'candidate', 'record': record}
+            ) as operation, patch('issue_lifecycle.execute') as patch_worker:
+                code, output = self.selected(action, '--cycle-state', str(private))
+            self.assertEqual(code, 0, output)
+            operation.assert_called_once()
+            self.assertEqual(operation.call_args.args, (self.root, self.database, record, self.policy, private))
+            self.assertTrue(callable(operation.call_args.kwargs['now']))
+            patch_worker.assert_not_called()
+
+    def test_patch_run_and_handoff_refuse_native_work_items(self):
+        _, item = self.cycle_item()
+        record = lifecycle.claim(self.database, item, self.policy,
+                                 claimant='primary', now=fixtures.NOW)['record']
+        for action in ('run', 'handoff'):
+            with self.subTest(action=action), patch('issue_lifecycle_worker.run_round') as worker, \
+                    patch('issue_lifecycle_worker.build_handoff') as handoff:
+                code, output = self.selected(action)
+            self.assertEqual(code, 2, output)
+            self.assertEqual(output['reason'], 'cycle_work_item_requires_native_cycle')
+            worker.assert_not_called()
+            handoff.assert_not_called()
+        self.assertEqual(get_issue(self.database, repository_id=fixtures.REPO_ID, issue_id=123)['record'], record)
+
+    def test_native_run_requires_private_state_and_refuses_configuration_override(self):
+        self.reserve()
+        with patch('issue_lifecycle_cycle.execute_cycle') as operation:
+            code, output = self.selected('run-cycle')
+            self.assertEqual(code, 2)
+            self.assertEqual(output['reason'], 'private_cycle_state_required')
+            code, output = self.selected('run-cycle', '--cycle-state', str(self.directory / 'state'),
+                                         '--cycle-config', 'different.json')
+        self.assertEqual(code, 2)
+        self.assertEqual(output['reason'], 'cycle_config_override_forbidden')
+        operation.assert_not_called()
 
     def test_close_requires_explicit_apply_before_calling_writer_adapter(self):
         self.reserve()

@@ -18,8 +18,11 @@ remote PR ownership before dispatch: the local lock is not a distributed lease.
 With `unit: "phase"`, a null `phase` selects the first incomplete phase; an
 explicit phase uses its exact heading. Whole-track mode selects outstanding
 tasks together. Blocked dependencies and ambiguous headings do not authorize
-different work. Later invocations advance through the same authorized package,
-retaining previous unit history and repair limits.
+different work. Standalone invocations may advance through the same authorized
+package, retaining previous unit history and repair limits. The
+[native issue handoff](issue-lifecycle.md#native-conductor-handoff) instead fixes
+one selected unit to an immutable issue claim and its shared dispatch budget.
+Repeating that handoff cannot advance to another phase.
 
 1. Bind actual Git state, configuration, context, scope and ownership; acquire
    the repository's local execution lock and persist the attempt before dispatch.
@@ -69,10 +72,13 @@ Immutable Git object files are checked through their filesystem identities;
 ordinary index cache refreshes are allowed when logical entries remain unchanged.
 Unreadable, incomplete or oversized snapshots hold execution.
 
-These checks establish source consistency within the qualified runner. They do
-not replace host isolation or grant the issue lifecycle permission to dispatch a
-whole phase. The [issue lifecycle](issue-lifecycle.md) retains its distinct claim,
-repair-budget and receiving contracts.
+These checks establish source consistency within the qualified runner. Host
+isolation remains required. The [issue lifecycle](issue-lifecycle.md) uses a
+dedicated native handoff to bind its claim, exact source scope, attempt budget
+and acceptance criteria before dispatch. A cycle with that binding requires its
+issue guard on every implementation or repair; standalone execution cannot
+discard the binding. Native candidate evidence is verified before returning to
+the existing receiving path.
 
 ## Configuration and commands
 
@@ -177,8 +183,9 @@ binding, unchanged contract and protected context, the recorded branch and HEAD,
 committed candidate files, and checks/review evidence bound to that candidate.
 The `acceptance_binding` saved from successful review also records source
 permissions, repository-local Git execution controls and logical index entries.
-Both `status` and resumed `run` verify this binding before reusing an accepted
-candidate. A mode change such as `0644` to `0600`, or a changed local hook or Git
+`status`, resumed standalone `run` and the native issue evidence reader verify
+this binding before reusing an accepted candidate. A mode change such as
+`0644` to `0600`, or a changed local hook or Git
 setting, can invalidate the checked conditions while leaving Git HEAD unchanged.
 Ordinary fetch/ref bookkeeping and index stat-cache refreshes are excluded from
 the binding; the qualified-runner boundary still applies.
