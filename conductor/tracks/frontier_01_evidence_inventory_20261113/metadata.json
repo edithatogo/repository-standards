@@ -103,5 +103,17 @@
   "lifecycle_lineage_record": "lifecycle-lineage-20261206.md",
   "lifecycle_lineage_native_canary_verified": false,
   "live_inventory_verification_scope": "credential_accessible_owned_including_forks_archived_disabled",
-  "current_readiness_record": "scope-readiness-20261217.md"
+  "current_readiness_record": "scope-readiness-20261217.md",
+  "codecov_rollout": {
+    "issue": 3,
+    "status": "in_progress",
+    "readiness_record": "codecov-rollout-readiness.md",
+    "machine_record": "codecov-rollout-readiness.json",
+    "public_evidence_record": "codecov-public-evidence-20261217.json",
+    "account_entitlement_observed": true,
+    "eligible_repository_visibility_verified": true,
+    "installation_selection_inspected": false,
+    "public_receiving_main_qualified_scopes": 14,
+    "estate_rollout_verified": false
+  }
 }

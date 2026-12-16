@@ -24,9 +24,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "4579a69277c9c76776e5da02c49951d873a8ac5b",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Custom Python code-scanning gate parses and polls alerts, filters exact-commit severity, and determines a workflow exit code.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/.github/issues/4",
       "policy_version": 1,
@@ -55,9 +60,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/accessandflow/issues/4",
       "policy_version": 1,
@@ -86,9 +98,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/ai-safety-rare-disease/issues/25",
       "policy_version": 1,
@@ -117,9 +136,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/analyse_hype_celebrity/issues/3",
       "policy_version": 1,
@@ -150,7 +176,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/analysis_aihw_hospitals/issues/1",
       "policy_version": 1,
@@ -210,9 +243,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "219da1879b4c16943e718ce2d88d57980c8ad1f4",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "Python package and instrumented tests",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/archive-govt-nz/issues/14",
       "policy_version": 1,
@@ -278,9 +318,14 @@
         }
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "7a657c3a861c5f5e1dad69e322b665be05f8bf59",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Seven authored Python readiness/build/validation tools and a Python test suite make the repository executable despite its paper-template purpose.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/5",
       "policy_version": 1,
@@ -309,9 +354,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/asreview/issues/4",
       "policy_version": 1,
@@ -433,9 +485,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "1bbd67a17b6127558cfebc9bfba5965f990b17f5",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "42 JavaScript script files; scripts/check-renovate-hosted.js excluded",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/authentext/issues/64",
       "policy_version": 1,
@@ -466,7 +525,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "18e06b09edb5a5c4a49a78e82cbee0fb223df584",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete tree contains documents, spreadsheets, licence and Markdown; no authored executable source or test target.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/Budget_2026_MMH/issues/1",
       "policy_version": 1,
@@ -719,7 +783,17 @@
         "evidence": "docs/FAIR_SOFTWARE_ASSESSMENT.md",
         "notes": "Advisory pilot from merged PR #219; ARDC and scientific acceptance remain unverified"
       },
-      "exceptions": []
+      "exceptions": [],
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "b858a6fe70f3f1e69e14357242c8794470cb7ee1",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Substantial Rust and TypeScript application source and behavioral tests; Codecov classification is missing from the baseline registry.",
+        "receiving_main_qualified": false
+      }
     },
     {
       "repository": "edithatogo/CFTRDataTransfer",
@@ -736,9 +810,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "d3e7a71bd067a2a6173b5a41b2f956523f14195c",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Seven VBScript files include real CSV/XML import functions and laboratory-system integration. Missing tests or Linux tooling cannot justify code-free N/A.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/CFTRDataTransfer/issues/1",
       "policy_version": 1,
@@ -767,9 +846,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/checklist_microcosting/issues/3",
       "policy_version": 1,
@@ -805,7 +891,17 @@
         "evidence": "docs/FAIR_SOFTWARE_ASSESSMENT.md",
         "notes": "Advisory pilot from merged PR #32; ARDC and scientific acceptance remain unverified"
       },
-      "exceptions": []
+      "exceptions": [],
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "35e0f7428e8f72e794c184d33f959d616b69513c",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Rust analysis, ingestion, export and contract crates with integration tests; Codecov classification is missing.",
+        "receiving_main_qualified": false
+      }
     },
     {
       "repository": "edithatogo/citeweft",
@@ -853,9 +949,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/claude-code/issues/2",
       "policy_version": 1,
@@ -917,7 +1020,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/cobra-costing/issues/1",
       "policy_version": 1,
@@ -964,7 +1074,7 @@
     },
     {
       "repository": "edithatogo/corpus-cases-medilegal-nz",
-      "visibility": "public",
+      "visibility": "private",
       "archetype": "software",
       "default_branch": "master",
       "sole_developer": true,
@@ -977,9 +1087,22 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        },
+        "historical_scope_classification": {
+          "visibility": "public",
+          "codecov_current": "listed_inactive",
+          "note": "Superseded by authenticated current private visibility on 2026-12-17; historical status does not qualify private ingestion."
+        },
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/corpus-cases-medilegal-nz/issues/25",
       "policy_version": 1,
@@ -1077,7 +1200,17 @@
         "evidence": "docs/FAIR_SOFTWARE_ASSESSMENT.md",
         "notes": "Advisory pilot from merged PR #72; ARDC and scientific acceptance remain unverified"
       },
-      "exceptions": []
+      "exceptions": [],
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "b7e136a0fc461a8320dc1cb4073ba68443e11685",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Rust/Python adapters and runtime modules with tests; Codecov classification is missing.",
+        "receiving_main_qualified": false
+      }
     },
     {
       "repository": "edithatogo/des_tutorial_py_response",
@@ -1094,9 +1227,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/des_tutorial_py_response/issues/18",
       "policy_version": 1,
@@ -1125,9 +1265,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/dev-sync-automation/issues/2",
       "policy_version": 1,
@@ -1189,7 +1336,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "691891f0220e62c9e79b945f7e45c03ad0dab7e3",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Documentation content and styles with declarative Astro/Starlight configuration and standard Astro build/check scripts; no authored application logic observed.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/ecosystem-docs/issues/3",
       "policy_version": 1,
@@ -1220,7 +1372,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "ab471cda65da4a6f962d8b198a1cfb09b17ae2fb",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete tree is an R-universe package catalog JSON plus common repository metadata/workflows; no R package source or executable test target.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/edithatogo.r-universe.dev/issues/2",
       "policy_version": 1,
@@ -1282,7 +1439,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "4f00046f881f3d641cf83233a93ae5f54023da74",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete tree has only repository metadata, contribution guidance and common workflows. It is not an empty Git repository, but has no authored executable source.",
+        "receiving_main_qualified": false
       },
       "quality_issue": null,
       "policy_version": 1,
@@ -1342,9 +1504,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/fhirstarter/issues/12",
       "policy_version": 1,
@@ -1466,9 +1635,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "cf766d7874fd234c8aaf5a3f4e54ac0780c4c173",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "Rust source on default master branch",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/fyi-cli/issues/281",
       "policy_version": 1,
@@ -1499,7 +1675,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/gemini-cli_vs_itself/issues/5",
       "policy_version": 1,
@@ -1602,9 +1785,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "889402aac321ee280bbd3bc2d777ae62deeb6223",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "Full flag directly log-inspected; provider also merged unit, integration, e2e, property, smoke and edge flags",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/global-medicines-atlas/issues/81",
       "policy_version": 1,
@@ -1633,9 +1823,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/gnrhi_oor/issues/4",
       "policy_version": 1,
@@ -1726,9 +1923,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/healthagent/issues/4",
       "policy_version": 1,
@@ -1912,9 +2116,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "54b5ff3bdd4a28c815ec0950ddce3a154491f56d",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Homebrew formula contains substantial custom Ruby install-time Python source rewriting and an executable CLI test; blanket code-free classification is false.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/homebrew-mchs/issues/1",
       "policy_version": 1,
@@ -1943,9 +2152,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "8e020427cf139584c5b92b8aa967c7af0802d15d",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Homebrew formula includes platform/architecture branches, custom Ruby install behavior and a version assertion; coverage mechanism remains to be qualified.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/homebrew-osf/issues/1",
       "policy_version": 1,
@@ -1976,7 +2190,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/hwcc/issues/1",
       "policy_version": 1,
@@ -2007,7 +2228,14 @@
       "codecov": {
         "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "87443c83434504ecb9d38a7065a3d037685aaff5",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "Python measured source",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/Iatonoesis/issues/1",
       "policy_version": 1,
@@ -2042,9 +2270,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "85370e33895e7d3f0581c44e14be913a82816992",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "python-binding and rust-native flags",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/innovate/issues/414",
       "policy_version": 1,
@@ -2110,9 +2345,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/learningfromharm/issues/5",
       "policy_version": 1,
@@ -2141,9 +2383,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/legal-nz-workspace/issues/2",
       "policy_version": 1,
@@ -2172,9 +2421,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
+        "current": "public_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "ce5ed968f6beab9b82be96a8c9df4cac671b66fb",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": false,
+        "qualification_scope": "Bundle Size & Performance Monitor coverage job, unittests flag, TypeScript source",
+        "qualification_result": "processed_coverage_status_verified_oidc_not_used",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/legislation/issues/109",
       "policy_version": 1,
@@ -2271,9 +2527,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/m365_2_latex_4_py/issues/4",
       "policy_version": 1,
@@ -2326,7 +2589,7 @@
         "evidence": "docs/FAIR_SOFTWARE_ASSESSMENT.md",
         "notes": "Advisory pilot from merged PR #420; manual ARDC and scientific acceptance remain separate"
       },
-      "visibility": "public",
+      "visibility": "private",
       "archetype": "software",
       "default_branch": "master",
       "sole_developer": true,
@@ -2339,9 +2602,22 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        },
+        "historical_scope_classification": {
+          "visibility": "public",
+          "codecov_current": "active",
+          "note": "Superseded by authenticated current private visibility on 2026-12-17; historical status does not qualify private ingestion."
+        },
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/dapane/issues/148",
       "policy_version": 1,
@@ -2370,9 +2646,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "028da6e1c320be1bfa629a1c02997c953965d84a",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Swift package exports Codable request/response models, an initializer and a transport protocol; absence of a test target does not make it code-free.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/mchs-swift/issues/1",
       "policy_version": 1,
@@ -2401,9 +2682,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/metaclassify/issues/5",
       "policy_version": 1,
@@ -2509,9 +2797,14 @@
         "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
-        "evidence_revision": "fd18ff057618373b0ac9f3b59296751556dc6a9e",
+        "evidence_revision": "287fb7ed7481bb654d96ec6493b9b9aa0e2aeffb",
         "receiving_main_qualified": true,
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md"
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+        "observed_on": "2026-12-17",
+        "qualification_scope": "Python measured source",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/microcosting_healthworkforce/issues/31",
       "policy_version": 1,
@@ -2573,7 +2866,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/my-personal-data/issues/1",
       "policy_version": 1,
@@ -2648,9 +2948,14 @@
         "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
-        "evidence_revision": "43bfb619965c024cbe413528f26a172a185bc9ec",
+        "evidence_revision": "1174d14bc3ee9f0804e7c3e6e880f3098a2efb0c",
         "receiving_main_qualified": true,
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md"
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/provider-receiving-20261207.md",
+        "observed_on": "2026-12-17",
+        "qualification_scope": "Python and Rust uploads; no per-language flags",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/new-drug-reimbursement-game/issues/14",
       "policy_version": 1,
@@ -2772,9 +3077,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/nsw-health-mscg-powerplatform/issues/5",
       "policy_version": 1,
@@ -2871,9 +3183,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "public_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "1ed80deae27456a11298d1623cfa3368868a0d22",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": false,
+        "qualification_scope": "No current exact-head provider commit or uploads returned",
+        "qualification_result": "current_head_coverage_blocked",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/nztaxmicrosim/issues/188",
       "policy_version": 1,
@@ -2904,7 +3223,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "4fdddca14fac9d6ba87d4466d36a0b5ab9d7d07e",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete current default-branch tree has only Markdown, citation metadata and a common privacy workflow; no Ollama runtime source remains at this head.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/ollama-old/issues/1",
       "policy_version": 1,
@@ -2997,7 +3321,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "38d7e91d55731e6f986e2811409ae7f2a9be946e",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete tree contains repository metadata and common workflows only, with no model source or executable target.",
+        "receiving_main_qualified": false
       },
       "quality_issue": null,
       "policy_version": 1,
@@ -3057,9 +3386,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/pae_ora_reform/issues/4",
       "policy_version": 1,
@@ -3095,7 +3431,17 @@
         "evidence": "docs/FAIR_SOFTWARE_ASSESSMENT.md",
         "notes": "Advisory pilot from merged PR #69; ARDC and scientific acceptance remain unverified"
       },
-      "exceptions": []
+      "exceptions": [],
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "4aa9eca7583a937e4c4ed5e5a090d7a6854fb2b7",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Rust core, IO, simulation and solver source plus integration tests; Codecov classification is missing.",
+        "receiving_main_qualified": false
+      }
     },
     {
       "repository": "edithatogo/policy_-paramedics_mentalhealth_cxsyx",
@@ -3114,7 +3460,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/policy_-paramedics_mentalhealth_cxsyx/issues/1",
       "policy_version": 1,
@@ -3145,7 +3498,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/policy_paramedics_s41/issues/1",
       "policy_version": 1,
@@ -3174,9 +3534,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/policy_societaldam_pharma/issues/17",
       "policy_version": 1,
@@ -3205,9 +3572,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/populate/issues/8",
       "policy_version": 1,
@@ -3236,9 +3610,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/populationsim/issues/2",
       "policy_version": 1,
@@ -3269,7 +3650,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/powerhealth/issues/1",
       "policy_version": 1,
@@ -3331,7 +3719,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/project-template/issues/2",
       "policy_version": 1,
@@ -3360,9 +3755,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/project-templates/issues/2",
       "policy_version": 1,
@@ -3391,9 +3793,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/pubblocknz/issues/40",
       "policy_version": 1,
@@ -3453,9 +3862,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/pyhero/issues/3",
       "policy_version": 1,
@@ -3548,7 +3964,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/rarecpa/issues/1",
       "policy_version": 1,
@@ -3577,9 +4000,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "d3dfea5cb687b0415a258e933d57f97849bd468d",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Substantial Python evidence adapters and Rust crates exist at current master; the old no-executable classification is stale.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/rcagent/issues/17",
       "policy_version": 1,
@@ -3608,9 +4036,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/real-estate-form-model/issues/7",
       "policy_version": 1,
@@ -3670,9 +4105,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "c16e72dbc29f0df4a06b2ea7094ebb5e3b539970",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Custom shell validation has a no-presets error branch and iterates preset files; shell and JavaScript tests already verify behavior.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/renovate-config/issues/2",
       "policy_version": 1,
@@ -3711,9 +4151,14 @@
         }
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "f5ddb9438ee5fcd2583fb256549cc3a477a1d3af",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Central policy evaluation is implemented in authored Python scripts and Rust code and is exercised by test suites; old N/A is stale.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -3744,7 +4189,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "d316298a936909fe58b4d70aff316c69f0cd77c4",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete current tree contains Markdown, citation metadata and common repository configuration/workflows only; no runtime scripts.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/research-skills/issues/1",
       "policy_version": 1,
@@ -3773,9 +4223,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/revalue/issues/7",
       "policy_version": 1,
@@ -3837,7 +4294,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "b568d54d59e00bc8b753bd889b6b5789713e685a",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete tree contains agent/skill/workflow instructions, Markdown templates and YAML configuration; no executable implementation files.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/scholarly-publishing-agents/issues/1",
       "policy_version": 1,
@@ -3866,9 +4328,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/SciencePlots/issues/5",
       "policy_version": 1,
@@ -3934,9 +4403,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "a08e46b6845521d6bdbfdcb7ccc061d7272def6a",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "JSON manifest embeds an executable PowerShell post_install script selecting and renaming the architecture-specific binary; not purely declarative metadata.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/scoop-osf/issues/1",
       "policy_version": 1,
@@ -3966,7 +4440,20 @@
       "supply_chain_profile": "baseline",
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
-      "exceptions": []
+      "exceptions": [],
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "444c5199c0887c0259fe47c3d2545b5c6b877d6d",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Substantial Rust crates and integration tests; missing registry classification. Last observed default-branch upload is historical and current exact-head processing is absent.",
+        "receiving_main_qualified": false,
+        "qualification_scope": "Historical SHA fbfdde8814ce121fd4d79a3ff1285fa91e9e12a1, not current 444c5199c0887c0259fe47c3d2545b5c6b877d6d",
+        "qualification_result": "historical_coverage_only_current_head_unverified",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
+      }
     },
     {
       "repository": "edithatogo/sim_hospital_emergencydepartment",
@@ -3985,7 +4472,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/sim_hospital_emergencydepartment/issues/1",
       "policy_version": 1,
@@ -4016,7 +4510,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/sim_hospital_wholeofdistrict/issues/1",
       "policy_version": 1,
@@ -4047,7 +4548,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/sim_hospital_wholeofhospital/issues/1",
       "policy_version": 1,
@@ -4076,9 +4584,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/simpletask-android/issues/2",
       "policy_version": 1,
@@ -4140,7 +4655,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/simsyphilis/issues/1",
       "policy_version": 1,
@@ -4169,9 +4691,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/skillresearch/issues/2",
       "policy_version": 1,
@@ -4271,9 +4800,14 @@
         "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
-        "evidence_revision": "dd3f995c473db0cc1cd6dad9d392b3744166958b",
+        "evidence_revision": "fbb2f2f59370bb7d7191dcb107f8d19bb850ab7b",
         "receiving_main_qualified": true,
-        "assessment": "docs/standards-check-maintenance-assessment.md"
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "prior_assessment": "docs/standards-check-maintenance-assessment.md",
+        "observed_on": "2026-12-17",
+        "qualification_scope": "Python generation/upload directly inspected; provider also merged rust and api flags",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/standards_check/issues/30",
       "policy_version": 1,
@@ -4364,9 +4898,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "768895acfef8c4bb950942dfffd1dfbeb09c8693",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "src/replace_me_data/logging.py plus tests",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4397,7 +4938,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "374611d6ad8bc47f6b9f20cb3171cb4fe5ecdb8c",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Documentation-only starter with Markdown checks and common metadata; no authored application source.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4428,7 +4974,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "68d4c6b2694c83aaba636f78283a507eb0f0b81f",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "LaTeX typesetting starter with declarative latexmk settings and direct build/PDF verification recipes. Scope is rendered-document verification, with no separate application implementation.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4457,9 +5008,17 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
-        "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "current": "not_applicable_no_executable_coverage",
+        "warranted": false,
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "15aa8c1093f8c825de0c1481ffa73569f49f64d2",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": false,
+        "qualification_scope": "No authored production JavaScript module in complete 20-file tree",
+        "qualification_result": "provider_error_no_application_source",
+        "pull_request_qualification": "not_reassessed_in_this_observation",
+        "applicability_reason": "No authored production JavaScript module in complete 20-file tree; reassess when executable application source is introduced."
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4488,9 +5047,17 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
-        "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "current": "not_applicable_no_executable_coverage",
+        "warranted": false,
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "fb5a5efaf9436637060f8f378a622710ee47179d",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": false,
+        "qualification_scope": "Provider report contains only tests/test_smoke.py, 2 lines; package __init__.py is only a docstring",
+        "qualification_result": "bootstrap_test_only_not_application_coverage",
+        "pull_request_qualification": "not_reassessed_in_this_observation",
+        "applicability_reason": "Provider report contains only tests/test_smoke.py, 2 lines; package __init__.py is only a docstring; reassess when executable application source is introduced."
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4519,9 +5086,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "active",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "25cee71067a183adb3513ea44ddc7add2419cd1d",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "Minimal starter src/lib.rs, six reported lines",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4552,7 +5126,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "d428971697a23223b33d6ca93dc1b0114e58a7dd",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Typst document/layout starter; library only sets page/text/heading layout, with direct render/PDF checks. No separate application source exists.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/1",
       "policy_version": 1,
@@ -4588,7 +5167,17 @@
       "supply_chain_profile": "baseline",
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
-      "exceptions": []
+      "exceptions": [],
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "26bc1a2e52a6610b19adfeb36010652faa67216c",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Python application and scientific tooling with behavioral/property tests; Codecov classification is missing.",
+        "receiving_main_qualified": false
+      }
     },
     {
       "repository": "edithatogo/todo-sync",
@@ -4605,9 +5194,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/todo-sync/issues/2",
       "policy_version": 1,
@@ -4638,7 +5234,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_des_health_services/issues/3",
       "policy_version": 1,
@@ -4667,9 +5270,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_ep_health/issues/4",
       "policy_version": 1,
@@ -4698,9 +5308,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_health_gt/issues/2",
       "policy_version": 1,
@@ -4729,9 +5346,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_health_pm/issues/2",
       "policy_version": 1,
@@ -4760,9 +5384,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_methods_equity/issues/3",
       "policy_version": 1,
@@ -4791,9 +5422,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_microcosting_genomics/issues/7",
       "policy_version": 1,
@@ -4824,7 +5462,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorial_rxnavinabox/issues/1",
       "policy_version": 1,
@@ -4855,7 +5500,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/tutorials_heor/issues/1",
       "policy_version": 1,
@@ -4915,9 +5567,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/UniMelb-PhD-Thesis/issues/3",
       "policy_version": 1,
@@ -4977,9 +5636,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "ba1bbc0d3122ec3897f96228c5dc1cf004dde2cb",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Authored Python verifier parses rendered HTML/PDF, checks metadata and cross-references, and hashes artifacts; no-executable N/A is inaccurate.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/unimelb-thesis-template-quarto/issues/9",
       "policy_version": 1,
@@ -5044,7 +5708,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/UniMelb-Thesis-v2/issues/1",
       "policy_version": 1,
@@ -5143,7 +5814,14 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_tests_exist",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/voi_beast2/issues/1",
       "policy_version": 1,
@@ -5172,9 +5850,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/voi_genomicvariation/issues/2",
       "policy_version": 1,
@@ -5203,9 +5888,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/voi_humangenomeproject/issues/2",
       "policy_version": 1,
@@ -5234,9 +5926,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/voi_sequencing_costs/issues/34",
       "policy_version": 1,
@@ -5265,9 +5964,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "private_unverified_requires_codecov_authorization",
+        "current": "private_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "visibility_observation": {
+          "observed_on": "2026-12-17",
+          "visible_in_authenticated_codecov": true,
+          "installation_selection": "not_inspected_github_reauthentication_required",
+          "ingestion_qualified_by_this_observation": false,
+          "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/voi-hallucinations/issues/2",
       "policy_version": 1,
@@ -5302,9 +6008,16 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "listed_inactive",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "2bcf9e6d27b5cabff2679f552dd10038d3df5a97",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": true,
+        "qualification_scope": "Python unittests flag",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/voiage/issues/656",
       "policy_version": 1,
@@ -5374,9 +6087,14 @@
         "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
-        "evidence_revision": "975ee688f2e0c685d6e4b88b63ff89eef09a243e",
+        "evidence_revision": "94c948fbd886afc16483ec0dd7f6cb1e7281ea30",
         "receiving_main_qualified": true,
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md"
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/connector-inventory-admission-20261207.md",
+        "observed_on": "2026-12-17",
+        "qualification_scope": "Python 3.14 flag",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/pelican-bench/issues/84",
       "policy_version": 1,
@@ -5421,7 +6139,14 @@
       "codecov": {
         "current": "public_unverified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage"
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "a36637890c2af36031c5a86f3dfdcee68c853216",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "receiving_main_qualified": false,
+        "qualification_scope": "modules/aegisarchive CLI and MCP only",
+        "qualification_result": "processed_coverage_missing_provider_status",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,
@@ -5616,9 +6341,14 @@
         "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
-        "evidence_revision": "86a7d71d249248b64411e62ab713aa3b294b4543",
+        "evidence_revision": "667667dccb4d8f0466f816364540aaa9dd173aba",
         "receiving_main_qualified": true,
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/rare-venomics-assurance-20261209.md"
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/rare-venomics-assurance-20261209.md",
+        "observed_on": "2026-12-17",
+        "qualification_scope": "Explicit Python XML plus catalogue Rust LCOV and sesame Rust LCOV",
+        "qualification_result": "qualified_current_default_branch_scope",
+        "pull_request_qualification": "not_reassessed_in_this_observation"
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,
@@ -5690,7 +6420,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "02d9ceee9931d6e01b525287cf153df0790fc58c",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Distribution tree holds plugin manifests, licences and Markdown skill references only. Runtime implementation belongs elsewhere, and none is vendored at this head.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,
@@ -5721,9 +6456,14 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "not_applicable_no_executable_coverage",
-        "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "e6ba5cf290d3c30c0b1b3bafc2e0031fcf552443",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "A Python checksum verifier iterates a manifest, hashes files and asserts equality; the evidence repository therefore contains executable verification logic.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,
@@ -5814,7 +6554,12 @@
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
         "warranted": false,
-        "target": "not_applicable_until_executable_tests_exist"
+        "target": "not_applicable_until_executable_source_exists",
+        "evidence_revision": "750f334fc31a4eb3dbc6c5be853f3ec999cce0e8",
+        "observed_on": "2026-12-17",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Complete tree consists only of README.md and SHA256SUMS.",
+        "receiving_main_qualified": false
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,
@@ -5828,6 +6573,43 @@
       "verification_receipt": "profile_specific",
       "exceptions": [],
       "classification_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/inventory-classification-20261207.md"
+    },
+    {
+      "repository": "edithatogo/digitalequity",
+      "repository_id": 1497110892,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "repository_config_detected",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "local>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run"
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "f77e725ae0511f369282e6427771610b54a4ec67",
+        "observed_on": "2026-12-17",
+        "receiving_main_qualified": false,
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "applicability_reason": "Authored Rust models, data import and analysis modules with test targets; public active original repository directly verified. Provider ingestion remains unverified."
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/3",
+      "policy_version": 1,
+      "profile": "rust",
+      "support_status": "review_required",
+      "maintenance_tier": "review_required",
+      "release_maturity": "review_required",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": []
     }
   ],
   "schema_version": 1,

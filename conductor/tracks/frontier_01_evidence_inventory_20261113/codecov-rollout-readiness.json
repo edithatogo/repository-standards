@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "issue": 3,
+  "observed_on": "2026-12-17",
+  "baseline_commit": "f5ddb9438ee5fcd2583fb256549cc3a477a1d3af",
+  "state": "in_progress",
+  "scope": {
+    "source": "Authenticated GitHub owner list and per-repository metadata",
+    "observed_owned": 283,
+    "public": 167,
+    "private": 116,
+    "eligible_active_nonfork": 193,
+    "eligible_public": 106,
+    "eligible_private": 87,
+    "excluded_active_forks": 61,
+    "excluded_archived": 29,
+    "excluded_disabled": 0,
+    "registry_rows": 183,
+    "registry_matched": 182,
+    "eligible_registry_matched": 165,
+    "eligible_unregistered_public": 1,
+    "eligible_unregistered_private": 27,
+    "registry_unavailable": 1,
+    "complete_for_observed_scope": true,
+    "complete_owned_estate": null
+  },
+  "account": {
+    "provider": "Codecov",
+    "owner": "edithatogo",
+    "source": "authenticated Plan page",
+    "url": "https://app.codecov.io/plan/gh/edithatogo",
+    "plan": "Developer",
+    "price": "Free",
+    "trial_active": false,
+    "maximum_users": 1,
+    "public_repositories": "unlimited",
+    "public_uploads": "unlimited",
+    "private_repositories": "unlimited",
+    "private_upload_limit": 250,
+    "private_uploads_reported": 0,
+    "usage_window_as_displayed": "last 30 days",
+    "published_limits_url": "https://about.codecov.io/pricing/",
+    "private_advanced_feature_entitlement": "not qualified"
+  },
+  "installation": {
+    "configured_via_github_app": true,
+    "selected_repository_scope": "not inspected; GitHub reauthentication required",
+    "permission_changes_made": false
+  },
+  "authenticated_visibility": {
+    "source": "Codecov repository table; Load More exhausted",
+    "url": "https://app.codecov.io/gh/edithatogo",
+    "provider_rows": 283,
+    "github_identity_matches": 283,
+    "visibility_mismatches": 0,
+    "private_visible": 116,
+    "eligible_private_visible": 87,
+    "eligible_public_visible": 106
+  },
+  "provider_dashboard": {
+    "scope": "eligible only; display states are not ingestion qualification",
+    "public": {
+      "tracked_lines_reported": 27,
+      "deactivated_display": 5,
+      "configure": 74
+    },
+    "private": {
+      "tracked_lines_reported": 1,
+      "configure": 86
+    },
+    "deactivated_display_is_activation_proof": false
+  },
+  "private_structural_observation": {
+    "scope": 87,
+    "executable_path_candidates": 64,
+    "with_test_paths": 48,
+    "no_detected_code_pending_content_review": 20,
+    "unknown": 3,
+    "qualification": "path candidates only; neither tests nor ingestion accepted",
+    "new_private_identifiers_published": false
+  },
+  "closure": {
+    "eligible": false,
+    "reason": "Full eligible-estate exact-commit coverage and installation-scope acceptance remain open."
+  },
+  "changes_to_billing_credentials_or_permissions": false,
+  "public_applicability_review": {
+    "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+    "reviewed": 31,
+    "executable": 18,
+    "not_applicable": 13,
+    "stale_na_corrected": 12,
+    "missing_classifications_added": 6,
+    "bootstrap_only_starters_additionally_not_applicable": 2
+  },
+  "public_receiving_main_review": {
+    "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+    "reviewed": 20,
+    "complete_nonempty_provider_reports": 17,
+    "qualified_measured_scope": 14,
+    "provider_error": 1,
+    "exact_head_not_found": 2,
+    "pull_request_qualification": "not_reassessed"
+  },
+  "registry_update": {
+    "existing_rows_updated": 110,
+    "private_visibility_observations": 60,
+    "new_private_identifiers": 0,
+    "new_rows": 1,
+    "stale_public_visibility_corrected_to_private": 2,
+    "new_public_admissions": [
+      "edithatogo/digitalequity"
+    ],
+    "candidate_registry_rows": 184,
+    "candidate_eligible_registry_matched": 166,
+    "candidate_eligible_unregistered_public": 0,
+    "candidate_eligible_unregistered_private": 27
+  },
+  "central_implementation": {
+    "source_prepared": true,
+    "scope": "Python policy source under scripts/; Rust source and other unmeasured scopes remain separate",
+    "local_python": "3.15.3",
+    "focused_tests_passed": 21,
+    "independent_review": "passed_after_git_tree_blob_binding_fix",
+    "full_suite": {
+      "status": "failed",
+      "tests_run": 3303,
+      "modules_total": 261,
+      "modules_passed": 257,
+      "modules_failed": 4,
+      "failures": 7,
+      "errors": 1,
+      "skipped": 70,
+      "crashes": 0,
+      "timeouts": 0,
+      "workers": 1,
+      "runtime_seconds": 194.5903,
+      "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
+    },
+    "changed_only_preflight": "passed_after_registry_correction_using_qualified_venv",
+    "schema_acceptance_tests_passed": 5,
+    "conductor_context_check": "passed",
+    "protected_hosted_checks": "pending",
+    "provider_receipt": "pending",
+    "focused_regression_tests_passed": 48,
+    "startup_fork_crash_probe": "passed_with_failure_exit_code_preserved",
+    "real_cobertura_probe": "passed_on_temporary_fixture_not_central_coverage"
+  }
+}

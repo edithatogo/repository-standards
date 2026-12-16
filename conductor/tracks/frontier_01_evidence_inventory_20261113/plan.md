@@ -100,3 +100,38 @@ three jobs (`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
 authenticated credential is live. Full-estate scope, independent attestation
 verification, `lifecycle_lineage_native_canary_verified` (`false`), and track
 archival remain open.
+
+## 17 December 2026 — Codecov issue #3 work package
+
+Owner: issue #3 integrator for registry and F01 evidence; central coverage
+contributor for policy instrumentation; OncoReg-NLP contributor for synthetic
+Rust coverage under its existing T03/T17 ownership. Each source increment needs
+independent review, required local gates, protected PR checks and a separate
+receiving-main provider receipt.
+
+- [x] Observe actual free, trial-free Developer entitlement, public/private
+  limits and all 193 eligible repositories in the authenticated provider account.
+- [x] Review 31 public source trees, repair twelve stale N/A and six missing
+  classifications, and retain thirteen justified source-bound N/A records.
+- [x] Reconcile two bootstrap-only starters and twenty exact observed
+  default-branch coverage candidates; fourteen measured scopes qualify.
+- [x] Record visibility-only evidence for already-registered eligible private
+  repositories without adding private identities or asserting ingestion.
+- [x] Admit the sole unmatched eligible public repository, digitalequity, after
+  direct identity and Rust source review; leave private enrollment and provider
+  acceptance open.
+- [x] Implement central source coverage over the existing canonical policy suite,
+  normalize a nonempty report and upload it through an isolated OIDC job.
+- [ ] Review and validate central changes, then record actual protected PR and
+  receiving-main ingestion and provider-status receipts separately.
+- [ ] Complete OncoReg-NLP's local pre-transfer gate and native synthetic coverage
+  before publishing and qualifying its protected PR and receiving main.
+- [ ] Inspect GitHub App repository selection after GitHub reauthentication.
+- [ ] Complete remaining public applicability/coverage repairs and eligible
+  private source, execution, allowance and ingestion qualification.
+- [ ] Resolve unmatched/unavailable enrollment through existing F01 ownership;
+  close issue #3 only after full eligible-scope acceptance.
+
+Evidence: [readiness](codecov-rollout-readiness.md),
+[machine scope](codecov-rollout-readiness.json),
+[public receipts](codecov-public-evidence-20261217.json).
