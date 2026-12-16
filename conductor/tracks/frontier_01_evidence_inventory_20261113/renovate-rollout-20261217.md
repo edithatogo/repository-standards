@@ -69,8 +69,10 @@ archived private repositories excluded from this rollout. Archives remain untouc
 
 Only the 12 observed-public rows' `renovate` objects change. Their migration states
 remain held. The original `generated_at`, all other 171 rows, every non-Renovate
-field and surrounding registry bytes remain unchanged. New object lines preserve
-CRLF; the three pre-existing bare-LF lines elsewhere are retained.
+field and surrounding registry bytes remain unchanged. Changed object lines use LF to satisfy native whitespace checks; existing line
+endings outside those objects, including the three earlier bare-LF lines, remain
+byte-identical. Consumer file references in the registry use qualified source
+URLs; their original relative paths remain in the separate source-bound receipt.
 
 CareOps has fresh public metadata at stable repository ID `1424087901`.
 `renovate.observed_visibility` records that observation; its stale outer visibility
@@ -175,8 +177,10 @@ original generation time and byte-identical text outside those objects.
 The integrator's local full suite reported **3,284 cases, two failures, one error
 and 70 skips**, with the failures attributed to an `AF_UNIX` `PermissionError` in
 the execution environment. This is not a passing result or a waiver, and does
-not qualify the new candidate bytes. Exact published-head central native and
-hosted checks remain required. No new framework or tests are introduced for
+not qualify the new candidate bytes. After correcting ambiguous external file references and changed-line endings,
+all eight focused registry-integrity tests pass, including schema and local
+reference validation. Exact published-head central native and hosted checks
+remain required. No new framework or tests are introduced for
 these observation records.
 
 Complete account authorization/entitlement evidence, receive the consumer

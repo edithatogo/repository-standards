@@ -505,12 +505,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/careops",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "59df6e8ef98d81df6fd15808c3cc3e6cccea66cb",
               "extends": [
                 "local>edithatogo/renovate-config",
@@ -549,7 +545,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Retain Dependabot until explicitly disabled Renovate github-actions and pip_requirements coverage is reconciled with repository policy, pyarrow lookup failure is resolved, and all six open Dependabot PRs have an evidence-backed disposition.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/careops/blob/8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -890,12 +889,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/citeweft",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "1c5b3ba6a04034c0ab4d4e0becdcd9c370177780",
               "extends": [
                 "local>edithatogo/renovate-config"
@@ -924,7 +919,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Qualify candidate PR 43 at b94f38b8918d0af56d27b777c5e20a38575d22a6 through native gates, observe optional pre-commit extraction, and validate each disposition of Dependabot 13/39 against the exact replacement changes. Default-branch migration remains held.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/citeweft/blob/9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -1489,12 +1487,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/foi-o",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "f69fa9c65343e53f303654582b20ee8a18b784ce",
               "extends": [
                 "config:recommended"
@@ -1555,7 +1549,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Adopt the canonical preset through existing repository policy, resolve mojo/modular conda lookups, qualify git-submodule and optional-manager coverage, then disposition 22 Dependabot PRs before retirement.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/foi-o/blob/7fc93ec6eece0241eeb30fefcb829aefece3bcb7/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -1761,12 +1758,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/global-family-justice-data",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": ".github/renovate.json5",
               "blob": "90cdfc641a8f6e5cdce8c852d462ae33b1b5e9c2",
               "extends": [
                 "github>edithatogo/renovate-config"
@@ -1800,7 +1793,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Qualify config migration 271, current supported-manager coverage and actual update behavior, then disposition Dependabot 273/258/256 before retirement.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/global-family-justice-data/blob/b661af849381e6922f479b290959d305d3832b2a/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -2755,10 +2751,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/microcosting_healthworkforce",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "496f0c50c430961aeecd26ae66c47804e30ef269",
               "extends": [
                 "github>edithatogo/renovate-config"
@@ -2787,15 +2781,16 @@
             "committer_date": "2026-11-05T21:03:04Z",
             "files": [
               {
-                "path": ".github/dependabot.yml",
                 "status": "removed",
-                "sha": "82c3b8ab388f5c00b2fcf442d8df0c79dfc1381b"
+                "sha": "82c3b8ab388f5c00b2fcf442d8df0c79dfc1381b",
+                "blob_url": "https://api.github.com/repos/edithatogo/microcosting_healthworkforce/git/blobs/82c3b8ab388f5c00b2fcf442d8df0c79dfc1381b"
               }
             ],
             "url": "https://github.com/edithatogo/microcosting_healthworkforce/commit/fa4eda59704cdaa038882772b3f2dea66373f632"
           },
           "pending_gate": "Keep migration held: dashboard creation predates deletion, but no actual update before deletion or historical warning-free dashboard body was observed. Qualify lockfile-only maintenance for unversioned requirements before full coverage acceptance.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": []
         }
       },
       "codecov": {
@@ -2948,12 +2943,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "5d3b1ff48e36f16f383607936f0c3c662cb72ec6",
               "extends": [
                 "github>edithatogo/renovate-config"
@@ -2995,15 +2986,18 @@
             "committer_date": "2026-12-12T01:23:59Z",
             "files": [
               {
-                "path": ".github/dependabot.yml",
                 "status": "added",
-                "sha": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+                "sha": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+                "blob_url": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game/git/blobs/ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
               }
             ],
             "url": "https://github.com/edithatogo/new-drug-reimbursement-game/commit/4cc227fd3889682ea02d3dc1bab993478194d98e"
           },
           "pending_gate": "Retain reintroduced Dependabot config until config migration 110, paignia git-ref lookup failure, disabled Renovate vulnerability alerts and five open Dependabot PRs are reconciled. Renovate 95 merged, but current lookup/config warnings remain.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/new-drug-reimbursement-game/blob/05b08cd0b73e57304591bbdfc5d14527879ec356/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -3051,9 +3045,6 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/nhra_game",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [],
           "dashboard": null,
           "onboarding_pr_ids": [
@@ -3078,7 +3069,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Merge and observe existing onboarding 31 only after native gates; retain Dependabot until first successful provider run, manifest/optional-manager coverage and disposition of ten open Dependabot PRs.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/nhra_game/blob/466d73e70bda83e8bdf25855c34d612a976303fc/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -3284,10 +3278,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/nztaxmicrosim",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "b28748aad10312bdf3e2d0ab97dddad5597629be",
               "extends": [
                 "config:recommended",
@@ -3321,15 +3313,16 @@
             "committer_date": "2026-08-09T16:33:03Z",
             "files": [
               {
-                "path": ".github/dependabot.yml",
                 "status": "removed",
-                "sha": "018847cc422735ae77fb48c564c1d3c4b58052e4"
+                "sha": "018847cc422735ae77fb48c564c1d3c4b58052e4",
+                "blob_url": "https://api.github.com/repos/edithatogo/nztaxmicrosim/git/blobs/018847cc422735ae77fb48c564c1d3c4b58052e4"
               }
             ],
             "url": "https://github.com/edithatogo/nztaxmicrosim/commit/49324cee0c3d0bb18a2a4f8b19bb775958774c71"
           },
           "pending_gate": "Keep migration held: Dependabot removal preceded observed dashboard. Qualify canonical-preset adoption candidate 208, schema migration, unversioned requirements/optional-manager maintenance and historical-order evidence; no open Dependabot PRs.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": []
         }
       },
       "codecov": {
@@ -3956,9 +3949,6 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/rac-conformance",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [],
           "dashboard": null,
           "onboarding_pr_ids": [
@@ -3974,7 +3964,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Qualify existing onboarding 190 and observe provider execution/complete relevant manager extraction before retiring Dependabot; disposition open PR 187.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/rac-conformance/blob/a0cefdb10a9d32c795a79ab155a8b17988703f23/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -4308,12 +4301,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "592f95ddf5b69d4af6cc1f5561a66a5b9ddcf392",
               "extends": [
                 "github>edithatogo/renovate-config"
@@ -4338,7 +4327,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "PR 813 is received at 94341ffb505d78151026ba8ae6c693d294d14971; no open Dependabot PR remains in this refresh. Qualify prerequisite PR 814 at a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb, observe hosted runtime/history guards and routine lock maintenance, then retire Dependabot only after replacement coverage and exact receiving gates.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/riopa-infrastructure/blob/94341ffb505d78151026ba8ae6c693d294d14971/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -5881,9 +5873,6 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/vop_poc_nz",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [],
           "dashboard": null,
           "onboarding_pr_ids": [
@@ -5911,7 +5900,10 @@
           },
           "dependabot_config_chronology": null,
           "pending_gate": "Qualify existing onboarding 77, successful provider execution, current manifest/optional-manager coverage and individual disposition of thirteen Dependabot PRs before retirement.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/vop_poc_nz/blob/ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {
@@ -6011,12 +6003,8 @@
           "metadata_source": "https://api.github.com/repos/edithatogo/aegisworkbench",
           "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
           "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
-          "dependabot_config_paths": [
-            ".github/dependabot.yml"
-          ],
           "renovate_configs": [
             {
-              "path": "renovate.json",
               "blob": "7c1140bca5475a3eda67c89cbde5f827ca4c1bd9",
               "extends": [
                 "local>edithatogo/renovate-config"
@@ -6041,7 +6029,10 @@
           "dependabot_config_chronology": null,
           "dependabot_mode": "security_updates_retained_version_pr_limit_zero",
           "pending_gate": "Keep existing security-only Dependabot config while coverage of five hash-locked requirements, external pre-commit and other optional inputs is unqualified. Do not describe open-pull-requests-limit 0 as a competing version writer. Shared manual control pins require their separate qualification.",
-          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/aegisworkbench/blob/a36637890c2af36031c5a86f3dfdcee68c853216/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {

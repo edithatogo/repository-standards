@@ -6650,7 +6650,7 @@
     "coverage": "Bounded paths, dashboards and declarations do not prove all supported or optional managers. Qualify pre-commit, unversioned/locked manifests and explicit manual boundaries.",
     "manual_shared_controls": "Shared privacy updates require behavioral tests, hash-lock review, canary and explicit consumer-pin updates. Observer uses/standards_revision remain paired in their existing qualified update lane.",
     "aegisworkbench": "open-pull-requests-limit 0 disables Dependabot version PRs while retaining security updates.",
-    "retirement": "Successful replacement coverage, native receiving gates and individual bot-PR disposition precede retirement."
+    "retirement": "Remove Dependabot after successful replacement coverage and native receiving gates. Close or supersede each existing dependency PR only after its replacement is verified on the receiving branch."
   },
   "validation": {
     "registry_invariants": {
@@ -6676,7 +6676,13 @@
     },
     "riopa_extraction_guard": "Integrator reports native Minimatch negative-includePaths cases passed; revised PR 814 fixes both source-review findings.",
     "current_candidate_full_native_ci": "pending exact published head",
-    "new_code_framework_or_tests": false
+    "new_code_framework_or_tests": false,
+    "focused_registry_integrity": {
+      "result": "passed",
+      "tests": 8,
+      "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_registry_integrity -v",
+      "repair": "External consumer file references use qualified URLs; existing local-path/schema guards and whitespace checks remain unchanged."
+    }
   },
   "remaining_acceptance": [
     "Verify actual free account entitlement and installed repository selection against eligible scope.",
