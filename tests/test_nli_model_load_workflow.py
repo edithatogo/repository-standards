@@ -2,6 +2,8 @@
 
 from copy import deepcopy
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -66,6 +68,31 @@ class ModelLoadWorkflowTests(unittest.TestCase):
         self.assertNotIn('ulimit -f', load)
         self.assertLess(next(i for i, script in enumerate(runs) if 'nli_runtime_import_probe.py verify' in script),
                         runs.index(load))
+
+    def test_public_image_pull_has_fresh_config_and_stops_on_failure(self):
+        candidate = self.workflow['jobs']['candidate']
+        acquire = next(step['run'] for step in candidate['steps']
+                       if step.get('name') == 'Acquire exact CPU image and public binary wheels')
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            docker = root / 'docker'
+            docker.write_text(
+                '#!/bin/sh\n'
+                'printf "%s\\n" "$HOME" "${DOCKER_CONFIG-unset}" "${DOCKER_HOST-unset}" "$@"\n'
+                'exit 37\n')
+            docker.chmod(0o700)
+            env = {'PATH': f'{root}:/usr/bin:/bin', 'RUNNER_TEMP': directory,
+                   'IMAGE': canary.IMAGE, 'HOME': '/fixture-home',
+                   'DOCKER_CONFIG': '/fixture-config', 'DOCKER_HOST': 'fixture-host'}
+            result = subprocess.run(['bash', '-c', acquire], cwd=ROOT, env=env,
+                                    capture_output=True, text=True, timeout=10)
+            config = root / 'nli-docker'
+            self.assertEqual(result.returncode, 37, result.stderr)
+            self.assertEqual(result.stdout.splitlines(), [
+                str(config), 'unset', 'unset', '--config', str(config),
+                'pull', '--platform=linux/amd64', canary.IMAGE])
+            self.assertEqual(config.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(list(config.iterdir()), [])
 
     def test_workflow_scopes_loading_after_verified_imports_and_authenticates_receipt(self):
         self.check(self.workflow)
