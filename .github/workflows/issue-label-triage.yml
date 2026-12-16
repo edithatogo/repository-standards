@@ -83,13 +83,18 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          rc=0
           python -B scripts/issue_label_triage.py \
             --repo "$TARGET_REPO" \
             --json-out "$RUNNER_TEMP/issue-label-triage-audit.json" \
-            --markdown-out "$RUNNER_TEMP/issue-label-triage-audit.md"
-          cat "$RUNNER_TEMP/issue-label-triage-audit.md" >> "$GITHUB_STEP_SUMMARY"
+            --markdown-out "$RUNNER_TEMP/issue-label-triage-audit.md" || rc=$?
+          if [ -s "$RUNNER_TEMP/issue-label-triage-audit.md" ]; then
+            cat "$RUNNER_TEMP/issue-label-triage-audit.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
 
       - name: Upload issue label triage audit report
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: issue-label-triage-audit-${{ github.run_id }}-${{ github.run_attempt }}
@@ -143,10 +148,15 @@ jobs:
           if [ -n "${ISSUE_NUMBER:-}" ]; then
             args+=(--issue "$ISSUE_NUMBER")
           fi
-          python -B scripts/issue_label_triage.py "${args[@]}"
-          cat "$RUNNER_TEMP/issue-label-triage-apply.md" >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          python -B scripts/issue_label_triage.py "${args[@]}" || rc=$?
+          if [ -s "$RUNNER_TEMP/issue-label-triage-apply.md" ]; then
+            cat "$RUNNER_TEMP/issue-label-triage-apply.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
 
       - name: Upload issue label triage apply report
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: issue-label-triage-apply-${{ github.run_id }}-${{ github.run_attempt }}

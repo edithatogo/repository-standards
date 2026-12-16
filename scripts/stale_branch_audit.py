@@ -464,6 +464,21 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         for item in report["pruned"]:
             lines.append(f"- `{_escape_md(item['name'])}` ({item['status']})")
 
+    skipped_reval = report.get("skipped_on_revalidation") or []
+    if skipped_reval:
+        lines.extend(["", f"## Skipped on Revalidation ({len(skipped_reval)})", ""])
+        lines.append("| Branch | Reason | Expected SHA | Observed SHA | Detail |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for item in skipped_reval:
+            exp_sha = str(item.get("expected_sha") or "n/a")[:12]
+            obs_sha = str(item.get("observed_sha") or "n/a")[:12]
+            lines.append(
+                f"| `{_escape_md(str(item.get('name', '')))}` | "
+                f"`{_escape_md(str(item.get('reason', '')))}` | "
+                f"`{_escape_md(exp_sha)}` | `{_escape_md(obs_sha)}` | "
+                f"{_escape_md(str(item.get('detail', '')))} |"
+            )
+
     if report["errors"]:
         lines.extend(["", f"## Errors ({len(report['errors'])})", ""])
         for err in report["errors"]:
@@ -566,7 +581,55 @@ class GitHubBranchClient:
         date_str = committer.get("date") or author.get("date")
         return date_str if isinstance(date_str, str) else None
 
-    def compare_branch(self, default_branch: str, branch_name: str) -> tuple[str | None, int | None, int | None]:
+    def get_branch(self, branch_name: str) -> dict[str, Any] | None:
+        encoded = urllib.parse.quote(branch_name, safe="")
+        try:
+            data, _ = self._request_json(f"{self.api_base}/repos/{self.repo}/branches/{encoded}")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return None
+            raise
+        if not isinstance(data, dict):
+            raise RuntimeError(f"Unexpected payload for branch {branch_name!r}")
+        return data
+
+    def list_open_prs_for_branch(self, branch_name: str) -> list[OpenPRInput]:
+        owner = self.repo.split("/", 1)[0]
+        head_q = urllib.parse.quote(f"{owner}:{branch_name}", safe="")
+        base_q = urllib.parse.quote(branch_name, safe="")
+        head_raw = self._get_paginated(
+            f"/repos/{self.repo}/pulls?state=open&head={head_q}&per_page=100"
+        )
+        base_raw = self._get_paginated(
+            f"/repos/{self.repo}/pulls?state=open&base={base_q}&per_page=100"
+        )
+        by_number: dict[int, OpenPRInput] = {}
+        for item in (*head_raw, *base_raw):
+            number = item.get("number")
+            if not isinstance(number, int):
+                continue
+            head = item.get("head") or {}
+            base = item.get("base") or {}
+            head_ref = str(head.get("ref") or "")
+            base_ref = str(base.get("ref") or "")
+            head_repo = head.get("repo")
+            head_full_name = head_repo.get("full_name") if isinstance(head_repo, dict) else None
+            same_repo = head_full_name is None or head_full_name.lower() == self.repo.lower()
+            by_number[number] = OpenPRInput(
+                number=number,
+                head_ref=head_ref,
+                base_ref=base_ref,
+                same_repo=same_repo,
+            )
+        return [by_number[n] for n in sorted(by_number)]
+
+    def compare_branch(
+        self,
+        default_branch: str,
+        branch_name: str,
+        *,
+        raise_on_error: bool = False,
+    ) -> tuple[str | None, int | None, int | None]:
         base_q = urllib.parse.quote(default_branch, safe="")
         head_q = urllib.parse.quote(branch_name, safe="")
         try:
@@ -574,6 +637,8 @@ class GitHubBranchClient:
                 f"{self.api_base}/repos/{self.repo}/compare/{base_q}...{head_q}"
             )
         except urllib.error.HTTPError:
+            if raise_on_error:
+                raise
             return None, None, None
         if not isinstance(data, dict):
             return None, None, None
@@ -686,6 +751,200 @@ def fetch_live_inputs(
     return default_branch, branches, open_prs
 
 
+def revalidate_live_candidate(
+    client: GitHubBranchClient,
+    candidate: BranchAuditRecord,
+    *,
+    default_branch: str,
+    allowlist: frozenset[str],
+    include_unmerged: bool,
+) -> tuple[bool, dict[str, Any] | None, dict[str, Any] | None]:
+    """Re-fetch live branch, PR, and merge state immediately before deletion.
+
+    Fails closed on any state drift (changed head SHA, newly opened PR,
+    newly enabled protection, or unmerged compare status) or API/network error.
+    """
+    if candidate.name == default_branch or candidate.name in allowlist:
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "allowlisted_or_default",
+                "expected_sha": candidate.sha,
+                "observed_sha": None,
+                "detail": "branch is default or explicitly allowlisted",
+            },
+            None,
+        )
+
+    try:
+        live_branch = client.get_branch(candidate.name)
+    except urllib.error.HTTPError as exc:
+        err_msg = f"revalidation branch check HTTP {exc.code}: {exc.reason}"
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "revalidation_error",
+                "expected_sha": candidate.sha,
+                "observed_sha": None,
+                "detail": err_msg,
+            },
+            {"branch": candidate.name, "error": err_msg},
+        )
+    except (OSError, RuntimeError) as exc:
+        err_msg = f"revalidation branch check error: {type(exc).__name__}"
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "revalidation_error",
+                "expected_sha": candidate.sha,
+                "observed_sha": None,
+                "detail": err_msg,
+            },
+            {"branch": candidate.name, "error": err_msg},
+        )
+
+    if live_branch is None:
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "branch_not_found",
+                "expected_sha": candidate.sha,
+                "observed_sha": None,
+                "detail": "branch no longer exists on remote",
+            },
+            None,
+        )
+
+    live_protected = bool(live_branch.get("protected", False))
+    live_sha = str((live_branch.get("commit") or {}).get("sha") or "")
+    if live_protected:
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "branch_protected",
+                "expected_sha": candidate.sha,
+                "observed_sha": live_sha or None,
+                "detail": "branch became protected before deletion",
+            },
+            None,
+        )
+
+    if not candidate.sha or not live_sha or live_sha != candidate.sha:
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "head_sha_changed",
+                "expected_sha": candidate.sha or None,
+                "observed_sha": live_sha or None,
+                "detail": "live branch head SHA differs from audited SHA",
+            },
+            None,
+        )
+
+    try:
+        live_prs = client.list_open_prs_for_branch(candidate.name)
+    except urllib.error.HTTPError as exc:
+        err_msg = f"revalidation open PR check HTTP {exc.code}: {exc.reason}"
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "revalidation_error",
+                "expected_sha": candidate.sha,
+                "observed_sha": live_sha,
+                "detail": err_msg,
+            },
+            {"branch": candidate.name, "error": err_msg},
+        )
+    except (OSError, RuntimeError) as exc:
+        err_msg = f"revalidation open PR check error: {type(exc).__name__}"
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "revalidation_error",
+                "expected_sha": candidate.sha,
+                "observed_sha": live_sha,
+                "detail": err_msg,
+            },
+            {"branch": candidate.name, "error": err_msg},
+        )
+
+    active_live_pr_nums = sorted(
+        {
+            pr.number
+            for pr in live_prs
+            if pr.base_ref == candidate.name or (pr.same_repo and pr.head_ref == candidate.name)
+        }
+    )
+    if active_live_pr_nums:
+        pr_label = ", ".join(f"#{n}" for n in active_live_pr_nums)
+        return (
+            False,
+            {
+                "name": candidate.name,
+                "reason": "open_pr_appeared",
+                "expected_sha": candidate.sha,
+                "observed_sha": live_sha,
+                "detail": f"open PR references branch: {pr_label}",
+            },
+            None,
+        )
+
+    if not candidate.ephemeral and not include_unmerged:
+        try:
+            live_status, live_ahead, _ = client.compare_branch(
+                default_branch, candidate.name, raise_on_error=True
+            )
+        except urllib.error.HTTPError as exc:
+            err_msg = f"revalidation compare check HTTP {exc.code}: {exc.reason}"
+            return (
+                False,
+                {
+                    "name": candidate.name,
+                    "reason": "revalidation_error",
+                    "expected_sha": candidate.sha,
+                    "observed_sha": live_sha,
+                    "detail": err_msg,
+                },
+                {"branch": candidate.name, "error": err_msg},
+            )
+        except (OSError, RuntimeError) as exc:
+            err_msg = f"revalidation compare check error: {type(exc).__name__}"
+            return (
+                False,
+                {
+                    "name": candidate.name,
+                    "reason": "revalidation_error",
+                    "expected_sha": candidate.sha,
+                    "observed_sha": live_sha,
+                    "detail": err_msg,
+                },
+                {"branch": candidate.name, "error": err_msg},
+            )
+
+        if not is_merged_into_default(live_status, live_ahead):
+            return (
+                False,
+                {
+                    "name": candidate.name,
+                    "reason": "compare_status_not_merged",
+                    "expected_sha": candidate.sha,
+                    "observed_sha": live_sha,
+                    "detail": f"live compare status is {live_status or 'unknown'} (ahead_by={live_ahead})",
+                },
+                None,
+            )
+
+    return True, None, None
+
+
 def build_report(
     *,
     repository: str,
@@ -700,6 +959,7 @@ def build_report(
     records: Sequence[BranchAuditRecord],
     prune_candidates: Sequence[BranchAuditRecord],
     pruned: Sequence[dict[str, Any]],
+    skipped_on_revalidation: Sequence[dict[str, Any]] = (),
     errors: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
     counts: dict[str, int] = {category: 0 for category in CLASSIFICATIONS}
@@ -708,6 +968,7 @@ def build_report(
     counts["total_non_default"] = len(records)
     counts["prune_candidates"] = len(prune_candidates)
     counts["pruned"] = len(pruned)
+    counts["skipped_on_revalidation"] = len(skipped_on_revalidation)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -724,6 +985,7 @@ def build_report(
         "branches": [rec.to_dict() for rec in records],
         "prune_candidates": [rec.to_dict() for rec in prune_candidates],
         "pruned": list(pruned),
+        "skipped_on_revalidation": list(skipped_on_revalidation),
         "errors": list(errors),
     }
 
@@ -795,6 +1057,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error(f"Invalid --now ISO-8601 timestamp: {args.now!r}")
 
     pruned: list[dict[str, Any]] = []
+    skipped_on_revalidation: list[dict[str, Any]] = []
     errors: list[dict[str, Any]] = []
     client: GitHubBranchClient | None = None
 
@@ -853,11 +1116,25 @@ def main(argv: Sequence[str] | None = None) -> int:
                     }
                 )
             elif client is not None:
+                ok_to_delete, skip_entry, reval_error = revalidate_live_candidate(
+                    client,
+                    candidate,
+                    default_branch=default_branch,
+                    allowlist=effective_allowlist,
+                    include_unmerged=args.include_unmerged,
+                )
+                if not ok_to_delete:
+                    if skip_entry is not None:
+                        skipped_on_revalidation.append(skip_entry)
+                    if reval_error is not None:
+                        errors.append(reval_error)
+                    continue
                 try:
                     client.delete_branch(candidate.name)
                     pruned.append(
                         {
                             "name": candidate.name,
+                            "sha": candidate.sha,
                             "classification": candidate.classification,
                             "status": "deleted",
                         }
@@ -890,6 +1167,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         records=records,
         prune_candidates=prune_candidates,
         pruned=pruned,
+        skipped_on_revalidation=skipped_on_revalidation,
         errors=errors,
     )
     markdown = render_markdown(report)
@@ -911,6 +1189,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(
             f"Audited {counts['total_non_default']} non-default branches "
             f"(prune_candidates={counts['prune_candidates']}, pruned={counts['pruned']}, "
+            f"skipped_on_revalidation={counts['skipped_on_revalidation']}, "
             f"review_stale_unmerged={counts['review_stale_unmerged']}, errors={len(errors)})\n"
         )
 

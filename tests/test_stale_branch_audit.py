@@ -320,6 +320,7 @@ class StaleBranchClassificationTests(unittest.TestCase):
     def test_live_mode_prunes_only_eligible_and_never_logs_token(self) -> None:
         secret_token = "ghp_DO_NOT_LOG_THIS_SECRET_TOKEN_123456"
         deleted_urls: list[str] = []
+        revalidated_branches: list[str] = []
 
         def fake_request_json(self_client, url: str, method: str = "GET"):
             if method == "DELETE":
@@ -333,6 +334,9 @@ class StaleBranchClassificationTests(unittest.TestCase):
                     {"name": "feat/stale-merged", "protected": False, "commit": {"sha": "2" * 40}},
                     {"name": "feat/stale-unmerged", "protected": False, "commit": {"sha": "3" * 40}},
                 ], {}
+            if "/branches/feat%2Fstale-merged" in url:
+                revalidated_branches.append("feat/stale-merged")
+                return {"name": "feat/stale-merged", "protected": False, "commit": {"sha": "2" * 40}}, {}
             if "/pulls?" in url:
                 return [], {}
             if "/commits/" in url:
@@ -360,11 +364,250 @@ class StaleBranchClassificationTests(unittest.TestCase):
         output = stdout.getvalue()
         self.assertNotIn(secret_token, output)
         report = json.loads(output)
+        self.assertEqual(revalidated_branches, ["feat/stale-merged"])
         self.assertEqual([item["name"] for item in report["pruned"]], ["feat/stale-merged"])
+        self.assertEqual(report["skipped_on_revalidation"], [])
         self.assertEqual(
             deleted_urls,
             ["https://api.github.com/repos/edithatogo/repository-standards/git/refs/heads/feat/stale-merged"],
         )
+
+    def test_live_prune_skips_when_head_sha_changes_before_delete(self) -> None:
+        deleted_urls: list[str] = []
+
+        def fake_request_json(self_client, url: str, method: str = "GET"):
+            if method == "DELETE":
+                deleted_urls.append(url)
+                return None, {}
+            if url.endswith("/repos/edithatogo/repository-standards"):
+                return {"default_branch": "main"}, {}
+            if "/branches?" in url:
+                return [
+                    {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
+                    {"name": "feat/raced-push", "protected": False, "commit": {"sha": "2" * 40}},
+                ], {}
+            if "/branches/feat%2Fraced-push" in url:
+                # New commit pushed after initial audit capture.
+                return {"name": "feat/raced-push", "protected": False, "commit": {"sha": "9" * 40}}, {}
+            if "/pulls?" in url:
+                return [], {}
+            if "/commits/" in url:
+                return {"commit": {"committer": {"date": "2026-09-01T00:00:00Z"}}}, {}
+            if "/compare/main...feat%2Fraced-push" in url:
+                return {"status": "behind", "ahead_by": 0, "behind_by": 3}, {}
+            raise AssertionError(f"Unexpected URL: {method} {url}")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            json_out = tmp / "prune.json"
+            md_out = tmp / "prune.md"
+            with patch.dict("os.environ", {"GH_TOKEN": "tok_test"}, clear=False), patch.object(
+                sba.GitHubBranchClient, "_request_json", new=fake_request_json
+            ), patch("sys.stdout", new=io.StringIO()):
+                rc = sba.main(
+                    [
+                        "--repo",
+                        "edithatogo/repository-standards",
+                        "--now",
+                        "2026-12-16T12:00:00Z",
+                        "--prune",
+                        "--json-out",
+                        str(json_out),
+                        "--markdown-out",
+                        str(md_out),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            self.assertEqual(deleted_urls, [])
+            report = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(report["pruned"], [])
+            self.assertEqual(report["counts"]["skipped_on_revalidation"], 1)
+            self.assertEqual(report["skipped_on_revalidation"][0]["name"], "feat/raced-push")
+            self.assertEqual(report["skipped_on_revalidation"][0]["reason"], "head_sha_changed")
+            self.assertEqual(report["skipped_on_revalidation"][0]["expected_sha"], "2" * 40)
+            self.assertEqual(report["skipped_on_revalidation"][0]["observed_sha"], "9" * 40)
+            md_text = md_out.read_text(encoding="utf-8")
+            self.assertIn("## Skipped on Revalidation (1)", md_text)
+            self.assertIn("head_sha_changed", md_text)
+
+    def test_live_prune_skips_when_open_pr_appears_as_head_or_base(self) -> None:
+        deleted_urls: list[str] = []
+
+        def fake_request_json(self_client, url: str, method: str = "GET"):
+            if method == "DELETE":
+                deleted_urls.append(url)
+                return None, {}
+            if url.endswith("/repos/edithatogo/repository-standards"):
+                return {"default_branch": "main"}, {}
+            if "/branches?" in url:
+                return [
+                    {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
+                    {"name": "feat/raced-head-pr", "protected": False, "commit": {"sha": "2" * 40}},
+                    {"name": "feat/raced-base-pr", "protected": False, "commit": {"sha": "3" * 40}},
+                ], {}
+            if "/branches/feat%2Fraced-head-pr" in url:
+                return {"name": "feat/raced-head-pr", "protected": False, "commit": {"sha": "2" * 40}}, {}
+            if "/branches/feat%2Fraced-base-pr" in url:
+                return {"name": "feat/raced-base-pr", "protected": False, "commit": {"sha": "3" * 40}}, {}
+            if "head=edithatogo%3Afeat%2Fraced-head-pr" in url:
+                return [
+                    {
+                        "number": 701,
+                        "head": {
+                            "ref": "feat/raced-head-pr",
+                            "repo": {"full_name": "edithatogo/repository-standards"},
+                        },
+                        "base": {"ref": "main"},
+                    }
+                ], {}
+            if "base=feat%2Fraced-base-pr" in url:
+                return [
+                    {
+                        "number": 702,
+                        "head": {
+                            "ref": "feat/child",
+                            "repo": {"full_name": "edithatogo/repository-standards"},
+                        },
+                        "base": {"ref": "feat/raced-base-pr"},
+                    }
+                ], {}
+            if "/pulls?" in url:
+                return [], {}
+            if "/commits/" in url:
+                return {"commit": {"committer": {"date": "2026-09-01T00:00:00Z"}}}, {}
+            if "/compare/" in url:
+                return {"status": "behind", "ahead_by": 0, "behind_by": 2}, {}
+            raise AssertionError(f"Unexpected URL: {method} {url}")
+
+        stdout = io.StringIO()
+        with patch.dict("os.environ", {"GH_TOKEN": "tok_test"}, clear=False), patch.object(
+            sba.GitHubBranchClient, "_request_json", new=fake_request_json
+        ), patch("sys.stdout", new=stdout):
+            rc = sba.main(
+                [
+                    "--repo",
+                    "edithatogo/repository-standards",
+                    "--now",
+                    "2026-12-16T12:00:00Z",
+                    "--prune",
+                ]
+            )
+        self.assertEqual(rc, 0)
+        self.assertEqual(deleted_urls, [])
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report["pruned"], [])
+        reasons = {item["name"]: item["reason"] for item in report["skipped_on_revalidation"]}
+        self.assertEqual(
+            reasons,
+            {
+                "feat/raced-head-pr": "open_pr_appeared",
+                "feat/raced-base-pr": "open_pr_appeared",
+            },
+        )
+
+    def test_live_prune_skips_when_branch_becomes_protected_or_unmerged(self) -> None:
+        deleted_urls: list[str] = []
+        compare_calls = {"feat/now-unmerged": 0}
+
+        def fake_request_json(self_client, url: str, method: str = "GET"):
+            if method == "DELETE":
+                deleted_urls.append(url)
+                return None, {}
+            if url.endswith("/repos/edithatogo/repository-standards"):
+                return {"default_branch": "main"}, {}
+            if "/branches?" in url:
+                return [
+                    {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
+                    {"name": "feat/now-protected", "protected": False, "commit": {"sha": "2" * 40}},
+                    {"name": "feat/now-unmerged", "protected": False, "commit": {"sha": "3" * 40}},
+                ], {}
+            if "/branches/feat%2Fnow-protected" in url:
+                return {"name": "feat/now-protected", "protected": True, "commit": {"sha": "2" * 40}}, {}
+            if "/branches/feat%2Fnow-unmerged" in url:
+                return {"name": "feat/now-unmerged", "protected": False, "commit": {"sha": "3" * 40}}, {}
+            if "/pulls?" in url:
+                return [], {}
+            if "/commits/" in url:
+                return {"commit": {"committer": {"date": "2026-09-01T00:00:00Z"}}}, {}
+            if "/compare/main...feat%2Fnow-protected" in url:
+                return {"status": "behind", "ahead_by": 0, "behind_by": 1}, {}
+            if "/compare/main...feat%2Fnow-unmerged" in url:
+                compare_calls["feat/now-unmerged"] += 1
+                if compare_calls["feat/now-unmerged"] == 1:
+                    return {"status": "behind", "ahead_by": 0, "behind_by": 1}, {}
+                return {"status": "diverged", "ahead_by": 1, "behind_by": 2}, {}
+            raise AssertionError(f"Unexpected URL: {method} {url}")
+
+        stdout = io.StringIO()
+        with patch.dict("os.environ", {"GH_TOKEN": "tok_test"}, clear=False), patch.object(
+            sba.GitHubBranchClient, "_request_json", new=fake_request_json
+        ), patch("sys.stdout", new=stdout):
+            rc = sba.main(
+                [
+                    "--repo",
+                    "edithatogo/repository-standards",
+                    "--now",
+                    "2026-12-16T12:00:00Z",
+                    "--prune",
+                ]
+            )
+        self.assertEqual(rc, 0)
+        self.assertEqual(deleted_urls, [])
+        report = json.loads(stdout.getvalue())
+        reasons = {item["name"]: item["reason"] for item in report["skipped_on_revalidation"]}
+        self.assertEqual(
+            reasons,
+            {
+                "feat/now-protected": "branch_protected",
+                "feat/now-unmerged": "compare_status_not_merged",
+            },
+        )
+
+    def test_live_prune_fails_closed_on_revalidation_api_error(self) -> None:
+        deleted_urls: list[str] = []
+
+        def fake_request_json(self_client, url: str, method: str = "GET"):
+            if method == "DELETE":
+                deleted_urls.append(url)
+                return None, {}
+            if url.endswith("/repos/edithatogo/repository-standards"):
+                return {"default_branch": "main"}, {}
+            if "/branches?" in url:
+                return [
+                    {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
+                    {"name": "feat/reval-503", "protected": False, "commit": {"sha": "2" * 40}},
+                ], {}
+            if "/branches/feat%2Freval-503" in url:
+                err = urllib.error.HTTPError(url, 503, "Service Unavailable", {}, None)
+                self.addCleanup(err.close)
+                raise err
+            if "/pulls?" in url:
+                return [], {}
+            if "/commits/" in url:
+                return {"commit": {"committer": {"date": "2026-09-01T00:00:00Z"}}}, {}
+            if "/compare/" in url:
+                return {"status": "behind", "ahead_by": 0, "behind_by": 2}, {}
+            raise AssertionError(f"Unexpected URL: {method} {url}")
+
+        stdout = io.StringIO()
+        with patch.dict("os.environ", {"GH_TOKEN": "tok_test"}, clear=False), patch.object(
+            sba.GitHubBranchClient, "_request_json", new=fake_request_json
+        ), patch("sys.stdout", new=stdout):
+            rc = sba.main(
+                [
+                    "--repo",
+                    "edithatogo/repository-standards",
+                    "--now",
+                    "2026-12-16T12:00:00Z",
+                    "--prune",
+                ]
+            )
+        self.assertEqual(rc, 1)
+        self.assertEqual(deleted_urls, [])
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report["skipped_on_revalidation"][0]["reason"], "revalidation_error")
+        self.assertEqual(len(report["errors"]), 1)
+        self.assertIn("503", report["errors"][0]["error"])
 
     def test_live_delete_http_error_recorded_cleanly(self) -> None:
         def fake_request_json(self_client, url: str, method: str = "GET"):
@@ -379,6 +622,12 @@ class StaleBranchClassificationTests(unittest.TestCase):
                     {"name": "main", "protected": True, "commit": {"sha": "1" * 40}},
                     {"name": "automation/conflict-canary/old", "protected": False, "commit": {"sha": "2" * 40}},
                 ], {}
+            if "/branches/automation%2Fconflict-canary%2Fold" in url:
+                return {
+                    "name": "automation/conflict-canary/old",
+                    "protected": False,
+                    "commit": {"sha": "2" * 40},
+                }, {}
             if "/pulls?" in url:
                 return [], {}
             if "/commits/" in url:
@@ -440,6 +689,25 @@ class StaleBranchWorkflowContractTests(unittest.TestCase):
         for match in re.finditer(r"^\s*-?\s*uses:\s*([^\s#]+)", raw, re.MULTILINE):
             ref = match.group(1)
             self.assertRegex(ref, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
+
+    def test_workflow_preserves_summary_and_artifacts_on_script_failure(self) -> None:
+        raw = WORKFLOW_PATH.read_text(encoding="utf-8")
+        # Both audit and prune jobs capture rc, write step summary if non-empty, then exit "$rc".
+        self.assertEqual(raw.count("|| rc=$?"), 2)
+        self.assertEqual(raw.count('exit "$rc"'), 2)
+        self.assertEqual(raw.count('>> "$GITHUB_STEP_SUMMARY"'), 2)
+        # Every upload-artifact step must run even after step failure.
+        upload_blocks = re.findall(
+            r"- name: Upload [^\n]+\n(?:\s+[^\n]+\n){1,4}",
+            raw,
+        )
+        self.assertEqual(len(upload_blocks), 2)
+        for block in upload_blocks:
+            self.assertIn("actions/upload-artifact@", block)
+            self.assertTrue(
+                "if: always()" in block or "!cancelled()" in block,
+                f"Upload step missing failure-preserving condition:\n{block}",
+            )
 
 
 if __name__ == "__main__":

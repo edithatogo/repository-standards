@@ -276,6 +276,25 @@ class IssueLabelTriageWorkflowContractTests(unittest.TestCase):
             ref = match.group(1)
             self.assertRegex(ref, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
 
+    def test_workflow_preserves_summary_and_artifacts_on_script_failure(self) -> None:
+        raw = WORKFLOW_PATH.read_text(encoding="utf-8")
+        # Both audit and apply jobs capture rc, write step summary if non-empty, then exit "$rc".
+        self.assertEqual(raw.count("|| rc=$?"), 2)
+        self.assertEqual(raw.count('exit "$rc"'), 2)
+        self.assertEqual(raw.count('>> "$GITHUB_STEP_SUMMARY"'), 2)
+        # Every upload-artifact step must run even after step failure.
+        upload_blocks = re.findall(
+            r"- name: Upload [^\n]+\n(?:\s+[^\n]+\n){1,4}",
+            raw,
+        )
+        self.assertEqual(len(upload_blocks), 2)
+        for block in upload_blocks:
+            self.assertIn("actions/upload-artifact@", block)
+            self.assertTrue(
+                "if: always()" in block or "!cancelled()" in block,
+                f"Upload step missing failure-preserving condition:\n{block}",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
