@@ -9,6 +9,17 @@ Taxonomy rules (evaluated deterministically on issue titles):
 - "[Scorecard]" -> scorecard
 - "[Conformance]" -> conformance
 - "[Tooling]" -> tooling
+- "[Typesetting standards]" -> conformance, documentation
+  (+ dependencies when title mentions dependency/dependencies/renovate/dependabot)
+- "[Repository product metadata]" -> conformance
+  (+ documentation when title outside the bracket mentions readme/citation/metadata)
+- "[Continuous conformance]" / "[Assurance]" -> conformance
+  (+ documentation when title mentions citation/community health)
+- "[Innovation]" -> conformance, tooling
+- "[Provider rollout]" -> conformance, tooling
+  (+ dependencies when title mentions renovate/dependabot)
+- "Scientific ecosystem alignment" -> conformance
+- "shared reasoning boundaries" / "rcagent" / "scanner qualification" -> frontier, tooling
 - word-boundary regex \bF0[1-7]\b -> frontier
 - "Dependency Dashboard" -> dependencies
 - external-hold markers ("offline runner", "fork issues disabled",
@@ -63,6 +74,11 @@ TAXONOMY_LABELS: Mapping[str, LabelSpec] = {
         color="5319e7",
         description="Shared CI, lint, or repository tooling",
     ),
+    "documentation": LabelSpec(
+        name="documentation",
+        color="0075ca",
+        description="Improvements or additions to documentation",
+    ),
     "frontier": LabelSpec(
         name="frontier",
         color="006b75",
@@ -88,9 +104,42 @@ EXTERNAL_HOLD_MARKERS: tuple[str, ...] = (
     "Enrol public",
 )
 
+FRONTIER_TOOLING_MARKERS: tuple[str, ...] = (
+    "shared reasoning boundaries",
+    "rcagent",
+    "scanner qualification",
+)
+
 _SCORECARD_RE = re.compile(r"\[scorecard\]", re.IGNORECASE)
 _CONFORMANCE_RE = re.compile(r"\[conformance\]", re.IGNORECASE)
 _TOOLING_RE = re.compile(r"\[tooling\]", re.IGNORECASE)
+_TYPESETTING_STANDARDS_RE = re.compile(r"\[typesetting\s+standards\]", re.IGNORECASE)
+_TYPESETTING_DEPS_RE = re.compile(
+    r"\b(?:dependenc(?:y|ies)|renovate|dependabot)\b",
+    re.IGNORECASE,
+)
+_REPO_PRODUCT_METADATA_RE = re.compile(r"\[repository\s+product\s+metadata\]", re.IGNORECASE)
+_REPO_METADATA_DOCS_RE = re.compile(r"\b(?:readmes?|citations?|metadata)\b", re.IGNORECASE)
+_CONTINUOUS_CONFORMANCE_RE = re.compile(r"\[continuous\s+conformance\]", re.IGNORECASE)
+_ASSURANCE_RE = re.compile(r"\[assurance\]", re.IGNORECASE)
+_ASSURANCE_DOCS_RE = re.compile(r"\b(?:citations?|community\s+health)\b", re.IGNORECASE)
+_INNOVATION_RE = re.compile(r"\[innovation\]", re.IGNORECASE)
+_PROVIDER_ROLLOUT_RE = re.compile(r"\[provider\s+rollout\]", re.IGNORECASE)
+_PROVIDER_DEPS_RE = re.compile(r"\b(?:renovate|dependabot)\b", re.IGNORECASE)
+_SCIENTIFIC_ECOSYSTEM_RE = re.compile(
+    r"\bscientific\s+ecosystem\s+alignment\b",
+    re.IGNORECASE,
+)
+_FRONTIER_TOOLING_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (
+        marker,
+        re.compile(
+            r"\b" + r"\s+".join(re.escape(part) for part in marker.split()) + r"\b",
+            re.IGNORECASE,
+        ),
+    )
+    for marker in FRONTIER_TOOLING_MARKERS
+)
 _FRONTIER_RE = re.compile(r"\bF0[1-7]\b")
 _DEPENDENCY_DASHBOARD_RE = re.compile(r"dependency\s+dashboard", re.IGNORECASE)
 _EXTERNAL_HOLD_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
@@ -165,6 +214,54 @@ def classify_title(title: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
     if _TOOLING_RE.search(title):
         labels.append("tooling")
         rules.append("bracket:[Tooling]")
+    if _TYPESETTING_STANDARDS_RE.search(title):
+        labels.extend(["conformance", "documentation"])
+        rules.append("bracket:[Typesetting standards]")
+        remainder = _TYPESETTING_STANDARDS_RE.sub(" ", title)
+        if _TYPESETTING_DEPS_RE.search(remainder):
+            labels.append("dependencies")
+            rules.append("modifier:typesetting-dependencies")
+    if _REPO_PRODUCT_METADATA_RE.search(title):
+        labels.append("conformance")
+        rules.append("bracket:[Repository product metadata]")
+        remainder = _REPO_PRODUCT_METADATA_RE.sub(" ", title)
+        if _REPO_METADATA_DOCS_RE.search(remainder):
+            labels.append("documentation")
+            rules.append("modifier:metadata-documentation")
+    assurance_or_continuous = False
+    if _CONTINUOUS_CONFORMANCE_RE.search(title):
+        labels.append("conformance")
+        rules.append("bracket:[Continuous conformance]")
+        assurance_or_continuous = True
+    if _ASSURANCE_RE.search(title):
+        labels.append("conformance")
+        rules.append("bracket:[Assurance]")
+        assurance_or_continuous = True
+    if assurance_or_continuous:
+        remainder = _ASSURANCE_RE.sub(" ", _CONTINUOUS_CONFORMANCE_RE.sub(" ", title))
+        if _ASSURANCE_DOCS_RE.search(remainder):
+            labels.append("documentation")
+            rules.append("modifier:assurance-documentation")
+    if _INNOVATION_RE.search(title):
+        labels.extend(["conformance", "tooling"])
+        rules.append("bracket:[Innovation]")
+    if _PROVIDER_ROLLOUT_RE.search(title):
+        labels.extend(["conformance", "tooling"])
+        rules.append("bracket:[Provider rollout]")
+        remainder = _PROVIDER_ROLLOUT_RE.sub(" ", title)
+        if _PROVIDER_DEPS_RE.search(remainder):
+            labels.append("dependencies")
+            rules.append("modifier:provider-dependencies")
+    if _SCIENTIFIC_ECOSYSTEM_RE.search(title):
+        labels.append("conformance")
+        rules.append("phrase:Scientific ecosystem alignment")
+    frontier_tooling_hits = [
+        marker for marker, pattern in _FRONTIER_TOOLING_PATTERNS if pattern.search(title)
+    ]
+    if frontier_tooling_hits:
+        labels.extend(["frontier", "tooling"])
+        for marker in frontier_tooling_hits:
+            rules.append(f"frontier-tooling:{marker}")
     if _FRONTIER_RE.search(title):
         labels.append("frontier")
         rules.append("token:F01-F07")
