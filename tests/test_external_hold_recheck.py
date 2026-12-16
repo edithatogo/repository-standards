@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import tempfile
 import unittest
 import urllib.error
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import patch
 
 import external_hold_recheck as recheck
 
@@ -458,6 +460,95 @@ class GitHubProbeTests(unittest.TestCase):
         self.assertEqual(result["status"], "error")
         self.assertNotIn(placeholder, result["error"])
         self.assertIn("[REDACTED]", result["error"])
+
+    def test_github_probe_default_fetcher_delegates_to_shared_client(self) -> None:
+        now = datetime(2026, 6, 15, 12, 0, 0, tzinfo=UTC)
+        placeholder = "dummy-ddd"
+        attempts: list[tuple[str, dict[str, str]]] = []
+
+        class _FakeResp:
+            def __init__(self, body: bytes, headers: dict[str, str] | None = None) -> None:
+                self.status = 200
+                self._body = body
+                self.headers = headers or {}
+
+            def read(self, _n: int = -1) -> bytes:
+                return self._body
+
+            def __enter__(self) -> _FakeResp:
+                return self
+
+            def __exit__(self, *_args: object) -> bool:
+                return False
+
+        def fake_urlopen(req: object, timeout: float = 30.0) -> _FakeResp:
+            url = getattr(req, "full_url")
+            hdrs = {k.lower(): v for k, v in getattr(req, "header_items")()}
+            attempts.append((url, hdrs))
+            if len(attempts) == 1:
+                raise urllib.error.HTTPError(
+                    url, 503, "Service Unavailable", hdrs={}, fp=io.BytesIO(b"")
+                )
+            body = json.dumps(
+                [
+                    {
+                        "number": 508,
+                        "title": "Shared client issue",
+                        "html_url": "https://github.com/edithatogo/repository-standards/issues/508",
+                        "created_at": "2026-04-01T12:00:00Z",
+                        "updated_at": "2026-05-01T12:00:00Z",
+                        "labels": [{"name": "external-hold"}],
+                    }
+                ]
+            ).encode("utf-8")
+            return _FakeResp(body)
+
+        with patch("urllib.request.urlopen", side_effect=fake_urlopen), patch(
+            "time.sleep", return_value=None
+        ):
+            result = recheck.probe_github_external_holds(
+                now=now,
+                token=placeholder,
+            )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(attempts[0][1].get("x-github-api-version"), "2022-11-28")
+        self.assertEqual(attempts[0][1].get("authorization"), f"Bearer {placeholder}")
+        self.assertEqual(result["external_hold_count"], 1)
+
+    def test_github_probe_explicit_empty_token_and_linkless_pagination(self) -> None:
+        now = datetime(2026, 6, 15, 12, 0, 0, tzinfo=UTC)
+        seen_headers: list[dict[str, str]] = []
+        seen_urls: list[str] = []
+
+        def fake_fetch(url: str, headers: dict[str, str]) -> list[dict[str, object]]:
+            seen_urls.append(url)
+            seen_headers.append(dict(headers))
+            if url.endswith("&page=1"):
+                return [
+                    {
+                        "number": idx + 1,
+                        "title": f"Issue {idx + 1}",
+                        "html_url": f"https://github.com/edithatogo/repository-standards/issues/{idx + 1}",
+                        "created_at": "2026-06-01T00:00:00Z",
+                        "updated_at": "2026-06-01T00:00:00Z",
+                        "labels": [{"name": "enhancement"}],
+                    }
+                    for idx in range(recheck.GITHUB_PER_PAGE)
+                ]
+            return []
+
+        with patch.dict(os.environ, {"GH_TOKEN": "dummy-eee"}, clear=False):
+            result = recheck.probe_github_external_holds(
+                fetcher=fake_fetch,
+                now=now,
+                token="",
+            )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["pages_fetched"], 2)
+        self.assertEqual(result["open_issue_count"], recheck.GITHUB_PER_PAGE)
+        self.assertTrue(seen_urls[1].endswith("&page=2"))
+        self.assertTrue(all("Authorization" not in h for h in seen_headers))
 
 
 class RecheckOrchestrationAndCliTests(unittest.TestCase):
