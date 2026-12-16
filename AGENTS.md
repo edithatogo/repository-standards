@@ -67,6 +67,19 @@ For evidence schema changes also run:
 PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
 ```
 
+For a fast deterministic pre-push preflight across changed paths (isolated
+stdlib test execution, `PRODUCER_PINS` blob integrity, workflow action SHA
+hygiene, Conductor coherence, `compileall`, and `git diff --check`) run:
+
+```sh
+python3 scripts/agent_preflight.py --changed-only
+```
+
+Use `--full` for a full baseline preflight and `--json <path>` to emit a
+structured receipt. Tool-specific instruction files under
+`.github/copilot-instructions.md`, `.github/instructions/`, and
+`.github/agents/` are thin pointers that defer to this file.
+
 Record failures, capability skips, runtime, source commit and hosted check URLs.
 After source reconstruction or a changed head, rerun the applicable qualification;
 historical successful tests are not evidence for different bytes.
