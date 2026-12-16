@@ -242,7 +242,8 @@ class Session:
                 'fixture_inventory')
         entries, raw_tree = [], bytearray()
         for path, text in sorted(contents.items()):
-            raw = text.encode(); expected = object_id('blob', raw)
+            raw = text.encode()
+            expected = object_id('blob', raw)
             blob = self.request('POST', self.prefix + '/git/blobs',
                                 {'encoding': 'base64', 'content': base64.b64encode(raw).decode()})
             require(type(blob) is dict and blob.get('sha') == expected, 'blob_identity')

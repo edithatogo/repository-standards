@@ -168,7 +168,8 @@ def recommend(snapshot, fresh_snapshot, raw, *, model=PREFERRED_MODEL):
     except DecisionError:
         return _result('hold', 'invalid_response')
     a = report['answers']
-    p = lambda key, option: a[key]['probabilities_ppm'][option]
+    def p(key, option):
+        return a[key]['probabilities_ppm'][option]
     t = THRESHOLDS
     category = a['category']['winner']
     evidence = {k: report[k] for k in ('model', 'request_sha256', 'response_sha256')}

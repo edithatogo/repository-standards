@@ -400,7 +400,8 @@ def main(argv=None):
                        workflow_id=args.workflow_id, run_id=selected["run_id"],
                        expected_run_attempt=selected["run_attempt"],
                        expected_digest=selected["archive_sha256"])
-        download = lambda path, limit: gh_read(path, {}, limit)
+        def download(path, limit):
+            return gh_read(path, {}, limit)
         if args.retention_rehearsal:
             result = retention_rehearsal(gh_get, download, **context)
         else:

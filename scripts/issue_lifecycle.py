@@ -629,13 +629,16 @@ def main(argv=None):
                     revision = git_source(args.root)
                     declaration = committed_declaration(args.root, revision, snapshot["issue_id"])
                     ancestor, blob = source_readers(get, policy)
-                    verify = lambda: verify_closure(
-                        get, policy, revision, declaration, ancestor=ancestor, blob=blob,
-                        closed_readback=args.action == "reconcile-close",
-                    )
-                    verify_closed = lambda: verify_closure(
-                        get, policy, revision, declaration, ancestor=ancestor, blob=blob, closed_readback=True,
-                    )
+                    def verify():
+                        return verify_closure(
+                            get, policy, revision, declaration, ancestor=ancestor, blob=blob,
+                            closed_readback=args.action == "reconcile-close",
+                        )
+
+                    def verify_closed():
+                        return verify_closure(
+                            get, policy, revision, declaration, ancestor=ancestor, blob=blob, closed_readback=True,
+                        )
                     if args.action == "verify-close":
                         output = verify()
                     elif args.action == "reconcile-close":

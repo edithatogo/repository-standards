@@ -5,6 +5,7 @@ import hashlib
 import json
 import shlex
 import unittest
+from unittest.mock import patch
 
 import merge_conflict_verify as verification
 import test_merge_conflict_candidate as fixtures
@@ -131,6 +132,23 @@ class CandidateVerificationTests(unittest.TestCase):
                     'consumer_suite_verified', 'sandbox_qualified',
                     'write_authorized', 'merge_authorized'):
             self.assertIs(result[key], False)
+        self.assertEqual(self.fixture.git('show-ref'), self.refs)
+
+    def test_assembly_requires_actual_blob_bytes_after_native_write(self):
+        native = verification.candidate._Git.required
+        written = {}
+
+        def readback(git, *args, **kwargs):
+            result = native(git, *args, **kwargs)
+            if args[:3] == ('hash-object', '-w', '--stdin'):
+                written['oid'] = result.strip().decode('ascii')
+            if args == ('cat-file', 'blob', written.get('oid')):
+                return b'{"left":9,"right":3}\n'
+            return result
+
+        with patch.object(verification.candidate._Git, 'required', readback):
+            with self.assertRaisesRegex(verification.VerificationError, 'assembled_blob_mismatch'):
+                verification.assemble_candidate(**self.arguments())
         self.assertEqual(self.fixture.git('show-ref'), self.refs)
 
     def test_plausible_correctly_hashed_harmful_proposals_fail_behavioral_oracle(self):

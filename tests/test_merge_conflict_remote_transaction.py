@@ -1,7 +1,6 @@
 """Native Git-backed protocol tests; these are not live GitHub qualification."""
 
 import base64
-import hashlib
 import io
 import json
 import os
@@ -74,11 +73,13 @@ class NativeProvider:
             entries = []
             for row in self.git('ls-tree', '-z', oid).split(b'\0'):
                 if row:
-                    meta, name = row.split(b'\t'); mode, kind, sha = meta.decode().split()
+                    meta, name = row.split(b'\t')
+                    mode, kind, sha = meta.decode().split()
                     entries.append({'path': name.decode(), 'mode': mode, 'type': kind, 'sha': sha})
             return {'sha': oid, 'truncated': False, 'tree': entries}
         if method == 'GET' and path.startswith(prefix + '/git/blobs/'):
-            oid = path.rsplit('/', 1)[1]; raw = self.git('cat-file', 'blob', oid)
+            oid = path.rsplit('/', 1)[1]
+            raw = self.git('cat-file', 'blob', oid)
             return {'sha': oid, 'size': len(raw), 'encoding': 'base64',
                     'content': base64.b64encode(raw).decode()}
         raise AssertionError('unexpected provider request')
@@ -489,7 +490,8 @@ class RemoteTransactionTests(unittest.TestCase):
                 function = remote.qualify if mode == 'write' else remote.qualify_denial
                 proposal = remote.propose_repair
                 if expected == 'fixture_intents':
-                    proposal = lambda **kwargs: {'disposition': 'candidate', 'candidate': {'content': '{}'}}
+                    def proposal(**kwargs):
+                        return {'disposition': 'candidate', 'candidate': {'content': '{}'}}
                 with patch.object(remote.Session, 'cleanup', side_effect=remote.RemoteError('cleanup_refused')), \
                         patch.object(remote, 'propose_repair', side_effect=proposal):
                     result = function(api, run_id='133', run_attempt='1', nonce='5' * 32)
@@ -553,8 +555,11 @@ class RemoteTransactionTests(unittest.TestCase):
 
     def test_symlinked_or_shared_output_parent_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory); actual = root / 'actual'; actual.mkdir()
-            link = root / 'link'; link.symlink_to(actual, target_is_directory=True)
+            root = Path(directory)
+            actual = root / 'actual'
+            actual.mkdir()
+            link = root / 'link'
+            link.symlink_to(actual, target_is_directory=True)
             with self.assertRaises(remote.RemoteError):
                 remote.prepare_output(link / 'receipt.json')
             actual.chmod(0o777)
@@ -586,7 +591,8 @@ class RemoteTransactionTests(unittest.TestCase):
             def open(self, request, timeout):
                 self.calls += 1
                 raise urllib.error.HTTPError(request.full_url, 502, 'gateway', {}, io.BytesIO(b''))
-        opener = Opener(); api = github.API('synthetic-token', opener=opener)
+        opener = Opener()
+        api = github.API('synthetic-token', opener=opener)
         with patch('merge_conflict_github.time.sleep') as sleep:
             with self.assertRaises(github.TransportError):
                 api.graphql_mutation('mutation($input:UpdateRefsInput!){updateRefs(input:$input){clientMutationId}}',

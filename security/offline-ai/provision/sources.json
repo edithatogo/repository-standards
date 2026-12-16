@@ -58,7 +58,7 @@
     "security/offline-ai/provision/gitleaks-reviewed/build.json": "5b31253f7f21f7b1ebf8cbb93aac282d77531302f8ee3934d5b914c73687efc8",
     "security/offline-ai/provision/gitleaks-reviewed/go.mod": "1026a35b6008c99310e3a4fd87ab2fb22f318ce3cc3d04e2a461e90c32e0c618",
     "security/offline-ai/provision/gitleaks-reviewed/go.sum": "0359231cc921669e130c740e9912255cd2120abc0ebecaa1ce17025687d99e9a",
-    "security/offline-ai/scripts/verify_gitleaks.py": "a56ff972490afb863cfb5422f7c43873f54d944ae222ca2743deeb9194f07e15",
+    "security/offline-ai/scripts/verify_gitleaks.py": "5fe53bce152b017f943e2f426ad62ebecb95cad7c5cc032e310f0a343368e6db",
     "security/offline-ai/.gitleaks.toml": "c78b89dc0da5e5fb49bc36330452eab50bd7f267137982bdf51565f7ee1b5a58",
     "security/offline-ai/scanner-notices/gitleaks-LICENSE.txt": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6"
   },

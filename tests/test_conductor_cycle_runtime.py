@@ -352,7 +352,6 @@ class ConductorCycleRuntimeTests(unittest.TestCase):
         self.assertLessEqual(Path(report['output_path']).stat().st_size, 1024)
 
     def test_workflow_cancellation_stops_owned_children_and_restores_handlers(self):
-        import signal
         import subprocess
         marker = self.parent / 'cancelled-child.txt'
         child = f'import pathlib,time; time.sleep(.7); pathlib.Path({str(marker)!r}).write_text("escaped")'

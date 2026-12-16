@@ -1,6 +1,6 @@
 # Continuous assurance scorecard and frontier certification
 
-Status: **Native signed coverage retention and local recovery verified; durable deployment and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-12
+Status: **Native signed coverage retention and local recovery verified; durable deployment and impact incomplete** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-16
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -12,6 +12,19 @@ Status: **Native signed coverage retention and local recovery verified; durable 
 Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`, `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`, `frontier_05_release_supplychain_20261113`, `frontier_06_agent_assurance_20261113`.
 
 Existing related tracks remain independently open. Completion requires observed test and deployment receipts, not just merged documentation.
+
+## OpenSSF alert #9 follow-up — 16 December 2026
+
+The [current follow-up](best-practices-follow-up-20261216.md) addresses the
+remaining documentation, warning, RSA key-strength and history-evidence gaps.
+Its [67-answer proposal](evidence/best-practices-application-follow-up-20261216.json)
+has 58 Met, three N/A and six explicitly explained Unmet answers. Three
+source-admission paths now compare actual content with SHA-256 or exact bytes;
+all mandatory criteria are supported after receiving the implementation.
+The saved external application was still 73% at the initial observation.
+Actual candidate checks, source reception, application persistence and the
+provider's alert result remain separate receiving actions recorded in the
+integrating PR. This increment does not close frontier deployment/impact gates.
 
 ## Current receiving checkpoint — 12 December 2026
 

@@ -63,7 +63,16 @@ jobs:
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: |
           python tooling/npm-cli/verify_npm_cli.py \
-            --npm tooling/npm-cli/node_modules/npm/bin/npm-cli.js --label ci
+            --npm tooling/npm-cli/node_modules/npm/bin/npm-cli.js --label ci \
+            --report "$RUNNER_TEMP/npm-cli-verification.json"
+      - name: Retain ordinary npm verification evidence
+        if: ${{ always() && steps.npm_install.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-cli-verification
+          path: ${{ runner.temp }}/npm-cli-verification.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Exercise ordinary installed archive streams
         if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
         run: node tooling/npm-cli/ordinary_stream_matrix.mjs tooling/npm-cli/node_modules/tar

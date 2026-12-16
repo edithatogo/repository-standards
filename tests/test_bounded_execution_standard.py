@@ -12,7 +12,6 @@ import re
 import unittest
 
 import bounded_execution_conformance as conformance
-import bounded_process
 import lineage_manifest
 import scientific_ecosystem as science
 
