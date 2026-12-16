@@ -30,7 +30,7 @@ for exact-head evidence, superseded PRs and open gates.
 - [~] **P0 Risk-tiered enforcement and privacy rollout** — [Track](tracks/frontier_02_enforcement_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `privacy_secrets_rollout_20261110`.
 - [~] **P0 Bounded GitHub App remediation control plane** — [Track](tracks/frontier_03_managed_remediation_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`.
 - [~] **P1 Archetype-based verification and scientific reproducibility** — [Track](tracks/frontier_04_verification_harness_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `bounded_execution_merkle_lineage_20261110`.
-- [ ] **P1 Reproducible release and supply-chain evidence** — [Track](tracks/frontier_05_release_supplychain_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
+- [~] **P1 Reproducible release and supply-chain evidence** — [Track](tracks/frontier_05_release_supplychain_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
 - [~] **P1 Agent harness, context and change safety** — [Track](tracks/frontier_06_agent_assurance_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
 - [~] **P1 Continuous assurance scorecard and frontier certification** — [Track](tracks/frontier_07_observability_certification_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`, `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`, `frontier_05_release_supplychain_20261113`, `frontier_06_agent_assurance_20261113`.
 
@@ -226,6 +226,8 @@ unpassed external or hosted gate complete:
 - [~] **Grype** — [Track](tracks/grype_rollout_20261120/index.md); source/receipts received, consumer release qualification separate.
 ## Work-package delivery increment
 
+- [~] **Work-package delivery and deterministic context** — [Track](tracks/work-packages-20261210/index.md).
+
 The [work-package context contract](tracks/work-packages-20261210/index.md)
 groups policy, deterministic validation, scoped context and the rare-venomics
 consumer pilot under one acceptance boundary. Its plan records executed checks
@@ -235,4 +237,4 @@ and outstanding receiving outcomes; it does not replace other track statuses.
 
 - [~] **Agentic template and publication consolidation** — [Track](tracks/template_consolidation_20261212/index.md). Source PR reception precedes import; obsolete donor security drafts transfer their open requirements under the owner’s explicit authorization.
 
-- [ ] **Consolidated starter maintenance** — [Track](tracks/template_maintenance_20261213/index.md). Inherited measured local-test acceleration and supported dependency follow-ups remain open after source migration.
+- [~] **Consolidated starter maintenance** — [Track](tracks/template_maintenance_20261213/index.md). Inherited measured local-test acceleration and supported dependency follow-ups remain open after source migration.
