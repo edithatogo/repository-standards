@@ -1,5 +1,4 @@
 import hashlib
-import os
 import sys
 import types
 import tempfile
@@ -42,7 +41,8 @@ class UvCanaryTests(unittest.TestCase):
                 root = Path(tmp)
                 checker = root / 'check.py'
                 checker.write_bytes(b'fixture checker')
-                view = root / 'view'; view.mkdir()
+                view = root / 'view'
+                view.mkdir()
                 for name, raw in snapshot['contents'].items():
                     (view / name).write_bytes(raw)
                 manifest = {'schema_version': 1, 'tree_sha': snapshot['tree_sha'], 'files': snapshot['files'],
@@ -83,7 +83,8 @@ class UvCanaryTests(unittest.TestCase):
 
     def test_control_failure_never_executes_tool_and_raw_errors_are_not_reported(self):
         expected = {'tree_sha': 'a' * 40, 'manifest_sha256': 'b' * 64, 'check_source_sha256': 'c' * 64}
-        controls = dict.fromkeys(uv.CONTROLS, True); controls['network_denied'] = False
+        controls = dict.fromkeys(uv.CONTROLS, True)
+        controls['network_denied'] = False
         with patch.object(uv, 'controls', return_value=controls), \
                 patch.object(uv, 'read_snapshot', return_value=({}, expected)), \
                 patch.object(uv, 'run_fixture') as execute:
@@ -94,8 +95,10 @@ class UvCanaryTests(unittest.TestCase):
         self.assertEqual(uv.safe_fixture_failure(uv.UvHold('private stdout')), 'fixture_execution_failed')
 
     def test_host_failure_retains_stage_and_known_code_only(self):
-        class ExternalError(ValueError): pass
-        class ProcessError(ValueError): pass
+        class ExternalError(ValueError):
+            pass
+        class ProcessError(ValueError):
+            pass
         fake = types.SimpleNamespace(source_binding=lambda *a, **kw: {uv.CHECKER: uv.sha((uv.ROOT / uv.CHECKER).read_bytes())},
                     ExternalCheckError=ExternalError, bounded_process=types.SimpleNamespace(ProcessError=ProcessError))
         with patch.dict(sys.modules, {'merge_conflict_external_check': fake}), \

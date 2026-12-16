@@ -4,7 +4,6 @@ No acquisition, hooks, PATH changes, repository enrollment, model code or writer
 Use a trusted checkout/interpreter; local digests do not authenticate their origin.
 """
 
-import argparse
 from contextlib import ExitStack
 import json
 import os
