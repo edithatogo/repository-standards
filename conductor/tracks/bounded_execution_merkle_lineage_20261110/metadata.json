@@ -3,8 +3,8 @@
   "type": "policy",
   "status": "in_progress",
   "created_at": "2026-11-10",
-  "updated_at": "2026-12-15",
-  "central_policy_implemented": false,
+  "updated_at": "2026-12-16",
+  "central_policy_implemented": true,
   "consumer_runtime_accepted": false,
   "automatic_rollout": false,
   "reference_consumers": [
@@ -14,7 +14,7 @@
     "edithatogo/innovate",
     "edithatogo/kairos"
   ],
-  "plan_tasks_completed": 0,
+  "plan_tasks_completed": 5,
   "plan_tasks_total": 5,
   "source_candidate_receipt": {
     "pull_request": 202,
@@ -26,5 +26,19 @@
       "scripts/lineage_manifest.py"
     ],
     "note": "Reconciled status from new to in_progress to match conductor/tracks.md ([~]) and merged synthetic source candidates; 0/5 full plan.md checklist items are complete and central policy / consumer runtime acceptance remain false."
-  }
+  },
+  "central_policy_artifacts": [
+    "docs/bounded-execution-merkle-lineage.md",
+    "schemas/two-tier-merkle-lineage-v1.schema.json",
+    "profiles/scientific-native.json",
+    "scripts/bounded_process.py",
+    "scripts/lineage_manifest.py",
+    "tests/test_bounded_process.py",
+    "tests/test_lineage_manifest.py",
+    "tests/test_bounded_execution_standard.py"
+  ],
+  "remaining_gates": [
+    "Downstream consumer runtime acceptance and hosted receipts in edithatogo/tobac, archive-govt-nz, voiage, innovate, and kairos remain separate and open",
+    "Cross-repository byte-encoding parity qualification beyond candidate algorithm sha256-merkle-candidate-v1 remains open"
+  ]
 }
