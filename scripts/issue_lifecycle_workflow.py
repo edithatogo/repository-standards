@@ -22,7 +22,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = 'edithatogo/repository-standards'
 REPOSITORY_ID = 1318044577
-QUALIFIED_PYTHON = (3, 15, 2)
+QUALIFIED_PYTHON = (3, 15, 3)
 MAX_EVENT_BYTES = 1024 * 1024
 MAX_CYCLE_SECONDS = 3000  # Retain five minutes within the 55-minute Actions job.
 OUTCOME_REASONS = {

@@ -36,7 +36,7 @@ class RecoveryPackageTests(unittest.TestCase):
             'schema_version': 1, 'scope': 'central_conflict_installation',
             'source_revision': '1' * 40, 'source_tree': '2' * 40,
             'installer_sha256': '3' * 64, 'files': {},
-            'runtime': {'python': {'implementation': 'cpython', 'version': '3.15.2',
+            'runtime': {'python': {'implementation': 'cpython', 'version': '3.15.3',
                                    'bytes': 1, 'sha256': '4' * 64},
                         'git': {'path': '/usr/bin/git', 'version': '2.56.1',
                                 'bytes': 1, 'sha256': '5' * 64}},

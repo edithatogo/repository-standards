@@ -341,8 +341,12 @@ class LoadProbeBoundaryTests(unittest.TestCase):
                        b'CapBnd:\t0000000000000000\nCapAmb:\t0000000000000000\n'
                        b'NoNewPrivs:\t1\nSeccomp:\t2\n')
         self.group = b'0::/\n'
-        self.mounts = {'/assets': os.ST_RDONLY,
-                       '/tmp': os.ST_NOEXEC | os.ST_NOSUID | os.ST_NODEV}
+        # This fixture represents a Linux container, including its mount flags.
+        self.linux = SimpleNamespace(ST_RDONLY=1, ST_NOSUID=2, ST_NODEV=4, ST_NOEXEC=8,
+                                     statvfs=lambda p: SimpleNamespace(f_flag=self.mounts[str(p)]),
+                                     getpid=lambda: self.pid)
+        self.mounts = {'/assets': self.linux.ST_RDONLY,
+                       '/tmp': self.linux.ST_NOEXEC | self.linux.ST_NOSUID | self.linux.ST_NODEV}
         self.pid = 1
 
     def observe(self):
@@ -350,8 +354,7 @@ class LoadProbeBoundaryTests(unittest.TestCase):
             return {'/proc/self/status': self.status, '/proc/self/cgroup': self.group}[str(path)]
 
         with patch.object(load_probe, '_read', side_effect=read), \
-                patch.object(load_probe.os, 'statvfs', side_effect=lambda p: SimpleNamespace(f_flag=self.mounts[str(p)])), \
-                patch.object(load_probe.os, 'getpid', return_value=self.pid):
+                patch.object(load_probe, 'os', self.linux):
             return load_probe._boundary_flags(Path('/assets'))
 
     def test_observed_mount_proc_and_namespace_controls_must_all_be_present(self):
@@ -375,10 +378,10 @@ class LoadProbeBoundaryTests(unittest.TestCase):
         self.mounts['/assets'] = 0
         self.assertIs(self.observe()['assets_readonly'], False)
         original = self.mounts['/tmp']
-        for removed in (os.ST_NOEXEC, os.ST_NOSUID, os.ST_NODEV):
+        for removed in (self.linux.ST_NOEXEC, self.linux.ST_NOSUID, self.linux.ST_NODEV):
             self.mounts['/tmp'] = original & ~removed
             self.assertIs(self.observe()['scratch_writable_noexec_nosuid_nodev'], False)
-        self.mounts['/tmp'] = original | os.ST_RDONLY
+        self.mounts['/tmp'] = original | self.linux.ST_RDONLY
         self.assertIs(self.observe()['scratch_writable_noexec_nosuid_nodev'], False)
 
 
