@@ -1,8 +1,6 @@
-import copy
 import hashlib
 import importlib.util
 from pathlib import Path
-import sys
 import unittest
 
 MODULE = Path(__file__).with_name("cargo_lock_sbom.py")

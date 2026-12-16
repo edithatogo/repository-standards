@@ -24,7 +24,8 @@ def test_generated_legacy_nhi_and_mutations():
         digits = "".join(str(rng.randrange(10)) for _ in range(3))
         values = [ALPHABET.index(c)+1 for c in letters] + [int(c) for c in digits]
         remainder = sum(x*y for x,y in zip(values,WEIGHTS)) % 11
-        if remainder == 0: continue
+        if remainder == 0:
+            continue
         check = 11 - remainder
         check = 0 if check == 10 else check
         candidate = letters + digits + str(check)

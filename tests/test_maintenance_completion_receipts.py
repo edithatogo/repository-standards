@@ -56,10 +56,13 @@ class ReceiptTests(unittest.TestCase):
         for scenario in ('disabled', 'unreceived', 'checked', 'stale_main'):
             with self.subTest(scenario=scenario):
                 p = ReceiptProvider()
-                if scenario == 'unreceived': p.pr['merged'] = False
-                if scenario == 'checked': p.issue['body'] = p.issue['body'].replace('[ ]', '[x]')
+                if scenario == 'unreceived':
+                    p.pr['merged'] = False
+                if scenario == 'checked':
+                    p.issue['body'] = p.issue['body'].replace('[ ]', '[x]')
                 report = p.run()
-                if scenario == 'stale_main': p.main = 'e' * 40
+                if scenario == 'stale_main':
+                    p.main = 'e' * 40
                 result = p.publish(report, enabled=scenario != 'disabled')
                 self.assertFalse(result['request_attempted'])
                 self.assertFalse(p.posts)
@@ -101,11 +104,16 @@ class ReceiptTests(unittest.TestCase):
             with self.subTest(scenario=scenario):
                 p = ReceiptProvider()
                 report = p.run()
-                if scenario == 'body': p.issue['body'] += '\nNew owner text'
-                elif scenario == 'timestamp': p.issue['updated_at'] += 'changed'
-                elif scenario == 'count': p.issue['comments'] = 1
-                elif scenario == 'overflow': p.issue['comments'] = 101
-                else: p.issue['state'] = 'closed'
+                if scenario == 'body':
+                    p.issue['body'] += '\nNew owner text'
+                elif scenario == 'timestamp':
+                    p.issue['updated_at'] += 'changed'
+                elif scenario == 'count':
+                    p.issue['comments'] = 1
+                elif scenario == 'overflow':
+                    p.issue['comments'] = 101
+                else:
+                    p.issue['state'] = 'closed'
                 self.assertTrue(p.publish(report)['outcome'].startswith('held'))
                 self.assertFalse(p.posts)
 
@@ -142,8 +150,10 @@ class ReceiptTests(unittest.TestCase):
             with self.subTest(scenario=scenario):
                 p = ReceiptProvider()
                 self.assertEqual(p.publish()['outcome'], 'receipt_recorded')
-                if scenario == 'actor': p.comments[0]['user']['id'] = 99
-                elif scenario == 'body': p.comments[0]['body'] += ' tampered'
+                if scenario == 'actor':
+                    p.comments[0]['user']['id'] = 99
+                elif scenario == 'body':
+                    p.comments[0]['body'] += ' tampered'
                 else:
                     p.comments.append(dict(p.comments[0], id=789))
                     p.issue['comments'] = 2

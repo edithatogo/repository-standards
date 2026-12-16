@@ -42,7 +42,8 @@ class DockerFixture:
         if args[:2] == ['image', 'inspect']:
             return json.dumps({'Id': self.image_id, 'RepoDigests': [external.IMAGE],
                                'Config': {'Env': ['PATH=/usr/bin', 'PYTHON_VERSION=3.15.2']}}).encode()
-        if args[0] == 'ps': return self.identifier.encode() if self.item else b''
+        if args[0] == 'ps':
+            return self.identifier.encode() if self.item else b''
         if args[0] == 'create':
             name = args[args.index('--name') + 1]
             owner = args[args.index('--label') + 1].split('=', 1)[1]
@@ -66,16 +67,20 @@ class DockerFixture:
                                         'Tmpfs': {'/tmp': 'rw,noexec,nosuid,nodev,size=16m,mode=1777'}},
                          'State': {'Status': 'created', 'Running': False, 'OOMKilled': False,
                                    'ExitCode': 0, 'Error': ''}, 'Mounts': mounts}
-            if self.mutation: self.mutation(self.item)
-            if self.lost_create: raise external.bounded_process.ProcessError('process_unavailable')
+            if self.mutation:
+                self.mutation(self.item)
+            if self.lost_create:
+                raise external.bounded_process.ProcessError('process_unavailable')
             return self.identifier.encode()
-        if args[0] == 'inspect': return json.dumps([self.item]).encode()
+        if args[0] == 'inspect':
+            return json.dumps([self.item]).encode()
         if args[0] == 'start':
             if self.item['Config']['Cmd'][-1] == '--deadline':
                 self.item['State'].update(Status='running', Running=True)
                 raise external.bounded_process.ProcessTimeout('process_timeout')
             self.item['State'].update(Status='exited', Running=False)
-            raw = (self.view / 'inputs.json').read_bytes(); manifest = json.loads(raw)
+            raw = (self.view / 'inputs.json').read_bytes()
+            manifest = json.loads(raw)
             contents = {name: (self.view / name).read_bytes() for name in DATA}
             return json.dumps({'schema_version': 1, 'tree_sha': manifest['tree_sha'],
                                'manifest_sha256': hashlib.sha256(raw).hexdigest(),
@@ -83,7 +88,8 @@ class DockerFixture:
                                'checks': probe.evaluate(contents),
                                'controls': {name: True for name in external.CONTROLS}}).encode()
         if args[0] == 'rm':
-            if self.cleanup_failure: raise external.bounded_process.ProcessError('process_unavailable')
+            if self.cleanup_failure:
+                raise external.bounded_process.ProcessError('process_unavailable')
             self.item = None
             return b''
         raise AssertionError('unexpected Docker command')
@@ -115,9 +121,11 @@ class ExternalCheckBoundaryTests(unittest.TestCase):
         tree, entries, read = fixture()
         variants = [(('f' * 40), entries), (tree, dict(entries, extra=('100644', 'blob', 'a' * 40)))]
         for mode in ['120000', '100755', '160000']:
-            altered = dict(entries); altered['state.json'] = (mode, 'blob', entries['state.json'][2])
+            altered = dict(entries)
+            altered['state.json'] = (mode, 'blob', entries['state.json'][2])
             variants.append((tree, altered))
-        altered = dict(entries); altered['state.json'] = ('100644', 'blob', 'b' * 40)
+        altered = dict(entries)
+        altered['state.json'] = ('100644', 'blob', 'b' * 40)
         variants.append((tree, altered))
         for selected_tree, inventory in variants:
             with self.subTest(tree=selected_tree, inventory=inventory):
@@ -166,20 +174,32 @@ class ExternalCheckBoundaryTests(unittest.TestCase):
         self.assertEqual(external.verify_report(report, expected), report['checks'])
         mutants = []
         for key in expected:
-            mutant = copy.deepcopy(report); mutant[key] = 'd' * len(expected[key]); mutants.append(mutant)
-        mutant = copy.deepcopy(report); mutant['controls'].pop(next(iter(external.CONTROLS))); mutants.append(mutant)
-        mutant = copy.deepcopy(report); mutant['controls'][external.CONTROLS[0]] = 1; mutants.append(mutant)
-        mutant = copy.deepcopy(report); mutant['checks']['unselected'] = True; mutants.append(mutant)
-        mutant = copy.deepcopy(report); mutant['write_authorized'] = True; mutants.append(mutant)
+            mutant = copy.deepcopy(report)
+            mutant[key] = 'd' * len(expected[key])
+            mutants.append(mutant)
+        mutant = copy.deepcopy(report)
+        mutant['controls'].pop(next(iter(external.CONTROLS)))
+        mutants.append(mutant)
+        mutant = copy.deepcopy(report)
+        mutant['controls'][external.CONTROLS[0]] = 1
+        mutants.append(mutant)
+        mutant = copy.deepcopy(report)
+        mutant['checks']['unselected'] = True
+        mutants.append(mutant)
+        mutant = copy.deepcopy(report)
+        mutant['write_authorized'] = True
+        mutants.append(mutant)
         for mutant in mutants:
             with self.subTest(mutant=mutant):
-                with self.assertRaises(external.ExternalCheckError): external.verify_report(mutant, expected)
+                with self.assertRaises(external.ExternalCheckError):
+                    external.verify_report(mutant, expected)
 
     def test_zero_exit_is_not_a_check_receipt_and_payload_errors_are_not_echoed(self):
         for raw in [b'', b'{}', b'{"schema_version":1,"schema_version":1}',
                     b'invented private provider output']:
             with self.subTest(raw=raw):
-                with self.assertRaises(external.ExternalCheckError) as error: external.decode_report(raw)
+                with self.assertRaises(external.ExternalCheckError) as error:
+                    external.decode_report(raw)
                 self.assertNotIn('invented private', str(error.exception))
 
     def test_cleanup_recovery_requires_matching_owner_before_deletion(self):
@@ -187,7 +207,8 @@ class ExternalCheckBoundaryTests(unittest.TestCase):
         identifier = 'd' * 64
         def command(args, **_):
             calls.append(args)
-            if args[0] == 'ps': return identifier.encode()
+            if args[0] == 'ps':
+                return identifier.encode()
             if args[0] == 'inspect':
                 return json.dumps([{'Id': identifier, 'Name': '/merge-check-fixed',
                                     'Config': {'Labels': {external.OWNER_LABEL: 'foreign'}}}]).encode()
@@ -258,11 +279,13 @@ class ExternalCheckBoundaryTests(unittest.TestCase):
         checker = Path(probe.__file__).read_bytes()
         sources = {'scripts/merge_conflict_external_probe.py': hashlib.sha256(checker).hexdigest()}
         def installed(revision, *, verifier):
-            for _ in range(2): self.assertTrue(all(verifier(*fixture()).values()))
+            for _ in range(2):
+                self.assertTrue(all(verifier(*fixture()).values()))
             return {'passed': True, 'source_revision': revision, 'installed_form_verified': True,
                     'installation_released': True, 'checks': {str(n): True for n in range(24)}}
         def execution(snapshot, _checker, **kwargs):
-            if kwargs.get('deadline'): return {'deadline_cutoff_observed': True}
+            if kwargs.get('deadline'):
+                return {'deadline_cutoff_observed': True}
             return {'checks': probe.evaluate(snapshot['contents'])}
         with mock.patch.object(external, 'source_binding', return_value=sources), \
                 mock.patch.object(external.canary, 'run_installed_canary', side_effect=installed), \

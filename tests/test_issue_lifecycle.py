@@ -159,11 +159,16 @@ class IntakeTests(unittest.TestCase):
         for case in ("repo", "pr", "private", "oversize", "closed"):
             with self.subTest(case=case):
                 p = IssueProvider()
-                if case == "repo": p.repo["id"] += 1
-                elif case == "pr": p.issue["pull_request"] = {}
-                elif case == "private": p.repo["private"] = True
-                elif case == "oversize": p.issue["body"] = "x" * 131073
-                else: p.issue["state"] = "closed"
+                if case == "repo":
+                    p.repo["id"] += 1
+                elif case == "pr":
+                    p.issue["pull_request"] = {}
+                elif case == "private":
+                    p.repo["private"] = True
+                elif case == "oversize":
+                    p.issue["body"] = "x" * 131073
+                else:
+                    p.issue["state"] = "closed"
                 with self.assertRaises(LifecycleError):
                     assess(p.snapshot(), proposal(), POLICY, SOURCE)
 

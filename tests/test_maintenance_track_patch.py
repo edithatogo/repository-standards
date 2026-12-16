@@ -66,18 +66,28 @@ class TrackPatchTests(unittest.TestCase):
                 text = TEXT
                 task = report['criteria'][0]
                 change = task['track_change']
-                if mode == 'digest': change['body_sha256'] = 'c' * 64
-                elif mode == 'revision': report['revision'] = 'd' * 40
-                elif mode == 'path': change['path'] = 'AGENTS.md'
-                elif mode == 'after': change['after'] += ' forged'
-                elif mode == 'before': change['before'] = '- [ ] unrelated'
-                elif mode == 'identity': task['issue'] = 42
-                elif mode == 'run': task['evidence_run_ids'] = []
+                if mode == 'digest':
+                    change['body_sha256'] = 'c' * 64
+                elif mode == 'revision':
+                    report['revision'] = 'd' * 40
+                elif mode == 'path':
+                    change['path'] = 'AGENTS.md'
+                elif mode == 'after':
+                    change['after'] += ' forged'
+                elif mode == 'before':
+                    change['before'] = '- [ ] unrelated'
+                elif mode == 'identity':
+                    task['issue'] = 42
+                elif mode == 'run':
+                    task['evidence_run_ids'] = []
                 elif mode == 'duplicate':
                     text += '- [ ] Receive reviewed source.\n'
-                    for row in report['criteria']: row['track_change']['body_sha256'] = digest(text)
-                elif mode == 'incomplete': report['observation_complete'] = False
-                else: report['write_authorized'] = True
+                    for row in report['criteria']:
+                        row['track_change']['body_sha256'] = digest(text)
+                elif mode == 'incomplete':
+                    report['observation_complete'] = False
+                else:
+                    report['write_authorized'] = True
                 result = build_track_patch(report, TASKS, text, REVISION)
                 self.assertEqual(result['status'], 'held')
                 self.assertNotIn('patch', result)

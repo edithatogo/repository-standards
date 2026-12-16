@@ -10,10 +10,9 @@ import zipfile
 
 import yaml
 
-import inventory_coverage as coverage
 import inventory_coverage_receipt as receipt
 from attested_evidence import AttestationError
-from test_inventory_interval_history import BOUNDS, observation, failure
+from test_inventory_interval_history import observation, failure
 
 
 ROOT = Path(__file__).resolve().parents[1]
