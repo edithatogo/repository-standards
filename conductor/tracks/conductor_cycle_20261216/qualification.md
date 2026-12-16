@@ -388,3 +388,134 @@ or the pinned Conductor installation. The Qodo Code Review GitHub App remains
 installed, and its configuration page requires GitHub administrator
 reauthentication before removal. Removal is therefore pending and is not
 claimed by this source receipt. Qodana is a separate JetBrains integration.
+
+### Commissioning diagnostics follow-up
+
+The 16 December workflow-effectiveness audit found no active caller of the
+reusable execution cycle. With no opt-in, its condition would skip the whole
+job. The existing Conductor validation successes did not establish a configured
+runner or an executed work package.
+The owner's instruction to implement the audit recommendations authorizes this
+follow-up in the existing cycle track. It does not close the actual-model,
+persistent-runner or issue receiving gates.
+
+The candidate based on `73b73f60736d8dc5966861c3bc1fe3ff29167d60` adds a manual
+**Conductor execution cycle** caller, with `plan` as its default and the same
+received commit for its workflow and tooling. A hosted settings check reports
+missing opt-in or persistent paths before selecting a dedicated runner. The
+runner wrapper reports fixed stage/reason codes without publishing private
+configuration, paths or model output. It retains `os.execv` replacement for
+cancellation and the existing controller's durable state and package budgets.
+It adds no scheduler, writer credential, model override or enabled profile.
+
+New behavioral regressions initially failed against the received source. The
+17 workflow-boundary tests then passed under qualified Python 3.15.2, covering
+disabled requests, absent settings, malformed private input, non-disclosure,
+settings-only limitations and controller process replacement. The broader
+Conductor suite passed all 172 tests in 87.650 seconds. The changed-file agent
+preflight passed for all eight candidate files, including workflow hygiene,
+pin integrity, Conductor coherence and source checks. Complete policy
+qualification, independent review and hosted reception remain pending for this
+candidate; this record does not pre-accept those gates.
+
+A fresh configured Codex `0.172.0-alpha.2` probe at 13:02 UTC on 16 December used
+the existing configuration and a read-only sandbox, requesting only `READY`
+with no tools or file changes. It exited 1 after 7.343 seconds before inference:
+`failed to initialize in-process app-server client: Read-only file system`.
+The 1,000-byte diagnostic log has SHA-256
+`37e3e25368eb03897ddfe61ed55d0d259df97eab408a1a0205b0520d382023f9`.
+No configuration, authentication, provider, model selection or execution budget
+was altered. This is a local runtime startup failure, not a GitHub runner test
+or a completed agent task. Phase 5 and the issue execution/closure gates remain
+open.
+
+#### Independent review correction
+
+Independent review of candidate `9f0db7f20298cf1073faab1ca6f84cd40be7427b`
+identified that Actions prints declared step environment values before the
+wrapper executes. Fixed Python diagnostics alone therefore did not prevent
+absolute checkout/state paths appearing in the job log. The follow-up passes
+only path-presence booleans to the hosted job and reads actual native paths
+from the qualified runner service's inherited environment. Public repository
+path variables now declare presence only; their values no longer select the
+executed checkout. The service configuration is authoritative, the relative
+dispatch selector is public, and the existing exact source, branch, contract
+and private-state bindings remain in force. No secret or digest dependency was
+introduced.
+
+The hosted preflight also now explicitly rejects non-default-branch and
+unsupported-event requests instead of skipping the whole job. Nineteen
+workflow tests first reproduced seven failing regressions against the initial
+candidate. After correction, those nineteen tests and four existing source,
+branch, contract and state-location mismatch regressions passed: 23 tests in
+3.303 seconds under qualified Python 3.15.2. Independent re-review and integrated
+policy/hosted reception still determine acceptance of this follow-up.
+
+#### Hosted code-scanning correction
+
+At PR #548 head `0b91083ca8f3f32e10c3eb4622e290ab50c716bd`, the CodeQL
+aggregate check identified
+[alert 107](https://github.com/edithatogo/repository-standards/security/code-scanning/107)
+and [alert 108](https://github.com/edithatogo/repository-standards/security/code-scanning/108)
+for input-selected executable tooling in the reusable cycle. The preceding
+40-character syntax check established immutability of the selector, not trust
+in its selected source. Successful language analysis jobs did not constitute
+security acceptance while the aggregate findings remained open.
+
+The correction binds both checkouts and the runtime's expected tooling commit
+to GitHub's authoritative `job.workflow_sha`. An inline guard, before either
+checkout, requires the canonical repository and reusable file path from
+`job.workflow_repository` and `job.workflow_file_path`, a full commit SHA and
+exact equality of the caller's `standards-ref` assertion. It also rejects
+unsupported events, non-default branches and forks before any repository code
+executes. It uses isolated standard-library Python and fixed error reasons.
+Private runner service paths, controller source/state bindings and read-only
+permissions remain unchanged.
+
+The [GitHub job-context contract](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context)
+identifies the reusable definition independently of the caller's `github.*`
+context and explicitly documents this source-checkout pattern. These identity
+fields are not available on GitHub Enterprise Server; missing identity fails
+closed. Identity proves the selected workflow revision, not review or receipt
+into main. Consumer pins and receiving acceptance retain their existing owners.
+
+The new regressions first failed against the preceding guards. After the
+correction all 25 workflow-boundary tests passed in 2.468 seconds under qualified
+Python 3.15.2, including execution of both inline guards with benign source and
+caller metadata. The tests verify mismatched or absent identity, wrong source
+repository/path, invalid inputs and unsupported callers, alongside the existing
+privacy, source/state and process-replacement controls. They do not execute a
+model or establish live reusable-context availability. Independent read-only
+review found no material issue and separately passed the same 25 tests in
+2.561 seconds. The changed-file preflight passed all five categories in
+13.5746 seconds, including workflow hygiene and Conductor coherence. A fresh
+hosted CodeQL aggregate result and receiving acceptance remain pending.
+
+#### Explicit reusable-ref contract
+
+A follow-up review of the security comment on
+[PR #548](https://github.com/edithatogo/repository-standards/pull/548) identified
+a remaining contract gap at `0a44aa8f503d3d4a3bc8371cc9634ca80fa15927`.
+Resolved source identity was bound correctly, but it did not require callers
+to select the reusable workflow using the prescribed immutable ref.
+
+The correction reads authoritative `job.workflow_ref` before either checkout.
+It accepts only the canonical reusable path at the full `job.workflow_sha`,
+with one explicit exception for the central local call. The canonical
+`refs/heads/main` workflow ref is accepted only when the caller repository is
+`edithatogo/repository-standards`, the caller ref is `refs/heads/main`, and
+`github.sha` equals the reusable job's SHA. Missing refs, bare paths, incomplete
+`@` selectors, other branches, tags and abbreviated or mismatched SHAs are
+rejected. Checkouts and the runtime expected source still use
+`job.workflow_sha`; no input chooses executable tooling.
+
+Regression source covers pinned consumers with independent repository commits,
+the accepted central local call, malformed and mutable workflow selectors,
+and missing or mismatched caller identity for the central exception. The
+executor was offline while this bounded correction was prepared through GitHub
+Git-object tools. These new tests and a fresh local preflight have not been
+executed; the earlier 25-test passes above apply to the preceding source only.
+Independent source review, native test execution, the CodeQL aggregate,
+live platform-context verification and receiving acceptance remain required.
+No branch was updated by the source producer, and no operational qualification
+flag or permission was changed.

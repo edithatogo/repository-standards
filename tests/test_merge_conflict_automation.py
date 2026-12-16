@@ -17,11 +17,13 @@ class AutomationTests(unittest.TestCase):
     def load(self, name):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
-    def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40):
+    def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40,
+                               workflow_names=('Quality', 'Pull request integration plan')):
         # Keep the existing observer routes without direct PR execution events.
         self.assertEqual(set(workflow['on']),
                          {'push', 'workflow_run', 'workflow_dispatch', 'schedule'})
-        expected_workflows = ['Policy gate', 'Pull request integration plan'] if central else ['*']
+        expected_workflows = (['Policy gate', 'Pull request integration plan']
+                              if central else list(workflow_names))
         self.assertEqual(workflow['on']['workflow_run'],
                          {'workflows': expected_workflows, 'types': ['completed']})
         self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
@@ -109,7 +111,7 @@ class AutomationTests(unittest.TestCase):
         self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)
 
     def test_consumer_pin_binds_workflow_and_source_without_secrets_or_pr_checkout(self):
-        content = render('a' * 40, 'main')
+        content = render('a' * 40, 'main', ['Quality', 'Pull request integration plan'])
         workflow = yaml.load(content, Loader=yaml.BaseLoader)
         self.assert_observer_caller(workflow)
         job = workflow['jobs']['reconcile']
@@ -124,7 +126,27 @@ class AutomationTests(unittest.TestCase):
     def test_consumer_rejects_mutable_pin_and_yaml_branch_injection(self):
         for revision, branch in (('main', 'main'), ('a' * 40, "main']\npermissions: write-all")):
             with self.assertRaises(ControllerError):
-                render(revision, branch)
+                render(revision, branch, ['Quality'])
+
+    def test_consumer_requires_bounded_explicit_upstream_workflow_names(self):
+        invalid = (None, [], 'Quality', ['*'], ['CI*'], ['CI?'], ['CI[12]'],
+                   ['Quality', 'Quality'], [''], [' Quality'], ['Quality '],
+                   ['CI\npermissions: write-all'], ['${{ github.workflow }}'],
+                   ['Merge conflict reconciliation'], ['Estate merge conflict reconciliation'],
+                   ['Reusable merge conflict reconciliation'], [None], ['x' * 101],
+                   ['CI ' + str(i) for i in range(9)])
+        for names in invalid:
+            with self.subTest(names=names), self.assertRaises(ControllerError):
+                render('a' * 40, 'main', names)
+
+    def test_workflow_names_are_yaml_data_and_do_not_replace_other_fields(self):
+        names = ['Checks: "unit"', 'DEFAULT_BRANCH', 'REVISION']
+        content = render('a' * 40, 'release/main', names)
+        workflow = yaml.load(content, Loader=yaml.BaseLoader)
+        self.assert_observer_caller(workflow, workflow_names=names)
+        self.assertEqual(workflow['on']['push']['branches'], ['release/main'])
+        self.assertEqual(workflow['concurrency'],
+                         {'group': 'merge-conflict-reconciliation', 'cancel-in-progress': 'false'})
 
     def test_reusable_source_checkout_is_central_and_token_is_read_only(self):
         workflow = self.load('reusable-merge-conflict-reconcile.yml')
@@ -145,15 +167,15 @@ class AutomationTests(unittest.TestCase):
 
     def test_caller_boundary_guard_rejects_privilege_or_source_mutations(self):
         for central, source in ((True, self.load('merge-conflict-reconcile.yml')),
-                                (False, yaml.load(render('a' * 40, 'main'), Loader=yaml.BaseLoader))):
+                                (False, yaml.load(render('a' * 40, 'main',
+                                    ['Quality', 'Pull request integration plan']), Loader=yaml.BaseLoader))):
             mutants = []
             workflow = deepcopy(source)
             workflow['on']['workflow_run']['types'] = ['requested', 'completed']
             mutants.append(workflow)
-            if central:
-                workflow = deepcopy(source)
-                workflow['on']['workflow_run']['workflows'] = ['*']
-                mutants.append(workflow)
+            workflow = deepcopy(source)
+            workflow['on']['workflow_run']['workflows'] = ['*']
+            mutants.append(workflow)
             for event in ('pull_request', 'pull_request_target'):
                 workflow = deepcopy(source)
                 workflow['on'][event] = {'types': ['opened', 'synchronize']}

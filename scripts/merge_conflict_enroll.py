@@ -4,25 +4,37 @@ import argparse
 import json
 import re
 from pathlib import Path
+from string import Template
 
 from merge_conflict_controller import ControllerError, require_sha
 
 
-def render(revision, default_branch):
+OBSERVER_NAMES = frozenset({'Merge conflict reconciliation', 'Estate merge conflict reconciliation',
+                            'Reusable merge conflict reconciliation'})
+
+
+def render(revision, default_branch, workflow_names):
     require_sha(revision)
     if (type(default_branch) is not str or not re.fullmatch(r'[A-Za-z0-9_./-]{1,200}', default_branch)
             or any(part in ('', '.', '..') for part in default_branch.split('/'))):
         raise ControllerError('invalid_default_branch')
+    if (type(workflow_names) not in (list, tuple) or not 1 <= len(workflow_names) <= 8
+            or any(type(name) is not str or not 1 <= len(name) <= 100
+                   or name != name.strip() or any(ord(char) < 32 for char in name)
+                   or any(char in name for char in '*?[]') or '${{' in name
+                   or name in OBSERVER_NAMES for name in workflow_names)
+            or len(set(workflow_names)) != len(workflow_names)):
+        raise ControllerError('invalid_upstream_workflows')
     # The source pin is repeated deliberately: the reusable workflow and the
     # checked-out central implementation must be the same reviewed revision.
-    return '''name: Merge conflict reconciliation
+    return Template('''name: Merge conflict reconciliation
 
 on:
   # Direct PR events do not execute here; completed CI wakes the trusted observer.
   push:
-    branches: [DEFAULT_BRANCH]
+    branches: [$DEFAULT_BRANCH]
   workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
-    workflows: ['*']
+    workflows: $UPSTREAM_WORKFLOWS
     types: [completed]
   workflow_dispatch:
   schedule:
@@ -43,19 +55,22 @@ jobs:
       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
-    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@REVISION
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@$REVISION
     with:
-      standards_revision: REVISION
-'''.replace('DEFAULT_BRANCH', json.dumps(default_branch)).replace('REVISION', revision)
+      standards_revision: $REVISION
+''').substitute(DEFAULT_BRANCH=json.dumps(default_branch), REVISION=revision,
+               UPSTREAM_WORKFLOWS=json.dumps(list(workflow_names)))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--revision', required=True)
     parser.add_argument('--default-branch', required=True)
+    parser.add_argument('--workflow-name', action='append', required=True,
+                        help='Exact consumer CI workflow name; repeat for up to eight upstream workflows')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
-    output = render(args.revision, args.default_branch)
+    output = render(args.revision, args.default_branch, args.workflow_name)
     with args.output.open('x', encoding='utf-8') as stream:
         stream.write(output)
     return 0

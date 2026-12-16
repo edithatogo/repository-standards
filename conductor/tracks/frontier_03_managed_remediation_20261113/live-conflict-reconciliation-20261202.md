@@ -2,6 +2,23 @@
 
 ## Scope and ownership
 
+### 16 December 2026 — bounded observer wakeups
+
+The workflow-effectiveness audit found that the received central caller already
+limits completion wakeups, while the enrollment renderer still emitted a
+wildcard. That mismatch could recreate excessive observer runs in each newly
+enrolled consumer. This increment requires one to eight exact consumer CI
+workflow names, rejects wildcard/duplicate/self subscriptions, and preserves
+the immutable implementation pin, read-only token, serial reconciliation and
+daily/manual catch-up. Direct PR execution events remain absent.
+
+The renderer and workflow-boundary tests passed on canonical Python 3.15.2;
+the new cases failed against the previous renderer. Hosted receiving checks and
+actual subsequent consumer run volume remain separate evidence. This correction
+does not qualify a model, publish a repair, supply missing runners or expand
+credential visibility. Consumer delivery is tracked separately in each receiving
+repository; an unpublished patch is not counted as estate deployment.
+
 The current user instruction expands F03 from supplied offline targets to a
 central periodic conflict census and per-repository event detection, with
 deterministic-first preparation, bounded recursion and rollout ordered by
