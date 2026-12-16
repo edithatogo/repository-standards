@@ -1,0 +1,156 @@
+name: Stale branch audit
+
+on:
+  schedule:
+    - cron: '19 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (set false on main to prune merged or ephemeral stale branches)'
+        type: boolean
+        default: true
+      max_age_days:
+        description: 'Minimum branch age in days before pruning eligibility'
+        type: string
+        default: '30'
+  pull_request:
+    paths:
+      - '.github/workflows/stale-branch-audit.yml'
+      - 'scripts/stale_branch_audit.py'
+      - 'tests/test_stale_branch_audit.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stale-branch-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+
+      - name: Run stale branch audit unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts:tests python -W error -m unittest discover -s tests -p test_stale_branch_audit.py -v
+
+  audit:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+
+      - name: Run read-only stale branch audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          MAX_AGE_DAYS: ${{ inputs.max_age_days || '30' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B scripts/stale_branch_audit.py \
+            --repo "$TARGET_REPO" \
+            --max-age-days "$MAX_AGE_DAYS" \
+            --json-out "$RUNNER_TEMP/stale-branch-audit.json" \
+            --markdown-out "$RUNNER_TEMP/stale-branch-audit.md"
+          cat "$RUNNER_TEMP/stale-branch-audit.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload stale branch audit report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stale-branch-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stale-branch-audit.json
+            ${{ runner.temp }}/stale-branch-audit.md
+          retention-days: 14
+          if-no-files-found: error
+
+  prune:
+    needs: audit
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.dry_run == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+
+      - name: Prune merged or ephemeral stale branches
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          MAX_AGE_DAYS: ${{ inputs.max_age_days || '30' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B scripts/stale_branch_audit.py \
+            --repo "$TARGET_REPO" \
+            --max-age-days "$MAX_AGE_DAYS" \
+            --prune \
+            --json-out "$RUNNER_TEMP/stale-branch-prune.json" \
+            --markdown-out "$RUNNER_TEMP/stale-branch-prune.md"
+          cat "$RUNNER_TEMP/stale-branch-prune.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload stale branch prune report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stale-branch-prune-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stale-branch-prune.json
+            ${{ runner.temp }}/stale-branch-prune.md
+          retention-days: 14
+          if-no-files-found: error
