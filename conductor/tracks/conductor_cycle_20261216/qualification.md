@@ -450,3 +450,43 @@ candidate. After correction, those nineteen tests and four existing source,
 branch, contract and state-location mismatch regressions passed: 23 tests in
 3.303 seconds under qualified Python 3.15.2. Independent re-review and integrated
 policy/hosted reception still determine acceptance of this follow-up.
+
+#### Hosted code-scanning correction
+
+At PR #548 head `0b91083ca8f3f32e10c3eb4622e290ab50c716bd`, the CodeQL
+aggregate check identified
+[alert 107](https://github.com/edithatogo/repository-standards/security/code-scanning/107)
+and [alert 108](https://github.com/edithatogo/repository-standards/security/code-scanning/108)
+for input-selected executable tooling in the reusable cycle. The preceding
+40-character syntax check established immutability of the selector, not trust
+in its selected source. Successful language analysis jobs did not constitute
+security acceptance while the aggregate findings remained open.
+
+The correction binds both checkouts and the runtime's expected tooling commit
+to GitHub's authoritative `job.workflow_sha`. An inline guard, before either
+checkout, requires the canonical repository and reusable file path from
+`job.workflow_repository` and `job.workflow_file_path`, a full commit SHA and
+exact equality of the caller's `standards-ref` assertion. It also rejects
+unsupported events, non-default branches and forks before any repository code
+executes. It uses isolated standard-library Python and fixed error reasons.
+Private runner service paths, controller source/state bindings and read-only
+permissions remain unchanged.
+
+The [GitHub job-context contract](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context)
+identifies the reusable definition independently of the caller's `github.*`
+context and explicitly documents this source-checkout pattern. These identity
+fields are not available on GitHub Enterprise Server; missing identity fails
+closed. Identity proves the selected workflow revision, not review or receipt
+into main. Consumer pins and receiving acceptance retain their existing owners.
+
+The new regressions first failed against the preceding guards. After the
+correction all 25 workflow-boundary tests passed in 2.468 seconds under qualified
+Python 3.15.2, including execution of both inline guards with benign source and
+caller metadata. The tests verify mismatched or absent identity, wrong source
+repository/path, invalid inputs and unsupported callers, alongside the existing
+privacy, source/state and process-replacement controls. They do not execute a
+model or establish live reusable-context availability. Independent read-only
+review found no material issue and separately passed the same 25 tests in
+2.561 seconds. The changed-file preflight passed all five categories in
+13.5746 seconds, including workflow hygiene and Conductor coherence. A fresh
+hosted CodeQL aggregate result and receiving acceptance remain pending.

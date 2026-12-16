@@ -155,10 +155,28 @@ trusted default-branch manual or scheduled callers. It requires a dedicated
 runner labelled `self-hosted`, `linux`, `conductor-cycle`. The
 [central manual caller](../.github/workflows/conductor-cycle.yml) is available as
 **Conductor execution cycle** and defaults to `plan`. Its local workflow call
-and tooling selector use the same received commit. It does not enroll a consumer
-or add a schedule. The
+and `standards-ref` assertion use the same event commit. Only the default branch
+is accepted. It does not enroll a consumer or add a schedule. The
 [caller example](../examples/conductor-cycle/caller.yml) is manual only. Replace
-both tooling references with the same reviewed received commit before adoption.
+its workflow pin and `standards-ref` assertion with the same reviewed received
+commit before adoption.
+
+Before either checkout, an inline guard checks the caller event, default branch
+and non-fork status, then verifies the canonical reusable workflow repository,
+file path and immutable commit using GitHub's
+[`job.workflow_*` identity](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context).
+Both checkouts and the runtime's expected tooling commit use `job.workflow_sha`.
+The supplied `standards-ref` must equal that commit; it cannot select different
+executable source. These fields identify the reusable definition even when
+`github.*` identifies another calling repository. They are available on
+GitHub.com, not GitHub Enterprise Server. Missing identity fails closed without
+a fallback to the input or a moving branch.
+
+This binding establishes which workflow revision defines the job. It does not
+prove that the revision was reviewed or received into main: consumer adoption
+still requires the reviewed received pin and the existing receiving gates.
+The inline guard emits a fixed failure reason before any repository script
+runs; it does not claim runner, model or receiving qualification.
 
 | Repository variable | Public commissioning declaration |
 | --- | --- |
@@ -189,9 +207,9 @@ service-selected checkout; put no private information in this input.
 
 An explicit dispatch first checks the declared settings on a hosted runner. A
 missing opt-in or persistent path fails that job with a fixed reason before
-selecting a self-hosted runner. A non-default-branch or unsupported event is also
-rejected explicitly by this unprivileged check. `settings_checked` means the
-presence declarations and public inputs passed;
+selecting a self-hosted runner. A non-default-branch or unsupported event has
+already been rejected by the inline guard before checkout. `settings_checked`
+means the presence declarations and public inputs passed;
 it does not establish that the runner exists, is online, can access the declared
 paths or can execute the configured model. A configured but unavailable runner
 can still leave the subsequent job queued. Inspect runner availability before
@@ -214,6 +232,9 @@ assert model execution, consumer runner qualification or receiving acceptance.
 
 | Preflight reason | Required correction |
 | --- | --- |
+| `untrusted_caller` | Use a manual or scheduled default-branch call from a non-fork repository. |
+| `unqualified_workflow_identity` | Use the canonical reusable workflow on GitHub.com with its complete authoritative job identity. |
+| `standards_ref_mismatch` | Make the caller's assertion match its reviewed immutable reusable-workflow pin. |
 | `cycle_not_enabled` | Finish runner and consumer commissioning before setting `CONDUCTOR_CYCLE_ENABLED=true`. |
 | `missing_checkout_declaration` / `missing_state_declaration` | Set the corresponding nonempty public repository declaration after provisioning its service path. |
 | `missing_checkout_root` / `missing_state_root` | Set the actual persistent path in the dedicated runner service's inherited environment. |
