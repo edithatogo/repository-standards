@@ -1,0 +1,288 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "41 3 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detect-changes:
+    name: Detect CodeQL scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      actions: ${{ steps.scope.outputs.actions }}
+      python: ${{ steps.scope.outputs.python }}
+      javascript_typescript: ${{ steps.scope.outputs.javascript_typescript }}
+      rust: ${{ steps.scope.outputs.rust }}
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detect changed language scopes
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          from __future__ import annotations
+
+          import os
+          import re
+          import subprocess
+          import sys
+
+          ACTIONS_RE = re.compile(r"^\.github/(workflows|actions)/")
+          PYTHON_RE = re.compile(
+              r"\.py$|^pyproject\.toml$|^requirements.*\.txt$|^(scripts|tests)/|^\.github/workflows/codeql\.yml$"
+          )
+          JS_TS_RE = re.compile(
+              r"\.(js|jsx|ts|tsx|mjs|cjs)$|package(-lock)?\.json$"
+          )
+          RUST_RE = re.compile(r"\.rs$|Cargo\.(toml|lock)$")
+          ZERO_SHA = "0" * 40
+
+          event = os.environ.get("EVENT_NAME", "")
+          base_sha = os.environ.get("BASE_SHA", "").strip()
+          head_sha = os.environ.get("HEAD_SHA", "").strip()
+          push_before = os.environ.get("PUSH_BEFORE", "").strip()
+          push_after = os.environ.get("PUSH_AFTER", "").strip()
+
+          def classify(files: list[str]) -> dict[str, bool]:
+              return {
+                  "actions": any(ACTIONS_RE.search(path) for path in files),
+                  "python": any(PYTHON_RE.search(path) for path in files),
+                  "javascript_typescript": any(JS_TS_RE.search(path) for path in files),
+                  "rust": any(RUST_RE.search(path) for path in files),
+              }
+
+          def commit_exists(rev: str) -> bool:
+              if not rev or rev == ZERO_SHA:
+                  return False
+              proc = subprocess.run(
+                  ["git", "cat-file", "-e", f"{rev}^{{commit}}"],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              return proc.returncode == 0
+
+          def diff_files(rev_a: str, rev_b: str) -> list[str] | None:
+              proc = subprocess.run(
+                  ["git", "diff", "--name-only", rev_a, rev_b],
+                  capture_output=True,
+                  text=True,
+                  check=False,
+              )
+              if proc.returncode != 0:
+                  return None
+              return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+          if event in ("schedule", "workflow_dispatch"):
+              result = {
+                  "actions": True,
+                  "python": True,
+                  "javascript_typescript": True,
+                  "rust": True,
+              }
+          elif event == "push":
+              target_after = push_after or "HEAD"
+              changed = (
+                  diff_files(push_before, target_after)
+                  if (commit_exists(push_before) and commit_exists(target_after))
+                  else None
+              )
+              if changed is None:
+                  print(
+                      "Warning: push range unavailable or unresolvable; failing closed for all languages.",
+                      file=sys.stderr,
+                  )
+                  result = {
+                      "actions": True,
+                      "python": True,
+                      "javascript_typescript": True,
+                      "rust": True,
+                  }
+              else:
+                  detected = classify(changed)
+                  result = {
+                      "actions": True,
+                      "python": True,
+                      "javascript_typescript": bool(detected["javascript_typescript"]),
+                      "rust": bool(detected["rust"]),
+                  }
+          elif event == "pull_request":
+              changed = diff_files(base_sha, head_sha) if (base_sha and head_sha) else None
+              if changed is None:
+                  print(
+                      "Warning: git diff failed; failing closed for actions and python.",
+                      file=sys.stderr,
+                  )
+                  result = {
+                      "actions": True,
+                      "python": True,
+                      "javascript_typescript": False,
+                      "rust": False,
+                  }
+              else:
+                  result = classify(changed)
+          else:
+              result = {
+                  "actions": True,
+                  "python": True,
+                  "javascript_typescript": False,
+                  "rust": False,
+              }
+
+          output_path = os.environ["GITHUB_OUTPUT"]
+          with open(output_path, "a", encoding="utf-8") as fh:
+              for key in ("actions", "python", "javascript_typescript", "rust"):
+                  value = "true" if result[key] else "false"
+                  fh.write(f"{key}={value}\n")
+                  print(f"codeql_scope.{key}={value}")
+          PY
+
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    needs: detect-changes
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python]
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Fail closed if scope detection failed
+        if: ${{ needs.detect-changes.result != 'success' || (needs.detect-changes.outputs[matrix.language] != 'true' && needs.detect-changes.outputs[matrix.language] != 'false') }}
+        env:
+          DETECT_RESULT: ${{ needs.detect-changes.result }}
+          LANG_DECISION: ${{ needs.detect-changes.outputs[matrix.language] }}
+          LANG_NAME: ${{ matrix.language }}
+        run: |
+          printf '::error::CodeQL scope detection failed or returned non-boolean output for %s (detect-changes result=%s, output=%s); failing closed.\n' "$LANG_NAME" "$DETECT_RESULT" "$LANG_DECISION"
+          exit 1
+
+      - name: Checkout repository
+        if: ${{ needs.detect-changes.result == 'success' && needs.detect-changes.outputs[matrix.language] == 'true' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        if: ${{ needs.detect-changes.result == 'success' && needs.detect-changes.outputs[matrix.language] == 'true' }}
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Perform CodeQL Analysis
+        if: ${{ needs.detect-changes.result == 'success' && needs.detect-changes.outputs[matrix.language] == 'true' }}
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:${{ matrix.language }}"
+
+      - name: Skip unchanged language scan
+        if: ${{ needs.detect-changes.result == 'success' && needs.detect-changes.outputs[matrix.language] == 'false' }}
+        env:
+          LANG_NAME: ${{ matrix.language }}
+        run: |
+          printf 'No %s files changed in this PR; skipping CodeQL scan for required check.\n' "$LANG_NAME"
+
+  analyze-templates-js:
+    name: Analyze (javascript-typescript)
+    needs: detect-changes
+    if: ${{ needs.detect-changes.result == 'success' && needs.detect-changes.outputs.javascript_typescript == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: javascript-typescript
+          build-mode: none
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:javascript-typescript"
+
+  analyze-templates-rust:
+    name: Analyze (rust)
+    needs: detect-changes
+    if: ${{ needs.detect-changes.result == 'success' && needs.detect-changes.outputs.rust == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: rust
+          build-mode: none
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:rust"
