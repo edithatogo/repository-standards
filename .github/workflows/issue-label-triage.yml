@@ -1,0 +1,167 @@
+name: Deterministic issue label triage
+
+on:
+  issues:
+    types: [opened, edited]
+  schedule:
+    - cron: '29 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only (set false on main to apply missing taxonomy labels)'
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - '.github/workflows/issue-label-triage.yml'
+      - 'scripts/issue_label_triage.py'
+      - 'tests/test_issue_label_triage.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-label-triage-${{ github.event.pull_request.number || github.event.issue.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+
+      - name: Run issue label triage unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts:tests python -W error -m unittest discover -s tests -p test_issue_label_triage.py -v
+
+  audit:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.dry_run != false))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+
+      - name: Run read-only issue label triage audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          umask 077
+          rc=0
+          python -B scripts/issue_label_triage.py \
+            --repo "$TARGET_REPO" \
+            --json-out "$RUNNER_TEMP/issue-label-triage-audit.json" \
+            --markdown-out "$RUNNER_TEMP/issue-label-triage-audit.md" || rc=$?
+          if [ -s "$RUNNER_TEMP/issue-label-triage-audit.md" ]; then
+            cat "$RUNNER_TEMP/issue-label-triage-audit.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Upload issue label triage audit report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: issue-label-triage-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/issue-label-triage-audit.json
+            ${{ runner.temp }}/issue-label-triage-audit.md
+          retention-days: 14
+          if-no-files-found: error
+
+  apply:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' &&
+      (github.event_name == 'issues' ||
+       (github.event_name == 'workflow_dispatch' &&
+        github.ref == 'refs/heads/main' &&
+        inputs.dry_run == false))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+
+      - name: Apply deterministic additive issue labels
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          umask 077
+          args=(
+            --repo "$TARGET_REPO"
+            --apply
+            --json-out "$RUNNER_TEMP/issue-label-triage-apply.json"
+            --markdown-out "$RUNNER_TEMP/issue-label-triage-apply.md"
+          )
+          if [ -n "${ISSUE_NUMBER:-}" ]; then
+            args+=(--issue "$ISSUE_NUMBER")
+          fi
+          rc=0
+          python -B scripts/issue_label_triage.py "${args[@]}" || rc=$?
+          if [ -s "$RUNNER_TEMP/issue-label-triage-apply.md" ]; then
+            cat "$RUNNER_TEMP/issue-label-triage-apply.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Upload issue label triage apply report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: issue-label-triage-apply-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/issue-label-triage-apply.json
+            ${{ runner.temp }}/issue-label-triage-apply.md
+          retention-days: 14
+          if-no-files-found: error
