@@ -58,11 +58,10 @@
     {
       "path": "golang.org/x/text",
       "before": "v0.22.0",
-      "after": "v0.45.0",
+      "after": "v0.44.0",
       "requested": true,
-      "sum": "h1:cld7bVBlRl50y3P0xk8sJHwwJGrV9w1Nl2dBJV9SHvs=",
-      "go_mod_sum": "h1:HyjXI45nxFL2/k49Jgo8aVuS9htpab6JRFtRaNntmaU=",
-      "reason": "Required by the exact x/exp candidate through x/tools v0.54.0 and x/net v0.65.0; native closure verification is required before promotion."
+      "sum": "h1:YItdp/mQNGnsmrgpcdA5yQ3bnRxCfo/Tj/iByGW9GGo=",
+      "go_mod_sum": "h1:S4FR1waQ9LbjQTls97SyRjDaUUVkaM+cXwwuG/G+MwY="
     },
     {
       "path": "github.com/ulikunitz/xz",
@@ -83,19 +82,16 @@
       "path": "golang.org/x/crypto",
       "before": "v0.35.0",
       "requested": true,
-      "after": "v0.61.0",
-      "sum": "h1:+NM0C+V6ik1W6g+IfnOCluS/oMe9xRcsUPWL5QRmLqU=",
-      "go_mod_sum": "h1:TGXmdml0XUWQoOrnHpTCpkjJrNiVRC+uPNmK7V7E5Zs=",
-      "reason": "Required by the exact x/exp candidate through x/tools v0.54.0 and x/net v0.65.0; native closure verification is required before promotion."
+      "after": "v0.59.0",
+      "sum": "h1:xS2jhqYbzNrpvkWP2YTDf4TJwBy3ykR03i8vFDxEc7c=",
+      "go_mod_sum": "h1:veDyUwATGs3c+vN3VfTbzViMGXeTBk3WyhBOkn+F/4U="
     },
     {
       "path": "golang.org/x/sys",
       "before": "v0.30.0",
-      "after": "v0.51.0",
+      "after": "v0.50.0",
       "requested": false,
-      "reason": "Required by the exact x/exp candidate through x/tools v0.54.0 and x/net v0.65.0; native closure verification is required before promotion.",
-      "sum": "h1:GiQbI5SIsPK6ijvHbEJTccHfVpu1NeUOzk2I0ojkU/s=",
-      "go_mod_sum": "h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og="
+      "reason": "Selected by golang.org/x/crypto v0.59.0."
     },
     {
       "path": "github.com/nwaples/rardecode/v2",
@@ -153,79 +149,7 @@
     "full_closure_verification_observed": false,
     "build_observed": false,
     "fixture_execution_observed": false,
-    "scope": "Public source/checksum observations and native Go resolution count only. The corrected 205-entry graph and all module identities must pass the unchanged closure, build and fixture gates before preparation promotion.",
-    "transitive_provenance": {
-      "crypto-mod": {
-        "url": "https://proxy.golang.org/golang.org/x/crypto/@v/v0.61.0.mod",
-        "sha256": "4c1c560f3aa1b05248e7ae098a068b89a9b77a0ad5eabc8a39b6b58cad6cd2fd",
-        "size_bytes": 192
-      },
-      "crypto-sumdb": {
-        "url": "https://sum.golang.org/lookup/golang.org/x/crypto@v0.61.0",
-        "sha256": "546506c438d1fbded93c4fc20c973f59a9657199ec6ca1ace7a277fa22462343",
-        "size_bytes": 3621
-      },
-      "text-mod": {
-        "url": "https://proxy.golang.org/golang.org/x/text/@v/v0.45.0.mod",
-        "sha256": "19d80841ef758b2f87975dced7874b94f50d44e9a7b53cdc529e1883cc88d444",
-        "size_bytes": 190
-      },
-      "text-sumdb": {
-        "url": "https://sum.golang.org/lookup/golang.org/x/text@v0.45.0",
-        "sha256": "c3a75fda5e3c6c655980a88d949151b9827c4fed5be9dcebe7d0c4313fc6edd1",
-        "size_bytes": 3617
-      },
-      "sys-mod": {
-        "url": "https://proxy.golang.org/golang.org/x/sys/@v/v0.51.0.mod",
-        "sha256": "9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831",
-        "size_bytes": 35
-      },
-      "sys-sumdb": {
-        "url": "https://sum.golang.org/lookup/golang.org/x/sys@v0.51.0",
-        "sha256": "e3e243d65b03442b7c37ba2cc855136fa0bed9adeaefc0742b4f5dc6c4a4e3ac",
-        "size_bytes": 3615
-      }
-    },
-    "projection_basis": {
-      "golang.org/x/tools": {
-        "version": "v0.54.0",
-        "url": "https://proxy.golang.org/golang.org/x/tools/@v/v0.54.0.mod",
-        "sha256": "52d555965a80f65282c8975e831a042ed705809b192704d3fcd2416572828592",
-        "size_bytes": 301
-      },
-      "golang.org/x/mod": {
-        "version": "v0.44.0",
-        "url": "https://proxy.golang.org/golang.org/x/mod/@v/v0.44.0.mod",
-        "sha256": "99762ba2501916251ad6e92d856a611eb05137611a928a354fc0d1cc5f8f1bd3",
-        "size_bytes": 86
-      },
-      "golang.org/x/net": {
-        "version": "v0.65.0",
-        "url": "https://proxy.golang.org/golang.org/x/net/@v/v0.65.0.mod",
-        "sha256": "37a1bbb96716ed4d2710d97e0b0009c1811a5fd00ac732bf3adb737840383e74",
-        "size_bytes": 157
-      },
-      "golang.org/x/telemetry": {
-        "version": "v0.0.0-20261209163622-71384a4e5764",
-        "url": "https://proxy.golang.org/golang.org/x/telemetry/@v/v0.0.0-20261209163622-71384a4e5764.mod",
-        "sha256": "234d4b068b32b2ae9c75ca85d7dc51adcc9fe520dcb7f71287db689b912f4f06",
-        "size_bytes": 133
-      }
-    },
-    "native_resolution_observation": {
-      "source_revision": "30e27cfcd2cd524c6232a5317627abaa0d8cb627",
-      "catalog_sha256": "b6307d493ef1ee0461ac521fd2c070ea12c89e6d6747dbb96832642dc8de2a47",
-      "run_id": 49731694295,
-      "job_id": 153199074622,
-      "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/49731694295/job/153199074622",
-      "receipt_sha256": "d64adf6f9ab55ab25d843fac4fa3fd08858e13578f3531688c301774e2410a22",
-      "selected_module_entries": 205,
-      "downloaded_module_entries": 204,
-      "go_mod_projection_verified": true,
-      "go_mod_verify_passed": true,
-      "status": "held_at_expected_count",
-      "scope": "The 206-entry projected count was rejected after native resolution selected 205 entries. Full closure checks, build and fixtures must run again with this observed count."
-    }
+    "scope": "Exact #446 x/exp target with every other reviewed requested pin retained. Native resolution must establish the selected closure; upstream module requirements alone do not establish which transitive modules Go selects."
   },
   "historical_preparation": {
     "policy_commit": "4ffa433445e516337dde35f7041d6352905baa36",
