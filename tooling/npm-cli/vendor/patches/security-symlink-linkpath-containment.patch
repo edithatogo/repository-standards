@@ -1,0 +1,86 @@
+Description: unpack: reject symlink targets that can leave the cwd
+ Backport of upstream commit 23b3681. A symlink target is checked after
+ resolution instead of lexically, so '..' behind an in-archive symlink and
+ backslash separators cannot escape the extraction directory. Test
+ additions are not included.
+Author: isaacs <i@izs.me>
+Bug: https://github.com/advisories/GHSA-gvrf-jx37-rjv5
+Bug: https://github.com/advisories/GHSA-4pf9-5fpx-xmr6
+Bug: https://github.com/advisories/GHSA-mhqm-9wj8-w7r4
+Bug: https://github.com/advisories/GHSA-hqgx-p3r3-2cfg
+Bug: https://github.com/advisories/GHSA-6wwr-g865-f46r
+Bug: https://github.com/advisories/GHSA-3wwj-8j6r-q339
+Bug: https://github.com/advisories/GHSA-jmj2-9c5q-vw73
+Origin: upstream, https://github.com/isaacs/node-tar/commit/23b368128b6cf7d4c26f2e302c0e4a82f70a6e3d
+Forwarded: not-needed
+Applied-Upstream: 8.0.0
+Last-Update: 2026-12-02
+
+--- a/src/unpack.ts
++++ b/src/unpack.ts
+@@ -283,7 +283,23 @@
+       // Resolve linkpath relative to the entry's directory.
+       // `path.posix` is safe to use because we're operating on
+       // tar paths, not a filesystem.
+-      const entryDir = path.posix.dirname(entry.path)
++      // A '..' is only safe at the start of the target. Any named
++      // part before it can be a symlink, and then the '..' goes to
++      // the parent of that symlink's target.
++      const firstName = parts.findIndex(
++        part => part !== '..' && part !== '.' && part !== '',
++      )
++      if (firstName !== -1 && parts.includes('..', firstName)) {
++        this.warn(
++          'TAR_ENTRY_ERROR',
++          `${field} contains '..' after a path portion`,
++          { entry, [field]: p },
++        )
++        return false
++      }
++      // Normalize the path, so that the directory is the one where
++      // the link is created. The path 'x/.' creates the link 'x'.
++      const entryDir = path.posix.dirname(path.posix.normalize(entry.path))
+       const resolved = path.posix.normalize(
+         path.posix.join(entryDir, parts.join('/')),
+       )
+--- a/test/unpack.js
++++ b/test/unpack.js
+@@ -3452,18 +3452,6 @@
+     t.test(type, t => {
+       const exploit = makeTar([
+         {
+-          type: 'SymbolicLink',
+-          path: 'a/b/up',
+-          linkpath: '../..',
+-          mode: 0o755,
+-        },
+-        {
+-          type: 'SymbolicLink',
+-          path: 'a/b/escape',
+-          linkpath: 'up/..',
+-          mode: 0o755,
+-        },
+-        {
+           type,
+           path: 'exploit',
+           linkpath: 'a/b/escape/exploited-file',
+@@ -3472,11 +3460,17 @@
+         '',
+         '',
+       ])
+-      const setup = t =>
+-        t.testdir({
++      const setup = t => {
++        const cwd = t.testdir({
+           x: {},
++          a: { b: {} },
+           'exploited-file': 'original content',
+         })
++        // An archive cannot make a symlink that leaves the directory,
++        // so this one is on disk before the extraction.
++        fs.symlinkSync('../..', cwd + '/a/b/escape')
++        return cwd
++      }
+       const check = t => {
+         fs.writeFileSync(t.testdirName + '/x/exploit', 'pwned')
+         t.equal(

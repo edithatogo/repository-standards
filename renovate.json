@@ -29,6 +29,13 @@
       "depNameTemplate": "gemini-cli-extensions/conductor",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^conductor-v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^tooling/npm-cli/upstream-release\\.json$/"],
+      "matchStrings": ["\"npm\"\\s*:\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "npm",
+      "datasourceTemplate": "npm"
     }
   ],
   "packageRules": [
@@ -52,6 +59,31 @@
       "automerge": false,
       "platformAutomerge": false,
       "prBodyNotes": ["On this PR branch run `python scripts/conductor_runtime.py prepare-update`, review the upstream diff, then run the Conductor and policy checks. Commit the updated lock and gitlink together."]
+    },
+    {
+      "description": "Track upstream npm releases while the qualified CLI uses local dependency repairs",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["npm"],
+      "matchFileNames": ["tooling/npm-cli/upstream-release.json"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["This file selects the desired upstream release. Rebuild and independently qualify tooling/npm-cli's distributions, native lock, provenance and original-identity advisory coverage together. Retire the tar compatibility backport when the supported npm dependency graph no longer needs it; a version-only change must not pass qualification."]
+    },
+    {
+      "description": "Keep npm distribution and reconstruction changes behind coherent artifact qualification",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["tooling/npm-cli/package.json", "tooling/npm-cli/build-tools/package.json"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Qualify the changed runtime or build graph with the local distribution's source, archive hashes, native locks and advisory evidence. Run the reproducible rebuild and ordinary npm checks before receiving this change."]
+    },
+    {
+      "description": "Qualify Renovate releases against the reviewed parser and literal-mover contracts",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["tooling/renovate-validation/package.json"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Run the native Renovate manager, parser and mover contract checks and review changed caller bytes. Retire local replacements when the supported upstream dependency graph no longer needs them."]
     },
     {
       "description": "Keep the native agent skill pilot pinned and qualified with its APM CLI",

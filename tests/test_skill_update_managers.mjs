@@ -128,6 +128,53 @@ test('native APM discovery follows both branches with immutable commit digests',
   assert.deepEqual(names, new Set(['edithatogo/authentext', 'DietrichGebert/ponytail/skills/ponytail']));
 });
 
+test('local npm distribution retains native upstream release discovery with a qualification hold', async () => {
+  const manager = config.customManagers.find((item) => item.depNameTemplate === 'npm');
+  assert.ok(manager, 'A local distribution must retain upstream npm release discovery');
+  const packageFile = 'tooling/npm-cli/upstream-release.json';
+  assert.deepEqual(getMatchingFiles(manager, [packageFile, 'other/upstream-release.json',
+    'tooling/npm-cli/backport-manifest.json', `${packageFile}.bak`]), [packageFile]);
+  const content = await readFile(new URL('../tooling/npm-cli/upstream-release.json', import.meta.url), 'utf8');
+  const nativeConfig = mergeChildConfig(getManagerConfig(mergeChildConfig(getConfig(), config), 'regex'), manager);
+  GlobalConfig.set({ localDir: fileURLToPath(new URL('../', import.meta.url)) });
+  let extracted;
+  try {
+    const files = await getManagerPackageFiles({ ...nativeConfig, fileList: [packageFile] });
+    assert.equal(files.length, 1);
+    extracted = files[0];
+  } finally {
+    GlobalConfig.reset();
+  }
+  assert.equal(extracted.deps.length, 1);
+  const dependency = extracted.deps[0];
+  assert.equal(dependency.depName, 'npm');
+  assert.equal(dependency.datasource, 'npm');
+  assert.equal(dependency.currentValue, JSON.parse(content).npm);
+  assert.equal(dependency.skipReason, undefined);
+  const changed = await replace({ ...manager, ...extracted, ...dependency,
+    manager: 'regex', packageFile, depIndex: 0, newValue: '99.0.0' }, content);
+  assert.deepEqual(JSON.parse(changed), { ...JSON.parse(content), npm: '99.0.0' });
+  const held = await applyPackageRules({ ...dependency, manager: 'regex', packageFile,
+    packageRules: config.packageRules, automerge: true, platformAutomerge: true });
+  assert.equal(held.automerge, false);
+  assert.equal(held.platformAutomerge, false);
+  for (const packageFile of ['tooling/npm-cli/package.json', 'tooling/npm-cli/build-tools/package.json',
+    'tooling/renovate-validation/package.json']) {
+    const result = await applyPackageRules({ manager: 'npm', packageFile,
+      depName: 'esbuild', packageName: 'esbuild', packageRules: config.packageRules,
+      automerge: true, platformAutomerge: true });
+    assert.equal(result.automerge, false);
+    assert.equal(result.platformAutomerge, false);
+  }
+  for (const unrelated of [{ ...dependency, manager: 'npm', packageFile },
+    { ...dependency, manager: 'regex', packageFile: 'other/upstream-release.json' }]) {
+    const result = await applyPackageRules({ ...unrelated, packageRules: config.packageRules,
+      automerge: true, platformAutomerge: true });
+    assert.equal(result.automerge, true);
+    assert.equal(result.platformAutomerge, true);
+  }
+});
+
 test('native APM replacement keeps the branch comment, package subpath and other dependency', async () => {
   const extracted = extractApm(apmText);
   const depIndex = extracted.deps.findIndex((item) => item.depName === 'DietrichGebert/ponytail/skills/ponytail');

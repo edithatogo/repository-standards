@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 // NODE_PATH selects the frozen tooling/renovate-validation installation, as it
@@ -11,10 +11,7 @@ import { test } from 'node:test';
 const require = createRequire(import.meta.url);
 const renovateRequire = createRequire(require.resolve('renovate/package.json'));
 const cacacheRequire = createRequire(renovateRequire.resolve('cacache'));
-const gaxiosRequire = createRequire(renovateRequire.resolve('gaxios'));
-const rimrafRequire = createRequire(gaxiosRequire.resolve('rimraf'));
 const cacache = renovateRequire('cacache');
-const rimraf = gaxiosRequire('rimraf');
 
 async function fixture(t, name) {
   const root = await mkdtemp(join(tmpdir(), `standards-${name}-`));
@@ -22,7 +19,7 @@ async function fixture(t, name) {
   return root;
 }
 
-for (const [name, caller] of [['cacache', cacacheRequire], ['rimraf', rimrafRequire]]) {
+for (const [name, caller] of [['cacache', cacacheRequire], ['Renovate', renovateRequire]]) {
   test(`${name}: absolute exclusions survive a literal brace root`, async (t) => {
     const root = join(await fixture(t, 'glob'), 'tree{left,right}');
     await mkdir(join(root, 'protected'), { recursive: true });
@@ -76,18 +73,13 @@ test('cacache retains real content, verification and removal behavior', async (t
   await assert.rejects(cacache.get(cache, 'second'), { code: 'ENOENT' });
 });
 
-test('rimraf retains asynchronous and synchronous glob deletion boundaries', async (t) => {
-  const root = await fixture(t, 'rimraf');
-  await mkdir(join(root, 'nested'));
-  await writeFile(join(root, 'keep.txt'), 'preserve');
-  await writeFile(join(root, 'remove.tmp'), 'remove');
-  await writeFile(join(root, 'nested', 'remove.tmp'), 'remove');
-  assert.equal(await rimraf.rimraf('**/*.tmp', { glob: { cwd: root } }), true);
-  await assert.rejects(access(join(root, 'remove.tmp')), { code: 'ENOENT' });
-  await assert.rejects(access(join(root, 'nested', 'remove.tmp')), { code: 'ENOENT' });
-  assert.equal(await readFile(join(root, 'keep.txt'), 'utf8'), 'preserve');
-  await writeFile(join(root, 'nested', 'sync.tmp'), 'remove');
-  assert.equal(rimraf.rimrafSync('**/*.tmp', { glob: { cwd: root } }), true);
-  await assert.rejects(access(join(root, 'nested', 'sync.tmp')), { code: 'ENOENT' });
-  assert.equal(await readFile(join(root, 'keep.txt'), 'utf8'), 'preserve');
+test('the metadata HTTP client no longer installs the unused rimraf glob path', async () => {
+  const metadataRequire = createRequire(renovateRequire.resolve('gcp-metadata'));
+  const packagePath = join(dirname(metadataRequire.resolve('gaxios')), '../../../package.json');
+  const manifest = JSON.parse(await readFile(packagePath, 'utf8'));
+  assert.equal(manifest.name, 'gaxios');
+  assert.equal(manifest.version, '7.3.1');
+  assert.equal(Object.hasOwn(manifest.dependencies, 'rimraf'), false);
+  // The remaining mover explicitly disables globbing. Its actual callback and
+  // cross-device behavior are qualified in test_renovate_dependency_security.mjs.
 });

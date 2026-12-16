@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "qualification_status": "qualified",
+  "upstream": {
+    "name": "tar",
+    "version": "7.5.24"
+  },
+  "distribution": {
+    "name": "@repository-standards/tar7-backport",
+    "version": "7.5.24-debian.2.1",
+    "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+    "sha256": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+  },
+  "npm_distribution": {
+    "name": "npm",
+    "version": "12.2.3",
+    "archive": "vendor/npm-12.2.3-unbundled.tgz",
+    "sha256": "d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+  },
+  "base_release_fixes": {
+    "GHSA-ph3c-p786-j4rp": {
+      "from_version": "7.5.22",
+      "fixed_in_version": "7.5.24"
+    }
+  },
+  "advisories": {
+    "https://github.com/advisories/GHSA-25mm-r35j-6hgm": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "a937d269cb035b244101824aafae695cee6703797428f4cc2fc97ab687bd8d77",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-wpwg-r92p-fjjh": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "6796b5b52fcee340d032358037b74f12512172a33645ebcc7cf5127fda29b263",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-rgjp-p5j7-w36x": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "a113827f0fc5fe3d7dcb9a872dc5bd8bd4f57a4991b7ad60df96ed20f1a49771",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-qv2w-fc3h-pm27": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "cfd51114c3c9cfe1a61069a8159d1b53ea5c4c893bd1e3e5a56ceda6d2b05ad0",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-p96f-8xj2-g85p": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "8577bffadf486efd717153de2023c5c6842210b43937ad36bd920756f0ad6481",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "31da781dce1258d69da24982c1111b38d2003311d4495834065c2840dae28274",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "c4f7517b1f7d1f916890b7875d64ee213cab7f23b2f1faa762172560208dd6c6",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-jmj2-9c5q-vw73": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "76344b9a81591ba1df2322962073c85b037be76f31800a469c3b321f8d78a63f",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "29108045e4130f5ff13b74ba2887297c8d5afb1cbdf5a3b88f487a27cb88556e",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-gvrf-jx37-rjv5": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "3a041a14372aad46627a703d3ca57c3e20dfddd2bca90b5b456e1636c0de1d62",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-6wwr-g865-f46r": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "d384dcdd1e8a88558e5d20ccc53a6e19a6e1d6ce519edb1777fed34f2131a9a7",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "9be0bb466c76b69738e38b0dade3675f2ac6c491f1bf16f635d4cc175d994d1b",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-3wwj-8j6r-q339": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "47da01f84f2db45c277997e902ccd09d51684653cbccaea02c7abe8dd2573bbc",
+      "patches": [
+        "vendor/patches/security-symlink-linkpath-containment.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-98v3-7xjr-fg83": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "1316419dc29bb97ca604b421cb5e03c0b9e2a2c1a9efcda8435108dac245fd0f",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "e814a8770808f999debe378514e2406995006d50244f98e31c98dff8c9d27c11",
+      "patches": [
+        "vendor/patches/security-parser-match-other-tar-programs.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-7c32-79xj-j3jp": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "c047fd2e2fab98ef44d83825dc2a76018af611d8f4bfe72b936591145129d59f",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch",
+        "vendor/patches/security-path-reservation-memory.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-72fp-85cc-g945": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "03a9bb2fd19ebee8487b96699f6636c04d28f63207a2432c6a23230543f10481",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-xm6h-2993-3ch9": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "e9b6754f8de0047b2162f5e5156a63bf28253f8747f1032490dafa17a95e2b24",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-9hmx-4f52-v64x": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "fa576eaa3293237694ab7903fae3a016a425aaca064201597219ef0d1de763b4",
+      "patches": [
+        "vendor/patches/security-decompression-ratio-backpressure.patch",
+        "vendor/patches/ordinary-end-backpressure.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-9239-v992-p74f": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "69d7e3603fcffd1470ba1e620920b90e8a5236e2b2d14881d9598fda6cf9812e",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch",
+        "vendor/patches/security-decompression-ratio-backpressure.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "8117d712c5539328b57f78ee345ae96581895f6c3439cfee78d1e68c3c3d4ae9",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    },
+    "https://github.com/advisories/GHSA-343g-5v7x-x325": {
+      "status": "fixed_in_downstream_distribution",
+      "upstream_record_sha256": "c9a95f69a2877553811aabaeecf3edbbd8ec74ac9a0bfc5343f213421073f063",
+      "patches": [
+        "vendor/patches/security-resource-limits.patch"
+      ],
+      "validation_evidence": [
+        "vendor/advisory-coverage.json",
+        "vendor/qualification.json",
+        "vendor/ordinary-stream-results.json"
+      ]
+    }
+  },
+  "evidence_files": {
+    "README.md": "fcd792378f8bd9de1a35e4fa19496686baa051a9664b4d271e08664572fc2306",
+    "audit_upstream_backport.py": "108a537903198df4d8b0eb8331454c005af764bcd106b59bf0f82c7ffbf805b7",
+    "build-tools/package-lock.json": "9a7f1a7a28b569c5c2d719e52b0c64b4d36509f1817b5c8dc011d0c6227be7f6",
+    "build-tools/package.json": "f474525120d0ad1b3c3d62d3b0772e4faeae51b6476a1d424157a4cf711b0b3b",
+    "ordinary_stream_matrix.mjs": "687deab1d5fc78fa605a388049e013884bf571c00971fe93097d92172978d153",
+    "package-lock.json": "86267e73960aa1fe219bb6e46e0b8a68f211ce410481fb901b3f111e6adbb31c",
+    "package.json": "ebde0e858e8e1da1aeff747129c35ec3316f26f33e907524bf76647c5253c2f1",
+    "rebuild_distributions.py": "8b3d0b46671f4b33bf49fed1710118c6ae915a8edbf7e8d226fee1f4e37297ab",
+    "test_backport_monitor.py": "adfdd3358b983d155fb6e37b0c49ce6abec11896faa21ca2d04de6707b040910",
+    "upstream-release.json": "27fd501ec6010590471033eb92f03e310917a122edafb1af9b170bd10858449e",
+    "vendor/advisory-coverage.json": "e2a7fa026eadc5b44deaaac65154163ace8ec999564f9190b6106b320bb0c5c5",
+    "vendor/build-tools-audit-summary.json": "22646b72847be338c8ef3dace4586ff7d606bd3454c8ed466208f26983b4df63",
+    "vendor/debian-source-provenance.json": "7bc5858365acc44b022b94387da655c6979b12a686a7d9aae6680af47164f44a",
+    "vendor/installed-stream-esm-validation.json": "ecf6628b1a8079b59edd6c678baea121b8f4e2d2e46da096a14d8bcc87b86585",
+    "vendor/installed-stream-validation.json": "d0bf4528405952d6f0f57c32dff1784ba4ce8de8597c91a319626e9c5bdf67ab",
+    "vendor/native-audit-summary.json": "2c9429661dac4c391e5c3601ee42a242a86b646a730fc6262b7cc5470e9f9964",
+    "vendor/npm-distribution-package.json": "60e6d839d861aeacf257361e88f677e67aa907e34889c5ea520161a2969a2a86",
+    "vendor/npm-runtime-validation.json": "a35756ea3d6b9052873b25553c5ec45d324a8dcd841040f1c8daada594452884",
+    "vendor/npm-unbundled-provenance.json": "da50e3869572ffbac40325ac0245a0d63a4b6af1db7d01cfdccfeae6ea3c4723",
+    "vendor/ordinary-stream-esm-results.json": "6f70b35fe95b97201405e6149a21381007aa3cf8eee4504e7eda1da8b6ab4c48",
+    "vendor/ordinary-stream-results.json": "1cded07e5ad92382acb68801e161ce58261173a2d1dc046458c5adfb4cdf3c92",
+    "vendor/patches/ordinary-end-backpressure.patch": "47262d1f9fb26f4a45361a8a31ccff1cbe24e1de614e52fdc7d13cd851b988f0",
+    "vendor/patches/security-decompression-ratio-backpressure.patch": "577aeaaffb15e654a4c72c9d24363068b694796f2648c7ab3696411888bf8449",
+    "vendor/patches/security-parser-match-other-tar-programs.patch": "e704c42f92111b8802715d9de48193876b62907e956b331a986baca81f6c2c66",
+    "vendor/patches/security-path-reservation-memory.patch": "25d24f50de4f542e170d58f3ca44d4307607bb6f4bdd9b1b74ec6bad6d11bf09",
+    "vendor/patches/security-resource-limits.patch": "e553ed03564f5f99e4a5e11213d367fde05b9125cf7c8e073364d7132f050819",
+    "vendor/patches/security-symlink-linkpath-containment.patch": "4c7794a96ba51f768c42398aeb80df24e28233902bc5353bafb99e11428c7a90",
+    "vendor/qualification.json": "37d932a4625878eb6ce03b0dd23e45802cade5bc86290f278beed91ceed9fca9",
+    "vendor/reconstruction-result.json": "5fabba66f625e1e4c7f11f4d9ee97e7a738b12dd917a691c55de9aa5ab05612f",
+    "vendor/reconstruction.json": "6970930f8b7f37f338da78719f9bc5562d22d338e2423260918fbb34c7d7cc23",
+    "vendor/tar-distribution-README.md": "7a68a6acf2f036bdc3d413c346ffd3d8fbce2367e4fa419628f15a399ec8d6d8",
+    "vendor/tar-distribution-package.json": "cf2e1b28f8c8423bc79b070dcb853c0656bbaae9a7e80d981de76d231a8a88ca",
+    "vendor/tar-distribution-provenance.json": "277e0d858a50e30b79d621e0cd26295b76adcfcf674ef8fdfcd56c746cde8ffc",
+    "vendor/upstream-advisories.json": "ae0cb1a54fe059b5d49f9a0ee674c10774c077aa6c13b455238872898e2b13df",
+    "vendor/upstream-test-identity.json": "ef6adc1631cf6351636ffa07a5396919c8eb6d1eb39b13234276a435545ea9b5",
+    "vendor/upstream-test-origins.json": "7e40e6f00e7a4fd8d7834ed6fe10025a91805eb2ccbb1b39384aca88198094c5",
+    "verify_npm_cli.py": "20eef2e27b818f2ed94c40592c796c1df2685528473dd23ceffd7f0c0aa3802a",
+    "vendor/metadata-representation-qualification.json": "eceba7f4beb54d6aec505009069c4f7da123bad2421202124549c9d87344071c"
+  },
+  "reconstruction": {
+    "script": "rebuild_distributions.py",
+    "config": "vendor/reconstruction.json",
+    "node": "v26.15.0"
+  }
+}

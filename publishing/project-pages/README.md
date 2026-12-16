@@ -30,9 +30,16 @@ unmerged upstream changes are represented as local work.
 
 ## Validate and adapt
 
-Use the qualified receiving baseline Node 26.15.0 and npm 12.2.3:
+Use Node 26.15.0 and the qualified npm 12.2.3 distribution. From the standards
+repository root, install its locked dependency repairs and verify the original
+upstream security identity before selecting the local executable:
 
 ```sh
+npm ci --prefix tooling/npm-cli --ignore-scripts --no-audit --no-fund
+python3 tooling/npm-cli/audit_upstream_backport.py tooling/npm-cli/backport-manifest.json --installed tooling/npm-cli/node_modules/tar
+export PATH="$PWD/tooling/npm-cli/node_modules/.bin:$PATH"
+npm audit --prefix tooling/npm-cli --audit-level=low
+npm audit --prefix tooling/npm-cli/build-tools --package-lock-only --audit-level=low
 cd publishing/project-pages/overlay
 npm ci --ignore-scripts
 npm run lint

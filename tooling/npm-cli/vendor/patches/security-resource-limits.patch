@@ -1,0 +1,174 @@
+Description: limit the work that a small archive can cause
+ Backport of upstream commit 73b352e. Bound linkpath depth and length,
+ release path reservations, let UnpackSync end after a failed entry, turn
+ a missing zstd implementation into a parser error, drop data after the
+ end-of-archive marker, and stop memoising every prefix in list/extract
+ filters. Test additions are not included.
+Author: isaacs <i@izs.me>
+Bug: https://github.com/advisories/GHSA-25mm-r35j-6hgm
+Bug: https://github.com/advisories/GHSA-98v3-7xjr-fg83
+Bug: https://github.com/advisories/GHSA-72fp-85cc-g945
+Bug: https://github.com/advisories/GHSA-7c32-79xj-j3jp
+Origin: upstream, https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2
+Forwarded: not-needed
+Applied-Upstream: 8.0.0
+Last-Update: 2026-12-02
+
+diff --git a/src/list.ts b/src/list.ts
+index b52eafb..c974891 100644
+--- a/src/list.ts
++++ b/src/list.ts
+@@ -35,7 +35,6 @@ export const filesFilter = (opt: TarOptions, files: string[]) => {
+   const mapHas = (file: string, r: string = '', depth = 0): boolean => {
+     /* c8 ignore start - excessive caution */
+     if (depth >= MAX) {
+-      map.set(file, false)
+       return false
+     }
+     /* c8 ignore stop */
+@@ -47,7 +46,6 @@ export const filesFilter = (opt: TarOptions, files: string[]) => {
+       ret = m !== undefined ? m : mapHas(dirname(file), root, depth + 1)
+     }
+ 
+-    map.set(file, ret)
+     return ret
+   }
+ 
+diff --git a/src/parse.ts b/src/parse.ts
+index cc8134c..2db75ef 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -544,10 +544,17 @@ export class Parser extends EE implements Warner {
+       ) {
+         const ended = this[ENDED]
+         this[ENDED] = false
+-        this[UNZIP] =
+-          this[UNZIP] === undefined ? new Unzip({})
+-          : isZstd ? new ZstdDecompress({})
+-          : new BrotliDecompress({})
++        try {
++          this[UNZIP] =
++            this[UNZIP] === undefined ? new Unzip({})
++            : isZstd ? new ZstdDecompress({})
++            : new BrotliDecompress({})
++        } catch (er) {
++          // For example, zstd on a Node.js version that does not have it.
++          this.abort(er as Error)
++          cb?.()
++          return false
++        }
+         this[UNZIP].on('data', chunk => {
+           if (this[CHECKDECOMPRESSIONRATIO](chunk)) {
+             this[CONSUMECHUNK](chunk)
+@@ -629,6 +636,11 @@ export class Parser extends EE implements Warner {
+   }
+ 
+   [CONSUMECHUNK](chunk?: Buffer) {
++    // The parser does not read data after the end-of-archive marker.
++    if (this[SAW_EOF]) {
++      this[BUFFER] = undefined
++      chunk = undefined
++    }
+     if (this[CONSUMING] && chunk) {
+       this[BUFFERCONCAT](chunk)
+     } else if (!chunk && !this[BUFFER]) {
+diff --git a/src/path-reservations.ts b/src/path-reservations.ts
+index 5c5e325..23baacd 100644
+--- a/src/path-reservations.ts
++++ b/src/path-reservations.ts
+@@ -53,14 +53,23 @@ export class PathReservations {
+     paths =
+       isWindows ?
+         ['win32 parallelization disabled']
+-      : paths.map(p => {
+-          // don't need normPath, because we skip this entirely for windows
+-          return stripTrailingSlashes(join(normalizeUnicode(p)))
+-        })
++      : [
++          ...new Set(
++            paths.map(p => {
++              // don't need normPath, because we skip this entirely for windows
++              return stripTrailingSlashes(join(normalizeUnicode(p)))
++            }),
++          ),
++        ]
+ 
+     const dirs = new Set<string>(
+       paths.map(path => getDirs(path)).reduce((a, b) => a.concat(b)),
+     )
++    // A direct reservation on a path is exclusive, so it also covers
++    // the use of that path as a parent directory of another path.
++    for (const p of paths) {
++      dirs.delete(p)
++    }
+     this.#reservations.set(fn, { dirs, paths })
+     for (const p of paths) {
+       const q = this.#queues.get(p)
+@@ -186,6 +195,7 @@ export class PathReservations {
+     }
+ 
+     this.#running.delete(fn)
++    this.#reservations.delete(fn)
+     next.forEach(fn => this.#run(fn))
+     return true
+   }
+diff --git a/src/unpack.ts b/src/unpack.ts
+index 9486afc..fe9674c 100644
+--- a/src/unpack.ts
++++ b/src/unpack.ts
+@@ -53,6 +53,8 @@ const CHECKED_CWD = Symbol('checkedCwd')
+ const platform = process.env.TESTING_TAR_FAKE_PLATFORM || process.platform
+ const isWindows = platform === 'win32'
+ const DEFAULT_MAX_DEPTH = 1024
++// Longer than any path that a supported platform can create.
++const MAX_PATH_LENGTH = 32768
+ 
+ // Unlinks on Windows are not atomic.
+ //
+@@ -349,6 +351,35 @@ export class Unpack extends Parser {
+       return false
+     }
+ 
++    // The path reservation system does work for each parent
++    // directory of the path and of the linkpath.
++    const { linkpath } = entry
++    if (
++      linkpath &&
++      isFinite(this.maxDepth) &&
++      normalizeWindowsPath(linkpath).split('/').length > this.maxDepth
++    ) {
++      this.warn('TAR_ENTRY_ERROR', 'linkpath excessively deep', {
++        entry,
++        path: p,
++        linkpath,
++        maxDepth: this.maxDepth,
++      })
++      return false
++    }
++    for (const field of ['path', 'linkpath'] as const) {
++      const { length } = entry[field] ?? ''
++      if (length > MAX_PATH_LENGTH) {
++        this.warn('TAR_ENTRY_ERROR', `${field} excessively long`, {
++          entry,
++          path: p,
++          length,
++          maxLength: MAX_PATH_LENGTH,
++        })
++        return false
++      }
++    }
++
+     if (
+       !this[STRIPABSOLUTEPATH](entry, 'path') ||
+       !this[STRIPABSOLUTEPATH](entry, 'linkpath')
+@@ -894,6 +925,10 @@ const callSync = <T>(
+ export class UnpackSync extends Unpack {
+   sync: true = true;
+ 
++  // All work is done when the parser ends, so nothing is pending.
++  // This class never calls PEND, so UNPEND must not count.
++  [UNPEND]() {}
++
+   [MAKEFS](er: null | Error | undefined, entry: ReadEntry) {
+     return super[MAKEFS](er, entry, () => {})
+   }

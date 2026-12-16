@@ -3,12 +3,22 @@
 ## Development
 
 Use Node 26.15.0 LTS, npm 12.2.3 and GNU Make. The interpreter is declared in
-`.node-version`; npm is declared in `package.json`. Install the declared npm
-version once, then the harness installs dependencies from the committed lockfile:
+`.node-version`; npm is declared in `package.json`. The generated project's
+`tooling/npm-cli` contains the qualified npm distribution and its dependency
+repairs. Install that locked distribution, check its original upstream advisory
+identity with Python 3, then put its executable first on the local path:
 
 ```sh
-npm install --global npm@12.2.3
+npm ci --prefix tooling/npm-cli --ignore-scripts --no-audit --no-fund
+python3 tooling/npm-cli/audit_upstream_backport.py tooling/npm-cli/backport-manifest.json --installed tooling/npm-cli/node_modules/tar
+export PATH="$PWD/tooling/npm-cli/node_modules/.bin:$PATH"
+npm audit --prefix tooling/npm-cli --audit-level=low
+npm audit --prefix tooling/npm-cli/build-tools --package-lock-only --audit-level=low
 ```
+
+Keep the archives, manifest, source attribution and audit helper together when
+updating this tooling. The ordinary npm audit and upstream identity check both
+need to pass; see `tooling/npm-cli/README.md` for provenance and retirement rules.
 
 Use the committed npm test script and lockfile. Keep tests deterministic, avoid global logging setup in libraries and add regression cases for changed behaviour.
 

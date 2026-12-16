@@ -3,16 +3,18 @@
   "private": true,
   "version": "0.0.0",
   "devDependencies": {
+    "@yarnpkg/core": "file:./compat/yarn-parser",
+    "rimraf": "file:./compat/literal-rimraf",
     "renovate": "45.38.0"
   },
   "overrides": {
+    "@yarnpkg/core": "$@yarnpkg/core",
+    "rimraf": "$rimraf",
     "renovate": {
       "node-html-parser": "9.0.22",
-      "cacache": {
-        "glob": "14.0.8"
-      },
-      "rimraf@5.0.10": {
-        "glob": "14.0.8"
+      "cacache": "21.0.2",
+      "gcp-metadata@8.1.4": {
+        "gaxios": "7.3.1"
       }
     }
   }

@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "node": "v26.15.0",
+  "platform": "linux-x64",
+  "upstream_tar_suite": {
+    "passed": 21271,
+    "failed": 0,
+    "files": 36,
+    "log_sha256": "147f69addd284b93d07516653e291a0f93b147c2017b7c0178697b3c5c1e38b1"
+  },
+  "published_security_regressions": {
+    "passed": 85,
+    "test_sources_modified": false,
+    "log_sha256": "dba01be90ce1af92478fcecda6a806c52d4acf3889228ecf32ef160f396289e1"
+  },
+  "ordinary_stream_cases": 18,
+  "tar_source_files": {
+    "src/strip-trailing-slashes.ts": "30250fec2344b960eb6881e6c9fe3fec9c3ae557f58cfbdbeab25572744e71be",
+    "src/list.ts": "1e77d6033fe6c05e55db26bda047a30447af6c1b4f7063492e265db2f0f5a3a8",
+    "src/cwd-error.ts": "7979c4f76ea92ff452f82020bb1a2f1eaaf99cdfca24e173baab80f38941859f",
+    "src/symlink-error.ts": "fe628320781d6ab9707c0fdb4bf9e0fd2b0f057eec6b0b38dd93304a929247d2",
+    "src/normalize-unicode.ts": "e483826c18b11c8b5a6f1a857adde37ab64ad0c170a95ea561e9df8acc8604a3",
+    "src/process-umask.ts": "9932c000ecde3db06fa9f80b8425d569151479fdcbe5eb2013c2b450344ee9e9",
+    "src/header.ts": "a55d36caea6ad2604cff6eb0a7cbbab7faf18224d6dd43dee6540abd77c8f6b2",
+    "src/types.ts": "3f577e3dbbae16875e001baae21009c1ed3c2abde3709fff975ff59eb31ef7e9",
+    "src/pax.ts": "a9cde8ee683acd4cacbba823a29f31f390711b16a1b76d8e40d23849a324d26c",
+    "src/large-numbers.ts": "28ca25898c4a328c3d49d29597d8bfcb9e70318a0e12c9f484d203c046f7676a",
+    "src/extract.ts": "7f7a0564bf244edbfefab007e7c032818a7054eeea5e85b31c3ef20f0147f887",
+    "src/read-entry.ts": "b20f31b3955028c8f6e6b0d6003203f43af670137998d68bb3d00f8c514f8d3a",
+    "src/winchars.ts": "8d3c0bc49ccb276fbf36151f10ed0c6400062fc6dd02900598b81244773e62c8",
+    "src/update.ts": "7b5a881bcb4b78ea80edabf32bb6ab7cbac5f7a7c282a2a9577ee32ac07d533e",
+    "src/write-entry.ts": "8035858a222dc1f16742b6f0341dfc9b939542694fe8b8fc932b6d710e887b3d",
+    "src/path-reservations.ts": "ac24b38190e8ef1aa6b05e5f455f1e8ed929992d74eca9dfc2db6b77c17b9f83",
+    "src/get-write-flag.ts": "29411560049bdb88da1d2c06bd82e75fcda92a2f404a6f7cd5042ec1a4aa95a7",
+    "src/parse.ts": "05d8348f5832da935fbc56db133172e1ffbf4bd6085119cee1128d6c8d08f4f9",
+    "src/make-command.ts": "c97abe40c626574660b11439ff3abfff5a5c1ecd220ae23a677443e0a639031d",
+    "src/pack.ts": "431a5ae58643bff7a7484814de1783db2a75a74822674e1bfb8585fe505518b1",
+    "src/create.ts": "6da01c30736219d2d5ec864c36c8425e8922457bd1d98a10a6d6521ea8ca81f9",
+    "src/mode-fix.ts": "e285fd98fc5b3fca8f17fce02a2b91db07b23b82d0eb9bee7ba9a25ab7eb26e3",
+    "src/replace.ts": "e9bbf14e970fd8ce5b048c6144038ef134eea43647087a659d52a6c3976b43f3",
+    "src/mkdir.ts": "12f0d5f200f752b4633970ce3241209c5cdf8a8f75f53e7d94bdbd3894d27f01",
+    "src/normalize-windows-path.ts": "ef8f0e3af769287d787580b1b78025ab011735f8e3d5b835fa73ac4744164268",
+    "src/warn-method.ts": "bde685ec5043d043bbd6e54757b0407d6b56d70eab95f17b9b5391b70bbf50d4",
+    "src/index.ts": "41fff125dc859edcd1597bf47af36a5955e99688394aca8b7f032f43f558206f",
+    "src/unpack.ts": "51c7cdf390655c10c3879ef1a8e5be2186c60c8ba62d5da9129bc87f9ac45dac",
+    "src/options.ts": "c0c73d986a935a962b5ab468b6e3f0f91e3ce805bd182844d8adae22cff79b83",
+    "src/strip-absolute-path.ts": "462f2622ec8d401beeafb631ff38da1c6f2a624fc2db38f26394a7e9be98ba29"
+  },
+  "limitations": [
+    "Runtime qualification is Linux x64 with Node26.15.0.",
+    "The distribution preserves tar7 stream APIs; it is not an upstream tar8 release.",
+    "The original upstream identity must be audited independently of native npm audit."
+  ],
+  "build_tools": {
+    "manifest": "build-tools/package.json",
+    "lockfile": "build-tools/package-lock.json",
+    "lockfile_sha256": "9a7f1a7a28b569c5c2d719e52b0c64b4d36509f1817b5c8dc011d0c6227be7f6",
+    "audit_vulnerabilities": 0,
+    "node": "v26.15.0",
+    "tshy": "4.1.4",
+    "typescript": "6.0.3",
+    "esbuild": "0.28.2",
+    "types_node": "25.9.1",
+    "commands": [
+      "tshy",
+      "bash scripts/build.sh"
+    ]
+  },
+  "ordinary_stream_export_modes": [
+    "commonjs",
+    "esm"
+  ],
+  "consumer_reentry_guard": false
+}

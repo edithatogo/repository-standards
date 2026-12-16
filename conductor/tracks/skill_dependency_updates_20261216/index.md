@@ -1,6 +1,6 @@
 # Versioned agent skill updates
 
-Status: source implementation and follow-through qualification complete.
+Status: received skill-update implementation; dependency-security source qualified.
 Protected reception and branch cleanup are recorded by the linked PRs.
 The initial implementation is received.
 On 16 December 2026 the owner requested continued implementation, PR review and
@@ -9,6 +9,7 @@ repair, protected merge and branch cleanup.
 - [Specification](spec.md)
 - [Implementation plan and evidence](plan.md)
 - [Metadata](metadata.json)
+- [Individual Dependabot inventory and dispositions](../../../security/dependabot-remediation-20261216.json)
 - Related owners: [F03 dependency delivery](../frontier_03_managed_remediation_20261113/index.md),
   [F06 agent assurance](../frontier_06_agent_assurance_20261113/index.md), and
   [template consolidation](../template_consolidation_20261212/index.md).
