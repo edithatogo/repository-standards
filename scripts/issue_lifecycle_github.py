@@ -96,6 +96,11 @@ def _candidate_version(pr, policy, number):
 def conflicting_candidates(get, policy, item):
     """Detect overlapping open PRs before dispatch; an existing candidate is reused."""
     validate_work_item(item, policy)
+    owned = set(item["owned_paths"])
+    if item["schema_version"] == 2:
+        # The selected plan remains controller-owned, but another PR changing it
+        # still conflicts with this native cycle's exclusive work package.
+        owned.add(item["execution"]["plan_path"])
     root = "/repos/" + policy["repository"]
     pulls = _pages(get, root + "/pulls?state=open")
     require(all(positive(pr.get("number")) for pr in pulls)
@@ -115,7 +120,7 @@ def conflicting_candidates(get, policy, item):
         require(_candidate_version(get(path), policy, pr["number"]) == before, "candidate_changed")
         paths = {row["filename"] for row in files}
         previous = {row.get("previous_filename") for row in files}
-        overlap = bool(set(item["owned_paths"]) & (paths | previous))
+        overlap = bool(owned & (paths | previous))
         number = str(item["issue_number"])
         repository = re.escape(policy["repository"])
         references = (r"#" + number, repository + r"#" + number,
@@ -143,6 +148,15 @@ def bind_candidate(get, policy, database, record, number, *, now):
             and pr["base"]["repo"].get("id") == policy["repository_id"]
             and pr["base"].get("ref") == "main"
             and hexadecimal(pr["head"].get("sha"), 40), "invalid_candidate")
+    if item["schema_version"] == 2:
+        native = record["receipt"]
+        require(native.get("executor") == "conductor_cycle"
+                and native.get("work_item_sha256") == digest(item)
+                and hexadecimal(native.get("cycle_binding_sha256"), 64),
+                "native_cycle_receipt_required")
+        require(hexadecimal(native.get("candidate_head"), 40)
+                and pr["head"]["sha"] == native["candidate_head"],
+                "candidate_head_mismatch")
     commit = get(prefix + "/git/commits/" + pr["head"]["sha"])
     require(commit.get("sha") == pr["head"]["sha"]
             and hexadecimal(commit.get("tree", {}).get("sha"), 40)

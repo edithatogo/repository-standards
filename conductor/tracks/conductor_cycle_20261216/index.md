@@ -28,3 +28,8 @@ at `f84d069a3b14e40185de6ca098737dbc982ad1b2`, with all applicable candidate
 and receiving checks passed. The source branch was pruned. Its
 [reception evidence](qualification.md#status-and-handoff-reception) completes
 this source follow-up; the operational gates in Phase 5 remain open.
+
+The [native issue handoff](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md#il05-native-handoff-implementation-and-integration)
+continues in its existing F03 package. It preserves the successful review's
+acceptance binding while adding the durable issue claim, per-dispatch accounting
+and native receiving evidence.

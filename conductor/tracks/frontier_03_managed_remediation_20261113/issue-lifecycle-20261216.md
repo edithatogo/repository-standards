@@ -1,6 +1,8 @@
 # Issue assessment, implementation and verified closure
 
-Status: source received through PR #506; operational commissioning remains open.
+Status: patch-worker source received through PR #506; native Conductor handoff
+source implemented, with native receiving evidence in the owning PR. Operational
+commissioning remains open.
 Owner: existing F03/#192 integrator. Unattended operation remains held.
 Requested and authorized by the owner on 16 December 2026. Starting source:
 `a3c1b1e4dda6a6072a157729b3207c861e4be52a`.
@@ -83,7 +85,56 @@ record. Its existing qualified writer and runtime boundaries still apply.
 - [ ] Commission a qualified worker, durable private coordinator and scoped
   existing writer with a real end-to-end issue before unattended rollout.
 
+### IL05 — Native issue-to-Conductor handoff
+
+Continue the same issue lifecycle package from received main
+`7a7eb98f4990025a811124fead870a51d6d165db`. One issue claim may select one
+existing Conductor phase or track. The issue ledger owns dispatch authority;
+the cycle owns implementation, validation, fresh review and bounded repair.
+The existing writer and native closure verifier retain their responsibilities.
+
+- [x] Bind the exact issue claim, policy, acceptance criteria, source, package,
+  selected unit and cycle configuration before execution. An implicit next
+  phase must not change the selected unit on restart.
+- [x] Charge every actual implementation or repair dispatch to the existing
+  issue attempt budget before invoking the worker. Preserve exclusive ownership
+  and consumed attempts across failed dispatches, crashes and new claims.
+- [x] Restrict candidate source changes to the issue's exact owned paths. Permit
+  only the selected plan markers changed by the cycle controller; do not grant
+  workers broader access to Conductor files or prefix-owned paths.
+- [x] Verify native cycle checks, independent review and exact candidate tree
+  before handing the candidate to the existing PR binding and receiving path.
+  A summary status alone must not establish candidate acceptance.
+- [x] Qualify successful implementation, review repair, exhausted budgets,
+  interruption, stale issue/configuration/claim, scope escape and receipt
+  substitution with real local Git and process fixtures.
+- [x] Complete independent review and prepare native receiving verification in
+  the owning PR, retaining the separate real-model and operational commissioning
+  holds. The owning PR's current checks, merge and receiving runs are the live
+  reception record; local verification does not complete hosted reception.
+
+This increment adds no scheduler, writer, execution provider or automatic issue
+closure authority. The source implementation must work with a configured,
+qualified runtime; deterministic fixtures do not qualify that runtime.
+
+A fresh non-inference inspection during IL05 found the same installed Codex
+`0.172.0-alpha.2`. Its runtime home and configuration remain mounted read-only;
+the supported daemon-version query returned `Operation not permitted` when
+connecting to the default control endpoint. The adapter already uses
+`--ephemeral`. No connected alternative device was available. No model was
+launched or runtime/authentication configuration changed for this inspection.
+The earlier actual initialization failure and IL04 commissioning gate remain
+unresolved; these observations do not establish an exact failing write syscall.
+
 ## Ownership for this implementation
+
+For IL05, the root integrator owns guidance, Conductor records, integration and
+publication, including the native GitHub adapter and its tests. The handoff
+contributor owns the bridge, versioned work item, CLI and their tests. The cycle
+contributor owns the cycle dispatch guard, native evidence reader and cycle
+tests. The existing ledger transitions are reused without a ledger change.
+Independent review remains read-only. These assignments supersede the original
+source-package split below only for this continuation.
 
 - Root integrator: issue controller, native evidence adapter, policy, guidance,
   workflow integration, Conductor records and integration tests.
@@ -183,3 +234,54 @@ review. The [cycle integrity follow-up](../conductor_cycle_20261216/qualificatio
 repairs that prerequisite in the existing cycle package. Automatic issue-to-phase
 claim/receipt binding, actual model execution and writer commissioning retain
 their own acceptance; successful source reception does not complete them.
+
+### IL05 native handoff implementation and integration
+
+The native handoff now prepares an immutable version-2 issue work item and
+executes one resolved Conductor unit through `prepare-cycle`, `run-cycle` and
+`reconcile-cycle`. It reuses the existing issue ledger transitions, charges each
+implementation or repair before dispatch, and verifies complete native artifacts
+before recording an exact candidate commit and tree. The patch-worker path and
+whole-issue receiving/closure verifier retain their existing behavior.
+
+Independent review qualified interrupted charges, retry ownership, lost-return
+reconciliation in a fresh process, artifact substitution, exact commit identity
+and selected plan markers. A missing private-ledger binding is additionally
+detected through its digest in the existing Git state locator; an issue-bound
+cycle cannot silently become standalone work.
+
+The first final-source canonical local gate exercised 2,800 tests across 237
+modules: 236 modules passed, with two failures and one error confined to the
+unchanged offline DLP socket tests, 68 capability skips and no crashes/timeouts.
+All nine static policy checks and all four evidence-schema acceptance checks
+passed. The earlier sequential run overlapped the locator correction and its
+fresh-process case observed mixed source versions; that run is retained as an
+unsuccessful historical observation, superseded by the frozen-source gate.
+
+During integration, separate security PR #512 was received at
+`dd02619fe3b82c09d484e86b3dbf8d5f38c2e4e1`. The compatible Conductor
+freshness PR #513 then passed all ten current-head checks and an automated
+review with no findings. Its
+[hosted policy run](https://github.com/edithatogo/repository-standards/actions/runs/49746130893/job/153246098353)
+passed 2,782 tests, zero failures/errors, 68 capability skips and no
+crashes/timeouts. It merged at `f84d069a3b14e40185de6ca098737dbc982ad1b2`.
+
+This package reconciles that received controller and its regressions with the
+native issue handoff. Both the generic status path and native issue evidence
+must preserve the successful review's source-permission, Git-control and
+logical-index acceptance binding. The combined candidate requires its own
+current-source qualification; neither predecessor's green checks prove the
+integrated source. The owning PR remains the live hosted/receiving record, and
+IL04 operational commissioning remains open.
+
+The reconciled controller has SHA-256
+`e9cd4dc4fbd79738adbe171406ecab3825ee47b815342dd5834ddd9ab60b6af0`.
+Independent integration review passed six disposable scenarios using the actual
+issue ledger and native evidence reader, plus linked-worktree and status-race
+regressions. Permission and local Git-control changes held both status and
+handoff; exact restoration permitted reconciliation without replay. Fetches,
+unrelated refs and real index cache refreshes preserved acceptance. Missing one
+or both issue-binding markers held status, native evidence and execution while
+leaving the issue attempt count, source and private history unchanged. The
+same locator validator is reused by status and execution; no entry point can
+interpret retained issue authorization history as legacy standalone work.

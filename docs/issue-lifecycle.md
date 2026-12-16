@@ -30,26 +30,26 @@ nor changes issues.
 
 ## Work states and outcomes
 
-For whole Conductor phases or tracks, use the received
-[Conductor cycle](conductor-cycle.md). It owns unit selection, plan markers,
-local checkpoints and its own bounded repairs. The issue worker here handles
-a bounded issue patch and leaves Conductor plan markers unchanged. The cycle
-is not a drop-in `implementation_argv` program: it edits a persistent candidate
-and returns a different receipt. Do not nest its repair loop inside the issue
-patch loop or fabricate an issue-worker pass from `candidate_ready`.
+The owning integrator selects one execution path for a package. The patch
+worker handles an exact-file issue change and leaves Conductor plan markers
+unchanged. The native handoff binds one existing
+[Conductor phase or track](conductor-cycle.md) to the same durable issue claim.
+That cycle owns plan markers, local checkpoints, checks and fresh review; the
+issue ledger authorizes and charges every implementation or repair dispatch.
+Both paths retain the existing receiving owner.
 
-The owning integrator selects one execution path for a package. A future
-automatic phase handoff must bind the issue claim to the native cycle receipt
-and its actual reviewed candidate; the cycle's local Git lock alone does not
-participate in the issue ledger. Both paths retain the existing receiving owner.
+The cycle is not a drop-in `implementation_argv` program. Use the dedicated
+handoff commands below; they consume native cycle evidence without converting a
+summary `candidate_ready` status into a patch-worker pass. The immutable work
+item fixes the executor, so an existing claim cannot switch execution paths.
 
 | Stage | Evidence and resulting behavior |
 | --- | --- |
 | Observe | Numeric repository/issue identities; all bounded comment pages; two identical observations. |
 | Assess | Actual configured semantic worker or an explicitly supplied, unverified proposal. Actionable, already addressed, duplicate candidate, needs information, blocked and continuing tracker remain distinct. |
 | Claim | Exact issue content, source commit, policy digest, track, package, owned paths and acceptance criteria in the private remediation ledger. |
-| Implement | Consume a durable attempt before dispatch; use the exact pinned Conductor implement prompt and a standalone detached clone. |
-| Validate and review | Apply only an allowlisted regular-file patch; run native checks; independently invoke the review backend against the resulting candidate. |
+| Implement | Consume a durable attempt before dispatch; use the selected qualified execution path and its bound Conductor instructions. |
+| Validate and review | Constrain edits to the issue's exact source paths; run native checks; independently invoke review against the resulting candidate. A native cycle also owns its selected plan markers. |
 | Repair | Retain bounded failure feedback and retry within the same claim. At most two implementation rounds across process restarts. |
 | Receive | The existing qualified writer creates or reuses the package PR. Bind its head to the reviewed candidate tree and use normal merge protections. |
 | Verify closure | Check all declared criteria, reviewed files, exact PR head, merge ancestry and required PR/receiving workflow jobs against current main. |
@@ -174,6 +174,90 @@ python3.15 scripts/issue_lifecycle.py bind-pr --issue 123 --pr 456 --database /p
 The writer must use a non-closing link such as `Refs #123` until receiving
 acceptance is verified. GitHub closing keywords act at default-branch merge,
 before this lifecycle's receiving checks.
+
+## Native Conductor handoff
+
+Use this path when the assessed issue maps to one existing Conductor phase or
+whole track. Prepare a clean isolated candidate on the package's declared
+branch, with a reviewed cycle configuration and its work-package manifest.
+The configuration's ordinary source paths must fit the issue's exact-file
+allowlist. Directory prefixes are not accepted. The sole extra path is the
+selected track plan, whose marker changes remain controller-owned.
+
+Preparation is deterministic and invokes no model. Starting with the assessed
+version-1 work item, it returns a version-2 work item that fixes the selected
+unit, configuration, source commit, branch, context, plan, pending task lines
+and acceptance criteria. A configuration using `phase: null` is resolved at
+preparation; the resulting issue claim cannot later select the next phase.
+
+```sh
+python3.15 /path/to/repository-standards/scripts/issue_lifecycle.py prepare-cycle \
+  --root /path/to/isolated-candidate \
+  --policy /private/coordinator/admitted-policy.json \
+  --work-item /private/coordinator/work-item.json \
+  --cycle-config conductor/cycle.json > /private/coordinator/prepared-cycle.json
+```
+
+Extract the returned `work_item` into `/private/coordinator/cycle-work-item.json`
+and claim that prepared item. Do not claim the original patch item first.
+
+```sh
+python3.15 /path/to/repository-standards/scripts/issue_lifecycle.py claim \
+  --root /path/to/isolated-candidate \
+  --policy /private/coordinator/admitted-policy.json \
+  --work-item /private/coordinator/cycle-work-item.json \
+  --database /private/coordinator/remediation.sqlite
+
+python3.15 /path/to/repository-standards/scripts/issue_lifecycle.py run-cycle \
+  --root /path/to/isolated-candidate \
+  --policy /private/coordinator/admitted-policy.json --issue 123 \
+  --database /private/coordinator/remediation.sqlite \
+  --cycle-state /private/coordinator/cycle-123 > /private/coordinator/candidate.json
+```
+
+The native cycle uses one private state directory for this bound unit. This
+increment does not import unrelated or previously unbound cycle history. Its
+issue ledger and state directory must remain durable and inaccessible to the
+model worker under the qualified host's isolation. An existing cycle bound to
+an issue refuses standalone execution without that binding and its issue
+dispatch guard.
+
+Before each implementation or repair, the guard checks the current issue,
+claim and open-PR inventory, including the selected plan. It then obtains a
+fresh ledger transition charging that dispatch. The issue's lifetime allowance
+still permits at most two implementation rounds; a larger cycle repair limit
+does not expand it. A charge followed by a crash or failed invocation remains
+consumed. Restarting, retiring or replacing a claim cannot replenish it.
+
+Successful handoff verifies the actual native state, final checks, fresh review,
+candidate commit and full Git tree. It compares the plan against the exact
+permitted selected checkbox changes and derives the patch from this issue's
+claimed source. It also compares source permissions, relevant local Git controls
+and logical index entries with the acceptance snapshot saved from the successful
+review. Ordinary fetch/ref bookkeeping and index cache refreshes remain valid.
+Private receipts retain the issue and cycle binding, check and review digests.
+The issue then waits for the existing writer. For this path,
+`bind-pr` requires both the reviewed commit and its tree; a newly created commit
+with the same tree cannot substitute for the reviewed native head.
+
+If a completed cycle's return was lost before the issue receipt was persisted,
+reconcile its retained evidence without dispatching another worker:
+
+```sh
+python3.15 /path/to/repository-standards/scripts/issue_lifecycle.py reconcile-cycle \
+  --root /path/to/isolated-candidate \
+  --policy /private/coordinator/admitted-policy.json --issue 123 \
+  --database /private/coordinator/remediation.sqlite \
+  --cycle-state /private/coordinator/cycle-123
+```
+
+Incomplete or mismatched evidence remains held. Reconciliation may record an
+already verified candidate in the local ledger; it cannot run the next phase,
+refund an attempt or publish a PR. Continue with the existing `bind-pr`, native
+receiving verification and whole-issue closure commands. Local plan markers do
+not establish receiving or operational acceptance. The current source closure
+oracle verifies declared regular `100644` files; executable or deleted declared
+paths retain their own unsupported-evidence holds.
 
 ## Acceptance declaration and close action
 
