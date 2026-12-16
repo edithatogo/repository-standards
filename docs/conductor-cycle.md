@@ -82,7 +82,7 @@ the existing receiving path.
 
 ## Configuration and commands
 
-Use a reviewed tooling revision with qualified Python 3.15.2. Initialize its
+Use a reviewed tooling revision with qualified Python 3.15.3. Initialize its
 pinned Conductor submodule for official-protocol mode:
 
 ```sh
@@ -151,8 +151,10 @@ not supported.
 ## Reusable GitHub entry point
 
 The [shared workflow](../.github/workflows/reusable-conductor-cycle.yml) accepts
-trusted default-branch manual or scheduled callers. It requires a dedicated
-runner labelled `self-hosted`, `linux`, `conductor-cycle`. The
+trusted default-branch manual or scheduled callers. Its hosted job can report
+commissioning readiness without a private runner. Actual controller planning,
+execution and status inspection require a dedicated runner labelled
+`self-hosted`, `linux`, `conductor-cycle`. The
 [central manual caller](../.github/workflows/conductor-cycle.yml) is available as
 **Conductor execution cycle** and defaults to `plan`. Its local workflow call
 and `standards-ref` assertion use the same event commit. Only the default branch
@@ -214,15 +216,44 @@ service path does not authorize a different candidate or reset existing limits.
 The `config-path` dispatch input is a public relative selector inside that
 service-selected checkout; put no private information in this input.
 
-An explicit dispatch first checks the declared settings on a hosted runner. A
-missing opt-in or persistent path fails that job with a fixed reason before
-selecting a self-hosted runner. A non-default-branch or unsupported event has
-already been rejected by the inline guard before checkout. `settings_checked`
-means the presence declarations and public inputs passed;
-it does not establish that the runner exists, is online, can access the declared
-paths or can execute the configured model. A configured but unavailable runner
-can still leave the subsequent job queued. Inspect runner availability before
-commissioning it.
+An explicit dispatch first validates the caller and public inputs on a hosted
+runner using Python 3.15.3. A non-default-branch or unsupported event has already
+been rejected by the inline guard before checkout. Invalid modes, tooling
+assertions, configuration selectors and malformed declaration booleans still
+fail; selecting `plan` does not bypass those checks.
+
+For `plan`, the hosted job produces a **commissioning report**, including every
+missing declaration and the private prerequisites it cannot verify. The status
+`commissioning_report_completed` means that this report was produced. It does
+not mean that the controller selected a work unit or that a model ran. Its JSON
+and job summary explicitly report `controller_plan_executed: false`,
+`model_executed: false` and `execution_readiness: unverified`. A missing opt-in
+or path declaration makes `settings_ready` false and leaves the private job
+skipped. This makes the default manual request useful before commissioning.
+
+| Request | Public declarations | Hosted result | Private job |
+| --- | --- | --- | --- |
+| `plan` | One or more missing | Commissioning report completed; all declaration blockers listed | Skipped |
+| `plan` | All three present and enabled | Commissioning report completed; operational requirements remain unverified | Existing controller `plan` requested |
+| `run` or `status` | One or more missing | Failed with a fixed preflight reason | Skipped |
+| `run` or `status` | All three present and enabled | `settings_checked` | Existing controller `run` or `status` requested |
+
+`settings_ready` means only that opt-in and the two path declarations passed.
+The workflow requires that output, a successful hosted job and the existing
+opt-in/caller conditions before selecting a private runner. Neither this output
+nor `settings_checked` establishes that the runner exists, is online, uses the
+qualified Python, can access its private paths, has an enrolled candidate and
+configuration, or can execute the model. Receiving acceptance is also
+unverified by this report. A configured but unavailable runner can still leave
+the subsequent job queued. Inspect runner availability before commissioning it.
+
+The hosted report does not read or synthesize a consumer configuration,
+work-package manifest, candidate branch or private state. `config-path` retains
+its meaning inside the service-selected consumer checkout; it does not select
+a file in the public tooling checkout. Real controller planning still requires
+the enrolled isolated candidate and matching work-package identity. Configure
+and qualify those existing prerequisites before setting the public declarations
+and opt-in; report completion does not perform that commissioning.
 
 The wrapper then validates repository, event, default branch, tooling commit,
 cleanliness and the actual persistent paths on the dedicated runner. Its state
@@ -232,8 +263,9 @@ unit within the 55-minute job limit. Permissions remain read-only; no checkout
 credentials, model secrets or PR writer token are passed to the controller.
 
 Both preflight stages retain a fixed status and reason in the job summary and
-step outputs (`preflight_status`, `preflight_reason`). The settings-only CLI also
-prints a JSON record. Public preflight records contain no configuration values,
+step outputs (`preflight_status`, `preflight_reason`). The hosted job also emits
+`settings_ready` for private job admission. The settings-only CLI prints a JSON
+record. Public preflight records contain no configuration values,
 private paths or model output. `runner_checked` records the wrapper boundary;
 the controller's separate result and private durable state establish whether a
 unit actually ran, was held or produced a candidate. Preflight success does not
@@ -249,13 +281,14 @@ assert model execution, consumer runner qualification or receiving acceptance.
 | `missing_checkout_declaration` / `missing_state_declaration` | Set the corresponding nonempty public repository declaration after provisioning its service path. |
 | `missing_checkout_root` / `missing_state_root` | Set the actual persistent path in the dedicated runner service's inherited environment. |
 | `persistent_directory_unavailable` | Provision the declared existing path on that runner. |
-| `qualified_python_required` | Install the qualified Python 3.15.2 on the dedicated runner. |
+| `qualified_python_required` | Install the qualified Python 3.15.3 on the dedicated runner. |
 | `unqualified_tooling_source` | Use the reviewed immutable tooling commit and an unchanged checkout. |
 
 The consumer checkout is separately provisioned and persistent. It is not
 replaced with a fresh default-branch checkout on each run. The receiving process
-owns remote synchronization. An absent opt-in blocks the explicit request before
-execution. Configuration, fixture success and an actual model/runner execution
+owns remote synchronization. An absent opt-in blocks private controller planning,
+execution and status inspection while allowing the hosted commissioning report.
+Configuration, fixture success and an actual model/runner execution
 are separate evidence.
 
 ## PR handoff and completion

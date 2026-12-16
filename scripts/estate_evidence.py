@@ -25,6 +25,14 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+# The credential wrapper starts this trusted collector in Python isolated mode.
+# Admit only its own reviewed sibling module, never the caller's working path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from estate_registry_reconciliation import (
+    classify_registry_reconciliation,
+    validate_scope_classification,
+)
+
 API_ROOT = 'https://api.github.com'
 SHA = re.compile(r'^[0-9a-f]{40}$')
 NAME = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
@@ -803,6 +811,13 @@ def collect_repo(api: Any, repo: dict[str, Any], entry: dict[str, Any], now: dat
 
 def make_snapshot(rows: list[dict[str, Any]], discovery: dict[str, Any], reconciliation: dict[str, Any],
                   now: datetime, source_sha: str, run_id: int, baselines: list[dict[str, Any]]) -> dict[str, Any]:
+    private_reconciliation = {key: reconciliation[key] for key in
+                              ('counts', 'unavailable', 'scope_classification', 'identity_bindings')
+                              if key in reconciliation}
+    if 'scope_classification' in reconciliation and 'entries' in reconciliation:
+        private_reconciliation['identity_bindings'] = [
+            {'repository_id': repo_id, 'binding': 'stable_id' if positive_id(entry.get('repository_id'))
+             else 'name_or_alias'} for repo_id, entry in sorted(reconciliation['entries'].items())]
     expirations = [now + EVIDENCE_TTL]
     for row in rows:
         expiry = row['observations']['exceptions']['details'].get('next_expiry')
@@ -816,9 +831,57 @@ def make_snapshot(rows: list[dict[str, Any]], discovery: dict[str, Any], reconci
             'source_sha': source_sha, 'source_run_id': run_id, 'python_version': sys.version.split()[0],
             'scope': 'credential_accessible_owned_including_forks_archived_disabled',
             'discovery': {key: discovery[key] for key in ('source', 'complete', 'problems', 'unobservable_owned_total')},
-            'reconciliation': {key: reconciliation[key] for key in ('counts', 'unavailable')},
+            'reconciliation': private_reconciliation,
             'baselines': baselines, 'repositories': sorted(rows, key=lambda row: row['repository']['id']),
             'input_hashes': {}, 'assurance': 'not_certified'}
+
+
+def snapshot_registry_scope(snapshot: dict[str, Any]) -> dict[str, Any] | None:
+    """Validate the optional v1 extension against its original observation totals."""
+    scope = snapshot['reconciliation'].get('scope_classification')
+    if 'scope_classification' not in snapshot['reconciliation']:
+        if 'identity_bindings' in snapshot['reconciliation']:
+            raise EvidenceError('invalid_registry_scope')
+        return None
+    rows = snapshot['repositories']
+    counts = snapshot['reconciliation']['counts']
+    try:
+        validate_scope_classification(
+            scope, observed_total=len(rows),
+            eligible_total=sum(not any(row['repository'][key] for key in
+                                       ('archived', 'disabled', 'fork')) for row in rows),
+            matched_total=counts['matched'], unregistered_total=counts['unregistered'],
+            private_total=sum(row['repository']['private'] for row in rows),
+            discovery_complete=snapshot['discovery']['complete'],
+            known_unavailable=counts['known_unavailable'],
+            duplicate_registry_entries=counts['duplicate_registry_entries'])
+        metadata = {row['repository']['id']: row['repository'] for row in rows}
+        if len(metadata) != len(rows):
+            raise ValueError('duplicate_identity')
+        bindings = snapshot['reconciliation']['identity_bindings']
+        if type(bindings) is not list:
+            raise ValueError('invalid_bindings')
+        entries = {}
+        for item in bindings:
+            if (type(item) is not dict or set(item) != {'repository_id', 'binding'}
+                    or not positive_id(item['repository_id']) or item['repository_id'] not in metadata
+                    or item['repository_id'] in entries or item['binding'] not in {'stable_id', 'name_or_alias'}):
+                raise ValueError('invalid_binding')
+            repo_id = item['repository_id']
+            entries[repo_id] = {'repository': metadata[repo_id]['full_name']}
+            if item['binding'] == 'stable_id':
+                entries[repo_id]['repository_id'] = repo_id
+        # Recompute cells from private repository metadata and match witnesses.
+        # Consistent totals alone cannot establish the enrollment intersection.
+        discovery = {**snapshot['discovery'], 'repositories': list(metadata.values())}
+        reconciliation = {**snapshot['reconciliation'], 'entries': entries}
+        if classify_registry_reconciliation(discovery, reconciliation) != scope:
+            raise ValueError('scope_witness_mismatch')
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise EvidenceError('invalid_registry_scope') from None
+    # The validator rejects every unallowlisted key; copy only the validated
+    # count tree, so the public projection cannot mutate the private snapshot.
+    return json.loads(canonical(scope))
 
 
 def validate_schedule_claim(item: dict[str, Any], sha: str, now: datetime, expires: datetime) -> None:
@@ -902,6 +965,7 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
             expiry = row['observations']['exceptions']['details'].get('next_expiry')
             if expiry and expires > stamp(expiry):
                 raise EvidenceError('exception_expiry_exceeded')
+        snapshot_registry_scope(snapshot)
     except (KeyError, TypeError, AttributeError):
         raise EvidenceError('invalid_snapshot_structure') from None
 
@@ -910,8 +974,12 @@ def drift_key(snapshot: dict[str, Any]) -> str:
     material = [{'id': row['repository']['id'], 'metadata': row['repository'],
                  'sha': row['source_sha'], 'states': {key: value['state'] for key, value in row['observations'].items()}}
                 for row in snapshot['repositories']]
-    return digest({'repositories': sorted(material, key=lambda row: row['id']),
-                   'reconciliation': snapshot['reconciliation']['counts']})
+    drift = {'repositories': sorted(material, key=lambda row: row['id']),
+             'reconciliation': snapshot['reconciliation']['counts']}
+    scope = snapshot_registry_scope(snapshot)
+    if scope is not None:
+        drift['registry_scope'] = scope
+    return digest(drift)
 
 
 def public_report(snapshot: dict[str, Any]) -> dict[str, Any]:
@@ -926,7 +994,7 @@ def public_report(snapshot: dict[str, Any]) -> dict[str, Any]:
     count_names = ('matched', 'renamed', 'unregistered', 'known_unavailable',
                    'duplicate_registry_entries', 'new_since_privacy_baseline')
     reconciliation = {name: snapshot['reconciliation']['counts'][name] for name in count_names}
-    return {'schema_version': 1, 'visibility': 'aggregate_only', 'assurance': 'not_certified',
+    report = {'schema_version': 1, 'visibility': 'aggregate_only', 'assurance': 'not_certified',
             'generated_at': snapshot['generated_at'], 'expires_at': snapshot['expires_at'],
             'source_repository': SOURCE_REPOSITORY, 'source_sha': snapshot['source_sha'],
             'source_run_id': snapshot['source_run_id'], 'python_version': snapshot['python_version'],
@@ -940,6 +1008,10 @@ def public_report(snapshot: dict[str, Any]) -> dict[str, Any]:
                             'source_sha256', 'compliance_trend_comparable')}
                           for item in snapshot['baselines']], 'evidence_sha256': digest(snapshot),
             'drift_key': drift_key(snapshot), 'input_hashes': snapshot.get('input_hashes', {})}
+    scope = snapshot_registry_scope(snapshot)
+    if scope is not None:
+        report['registry_scope'] = scope
+    return report
 
 
 
@@ -963,6 +1035,19 @@ def validate_public(report: dict[str, Any], now: datetime, require_complete: boo
                 raise EvidenceError('aggregate_count_mismatch')
         if report['controls']['enforcement']['pass']:
             raise EvidenceError('enforcement_not_tested')
+        if 'registry_scope' in report:
+            try:
+                validate_scope_classification(
+                    report['registry_scope'], observed_total=count,
+                    eligible_total=report['counts']['legacy_eligible'],
+                    matched_total=report['reconciliation']['matched'],
+                    unregistered_total=report['reconciliation']['unregistered'],
+                    private_total=report['counts']['private'],
+                    discovery_complete=report['inventory_complete_for_declared_scope'],
+                    known_unavailable=report['reconciliation']['known_unavailable'],
+                    duplicate_registry_entries=report['reconciliation']['duplicate_registry_entries'])
+            except ValueError:
+                raise EvidenceError('invalid_registry_scope') from None
     except (KeyError, TypeError, AttributeError):
         raise EvidenceError('invalid_public_structure') from None
 
@@ -975,6 +1060,22 @@ def markdown(report: dict[str, Any]) -> str:
              '| Control | Pass | Fail | Unknown | Stale | Not applicable |', '| --- | ---: | ---: | ---: | ---: | ---: |']
     for key in CONTROLS:
         lines.append('| ' + key + ' | ' + ' | '.join(str(report['controls'][key][state]) for state in STATES) + ' |')
+    if 'registry_scope' in report:
+        scope = report['registry_scope']
+        lines += ['', '### Registry eligibility and matching', '',
+                  'Unmatched repositories are classified below; only eligible active non-forks are enrollment candidates.',
+                  'These counts do not accept a policy, change control results or enroll a repository.', '',
+                  '| Scope | Registered public | Registered private | Unmatched public | Unmatched private |',
+                  '| --- | ---: | ---: | ---: | ---: |']
+        for key, label in (('active_nonfork', 'Eligible active non-fork'), ('active_fork', 'Active fork'),
+                           ('archived', 'Archived'), ('disabled', 'Disabled')):
+            bucket = scope['by_scope'][key]
+            values = [bucket[registration][visibility] for registration in ('registered', 'unregistered')
+                      for visibility in ('public', 'private')]
+            lines.append('| ' + label + ' | ' + ' | '.join(map(str, values)) + ' |')
+        lines += ['', 'Overlapping flags are counted once: disabled, then archived, then active fork, then active non-fork.',
+                  f"Matched identities: {scope['identity_binding']['stable_id']} bound to a registry ID; "
+                  f"{scope['identity_binding']['name_or_alias']} currently resolved by name or alias."]
     lines += ['', 'Protection passes mean observed configuration only. CI passes cover observed exact-commit checks, not proven merge enforcement.',
               'Schedule history uses exact-source cron configuration and bounded execution freshness; missing source or scheduled runs remain unknown.',
               f"Generated: {report['generated_at']}; expires: {report['expires_at']}.",
@@ -1085,7 +1186,8 @@ def main(argv: list[str] | None = None) -> int:
         registry = json.loads(args.registry.read_text(encoding='utf-8-sig'))['repositories']
         inventory = discover(api, args.owner)
         reconciliation = reconcile(api, registry, inventory['repositories'], args.owner, now)
-        entries = reconciliation.pop('entries')
+        reconciliation['scope_classification'] = classify_registry_reconciliation(inventory, reconciliation)
+        entries = reconciliation['entries']
         def collect(repo):
             try:
                 return collect_repo(api, repo, entries.get(repo['id'], {}), now)
@@ -1096,6 +1198,7 @@ def main(argv: list[str] | None = None) -> int:
         snapshot = make_snapshot(rows, inventory, reconciliation, now, args.source_sha, args.run_id, baselines(root))
         snapshot['input_hashes'] = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in {
             'registry': args.registry, 'collector': Path(__file__),
+            'registry_classifier': root / 'scripts/estate_registry_reconciliation.py',
             'private_schema': root / 'schemas/estate-evidence.schema.json',
             'public_schema': root / 'schemas/estate-evidence-public.schema.json'}.items()}
         schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')

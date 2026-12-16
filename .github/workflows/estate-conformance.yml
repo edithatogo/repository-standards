@@ -10,11 +10,14 @@ on:
       - "schemas/**"
       - "scripts/audit_estate_conformance.py"
       - "scripts/estate_evidence.py"
+      - "scripts/estate_registry_reconciliation.py"
+      - "scripts/estate_evidence_freshness.py"
       - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
       - "scripts/install_verified_local_package.py"
       - "tests/test_install_verified_local_package.py"
       - "tests/*evidence*.py"
+      - "tests/test_estate_registry*.py"
       - "tests/test_estate_audit_credential.py"
       - "tooling/estate-evidence-requirements.txt"
       - "tooling/community-bootstrap*.txt"
@@ -25,6 +28,8 @@ on:
     paths:
       - ".github/workflows/estate-conformance.yml"
       - "scripts/estate_evidence.py"
+      - "scripts/estate_registry_reconciliation.py"
+      - "scripts/estate_evidence_freshness.py"
       - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
       - "scripts/install_verified_local_package.py"
@@ -186,6 +191,14 @@ jobs:
           gh run download "$RUN_ID" \
             --name "estate-evidence-$RUN_ID-$RUN_ATTEMPT" \
             --dir "$RUNNER_TEMP/f01-public"
+      - name: Report receipt freshness at publication time
+        run: |
+          receipt_status=0
+          python -I scripts/estate_evidence_freshness.py \
+            --report "$RUNNER_TEMP/f01-public/estate-evidence.json" \
+            --format markdown --output "$RUNNER_TEMP/f01-freshness.md" || receipt_status=$?
+          cat "$RUNNER_TEMP/f01-freshness.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$receipt_status"
       - name: Reconcile the existing aggregate issue section
         env:
           ISSUE_TOKEN: ${{ github.token }}

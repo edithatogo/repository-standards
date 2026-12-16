@@ -12,7 +12,9 @@
   [Track](tracks/conductor_cycle_20261216/index.md). Reuses existing work-package
   ownership and the pinned Conductor protocols. Source and hosted reception
   passed in #505; the candidate-integrity repair was received in #509. Actual
-  model and consumer-runner qualification remain open.
+  model and consumer-runner qualification remain open. The
+  [17 December commissioning follow-through](tracks/conductor_cycle_20261216/commissioning-plan-20261217.md)
+  distinguishes hosted prerequisite reporting from private controller execution.
 
 ## Frontier control-plane programme (13 November 2026)
 
@@ -22,7 +24,11 @@ F06 agent review and F07 outcome evidence. Operational commissioning and the
 automatic issue-to-phase handoff remain open.
 
 [Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05
-retain open track-specific canaries. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for current evidence. Merged source changes are not completed estate
+retain open track-specific canaries. Current F01 coverage and remaining acceptance
+are in the [17 December scope checkpoint](tracks/frontier_01_evidence_inventory_20261113/scope-readiness-20261217.md):
+283 credential-visible owned repositories, with original expiry and unknown
+unobservable scope retained. Earlier two-repository and unavailable-credential
+checkpoints below are historical. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for that historical receiving state. Merged source changes are not completed estate
 deployments. See the [2026-11-14 reconciliation](merge-reconciliation-20261114.md)
 for exact-head evidence, superseded PRs and open gates.
 

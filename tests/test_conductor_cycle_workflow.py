@@ -3,6 +3,7 @@
 import copy
 from contextlib import redirect_stdout
 import io
+import itertools
 import json
 import os
 from pathlib import Path
@@ -130,20 +131,48 @@ class CycleWorkflowTests(unittest.TestCase):
     def invoke(self, args, env=None):
         output = io.StringIO()
         with mock.patch.dict(workflow_runner.os.environ, env or self.env, clear=True), \
-                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 2)), \
+                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 3)), \
                 redirect_stdout(output):
             status = workflow_runner.main(args)
         return status, json.loads(output.getvalue())
 
-    def test_disabled_dispatch_has_an_explicit_outcome_before_runner_selection(self):
-        env = {**self.env, 'CONDUCTOR_CYCLE_ENABLED': ''}
+    def test_uncommissioned_plan_completes_a_report_without_selecting_a_runner(self):
+        env = {**self.env, 'CONDUCTOR_CYCLE_ENABLED': '',
+               'CONDUCTOR_CHECKOUT_DECLARED': 'false', 'CONDUCTOR_STATE_DECLARED': 'false'}
         with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
             status, result = self.invoke(['--settings-only'], env)
-        self.assertEqual(status, 2)
-        self.assertEqual(result['status'], 'blocked')
-        self.assertEqual(result['reason'], 'cycle_not_enabled')
-        self.assertEqual(result['stage'], 'settings')
+        self.assertEqual(status, 0)
+        self.assertEqual(result['status'], 'commissioning_report_completed')
+        self.assertEqual(result['stage'], 'commissioning')
+        self.assertEqual(result['blockers'], ['cycle_not_enabled', 'missing_checkout_declaration',
+                                            'missing_state_declaration'])
+        self.assertFalse(result['settings_ready'])
+        self.assertFalse(result['controller_plan_executed'])
         self.assertFalse(result['model_executed'])
+
+    def test_all_declaration_combinations_report_readiness_without_granting_execution(self):
+        variables = ('CONDUCTOR_CYCLE_ENABLED', 'CONDUCTOR_CHECKOUT_DECLARED',
+                     'CONDUCTOR_STATE_DECLARED')
+        reasons = ('cycle_not_enabled', 'missing_checkout_declaration', 'missing_state_declaration')
+        for enabled in itertools.product((False, True), repeat=3):
+            declarations = {key: str(value).lower() for key, value in zip(variables, enabled)}
+            for mode in ('plan', 'run', 'status'):
+                with self.subTest(enabled=enabled, mode=mode):
+                    env = {**self.env, **declarations, 'CONDUCTOR_CYCLE_MODE': mode}
+                    with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
+                        status, result = self.invoke(['--settings-only'], env)
+                    if mode == 'plan':
+                        self.assertEqual(status, 0)
+                        self.assertEqual(result['settings_ready'], all(enabled))
+                        self.assertEqual(result['blockers'], [reason for reason, value in zip(reasons, enabled)
+                                                              if not value])
+                        self.assertEqual(result['execution_readiness'], 'unverified')
+                        self.assertFalse(result['controller_plan_executed'])
+                    else:
+                        self.assertEqual(status, 0 if all(enabled) else 2)
+                        self.assertEqual(result['status'], 'settings_checked' if all(enabled) else 'blocked')
+                    for flag in ('consumer_runner_verified', 'model_executed', 'receiving_verified'):
+                        self.assertFalse(result[flag])
 
     def test_settings_check_does_not_claim_remote_filesystem_or_runner_qualification(self):
         env = {key: value for key, value in self.env.items()
@@ -151,7 +180,12 @@ class CycleWorkflowTests(unittest.TestCase):
         with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
             status, result = self.invoke(['--settings-only'], env)
         self.assertEqual(status, 0)
-        self.assertEqual(result['status'], 'settings_checked')
+        self.assertEqual(result['status'], 'commissioning_report_completed')
+        self.assertTrue(result['settings_ready'])
+        self.assertEqual(result['unverified_requirements'], [
+            'consumer_runner_available', 'consumer_qualified_python', 'persistent_candidate_checkout',
+            'private_durable_state', 'consumer_configuration_and_work_package',
+            'qualified_model_runtime', 'receiving_acceptance'])
         self.assertFalse(result['consumer_runner_verified'])
         self.assertFalse(result['model_executed'])
         self.assertFalse(result['receiving_verified'])
@@ -161,7 +195,8 @@ class CycleWorkflowTests(unittest.TestCase):
         for variable, reason in [('CONDUCTOR_CHECKOUT_DECLARED', 'missing_checkout_declaration'),
                                  ('CONDUCTOR_STATE_DECLARED', 'missing_state_declaration')]:
             with self.subTest(variable=variable):
-                status, result = self.invoke(['--settings-only'], {**self.env, variable: ''})
+                status, result = self.invoke(['--settings-only'],
+                                             {**self.env, 'CONDUCTOR_CYCLE_MODE': 'run', variable: ''})
                 self.assertEqual(status, 2)
                 self.assertEqual(result['reason'], reason)
 
@@ -169,12 +204,59 @@ class CycleWorkflowTests(unittest.TestCase):
         for variable, value in [('CONDUCTOR_CYCLE_MODE', 'execute'),
                                 ('CONDUCTOR_EXPECTED_STANDARDS_REF', 'main'),
                                 ('CONDUCTOR_CONFIG_PATH', '../private.json'),
-                                ('CONDUCTOR_CHECKOUT_DECLARED', 'false'),
+                                ('CONDUCTOR_CHECKOUT_DECLARED', 'not-a-boolean'),
                                 ('CONDUCTOR_STATE_DECLARED', '/private/path')]:
             with self.subTest(variable=variable, value=value):
                 status, result = self.invoke(['--settings-only'], {**self.env, variable: value})
                 self.assertEqual(status, 2)
                 self.assertEqual(result['status'], 'blocked')
+
+    def test_disabled_plan_still_rejects_untrusted_or_invalid_requests(self):
+        invalid = (
+            ('GITHUB_EVENT_NAME', 'pull_request', 'untrusted_event'),
+            ('GITHUB_REF', 'refs/heads/candidate', 'untrusted_caller'),
+            ('CONDUCTOR_CYCLE_MODE', 'execute', 'invalid_cycle_mode'),
+            ('CONDUCTOR_EXPECTED_STANDARDS_REF', 'main', 'unqualified_tooling_source'),
+            ('CONDUCTOR_CONFIG_PATH', '../private.json', 'invalid_configuration_path'),
+        )
+        for key, value, reason in invalid:
+            with self.subTest(key=key):
+                env = {**self.env, 'CONDUCTOR_CYCLE_ENABLED': '', key: value}
+                status, result = self.invoke(['--settings-only'], env)
+                self.assertEqual(status, 2)
+                self.assertEqual(result['status'], 'blocked')
+                self.assertEqual(result['reason'], reason)
+
+    def test_commissioning_report_retains_all_readiness_gaps_without_private_values(self):
+        output = self.base / 'github-output'
+        summary = self.base / 'github-summary'
+        marker = 'private-service-root-not-for-public-output'
+        env = {**self.env, 'CONDUCTOR_CYCLE_ENABLED': '',
+               'CONDUCTOR_CHECKOUT_DECLARED': 'false', 'CONDUCTOR_STATE_DECLARED': 'false',
+               'CONDUCTOR_CHECKOUT_ROOT': '/' + marker, 'CONDUCTOR_STATE_ROOT': '/' + marker,
+               'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(summary)}
+        with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')), \
+                mock.patch.object(workflow_runner, '_directory', side_effect=AssertionError('private path read')):
+            status, result = self.invoke(['--settings-only'], env)
+        self.assertEqual(status, 0)
+        self.assertIn('settings_ready=false\n', output.read_text())
+        self.assertIn('commissioning_report_completed', output.read_text())
+        self.assertIn('No controller plan or model was executed', summary.read_text())
+        self.assertIn('Execution readiness: `unverified`', summary.read_text())
+        self.assertIn('Controller plan executed: `false`', summary.read_text())
+        self.assertIn('Model executed: `false`', summary.read_text())
+        for reason in result['blockers'] + result['unverified_requirements']:
+            self.assertIn(reason, summary.read_text())
+        self.assertNotIn(marker, json.dumps(result) + output.read_text() + summary.read_text())
+
+    def test_configured_plan_outputs_only_declared_settings_readiness(self):
+        output = self.base / 'github-output'
+        status, result = self.invoke(['--settings-only'], {**self.env, 'GITHUB_OUTPUT': str(output)})
+        self.assertEqual(status, 0)
+        self.assertIn('settings_ready=true\n', output.read_text())
+        self.assertTrue(result['settings_ready'])
+        self.assertFalse(result['controller_plan_executed'])
+        self.assertEqual(result['execution_readiness'], 'unverified')
 
     def test_nondefault_dispatch_is_explicitly_rejected_on_the_hosted_runner(self):
         with mock.patch.object(workflow_runner, 'prepare', side_effect=AssertionError('runner selected')):
@@ -217,7 +299,7 @@ class CycleWorkflowTests(unittest.TestCase):
         env = {**self.env, 'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(summary)}
         command = ['python3.15', 'conductor_cycle.py', 'run', '--execute']
         with mock.patch.dict(workflow_runner.os.environ, env, clear=True), \
-                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 2)), \
+                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 3)), \
                 mock.patch.object(workflow_runner, 'prepare', return_value=(command, self.state)), \
                 mock.patch.object(workflow_runner.os, 'execv', side_effect=ReplacedProcess) as execute, \
                 self.assertRaises(ReplacedProcess):
@@ -229,7 +311,7 @@ class CycleWorkflowTests(unittest.TestCase):
 
     def test_unqualified_python_has_a_specific_failure(self):
         output = io.StringIO()
-        with mock.patch.object(workflow_runner.sys, 'version_info', (3, 12, 0)), \
+        with mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 2)), \
                 mock.patch.dict(workflow_runner.os.environ, self.env, clear=True), \
                 redirect_stdout(output):
             status = workflow_runner.main(['--settings-only'])
@@ -291,6 +373,9 @@ class CycleWorkflowTests(unittest.TestCase):
         configuration = workflow['jobs']['configuration']
         self.assertEqual(configuration['runs-on'], 'ubuntu-24.04')
         self.assertNotIn('if', configuration)
+        self.assertEqual(configuration['outputs']['settings_ready'], '${{ steps.preflight.outputs.settings_ready }}')
+        setup = next(step for step in configuration['steps'] if step.get('uses', '').startswith('actions/setup-python@'))
+        self.assertEqual(setup['with']['python-version'], '3.15.3')
         self.assertIn('--settings-only', configuration['steps'][-1]['run'])
         env = configuration['steps'][-1]['env']
         self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(env))
@@ -305,6 +390,8 @@ class CycleWorkflowTests(unittest.TestCase):
                 self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(step.get('env', {})))
         self.assertEqual(workflow['jobs']['cycle']['needs'], 'configuration')
         self.assertIn("needs.configuration.result == 'success'", workflow['jobs']['cycle']['if'])
+        self.assertIn("needs.configuration.outputs.settings_ready == 'true'", workflow['jobs']['cycle']['if'])
+        self.assertIn("vars.CONDUCTOR_CYCLE_ENABLED == 'true'", workflow['jobs']['cycle']['if'])
 
     def test_central_manual_caller_defaults_to_plan_and_binds_the_received_head(self):
         root = Path(__file__).resolve().parents[1]

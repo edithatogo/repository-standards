@@ -12,7 +12,7 @@ on:
         default: conductor/cycle.json
         type: string
       mode:
-        description: plan, run or status; run invokes the configured agent
+        description: plan reports commissioning readiness; admitted private plan/run/status retain their existing behavior
         default: plan
         type: string
 
@@ -25,11 +25,13 @@ concurrency:
 
 jobs:
   configuration:
-    # Surface missing commissioning settings on a hosted runner. Otherwise an
-    # absent opt-in looks green, or a request waits for an unconfigured runner.
+    # Plan always reports declaration gaps without claiming controller execution.
+    # Run/status still require commissioning before selecting a private runner.
     # Reject wrong-branch/event requests explicitly here, without private state.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      settings_ready: ${{ steps.preflight.outputs.settings_ready }}
     steps:
       - name: Verify caller and authoritative workflow identity
         env:
@@ -81,8 +83,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.2'
-      - name: Check declared commissioning settings
+          python-version: '3.15.3'
+      - name: Report commissioning plan or check execution admission
         id: preflight
         env:
           CONDUCTOR_CYCLE_ENABLED: ${{ vars.CONDUCTOR_CYCLE_ENABLED }}
@@ -99,6 +101,7 @@ jobs:
     # checkout/state are commissioned explicitly; PR and fork events never run.
     if: >-
       needs.configuration.result == 'success' &&
+      needs.configuration.outputs.settings_ready == 'true' &&
       vars.CONDUCTOR_CYCLE_ENABLED == 'true' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')

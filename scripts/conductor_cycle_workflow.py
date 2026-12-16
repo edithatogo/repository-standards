@@ -52,8 +52,8 @@ def _git(root: Path, *args: str) -> str:
                                    stderr=subprocess.DEVNULL, timeout=15).strip()
 
 
-def check_settings(env: dict[str, str], *, presence_only: bool = False) -> tuple[str, str, str]:
-    """Check public declarations or the qualified service's private path values."""
+def check_request(env: dict[str, str]) -> tuple[str, str, str]:
+    """Validate caller and public selectors without admitting a private job."""
     if (env.get('GITHUB_ACTIONS') != 'true' or
             env.get('GITHUB_EVENT_NAME') not in {'workflow_dispatch', 'schedule'}):
         raise PreflightError('untrusted_event')
@@ -66,18 +66,35 @@ def check_settings(env: dict[str, str], *, presence_only: bool = False) -> tuple
             not isinstance(repository.get('default_branch'), str) or
             env.get('GITHUB_REF') != 'refs/heads/' + repository['default_branch']):
         raise PreflightError('untrusted_caller')
-    if env.get('CONDUCTOR_CYCLE_ENABLED') != 'true':
-        raise PreflightError('cycle_not_enabled')
     mode = env.get('CONDUCTOR_CYCLE_MODE')
     if mode not in {'plan', 'run', 'status'}:
         raise PreflightError('invalid_cycle_mode')
     if not re.fullmatch(r'[0-9a-f]{40}', env.get('CONDUCTOR_EXPECTED_STANDARDS_REF', '')):
         raise PreflightError('unqualified_tooling_source')
+    relative = env.get('CONDUCTOR_CONFIG_PATH', '')
+    if (not relative or relative.startswith('/') or any(c in relative for c in '\\:*?[]\r\n\0') or
+            any(part in {'', '.', '..', '.git'} for part in relative.split('/'))):
+        raise PreflightError('invalid_configuration_path')
+    return expected, mode, relative
+
+
+def _declared(env: dict[str, str], kind: str) -> bool:
+    value = env.get('CONDUCTOR_' + kind.upper() + '_DECLARED', '')
+    if value not in {'', 'true', 'false'}:
+        raise PreflightError('invalid_' + kind + '_declaration')
+    return value == 'true'
+
+
+def check_settings(env: dict[str, str], *, presence_only: bool = False) -> tuple[str, str, str]:
+    """Require execution enrollment and declared or actual private paths."""
+    expected, mode, relative = check_request(env)
+    if env.get('CONDUCTOR_CYCLE_ENABLED') != 'true':
+        raise PreflightError('cycle_not_enabled')
     roots = []
     for variable, kind in [('CONDUCTOR_CHECKOUT_ROOT', 'checkout'),
                            ('CONDUCTOR_STATE_ROOT', 'state')]:
         if presence_only:
-            if env.get('CONDUCTOR_' + kind.upper() + '_DECLARED') != 'true':
+            if not _declared(env, kind):
                 raise PreflightError('missing_' + kind + '_declaration')
             continue
         value = env.get(variable, '')
@@ -89,10 +106,6 @@ def check_settings(env: dict[str, str], *, presence_only: bool = False) -> tuple
         roots.append(Path(value))
     if roots and (roots[0].is_relative_to(roots[1]) or roots[1].is_relative_to(roots[0])):
         raise PreflightError('source_and_state_must_be_separate')
-    relative = env.get('CONDUCTOR_CONFIG_PATH', '')
-    if (not relative or relative.startswith('/') or any(c in relative for c in '\\:*?[]\r\n\0') or
-            any(part in {'', '.', '..', '.git'} for part in relative.split('/'))):
-        raise PreflightError('invalid_configuration_path')
     return expected, mode, relative
 
 
@@ -141,6 +154,68 @@ def prepare(env: dict[str, str], tooling_root: Path = ROOT) -> tuple[list[str], 
     return command, directory
 
 
+def _write_records(env: dict[str, str], records: dict[str, str]) -> None:
+    for variable, record in records.items():
+        if env.get(variable):
+            try:
+                with Path(env[variable]).open('a', encoding='utf-8') as output:
+                    output.write(record)
+            except OSError:
+                # Never expose the output path through an exception.
+                print('::warning::Conductor preflight summary could not be written.')
+
+
+def report_commissioning(env: dict[str, str]) -> None:
+    """Describe every declaration gap; private operational facts stay unknown."""
+    declarations = {
+        'cycle_enabled': env.get('CONDUCTOR_CYCLE_ENABLED') == 'true',
+        'checkout_declared': _declared(env, 'checkout'),
+        'state_declared': _declared(env, 'state'),
+    }
+    reasons = ('cycle_not_enabled', 'missing_checkout_declaration', 'missing_state_declaration')
+    blockers = [reason for reason, declared in zip(reasons, declarations.values()) if not declared]
+    requirements = [
+        'consumer_runner_available', 'consumer_qualified_python', 'persistent_candidate_checkout',
+        'private_durable_state', 'consumer_configuration_and_work_package',
+        'qualified_model_runtime', 'receiving_acceptance',
+    ]
+    ready = not blockers
+    result = {
+        'stage': 'commissioning', 'status': 'commissioning_report_completed',
+        'reason': 'execution_prerequisites_unverified', 'settings_ready': ready,
+        'declarations': declarations, 'blockers': blockers,
+        'unverified_requirements': requirements, 'execution_readiness': 'unverified',
+        'controller_plan_executed': False, 'model_executed': False,
+        'consumer_runner_verified': False, 'receiving_verified': False,
+    }
+    print(json.dumps(result, sort_keys=True))
+    summary = (
+        '### Conductor commissioning report completed\n\n'
+        '**No controller plan or model was executed by this hosted job.**\n\n'
+        '- Execution readiness: `unverified`\n'
+        '- Controller plan executed: `false`\n'
+        '- Model executed: `false`\n'
+        '- Consumer runner qualified: `false`\n'
+        '- Receiving verified: `false`\n'
+        f'- Private job admitted by declarations: `{str(ready).lower()}`\n\n'
+        '| Public declaration | Present and enabled |\n| --- | --- |\n' +
+        ''.join(f'| `{key}` | `{str(value).lower()}` |\n' for key, value in declarations.items()) +
+        '\n#### Declaration blockers\n\n' +
+        (''.join(f'- `{reason}`\n' for reason in blockers) if blockers else '- None.\n') +
+        '\n#### Unverified private and receiving requirements\n\n' +
+        ''.join(f'- `{requirement}`: unknown\n' for requirement in requirements) +
+        '\nCommission the existing consumer checkout, state and runtime before enabling execution. '
+        'The config-path selector remains inside that private consumer checkout. '
+        'A declaration does not establish runner availability or operational qualification.\n'
+    )
+    _write_records(env, {
+        'GITHUB_OUTPUT': ('preflight_status=commissioning_report_completed\n'
+                          'preflight_reason=execution_prerequisites_unverified\n'
+                          f'settings_ready={str(ready).lower()}\n'),
+        'GITHUB_STEP_SUMMARY': summary,
+    })
+
+
 def report_preflight(env: dict[str, str], stage: str, status: str, reason: str,
                      *, stdout: bool = True) -> None:
     """Retain a public stage outcome without paths, configuration or agent data."""
@@ -149,7 +224,8 @@ def report_preflight(env: dict[str, str], stage: str, status: str, reason: str,
                           'model_executed': False, 'consumer_runner_verified': False,
                           'receiving_verified': False}, sort_keys=True))
     records = {
-        'GITHUB_OUTPUT': f'preflight_status={status}\npreflight_reason={reason}\n',
+        'GITHUB_OUTPUT': (f'preflight_status={status}\npreflight_reason={reason}\n'
+                          f'settings_ready={str(status == "settings_checked").lower()}\n'),
         'GITHUB_STEP_SUMMARY': (f'### Conductor preflight: {stage}\n\n'
                                 f'- Status: `{status}`\n- Reason: `{reason}`\n'
                                 '- Model executed: `false`\n'
@@ -157,15 +233,7 @@ def report_preflight(env: dict[str, str], stage: str, status: str, reason: str,
                                 '- Receiving verified: `false`\n\n'
                                 'This preflight does not establish an execution outcome.\n'),
     }
-    for variable, record in records.items():
-        if env.get(variable):
-            try:
-                with Path(env[variable]).open('a', encoding='utf-8') as output:
-                    output.write(record)
-            except OSError:
-                # Keep the fixed stdout failure if an Actions summary file is
-                # unavailable; never expose its path through an exception.
-                print('::warning::Conductor preflight summary could not be written.')
+    _write_records(env, records)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -175,9 +243,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args not in ([], ['--settings-only']):
             raise PreflightError('invalid_workflow_arguments')
-        if sys.version_info[:3] != (3, 15, 2):
+        if sys.version_info[:3] != (3, 15, 3):
             raise PreflightError('qualified_python_required')
         if stage == 'settings':
+            if check_request(env)[1] == 'plan':
+                report_commissioning(env)
+                return 0
             check_settings(env, presence_only=True)
             report_preflight(env, stage, 'settings_checked', 'none')
             return 0

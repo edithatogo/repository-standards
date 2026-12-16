@@ -34,6 +34,46 @@ older repository ID or its exception policy; a 403 or
 ambiguous 404 is unavailable, not proof of deletion. Newly registered and newly
 created are separate quantities. No lifecycle or visibility setting is changed.
 
+### Registry eligibility is narrower than audit discovery
+
+The registry declares active, non-fork, non-archived, non-disabled repositories.
+The full audit's `unregistered` count also includes observations outside that
+definition. It must not be interpreted as a list of repositories ready to enroll.
+
+New collections add the optional v1 `registry_scope` public extension, derived
+inside the existing private collection from validated inventory metadata and
+the reconciler's matched-ID map. It partitions each observed repository once:
+disabled takes precedence over archived, then active fork, then active non-fork.
+Each bucket separates registered/unregistered and current public/private
+visibility. Counts also distinguish registry matches bound to a recorded stable
+ID from matches currently resolved by name or alias. A missing stable ID is not
+invented, and a recreated name cannot inherit a contradictory known ID.
+
+The original inventory, unmatched, unavailable and control counts are retained.
+The new cross-tabulation does not turn an unknown exception into a pass, change
+registration, or grant repository-write authority. Complete/partial status is
+carried from discovery; classifying partial observations cannot complete them.
+Public and private validators reject unknown fields, invalid count types,
+inconsistent partitions and disagreement with the original totals. Historical
+v1 receipts without the extension remain readable, without an invented partition.
+The classifier source is included in the receipt's input hashes and its aggregate
+is bound into the drift digest.
+
+The private snapshot also retains a minimal matched-ID/binding witness. Before
+projection, the collector recomputes the cross-tabulation from those witnesses
+and the captured repository metadata. Consistent totals alone cannot prove that
+the eligible unmatched cells are correct. Missing, duplicate or unobserved
+witness IDs and a partition inconsistent with them are rejected. These IDs and
+their per-repository binding methods never enter the public aggregate.
+
+Only aggregate counts enter the public JSON, Markdown and managed issue block.
+Eligible public repositories can later receive a separately validated enrollment
+proposal. Identifying proposals for new private repositories must remain in an
+access-controlled operator store; neither public names nor per-repository hashes
+or opaque substitute names are added by this classifier. Forks and inactive
+repositories retain their observed disposition; ambiguous unavailable entries
+remain unknown.
+
 ## Evidence semantics
 
 Every private observation records state, assurance level, observation time,
@@ -102,6 +142,30 @@ Exception dates are evaluated at observation time, not module import. Unregister
 exception policy is unknown, not an empty clean policy. Expired/invalid exceptions
 are reported; no exception suppresses an observation.
 
+### Evaluate an existing public receipt
+
+`scripts/estate_evidence_freshness.py` validates the public schema and historical
+envelope, then reports `fresh`, `expired` or `invalid` at an explicit UTC time.
+The default is the actual current UTC time. Exact expiry is expired; invalid
+future dates, inconsistent totals, extra private fields and malformed evidence
+cannot become a fresh result. The evaluator performs no network requests,
+collection, issue update or credential access.
+
+```sh
+python -I scripts/estate_evidence_freshness.py \
+  --report estate-evidence.json --format markdown
+```
+
+Use `--now` for reproducible historical evaluation and `--output` for an
+exclusively created result file. Exit codes are 0 for fresh, 1 for expired and 2
+for invalid evidence or unavailable output. The evaluator preserves original
+timestamps, run/source identity, partial-scope status and control counts. It adds
+an evaluation time, not a replacement observation time. The publication job now
+writes this view to its native Actions summary and stops before issue publication
+if evidence has expired or is invalid. A successful age check establishes only
+that receipt's original time window; it does not verify provenance, certify the
+estate or create continuous monitoring between daily collections.
+
 ## Privacy, schemas and provenance
 
 `schemas/estate-evidence.schema.json` describes private evidence.
@@ -138,7 +202,7 @@ policy scanner, impact simulation, remediation planner and bundle exporter remai
 available for explicit private analysis; they are not silently presented as fresh
 live-estate evidence. Managed remediation remains separately gated and plan-only.
 
-The workflow uses Python 3.15.2. Credentialed collection runs only from main, never
+The workflow uses Python 3.15.3. Credentialed collection runs only from main, never
 from a pull request. It accepts the existing dedicated `ESTATE_AUDIT_TOKEN`. The initially proposed
 automatic installation-wide App fallback was removed following the hosted
 security review; no linter exception was introduced. A separately qualified
