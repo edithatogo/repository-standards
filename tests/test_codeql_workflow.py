@@ -292,7 +292,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
             },
         )
 
-    def test_required_check_matrix_and_optional_template_jobs(self) -> None:
+    def test_required_check_matrix_fail_closed_and_optional_template_jobs(self) -> None:
         workflow = _load_workflow()
         jobs = workflow["jobs"]
         assert isinstance(jobs, dict)
@@ -306,11 +306,33 @@ class CodeQLWorkflowTests(unittest.TestCase):
             },
         )
 
+        detect = jobs["detect-changes"]
+        assert isinstance(detect, dict)
+        scope_step = next(
+            s
+            for s in detect["steps"]
+            if isinstance(s, dict) and s.get("id") == "scope"
+        )
+        self.assertEqual(
+            scope_step.get("env"),
+            {
+                "EVENT_NAME": "${{ github.event_name }}",
+                "BASE_SHA": "${{ github.event.pull_request.base.sha }}",
+                "HEAD_SHA": "${{ github.event.pull_request.head.sha }}",
+                "PUSH_BEFORE": "${{ github.event.before }}",
+                "PUSH_AFTER": "${{ github.sha }}",
+            },
+        )
+
         analyze = jobs["analyze"]
         assert isinstance(analyze, dict)
         self.assertEqual(analyze.get("name"), "Analyze (${{ matrix.language }})")
         self.assertEqual(analyze.get("needs"), "detect-changes")
-        self.assertNotIn("if", analyze, "Required check job must never be skipped at job level")
+        self.assertEqual(
+            analyze.get("if"),
+            "${{ always() }}",
+            "Required check job must run under always() so detect-changes failure blocks merge",
+        )
         self.assertEqual(
             analyze.get("strategy"),
             {"fail-fast": False, "matrix": {"language": ["actions", "python"]}},
@@ -318,16 +340,47 @@ class CodeQLWorkflowTests(unittest.TestCase):
 
         steps = analyze["steps"]
         assert isinstance(steps, list)
-        cond_run = "needs.detect-changes.outputs[matrix.language] == 'true'"
-        cond_skip = "needs.detect-changes.outputs[matrix.language] != 'true'"
-        codeql_steps = [
+        cond_fail = (
+            "${{ needs.detect-changes.result != 'success' || "
+            "(needs.detect-changes.outputs[matrix.language] != 'true' && "
+            "needs.detect-changes.outputs[matrix.language] != 'false') }}"
+        )
+        cond_run = (
+            "${{ needs.detect-changes.result == 'success' && "
+            "needs.detect-changes.outputs[matrix.language] == 'true' }}"
+        )
+        cond_skip = (
+            "${{ needs.detect-changes.result == 'success' && "
+            "needs.detect-changes.outputs[matrix.language] == 'false' }}"
+        )
+
+        # Fail-closed guard must sit immediately after harden-runner.
+        fail_step = steps[1]
+        assert isinstance(fail_step, dict)
+        self.assertEqual(fail_step.get("if"), cond_fail)
+        self.assertEqual(
+            fail_step.get("env"),
+            {
+                "DETECT_RESULT": "${{ needs.detect-changes.result }}",
+                "LANG_DECISION": "${{ needs.detect-changes.outputs[matrix.language] }}",
+                "LANG_NAME": "${{ matrix.language }}",
+            },
+        )
+        fail_run = str(fail_step.get("run", ""))
+        self.assertIn("::error::", fail_run)
+        self.assertIn("exit 1", fail_run)
+
+        guarded_scan_steps = [
             s
             for s in steps
             if isinstance(s, dict)
-            and str(s.get("uses", "")).startswith("github/codeql-action/")
+            and (
+                str(s.get("uses", "")).startswith("actions/checkout@")
+                or str(s.get("uses", "")).startswith("github/codeql-action/")
+            )
         ]
-        self.assertEqual(len(codeql_steps), 2)
-        for step in codeql_steps:
+        self.assertEqual(len(guarded_scan_steps), 3)
+        for step in guarded_scan_steps:
             self.assertEqual(step.get("if"), cond_run)
 
         skip_steps = [
@@ -344,7 +397,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(js_job.get("needs"), "detect-changes")
         self.assertEqual(
             js_job.get("if"),
-            "needs.detect-changes.outputs.javascript_typescript == 'true'",
+            "${{ needs.detect-changes.result == 'success' && "
+            "needs.detect-changes.outputs.javascript_typescript == 'true' }}",
         )
 
         rust_job = jobs["analyze-templates-rust"]
@@ -353,7 +407,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(rust_job.get("needs"), "detect-changes")
         self.assertEqual(
             rust_job.get("if"),
-            "needs.detect-changes.outputs.rust == 'true'",
+            "${{ needs.detect-changes.result == 'success' && "
+            "needs.detect-changes.outputs.rust == 'true' }}",
         )
 
     def test_security_hygiene_pins_timeouts_and_no_run_interpolations(self) -> None:
@@ -442,6 +497,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
                 *,
                 base: str = "",
                 head: str = "",
+                push_before: str = "",
+                push_after: str = "",
             ) -> dict[str, str]:
                 out_file = Path(tmpdir) / "github_output.txt"
                 if out_file.exists():
@@ -451,6 +508,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
                     "EVENT_NAME": event,
                     "BASE_SHA": base,
                     "HEAD_SHA": head,
+                    "PUSH_BEFORE": push_before,
+                    "PUSH_AFTER": push_after,
                     "GITHUB_OUTPUT": str(out_file),
                 }
                 proc = subprocess.run(
@@ -470,9 +529,12 @@ class CodeQLWorkflowTests(unittest.TestCase):
                     parsed[k] = v
                 return parsed
 
-            def commit_files(files: list[str], label: str) -> str:
-                git("checkout", "-f", base_sha)
-                git("clean", "-fd")
+            def commit_files(
+                files: list[str], label: str, *, from_rev: str | None = None
+            ) -> str:
+                if from_rev is not None:
+                    git("checkout", "-f", from_rev)
+                    git("clean", "-fd")
                 for rel in files:
                     target = repo / rel
                     target.parent.mkdir(parents=True, exist_ok=True)
@@ -586,7 +648,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
 
             for label, files, expected in pr_cases:
                 with self.subTest(case=label):
-                    head_sha = commit_files(files, label)
+                    head_sha = commit_files(files, label, from_rev=base_sha)
                     self.assertEqual(
                         run_scope("pull_request", base=base_sha, head=head_sha),
                         expected,
@@ -604,9 +666,9 @@ class CodeQLWorkflowTests(unittest.TestCase):
                 )
 
             with self.subTest(case="push-docs-only"):
-                commit_files(["docs/notes.md"], "push-docs")
+                after_sha = commit_files(["docs/notes.md"], "push-docs", from_rev=base_sha)
                 self.assertEqual(
-                    run_scope("push"),
+                    run_scope("push", push_before=base_sha, push_after=after_sha),
                     {
                         "actions": "true",
                         "python": "true",
@@ -616,13 +678,68 @@ class CodeQLWorkflowTests(unittest.TestCase):
                 )
 
             with self.subTest(case="push-rust-change"):
-                commit_files(["templates/rust/Cargo.lock"], "push-rust")
+                after_sha = commit_files(
+                    ["templates/rust/Cargo.lock"], "push-rust", from_rev=base_sha
+                )
                 self.assertEqual(
-                    run_scope("push"),
+                    run_scope("push", push_before=base_sha, push_after=after_sha),
                     {
                         "actions": "true",
                         "python": "true",
                         "javascript_typescript": "false",
+                        "rust": "true",
+                    },
+                )
+
+            with self.subTest(case="push-multi-commit-js-then-readme"):
+                commit1 = commit_files(
+                    ["templates/node/app.js"], "push-multi-1-js", from_rev=base_sha
+                )
+                commit2 = commit_files(
+                    ["README.md"], "push-multi-2-readme", from_rev=commit1
+                )
+                self.assertEqual(
+                    run_scope("push", push_before=base_sha, push_after=commit2),
+                    {
+                        "actions": "true",
+                        "python": "true",
+                        "javascript_typescript": "true",
+                        "rust": "false",
+                    },
+                )
+
+            with self.subTest(case="push-missing-before-fails-closed"):
+                after_sha = commit_files(["docs/only.md"], "push-no-before", from_rev=base_sha)
+                self.assertEqual(
+                    run_scope("push", push_before="", push_after=after_sha),
+                    {
+                        "actions": "true",
+                        "python": "true",
+                        "javascript_typescript": "true",
+                        "rust": "true",
+                    },
+                )
+
+            with self.subTest(case="push-all-zero-before-fails-closed"):
+                after_sha = commit_files(["docs/zero.md"], "push-zero-before", from_rev=base_sha)
+                self.assertEqual(
+                    run_scope("push", push_before="0" * 40, push_after=after_sha),
+                    {
+                        "actions": "true",
+                        "python": "true",
+                        "javascript_typescript": "true",
+                        "rust": "true",
+                    },
+                )
+
+            with self.subTest(case="push-unresolvable-before-fails-closed"):
+                after_sha = commit_files(["docs/badref.md"], "push-bad-before", from_rev=base_sha)
+                self.assertEqual(
+                    run_scope("push", push_before="f" * 40, push_after=after_sha),
+                    {
+                        "actions": "true",
+                        "python": "true",
+                        "javascript_typescript": "true",
                         "rust": "true",
                     },
                 )
