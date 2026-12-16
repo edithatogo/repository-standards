@@ -2,8 +2,11 @@
 
 import hashlib
 import json
+from pathlib import Path
 import re
 from graphlib import CycleError, TopologicalSorter
+
+import fastjsonschema
 
 from remediation_plan_contract import PlanError, path_inventory
 from verify_receipt import ReceiptError, finite_float, strict_pairs
@@ -12,6 +15,8 @@ from verify_receipt import ReceiptError, finite_float, strict_pairs
 MAX_BYTES = 32 * 1024 * 1024
 MAX_ROWS = 256
 ALGORITHM = 'sha256-merkle-candidate-v1'
+SCHEMA_PATH = Path(__file__).resolve().parents[1] / 'schemas' / 'two-tier-merkle-lineage-v1.schema.json'
+_COMPILED_SCHEMA = None
 
 
 class LineageError(ValueError):
@@ -28,6 +33,27 @@ def canonical(value):
 
 def hex_digest(value):
     return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+
+
+def _schema_validator():
+    global _COMPILED_SCHEMA
+    if _COMPILED_SCHEMA is None:
+        raw_schema = SCHEMA_PATH.read_text(encoding='utf-8')
+        schema = json.loads(raw_schema)
+        if re.search(r'"\$ref"\s*:\s*"(?!#)', json.dumps(schema)):
+            raise LineageError('remote_schema_reference')
+        _COMPILED_SCHEMA = fastjsonschema.compile(schema, use_default=False)
+    return _COMPILED_SCHEMA
+
+
+def validate_manifest_schema(doc):
+    """Validate a parsed two-tier lineage manifest against the repository-owned schema."""
+    if not isinstance(doc, dict):
+        raise LineageError('invalid_manifest')
+    try:
+        _schema_validator()(doc)
+    except fastjsonschema.JsonSchemaException:
+        raise LineageError('schema_validation_failed') from None
 
 
 def closure_digest(rows):
@@ -97,6 +123,7 @@ def inspect_manifest(raw, objects, *, expected_digest):
     for path, pin in expected:
         if not hex_digest(pin) or digest(objects[path]) != pin or objects[path] == raw:
             raise LineageError('object_identity')
+    validate_manifest_schema(doc)
     runner, registry = closure_digest(closure), registry_root(artifacts)
     if doc['runner_closure_sha256'] != runner or doc['evidence_registry_merkle_root'] != registry:
         raise LineageError('root_mismatch')

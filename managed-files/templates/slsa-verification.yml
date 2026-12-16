@@ -1,41 +1,344 @@
+# Managed consumer SLSA release verification gate aligned with F05 v1
+# (schemas/release-supply-chain-v1.schema.json and docs/release-supply-chain-standard.md).
+# Verification stays strictly separate from build and publication: this workflow
+# holds read-only contents permission only and never publishes or mints attestations.
 name: SLSA provenance verification
 
 on:
   workflow_call:
     inputs:
       artifact:
-        description: Path to the downloaded artifact to verify
+        description: Repository-relative path to the downloaded release artifact to verify
+        required: true
+        type: string
+      artifact-sha256:
+        description: Expected 64-character lowercase hex SHA-256 digest of the downloaded artifact
         required: true
         type: string
       provenance:
-        description: Path to the matching SLSA provenance statement
+        description: Repository-relative path to the signed SLSA provenance envelope or Sigstore bundle
         required: true
         type: string
       source-uri:
-        description: Expected source repository URI
+        description: Expected source repository URI (https://github.com/<owner>/<repo>)
+        required: true
+        type: string
+      source-sha:
+        description: Expected immutable 40- or 64-character lowercase hex source commit SHA
         required: true
         type: string
       builder-id:
-        description: Expected trusted builder identity
+        description: Expected trusted builder identity URI
         required: false
         type: string
         default: https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml
+      source-tag:
+        description: Optional immutable release tag to bind during slsa-verifier verification
+        required: false
+        type: string
+        default: ""
+      contract-path:
+        description: Optional repository-relative path to an F05 v1 release supply-chain contract JSON for parity checks
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
+concurrency:
+  group: slsa-verification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    name: Verify release artifact provenance
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Checkout repository without credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: slsa-framework/slsa-verifier/actions/installer@ea584f4502babc6f60d9bc799dbbb13c1caa9ee6 # v2.7.1
-      - name: Verify provenance
-        run: >-
-          slsa-verifier verify-artifact "${{ inputs.artifact }}"
-          --provenance-path "${{ inputs.provenance }}"
-          --source-uri "${{ inputs.source-uri }}"
-          --builder-id "${{ inputs.builder-id }}"
+          submodules: false
+
+      - name: Install pinned slsa-verifier
+        uses: slsa-framework/slsa-verifier/actions/installer@ea584f4502babc6f60d9bc799dbbb13c1caa9ee6 # v2.7.1
+
+      - name: Pre-verify artifact digest, source SHA, builder ID, and signed provenance envelope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ARTIFACT_PATH: ${{ inputs.artifact }}
+          ARTIFACT_SHA256: ${{ inputs.artifact-sha256 }}
+          PROVENANCE_PATH: ${{ inputs.provenance }}
+          SOURCE_URI: ${{ inputs.source-uri }}
+          SOURCE_SHA: ${{ inputs.source-sha }}
+          SOURCE_TAG: ${{ inputs.source-tag }}
+          BUILDER_ID: ${{ inputs.builder-id }}
+          CONTRACT_PATH: ${{ inputs.contract-path }}
+        run: |
+          set -euo pipefail
+          python3 -I -B - <<'PY'
+          import base64
+          import hashlib
+          import json
+          import math
+          import os
+          from pathlib import Path
+          import re
+
+          MAX_JSON_BYTES = 1024 * 1024
+          SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+          COMMIT_SHA_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
+          SOURCE_URI_RE = re.compile(
+              r"^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,99}/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+          )
+          BUILDER_URI_RE = re.compile(r"^https://[^\s]{1,512}$")
+
+          def strict_pairs(pairs):
+              obj = {}
+              for key, value in pairs:
+                  if key in obj:
+                      raise SystemExit("duplicate_json_key")
+                  obj[key] = value
+              return obj
+
+          def finite_float(token):
+              value = float(token)
+              if not math.isfinite(value):
+                  raise SystemExit("nonfinite_number")
+              return value
+
+          def load_strict_json(raw: bytes) -> dict:
+              if not 0 < len(raw) <= MAX_JSON_BYTES:
+                  raise SystemExit("invalid_json_size")
+              try:
+                  doc = json.loads(
+                      raw.decode("utf-8"),
+                      object_pairs_hook=strict_pairs,
+                      parse_float=finite_float,
+                      parse_constant=finite_float,
+                  )
+              except (UnicodeError, ValueError, RecursionError) as exc:
+                  raise SystemExit("invalid_json") from exc
+              if not isinstance(doc, dict):
+                  raise SystemExit("invalid_json_root")
+              return doc
+
+          def safe_workspace_file(raw_rel: str, label: str) -> Path:
+              root = Path.cwd().resolve()
+              rel = Path(raw_rel)
+              if not raw_rel or rel.is_absolute() or ".." in rel.parts or raw_rel.startswith("-"):
+                  raise SystemExit(f"invalid_{label}_path")
+              cursor = root
+              for part in rel.parts:
+                  cursor = cursor / part
+                  if cursor.is_symlink():
+                      raise SystemExit(f"symlink_{label}_rejected")
+              resolved = cursor.resolve()
+              if not resolved.is_relative_to(root) or not resolved.is_file():
+                  raise SystemExit(f"missing_{label}_file")
+              return resolved
+
+          if os.environ.get("EVENT_NAME") == "pull_request_target":
+              raise SystemExit("untrusted_pull_request_target")
+
+          expected_artifact_sha = os.environ.get("ARTIFACT_SHA256", "")
+          expected_source_uri = os.environ.get("SOURCE_URI", "")
+          expected_source_sha = os.environ.get("SOURCE_SHA", "")
+          expected_builder_id = os.environ.get("BUILDER_ID", "")
+          source_tag = os.environ.get("SOURCE_TAG", "")
+
+          if not SHA256_RE.fullmatch(expected_artifact_sha) or not expected_artifact_sha.strip("0"):
+              raise SystemExit("invalid_artifact_sha256")
+          if not SOURCE_URI_RE.fullmatch(expected_source_uri):
+              raise SystemExit("invalid_source_uri")
+          if not COMMIT_SHA_RE.fullmatch(expected_source_sha) or not expected_source_sha.strip("0"):
+              raise SystemExit("invalid_source_sha")
+          if not BUILDER_URI_RE.fullmatch(expected_builder_id):
+              raise SystemExit("invalid_builder_id")
+          if source_tag and (any(ch.isspace() for ch in source_tag) or source_tag.startswith("-")):
+              raise SystemExit("invalid_source_tag")
+
+          artifact_file = safe_workspace_file(os.environ.get("ARTIFACT_PATH", ""), "artifact")
+          provenance_file = safe_workspace_file(os.environ.get("PROVENANCE_PATH", ""), "provenance")
+
+          actual_artifact_sha = hashlib.sha256(artifact_file.read_bytes()).hexdigest()
+          if actual_artifact_sha != expected_artifact_sha:
+              raise SystemExit("artifact_digest_mismatch")
+
+          envelope = load_strict_json(provenance_file.read_bytes())
+          dsse = envelope.get("dsseEnvelope") if isinstance(envelope.get("dsseEnvelope"), dict) else envelope
+          signatures = dsse.get("signatures")
+          if not isinstance(signatures, list) or not signatures or not all(
+              isinstance(item, dict) and isinstance(item.get("sig"), str) and item["sig"].strip()
+              for item in signatures
+          ):
+              raise SystemExit("unsigned_provenance_envelope")
+
+          payload_b64 = dsse.get("payload")
+          if not isinstance(payload_b64, str) or not payload_b64.strip():
+              raise SystemExit("missing_provenance_payload")
+          try:
+              statement_raw = base64.b64decode(payload_b64, validate=True)
+          except ValueError as exc:
+              raise SystemExit("tampered_provenance_payload") from exc
+          statement = load_strict_json(statement_raw)
+
+          subjects = statement.get("subject")
+          if not isinstance(subjects, list) or not subjects:
+              raise SystemExit("missing_provenance_subjects")
+          subject_digests = {
+              item.get("digest", {}).get("sha256")
+              for item in subjects
+              if isinstance(item, dict) and isinstance(item.get("digest"), dict)
+          }
+          if expected_artifact_sha not in subject_digests:
+              raise SystemExit("provenance_subject_digest_mismatch")
+
+          predicate = statement.get("predicate")
+          if not isinstance(predicate, dict):
+              raise SystemExit("missing_provenance_predicate")
+
+          builder_id = (
+              (predicate.get("runDetails") or {}).get("builder", {}).get("id")
+              if isinstance(predicate.get("runDetails"), dict)
+              and isinstance(predicate["runDetails"].get("builder"), dict)
+              else None
+          )
+          if not builder_id and isinstance(predicate.get("builder"), dict):
+              builder_id = predicate["builder"].get("id")
+          if not isinstance(builder_id, str) or not (
+              builder_id == expected_builder_id or builder_id.startswith(expected_builder_id + "@")
+          ):
+              raise SystemExit("provenance_builder_id_mismatch")
+
+          def normalize_source_uri(raw_uri):
+              if not isinstance(raw_uri, str):
+                  return None
+              uri = raw_uri.strip()
+              if uri.startswith("git+"):
+                  uri = uri[4:]
+              uri = uri.split("@", 1)[0]
+              uri = uri.rstrip("/")
+              if uri.endswith(".git"):
+                  uri = uri[:-4]
+              if not SOURCE_URI_RE.fullmatch(uri):
+                  return None
+              return uri.lower()
+
+          def extract_entry_commit_shas(entry, expected_len):
+              digest = entry.get("digest")
+              if not isinstance(digest, dict):
+                  return set()
+              shas = set()
+              for key in ("gitCommit", "sha1", "sha256"):
+                  val = digest.get(key)
+                  if isinstance(val, str):
+                      cleaned = val.strip().lower()
+                      if not cleaned:
+                          continue
+                      if key == "gitCommit" or len(cleaned) == expected_len or not COMMIT_SHA_RE.fullmatch(cleaned):
+                          shas.add(cleaned)
+              return shas
+
+          expected_norm_uri = normalize_source_uri(expected_source_uri)
+          if not expected_norm_uri:
+              raise SystemExit("invalid_source_uri")
+
+          authoritative_source_entries = []
+          invocation = predicate.get("invocation")
+          if isinstance(invocation, dict) and isinstance(invocation.get("configSource"), dict):
+              cfg = invocation["configSource"]
+              if normalize_source_uri(cfg.get("uri")) != expected_norm_uri:
+                  raise SystemExit("provenance_config_source_uri_mismatch")
+              authoritative_source_entries.append(("invocation.configSource", cfg))
+
+          build_def = predicate.get("buildDefinition")
+          if isinstance(build_def, dict):
+              deps = build_def.get("resolvedDependencies")
+              if isinstance(deps, list):
+                  for dep in deps:
+                      if isinstance(dep, dict) and normalize_source_uri(dep.get("uri")) == expected_norm_uri:
+                          authoritative_source_entries.append(("buildDefinition.resolvedDependencies", dep))
+
+          materials = predicate.get("materials")
+          if isinstance(materials, list):
+              for mat in materials:
+                  if isinstance(mat, dict) and normalize_source_uri(mat.get("uri")) == expected_norm_uri:
+                      authoritative_source_entries.append(("materials", mat))
+
+          if not authoritative_source_entries:
+              raise SystemExit("provenance_source_uri_missing")
+
+          for _, entry in authoritative_source_entries:
+              entry_shas = extract_entry_commit_shas(entry, len(expected_source_sha))
+              if entry_shas != {expected_source_sha}:
+                  raise SystemExit("provenance_source_sha_mismatch")
+
+          contract_rel = os.environ.get("CONTRACT_PATH", "").strip()
+          if contract_rel:
+              contract_file = safe_workspace_file(contract_rel, "contract")
+              contract = load_strict_json(contract_file.read_bytes())
+              if contract.get("schema_version") != 1:
+                  raise SystemExit("contract_schema_version_mismatch")
+              source = contract.get("source") or {}
+              prov = contract.get("provenance") or {}
+              pub = contract.get("publication") or {}
+              if source.get("repository_uri") != expected_source_uri or prov.get("source_uri") != expected_source_uri:
+                  raise SystemExit("contract_source_uri_mismatch")
+              if source.get("commit_sha") != expected_source_sha or prov.get("source_digest") != expected_source_sha:
+                  raise SystemExit("contract_source_sha_mismatch")
+              if prov.get("builder_id") != expected_builder_id:
+                  raise SystemExit("contract_builder_id_mismatch")
+              if prov.get("trust_revoked") is not False:
+                  raise SystemExit("contract_signing_trust_revoked")
+              if prov.get("signing_status") in ("unsigned", "tampered", "expired_trust", "revoked_trust"):
+                  raise SystemExit("contract_provenance_status_rejected")
+              if pub.get("stage_separated_from_validation") is not True:
+                  raise SystemExit("contract_publication_not_separated")
+              if pub.get("trigger_event") in ("pull_request", "pull_request_target") and (
+                  pub.get("publish_authorized") or not pub.get("dry_run") or pub.get("target_channel") != "none"
+              ):
+                  raise SystemExit("contract_untrusted_pr_publication")
+              artifact_digests = {
+                  item.get("sha256") for item in (contract.get("artifacts") or []) if isinstance(item, dict)
+              }
+              contract_subjects = {
+                  item.get("sha256") for item in (prov.get("subject_digests") or []) if isinstance(item, dict)
+              }
+              if expected_artifact_sha not in artifact_digests or expected_artifact_sha not in contract_subjects:
+                  raise SystemExit("contract_artifact_digest_mismatch")
+
+          print("Pre-verification passed; proceeding to cryptographic slsa-verifier verification")
+          PY
+
+      - name: Verify SLSA provenance cryptographically
+        shell: bash
+        env:
+          ARTIFACT_PATH: ${{ inputs.artifact }}
+          PROVENANCE_PATH: ${{ inputs.provenance }}
+          SOURCE_URI: ${{ inputs.source-uri }}
+          SOURCE_TAG: ${{ inputs.source-tag }}
+          BUILDER_ID: ${{ inputs.builder-id }}
+        run: |
+          set -euo pipefail
+          args=(
+            verify-artifact
+            "$ARTIFACT_PATH"
+            --provenance-path "$PROVENANCE_PATH"
+            --source-uri "$SOURCE_URI"
+            --builder-id "$BUILDER_ID"
+          )
+          if [[ -n "$SOURCE_TAG" ]]; then
+            args+=(--source-tag "$SOURCE_TAG")
+          fi
+          slsa-verifier "${args[@]}"
