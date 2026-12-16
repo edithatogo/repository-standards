@@ -22,15 +22,23 @@ import argparse
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 import json
-import os
 from pathlib import Path
 import re
 import socket
 import sys
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 import urllib.error
 import urllib.parse
-import urllib.request
+
+from _github_api import (
+    DEFAULT_API_BASE,
+    DEFAULT_TIMEOUT_SECONDS,
+    GitHubAPIClient,
+    GitHubAPIError,
+    redact_secrets,
+    resolve_github_token,
+    validate_repo_slug,
+)
 
 SCHEMA_VERSION = "1.0"
 DEFAULT_MAX_AGE_DAYS = 30
@@ -52,9 +60,7 @@ CLASSIFICATIONS: tuple[str, ...] = (
     "review_stale_unmerged",
 )
 
-_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_NEXT_LINK_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
-_HTTP_TIMEOUT_S = 30
+_HTTP_TIMEOUT_S = DEFAULT_TIMEOUT_SECONDS
 
 
 @dataclass(frozen=True)
@@ -98,15 +104,6 @@ class BranchAuditRecord:
         payload = asdict(self)
         payload["active_pr_numbers"] = list(self.active_pr_numbers)
         return payload
-
-
-def validate_repo_slug(repo: str) -> str:
-    if not isinstance(repo, str) or not _REPO_RE.fullmatch(repo):
-        raise ValueError(f"Invalid repository slug (expected owner/name): {repo!r}")
-    owner, name = repo.split("/", 1)
-    if owner in {".", ".."} or name in {".", ".."}:
-        raise ValueError(f"Invalid repository slug: {repo!r}")
-    return repo
 
 
 def parse_max_age_days(raw: str | int) -> int:
@@ -491,44 +488,52 @@ def render_markdown(report: Mapping[str, Any]) -> str:
 
 
 class GitHubBranchClient:
-    """Minimal stdlib GitHub REST client; never logs or prints credentials."""
+    """GitHub REST client backed by ``_github_api``; never logs or prints credentials."""
 
-    def __init__(self, repo: str, token: str | None = None, api_base: str = "https://api.github.com") -> None:
+    def __init__(
+        self,
+        repo: str,
+        token: str | None = None,
+        api_base: str = DEFAULT_API_BASE,
+        *,
+        opener: Callable[..., Any] | None = None,
+        sleep: Callable[[float], Any] | None = None,
+    ) -> None:
         self.repo = validate_repo_slug(repo)
         self._token = token
         self.api_base = api_base.rstrip("/")
+        self._api = GitHubAPIClient(
+            token=token,
+            api_base=self.api_base,
+            timeout=_HTTP_TIMEOUT_S,
+            user_agent="repository-standards-stale-branch-audit",
+            opener=opener,
+            sleep=sleep,
+        )
 
     def _headers(self) -> dict[str, str]:
-        headers = {
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "repository-standards-stale-branch-audit",
-        }
-        if self._token:
-            headers["Authorization"] = f"Bearer {self._token}"
-        return headers
+        return self._api.headers()
 
-    def _request_json(self, url: str, method: str = "GET") -> tuple[Any, dict[str, str]]:
-        req = urllib.request.Request(url, headers=self._headers(), method=method)
-        with urllib.request.urlopen(req, timeout=_HTTP_TIMEOUT_S) as resp:
-            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-            raw = resp.read()
-            if not raw:
-                return None, resp_headers
-            return json.loads(raw.decode("utf-8")), resp_headers
+    def _request_json(
+        self,
+        url: str,
+        method: str = "GET",
+        *,
+        max_retries: int | None = None,
+    ) -> tuple[Any, dict[str, str]]:
+        # Never retry destructive DELETE mutations inside the transport layer:
+        # TOCTOU revalidation runs once before delete_branch(), so a retried
+        # DELETE after a timeout/transient error could remove an updated head.
+        effective_retries = 0 if (max_retries is None and method.upper() == "DELETE") else max_retries
+        return self._api.request_json(
+            method,
+            url,
+            max_retries=effective_retries,
+            return_headers=True,
+        )
 
     def _get_paginated(self, path: str) -> list[dict[str, Any]]:
-        url: str | None = f"{self.api_base}{path}"
-        items: list[dict[str, Any]] = []
-        while url:
-            data, headers = self._request_json(url)
-            if not isinstance(data, list):
-                raise RuntimeError(f"Expected JSON list from GitHub API path {path}")
-            items.extend(item for item in data if isinstance(item, dict))
-            link = headers.get("link", "")
-            match = _NEXT_LINK_RE.search(link)
-            url = match.group(1) if match else None
-        return items
+        return self._api.get_paginated(path, page_fetcher=self._request_json)
 
     def get_default_branch(self) -> str:
         data, _ = self._request_json(f"{self.api_base}/repos/{self.repo}")
@@ -569,7 +574,7 @@ class GitHubBranchClient:
         encoded_sha = urllib.parse.quote(sha, safe="")
         try:
             data, _ = self._request_json(f"{self.api_base}/repos/{self.repo}/commits/{encoded_sha}")
-        except urllib.error.HTTPError:
+        except (GitHubAPIError, urllib.error.HTTPError):
             return None
         if not isinstance(data, dict):
             return None
@@ -585,6 +590,10 @@ class GitHubBranchClient:
         encoded = urllib.parse.quote(branch_name, safe="")
         try:
             data, _ = self._request_json(f"{self.api_base}/repos/{self.repo}/branches/{encoded}")
+        except GitHubAPIError as exc:
+            if exc.status == 404:
+                return None
+            raise
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
                 return None
@@ -636,7 +645,7 @@ class GitHubBranchClient:
             data, _ = self._request_json(
                 f"{self.api_base}/repos/{self.repo}/compare/{base_q}...{head_q}"
             )
-        except urllib.error.HTTPError:
+        except (GitHubAPIError, urllib.error.HTTPError):
             if raise_on_error:
                 raise
             return None, None, None
@@ -650,6 +659,9 @@ class GitHubBranchClient:
     def delete_branch(self, branch_name: str) -> None:
         ref_path = urllib.parse.quote(branch_name, safe="/")
         url = f"{self.api_base}/repos/{self.repo}/git/refs/heads/{ref_path}"
+        # `_request_json` enforces `max_retries=0` for DELETE mutations so a
+        # timeout or transient HTTP error fails closed without bypassing TOCTOU
+        # revalidation, while preserving the 2-arg `_request_json` mock hook.
         self._request_json(url, method="DELETE")
 
 
@@ -751,6 +763,32 @@ def fetch_live_inputs(
     return default_branch, branches, open_prs
 
 
+def _revalidation_error(
+    candidate: BranchAuditRecord,
+    *,
+    stage: str,
+    observed_sha: str | None,
+    exc: BaseException,
+) -> tuple[bool, dict[str, Any], dict[str, Any]]:
+    if isinstance(exc, GitHubAPIError):
+        err_msg = f"revalidation {stage} {exc.message}"
+    elif isinstance(exc, urllib.error.HTTPError):
+        err_msg = redact_secrets(f"revalidation {stage} HTTP {exc.code}: {exc.reason}")
+    else:
+        err_msg = f"revalidation {stage} error: {type(exc).__name__}"
+    return (
+        False,
+        {
+            "name": candidate.name,
+            "reason": "revalidation_error",
+            "expected_sha": candidate.sha,
+            "observed_sha": observed_sha,
+            "detail": err_msg,
+        },
+        {"branch": candidate.name, "error": err_msg},
+    )
+
+
 def revalidate_live_candidate(
     client: GitHubBranchClient,
     candidate: BranchAuditRecord,
@@ -779,32 +817,8 @@ def revalidate_live_candidate(
 
     try:
         live_branch = client.get_branch(candidate.name)
-    except urllib.error.HTTPError as exc:
-        err_msg = f"revalidation branch check HTTP {exc.code}: {exc.reason}"
-        return (
-            False,
-            {
-                "name": candidate.name,
-                "reason": "revalidation_error",
-                "expected_sha": candidate.sha,
-                "observed_sha": None,
-                "detail": err_msg,
-            },
-            {"branch": candidate.name, "error": err_msg},
-        )
-    except (OSError, RuntimeError) as exc:
-        err_msg = f"revalidation branch check error: {type(exc).__name__}"
-        return (
-            False,
-            {
-                "name": candidate.name,
-                "reason": "revalidation_error",
-                "expected_sha": candidate.sha,
-                "observed_sha": None,
-                "detail": err_msg,
-            },
-            {"branch": candidate.name, "error": err_msg},
-        )
+    except (GitHubAPIError, urllib.error.HTTPError, OSError, RuntimeError) as exc:
+        return _revalidation_error(candidate, stage="branch check", observed_sha=None, exc=exc)
 
     if live_branch is None:
         return (
@@ -849,32 +863,8 @@ def revalidate_live_candidate(
 
     try:
         live_prs = client.list_open_prs_for_branch(candidate.name)
-    except urllib.error.HTTPError as exc:
-        err_msg = f"revalidation open PR check HTTP {exc.code}: {exc.reason}"
-        return (
-            False,
-            {
-                "name": candidate.name,
-                "reason": "revalidation_error",
-                "expected_sha": candidate.sha,
-                "observed_sha": live_sha,
-                "detail": err_msg,
-            },
-            {"branch": candidate.name, "error": err_msg},
-        )
-    except (OSError, RuntimeError) as exc:
-        err_msg = f"revalidation open PR check error: {type(exc).__name__}"
-        return (
-            False,
-            {
-                "name": candidate.name,
-                "reason": "revalidation_error",
-                "expected_sha": candidate.sha,
-                "observed_sha": live_sha,
-                "detail": err_msg,
-            },
-            {"branch": candidate.name, "error": err_msg},
-        )
+    except (GitHubAPIError, urllib.error.HTTPError, OSError, RuntimeError) as exc:
+        return _revalidation_error(candidate, stage="open PR check", observed_sha=live_sha, exc=exc)
 
     active_live_pr_nums = sorted(
         {
@@ -902,32 +892,8 @@ def revalidate_live_candidate(
             live_status, live_ahead, _ = client.compare_branch(
                 default_branch, candidate.name, raise_on_error=True
             )
-        except urllib.error.HTTPError as exc:
-            err_msg = f"revalidation compare check HTTP {exc.code}: {exc.reason}"
-            return (
-                False,
-                {
-                    "name": candidate.name,
-                    "reason": "revalidation_error",
-                    "expected_sha": candidate.sha,
-                    "observed_sha": live_sha,
-                    "detail": err_msg,
-                },
-                {"branch": candidate.name, "error": err_msg},
-            )
-        except (OSError, RuntimeError) as exc:
-            err_msg = f"revalidation compare check error: {type(exc).__name__}"
-            return (
-                False,
-                {
-                    "name": candidate.name,
-                    "reason": "revalidation_error",
-                    "expected_sha": candidate.sha,
-                    "observed_sha": live_sha,
-                    "detail": err_msg,
-                },
-                {"branch": candidate.name, "error": err_msg},
-            )
+        except (GitHubAPIError, urllib.error.HTTPError, OSError, RuntimeError) as exc:
+            return _revalidation_error(candidate, stage="compare check", observed_sha=live_sha, exc=exc)
 
         if not is_merged_into_default(live_status, live_ahead):
             return (
@@ -1069,7 +1035,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         mode = "live"
         repository = validate_repo_slug(args.repo)
         now = explicit_now or datetime.now(timezone.utc)
-        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        token = resolve_github_token(env_vars=("GH_TOKEN", "GITHUB_TOKEN"))
         if args.prune and not token:
             raise SystemExit("ERROR: --prune in live mode requires GH_TOKEN or GITHUB_TOKEN")
         client = GitHubBranchClient(repository, token=token)
@@ -1139,11 +1105,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                             "status": "deleted",
                         }
                     )
+                except GitHubAPIError as exc:
+                    errors.append({"branch": candidate.name, "error": exc.message})
                 except urllib.error.HTTPError as exc:
                     errors.append(
                         {
                             "branch": candidate.name,
-                            "error": f"HTTP {exc.code}: {exc.reason}",
+                            "error": redact_secrets(f"HTTP {exc.code}: {exc.reason}"),
                         }
                     )
                 except OSError as exc:
