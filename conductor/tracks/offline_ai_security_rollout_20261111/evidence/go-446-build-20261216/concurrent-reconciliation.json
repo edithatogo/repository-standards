@@ -1,0 +1,45 @@
+{
+  "ancestry_preserved": true,
+  "changed_module_packages": [
+    [
+      "golang.org/x/exp/maps",
+      "golang.org/x/exp",
+      "v0.0.0-20261214193729-c46b427933ef"
+    ]
+  ],
+  "concurrent_catalog_sha256": "b6307d493ef1ee0461ac521fd2c070ea12c89e6d6747dbb96832642dc8de2a47",
+  "concurrent_source_revision": "113ad896afe09e0dc1e8ddcea5f895bcf1493829",
+  "disposition": "Preserve the concurrent contribution in ancestry and retain its verified exact target identity. Replace the wider projected updates and count with the actual native selected graph; no production module verifier changed. The candidate source build must independently reproduce this graph.",
+  "kind": "concurrent-go-candidate-reconciliation",
+  "native_graph": {
+    "command": [
+      "go",
+      "mod",
+      "graph"
+    ],
+    "downloaded_tools_go_mod": {
+      "requirements": [
+        "golang.org/x/net v0.65.0",
+        "golang.org/x/sys v0.51.0",
+        "golang.org/x/telemetry v0.0.0-20261209163622-71384a4e5764"
+      ],
+      "sha256": "52d555965a80f65282c8975e831a042ed705809b192704d3fcd2416572828592"
+    },
+    "returncode": 0,
+    "selected_tools_outgoing_edges": 0,
+    "selected_tools_requirement_present": true,
+    "sha256": "ce32c52eb06ee5d1f7290d2ad529777e063746b06a2cbd335ccafa1b5b3ab950",
+    "size_bytes": 98915
+  },
+  "native_selected_module_entries": 205,
+  "projected_module_entries": 206,
+  "resolution_receipt_sha256": "7b44847b475c573dfbb3452ff7bfbc1569bc54ad6bc11fd21a265b2c8ed9a340",
+  "retained_target_checksum_observation": {
+    "sha256": "907a6179bdad0b8e34a6832bae5b79a95ac1295d6d1f23c4742ad33ca56d646d",
+    "size_bytes": 3669,
+    "source_revision": "113ad896afe09e0dc1e8ddcea5f895bcf1493829",
+    "url": "https://sum.golang.org/lookup/golang.org/x/exp@v0.0.0-20261214193729-c46b427933ef"
+  },
+  "schema_version": 1,
+  "target_info_and_mod_bytes_match": true
+}

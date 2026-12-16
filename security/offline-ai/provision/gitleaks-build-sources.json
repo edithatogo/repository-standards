@@ -108,12 +108,13 @@
     {
       "path": "golang.org/x/exp",
       "before": "v0.0.0-20250218142911-aa4b98e5adaa",
-      "after": "v0.0.0-20261206190424-7640f1e0f9bf",
+      "after": "v0.0.0-20261214193729-c46b427933ef",
       "requested": true,
-      "sum": "h1:dTySm7R4Y3xsvh1JhRB0uqNeCSfpPCUuHw6BncOPYA8=",
-      "go_mod_sum": "h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=",
-      "reason": "Exact #377 resolution on Go 1.27.4; five selected graph changes, independently verified module content and go.mod sums; build and fixture separate.",
-      "resolution_url": "https://github.com/edithatogo/repository-standards/actions/runs/47708231990/job/146267600376"
+      "sum": "h1:lIpDzNkfs0p31r/ptfVr5C+tBx/pyio4ZwxcKZgmCFI=",
+      "go_mod_sum": "h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=",
+      "reason": "Exact #446 target identity and checksums observed from the Go proxy and checksum database. Native full closure, source build and fixture checks are required before reviewed promotion.",
+      "source_commit": "c46b427933ef33627b9012a5f4eaceb862d9a63b",
+      "provenance_url": "https://github.com/golang/exp/commit/c46b427933ef33627b9012a5f4eaceb862d9a63b"
     }
   ],
   "build": {
@@ -126,23 +127,34 @@
     "cgo_enabled": "0"
   },
   "observed_preparation": {
-    "source_blobs_verified_against_pinned_git_tree": 451,
-    "toolchain_archive_verified": true,
-    "toolchain_version_command_passed": true,
-    "exact_go_get_passed": true,
-    "module_list_passed": true,
-    "full_closure_verification_observed": true,
+    "target_identity_observed": true,
+    "target_checksum_record_observed": true,
+    "target_provenance": {
+      "info": {
+        "url": "https://proxy.golang.org/golang.org/x/exp/@v/v0.0.0-20261214193729-c46b427933ef.info",
+        "sha256": "7428a577f3723bc7dee39d3826a4e3ffe015c8daa7e39df613c5df0703d2344a",
+        "size_bytes": 191
+      },
+      "mod": {
+        "url": "https://proxy.golang.org/golang.org/x/exp/@v/v0.0.0-20261214193729-c46b427933ef.mod",
+        "sha256": "bdfbf2bf944c81ffdb1b538c261693776c9f44382b27960b0ac789c8f917b747",
+        "size_bytes": 310
+      },
+      "sumdb": {
+        "url": "https://sum.golang.org/lookup/golang.org/x/exp@v0.0.0-20261214193729-c46b427933ef",
+        "sha256": "907a6179bdad0b8e34a6832bae5b79a95ac1295d6d1f23c4742ad33ca56d646d",
+        "size_bytes": 3669
+      }
+    },
+    "full_closure_verification_observed": false,
     "build_observed": false,
     "fixture_execution_observed": false,
-    "resolution_candidate": {
-      "run_id": 47708231990,
-      "job_id": 146267600376,
-      "artifact_id": 16012172282,
-      "archive_sha256": "dcee2a630a04f742b7e343821b4620a2e1e43188ff82a52b88198d5f6ca2a5f1",
-      "receipt_sha256": "30cca816bfb30bdde82b073f3f6fb68059ac4da38e0d795196bad3cd8fa6e9e0",
-      "source_revision": "56aff7e6d0f42c9155eba551a38aad0e51a563c6",
-      "module_closure_sha256": "437df90ae5717b17a8b83af1429740c82c561f54e3223b78dfae7fcf958b2a49",
-      "archive_independently_verified": true
-    }
+    "scope": "Exact #446 x/exp target with every other reviewed requested pin retained. Native resolution must establish the selected closure; upstream module requirements alone do not establish which transitive modules Go selects."
+  },
+  "historical_preparation": {
+    "policy_commit": "4ffa433445e516337dde35f7041d6352905baa36",
+    "path": "security/offline-ai/provision/gitleaks-build-sources.json",
+    "source_url": "https://github.com/edithatogo/repository-standards/blob/4ffa433445e516337dde35f7041d6352905baa36/security/offline-ai/provision/gitleaks-build-sources.json",
+    "scope": "Prior #377 resolution/build evidence applies to the previous x/exp target only."
   }
 }

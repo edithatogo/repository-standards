@@ -424,11 +424,21 @@ def candidate(destination, *, locked_binary=None):
             selected = objects(run([go, "list", "-mod=readonly", "-m", "-json", "all"],
                                    cwd=source, env=env, stage="closure"))
             receipt["last_stage"] = "closure"
+            # Retain bounded observations if a later closure gate rejects the
+            # candidate. Never publish Go's raw output or cache/source paths.
+            receipt["module_resolution"] = {
+                "selected_entries": len(selected),
+                "expected_entries": catalog["selected_module_entries"],
+                "checkpoint": "download",
+            }
             downloads = objects(run([go, "mod", "download", "-json", "all"],
                                     cwd=source, env=env, stage="closure"))
+            receipt["module_resolution"]["downloaded_entries"] = len(downloads)
+            receipt["module_resolution"]["checkpoint"] = "verify"
             run([go, "mod", "verify"], cwd=source, env=env, stage="closure")
             assert_go_mod(source / "go.mod", expected)
             go_sum = regular(source / "go.sum")
+            receipt["module_resolution"]["checkpoint"] = "catalogue"
             modules, closure = module_closure(selected, downloads, work / "modcache",
                                               catalog, go_sum)
             if lock is not None:
@@ -436,6 +446,7 @@ def candidate(destination, *, locked_binary=None):
                         and hashlib.sha256(json_bytes(modules)).hexdigest() == lock["files"]["modules.json"]
                         and hashlib.sha256(json_bytes(closure)).hexdigest() == lock["files"]["module-closure.json"],
                         "closure")
+            receipt["module_resolution"]["checkpoint"] = "verified"
             receipt["module_closure_verified"] = True
             receipt["last_stage"] = "build"
             offline = environment(work, offline=True)
