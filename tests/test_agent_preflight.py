@@ -4,9 +4,11 @@
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -45,6 +47,18 @@ def _commit_all(root: Path, message: str = "commit") -> str:
     _git(root, "add", ".")
     _git(root, "commit", "--quiet", "-m", message)
     return _git(root, "rev-parse", "HEAD")
+
+
+def _module_available_in_current_python(module_name: str) -> bool:
+    """Check whether module_name is importable in sys.executable -I (with site)."""
+    proc = subprocess.run(
+        [sys.executable, "-I", "-c", f"import {module_name}"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    return proc.returncode == 0
 
 
 class FileClassificationRoutingTests(unittest.TestCase):
@@ -157,12 +171,130 @@ class FileClassificationRoutingTests(unittest.TestCase):
             preflight.normalize_explicit_files(self.root, ["../escape.py"])
 
 
-class PreflightExecutionAndFailClosedTests(unittest.TestCase):
-    def _make_repo(self) -> Path:
+class JsonOutputSafetyTests(unittest.TestCase):
+    def _make_repo_and_external(self) -> tuple[Path, Path]:
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name) / "repo"
+        base = Path(temp.name)
+        root = base / "repo"
+        outside = base / "outside"
         root.mkdir()
+        outside.mkdir()
+        _init_git_repo(root)
+        _write_file(root, "README.md", "# Original README\n")
+        _commit_all(root, "initial")
+        return root, outside
+
+    def test_json_destination_rejects_direct_repo_source_collision(self) -> None:
+        root, _ = self._make_repo_and_external()
+        readme = root / "README.md"
+        original = readme.read_bytes()
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            rc = preflight.main(
+                [
+                    "--root",
+                    str(root),
+                    "--files",
+                    "README.md",
+                    "--json",
+                    str(readme),
+                ]
+            )
+        self.assertEqual(rc, 2)
+        self.assertEqual(readme.read_bytes(), original)
+        self.assertIn("inside repository root", stderr.getvalue())
+
+    def test_json_destination_rejects_nested_path_inside_repo(self) -> None:
+        root, _ = self._make_repo_and_external()
+        nested = root / "reports" / "receipt.json"
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            rc = preflight.main(
+                [
+                    "--root",
+                    str(root),
+                    "--files",
+                    "README.md",
+                    "--json",
+                    str(nested),
+                ]
+            )
+        self.assertEqual(rc, 2)
+        self.assertFalse(nested.exists())
+        self.assertFalse((root / "reports").exists())
+
+    def test_json_destination_rejects_symlinks_into_repo_and_external_symlinks(self) -> None:
+        root, outside = self._make_repo_and_external()
+        readme = root / "README.md"
+        original = readme.read_bytes()
+
+        # 1. External file symlink pointing directly to <root>/README.md
+        file_alias = outside / "readme-alias.json"
+        file_alias.symlink_to(readme)
+        stderr1 = io.StringIO()
+        with contextlib.redirect_stderr(stderr1):
+            rc1 = preflight.main(
+                [
+                    "--root",
+                    str(root),
+                    "--files",
+                    "README.md",
+                    "--json",
+                    str(file_alias),
+                ]
+            )
+        self.assertEqual(rc1, 2)
+        self.assertEqual(readme.read_bytes(), original)
+
+        # 2. External parent-directory symlink pointing to <root>
+        dir_alias = outside / "repo-link"
+        dir_alias.symlink_to(root, target_is_directory=True)
+        stderr2 = io.StringIO()
+        with contextlib.redirect_stderr(stderr2):
+            rc2 = preflight.main(
+                [
+                    "--root",
+                    str(root),
+                    "--files",
+                    "README.md",
+                    "--json",
+                    str(dir_alias / "README.md"),
+                ]
+            )
+        self.assertEqual(rc2, 2)
+        self.assertEqual(readme.read_bytes(), original)
+
+        # 3. External symlink pointing to a non-repo file is still refused
+        other_file = outside / "other.json"
+        other_file.write_text("keep\n", encoding="utf-8")
+        ext_link = outside / "ext-link.json"
+        ext_link.symlink_to(other_file)
+        stderr3 = io.StringIO()
+        with contextlib.redirect_stderr(stderr3):
+            rc3 = preflight.main(
+                [
+                    "--root",
+                    str(root),
+                    "--files",
+                    "README.md",
+                    "--json",
+                    str(ext_link),
+                ]
+            )
+        self.assertEqual(rc3, 2)
+        self.assertEqual(other_file.read_text(encoding="utf-8"), "keep\n")
+
+
+class PreflightExecutionAndFailClosedTests(unittest.TestCase):
+    def _make_repo(self) -> tuple[Path, Path]:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base = Path(temp.name)
+        root = base / "repo"
+        outside = base / "outside"
+        root.mkdir()
+        outside.mkdir()
         _init_git_repo(root)
         _write_file(root, "scripts/sample.py", "def add(a: int, b: int) -> int:\n    return a + b\n")
         _write_file(
@@ -177,10 +309,10 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
             ),
         )
         _commit_all(root, "initial")
-        return root
+        return root, outside
 
     def test_clean_stdlib_tests_blocks_third_party_pytest_import(self) -> None:
-        root = self._make_repo()
+        root, _ = self._make_repo()
         _write_file(
             root,
             "tests/test_bad_import.py",
@@ -202,10 +334,11 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertEqual(receipt["overall_status"], "fail")
         stdlib_check = next(c for c in receipt["checks"] if c["name"] == "clean_stdlib_tests")
         self.assertEqual(stdlib_check["status"], "fail")
+        self.assertEqual(stdlib_check["items"][0]["isolation_mode"], "stdlib_only")
         self.assertIn("ModuleNotFoundError", stdlib_check["items"][0]["detail"])
 
     def test_clean_stdlib_tests_passes_pure_stdlib_test(self) -> None:
-        root = self._make_repo()
+        root, _ = self._make_repo()
         receipt = preflight.run_preflight(
             root,
             mode="changed-only",
@@ -216,10 +349,91 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertEqual(receipt["overall_status"], "pass")
         stdlib_check = next(c for c in receipt["checks"] if c["name"] == "clean_stdlib_tests")
         self.assertEqual(stdlib_check["status"], "pass")
+        self.assertEqual(stdlib_check["items"][0]["isolation_mode"], "stdlib_only")
         self.assertEqual(stdlib_check["items"][0]["tests_run"], 1)
 
+    def test_dependency_backed_test_allows_approved_policy_deps_and_blocks_pytest(self) -> None:
+        root, _ = self._make_repo()
+        _write_file(
+            root,
+            "scripts/yaml_helper.py",
+            "import yaml\n\ndef load(text: str):\n    return yaml.safe_load(text)\n",
+        )
+        _write_file(
+            root,
+            "tests/test_approved_yaml.py",
+            (
+                "import unittest\n"
+                "import yaml_helper\n\n"
+                "class ApprovedYamlTests(unittest.TestCase):\n"
+                "    def test_load(self):\n"
+                "        self.assertEqual(yaml_helper.load('a: 1'), {'a': 1})\n"
+            ),
+        )
+        _write_file(
+            root,
+            "tests/test_approved_fastjsonschema.py",
+            (
+                "import unittest\n"
+                "import fastjsonschema\n\n"
+                "class ApprovedSchemaTests(unittest.TestCase):\n"
+                "    def test_compile(self):\n"
+                "        validate = fastjsonschema.compile({'type': 'object'})\n"
+                "        self.assertEqual(validate({'ok': True}), {'ok': True})\n"
+            ),
+        )
+        _write_file(
+            root,
+            "tests/test_approved_plus_pytest.py",
+            (
+                "import unittest\n"
+                "import yaml\n"
+                "import pytest\n\n"
+                "class MixedImportTests(unittest.TestCase):\n"
+                "    def test_mixed(self):\n"
+                "        self.assertIsNotNone(yaml)\n"
+                "        self.assertIsNotNone(pytest)\n"
+            ),
+        )
+
+        # Transitive detection through scripts/yaml_helper.py
+        self.assertEqual(
+            preflight.detect_approved_policy_deps(root, "tests/test_approved_yaml.py"),
+            ["yaml"],
+        )
+        self.assertEqual(
+            preflight.detect_approved_policy_deps(root, "tests/test_approved_fastjsonschema.py"),
+            ["fastjsonschema"],
+        )
+
+        # Approved yaml test passes when PyYAML is installed, fails closed otherwise
+        yaml_res = preflight.run_isolated_stdlib_test(root, "tests/test_approved_yaml.py")
+        self.assertEqual(yaml_res["isolation_mode"], "policy_guarded")
+        if _module_available_in_current_python("yaml"):
+            self.assertEqual(yaml_res["status"], "pass")
+            self.assertEqual(yaml_res["tests_run"], 1)
+        else:
+            self.assertEqual(yaml_res["status"], "fail")
+            self.assertIn("ModuleNotFoundError", str(yaml_res["detail"]))
+
+        # Approved fastjsonschema test passes when fastjsonschema is installed, fails closed otherwise
+        fjs_res = preflight.run_isolated_stdlib_test(root, "tests/test_approved_fastjsonschema.py")
+        self.assertEqual(fjs_res["isolation_mode"], "policy_guarded")
+        if _module_available_in_current_python("fastjsonschema"):
+            self.assertEqual(fjs_res["status"], "pass")
+            self.assertEqual(fjs_res["tests_run"], 1)
+        else:
+            self.assertEqual(fjs_res["status"], "fail")
+            self.assertIn("ModuleNotFoundError", str(fjs_res["detail"]))
+
+        # Even when an approved dependency is imported alongside pytest, pytest MUST be blocked
+        mixed_res = preflight.run_isolated_stdlib_test(root, "tests/test_approved_plus_pytest.py")
+        self.assertEqual(mixed_res["isolation_mode"], "policy_guarded")
+        self.assertEqual(mixed_res["status"], "fail")
+        self.assertIn("ModuleNotFoundError", str(mixed_res["detail"]))
+
     def test_blob_pin_integrity_fails_closed_on_hash_drift(self) -> None:
-        root = self._make_repo()
+        root, _ = self._make_repo()
         pinned_bytes = b"print('pinned')\n"
         _write_file(root, "scripts/inventory_coverage.py", pinned_bytes.decode("utf-8"))
         sha = preflight.git_blob_sha1(pinned_bytes)
@@ -230,7 +444,6 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         )
         _commit_all(root, "add pin")
 
-        # Baseline passes when bytes match the pin.
         ok_receipt = preflight.run_preflight(
             root,
             mode="changed-only",
@@ -243,7 +456,6 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
             ["scripts/inventory_coverage.py"],
         )
 
-        # Mutating the pinned file without updating PRODUCER_PINS must fail closed.
         _write_file(root, "scripts/inventory_coverage.py", "print('drifted')\n")
         bad_receipt = preflight.run_preflight(
             root,
@@ -257,7 +469,7 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertIn("scripts/inventory_coverage.py", bad_receipt["routing"]["modified_pinned_files"])
 
     def test_workflow_hygiene_fails_closed_on_unpinned_action(self) -> None:
-        root = self._make_repo()
+        root, _ = self._make_repo()
         _write_file(
             root,
             ".github/workflows/good.yml",
@@ -306,33 +518,146 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertEqual(bad_wf_check["status"], "fail")
         self.assertIn("actions/checkout@v4", bad_wf_check["items"][0]["detail"])
 
-    def test_conductor_coherence_runs_and_fails_closed_on_test_failure(self) -> None:
-        root = self._make_repo()
-        _write_file(root, "conductor/index.md", "# Conductor\n")
+    def test_conductor_coherence_runs_live_audit_and_fails_on_drift(self) -> None:
+        root, _ = self._make_repo()
+        shutil.copy2(
+            REPO_ROOT / "scripts" / "sync_conductor_views.py",
+            root / "scripts" / "sync_conductor_views.py",
+        )
+        # Passing unit test stub to prove live audit drift cannot be masked by unit tests.
         _write_file(
             root,
-            "tests/test_conductor_runtime.py",
+            "tests/test_sync_conductor_views.py",
             (
                 "import unittest\n\n"
-                "class ConductorStubTests(unittest.TestCase):\n"
-                "    def test_broken(self):\n"
-                "        self.fail('simulated conductor drift')\n"
+                "class StubSyncTests(unittest.TestCase):\n"
+                "    def test_stub(self):\n"
+                "        self.assertTrue(True)\n"
             ),
         )
-        receipt = preflight.run_preflight(
+        _write_file(
+            root,
+            "conductor/tracks/demo_track_20261216/index.md",
+            "# Demo track\n",
+        )
+        _write_file(
+            root,
+            "conductor/tracks/demo_track_20261216/plan.md",
+            "- [ ] Step 1\n",
+        )
+        _write_file(
+            root,
+            "conductor/tracks/demo_track_20261216/metadata.json",
+            json.dumps(
+                {
+                    "track_id": "demo_track_20261216",
+                    "type": "feature",
+                    "status": "in_progress",
+                    "created_at": "2026-12-16",
+                    "updated_at": "2026-12-16",
+                    "description": "Demo coherent track",
+                },
+                indent=2,
+            )
+            + "\n",
+        )
+        _write_file(
+            root,
+            "conductor/tracks.md",
+            (
+                "# Tracks\n\n"
+                "## Active\n\n"
+                "- [~] **Track: Demo track**\n"
+                "  *Link: [tracks/demo_track_20261216/index.md](tracks/demo_track_20261216/index.md)*\n"
+            ),
+        )
+        _commit_all(root, "add coherent conductor")
+
+        # 1. Clean Conductor state passes live audit + tests
+        clean_receipt = preflight.run_preflight(
             root,
             mode="changed-only",
-            files=["conductor/index.md"],
+            files=["conductor/tracks.md"],
             base_ref="main",
         )
-        self.assertFalse(receipt["passed"])
-        cond_check = next(c for c in receipt["checks"] if c["name"] == "conductor_coherence")
-        self.assertEqual(cond_check["status"], "fail")
-        self.assertIn("simulated conductor drift", cond_check["items"][0]["detail"])
+        self.assertTrue(clean_receipt["passed"], clean_receipt)
+        clean_cond = next(c for c in clean_receipt["checks"] if c["name"] == "conductor_coherence")
+        self.assertEqual(clean_cond["status"], "pass")
+        audit_item = next(
+            i for i in clean_cond["items"] if i.get("kind") == "conductor_views_audit"
+        )
+        self.assertEqual(audit_item["status"], "pass")
+        self.assertEqual(audit_item["findings"], [])
+
+        # 2. Introduce status_drift in tracks.md ([ ] instead of [~]) while tests still pass
+        _write_file(
+            root,
+            "conductor/tracks.md",
+            (
+                "# Tracks\n\n"
+                "## Active\n\n"
+                "- [ ] **Track: Demo track**\n"
+                "  *Link: [tracks/demo_track_20261216/index.md](tracks/demo_track_20261216/index.md)*\n"
+            ),
+        )
+        drifted_receipt = preflight.run_preflight(
+            root,
+            mode="changed-only",
+            files=["conductor/tracks.md"],
+            base_ref="main",
+        )
+        self.assertFalse(drifted_receipt["passed"])
+        drifted_cond = next(
+            c for c in drifted_receipt["checks"] if c["name"] == "conductor_coherence"
+        )
+        self.assertEqual(drifted_cond["status"], "fail")
+        drifted_audit = next(
+            i for i in drifted_cond["items"] if i.get("kind") == "conductor_views_audit"
+        )
+        self.assertEqual(drifted_audit["status"], "fail")
+        self.assertTrue(
+            any(f.get("code") == "status_drift" for f in drifted_audit["findings"]),
+            f"Expected status_drift finding, got {drifted_audit['findings']}",
+        )
+
+        # 3. Restore clean tracks.md, add a conductor_runtime.py returning an audit error, and verify fail-closed
+        _write_file(
+            root,
+            "conductor/tracks.md",
+            (
+                "# Tracks\n\n"
+                "## Active\n\n"
+                "- [~] **Track: Demo track**\n"
+                "  *Link: [tracks/demo_track_20261216/index.md](tracks/demo_track_20261216/index.md)*\n"
+            ),
+        )
+        _write_file(
+            root,
+            "scripts/conductor_runtime.py",
+            (
+                "def audit(root):\n"
+                "    return ['missing conductor/product.md']\n"
+            ),
+        )
+        rt_receipt = preflight.run_preflight(
+            root,
+            mode="changed-only",
+            files=["conductor/tracks.md"],
+            base_ref="main",
+        )
+        self.assertFalse(rt_receipt["passed"])
+        rt_cond = next(
+            c for c in rt_receipt["checks"] if c["name"] == "conductor_coherence"
+        )
+        self.assertEqual(rt_cond["status"], "fail")
+        rt_item = next(
+            i for i in rt_cond["items"] if i.get("kind") == "conductor_runtime_audit"
+        )
+        self.assertEqual(rt_item["status"], "fail")
+        self.assertIn("missing conductor/product.md", rt_item["errors"])
 
     def test_compileall_and_diff_fails_closed_on_syntax_and_whitespace(self) -> None:
-        root = self._make_repo()
-        # Syntax error in touched Python file
+        root, _ = self._make_repo()
         _write_file(root, "scripts/broken.py", "def bad(:\n    pass\n")
         syntax_receipt = preflight.run_preflight(
             root,
@@ -344,9 +669,12 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         comp_check = next(c for c in syntax_receipt["checks"] if c["name"] == "compileall_and_diff")
         self.assertEqual(comp_check["status"], "fail")
 
-        # Clean up broken.py and introduce trailing whitespace in a tracked file
         (root / "scripts/broken.py").unlink()
-        _write_file(root, "scripts/sample.py", "def add(a: int, b: int) -> int:   \n    return a + b\n")
+        _write_file(
+            root,
+            "scripts/sample.py",
+            "def add(a: int, b: int) -> int:   \n    return a + b\n",
+        )
         ws_receipt = preflight.run_preflight(
             root,
             mode="changed-only",
@@ -360,8 +688,8 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertIn("git_diff_check_worktree", failed_kinds)
 
     def test_json_receipt_schema_and_cli_exit_codes(self) -> None:
-        root = self._make_repo()
-        receipt_path = root / "out" / "receipt.json"
+        root, outside = self._make_repo()
+        receipt_path = outside / "out" / "receipt.json"
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
             rc = preflight.main(
@@ -462,6 +790,31 @@ class RealRepositorySmokeTest(unittest.TestCase):
             self.assertEqual(by_name["compileall_and_diff"]["status"], "pass")
             self.assertEqual(by_name["workflow_hygiene"]["status"], "not_applicable")
             self.assertEqual(by_name["conductor_coherence"]["status"], "not_applicable")
+
+    def test_real_registry_integrity_dependency_backed_isolation(self) -> None:
+        res = preflight.run_isolated_stdlib_test(REPO_ROOT, "tests/test_registry_integrity.py")
+        self.assertEqual(res["isolation_mode"], "policy_guarded")
+        self.assertEqual(res["approved_deps"], ["fastjsonschema"])
+        if _module_available_in_current_python("fastjsonschema"):
+            self.assertEqual(res["status"], "pass", res)
+            self.assertGreater(int(res["tests_run"]), 0)
+        else:
+            self.assertEqual(res["status"], "fail")
+            self.assertIn("ModuleNotFoundError", str(res["detail"]))
+
+    def test_real_repository_conductor_coherence_propagates_live_audit(self) -> None:
+        audit_item = preflight.run_sync_conductor_audit(REPO_ROOT)
+        self.assertEqual(audit_item["kind"], "conductor_views_audit")
+        check = preflight.check_conductor_coherence(
+            REPO_ROOT,
+            {"conductor_coherence": True},
+        )
+        # Must include live sync_conductor_views audit and never mask its failure.
+        kinds = {item.get("kind") for item in check.items}
+        self.assertIn("conductor_views_audit", kinds)
+        if audit_item["status"] == "fail":
+            self.assertEqual(check.status, "fail")
+            self.assertGreater(len(audit_item["findings"]), 0)
 
 
 if __name__ == "__main__":

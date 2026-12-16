@@ -5,15 +5,21 @@ Pure Python 3.11+ standard library. Runs fast targeted checks over changed files
 (--changed-only) or full baseline verification (--full), catching common CI
 failures before pushing:
 
-  1. clean_stdlib_tests  -- isolated stdlib unittest run (-I -S -W error) to
-                            catch unguarded third-party imports such as pytest.
+  1. clean_stdlib_tests  -- runs touched tests under isolated stdlib Python
+                            (-I -S -W error) for pure-stdlib modules, or under
+                            isolated Python (-I -W error) with an allowlist
+                            import guard (stdlib + repo-local + hash-verified
+                            policy deps yaml/fastjsonschema) for dependency-
+                            backed tests, always blocking unapproved imports
+                            such as pytest.
   2. blob_pin_integrity  -- static Git blob SHA-1 check of declared PRODUCER_PINS
                             plus integrity test modules when control-plane paths
                             change.
   3. workflow_hygiene    -- pinned 40-hex action SHA verification plus workflow
                             trigger and pin-coherence test modules.
-  4. conductor_coherence -- Conductor runtime and derived-view tests when
-                            conductor/** changes.
+  4. conductor_coherence -- live Conductor audit (sync_conductor_views --check
+                            and conductor_runtime.audit) plus Conductor test
+                            modules when conductor/** changes.
   5. compileall_and_diff -- python -W error -m compileall -q and git diff --check.
 """
 
@@ -21,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -31,6 +38,7 @@ import platform
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Sequence
 
@@ -38,6 +46,10 @@ SCHEMA_VERSION = "1.0"
 TOOL_NAME = "agent_preflight"
 DEFAULT_BASE_REF = "origin/main"
 DEFAULT_TIMEOUT_S = 120.0
+
+APPROVED_POLICY_THIRD_PARTY_MODULES: frozenset[str] = frozenset(
+    {"yaml", "_yaml", "fastjsonschema"}
+)
 
 PIN_PRODUCER_SCRIPTS: tuple[str, ...] = (
     "scripts/inventory_coverage_receipt.py",
@@ -84,13 +96,57 @@ _PINNED_ACTION_RE = re.compile(
 _RAN_RE = re.compile(r"^Ran\s+(\d+)\s+tests?\s+in\s+[0-9.]+s\s*$", re.MULTILINE)
 _TEST_FILE_RE = re.compile(r"^tests/(?:.+/)?test_[A-Za-z0-9_]+\.py$")
 
-_ISOLATED_UNITTEST_RUNNER = (
+_ISOLATED_STDLIB_RUNNER = (
     "import sys, unittest\n"
     "scripts_dir, tests_dir, module_name = sys.argv[1], sys.argv[2], sys.argv[3]\n"
     "sys.path[:0] = [scripts_dir, tests_dir]\n"
     "suite = unittest.defaultTestLoader.loadTestsFromName(module_name)\n"
     "result = unittest.TextTestRunner(verbosity=1).run(suite)\n"
     "sys.exit(0 if result.wasSuccessful() else 1)\n"
+)
+
+_POLICY_GUARDED_RUNNER = (
+    "import importlib.abc, sys, unittest\n"
+    "from pathlib import Path\n"
+    "scripts_dir, tests_dir, module_name = sys.argv[1], sys.argv[2], sys.argv[3]\n"
+    "sys.path[:0] = [scripts_dir, tests_dir]\n"
+    "APPROVED = frozenset({'yaml', '_yaml', 'fastjsonschema'})\n"
+    "STDLIB = frozenset(sys.stdlib_module_names) | frozenset(sys.builtin_module_names)\n"
+    "LOCAL_ROOTS = (Path(scripts_dir).resolve(), Path(tests_dir).resolve())\n"
+    "REPO_ROOT = LOCAL_ROOTS[0].parent\n"
+    "def _is_local_top(top):\n"
+    "    for root in LOCAL_ROOTS:\n"
+    "        if (root / f'{top}.py').is_file() or (root / top / '__init__.py').is_file():\n"
+    "            return True\n"
+    "    if top in ('scripts', 'tests') and (REPO_ROOT / top).is_dir():\n"
+    "        return True\n"
+    "    return False\n"
+    "class _PolicyImportGuard(importlib.abc.MetaPathFinder):\n"
+    "    def find_spec(self, fullname, path=None, target=None):\n"
+    "        top = fullname.split('.', 1)[0]\n"
+    "        if top in STDLIB or top in APPROVED or _is_local_top(top):\n"
+    "            return None\n"
+    "        if fullname in sys.modules:\n"
+    "            return None\n"
+    "        raise ModuleNotFoundError(\n"
+    "            f'Blocked unapproved third-party import in policy-gate preflight: {fullname!r}',\n"
+    "            name=fullname,\n"
+    "        )\n"
+    "sys.meta_path.insert(0, _PolicyImportGuard())\n"
+    "suite = unittest.defaultTestLoader.loadTestsFromName(module_name)\n"
+    "result = unittest.TextTestRunner(verbosity=1).run(suite)\n"
+    "sys.exit(0 if result.wasSuccessful() else 1)\n"
+)
+
+_CONDUCTOR_RUNTIME_AUDIT_RUNNER = (
+    "import json, sys\n"
+    "from pathlib import Path\n"
+    "scripts_dir, root_dir = sys.argv[1], sys.argv[2]\n"
+    "sys.path.insert(0, scripts_dir)\n"
+    "import conductor_runtime\n"
+    "errors = conductor_runtime.audit(Path(root_dir))\n"
+    "print(json.dumps({'ok': len(errors) == 0, 'errors': errors}))\n"
+    "sys.exit(0 if not errors else 1)\n"
 )
 
 
@@ -115,6 +171,94 @@ def git_blob_sha1(raw: bytes) -> str:
     """Return the Git blob SHA-1 digest for raw file bytes."""
     header = f"blob {len(raw)}\0".encode("ascii")
     return hashlib.sha1(header + raw, usedforsecurity=False).hexdigest()
+
+
+def _path_within(candidate: Path, ancestor: Path) -> bool:
+    try:
+        candidate.relative_to(ancestor)
+        return True
+    except ValueError:
+        return False
+
+
+def validate_json_output_path(root: Path, json_path: str | Path) -> Path:
+    """Validate --json destination before checks run; reject symlinks and repo paths."""
+    raw = str(json_path).strip()
+    if not raw or any(ch in raw for ch in ("\0", "\r", "\n")):
+        raise PreflightError(f"Invalid --json output path: {json_path!r}")
+
+    if not root.exists() or not root.is_dir():
+        raise PreflightError(f"Repository root does not exist: {root}")
+    root_real = root.resolve(strict=True)
+    root_abs = Path(os.path.abspath(root))
+
+    target = Path(raw)
+    if not target.is_absolute():
+        target = Path.cwd() / target
+    target_abs = Path(os.path.abspath(target))
+
+    # Reject symlink targets (including dangling symlinks and external aliases).
+    if target.is_symlink():
+        raise PreflightError(
+            f"Refusing to write --json receipt through symlink: {json_path}"
+        )
+
+    # Reject directories.
+    if target.exists() and target.is_dir():
+        raise PreflightError(
+            f"Refusing to write --json receipt to directory: {json_path}"
+        )
+
+    # Resolve all symlinked ancestors and leaf to verify source/report separation.
+    target_real = target.resolve(strict=False)
+    if _path_within(target_real, root_real) or _path_within(target_abs, root_abs):
+        raise PreflightError(
+            f"Refusing to write --json receipt inside repository root ({root_real}): {json_path}"
+        )
+
+    # Refuse overwriting hardlinked files that could alias a repository source file.
+    if target.exists():
+        try:
+            st = target.stat()
+        except OSError as exc:
+            raise PreflightError(
+                f"Cannot inspect --json output path {json_path}: {exc}"
+            ) from exc
+        if st.st_nlink > 1:
+            raise PreflightError(
+                f"Refusing to overwrite multi-link file with --json receipt: {json_path}"
+            )
+
+    return target_real
+
+
+def write_json_receipt(
+    root: Path,
+    json_path: str | Path,
+    receipt: dict[str, object],
+) -> Path:
+    """Validate destination and atomically write the JSON preflight receipt."""
+    target_real = validate_json_output_path(root, json_path)
+    target_real.parent.mkdir(parents=True, exist_ok=True)
+    # Re-validate after parent creation to fail closed on any race/symlink alias.
+    target_real = validate_json_output_path(root, target_real)
+    payload = json.dumps(receipt, indent=2) + "\n"
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=".agent_preflight_",
+        suffix=".tmp",
+        dir=str(target_real.parent),
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(payload)
+            handle.flush()
+        os.replace(tmp_path, target_real)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+    return target_real
 
 
 def _normalize_rel_path(raw: str) -> str:
@@ -307,6 +451,68 @@ def _test_module_name(rel_path: str) -> str:
     return inner.replace("/", ".")
 
 
+def _extract_imported_targets(py_path: Path) -> tuple[set[str], set[str]]:
+    """Return (top-level imported module names, local candidate module names) via AST."""
+    if not py_path.is_file():
+        return set(), set()
+    try:
+        tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return set(), set()
+    tops: set[str] = set()
+    local_candidates: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                parts = alias.name.split(".")
+                tops.add(parts[0])
+                if parts[0] in ("scripts", "tests") and len(parts) >= 2:
+                    local_candidates.add(parts[1])
+                else:
+                    local_candidates.add(parts[0])
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            parts = node.module.split(".")
+            tops.add(parts[0])
+            if parts[0] in ("scripts", "tests"):
+                if len(parts) >= 2:
+                    local_candidates.add(parts[1])
+                else:
+                    for alias in node.names:
+                        if alias.name != "*":
+                            local_candidates.add(alias.name)
+            else:
+                local_candidates.add(parts[0])
+    return tops, local_candidates
+
+
+def detect_approved_policy_deps(root: Path, test_rel_path: str) -> list[str]:
+    """Inspect a test file and its local scripts/tests imports for approved policy deps."""
+    scripts_dir = root / "scripts"
+    tests_dir = root / "tests"
+    start = root / test_rel_path
+    visited: set[Path] = set()
+    queue: list[Path] = [start]
+    approved_needed: set[str] = set()
+
+    while queue:
+        current = queue.pop()
+        if current in visited or not current.is_file():
+            continue
+        visited.add(current)
+        tops, local_candidates = _extract_imported_targets(current)
+        for top in tops:
+            if top in APPROVED_POLICY_THIRD_PARTY_MODULES:
+                approved_needed.add(top)
+        for name in local_candidates:
+            if name in APPROVED_POLICY_THIRD_PARTY_MODULES:
+                continue
+            for local_dir in (scripts_dir, tests_dir):
+                for candidate in (local_dir / f"{name}.py", local_dir / name / "__init__.py"):
+                    if candidate.is_file() and candidate not in visited:
+                        queue.append(candidate)
+    return sorted(approved_needed)
+
+
 def classify_changed_files(
     changed_files: Sequence[str],
     *,
@@ -436,22 +642,48 @@ def run_isolated_stdlib_test(
     python_executable: str = sys.executable,
     timeout_s: float = DEFAULT_TIMEOUT_S,
 ) -> dict[str, object]:
-    """Run one test module under isolated stdlib Python (-I -S -W error)."""
+    """Run one test module with strict policy-gate import isolation.
+
+    - Pure-stdlib test modules run under `-I -S -W error` (zero site-packages).
+    - Test modules that directly or transitively import hash-verified policy
+      dependencies (`yaml`, `fastjsonschema`) run under `-I -W error` with a
+      `sys.meta_path` import guard that allows only stdlib, repo-local modules,
+      and approved policy deps (`yaml`, `_yaml`, `fastjsonschema`), rejecting
+      unapproved third-party packages such as `pytest`.
+    """
     module_name = _test_module_name(test_rel_path)
     scripts_dir = str((root / "scripts").resolve())
     tests_dir = str((root / "tests").resolve())
-    cmd = [
-        python_executable,
-        "-I",
-        "-S",
-        "-W",
-        "error",
-        "-c",
-        _ISOLATED_UNITTEST_RUNNER,
-        scripts_dir,
-        tests_dir,
-        module_name,
-    ]
+    approved_deps = detect_approved_policy_deps(root, test_rel_path)
+
+    if approved_deps:
+        isolation_mode = "policy_guarded"
+        cmd = [
+            python_executable,
+            "-I",
+            "-W",
+            "error",
+            "-c",
+            _POLICY_GUARDED_RUNNER,
+            scripts_dir,
+            tests_dir,
+            module_name,
+        ]
+    else:
+        isolation_mode = "stdlib_only"
+        cmd = [
+            python_executable,
+            "-I",
+            "-S",
+            "-W",
+            "error",
+            "-c",
+            _ISOLATED_STDLIB_RUNNER,
+            scripts_dir,
+            tests_dir,
+            module_name,
+        ]
+
     t0 = time.perf_counter()
     try:
         proc = subprocess.run(
@@ -467,6 +699,8 @@ def run_isolated_stdlib_test(
         return {
             "target": test_rel_path,
             "module": module_name,
+            "isolation_mode": isolation_mode,
+            "approved_deps": approved_deps,
             "status": "fail",
             "returncode": None,
             "tests_run": 0,
@@ -477,6 +711,8 @@ def run_isolated_stdlib_test(
         return {
             "target": test_rel_path,
             "module": module_name,
+            "isolation_mode": isolation_mode,
+            "approved_deps": approved_deps,
             "status": "fail",
             "returncode": None,
             "tests_run": 0,
@@ -487,14 +723,21 @@ def run_isolated_stdlib_test(
     duration_s = round(time.perf_counter() - t0, 4)
     tests_run = _parse_tests_run(proc.stderr)
     if proc.returncode == 0 and tests_run is not None and tests_run > 0:
+        mode_desc = (
+            f"isolated policy-guarded Python (-I -W error, approved={','.join(approved_deps)})"
+            if approved_deps
+            else "isolated stdlib Python (-I -S -W error)"
+        )
         return {
             "target": test_rel_path,
             "module": module_name,
+            "isolation_mode": isolation_mode,
+            "approved_deps": approved_deps,
             "status": "pass",
             "returncode": 0,
             "tests_run": tests_run,
             "duration_s": duration_s,
-            "detail": f"Ran {tests_run} tests under isolated stdlib Python (-I -S -W error)",
+            "detail": f"Ran {tests_run} tests under {mode_desc}",
         }
 
     detail = (
@@ -505,6 +748,8 @@ def run_isolated_stdlib_test(
     return {
         "target": test_rel_path,
         "module": module_name,
+        "isolation_mode": isolation_mode,
+        "approved_deps": approved_deps,
         "status": "fail",
         "returncode": proc.returncode,
         "tests_run": tests_run or 0,
@@ -591,7 +836,7 @@ def check_clean_stdlib_tests(
     python_executable: str = sys.executable,
     timeout_s: float = DEFAULT_TIMEOUT_S,
 ) -> CheckResult:
-    """(a) Execute targeted test modules under isolated stdlib Python (-I -S -W error)."""
+    """(a) Execute targeted test modules with policy-gate import isolation."""
     t0 = time.perf_counter()
     if not routing["clean_stdlib_tests"]:
         return CheckResult(
@@ -615,9 +860,9 @@ def check_clean_stdlib_tests(
     failed = [item for item in items if item["status"] != "pass"]
     status = "fail" if failed else "pass"
     detail = (
-        f"{len(failed)}/{len(items)} isolated stdlib test module(s) failed"
+        f"{len(failed)}/{len(items)} isolated test module(s) failed"
         if failed
-        else f"{len(items)}/{len(items)} isolated stdlib test module(s) passed"
+        else f"{len(items)}/{len(items)} isolated test module(s) passed"
     )
     return CheckResult(
         name="clean_stdlib_tests",
@@ -834,6 +1079,210 @@ def check_workflow_hygiene(
     )
 
 
+def run_sync_conductor_audit(
+    root: Path,
+    *,
+    python_executable: str = sys.executable,
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+) -> dict[str, object]:
+    """Run live scripts/sync_conductor_views.py --check and propagate exact findings."""
+    script_rel = "scripts/sync_conductor_views.py"
+    script_path = root / script_rel
+    cmd = [
+        python_executable,
+        "-W",
+        "error",
+        str(script_path),
+        "--root",
+        str(root),
+        "--check",
+        "--format",
+        "json",
+    ]
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(root),
+            env=_clean_env(root, isolated=True),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "kind": "conductor_views_audit",
+            "target": script_rel,
+            "status": "fail",
+            "returncode": None,
+            "duration_s": round(time.perf_counter() - t0, 4),
+            "findings": [],
+            "detail": f"sync_conductor_views --check timed out after {timeout_s}s",
+        }
+    except OSError as exc:
+        return {
+            "kind": "conductor_views_audit",
+            "target": script_rel,
+            "status": "fail",
+            "returncode": None,
+            "duration_s": round(time.perf_counter() - t0, 4),
+            "findings": [],
+            "detail": f"failed to launch sync_conductor_views: {exc}",
+        }
+
+    duration_s = round(time.perf_counter() - t0, 4)
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {
+            "kind": "conductor_views_audit",
+            "target": script_rel,
+            "status": "fail",
+            "returncode": proc.returncode,
+            "duration_s": duration_s,
+            "findings": [],
+            "detail": (
+                f"sync_conductor_views exited {proc.returncode} without valid JSON: "
+                + _summarize_failure_output(proc.stdout, proc.stderr)
+            ),
+        }
+
+    ok_flag = isinstance(payload, dict) and payload.get("ok") is True
+    raw_findings = payload.get("findings") if isinstance(payload, dict) else None
+    findings = raw_findings if isinstance(raw_findings, list) else []
+
+    if proc.returncode == 0 and ok_flag and not findings:
+        summary = payload.get("summary", {}) if isinstance(payload, dict) else {}
+        total_tracks = summary.get("total_tracks", 0) if isinstance(summary, dict) else 0
+        return {
+            "kind": "conductor_views_audit",
+            "target": script_rel,
+            "status": "pass",
+            "returncode": 0,
+            "duration_s": duration_s,
+            "findings": [],
+            "detail": f"audit_conductor clean (0 findings across {total_tracks} track(s))",
+        }
+
+    counts = Counter(
+        str(f.get("code", "unknown"))
+        for f in findings
+        if isinstance(f, dict)
+    )
+    code_summary = ", ".join(f"{code}={count}" for code, count in sorted(counts.items()))
+    detail = (
+        f"audit_conductor failed (rc={proc.returncode}, ok={ok_flag}, "
+        f"{len(findings)} finding(s): {code_summary})"
+        if code_summary
+        else f"audit_conductor failed (rc={proc.returncode}, ok={ok_flag})"
+    )
+    return {
+        "kind": "conductor_views_audit",
+        "target": script_rel,
+        "status": "fail",
+        "returncode": proc.returncode,
+        "duration_s": duration_s,
+        "findings": findings,
+        "detail": detail,
+    }
+
+
+def run_conductor_runtime_audit(
+    root: Path,
+    *,
+    python_executable: str = sys.executable,
+    timeout_s: float = DEFAULT_TIMEOUT_S,
+) -> dict[str, object]:
+    """Run live conductor_runtime.audit(root) and propagate exact installation/context errors."""
+    script_rel = "scripts/conductor_runtime.py"
+    cmd = [
+        python_executable,
+        "-I",
+        "-S",
+        "-W",
+        "error",
+        "-c",
+        _CONDUCTOR_RUNTIME_AUDIT_RUNNER,
+        str((root / "scripts").resolve()),
+        str(root.resolve()),
+    ]
+    t0 = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(root),
+            env=_clean_env(root, isolated=True),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "kind": "conductor_runtime_audit",
+            "target": script_rel,
+            "status": "fail",
+            "returncode": None,
+            "duration_s": round(time.perf_counter() - t0, 4),
+            "errors": [],
+            "detail": f"conductor_runtime.audit timed out after {timeout_s}s",
+        }
+    except OSError as exc:
+        return {
+            "kind": "conductor_runtime_audit",
+            "target": script_rel,
+            "status": "fail",
+            "returncode": None,
+            "duration_s": round(time.perf_counter() - t0, 4),
+            "errors": [],
+            "detail": f"failed to launch conductor_runtime.audit: {exc}",
+        }
+
+    duration_s = round(time.perf_counter() - t0, 4)
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return {
+            "kind": "conductor_runtime_audit",
+            "target": script_rel,
+            "status": "fail",
+            "returncode": proc.returncode,
+            "duration_s": duration_s,
+            "errors": [],
+            "detail": (
+                f"conductor_runtime.audit exited {proc.returncode} without valid JSON: "
+                + _summarize_failure_output(proc.stdout, proc.stderr)
+            ),
+        }
+
+    errors = payload.get("errors") if isinstance(payload, dict) else None
+    error_list = [str(e) for e in errors] if isinstance(errors, list) else []
+    ok_flag = isinstance(payload, dict) and payload.get("ok") is True and not error_list
+
+    if proc.returncode == 0 and ok_flag:
+        return {
+            "kind": "conductor_runtime_audit",
+            "target": script_rel,
+            "status": "pass",
+            "returncode": 0,
+            "duration_s": duration_s,
+            "errors": [],
+            "detail": "conductor_runtime.audit clean (0 errors)",
+        }
+
+    first_error = error_list[0] if error_list else _summarize_failure_output(proc.stdout, proc.stderr)
+    return {
+        "kind": "conductor_runtime_audit",
+        "target": script_rel,
+        "status": "fail",
+        "returncode": proc.returncode,
+        "duration_s": duration_s,
+        "errors": error_list,
+        "detail": f"conductor_runtime.audit failed ({len(error_list)} error(s)): {first_error}",
+    }
+
+
 def check_conductor_coherence(
     root: Path,
     routing: dict[str, object],
@@ -841,7 +1290,7 @@ def check_conductor_coherence(
     python_executable: str = sys.executable,
     timeout_s: float = DEFAULT_TIMEOUT_S,
 ) -> CheckResult:
-    """(d) Run Conductor runtime and derived-view tests when conductor/** changes."""
+    """(d) Run live Conductor audits and Conductor test modules when conductor/** changes."""
     t0 = time.perf_counter()
     if not routing["conductor_coherence"]:
         return CheckResult(
@@ -853,6 +1302,24 @@ def check_conductor_coherence(
         )
 
     items: list[dict[str, object]] = []
+    if (root / "conductor").is_dir():
+        if (root / "scripts" / "sync_conductor_views.py").is_file():
+            items.append(
+                run_sync_conductor_audit(
+                    root,
+                    python_executable=python_executable,
+                    timeout_s=timeout_s,
+                )
+            )
+        if (root / "scripts" / "conductor_runtime.py").is_file():
+            items.append(
+                run_conductor_runtime_audit(
+                    root,
+                    python_executable=python_executable,
+                    timeout_s=timeout_s,
+                )
+            )
+
     for test_rel in CONDUCTOR_COHERENCE_TESTS:
         if (root / test_rel).is_file():
             result = run_unittest_module(
@@ -870,15 +1337,15 @@ def check_conductor_coherence(
             status="fail",
             applicable=True,
             duration_s=round(time.perf_counter() - t0, 4),
-            detail="Conductor changed but no Conductor coherence test modules were found",
+            detail="Conductor changed but no Conductor audit scripts or test modules were found",
         )
 
     failed = [item for item in items if item["status"] != "pass"]
     status = "fail" if failed else "pass"
     detail = (
-        f"{len(failed)}/{len(items)} Conductor coherence test(s) failed"
+        f"{len(failed)}/{len(items)} Conductor coherence check(s) failed"
         if failed
-        else f"{len(items)}/{len(items)} Conductor coherence test(s) passed"
+        else f"{len(items)}/{len(items)} Conductor coherence check(s) passed"
     )
     return CheckResult(
         name="conductor_coherence",
@@ -1195,7 +1662,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--json",
         dest="json_path",
         default=None,
-        help="Optional path to write the structured JSON preflight receipt.",
+        help="Optional path outside the repository root to write the structured JSON receipt.",
     )
     parser.add_argument(
         "--base-ref",
@@ -1222,24 +1689,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     mode = "full" if args.full else "changed-only"
     explicit_base_ref = args.base_ref is not None
     base_ref = args.base_ref if explicit_base_ref else DEFAULT_BASE_REF
+    root_path = Path(args.root)
 
     try:
+        # Validate --json destination BEFORE running checks so source files can never be touched.
+        if args.json_path:
+            validate_json_output_path(root_path, args.json_path)
+
         receipt = run_preflight(
-            Path(args.root),
+            root_path,
             mode=mode,
             files=args.files,
             base_ref=base_ref,
             explicit_base_ref=explicit_base_ref,
             timeout_s=args.timeout,
         )
+        if args.json_path:
+            write_json_receipt(root_path, args.json_path, receipt)
     except PreflightError as exc:
         print(f"agent_preflight ERROR: {exc}", file=sys.stderr)
         return 2
-
-    if args.json_path:
-        out_path = Path(args.json_path)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
     print(_format_summary(receipt))
     return 0 if receipt["passed"] else 1
