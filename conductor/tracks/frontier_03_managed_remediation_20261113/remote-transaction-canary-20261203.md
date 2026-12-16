@@ -209,3 +209,57 @@ and qualification workflow are byte-identical, preserving the accepted
 continuation policy identity. No retry, additional dispatch, permission or
 production activation is introduced. This diagnostic correction does not
 qualify the provider's stale-precondition behavior or complete #24.
+
+## Response-bound HTTP status — 16 December 2026
+
+The continuation began from main
+`d4a88d80f40ceb3c9221afc9eb3dbe0e6cf6f430` with no open overlapping PR.
+Before publication, [PR #539](https://github.com/edithatogo/repository-standards/pull/539)
+introduced the same transport evidence capability with additional bounded
+request-ID and response-read/decode handling. Its integrator retains the shared
+transport, qualifier and their tests. The duplicate unpublished implementation
+was set aside. This follow-through owns only `scripts/local_reconcile.py`, its
+direct test, this note and the separate code-scanning ledger. The shared F03
+plan and the concurrent security-community record remain with their owners.
+
+The preceding [native qualification](https://github.com/edithatogo/repository-standards/actions/runs/49778799971)
+at `2e326c7de60f722a9e54fc0c8c009f0968097355` has the same 23 bound source
+bytes as the initial preparation base. Boundary tests and read-token denial passed.
+Initial atomic application and owned cleanup passed, but the repeated operation's
+generic envelope lacked data, error type and error path. Expected-OID rejection
+and subsequent compensation remain unqualified. This source comparison is not a
+new execution or permission to retry an unchanged canary.
+
+PR #539 captures actual HTTP status and one strictly bounded native request ID
+from the same response object. Missing or malformed metadata remains unknown;
+raw messages, arbitrary headers and credentials are not retained. It also replaces
+the fabricated `MutationResponseError.status=200` with observed status or null,
+while keeping the separate semantic FORBIDDEN 403 for denial qualification. The
+response evidence does not add an expected-OID rejection predicate. Its actual
+native receiving result belongs in the existing #24 readiness record.
+
+Independent review found an inherited read-only API compatibility edge. The
+shared mutation method now passes `include_trace=True`, which the narrower
+`ReadOnlyAPI.request()` intentionally does not accept. Against PR #539 head
+`12c8ab3ff72725b373ae6cafb8910f822f184414`, the added behavioral regression
+reproduced a TypeError before the controlled writer refusal. The read-only
+subclass now explicitly rejects its mutation entry point with the existing
+`local_writer_refused` diagnostic before transport. The same regression confirms
+that approved GET and read-only GraphQL calls still work. No accepted read
+option, caller permission or transport request is added.
+
+The earlier unpublished candidate passed 124 focused tests; that result belongs
+to its superseded bytes. Its first full-policy attempt was interrupted for the
+compatibility correction and its restarted suite exited 137 before completion.
+Neither is a complete policy pass. Preserve those logs separately and require
+fresh focused, preflight, independent and hosted acceptance for the reconciled
+source. The integrating PR records the final counts and exact source identity.
+
+HTTP status alone does not identify why a provider refused a transaction.
+`expected_oid_rejection`, denial admission, mutation targets and counts, retry
+budgets, readback and cleanup are unchanged. A generic response with HTTP 200
+must remain held. Remote transaction, App/consumer admission and production
+repair/receive acceptance remain false until their own native evidence passes.
+Do not relabel historical source identities, reset spent history or treat old
+receipts as qualification for different bytes. No workflow, additional dispatch,
+permission, scheduler or runtime activation is introduced by this follow-through.
