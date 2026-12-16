@@ -5,7 +5,7 @@
   "created_at": "2026-12-16",
   "updated_at": "2026-12-16",
   "qualification_record": "qualification.md",
-  "recorded_stage": "pre_reception",
+  "recorded_stage": "source_received_operational_pending",
   "description": "Execute bounded Conductor implementation, independent review and repair by phase or track",
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -14,10 +14,12 @@
     "work-packages-20261210"
   ],
   "source_qualified": true,
-  "qualified_source_head": "a13ea1f5d4a0e11bc8d875fe4f93cda897e3d111",
+  "qualified_source_head": "e7bc941bedf61430457d8f0f139b829568f2bd52",
   "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/505",
-  "hosted_checks_verified": false,
-  "received_on_main": false,
+  "hosted_checks_verified": true,
+  "received_on_main": true,
+  "receiving_commit": "18eea779f4bf0d7e300755ee9536c96faa7a14cf",
+  "reception_observed_at_main": "4ffa433445e516337dde35f7041d6352905baa36",
   "actual_model_pilot_verified": false,
   "consumer_runner_verified": false,
   "estate_rollout_verified": false

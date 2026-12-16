@@ -14,3 +14,9 @@ writer, verification, provider or consumer acceptance records. The owner's
 Conductor and implementing it. Consumer enrollment and actual model execution
 must use an available, appropriately configured runtime and the consumer's
 existing authorization.
+
+Source delivery was received through PR #505 at
+`18eea779f4bf0d7e300755ee9536c96faa7a14cf`, with hosted qualification and
+receiving checks verified. Phase 4 is complete. Phase 5 remains held after the
+fresh configured-runtime attempt failed before inference; see the
+[qualification record](qualification.md#receiving-reconciliation-and-fresh-runtime-attempt).
