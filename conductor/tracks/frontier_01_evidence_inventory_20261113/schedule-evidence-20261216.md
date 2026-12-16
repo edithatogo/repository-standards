@@ -72,6 +72,30 @@ controls.
 
 ## Live receiving gate
 
+### Rate-limit receiving correction
+
+Preparing the expanded capture exposed a separate transport review issue: the original
+client retried primary exhaustion and `429` responses after one, two and four
+seconds. [GitHub requires a rate-limit-aware wait](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#exceeding-the-rate-limit).
+The bounded collector now stops later API request admission for the remainder
+of a capture when an exhaustion or explicit rate-limit response is observed.
+Already admitted calls may finish; valid observations remain, unobserved data
+stays unknown and partial collections remain incomplete. A worker that receives
+a transient server error after another worker sets the stop cannot retry.
+No credential, scope, quota, permission or collection frequency changes follow
+from this correction. Ordinary permission denials and bounded transient-server
+retries retain their separate outcomes. Fake HTTP fixtures cover these cases
+without waiting for a real quota reset. The cron field loop also uses a distinct
+variable name to resolve the hosted F402 lint finding without suppression.
+
+Follow-up qualification passed 104 focused F01 tests and all five explicit
+schema/pipeline cases on Python 3.15.2. An independent reviewer ran all 18
+rate-limit/transport review cases successfully and found no material issue.
+Ruff was unavailable in the local interpreter; the required hosted lint gate
+remains responsible for verifying the F402 correction and final candidate.
+
+### Administrative checkpoint and pending execution
+
 The 16 December administrative configuration selected installation-wide access
 with a separately constrained 283-repository token allowlist, including 116
 private and 29 archived repositories. These are configuration observations, not

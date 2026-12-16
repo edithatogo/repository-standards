@@ -16,6 +16,18 @@ It records the credential surface: authenticated-owned, installation-accessible
 owned, or public-only fallback. A public-only fallback is always partial. The
 number of repositories invisible to the credential remains unknown, never zero.
 
+The API client shares a rate-limit stop across capture workers. An observed
+`429`, exhausted response budget, or explicit secondary-limit `403` stops later
+request admission for that capture. Already admitted requests may finish, but
+cannot clear the stop or retry afterward. A successful final response is retained;
+unavailable subsequent observations remain unknown and partial page collections
+remain incomplete. Ordinary permission-only `403` responses stay distinct.
+Transient server errors retain their bounded retries unless the shared stop has
+been set. There is no rate-limit retry sleep or automatic restart during the
+capture. This follows [GitHub's rate-limit response guidance](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#exceeding-the-rate-limit)
+without keeping the job idle until reset. The local 12,000-request ceiling is not
+a guarantee that the credential's quota or secondary allowance is available.
+
 The historical registry is reconciled by repository ID where available, then name
 and same-origin alias resolution. Renames do not create a new identity; a recreated name cannot inherit a known
 older repository ID or its exception policy; a 403 or

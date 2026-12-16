@@ -105,8 +105,13 @@ class API:
             self._headers['Authorization'] = 'Bearer ' + token
         self._opener = urllib.request.build_opener(NoRedirect())
         self._lock = Lock()
+        self._rate_limit_hold = False
         self.max_requests = max_requests
         self.requests = 0
+
+    def _hold_rate_limited_capture(self) -> None:
+        with self._lock:
+            self._rate_limit_hold = True
 
     def get(self, path: str) -> Reply:
         return self.request('GET', path)
@@ -121,12 +126,16 @@ class API:
             headers['Content-Type'] = 'application/json'
         for attempt in range(4):
             with self._lock:
+                if self._rate_limit_hold:
+                    return Reply(0, None, reason='rate_limited')
                 if self.requests >= self.max_requests:
                     return Reply(0, None, reason='request_budget')
                 self.requests += 1
             request = urllib.request.Request(API_ROOT + path, headers=headers, data=data, method=method)
             try:
                 with self._opener.open(request, timeout=25) as response:
+                    if response.headers.get('X-RateLimit-Remaining') == '0':
+                        self._hold_rate_limited_capture()
                     raw = response.read(MAX_BYTES + 1)
                     if len(raw) > MAX_BYTES:
                         return Reply(0, None, reason='response_size_budget')
@@ -136,18 +145,27 @@ class API:
             except urllib.error.HTTPError as error:
                 status = error.code
                 location = error.headers.get('Location', '')
-                rate_limited = status == 429 or error.headers.get('X-RateLimit-Remaining') == '0'
+                rate_limited = (status == 429 or error.headers.get('X-RateLimit-Remaining') == '0'
+                                or (status == 403 and error.headers.get('Retry-After') is not None))
                 # Preserve only the exact documented absence discriminator; no raw errors.
                 value = None
-                if status in {404, 409}:
+                if status in {404, 409} or (status == 403 and not rate_limited):
                     try:
                         body = json.loads(error.read(4096))
-                        if isinstance(body, dict) and body.get('message') in {
+                        message = body.get('message') if isinstance(body, dict) else None
+                        if status == 403 and isinstance(message, str):
+                            rate_limited = any(marker in message.casefold() for marker in
+                                               ('secondary rate limit', 'api rate limit exceeded'))
+                        if status in {404, 409} and isinstance(message, str) and message in {
                                 'Branch not protected', 'Git Repository is empty.'}:
-                            value = {'message': body['message']}
+                            value = {'message': message}
                     except (ValueError, OSError):
                         pass
+                if rate_limited:
+                    self._hold_rate_limited_capture()
                 error.close()
+                if rate_limited:
+                    return Reply(status, None, reason='rate_limited')
                 if status in {301, 302, 307, 308}:
                     parsed = urllib.parse.urlsplit(location)
                     if (method != 'GET' or parsed.scheme != 'https' or parsed.netloc != 'api.github.com'
@@ -155,15 +173,18 @@ class API:
                         return Reply(status, None, reason='unsafe_redirect')
                     path = parsed.path + ('?' + parsed.query if parsed.query else '')
                     continue
-                if not rate_limited and status not in {500, 502, 503, 504}:
+                if status not in {500, 502, 503, 504}:
                     return Reply(status, value, reason=f'http_{status}')
                 if attempt == 3:
-                    return Reply(status, None, reason='rate_limited' if rate_limited else f'http_{status}')
+                    return Reply(status, None, reason=f'http_{status}')
             except (ValueError, UnicodeError):
                 return Reply(0, None, reason='invalid_json')
             except (OSError, urllib.error.URLError):
                 if attempt == 3:
                     return Reply(0, None, reason='transport_unavailable')
+            with self._lock:
+                if self._rate_limit_hold:
+                    return Reply(0, None, reason='rate_limited')
             time.sleep(min(2 ** attempt, 4))
         return Reply(0, None, reason='redirect_budget')
 
@@ -372,8 +393,8 @@ def cron_fields(expression: str) -> tuple[set[int], ...]:
         'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'), range(1, 13))),
         dict(zip(('SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'), range(7))))
     result = []
-    for field, (low, high), aliases in zip(fields, limits, names):
-        if not re.fullmatch(r'[A-Z0-9*,/\-]+', field):
+    for cron_field, (low, high), aliases in zip(fields, limits, names):
+        if not re.fullmatch(r'[A-Z0-9*,/\-]+', cron_field):
             raise EvidenceError('unsupported_schedule_cron')
 
         def number(value):
@@ -384,7 +405,7 @@ def cron_fields(expression: str) -> tuple[set[int], ...]:
             raise EvidenceError('unsupported_schedule_cron')
 
         values = set()
-        for part in field.split(','):
+        for part in cron_field.split(','):
             interval, separator, step_text = part.partition('/')
             if separator and (not step_text.isdecimal() or len(step_text) > 2 or
                               not 1 <= int(step_text) <= high - low + 1):
