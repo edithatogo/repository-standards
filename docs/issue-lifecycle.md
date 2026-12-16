@@ -9,12 +9,19 @@ continues to own unattended operation.
 
 ## Current operating boundary
 
-The committed [policy](../profiles/issue-lifecycle.json) permits read-only
-observation. Execution and closure are disabled until a qualified runtime,
-private durable coordinator and scoped existing writer are available. A
-configured worker can execute the source implementation through the CLI after
-those requirements are met. A green fixture test is not evidence of an admitted
-model, a live writer or estate deployment.
+The owner authorized unattended execution and automatic issue closure on
+16 December 2026. The committed [policy](../profiles/issue-lifecycle.json) enables
+both capabilities for the existing repository scope. The persistent coordinator
+below resumes one explicitly enrolled issue and closes it automatically only
+after the existing native whole-issue verifier succeeds.
+
+Deployment still requires a qualified runtime, private durable coordinator and
+the existing receiving writer. The repository runner settings were checked on
+16 December and contained no self-hosted runners; no Desktop Commander device
+was connected. Those are deployment prerequisites, not a further owner-approval
+requirement. A green fixture test does not establish actual model execution,
+writer operation or estate deployment. Current readiness is recorded in
+[IL06](../conductor/tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md#il06-unattended-activation).
 
 This increment supports public repositories for observation and implementation
 adapters. Native closure is restricted to repository-standards because the
@@ -22,11 +29,12 @@ existing completion oracle binds this repository's numeric identity, workflow
 IDs and job names. Consumer rollout needs each repository's own receiving
 contract and runtime qualification.
 
-The existing estate workflow has an explicit `issue_observe` dispatch mode and
-an `issue_number` input. Its result contains IDs, a digest and counts, excluding
-the issue body and comments. It has read-only permissions, uses the existing
-concurrency group and adds no schedule. This mode neither dispatches a worker
-nor changes issues.
+The existing estate workflow retains its read-only `issue_observe` dispatch
+mode and adds `issue_execute` for the enrolled persistent coordinator. Scheduled
+continuation reuses the existing six-hour cadence and concurrency group. The
+execution job grants issue write access only to the trusted coordinator; the
+agent runtime does not inherit its GitHub token. Public summaries exclude issue
+text, patches, private paths and durable state.
 
 ## Work states and outcomes
 
@@ -128,9 +136,9 @@ python3.15 scripts/issue_lifecycle.py assess-worker --issue 123 --worker-config 
 ```
 
 Replace 123 and all `/private/coordinator/` paths with the actual selected issue
-and qualified host paths. The default policy returns an execution-disabled hold
-for semantic assessment. An enabled policy must come from the existing
-commissioning process; changing a Boolean is not runtime qualification.
+and qualified host paths. The committed policy now permits semantic assessment,
+but an actual qualified assessment adapter must still be configured. Enabling
+the policy does not install a model or replace runtime qualification.
 
 On an admitted host, supply the same policy to **every** assessment, claim,
 run, bind, verification, close and reconciliation command. For example:
@@ -143,6 +151,11 @@ python3.15 scripts/issue_lifecycle.py claim --policy /private/coordinator/admitt
 Append `--policy /private/coordinator/admitted-policy.json` to the remaining
 commands below as well. The policy digest is part of the immutable work item;
 switching policies partway through a claim is rejected.
+
+The unattended coordinator always uses the policy from its reviewed tooling
+checkout. Prepare its enrolled item against those same policy bytes. An old
+item prepared under the disabled policy must be reconciled and prepared under
+the newly enabled policy; do not edit a saved digest or reset attempt history.
 
 Extract the `work_item` object from the assessment into a private JSON file.
 An integrator may instead provide `assess --proposal PATH --snapshot PATH`;
@@ -259,6 +272,98 @@ not establish receiving or operational acceptance. The current source closure
 oracle verifies declared regular `100644` files; executable or deleted declared
 paths retain their own unsupported-evidence holds.
 
+## Persistent unattended coordinator
+
+`scripts/issue_lifecycle_coordinator.py` resumes one prepared native issue from
+the existing private ledger. It claims new enrolled work, runs the selected
+cycle, reconciles interrupted returns, binds an existing exact-head PR, and
+automatically verifies and closes accepted work. An uncertain close is read back
+without repeating the write. A reservation is retired only after completion is
+independently verified. Held or incomplete work retains its ownership and budget.
+
+There is no new publisher or merge loop. Keep the package with its existing
+receiving writer, and use a non-closing issue reference until receiving checks
+pass. The existing protected auto-merge lane can receive eligible owner-authored
+PRs. A candidate without a published PR remains `awaiting_pr`; an issue without
+its current-main acceptance declaration remains held for that declaration.
+
+Provision a dedicated runner labelled `self-hosted`, `linux`, `conductor-cycle`
+with Python 3.15.2, the pinned Conductor installation, a qualified native agent
+runtime, a persistent isolated candidate and private coordinator storage. Keep
+the worker isolated from the coordinator ledger, credentials and other checkouts.
+The runner's disposable Actions workspace and temporary directory are not
+persistent state. Do not recover the ledger from uploaded Actions artifacts.
+
+For Actions execution, the native cycle's `limits.max_seconds` must be at most
+`3000`, leaving a five-minute margin within the 55-minute job. A larger budget
+is rejected before claiming or dispatching new work. Retained completion and
+closure evidence can still be reconciled without another execution.
+
+Prepare one version-2 work item with the commands above, then create a private
+mode-0600 enrollment file under an owner-only persistent directory. For example:
+
+```json
+{
+  "schema_version": 1,
+  "repository": "edithatogo/repository-standards",
+  "repository_id": 1318044577,
+  "issue_number": 123,
+  "claimant": "issue-coordinator",
+  "candidate_root": "/srv/conductor/candidates/issue-123",
+  "database": "/srv/conductor/private/remediation.sqlite",
+  "cycle_state": "/srv/conductor/private/cycle-123",
+  "work_item": "/srv/conductor/private/issue-123.work-item.json",
+  "candidate_pr": null
+}
+```
+
+The numbers and paths above are examples, not enrolled live work. All paths must
+be absolute and free of symlinks; private files and state must be separate from
+candidate and tooling source. The immutable work item supplies the cycle
+configuration and selected unit. When the existing writer publishes the exact
+reviewed native commit, set `candidate_pr` to that PR number. Do not alter the
+prepared item, claimant, candidate or ledger to adopt another in-flight claim.
+If the PR merges before the next wake-up, the coordinator can bind that exact
+native v2 head and tree after fresh PR and issue readback. Closed unmerged PRs,
+legacy patch-worker items and substituted heads remain held. Recognising a
+merged candidate only advances to receiving verification; the reviewed
+whole-issue declaration and successful native checks still control closure.
+
+On the configured host, a bounded continuation can be invoked directly:
+
+```sh
+umask 077
+python3.15 /path/to/reviewed/tooling/scripts/issue_lifecycle_coordinator.py \
+  --root /path/to/reviewed/tooling \
+  --config /srv/conductor/private/issue-123.json
+```
+
+For unattended Actions operation, configure these repository variables after
+the runner and enrollment exist:
+
+| Variable | Value |
+| --- | --- |
+| `ISSUE_LIFECYCLE_ENABLED` | `true` |
+| `ISSUE_LIFECYCLE_CONFIG_PATH` | Absolute path to the persistent private enrollment file |
+
+The existing **Estate merge conflict reconciliation** workflow then continues
+the enrolled issue on its six-hour schedule. A default-branch manual dispatch
+with `mode: issue_execute` runs the same continuation. An optional `issue_number`
+must match the enrolled issue. Pushes, PRs, forks and unrelated dispatch modes
+cannot start this job. A missing enrollment path keeps the job skipped instead
+of queuing execution against an unconfigured runner.
+
+The job reads contents, PRs and Actions evidence and can update issues in this
+repository. It has no source-publishing permission. The existing native close
+operation changes only the enrolled issue's state and completion reason after
+fresh verification. The coordinator emits a bounded summary and never uploads
+its private configuration, item, ledger, native cycle state or model diagnostics.
+
+To stop future unattended dispatch, set `ISSUE_LIFECYCLE_ENABLED` to `false`.
+Preserve the database and native state. If an active job is interrupted, its next
+authorized continuation must reconcile the existing record; disabling and
+reenabling the job cannot refund an attempt or replay an uncertain close.
+
 ## Acceptance declaration and close action
 
 The committed [acceptance manifest](../profiles/issue-lifecycle-acceptance.json)
@@ -275,6 +380,12 @@ the candidate's report. Its criteria must also match the claimed work item and
 bound candidate. No local result, PR comment or model statement can substitute
 for native source and CI evidence. Receiving workflow identities reuse
 `maintenance_completion.py`; existing source-checklist behavior is preserved.
+
+The declaration names the final reviewed candidate head. Publish it through
+the trusted receiving integration after that head is known; appending it to the
+already accepted native candidate would change its head and invalidate the
+binding. The unattended coordinator does not manufacture an acceptance
+declaration or treat its own result as independent approval.
 
 ```sh
 python3.15 scripts/issue_lifecycle.py verify-close --issue 123 --database /private/coordinator/remediation.sqlite

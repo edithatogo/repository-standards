@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "frontier_02_enforcement_20261113"
@@ -16,6 +16,16 @@
   "offline_plan_contract_local_tests_passed": 10,
   "offline_plan_contract_hosted_validation_passed": true,
   "write_activation_authorized": false,
+  "issue_lifecycle_activation": {
+    "owner_authorized_at": "2026-12-16",
+    "execution_authorized": true,
+    "closure_authorized": true,
+    "scope": "one explicitly enrolled repository-standards issue per existing estate wake-up",
+    "persistent_runner_verified": false,
+    "actual_model_verified": false,
+    "end_to_end_closure_verified": false,
+    "readiness_record": "issue-lifecycle-20261216.md#il06-unattended-activation"
+  },
   "latest_received_increment": {
     "commit": "e5575a1219b7fd24040df7591590bb8d86ee434f",
     "pull_request": 441,
