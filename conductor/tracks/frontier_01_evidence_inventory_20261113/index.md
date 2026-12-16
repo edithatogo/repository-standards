@@ -1,7 +1,8 @@
 # Fresh inventory and evidence-grade conformance
 
-Status: **F01 source accepted; 2-repo live credential verified, full-estate scope open**.
-Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-15.
+Status: **283-repository credential-visible inventory verified; conformance,
+independent attestation verification and lifecycle acceptance remain open**.
+Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -12,17 +13,20 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-15.
 - [Bounded lifecycle lineage probe and 6 December receiving checkpoint](lifecycle-lineage-20261206.md)
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
 - [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
+- [Current scope and commissioning follow-through — 17 December 2026](scope-readiness-20261217.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
 Dependencies: none.
 
-PR #138 merged the remaining source implementation and passed hosted validation.
-Its main-branch live run stopped with estate_credential_unavailable before
-collection; no fresh inventory, attestation or public publication is claimed.
-The track remains in progress and is not archived. Configure the credential
-securely in Actions, execute the workflow and verify its actual receipts before
-closing the full specification's acceptance gates.
+The approved read-only App now observes the 283 repositories in its explicit
+issued-token allowlist, including 116 private repositories. Successful live
+collection, aggregate publication and producer attestation supersede the earlier
+two-repository credential limit. The unknown unobservable-owned denominator,
+failed/unknown controls, independent attestation verification and native lifecycle
+lineage canary remain separate acceptance conditions. The track is in progress
+and is not archived. The linked current checkpoint records the immutable runs;
+their evidence expires at its original deadline.
 
 ## Renewable credential source increment — 11 December 2026
 
@@ -35,7 +39,7 @@ describe the private configuration boundary and 500-ID ceiling. No credential,
 App installation, live collection, attestation or publication is claimed from
 source tests; the existing F01 acceptance checklist remains open.
 
-## Current receiving checkpoint — 30 November 2026
+## Historical receiving checkpoint — 30 November 2026
 
 Run [46426817332](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931) failed with estate_credential_unavailable; aggregate publication skipped. Secure read-only credential and verify actual scoped inventory/attestation.
 

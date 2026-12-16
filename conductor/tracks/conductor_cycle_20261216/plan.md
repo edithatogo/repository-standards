@@ -59,6 +59,21 @@
   exception to its caller repository, branch and exact commit.
 - [ ] Qualify behavioral tests, independent review, hosted checks and reception.
 
+## Phase 4 follow-up: Hosted commissioning plan
+
+- [x] Inspect the real default-plan failure and preserve its native evidence.
+- [x] Report all public declaration gaps without requiring a private runner.
+- [x] Keep controller planning and execution behind their existing admission
+  and make report completion distinct from model or receiving qualification.
+- [x] Align this workflow and wrapper with the qualified Python 3.15.3 contract.
+- [x] Verify declaration combinations, private admission, caller guards and
+  public-output privacy with focused behavioral tests.
+- [ ] Obtain independent review and pass canonical local qualification.
+- [ ] Verify applicable hosted checks, source reception and a receiving plan report.
+
+The [commissioning-plan qualification note](commissioning-plan-20261217.md)
+records the baseline failure and separates local tests from native acceptance.
+
 ## Phase 5: Operational qualification
 
 - [!] Exercise an actual configured model on one authorized consumer phase.

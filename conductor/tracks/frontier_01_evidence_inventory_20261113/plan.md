@@ -34,9 +34,13 @@ Every in-scope accessible repo is accounted for once; unavailable identities are
 - [x] Implement historical scope reconciliation without modifying original inputs.
 - [x] Pass full hosted source suite and explicit schema/pipeline cases on Python 3.15.2.
 - [x] Merge source PR #138 after the separate security alert gates passed.
-- [~] Supply an estate-readable credential to the main-branch workflow (2-repo authenticated credential live in run `49238933169`; full-estate scope remains open).
-- [~] Observe successful authenticated live inventory and inspect the actual aggregate receipt (2 observed owned repositories in run `49238933169`, artifact `16727834019`; full-estate inventory remains open).
-- [~] Verify actual artifact attestation and bounded public issue publication (Issue `#16` updated for 2 observed repositories by job `151482590317`; independent attestation verification and full-estate publication remain open).
+- [x] Supply the approved read-only credential for the explicit 283-repository
+  issued-token scope; live run `49895769882` supersedes the earlier two-repository limit.
+- [x] Observe successful authenticated inventory and aggregate publication for
+  that declared scope (`283` observations, artifact `17045696856`, issue `#16`).
+  Unobservable owned scope remains unknown; this is not conformance acceptance.
+- [~] Produce the actual aggregate attestation and bounded issue publication
+  (both completed in `49895769882`); independent attestation verification remains open.
 - [ ] Record full acceptance and archive the track only after the preceding gates and the native lifecycle lineage canary pass.
 
 Evidence: [acceptance record](acceptance-20261114.md). The live attempt failed at
@@ -44,6 +48,29 @@ the credential boundary before scanning; synthetic tests cannot replace it.
 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
+
+## 17 December 2026 — scope and current-evidence follow-through
+
+The current work package extends the existing F01 collector and aggregate
+contract. The root integrator owns collector/schema/publication wiring and this
+track; the registry contributor owns the independent classifier and its tests.
+The Conductor commissioning contributor owns the separate cycle wrapper and
+workflow paths. No registry enrollment, exception acceptance or repository
+setting change is inferred from these reporting improvements.
+
+- [ ] Partition observed repositories by registry eligibility, registration,
+  current visibility and stable-ID versus name-based binding, without publishing
+  private identities or changing the original unmatched total.
+- [ ] Reject malformed, overlapping or inconsistent aggregate partitions and
+  preserve incomplete discovery as incomplete.
+- [ ] Distinguish an immutable audit receipt's observation time and expiry from
+  a later status observation; do not extend evidence lifetime or increase full
+  estate sweep frequency to hide expired evidence.
+- [ ] Reconcile the current 283-repository live coverage with historical
+  two-repository readiness records; preserve still-open acceptance conditions.
+- [ ] Run focused, complete policy and schema qualification, independent review,
+  protected receiving checks and an actual receiving audit before recording
+  implementation acceptance.
 
 ## 30 November 2026 — receiving checkpoint
 

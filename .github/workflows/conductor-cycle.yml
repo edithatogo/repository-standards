@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview, execute or inspect the configured persistent consumer unit
+        description: Plan reports commissioning readiness; a commissioned runner can plan, execute or inspect its unit
         type: choice
         options: [plan, run, status]
         default: plan

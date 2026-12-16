@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-17",
   "dependencies": [],
   "implementation_complete": false,
   "hosted_canary_verified": false,
@@ -13,9 +13,9 @@
   "source_implementation_complete": true,
   "source_hosted_validation_passed": true,
   "synthetic_pipeline_qualified": true,
-  "live_inventory_verified": false,
+  "live_inventory_verified": true,
   "public_attestation_verified": false,
-  "public_issue_publication_verified": false,
+  "public_issue_publication_verified": true,
   "first_increment": "Protection API forbidden versus observed-absent differentiation",
   "first_increment_receipt": {
     "pull_request": 128,
@@ -60,46 +60,48 @@
   },
   "blockers": [
     {
-      "id": "F01-credential",
-      "owner": "repository_owner",
+      "id": "F01-remaining-acceptance",
+      "owner": "existing_F01_F02_owners",
       "state": "open",
-      "requirement": "Expand the live authenticated estate audit credential beyond the currently observed 2-repository bounded scope (verified in scheduled run 49238933169) to cover the full declared owned-repository scope, then verify full-estate inventory completeness, independent artifact attestation, bounded Issue #16 publication, and the native lifecycle lineage canary.",
+      "requirement": "Verify new scope classification on receiving main, classify eligible unmatched repositories without publishing private identities, independently verify artifact attestation, complete the native lifecycle lineage canary, and retain unknown unobservable scope and actual control failures. The earlier two-repository credential restriction is superseded by the approved 283-repository token allowlist.",
       "secret_value_requested_in_chat": false
     }
   ],
   "acceptance_record": "acceptance-20261114.md",
   "reconciliation_record": "../../merge-reconciliation-20261114.md",
   "latest_live_execution_receipt": {
-    "run_id": 49238933169,
-    "event": "schedule",
-    "source_sha": "6faa4ea62abd85e5036ddc1f3d477de41b78a12c",
-    "observed_at": "2026-12-14T07:52:20Z",
-    "status": "passed_bounded_scope",
+    "run_id": 49895769882,
+    "event": "push",
+    "source_sha": "6464bcf72b2af6f1dd012899fea166ada92e4079",
+    "observed_at": "2026-12-16T20:25:17.942332+00:00",
+    "expires_at": "2026-12-16T21:27:00Z",
+    "status": "passed_declared_credential_scope",
     "jobs": {
-      "validate-policy": 151480458649,
-      "reconcile-estate": 151481591957,
-      "publish-aggregate": 151482590317
+      "validate-policy": 153768502481,
+      "reconcile-estate": 153771337455,
+      "publish-aggregate": 153775302186
     },
-    "artifact_name": "estate-evidence-49238933169-1",
-    "artifact_id": 16727834019,
-    "observed_owned_repositories": 2,
-    "observed_controls": {
-      "protection": {
-        "pass": 2
-      },
-      "current_ci": {
-        "pass": 0,
-        "fail": 1,
-        "unknown": 1
-      }
-    },
+    "artifact_name": "estate-evidence-49895769882-1",
+    "artifact_id": 17045696856,
+    "observed_owned_repositories": 283,
+    "observed_private_repositories": 116,
+    "observed_eligible_active_nonfork_repositories": 193,
+    "registry_matched": 182,
+    "unregistered_all_observed": 101,
+    "known_unavailable_registry_entries": 1,
     "published_issue": 16,
     "inventory_collected": true,
+    "inventory_complete_for_declared_scope": true,
+    "unobservable_owned_total": null,
     "full_estate_scope_verified": false,
-    "publication": "updated_issue_16_bounded_2_repo_scope",
-    "supersedes_blocked_run_id": 47585555759,
-    "note": "Supersedes stale estate_credential_unavailable blocker from run 47585555759; a 2-repository authenticated credential is live, while full-estate scope, independent attestation verification, and lifecycle_lineage_native_canary_verified remain open."
+    "producer_attestation": "completed",
+    "independent_attestation_verified": false,
+    "publication": "updated_issue_16_aggregate_only",
+    "supersedes_bounded_run_id": 49238933169,
+    "note": "The owner-approved read-only App observes the explicit 283-repository issued-token allowlist. This supersedes the two-repository credential limit; timestamps are immutable and expiry is not refreshed by this record. Conformance, unknown unobservable scope, independent attestation verification and native lifecycle acceptance remain separate gates."
   },
   "lifecycle_lineage_record": "lifecycle-lineage-20261206.md",
-  "lifecycle_lineage_native_canary_verified": false
+  "lifecycle_lineage_native_canary_verified": false,
+  "live_inventory_verification_scope": "credential_accessible_owned_including_forks_archived_disabled",
+  "current_readiness_record": "scope-readiness-20261217.md"
 }
