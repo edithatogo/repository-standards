@@ -47,6 +47,10 @@ allowlisted identities, enumerated states/severities, timestamps and metadata
 digests survive projection. Secret values, source locations, descriptions,
 comments, snippets and raw provider bodies are neither output nor included in
 fingerprints. Raw responses are transient memory only. Errors are fixed codes.
+Known HTTP failures retain only a fixed `provider_http_STATUS` code so operators
+can distinguish an API refusal from malformed observations without exposing its
+body. A 403 alone does not distinguish access denial from rate limiting; a 404
+can conceal unavailable access. Neither is proof that a feature is disabled.
 The shared transport retains its request, byte and elapsed-time bounds.
 
 Dependabot classification is `general`, `malware` or `unknown`. Native alert

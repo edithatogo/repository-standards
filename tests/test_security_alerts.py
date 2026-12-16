@@ -346,6 +346,16 @@ class AlertTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
+    def test_provider_status_is_reported_without_diagnostic_text(self):
+        for status in (401, 403, 404, 422, 429, 502, 503, 504):
+            with self.subTest(status=status):
+                result = alerts.reason(TransportError(PRIVATE, status))
+                self.assertEqual(result, f"provider_http_{status}")
+                self.assertNotIn(PRIVATE, result)
+        for error in (RuntimeError(PRIVATE), TransportError(PRIVATE),
+                      TransportError(PRIVATE, True), TransportError(PRIVATE, "403")):
+            self.assertEqual(alerts.reason(error), "provider_unavailable")
+
     def test_link_capture_is_additive_and_get_only(self):
         class Response:
             headers = {"Link": '<https://api.github.com/repos/owner/repository/dependabot/alerts?after=100>; rel="next"'}
