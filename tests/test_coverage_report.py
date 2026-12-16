@@ -19,6 +19,37 @@ import coverage_report
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = b"VALUE = 1\n\ndef decide(flag):\n    if flag:\n        return VALUE\n    return 0\n"
+MULTILINE_SOURCE = b'''def decide(value):
+    if (
+        # This comment is not an executable statement.
+        value
+        and value > 1
+    ):
+        return "many"
+    elif (
+        value == 1
+    ):
+        return "one"
+    return "none"
+
+decide(0)
+decide(1)
+decide(2)
+'''
+# Captured from coverage.py 7.18.0 with branch=True for MULTILINE_SOURCE.
+# Keep the producer's measurements in this stdlib regression; the temporary
+# source root is supplied by document().
+MULTILINE_MEASUREMENTS = b'''<lines>
+    <line number="1" hits="1" />
+    <line number="2" hits="1" branch="true" condition-coverage="100% (2/2)" />
+    <line number="7" hits="1" />
+    <line number="8" hits="1" branch="true" condition-coverage="100% (2/2)" />
+    <line number="11" hits="1" />
+    <line number="12" hits="1" />
+    <line number="14" hits="1" />
+    <line number="15" hits="1" />
+    <line number="16" hits="1" />
+</lines>'''
 
 
 class CoverageReportTests(unittest.TestCase):
@@ -95,6 +126,44 @@ class CoverageReportTests(unittest.TestCase):
         self.assertEqual(receipt["branches_covered"], 1)
         self.assertEqual(ET.fromstring(exported).find(".//line").get("condition-coverage"),
                          "50% (1/2)")
+
+    def multiline_document(self):
+        self.source.write_bytes(MULTILINE_SOURCE)
+        document = self.document()
+        document.attrib.update({
+            "lines-valid": "9", "lines-covered": "9",
+            "branches-valid": "4", "branches-covered": "4",
+        })
+        lines = document.find(".//lines")
+        lines.clear()
+        lines.extend(ET.fromstring(MULTILINE_MEASUREMENTS))
+        return document
+
+    def test_accepts_coveragepy_multiline_statement_starts(self):
+        document = self.multiline_document()
+        source_sha = self.commit_source()
+        exported, receipt = self.validate(
+            document, source_tree=coverage_report._source_tree(self.root, source_sha),
+            required_covered_files=("scripts/policy.py",),
+        )
+        self.assertEqual(receipt["lines_valid"], 9)
+        self.assertEqual(receipt["lines_covered"], 9)
+        self.assertEqual(receipt["branches_valid"], 4)
+        self.assertEqual(receipt["branches_covered"], 4)
+        self.assertIs(receipt["tested_commit_tree_verified"], True)
+        actual = [line.attrib for line in ET.fromstring(exported).findall(".//line")]
+        expected = [line.attrib for line in ET.fromstring(MULTILINE_MEASUREMENTS)]
+        self.assertEqual(actual, expected)
+
+    def test_rejects_nonstatement_and_duplicate_multiline_measurements(self):
+        for number in ("3", "4", "5", "6", "9", "10", "13", "17"):
+            with self.subTest(number=number):
+                document = self.multiline_document()
+                document.find(".//lines")[1].set("number", number)
+                self.reject(document, "invalid_or_duplicate_executable_line")
+        document = self.multiline_document()
+        document.find(".//lines")[1].set("number", "1")
+        self.reject(document, "invalid_or_duplicate_executable_line")
 
     def test_rejects_empty_malformed_non_cobertura_and_entity_documents(self):
         for raw in (

@@ -113,8 +113,14 @@
     "account_entitlement_observed": true,
     "eligible_repository_visibility_verified": true,
     "installation_selection_inspected": true,
-    "public_receiving_main_qualified_scopes": 14,
+    "public_receiving_main_qualified_scopes": 19,
     "estate_rollout_verified": false,
-    "installation_all_repositories_verified": true
+    "installation_all_repositories_verified": true,
+    "applicability_reviewed": 193,
+    "executable_repositories": 157,
+    "not_applicable_repositories": 35,
+    "applicability_unknown": 1,
+    "central_pull_request": 558,
+    "oncoreg_pull_request": 26
   }
 }

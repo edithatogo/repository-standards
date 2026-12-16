@@ -112,6 +112,7 @@ artifact attestation verification, `lifecycle_lineage_native_canary_verified`
 older unresolved account-entitlement and repository-visibility observations for
 issue #3. All 193 eligible repositories are visible in the authenticated account;
 the GitHub App already selects all current and future repositories. Complete
-executable-scope rollout, private execution and full acceptance remain open. Fourteen measured default-branch scopes have
-qualified ingestion receipts, and stale/missing public applicability records are
-reconciled. This increment does not complete or archive F01.
+executable-scope rollout, private execution and full acceptance remain open. Nineteen measured default-branch scopes have qualified ingestion receipts.
+The 193-repository source review records 157 executable repositories, 35 justified
+N/A cases and one unresolved native-source applicability case. Existing private
+registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.

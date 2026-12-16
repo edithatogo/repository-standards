@@ -6,6 +6,7 @@ successful test execution and the tested commit; provider ingestion is external.
 from __future__ import annotations
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -13,6 +14,7 @@ import re
 import stat
 import subprocess
 import sys
+import tokenize
 import types
 import xml.etree.ElementTree as ET
 
@@ -97,7 +99,27 @@ def _executable_lines(raw: bytes, filename: str) -> set[int]:
         code = pending.pop()
         result.update(line for _, _, line in code.co_lines() if line and line > 0)
         pending.extend(value for value in code.co_consts if isinstance(value, types.CodeType))
-    return result
+
+    # Coverage reports use logical statement starts. CPython can instead attach
+    # the bytecode for a multiline condition to its continued expression, omitting
+    # the opening "if (" line entirely. Map only lines with real bytecode to their
+    # statement start; comments, blank lines and other continuation lines do not
+    # become independently valid measurements.
+    starts = {}
+    statement_start = None
+    ignored = {
+        tokenize.ENCODING, tokenize.ENDMARKER, tokenize.INDENT, tokenize.DEDENT,
+        tokenize.NL, tokenize.COMMENT,
+    }
+    for token in tokenize.tokenize(io.BytesIO(raw).readline):
+        if token.type == tokenize.NEWLINE:
+            if statement_start is not None:
+                starts.update((line, statement_start)
+                              for line in range(statement_start, token.end[0] + 1))
+            statement_start = None
+        elif token.type not in ignored and statement_start is None:
+            statement_start = token.start[0]
+    return {starts.get(line, line) for line in result}
 
 
 def _source_tree(root: Path, source_sha: str) -> dict[str, str]:

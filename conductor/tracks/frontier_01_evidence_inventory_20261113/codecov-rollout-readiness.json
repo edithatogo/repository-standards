@@ -96,29 +96,35 @@
   },
   "closure": {
     "eligible": false,
-    "reason": "Full eligible-estate source and exact-commit coverage qualification remain open."
+    "reason": "138 executable repositories lack accepted measured-scope default-branch evidence in this audit, one source applicability case is unknown, PR-path qualification and consumer/central receiving-main gates remain open."
   },
   "changes_to_billing_credentials_or_permissions": false,
   "public_applicability_review": {
     "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
-    "reviewed": 31,
-    "executable": 18,
-    "not_applicable": 13,
-    "stale_na_corrected": 12,
-    "missing_classifications_added": 6,
-    "bootstrap_only_starters_additionally_not_applicable": 2
+    "reviewed": 106,
+    "executable": 91,
+    "not_applicable": 15,
+    "unknown": 0,
+    "initial_review": {
+      "reviewed": 31,
+      "stale_na_corrected": 12,
+      "missing_classifications_added": 6
+    },
+    "method": "Exact source/tree observations and source-bound executed coverage receipts; representative semantic review, not every source file."
   },
   "public_receiving_main_review": {
     "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
-    "reviewed": 20,
-    "complete_nonempty_provider_reports": 17,
-    "qualified_measured_scope": 14,
+    "reviewed": 28,
+    "complete_nonempty_provider_reports": 23,
+    "qualified_measured_scope": 19,
     "provider_error": 1,
-    "exact_head_not_found": 2,
-    "pull_request_qualification": "not_reassessed"
+    "exact_head_not_found": 4,
+    "pull_request_qualification": "not_reassessed",
+    "later_revisions": "require_fresh_evidence",
+    "raw_receipt_integrity": "Original available response hashes, timestamps and measured-file samples recovered; independent raw-body/source/log comparison passed with no findings."
   },
   "registry_update": {
-    "existing_rows_updated": 110,
+    "existing_rows_updated": 165,
     "private_visibility_observations": 60,
     "new_private_identifiers": 0,
     "new_rows": 1,
@@ -129,14 +135,16 @@
     "candidate_registry_rows": 184,
     "candidate_eligible_registry_matched": 166,
     "candidate_eligible_unregistered_public": 0,
-    "candidate_eligible_unregistered_private": 27
+    "candidate_eligible_unregistered_private": 27,
+    "private_source_classifications": 60,
+    "stale_private_visibility_corrected_to_public": 1
   },
   "central_implementation": {
     "source_prepared": true,
     "scope": "Python policy source under scripts/; Rust source and other unmeasured scopes remain separate",
     "local_python": "3.15.3",
-    "focused_tests_passed": 21,
-    "independent_review": "passed_after_git_tree_blob_binding_fix",
+    "focused_tests_passed": 23,
+    "independent_review": "passed_source_blob_binding_and_multiline_statement_corrections",
     "full_suite": {
       "status": "failed",
       "tests_run": 3303,
@@ -152,13 +160,117 @@
       "runtime_seconds": 194.5903,
       "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
     },
-    "changed_only_preflight": "passed_after_registry_correction_using_qualified_venv",
+    "changed_only_preflight": "passed_full_12_file_delta_against_e5afb46ee5ec3b7b43b48c125b8861d134a794be_with_normalization_correction",
     "schema_acceptance_tests_passed": 5,
     "conductor_context_check": "passed",
-    "protected_hosted_checks": "pending",
+    "protected_hosted_checks": "pending_current_candidate",
     "provider_receipt": "pending",
     "focused_regression_tests_passed": 48,
     "startup_fork_crash_probe": "passed_with_failure_exit_code_preserved",
-    "real_cobertura_probe": "passed_on_temporary_fixture_not_central_coverage"
+    "real_cobertura_probe": "passed_on_temporary_fixture_not_central_coverage",
+    "pull_request": 558,
+    "previous_published_head": "8f4de56b4e3f0da7519fb37f19349bbe8e235ced",
+    "metadata_integrity": "JSON syntax, inventory set equality and aggregate counts checked in tool runtime; not a substitute for required repository qualification",
+    "current_workspace": "available_after_reconnection",
+    "hosted_preceding_candidate": {
+      "head_sha": "8f4de56b4e3f0da7519fb37f19349bbe8e235ced",
+      "tested_merge_sha": "0fb6fe1f6b3aa4c7ce792474d574e11ef1400d30",
+      "policy_run": 49920570919,
+      "url": "https://github.com/edithatogo/repository-standards/actions/runs/49920570919",
+      "full_suite": {
+        "status": "passed",
+        "tests_run": 3305,
+        "modules_passed": 261,
+        "modules_total": 261,
+        "failures": 0,
+        "errors": 0,
+        "crashes": 0,
+        "timeouts": 0,
+        "skipped": 70,
+        "workers": 4,
+        "runtime_seconds": 142.76
+      },
+      "normalization": {
+        "status": "failed",
+        "reason": "invalid_or_duplicate_executable_line",
+        "diagnosis": "coverage.py normalizes multiline if/elif headers to logical statement starts omitted by CPython co_lines."
+      },
+      "coverage_uploaded": false,
+      "full_suite_artifact": {
+        "id": 17059290136,
+        "digest": "sha256:e4acd74ad7469b83b155d066ca5a62d79fb61338f3e32a7709a574f0cc6dd0cf"
+      }
+    },
+    "normalization_correction": {
+      "status": "implemented_focused_and_independent_review_passed",
+      "focused_tests_passed": 23,
+      "real_producer_probe": "Python3.15.3/coverage.py7.18.0:9/9lines,4/4branches,exact temporary Git source binding",
+      "canonical_parser_comparison": {
+        "scripts": 167,
+        "false_rejections_before": 43,
+        "affected_scripts_before": 13,
+        "false_rejections_after": 0
+      },
+      "source_blob_binding_preserved": true,
+      "fresh_hosted_qualification": "pending"
+    },
+    "focused_regression_tests_scope": "48 preceding-candidate combined regressions; 23 current normalization-focused tests"
+  },
+  "candidate_base_commit": "e5afb46ee5ec3b7b43b48c125b8861d134a794be",
+  "private_applicability_review": {
+    "reviewed": 87,
+    "executable": 66,
+    "not_applicable": 20,
+    "unknown": 1,
+    "executable_scaffold_subset": 5,
+    "complete_trees": 87,
+    "private_source_files_with_blob_binding": 189,
+    "registered": {
+      "reviewed": 60,
+      "executable": 41,
+      "not_applicable": 18,
+      "unknown": 1
+    },
+    "unregistered": {
+      "reviewed": 27,
+      "executable": 25,
+      "not_applicable": 2,
+      "unknown": 0
+    },
+    "qualification": "Source applicability only; no consumer tests, provider ingestion or private-source transfer admission.",
+    "unknown_reason": "Descriptive flow assets and pseudocode do not establish runnable native source; no code-free exemption.",
+    "detailed_evidence": "Private operator audit retained separately; no private identities or source details added to public evidence.",
+    "new_private_identifiers_published": false
+  },
+  "combined_applicability_review": {
+    "total": 193,
+    "executable": 157,
+    "not_applicable": 35,
+    "unknown": 1
+  },
+  "oncoreg_implementation": {
+    "pull_request": 26,
+    "head": "d46864ad89a5b8fad26b743367c7430a62a57846",
+    "tree": "d5597effc32b071c31cd5eaa7ba6bb0386aa1472",
+    "state": "green_candidate_published_pending_hosted",
+    "red_checkpoint": {
+      "head": "3d04a2c137061c06c5b1bb97339b768c302d4e3e",
+      "tree": "aa5deb74f8f04685e203f78b1f311f8961f21c9d",
+      "tested_merge_sha": "cb880880e7b5219d0e4b90e86208a806fe88611e",
+      "source_check_run": 49919951841,
+      "source_check_job": 153855584060,
+      "conclusion": "failure",
+      "expected_red_verified": true,
+      "tests_run": 43,
+      "test_errors": 1,
+      "expected_failure": "ModuleNotFoundError: No module named 'scripts.coverage_report'"
+    },
+    "local_green_candidate": "a179e94138b1e8f7e346e6594fd7b3d73cfcb7a5",
+    "green_published": true,
+    "pre_transfer_guard": "Installed staged and actual pre-push hooks passed for the exact reviewed candidate; unchanged previously admitted gitlink remains the explicit sole coverage gap.",
+    "post_red_publication_review": "passed_content_history_payload_tree_and_destination",
+    "development_tests": "hosted_only_per_consumer_T25",
+    "pr_provider_receipt": "pending",
+    "receiving_main_provider_receipt": "pending"
   }
 }

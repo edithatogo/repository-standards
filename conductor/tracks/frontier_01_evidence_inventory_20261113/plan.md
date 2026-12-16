@@ -124,12 +124,21 @@ receiving-main provider receipt.
   normalize a nonempty report and upload it through an isolated OIDC job.
 - [ ] Review and validate central changes, then record actual protected PR and
   receiving-main ingestion and provider-status receipts separately.
-- [ ] Complete OncoReg-NLP's local pre-transfer gate and native synthetic coverage
-  before publishing and qualifying its protected PR and receiving main.
+- [x] Complete the installed OncoReg-NLP pre-transfer privacy guard and independent
+  review for the exact prepared source; publish the red checkpoint in consumer #26.
+- [x] Observe the exact expected hosted red result and retain its real job log,
+  tested merge, head/tree binding and single missing-module error.
+- [x] Publish the independently reviewed, guarded implementation as OncoReg-NLP
+  PR #26 head `d46864ad89a5b8fad26b743367c7430a62a57846`.
+- [ ] Qualify protected green PR and receiving-main coverage/provider receipts.
 - [x] Inspect the GitHub App installation: existing all-current-and-future
   repository selection and status/check permissions are verified without changes.
-- [ ] Complete remaining public applicability/coverage repairs and eligible
-  private source, execution, allowance and ingestion qualification.
+- [x] Review all 106 eligible public and 87 eligible private source scopes; record
+  157 executable, 35 justified N/A and one unresolved applicability case.
+- [x] Reconcile 28 public coverage candidates, including five additional qualified
+  scopes, without treating historic or missing reports as current evidence.
+- [ ] Resolve the single native-source applicability uncertainty, complete public
+  coverage repairs and private execution/allowance/ingestion qualification.
 - [ ] Resolve unmatched/unavailable enrollment through existing F01 ownership;
   close issue #3 only after full eligible-scope acceptance.
 

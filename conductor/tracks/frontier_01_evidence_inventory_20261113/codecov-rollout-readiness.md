@@ -1,179 +1,247 @@
 # Codecov rollout readiness — 17 December 2026
 
 Current work package for [issue #3](https://github.com/edithatogo/repository-standards/issues/3).
-The [machine-readable record](codecov-rollout-readiness.json) records scoped
-observations. F01 and issue #3 remain in progress; old dated receipts remain history.
+The [machine record](codecov-rollout-readiness.json) is the current scoped
+readiness record; [public evidence](codecov-public-evidence-20261217.json) binds
+source and provider observations to exact revisions. Issue #3 and F01 remain
+in progress. The central candidate is [PR #558](https://github.com/edithatogo/repository-standards/pull/558);
+the synthetic Rust consumer candidate is [OncoReg-NLP #26](https://github.com/edithatogo/oncoreg-nlp/pull/26).
 
-## Verified account and visibility
+## Account, authorization and observed scope
 
 The authenticated [Plan page](https://app.codecov.io/plan/gh/edithatogo) shows
-**Developer**, **Current plan**, **Free**, up to one user, unlimited public/private
-repositories and **0 of 250 uploads in the last 30 days**. Pro is offered
-separately with a start-trial button. No trial, upgrade, credential or permission
-was changed. [Published limits](https://about.codecov.io/pricing/) distinguish
-unlimited public uploads from the bounded private allowance. Private advanced
-features and future consumption still need qualification.
+**Developer / Current plan / Free**, one user, unlimited public/private
+repositories, and **0 of 250 uploads in the last 30 days**.
+[Published pricing](https://about.codecov.io/pricing/) distinguishes unlimited
+public uploads from the bounded private allowance. No trial, upgrade, billing,
+credential or permission change was made. Advanced private features and future
+consumption are not qualified by this observation.
 
-All 283 rows in the fully expanded authenticated Codecov repository table match
-GitHub names and visibility, including all 106 eligible public and 87 eligible
-private repositories. Account settings confirm a configured GitHub App.
-The [GitHub installation page](https://github.com/settings/installations/78482648)
-was subsequently accessible and directly confirmed **All repositories**, covering
-all current and future owned repositories. It already has read/write access to
-checks, commit statuses and pull requests. No setting was changed.
+The fully expanded authenticated [repository table](https://app.codecov.io/gh/edithatogo)
+contains all 283 GitHub-matched rows, with no visibility mismatch.
+The [GitHub App installation](https://github.com/settings/installations/78482648)
+already selects **All repositories**, covering current and future owned
+repositories. Existing permissions include read/write checks, commit statuses
+and pull requests. All 193 eligible repositories are visible in Codecov.
 
 | Observed scope | Public | Private | Total |
 | --- | ---: | ---: | ---: |
 | Credential-visible owned repositories | 167 | 116 | 283 |
-| Active originals, excluding archived/disabled | 106 | 87 | 193 |
-| Active forks, excluded | 61 | 0 | 61 |
-| Archived repositories, excluded | 0 | 29 | 29 |
+| Eligible active originals | 106 | 87 | 193 |
+| Excluded active forks | 61 | 0 | 61 |
+| Excluded archived repositories | 0 | 29 | 29 |
 
-The baseline 183-row registry matches 182 observations, including 165 eligible
-repositories. There are 28 eligible unmatched repositories: one public and
-27 private. One existing registry entry was unavailable. This accessible-scope
-observation does not verify the earlier F01 attestation or establish that
-unobservable owned scope is empty. The sole unmatched public repository,
-`edithatogo/digitalequity`, is now admitted after direct identity, complete-tree
-and Rust source review at `f77e725ae0511f369282e6427771610b54a4ec67`.
-Its provider states remain unverified and lifecycle classifications remain
-`review_required`. The candidate registry has 184 rows, 166 eligible matches
-and 27 still-unregistered eligible private repositories. Private identities
-remain outside new public artifacts.
+This is complete for the observed credential-visible scope. It does not establish
+that unobservable owned scope is empty or complete the independent F01 attestation,
+conformance or native lifecycle conditions.
 
-## Ingestion and applicability
+## Source applicability reconciliation
 
-Qualification binds exact source SHA and event, passing tests, a nonempty report
-measuring executable source, artifact/upload identity, actual provider processing
-with nonzero totals, and provider-issued commit/check status. PR and receiving-main
-receipts and language/flag scope remain separate.
+| Source classification | Public | Private | Total |
+| --- | ---: | ---: | ---: |
+| Executable behavior; coverage warranted | 91 | 66 | 157 |
+| Justified N/A at the recorded source revision | 15 | 20 | 35 |
+| Unresolved applicability | 0 | 1 | 1 |
+| Reviewed | 106 | 87 | 193 |
 
-Codecov [status checks](https://docs.codecov.com/docs/commit-status) can succeed
-without a head report under `if_not_found: success`; informational checks can
-always pass. [Commit detail](https://docs.codecov.com/reference/repos_commits_retrieve)
-and [upload list](https://docs.codecov.com/reference/repos_commits_uploads_list)
-processing evidence must therefore accompany a successful provider check.
+The public record combines complete-tree/source inspections with source-bound
+executed coverage receipts. Representative semantic review establishes existing
+behavior; it does not claim that every file was fully reviewed or covered.
+The additional 49 public source reviews passed independent commit/path/blob
+review. Custom logic embedded in workflow YAML counts as executable behavior.
 
-Current complete trees and source determine applicability. Missing tests do not
-justify N/A. Policy tools, adapters and package-install scripts are executable.
-Documentary, declarative, empty and code-free starter trees need specific
-source-bound reasons.
+The private review examined 87 complete trees and 189 source/configuration files
+with verified Git blob binding. Five private repositories have only limited
+executable scaffolds. They warrant measurement of that existing behavior without
+implying a complete application. The single unknown contains descriptive native
+flow assets and pseudocode whose runnability is not established; it receives no
+code-free exemption. Private source review does not authorize data transfer,
+execute consumer tests or establish provider ingestion.
 
-Node starter `15aa8c1093f8c825de0c1481ffa73569f49f64d2` contains only a smoke
-assertion and no application source. Its [provider commit](https://app.codecov.io/gh/edithatogo/template-solo-node/commit/15aa8c1093f8c825de0c1481ffa73569f49f64d2)
-has one unusable errored upload and no status. The list displays “Deactivated”,
-but General offers “Deactivate repo”; the list label alone does not establish
-the actual activation toggle.
+Missing tests do not justify N/A. Node and Python starter examples are N/A because
+their recorded trees contain only bootstrap assertions/placeholders, not authored
+application behavior. Node's errored upload is unusable; Python's 100% report
+measures two test lines. The Data starter has actual logging behavior: its overall
+82.35% includes tests, while the logging module itself covers 15 of 21 lines
+(71.42%). The Rust starter's six-line result is limited to its minimal scaffold.
 
-Python starter `fb5a5efaf9436637060f8f378a622710ee47179d` contains a placeholder
-docstring and an `assert True` smoke test. Its provider report measures only
-two lines in `tests/test_smoke.py`. That is bootstrap coverage, not executable
-application coverage. Data and Rust have actual scaffold behavior, whose limited
-scope must remain explicit. Do not manufacture source or empty uploads to
-make a repository appear covered.
+The initial 31 public reviews repaired twelve stale N/A classifications and six
+missing classifications. All eligible public identities are now represented.
+The sole public admission, `edithatogo/digitalequity`, retains unverified provider
+state and `review_required` lifecycle classifications. The candidate registry
+contains 184 rows: 166 eligible matches and 27 still-unregistered eligible private
+repositories. It updates 165 existing rows and adds one public row. The 60 existing
+eligible private rows partition into 41 executable, 18 N/A and one unknown;
+the 27 private unenrolled rows partition into 25 executable and two N/A.
+No new private identifiers are published. Two stale public visibility values
+were corrected to private, and CareOps' stale private value was corrected to public.
 
-## Public source and receiving-main reconciliation
+## Exact-revision public coverage evidence
 
-The [public evidence record](codecov-public-evidence-20261217.json) contains
-31 complete-tree applicability reviews and 20 exact observed default-branch
-receipts. Eighteen of the 31 repositories contain executable code: twelve stale
-N/A classifications are corrected and six missing classifications are supplied.
-Thirteen retain individual source-bound N/A reasons. Node and Python starters
-are additionally classified as bootstrap-only until executable application
-source is introduced.
+Qualification requires inspected real tests, a nonempty report measuring
+executable source, actual OIDC where applicable, a processed merged upload bound
+to the exact tested revision, and a provider-issued GitHub status or check.
+PR and receiving-main receipts remain separate. A GitHub job merely named
+Codecov does not establish a provider-issued result.
 
-The review of 20 coverage candidates found 17 complete nonempty provider reports.
-Fourteen also have inspected real test generation, OIDC, a merged upload bound to
-the exact observed default-branch revision, and a provider-issued GitHub status.
-These are measured-scope receiving-main observations; PR qualification and later
-revisions require their own receipts. Registry entries carry the source SHA,
-scope and observation date. Existing prior assessment links are retained.
+Of 28 reviewed public coverage candidates, 23 have complete nonempty provider
+reports. Nineteen also satisfy the measured-scope qualification chain. One has an
+errored report and four have no report for the recorded head. The remaining
+processed cases retain their specific holds. These observations concern the
+recorded default-branch revisions and measured flags/languages; later heads and
+PR paths require their own evidence.
 
-| Repository | Observed revision | Processed lines | Processed coverage | Result |
+Codecov [status semantics](https://docs.codecov.com/docs/commit-status) permit
+success without a head report in some configurations.
+[Commit details](https://docs.codecov.com/reference/repos_commits_retrieve) and
+[upload processing](https://docs.codecov.com/reference/repos_commits_uploads_list)
+must therefore accompany the provider status.
+
+| Public repository | Observed revision | Processed lines | Processed coverage | Result |
 | --- | --- | ---: | ---: | --- |
-| Iatonoesis | [`87443c83`](https://github.com/edithatogo/Iatonoesis/commit/87443c83434504ecb9d38a7065a3d037685aaff5) | 15,043 | 92.18% | Qualified measured scope |
-| aegisworkbench | [`a3663789`](https://github.com/edithatogo/aegisworkbench/commit/a36637890c2af36031c5a86f3dfdcee68c853216) | 4,043 | 77.29% | Provider GitHub status missing |
+| aegisworkbench | [`a3663789`](https://github.com/edithatogo/aegisworkbench/commit/a36637890c2af36031c5a86f3dfdcee68c853216) | 4,043 | 77.29% | Provider status missing |
 | archive-govt-nz | [`219da187`](https://github.com/edithatogo/archive-govt-nz/commit/219da1879b4c16943e718ce2d88d57980c8ad1f4) | 42,688 | 95.06% | Qualified measured scope |
 | authentext | [`1bbd67a1`](https://github.com/edithatogo/authentext/commit/1bbd67a17b6127558cfebc9bfba5965f990b17f5) | 6,266 | 91.55% | Qualified measured scope |
+| dapane | [`095ed4cf`](https://github.com/edithatogo/dapane/commit/095ed4cf711073b7e7870370639e06ef06d41dc8) | — | — | Exact-head report absent |
+| fyi-archive | [`029a65ab`](https://github.com/edithatogo/fyi-archive/commit/029a65ab66d8f36efa05b93795cb53d5bda3022a) | 5,458 | 91.73% | Qualified measured scope |
 | fyi-cli | [`cf766d78`](https://github.com/edithatogo/fyi-cli/commit/cf766d7874fd234c8aaf5a3f4e54ac0780c4c173) | 24,990 | 91.45% | Qualified measured scope |
+| ginsim | [`8cf1d3de`](https://github.com/edithatogo/ginsim/commit/8cf1d3deaf279af73b80e3fe5c4037b47cc506fc) | — | — | Exact-head report absent |
+| global-family-justice-data | [`b661af84`](https://github.com/edithatogo/global-family-justice-data/commit/b661af849381e6922f479b290959d305d3832b2a) | 14,406 | 87.32% | Retained job log and provider status missing |
 | global-medicines-atlas | [`889402aa`](https://github.com/edithatogo/global-medicines-atlas/commit/889402aac321ee280bbd3bc2d777ae62deeb6223) | 45,493 | 96.27% | Qualified measured scope |
+| Iatonoesis | [`87443c83`](https://github.com/edithatogo/Iatonoesis/commit/87443c83434504ecb9d38a7065a3d037685aaff5) | 15,043 | 92.18% | Qualified measured scope |
 | innovate | [`85370e33`](https://github.com/edithatogo/innovate/commit/85370e33895e7d3f0581c44e14be913a82816992) | 23,473 | 89.50% | Qualified measured scope |
-| legislation | [`ce5ed968`](https://github.com/edithatogo/legislation/commit/ce5ed968f6beab9b82be96a8c9df4cac671b66fb) | 1,239 | 59.07% | Processed; token upload, OIDC pending |
+| kairos | [`5562bbfc`](https://github.com/edithatogo/kairos/commit/5562bbfc2da9a0149c94de60ace847809ebc103a) | 43,390 | 88.60% | Qualified measured scope |
+| legislation | [`ce5ed968`](https://github.com/edithatogo/legislation/commit/ce5ed968f6beab9b82be96a8c9df4cac671b66fb) | 1,239 | 59.07% | Processed; OIDC still required |
 | microcosting_healthworkforce | [`287fb7ed`](https://github.com/edithatogo/microcosting_healthworkforce/commit/287fb7ed7481bb654d96ec6493b9b9aa0e2aeffb) | 11,477 | 90.75% | Qualified measured scope |
 | new-drug-reimbursement-game | [`1174d14b`](https://github.com/edithatogo/new-drug-reimbursement-game/commit/1174d14bc3ee9f0804e7c3e6e880f3098a2efb0c) | 3,007 | 92.55% | Qualified measured scope |
 | nztaxmicrosim | [`1ed80dea`](https://github.com/edithatogo/nztaxmicrosim/commit/1ed80deae27456a11298d1623cfa3368868a0d22) | — | — | CI failed before coverage |
 | pelican-bench | [`94c948fb`](https://github.com/edithatogo/pelican-bench/commit/94c948fbd886afc16483ec0dd7f6cb1e7281ea30) | 15,043 | 90.22% | Qualified measured scope |
 | rare-venomics | [`667667dc`](https://github.com/edithatogo/rare-venomics/commit/667667dccb4d8f0466f816364540aaa9dd173aba) | 45,746 | 98.29% | Qualified measured scope |
-| searchright | [`444c5199`](https://github.com/edithatogo/searchright/commit/444c5199c0887c0259fe47c3d2545b5c6b877d6d) | — | — | Historical coverage only |
+| rareburden-commons | [`dc8ad0f1`](https://github.com/edithatogo/rareburden-commons/commit/dc8ad0f1db8d1cf9f5e701cb9a6228929f5a8428) | 8,161 | 93.04% | Qualified measured scope |
+| searchright | [`444c5199`](https://github.com/edithatogo/searchright/commit/444c5199c0887c0259fe47c3d2545b5c6b877d6d) | — | — | Exact-head report absent |
 | standards_check | [`fbb2f2f5`](https://github.com/edithatogo/standards_check/commit/fbb2f2f59370bb7d7191dcb107f8d19bb850ab7b) | 14,038 | 90.92% | Qualified measured scope |
 | template-solo-data | [`768895ac`](https://github.com/edithatogo/template-solo-data/commit/768895acfef8c4bb950942dfffd1dfbeb09c8693) | 34 | 82.35% | Qualified measured scope |
-| template-solo-node | [`15aa8c10`](https://github.com/edithatogo/template-solo-node/commit/15aa8c1093f8c825de0c1481ffa73569f49f64d2) | 0 | 0.00% | Error; no application source |
-| template-solo-python | [`fb5a5efa`](https://github.com/edithatogo/template-solo-python/commit/fb5a5efaf9436637060f8f378a622710ee47179d) | 2 | 100.00% | Only placeholder test measured |
+| template-solo-node | [`15aa8c10`](https://github.com/edithatogo/template-solo-node/commit/15aa8c1093f8c825de0c1481ffa73569f49f64d2) | 0 | 0.00% | Bootstrap only; unusable upload |
+| template-solo-python | [`fb5a5efa`](https://github.com/edithatogo/template-solo-python/commit/fb5a5efaf9436637060f8f378a622710ee47179d) | 2 | 100.00% | Bootstrap test only; N/A |
 | template-solo-rust | [`25cee710`](https://github.com/edithatogo/template-solo-rust/commit/25cee71067a183adb3513ea44ddc7add2419cd1d) | 6 | 100.00% | Qualified measured scope |
+| unimelb-thesis-template-latex | [`846566ca`](https://github.com/edithatogo/unimelb-thesis-template-latex/commit/846566cac172774d8d5a0168e9ea9fb7120cb84c) | 1,144 | 91.08% | Qualified measured scope |
+| unimelb-thesis-template-typst | [`b4f7b155`](https://github.com/edithatogo/unimelb-thesis-template-typst/commit/b4f7b155d25c9cca83cf845a0efc7234d20666f4) | 2,919 | 92.15% | Qualified measured scope |
 | voiage | [`2bcf9e6d`](https://github.com/edithatogo/voiage/commit/2bcf9e6d27b5cabff2679f552dd10038d3df5a97) | 24,198 | 94.22% | Qualified measured scope |
 
-The Data starter's 82.35% includes test code; its actual logging module is 15 of
-21 lines covered (71.42%). Rust's six-line result covers a minimal scaffold.
-Aegis Workbench measures only the Aegis Archive CLI/MCP modules. Legislation's
-real Vitest/V8 report uses a masked token through action v4; supported OIDC still
-needs implementation. NZ tax microsimulation fails before tests while requesting
-Python 3.9 through setup-python v4 on Ubuntu 26.04. Searchright's successful
-historical report is not evidence for its current observed source revision.
+Aegis Workbench covers only its Archive CLI/MCP modules and lacks the required
+provider status. Legislation's real Vitest/V8 report uses a token upload; its
+OIDC increment remains open. NZ tax microsimulation fails before tests while
+requesting Python 3.9 through setup-python v4 on Ubuntu 26.04. Searchright, Dapane
+and Ginsim lack reports for their recorded heads; old reports are not substitutes.
+Global Family Justice Data has a processed report but its producing log returns
+410 and its complete status/check collections contain no Codecov provider result.
 
-Four inactive registry entries now have qualified evidence: archive-govt-nz,
-authentext, innovate and voiage. Sixty already-registered eligible private rows
-receive visibility-only observations. No private ingestion, new private enrollment or private source classification
-is inferred from the visibility observation. The separate installation read
-confirms all-repository selection. Two already
-registered repositories had stale public visibility; current authenticated private
-visibility is now recorded, with historical Codecov classifications retained
-separately and current private ingestion unverified.
+The five additional qualified scopes are the Typst template's Python validation
+tools, the LaTeX template's Python verifier, FYI Archive's combined Python
+reports, Kairos' Rust core, and Rareburden Commons' Python source. FYI Archive's
+second checkout is the separate capture tool under `rust-client`; it does not
+replace the root Python source measured by coverage. Document rendering and the
+separate Rust capture tool are outside those Python qualifications.
 
-## Implementation and remaining gates
+The workspace has reconnected. The original eight additional receipts now supply
+available response SHA-256 values, acquisition timestamps and measured-file samples.
+The two 404 responses retain their recorded absence rather than invented hashes.
+Independent raw-body review passed with no findings: 12 successful response hashes
+and byte counts, 16 source Git blob hashes, nine retained job logs, 30 measured-file
+samples, exact head/tree/status bindings and original totals/uploads were checked.
+The separate FYI Archive capture-tool checkout is independently resolved. Raw
+receipts and full logs remain in operator evidence storage.
 
-The issue integrator owns registry/F01 readiness. The central contributor owns
-policy coverage and report validation; a separate consumer contributor owns
-OncoReg-NLP's synthetic Rust coverage. Reviews are read-only. Producer and
-consumer reception boundaries preserve existing privacy and scientific gates.
+## Central implementation and actual validation
 
-The central implementation measures the existing canonical policy suite and
-transfers only a normalized, nonempty Python source report to an isolated OIDC
-job. Every measured source file must match a regular-file blob in the tested
-Git commit tree. The receipt preserves the actual tested SHA, including PR
-merge-ref versus PR-head distinctions. Rust and other unmeasured scopes remain
-separate from this Python-policy increment.
+The central workflow measures the existing canonical Python policy suite,
+normalizes a nonempty source report, and uploads the exact artifact through an
+isolated OIDC job. Every measured source file must match a regular-file blob in
+the tested Git commit tree. Receipts preserve the actual tested SHA, including
+the PR merge ref when that is what checkout executed. Rust and other unmeasured
+scopes remain separate.
 
-The 21 focused tests pass under Python 3.15.3, and independent review passed
-after adding Git tree/blob source binding. The full one-worker run executed
-3,303 tests across 261 modules: 257 modules passed, four failed, with seven
-failures, one error and 70 optional skips; no crashes or timeouts. Its original
-registry line-ending failure is repaired. The other failures reproduce without
-coverage and arise from restricted Unix sockets and tests that relocate uv's
-Python binary away from its standard library. They are not waived or counted as
-passes. The changed-only preflight now passes under the qualified virtual
-environment, as do five schema-acceptance tests and the Conductor context check.
-Protected hosted validation and actual Codecov processing remain required before
-merge acceptance.
+The preceding candidate passed 21 coverage-specific tests and 48 combined focused
+regressions under Python 3.15.3, independent source review after the Git tree/blob
+binding fix, a startup/fork/crash probe, five schema tests, the Conductor context
+check and changed-only preflight. The Cobertura probe used a temporary fixture
+and is not a central coverage percentage.
 
-OncoReg-NLP main `c481de8e6b400d9723c0bb1e48b98c8e4134e3e5` has a successful
+The full local suite executed 3,303 tests in 261 modules: 257 modules passed and
+four failed, with seven failures, one error and 70 optional skips. No module
+crashed or timed out. The original registry line-ending failure was repaired;
+remaining Unix-socket and relocated-Python failures reproduce without coverage.
+They are retained as failures. The local environment does not provide a full pass.
+
+The preceding candidate subsequently completed actual hosted execution in
+[policy run 49920570919](https://github.com/edithatogo/repository-standards/actions/runs/49920570919):
+3,305 tests across all 261 modules passed with no failures, errors, crashes or
+timeouts and 70 skips. The four-worker suite took 142.76 seconds. The run tested
+merge `0fb6fe1f6b3aa4c7ce792474d574e11ef1400d30` for head `8f4de56b...`.
+Coverage combination/XML generation completed, but normalization failed with
+`invalid_or_duplicate_executable_line`; no coverage upload occurred. The cause is
+coverage.py's logical multiline statement locations differing from CPython
+bytecode line locations. The correction passed 23 focused tests after a real
+coverage-generated regression reproduced the failure. A fresh producer probe
+validated 9/9 lines and 4/4 branches with exact Git source binding. Comparison
+against coverage.py's statement parser across 167 scripts found zero false
+rejections, down from 43 across 13 scripts. Independent review passed, including
+all 23 tests and byte-identical reproduction of the real normalized fixture. Fresh
+hosted qualification remains required; no central coverage percentage is inferred
+from that temporary fixture.
+
+Main advanced to `e5afb46ee5ec3b7b43b48c125b8861d134a794be` through #554.
+Its two changed paths do not overlap the Codecov work package. This candidate
+incorporates that base and the complete source reconciliation. Its coverage implementation includes the independently reviewed correction for
+the hosted multiline statement mismatch; the updated source, metadata and base
+require fresh hosted qualification. Earlier queued PR runs and
+old local checks do not qualify this new commit. The workspace has reconnected, and the complete 12-file delta, including restored
+original provider receipts and the normalization correction, passed changed-only
+preflight against the updated base. Required hosted checks and Codecov processing remain pending. No merge is
+proposed.
+
+## OncoReg-NLP consumer checkpoint
+
+Consumer main `c481de8e6b400d9723c0bb1e48b98c8e4134e3e5` has a successful
 [native job](https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848870/job/152049914421)
-with 25 authored synthetic tests under Rust 1.99.1. Its nine workflows contain
-no coverage generation/upload; the exact head has no Codecov provider check.
-T03/issue #1 and T17/issue #6 retain ownership. Its pinned local pre-transfer
-privacy guard must pass before source publication.
+with 25 authored synthetic tests under Rust 1.99.1. It has no accepted exact-head
+coverage/provider receipt.
 
-Remaining acceptance:
+The installed shared pre-transfer guard, its 87 runtime tests, five real-hook
+canaries and independent source/history/destination review passed for the reviewed
+candidate. The only complete-history coverage gap is the unchanged, already
+admitted Conductor gitlink; no new submodule content is transferred or waived.
 
-- Complete applicability and public coverage repairs, then verify exact PR and
-  receiving-main provider receipts across the eligible executable scope.
-- Apply private source/data controls, execution eligibility and the bounded
-  upload allowance before any new private upload. Structural observations found
-  64 executable-path candidates, 48 with test paths, 20 needing content review
-  and three unknowns; these establish no execution or ingestion.
-- Resolve unmatched/unavailable entries through existing F01 enrollment and
-  private operator storage. Keep private identifiers out of public artifacts.
-- Keep issue #3 open until full acceptance. Retain independent F01 attestation,
-  lifecycle and conformance conditions separately.
+[Consumer PR #26](https://github.com/edithatogo/oncoreg-nlp/pull/26) first
+published the test-only red checkpoint `3d04a2c137061c06c5b1bb97339b768c302d4e3e`.
+Its [Source checks run](https://github.com/edithatogo/oncoreg-nlp/actions/runs/49919951841)
+completed with the intended failure: checkout/setup passed, then 43 tests produced
+one error because `scripts.coverage_report` does not yet exist in the test-only
+checkpoint. The tested merge is `cb880880e7b5219d0e4b90e86208a806fe88611e`.
+The reviewed green implementation and T03/T17/T30 references are reconciled to
+that actual red receipt at local candidate
+`a179e94138b1e8f7e346e6594fd7b3d73cfcb7a5`, tree
+`d5597effc32b071c31cd5eaa7ba6bb0386aa1472`. Independent publication review and
+the installed privacy gates passed for the exact candidate. T25 requires hosted
+consumer development tests. The reviewed implementation is now published at
+`d46864ad89a5b8fad26b743367c7430a62a57846`, with the exact reviewed tree
+`d5597effc32b071c31cd5eaa7ba6bb0386aa1472`. Hosted green and separate
+receiving-main provider receipts remain pending. No scientific or
+production-data acceptance is inferred.
 
-Workspace connection loss and storage exhaustion interrupted preparation.
+## Remaining acceptance
+
+- Resolve the one native-source applicability uncertainty.
+- Complete actual generation, OIDC/provider processing and exact-commit status
+  evidence for the 138 executable repositories without accepted measured-scope
+  default-branch evidence in this audit. Preserve narrower language/flag limits.
+- Qualify PR paths separately, receive the central and consumer changes through
+  protected merge, then verify their actual receiving-main reports.
+- Apply each private repository's source/data and execution controls and the
+  bounded free upload allowance before execution or transfer.
+- Resolve 27 private enrollment gaps and the unavailable historical registry
+  entry through existing F01 ownership and private operator records.
+- Close issue #3 only after its complete eligible-scope acceptance. Keep F01
+  attestation, lifecycle and conformance requirements separately owned.
+
 No unexecuted local or hosted check is counted as passed.
