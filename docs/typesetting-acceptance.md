@@ -7,10 +7,13 @@ release evidence to [F05](../conductor/tracks/frontier_05_release_supplychain_20
 and outcome/claim boundaries to [F07](../conductor/tracks/frontier_07_observability_certification_20261113/index.md).
 
 **The original build baseline is received; the full document programme remains
-open.** This package repairs executable applicability, consumes native receipts
-with linked artifacts, and preserves LaTeX replay evidence in the maintained
-receiver. Implementation and hosted reception remain distinct from institutional,
-accessibility and publication acceptance.
+open.** Central #5 owns the six governance checklist items: classification,
+release applicability, qualified baselines, active protection, both native
+receipt paths and recorded receiving evidence. Consumer UMTHESIS #13/#22 retain
+the broader document requirements. This package repairs executable applicability,
+consumes native receipts with linked artifacts, and preserves LaTeX replay
+evidence in the maintained receiver. Institutional, accessibility and publication
+acceptance keep their separate evidence requirements.
 
 This is the mutable current readiness record. The dated
 [Typst](typesetting-unimelb-typst-assessment.md) and
@@ -36,6 +39,45 @@ and transfer unfinished acceptance to existing receiver owners. Closed LaTeX
 #18 did not establish full shared-contract acceptance; its remaining obligations
 belong to receiver UMTHESIS #13/#22 and central #5. No archival, visibility,
 deletion or publication action is part of this reconciliation.
+
+### Classification disposition
+
+The [central receiving reconciliation](../conductor/tracks/template_consolidation_20261212/receiving-reconciliation.md)
+and the [thesis receiving record](https://github.com/edithatogo/unimelb-thesis-template-typst/blob/b4f7b155d25c9cca83cf845a0efc7234d20666f4/conductor/tracks/thesis_consolidation_20261212/receiving-main-2026-12-15.md)
+establish the maintained successors. The registry now resolves the seven
+typesetting entries as follows:
+
+| Repository suffix | Maintenance tier | Release maturity | Canonical status | Maintained successor |
+| --- | --- | --- | --- | --- |
+| `arxiv-paper-template` | `historical` | `not_released` | `superseded` | Central `publishing/arxiv` |
+| `arxiv-latex-template` | `historical` | `not_released` | `superseded` | Central `publishing/arxiv-latex` |
+| `template-solo-latex` | `historical` | `not_released` | `superseded` | Central `templates/latex` |
+| `template-solo-typst` | `historical` | `not_released` | `superseded` | Central `templates/typst` |
+| `unimelb-thesis-template-latex` | `historical` | `experimental` | `superseded` | Thesis receiver `engines/latex` |
+| `unimelb-thesis-template-quarto` | `historical` | `not_released` | `superseded` | Thesis receiver `engines/quarto` |
+| `unimelb-thesis-template-typst` | `maintained` | `experimental` | `canonical` | Existing combined thesis workspace |
+
+The five `not_released` entries have no GitHub release objects in the full
+collections read on 17 December. This describes the observed release channel;
+it does not assert absence of distribution elsewhere. Typst has historical
+releases through v0.2.1, and the LaTeX donor has v1.2.0 with its original
+11,752-byte PDF. The preservation record explicitly retains that PDF's historical
+truncation. The `experimental` classification is a conservative current maturity
+disposition: the full shared-contract and published-bundle assurance remain
+unqualified. It neither changes historical release tags nor asserts stable
+institutional acceptance.
+
+Existing `published` supply-chain applicability for both UniMelb templates
+remains required. Quarto's `none` disposition follows its absent release objects
+and unchanged source-only import; a future package or PDF release requires a new
+published-artifact assessment. Original provider evidence, import pins, visibility
+and support declarations are preserved.
+
+The existing rollout planner excludes `historical`/`superseded` donors from new
+standalone rollout targets. This is the intended source-ownership cutover to
+the already received components; the registry retains their identities and
+evidence history. Component qualification remains separate from live-consumer
+canary acceptance. No donor is archived, deleted or made private here.
 
 ## Executable applicability and coverage
 
@@ -63,7 +105,7 @@ whole-repository coverage are outside these denominators. Historical provider
 evidence revisions in the registry remain unchanged. Current measurements do
 not silently replace earlier Codecov qualification or change coverage floors.
 
-## Current native evidence
+## Inspected native baseline
 
 The [Typst native job](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/49532355468/job/152499685692)
 executed 127 contract and 349 maintenance test methods, native/rendered corpora,
@@ -108,6 +150,31 @@ step deletes replay output before upload; the receiver repair retains it first
 in a separate evidence directory. Successful replay logs are distinct from a
 retained replay sidecar or independent cross-environment reproducibility.
 
+### Bounded LaTeX receipt path
+
+The receiver-owned `scripts/export_latex_receipt.py` operates outside the
+preserved `engines/latex` import. It projects the available contract,
+verification, replay, provenance, rights and accessibility reports into the
+unchanged central schema v1 and a versioned native sidecar. Its six bounded
+observations and seven unresolved gates produce a **partial** receipt.
+
+The central `scripts/verify_latex_receipt.py` consumer checks that projection
+against independent source, contract, fixture and time expectations. Its CLI
+requires the bundle directory, `--sha256`, `--repository`, `--revision`, `--tree`,
+`--contract-revision`, `--contract-sha256`, `--fixture-manifest-sha256`,
+`--fixtures` pointing to trusted canonical fixture JSON, `--rendered-fixture`,
+`--not-before`, `--review-by`, and repeated `--require-check` arguments for the
+complete thirteen-check inventory. Obtain those expected identities through the
+trusted receiving/source route; the bundle cannot supply its own expectations.
+
+The metadata rendering is a native reported observation. Its temporary specimen
+PDF is **uncollected** and its bytes are **unverified**. Binding the report's
+recorded digest does not replace the missing PDF. The retained example/replay
+PDFs are separate artifacts and keep their own identities. Institutional,
+accessibility, rights, full-contract, independent-replay and release gates
+remain unresolved. Exact final source execution and actual bundle consumption
+are required before this path contributes to central governance closure.
+
 ## Protection and remaining acceptance
 
 The [live receiver ruleset](https://github.com/edithatogo/unimelb-thesis-template-typst/rules/27266891)
@@ -136,7 +203,8 @@ read back after the save; no bypass or protection weakening was used.
 | Institutional, rights and accessibility acceptance | Existing consumer owners; actual approvals, final binary rights projection and PDF/UA/PDF/A qualification remain absent. |
 | Reproducibility | Bounded synthetic replay in one observed environment; complete environment image, independent rebuild and release-bundle qualification remain open. |
 | Published-artifact supply chain | F05 and consumer release owners; artifact-bound SBOM/provenance and independent published-bundle verification remain open. Existing `published` applicability is retained. |
-| Programme and estate completion | F07 and central #5 remain open. No exception or certification flag suppresses incomplete requirements. |
+| Central governance closure | #5 requires both Typst and LaTeX receipt consumption, resolved classification and exact-head hosted reception. Until those results are recorded, the issue remains open. |
+| Programme and estate completion | F04/F05/F07 and consumer UMTHESIS #13/#22 retain their unresolved requirements independently of central governance closure. No exception or certification flag suppresses incomplete requirements. |
 
 ## Implementation and validation
 
@@ -153,6 +221,12 @@ result. Canonical changed-path preflight passed isolated tests, all 17
 pin/integrity checks, four Conductor coherence checks and compile/diff checks.
 No workflow-hygiene check was applicable to the central source increment.
 
+The additional LaTeX consumer passed 17 focused tests alongside the 19 existing
+Typst-consumer tests on Python 3.15.3. Synthetic exporter-to-consumer integration
+preserved a partial result for eighteen normalization cases, thirteen linked
+artifacts and one explicitly uncollected reported specimen. This tests interface
+compatibility; it is not a native compiler run or receiving acceptance.
+
 Independent source review found no material correctness or security defect in
 the applicability change, linked-artifact consumer or receiver replay repair.
 Its registry whitespace finding was corrected. Independent supplemental Python
@@ -164,3 +238,10 @@ summary by workspace disconnections. No complete local result is claimed.
 Exact-head hosted full-suite acceptance and protected reception remain required.
 Temporary checkouts were restored from exact remote revisions after an earlier
 workspace reset. No checks or failures were suppressed to obtain a passing result.
+
+Final source review, hosted checks and protected receiving evidence belong to
+[central PR #555](https://github.com/edithatogo/repository-standards/pull/555),
+[receiver PR #50](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/50)
+and the dated receiving checkpoint in [#5](https://github.com/edithatogo/repository-standards/issues/5).
+Those later records supersede candidate readiness without changing the source
+identities or denominators of the inspected baseline above.

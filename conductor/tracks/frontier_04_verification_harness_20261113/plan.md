@@ -16,12 +16,20 @@ has its own receiving boundary in the existing thesis consolidation track.
   sidecars; retain partial status and all 51 unmet requirement dispositions.
 - [~] Correct stale arXiv coverage applicability, preserve historical provider
   revisions, and reconcile current maintained receiver ownership.
+- [~] Resolve the seven maintained/superseded typesetting classifications from
+  actual receiving and release evidence without retiring repositories.
+- [~] Export and consume a schema-v1 LaTeX wrapper with its bounded native
+  sidecar, exact available artifacts, retained replay products and uncollected
+  specimen/acceptance gates. Leave full consumer requirements with UMTHESIS.
 - [ ] Pass focused adverse cases, the qualified Python 3.15.3 full policy command,
   changed-path preflight, independent review and exact-head hosted reception.
 
-Do not close #5, F04 or the consumer programme from this source increment.
-Actual settings readback, institutional/accessibility decisions, cross-environment
-replay and artifact-bound published-release assurance remain with their owners.
+Central #5 closure requires all six governance checklist items, including actual
+consumption of both native receipt paths and exact final hosted reception.
+F04 and the consumer programme remain open for their broader acceptance gates.
+Actual settings readback is complete. Institutional/accessibility decisions,
+cross-environment replay and artifact-bound published-release assurance remain
+with their consumer owners.
 
 ## 17 December — macOS policy verification
 
