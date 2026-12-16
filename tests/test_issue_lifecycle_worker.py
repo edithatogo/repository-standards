@@ -44,11 +44,16 @@ class IssueLifecycleWorkerTests(unittest.TestCase):
         self.git(module, 'add', '.')
         self.git(module, 'commit', '--quiet', '-m', 'conductor fixture')
         self.conductor_sha = self.git(module, 'rev-parse', 'HEAD')
+        self.git(module, 'tag', 'conductor-v0.4.1')
+        self.git(module, 'remote', 'add', 'origin',
+                 'https://github.com/gemini-cli-extensions/conductor.git')
         self.git(self.root, 'update-index', '--add', '--cacheinfo',
                  f'160000,{self.conductor_sha},.repo-tools/conductor')
         (self.root / 'tooling').mkdir()
         (self.root / 'tooling/conductor-lock.json').write_text(json.dumps({
-            'version': '0.4.1', 'commit': self.conductor_sha, 'path': '.repo-tools/conductor'}))
+            'version': '0.4.1', 'release': 'conductor-v0.4.1', 'commit': self.conductor_sha,
+            'repository': 'https://github.com/gemini-cli-extensions/conductor',
+            'path': '.repo-tools/conductor'}))
         (self.root / 'AGENTS.md').write_text('Use independent review and native tests.\n')
         context = self.root / 'conductor'
         context.mkdir()

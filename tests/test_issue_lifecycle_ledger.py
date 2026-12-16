@@ -3,9 +3,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
+import os
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import remediation_ledger as ledger
 from remediation_plan_contract import PlanError
@@ -98,8 +100,8 @@ class IssueLifecycleLedgerTests(unittest.TestCase):
         record = self.reserve()['record']
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(lambda _: self.step(record, 'implementing'), range(4)))
-        self.assertEqual(sum(r['outcome'] == 'transitioned' for r in results), 1)
-        self.assertEqual(sum(r['outcome'] == 'idempotent' for r in results), 3)
+        self.assertEqual(sum(r['outcome'] == 'transitioned' for r in results), 1, results)
+        self.assertEqual(sum(r['outcome'] == 'idempotent' for r in results), 3, results)
         self.assertEqual(self.read()['record']['attempts'], 1)
         self.assertEqual(self.read()['record']['version'], 2)
         for report in results:
@@ -231,6 +233,77 @@ class IssueLifecycleLedgerTests(unittest.TestCase):
             self.assertEqual(self.step(record, 'implementing')['outcome'], 'held')
         self.assertEqual(self.read()['record'], record)
         self.assertEqual(self.step(record, 'implementing')['outcome'], 'transitioned')
+
+    def removed_metadata(self):
+        removed = self.root / 'removed-sidecar'
+        with removed.open('wb') as stream:
+            removed.unlink()
+            metadata = os.fstat(stream.fileno())
+        self.assertEqual(metadata.st_nlink, 0)
+        return metadata
+
+    def test_removed_sidecar_is_rechecked_without_charging_a_replayed_attempt(self):
+        removed = self.removed_metadata()
+        original_lstat = Path.lstat
+        for suffix in ('-journal', '-wal', '-shm'):
+            with self.subTest(suffix=suffix):
+                self.db = self.root / f'{suffix}.sqlite'
+                record = self.reserve()['record']
+                companion = self.db.with_name(self.db.name + suffix)
+                probes = []
+
+                def lstat(path, *args, **kwargs):
+                    if path == companion:
+                        probes.append(path)
+                        if len(probes) == 1:
+                            return removed
+                    return original_lstat(path, *args, **kwargs)
+
+                # Model unlink between lstat's name lookup and inode sampling.
+                with patch.object(Path, 'lstat', lstat):
+                    result = self.step(record, 'implementing')
+                self.assertEqual(result['outcome'], 'transitioned', result)
+                self.assertEqual(len(probes), 2)
+                replay = self.step(record, 'implementing')
+                self.assertEqual(replay['outcome'], 'idempotent', replay)
+                self.assertEqual(self.read()['record']['attempts'], 1)
+                self.assertEqual(self.read()['record']['version'], 2)
+                self.assert_no_authority(result)
+                self.assert_no_authority(replay)
+
+    def test_removed_sidecar_recheck_keeps_unsafe_entries_and_database_fail_closed(self):
+        removed = self.removed_metadata()
+        original_lstat = Path.lstat
+        sentinel = self.root / 'sentinel'
+        sentinel.write_text('preserved')
+        for kind in ('symlink', 'hardlink', 'still_unlinked', 'database'):
+            with self.subTest(kind=kind):
+                self.db = self.root / f'{kind}.sqlite'
+                record = self.reserve()['record']
+                target = self.db if kind == 'database' else self.db.with_name(self.db.name + '-journal')
+                if kind == 'symlink':
+                    target.symlink_to(sentinel)
+                elif kind == 'hardlink':
+                    target.hardlink_to(sentinel)
+                probes = []
+
+                def lstat(path, *args, **kwargs):
+                    if path == target:
+                        probes.append(path)
+                        if len(probes) == 1 or kind == 'still_unlinked':
+                            return removed
+                    return original_lstat(path, *args, **kwargs)
+
+                with patch.object(Path, 'lstat', lstat):
+                    result = self.step(record, 'implementing')
+                self.assertEqual(result['outcome'], 'held', result)
+                self.assertEqual(result['reason'], 'unsafe_issue_database')
+                self.assertEqual(len(probes), 1 if kind == 'database' else 2)
+                self.assert_no_authority(result)
+                if kind in ('symlink', 'hardlink'):
+                    target.unlink()
+                self.assertEqual(sentinel.read_text(), 'preserved')
+                self.assertEqual(self.read()['record'], record)
 
     def test_invalid_stored_work_identity_is_not_reinterpreted(self):
         self.reserve()

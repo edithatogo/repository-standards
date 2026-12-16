@@ -13,6 +13,10 @@ Use the [agentic development workflow](docs/agentic-development.md), the
 Material changes carry executable acceptance evidence and receive through automated
 checks and independent agent review, with zero mandatory human approvals.
 
+The [agent skill dependency standard](docs/agent-skill-dependencies.md) covers
+Renovate updates, coherent Conductor release locks and the native APM pilot for
+owned skills and Ponytail.
+
 The [issue lifecycle](docs/issue-lifecycle.md) adds selected issue assessment,
 bounded Conductor implementation/review and native-evidence closure to F03.
 Its read-only observer is available through the existing estate workflow;

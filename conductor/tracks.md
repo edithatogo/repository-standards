@@ -1,5 +1,11 @@
 # Tracks
 
+## Agent skill dependency updates (16 December 2026)
+
+- [x] **Versioned agent skill updates** — [Track](tracks/skill_dependency_updates_20261216/index.md).
+  Shared Renovate rules, coherent Conductor release/adaptation updates and a
+  native APM pilot; consumer reception is distinct from whole-estate rollout.
+
 ## Conductor execution cycle (16 December 2026)
 
 - [~] **Bounded implementation, independent review and repair by phase or track** —

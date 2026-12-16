@@ -38,3 +38,40 @@ jobs:
           tooling/conductor-cli/node_modules/.bin/gemini --version
           tooling/conductor-cli/node_modules/.bin/gemini extensions link "$PWD/.repo-tools/conductor" --consent
           tooling/conductor-cli/node_modules/.bin/gemini extensions list
+  skill-updates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.24.0'
+      - name: Verify native dependency discovery and replacement
+        run: |
+          npm ci --prefix tooling/renovate-validation --ignore-scripts --no-audit --no-fund
+          npm rebuild re2 --prefix tooling/renovate-validation
+          tooling/renovate-validation/node_modules/.bin/renovate-config-validator --strict --no-global renovate.json
+          NODE_PATH="$PWD/tooling/renovate-validation/node_modules" node --test tests/test_skill_update_managers.mjs
+      - name: Install the hash-verified APM CLI
+        working-directory: tooling/agent-skills-apm
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes -r requirements.txt
+      - name: Verify frozen skill deployment and actual behavior
+        working-directory: tooling/agent-skills-apm
+        env:
+          APM_NO_SCRIPTS: '1'
+          AGENT_SKILLS_APM_LIVE: '1'
+        run: |
+          .venv/bin/apm install --frozen
+          .venv/bin/apm audit --ci
+          .venv/bin/python ../../tests/test_agent_skills_apm.py -v
+          git diff --exit-code -- apm.yml apm.lock.yaml requirements.in requirements.txt

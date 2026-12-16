@@ -501,6 +501,13 @@ def _issue_path(database):
             metadata = target.lstat()
         except FileNotFoundError:
             continue
+        if target != path and stat.S_ISREG(metadata.st_mode) and metadata.st_nlink == 0:
+            # SQLite may unlink a sidecar between lstat's lookup and sampling.
+            # Recheck once; any replacement must still pass the alias checks.
+            try:
+                metadata = target.lstat()
+            except FileNotFoundError:
+                continue
         if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
             raise PlanError('unsafe_issue_database')
     return path
