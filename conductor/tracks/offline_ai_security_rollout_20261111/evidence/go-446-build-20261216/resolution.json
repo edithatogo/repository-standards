@@ -1,0 +1,407 @@
+{
+  "build_observed": false,
+  "changed_module_packages": [
+    [
+      "golang.org/x/exp/maps",
+      "golang.org/x/exp",
+      "v0.0.0-20261214193729-c46b427933ef"
+    ]
+  ],
+  "commands": [
+    {
+      "command": [
+        "version"
+      ],
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "a29205bd83967c2f70e6768fae009600038d6056499fa289de9d5f9b79beaef4"
+    },
+    {
+      "command": [
+        "get",
+        "github.com/andybalholm/brotli@v1.2.7",
+        "github.com/klauspost/compress@v1.20.2",
+        "golang.org/x/text@v0.44.0",
+        "github.com/ulikunitz/xz@v0.5.15",
+        "golang.org/x/crypto@v0.59.0",
+        "github.com/nwaples/rardecode/v2@v2.2.1",
+        "golang.org/x/exp@v0.0.0-20261214193729-c46b427933ef"
+      ],
+      "returncode": 0,
+      "stderr_sha256": "4c16880a7b16a206459f829ed40886f61fd822df2f8039f2044f8600b50d1922",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "list",
+        "-mod=readonly",
+        "-m",
+        "-json",
+        "all"
+      ],
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "92f8bb436c17fed4d858b0e5e54acabe63b1330b395efd27c8d91c9c80ba8b2f"
+    },
+    {
+      "command": [
+        "mod",
+        "download",
+        "-json",
+        "all"
+      ],
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "1e0666078bde70da910dc6071965bfdb5c34acefb671371f1c379383f41f79c4"
+    },
+    {
+      "command": [
+        "mod",
+        "verify"
+      ],
+      "returncode": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_sha256": "b4537ed75f533f993f371954de47e42a793b8e5b0587577de7e27fb3e50696bd"
+    }
+  ],
+  "compiler_version": "go version go1.27.4 linux/amd64",
+  "dependency_closure_entries": 204,
+  "files": {
+    "go.mod": {
+      "git_blob_sha1": "c1e680fc7965055d8b6d35787560531c4325f1a9",
+      "sha256": "1026a35b6008c99310e3a4fd87ab2fb22f318ce3cc3d04e2a461e90c32e0c618",
+      "size_bytes": 3645
+    },
+    "go.sum": {
+      "git_blob_sha1": "0511df6d34355e6f17dba58d30234d9c47603af0",
+      "sha256": "0359231cc921669e130c740e9912255cd2120abc0ebecaa1ce17025687d99e9a",
+      "size_bytes": 61501
+    },
+    "module-closure.json": {
+      "git_blob_sha1": "3edec1b522827aa28d6708cb27ffaf2e270d30ca",
+      "sha256": "d8265da2b314c63463880886f4ecbd4b11d65f3c05cf8e4d67866257f7a44914",
+      "size_bytes": 186921
+    },
+    "modules.json": {
+      "git_blob_sha1": "91d0f60356fb5154a941d68f2ca2f94f994bbe6a",
+      "sha256": "56a170ca603a9674c903b128602972315b81ea658a206672c4f8fd42a2fe5bd2",
+      "size_bytes": 43384
+    }
+  },
+  "fixture_execution_observed": false,
+  "helper_sha256": "a68b6042e8910b892ca5846eba361d017cca6ba2d5d18db8a1dead0056842d63",
+  "image_qualified": false,
+  "kind": "local-native-go-resolution",
+  "module_closure_verified": true,
+  "native_build_required": true,
+  "observed_at_utc": "2026-12-16T06:03:44.765719+00:00",
+  "policy_source_commit": "cd032f704755f1c1b117d952353b926a2c60fd29",
+  "python_version": "Python 3.15.2",
+  "release_qualified": false,
+  "reviewed": false,
+  "runner_registration_qualified": false,
+  "schema_version": 1,
+  "selected_delta": [
+    {
+      "after": {
+        "go_mod_sum": "h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=",
+        "path": "golang.org/x/exp",
+        "sum": "h1:lIpDzNkfs0p31r/ptfVr5C+tBx/pyio4ZwxcKZgmCFI=",
+        "version": "v0.0.0-20261214193729-c46b427933ef"
+      },
+      "before": {
+        "go_mod_sum": "h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=",
+        "path": "golang.org/x/exp",
+        "sum": "h1:dTySm7R4Y3xsvh1JhRB0uqNeCSfpPCUuHw6BncOPYA8=",
+        "version": "v0.0.0-20261206190424-7640f1e0f9bf"
+      },
+      "path": "golang.org/x/exp"
+    },
+    {
+      "after": {
+        "go_mod_sum": "h1:xvLutBHi5/CniiRvjdOQFmiqkA+6W75eqB/YrRpUnVo=",
+        "path": "golang.org/x/mod",
+        "sum": "h1:hg0fDBZ88WVX4qybWUskhnZCKlW/QT+FsC6RL0a8DhQ=",
+        "version": "v0.44.0"
+      },
+      "before": {
+        "go_mod_sum": "h1:4ec1JnuyBz5+FIVhg86UsA39YG8BpnrZdJYSNHmGzHY=",
+        "path": "golang.org/x/mod",
+        "sum": "h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=",
+        "version": "v0.43.0"
+      },
+      "path": "golang.org/x/mod"
+    },
+    {
+      "after": {
+        "go_mod_sum": "h1:yM00D0osYal/XCryfZXls84vNTsvWhi1iUF433evBo8=",
+        "path": "golang.org/x/tools",
+        "sum": "h1:tT+OZzQ57B3lzu8qJEP7Wuw9EENlPGHJp/r5wQk2JYY=",
+        "version": "v0.54.0"
+      },
+      "before": {
+        "go_mod_sum": "h1:vg+Vrb7y5mTTtxZLTdbTK8G745wcaLcsCtgCWgQONCI=",
+        "path": "golang.org/x/tools",
+        "sum": "h1:jMAfiKuKkjb76e+fWcp/g6N9v8qK4dyzRSZVVkt+8Fg=",
+        "version": "v0.53.1-0.20261126161324-9b1bd87ef490"
+      },
+      "path": "golang.org/x/tools"
+    }
+  ],
+  "selected_module_entries": 205,
+  "source": {
+    "commit": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "license": {
+      "path": "LICENSE",
+      "sha256": "e3884b252b3bfc045e55be43a34d1e80da070bc6f804ac95bf4660e97d62ebc6",
+      "size_bytes": 1069
+    },
+    "module": "github.com/zricethezav/gitleaks/v8",
+    "omitted_symlinks": [
+      {
+        "git_blob_sha1": "fd0203d88ba52c0a69fbdb10dc1c4c8a9af947bc",
+        "path": "testdata/repos/symlinks/file_symlink/symlinked_id_ed25519",
+        "target": "../source_file/id_ed25519"
+      }
+    ],
+    "original_go_mod_blob_sha1": "a413f1db7da7392e681cdb5ac561451c07c23efe",
+    "original_go_sum_blob_sha1": "5e9b7d2871d88af6ed5f9e86372793a6a10985d7",
+    "prefix": "gitleaks-83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "provenance_url": "https://api.github.com/repos/gitleaks/gitleaks/git/trees/83d9cd684c87d95d656c1458ef04895a7f1cbd8e?recursive=1",
+    "regular_files": 450,
+    "sha256": "6b2638a733b85619dc80bdf28e84e4fed7e526a761ab5c148fbf67695aea2115",
+    "size_bytes": 306247,
+    "url": "https://codeload.github.com/gitleaks/gitleaks/tar.gz/83d9cd684c87d95d656c1458ef04895a7f1cbd8e",
+    "version": "8.30.1"
+  },
+  "source_catalog_before_sha256": "d20268713ed1e365c87cd0f00622262a2a6a7281fa298c1a3859e2a7d8a35838",
+  "status": "resolution_complete",
+  "toolchain": {
+    "prefix": "go",
+    "provenance_url": "https://go.dev/dl/?mode=json&include=all",
+    "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840",
+    "size_bytes": 70680823,
+    "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
+    "version": "go1.27.4"
+  },
+  "transport": {
+    "GOPROXY": "https://proxy.golang.org",
+    "GOSUMDB": "sum.golang.org",
+    "GOTOOLCHAIN": "local",
+    "GOVCS": "*:off",
+    "ca_bundle_sha256": "1cb1a36410848165e3c37309280d5a95e54c0c682f290e076024d84c28662e6c",
+    "proxy_credentials": false,
+    "proxy_host": "127.0.0.1",
+    "proxy_scheme": "http",
+    "scope": "Online resolution only; the existing local HTTP CONNECT proxy and trusted CA were added to the helper allowlist in a scratch wrapper. Native checksum verification remained enabled. Production helper bytes were unchanged."
+  },
+  "upstream_comparison": {
+    "base_commit": "7640f1e0f9bfb5400d6448047c492fda17cdb0d8",
+    "commits": [
+      {
+        "sha": "b1bff2ab1152eb719b55a827300a0168c19ff74c",
+        "title": "go.mod: update golang.org/x dependencies"
+      },
+      {
+        "sha": "2c960c75c82f25537b0860df4051cf7ac2d62d73",
+        "title": "collection/heap: a new Heap API"
+      },
+      {
+        "sha": "c46b427933ef33627b9012a5f4eaceb862d9a63b",
+        "title": "apidiff: fix stack overflow on self-referential constraint"
+      }
+    ],
+    "comparison_url": "https://github.com/golang/exp/compare/7640f1e0f9bf...c46b427933ef",
+    "files": [
+      {
+        "additions": 9,
+        "deletions": 0,
+        "filename": "apidiff/correspondence.go",
+        "status": "modified"
+      },
+      {
+        "additions": 29,
+        "deletions": 0,
+        "filename": "apidiff/testdata/generics.go",
+        "status": "modified"
+      },
+      {
+        "additions": 2,
+        "deletions": 14,
+        "filename": "collection/hashed/map.go",
+        "status": "modified"
+      },
+      {
+        "additions": 198,
+        "deletions": 0,
+        "filename": "collection/heap/benchmark_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 287,
+        "deletions": 0,
+        "filename": "collection/heap/dafny/spec.dfy",
+        "status": "added"
+      },
+      {
+        "additions": 138,
+        "deletions": 0,
+        "filename": "collection/heap/dafny/spec_test.dfy",
+        "status": "added"
+      },
+      {
+        "additions": 43,
+        "deletions": 0,
+        "filename": "collection/heap/dafny/verify.sh",
+        "status": "added"
+      },
+      {
+        "additions": 63,
+        "deletions": 0,
+        "filename": "collection/heap/example_pq_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 220,
+        "deletions": 0,
+        "filename": "collection/heap/example_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 75,
+        "deletions": 0,
+        "filename": "collection/heap/grafana_minheap_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 276,
+        "deletions": 0,
+        "filename": "collection/heap/heap.go",
+        "status": "added"
+      },
+      {
+        "additions": 704,
+        "deletions": 0,
+        "filename": "collection/heap/heap_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 156,
+        "deletions": 0,
+        "filename": "collection/heap/int_heap_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 263,
+        "deletions": 0,
+        "filename": "collection/heap/lean/Spec.lean",
+        "status": "added"
+      },
+      {
+        "additions": 164,
+        "deletions": 0,
+        "filename": "collection/heap/lean/SpecTest.lean",
+        "status": "added"
+      },
+      {
+        "additions": 6,
+        "deletions": 0,
+        "filename": "collection/heap/lean/lake-manifest.json",
+        "status": "added"
+      },
+      {
+        "additions": 6,
+        "deletions": 0,
+        "filename": "collection/heap/lean/lakefile.toml",
+        "status": "added"
+      },
+      {
+        "additions": 1,
+        "deletions": 0,
+        "filename": "collection/heap/lean/lean-toolchain",
+        "status": "added"
+      },
+      {
+        "additions": 34,
+        "deletions": 0,
+        "filename": "collection/heap/lean/verify.sh",
+        "status": "added"
+      },
+      {
+        "additions": 157,
+        "deletions": 0,
+        "filename": "collection/heap/ordered_heap_test.go",
+        "status": "added"
+      },
+      {
+        "additions": 1,
+        "deletions": 1,
+        "filename": "event/go.mod",
+        "status": "modified"
+      },
+      {
+        "additions": 2,
+        "deletions": 2,
+        "filename": "event/go.sum",
+        "status": "modified"
+      },
+      {
+        "additions": 2,
+        "deletions": 2,
+        "filename": "go.mod",
+        "status": "modified"
+      },
+      {
+        "additions": 4,
+        "deletions": 4,
+        "filename": "go.sum",
+        "status": "modified"
+      },
+      {
+        "additions": 1,
+        "deletions": 1,
+        "filename": "jsonrpc2/go.mod",
+        "status": "modified"
+      },
+      {
+        "additions": 2,
+        "deletions": 2,
+        "filename": "jsonrpc2/go.sum",
+        "status": "modified"
+      },
+      {
+        "additions": 3,
+        "deletions": 3,
+        "filename": "shiny/go.mod",
+        "status": "modified"
+      },
+      {
+        "additions": 6,
+        "deletions": 6,
+        "filename": "shiny/go.sum",
+        "status": "modified"
+      },
+      {
+        "additions": 1,
+        "deletions": 1,
+        "filename": "slog/benchmarks/zap_benchmarks/go.mod",
+        "status": "modified"
+      },
+      {
+        "additions": 2,
+        "deletions": 2,
+        "filename": "slog/benchmarks/zerolog_benchmarks/go.mod",
+        "status": "modified"
+      },
+      {
+        "additions": 2,
+        "deletions": 2,
+        "filename": "slog/benchmarks/zerolog_benchmarks/go.sum",
+        "status": "modified"
+      }
+    ],
+    "head_commit": "c46b427933ef33627b9012a5f4eaceb862d9a63b",
+    "status": "ahead",
+    "total_commits": 3
+  }
+}

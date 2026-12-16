@@ -2,6 +2,10 @@
 
 Status: **central source received; bounded hosted image controls passed; residual vulnerability, isolated runner and consumer qualification open**.
 
+Current Go dependency preparation: [#446 verified native resolution and hosted build](go-446-candidate-20261216.md).
+The exact generated inputs are bound for preparation; current promotion and
+receiving checks remain required. Existing operational gates remain open.
+
 Current Dictate preparation source review: [G2 preparation — 15 December 2026](workbench-dictation-g2-review-20261215.md). Combined receiving source 381abc2 includes the actual received keyboard correction. Its fresh strict scan covers 133 targets and 20 reviewed local flows; the browser summary moves to lines 219–222 with unchanged span bytes. Prior 27e package evidence keeps its original source identity. Central and consumer qualification remain pending. Engineering closure and G2 remain open.
 
 Current bounded Dictate follow-up: [Actions qualification source review — 15 December 2026](workbench-dictation-actions-review-20261215.md). Retains the received beta review and adds one explicitly local readiness flow; final source and receiving identities remain required.
