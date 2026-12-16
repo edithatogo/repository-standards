@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Central estate-wide PR auto-merge, rebase, and thread-resolution script."""
+
 import json
 import os
+import posixpath
 import re
 import sys
 import urllib.error
 import urllib.request
+
+from pr_automerge_guard import evaluate_pull_request
 
 API = "https://api.github.com"
 GRAPHQL = "https://api.github.com/graphql"
@@ -53,9 +57,23 @@ def list_public_repos(token, owner):
     return repos
 
 
-def dep_key(title):
-    m = re.match(r"^(?:build\(deps[^)]*\)|chore\(deps[^)]*\)):\s*bump\s+([^\s]+)", title, re.I)
-    return m.group(1).lower() if m else None
+def dep_update_info(pr):
+    title = pr.get("title", "")
+    m = re.match(
+        r"^(?:build\(deps[^)]*\)|chore\(deps[^)]*\)):\s*bump\s+([^\s]+)(?:\s+from\s+[^\s]+)?\s+to\s+([^\s]+)",
+        title,
+        re.I,
+    )
+    if not m:
+        return None
+    base_ref = pr.get("baseRefName")
+    file_nodes = (pr.get("files") or {}).get("nodes") or []
+    if not base_ref or not file_nodes:
+        return None
+    dirs = tuple(sorted({posixpath.dirname(f["path"]) for f in file_nodes if f.get("path")}))
+    if not dirs:
+        return None
+    return (m.group(1).lower(), base_ref, dirs), m.group(2)
 
 
 def process_repo(token, owner, repo, apply_mode, stats):
@@ -74,15 +92,26 @@ def process_repo(token, owner, repo, apply_mode, stats):
           nodes {
             id
             number
+            state
             title
             isDraft
+            isCrossRepository
+            baseRefName
             mergeable
             mergeStateStatus
             headRefOid
-            autoMergeRequest { enabledAt }
+            autoMergeRequest { enabledAt mergeMethod }
             author { login }
+            labels(first: 50) {
+              pageInfo { hasNextPage }
+              nodes { name }
+            }
+            files(first: 20) {
+              nodes { path }
+            }
             comments(last: 3) { nodes { body author { login } } }
-            reviewThreads(first: 30) {
+            reviewThreads(first: 100) {
+              pageInfo { hasNextPage }
               nodes {
                 id
                 isResolved
@@ -99,19 +128,25 @@ def process_repo(token, owner, repo, apply_mode, stats):
     if not prs:
         return
 
-    # 1. Close superseded dependency PRs (never close by age)
+    # 1. Close superseded dependency PRs (matching dependency, base branch, and manifest directory scope)
     by_dep = {}
     for pr in prs:
         author = (pr.get("author") or {}).get("login", "")
-        key = dep_key(pr["title"])
-        if key and author in TRUSTED_BOTS:
-            by_dep.setdefault(key, []).append(pr)
+        if author not in TRUSTED_BOTS:
+            continue
+        info = dep_update_info(pr)
+        if info:
+            scope_key, target_ver = info
+            by_dep.setdefault(scope_key, []).append((pr, target_ver))
     superseded_ids = set()
-    for key, group in by_dep.items():
+    for group in by_dep.values():
         if len(group) > 1:
-            group.sort(key=lambda p: p["number"], reverse=True)
-            newest = group[0]["number"]
-            for old_pr in group[1:]:
+            group.sort(key=lambda item: item[0]["number"], reverse=True)
+            newest_pr, newest_ver = group[0]
+            newest = newest_pr["number"]
+            for old_pr, old_ver in group[1:]:
+                if not newest_ver or not old_ver:
+                    continue
                 superseded_ids.add(old_pr["number"])
                 if apply_mode:
                     gh_request(
@@ -161,52 +196,50 @@ def process_repo(token, owner, repo, apply_mode, stats):
                         print(f"[dry-run] Would resolve outdated bot thread on {owner}/{name}#{num}")
 
         # 4. Auto-approve trusted/own PRs and enable auto-merge or merge if clean
-        if author == owner or author in TRUSTED_BOTS:
-            if apply_mode:
+        if name == "repository-standards" or author == owner:
+            decision, _ = evaluate_pull_request(pr, expected_owner=owner)
+            if not decision["eligible"]:
+                continue
+        elif author in TRUSTED_BOTS:
+            unresolved = any(not t["isResolved"] for t in pr["reviewThreads"]["nodes"])
+            if pr.get("isCrossRepository") is not False or unresolved:
+                continue
+        else:
+            continue
+
+        if apply_mode:
+            try:
+                gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE"})
+                stats["approved"] += 1
+            except RuntimeError:
+                pass  # Own PR or already approved
+            if not pr["autoMergeRequest"] and pr["mergeable"] == "MERGEABLE":
                 try:
-                    gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE"})
-                    stats["approved"] += 1
+                    gql(
+                        token,
+                        "mutation($id: ID!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) { pullRequest { id } } }",
+                        {"id": pr["id"]},
+                    )
+                    stats["auto_merge_enabled_prs"] += 1
                 except RuntimeError:
-                    pass  # Own PR or already approved
-                if not pr["autoMergeRequest"] and pr["mergeable"] == "MERGEABLE":
-                    try:
-                        gql(
-                            token,
-                            "mutation($id: ID!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) { pullRequest { id } } }",
-                            {"id": pr["id"]},
-                        )
-                        stats["auto_merge_enabled_prs"] += 1
-                    except RuntimeError:
-                        pass
-                if pr["mergeable"] == "MERGEABLE" and pr["mergeStateStatus"] == "CLEAN":
-                    try:
-                        gh_request(
-                            f"{API}/repos/{owner}/{name}/pulls/{num}/merge",
-                            token,
-                            method="PUT",
-                            payload={"merge_method": "squash", "sha": pr["headRefOid"]},
-                        )
-                        stats["merged"] += 1
-                    except RuntimeError:
-                        pass
-            else:
-                print(f"[dry-run] Would evaluate approve/auto-merge/merge for {owner}/{name}#{num} ({pr['mergeStateStatus']})")
+                    pass
+            if pr["mergeable"] == "MERGEABLE" and pr["mergeStateStatus"] == "CLEAN":
+                try:
+                    gh_request(
+                        f"{API}/repos/{owner}/{name}/pulls/{num}/merge",
+                        token,
+                        method="PUT",
+                        payload={"merge_method": "squash", "sha": pr["headRefOid"]},
+                    )
+                    stats["merged"] += 1
+                except RuntimeError:
+                    pass
+        else:
+            print(f"[dry-run] Would evaluate approve/auto-merge/merge for {owner}/{name}#{num} ({pr['mergeStateStatus']})")
 
 
 def rollout_callers(token, owner, repos, apply_mode, stats):
     caller_path = ".github/workflows/reconcile-prs.yml"
-    caller_content = (
-        "name: Reconcile PRs\n"
-        "on:\n"
-        "  pull_request:\n"
-        "  schedule:\n"
-        "    - cron: '19 */6 * * *'\n"
-        "jobs:\n"
-        "  reconcile:\n"
-        "    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@main\n"
-    )
-    import base64
-    encoded = base64.b64encode(caller_content.encode("utf-8")).decode("ascii")
     for repo in repos:
         name = repo["name"]
         if name == "repository-standards":
