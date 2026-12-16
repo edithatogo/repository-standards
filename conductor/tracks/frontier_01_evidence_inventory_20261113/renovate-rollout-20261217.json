@@ -3,7 +3,7 @@
   "public_only": true,
   "client_date": "2026-12-17",
   "timezone": "Australia/Brisbane",
-  "built_at_utc": "2026-12-16T22:57:34Z",
+  "built_at_utc": "2026-12-16T23:13:23Z",
   "issue": {
     "url": "https://github.com/edithatogo/repository-standards/issues/2",
     "disposition": "keep_open"
@@ -62,6 +62,17 @@
       "url": "https://docs.renovatebot.com/mend-hosted/hosted-apps-config/",
       "source": "Primary documentation freshly read by root",
       "observed_on": "2026-12-17"
+    },
+    "mend_account_overview": {
+      "url": "https://developer.mend.io/github/edithatogo",
+      "source": "Root integrator authenticated account-overview observation",
+      "observed_at_utc_approx": "2026-12-16T23:07:00Z",
+      "scope": "Actual account defaults and displayed count; incomplete five-page/250-row pagination is not a complete new estate census."
+    },
+    "node_receiving": {
+      "repository": "edithatogo/template-solo-node",
+      "blob_sha": "f3b6870d40b46f8f92b7f4a92283ba93a013c153",
+      "url": "https://api.github.com/repos/edithatogo/template-solo-node/git/blobs/f3b6870d40b46f8f92b7f4a92283ba93a013c153"
     }
   },
   "scope": "Dated, public-only issue #2 reconciliation with private aggregate counts. All repositories installation authorization, an actual Community (Free) plan and its published limits are recorded; unobserved effective overrides, estate-wide execution/coverage and F01 acceptance are not claimed.",
@@ -70,7 +81,8 @@
     "uniform_endpoint_capture_timestamps_available": false,
     "inventory_artifact_built_at_utc": "2026-12-16T21:51:31.384Z",
     "migration_artifact_compilation_marker": "2026-12-16 21:51:46 UTC",
-    "rule": "Compilation timestamps and later reads are not a new atomic census, dashboard execution or evidence-TTL refresh. Immutable heads and provider updated_at timestamps retain their own meaning."
+    "rule": "Compilation timestamps and later reads are not a new atomic census, dashboard execution or evidence-TTL refresh. Immutable heads and provider updated_at timestamps retain their own meaning.",
+    "account_receipt_precedence": "Earlier source-bound receiving receipts retain their capture-time account-scope/entitlement holds. The later account_observation and phase_a_acceptance supersede only those account components; no older receipt is silently rewritten as fresh evidence."
   },
   "counts": {
     "census": {
@@ -195,11 +207,11 @@
         "portal_timestamp_utc": "2026-12-16T22:16:41Z"
       }
     ],
-    "account_overview_and_global_plan_limits": "Account overview UI not observed before browser/executor went offline; official Community limits are recorded. A redundant billing UI is not an added acceptance requirement.",
+    "account_overview_and_global_plan_limits": "The signed-in account overview subsequently confirmed Community (Free), default Interactive mode, reported version 45.36.0 and 283 repositories. Published limits remain recorded; per-repository overrides and coverage are not exhaustively verified.",
     "published_offering_source": "https://docs.renovatebot.com/mend-hosted/overview/",
     "authentication_request_currently_needed": false,
     "spend_settings_permissions_or_credential_change": false,
-    "scope": "Actual All repositories authorization is verified for the owned account. Actual Community (Free) use, Interactive mode, reported version and DONE jobs are observed for Citeweft; published Community repository and resource limits are recorded. Other effective repository or organization overrides, every repository's first run and manager coverage, private-repository execution, and estate acceptance remain outside this observation.",
+    "scope": "All repositories authorization and the actual account-level Community (Free) plan/default Interactive mode are verified. Citeweft DONE jobs are observed separately. Per-repository overrides, full first-run/manager coverage, private execution and estate acceptance remain individually qualified.",
     "published_community_limits": {
       "source": "mend_community_terms",
       "public_repositories": "unlimited",
@@ -221,10 +233,29 @@
       "interactive_requires": "Repository or organization setting",
       "actual_citeweft_mode": "Interactive",
       "other_effective_repository_modes": "not individually observed",
-      "global_mode_changed": false
+      "global_mode_changed": false,
+      "actual_account_default": "Interactive",
+      "scope": "Silent remains the documented initial default, but the current account's effective default is directly observed as Interactive. Individual repository overrides are not exhaustively inspected."
     },
     "published_offering_alone_establishes_actual_plan": false,
-    "actual_plan_and_published_terms_support_free_tier_evidence": true
+    "actual_plan_and_published_terms_support_free_tier_evidence": true,
+    "account_overview": {
+      "url": "https://developer.mend.io/github/edithatogo",
+      "client_date": "2026-12-17",
+      "observed_at_utc_approx": "2026-12-16T23:07:00Z",
+      "time_precision": "approximate observation window; browser portal displayed last-refreshed 23:05",
+      "account": "edithatogo",
+      "default_engine_mode": "Interactive",
+      "plan": "Community (Free)",
+      "reported_renovate_version": "45.36.0",
+      "reported_repository_count": 283,
+      "captured_pages": 5,
+      "captured_rows": 250,
+      "total_pages": 6,
+      "full_inventory_verified": false,
+      "settings_changed": false,
+      "limitation": "Renderer crashed during final pagination; account overview defaults were already directly observed. Repository overrides and coverage remain separately qualified."
+    }
   },
   "f01_boundary": {
     "source": "conductor/tracks/frontier_01_evidence_inventory_20261113/scope-readiness-20261217.md",
@@ -247,48 +278,7 @@
     "source": "Exact PR/check and receiving-head receipts from the migration audit, independently received by the integrator.",
     "scope": "Two CodeQL references updated to immutable 4.39.6 source; Dependabot retirement and complete Renovate coverage remain unaccepted."
   },
-  "pending_consumer_candidates": [
-    {
-      "repository": "edithatogo/riopa-infrastructure",
-      "number": 814,
-      "url": "https://github.com/edithatogo/riopa-infrastructure/pull/814",
-      "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
-      "base": "94341ffb505d78151026ba8ae6c693d294d14971",
-      "state": "open",
-      "merged_at": null,
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required.",
-      "prior_head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
-      "tree": "20a495f37bb14fb7976e4749cec9ef6bd07ef910",
-      "previous_observed_updated_at": "2026-12-16T21:56:23Z",
-      "corrective_validation": {
-        "source": "Integrator's exact-head native/local correction receipt during this receiving reconciliation",
-        "previous_head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
-        "previous_native_tests": {
-          "passed": 2010,
-          "failed": 4,
-          "skipped": 1,
-          "coverage_percent": 90.69
-        },
-        "previous_quality": "failed because generated project/issues.yaml was stale after R.19",
-        "repair": "Ran existing roadmap generate-issues; single generated issue-body line added.",
-        "generated_blob": "daeb7f7992575e8eac2a0c5f0f858bf2fb2c4cd7",
-        "focused_local_result": "All four previously failing tests and roadmap validation pass.",
-        "renovate_config_changed": false,
-        "new_native_checks": "pending"
-      }
-    },
-    {
-      "repository": "edithatogo/template-solo-node",
-      "number": 17,
-      "url": "https://github.com/edithatogo/template-solo-node/pull/17",
-      "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
-      "base": "15aa8c1093f8c825de0c1481ffa73569f49f64d2",
-      "state": "open",
-      "merged_at": null,
-      "updated_at": "2026-12-16T21:54:22Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
-    }
-  ],
+  "pending_consumer_candidates": [],
   "public_historical_migration_observations": [
     {
       "repository": "edithatogo/careops",
@@ -6740,7 +6730,7 @@
       "disposition": "Not a pass; no waiver. This baseline does not qualify new candidate bytes."
     },
     "riopa_extraction_guard": "Integrator reports native Minimatch negative-includePaths cases passed; revised PR 814 fixes both source-review findings.",
-    "current_candidate_full_native_ci": "Pending exact published receiving-reconciliation head; no predecessor result is promoted to a new-byte pass.",
+    "current_candidate_full_native_ci": "Pending final published observation head. No predecessor result is promoted to a new-byte pass.",
     "new_code_framework_or_tests": false,
     "focused_registry_integrity": {
       "result": "passed",
@@ -6748,10 +6738,10 @@
       "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_registry_integrity -v",
       "repair": "External consumer file references use qualified URLs; existing local-path/schema guards and whitespace checks remain unchanged.",
       "tested_head": "85cf2ce63087f219a08ead08e6c170d4f2938e3e",
-      "scope": "Passed preceding revision; root will rerun applicable qualification on this receiving reconciliation."
+      "scope": "Eight tests passed on the recorded prior exact revision; current observation bytes require renewed qualification."
     },
     "last_integrator_qualification": {
-      "head": "aa2bf16e7dbe984b91320abca723fc57cb7ffd01",
+      "head": "2e4595a0521fb1023389cfc10882711dda67b7bf",
       "focused_registry_tests": {
         "passed": 8,
         "failed": 0
@@ -6762,7 +6752,7 @@
         "conductor_coherence": 4,
         "compile_and_diff": 4
       },
-      "scope": "Preceding reviewed source; current exact-head follow-through is recorded in the PR and final checkpoint."
+      "scope": "Exact prior published head; later account and receiving observations require their own applicable qualification."
     },
     "shared_validator_alignment": {
       "status": "qualification_debt",
@@ -6775,8 +6765,8 @@
     }
   },
   "remaining_acceptance": [
-    "Complete remaining repository-specific activation and execution under the recorded Community terms. All repositories authorization alone does not prove Interactive operation or successful first runs everywhere; no current authentication or billing-UI handoff is required.",
-    "Receive the two remaining consumer PR candidates through native gates. Typst/Rust post-receiving hook extraction is observed; keep their additional manual requests and any subsequent retirement separate.",
+    "Complete repository-specific activation/execution/coverage under verified Community terms and observed account-default Interactive mode. Individual overrides and first-run/manager evidence remain bounded; no current authentication or billing-UI handoff is needed.",
+    "All seven original prerequisite/repair PRs plus Citeweft retirement are received. Finish further onboarding/configuration repairs, actual routine-lock receiving qualification and subsequent retirements without recomputing the dated estate census.",
     "Resolve onboarding/config errors and manager gaps; retain explicit manual maintenance boundaries.",
     "Disposition each Dependabot PR, prove ordered retirement including absent configs, and verify continuity.",
     "Reconcile all eligible repositories without exposing private identities.",
@@ -6829,7 +6819,49 @@
     "historical_migration_rows": 19,
     "dependabot_configurations": 66,
     "open_dependabot_prs": 377,
-    "totals_recomputed_after_receiving": false
+    "totals_recomputed_after_receiving": false,
+    "prior_pending_consumer_candidates_before_second_receiving": [
+      {
+        "repository": "edithatogo/riopa-infrastructure",
+        "number": 814,
+        "url": "https://github.com/edithatogo/riopa-infrastructure/pull/814",
+        "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+        "base": "94341ffb505d78151026ba8ae6c693d294d14971",
+        "state": "open",
+        "merged_at": null,
+        "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required.",
+        "prior_head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
+        "tree": "20a495f37bb14fb7976e4749cec9ef6bd07ef910",
+        "previous_observed_updated_at": "2026-12-16T21:56:23Z",
+        "corrective_validation": {
+          "source": "Integrator's exact-head native/local correction receipt during this receiving reconciliation",
+          "previous_head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
+          "previous_native_tests": {
+            "passed": 2010,
+            "failed": 4,
+            "skipped": 1,
+            "coverage_percent": 90.69
+          },
+          "previous_quality": "failed because generated project/issues.yaml was stale after R.19",
+          "repair": "Ran existing roadmap generate-issues; single generated issue-body line added.",
+          "generated_blob": "daeb7f7992575e8eac2a0c5f0f858bf2fb2c4cd7",
+          "focused_local_result": "All four previously failing tests and roadmap validation pass.",
+          "renovate_config_changed": false,
+          "new_native_checks": "pending"
+        }
+      },
+      {
+        "repository": "edithatogo/template-solo-node",
+        "number": 17,
+        "url": "https://github.com/edithatogo/template-solo-node/pull/17",
+        "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+        "base": "15aa8c1093f8c825de0c1481ffa73569f49f64d2",
+        "state": "open",
+        "merged_at": null,
+        "updated_at": "2026-12-16T21:54:22Z",
+        "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
+      }
+    ]
   },
   "receiving_reconciliation": {
     "citeweft": {
@@ -7223,50 +7255,7 @@
         "observer_operation": "Unchanged pull_request_target observer startup failure is separately recorded; not an instruction-defined or required receiving gate, and not claimed passing."
       }
     ],
-    "node_hold": {
-      "repository": "edithatogo/template-solo-node",
-      "pr_number": 17,
-      "candidate_sha": "c22f2b110e1d510a04afa01589fa0d2128065c36",
-      "native_checks": [
-        {
-          "id": 153852448525,
-          "name": "ci / coverage",
-          "status": "queued",
-          "conclusion": null,
-          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153852448525"
-        },
-        {
-          "id": 153852413978,
-          "name": "ci / coverage",
-          "status": "queued",
-          "conclusion": null,
-          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153852413978"
-        },
-        {
-          "id": 153835442203,
-          "name": "ci / test",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153835442203"
-        },
-        {
-          "id": 153835442003,
-          "name": "privacy-and-secrets",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227155/job/153835442003"
-        },
-        {
-          "id": 153835411987,
-          "name": "ci / test",
-          "status": "completed",
-          "conclusion": "success",
-          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153835411987"
-        }
-      ],
-      "remaining_gate": "Separate hosted coverage jobs remain queued."
-    },
-    "pending_consumer_pr_count": 2,
+    "pending_consumer_pr_count": 0,
     "observer_required_gate_verification": {
       "source": "Root integrator's fresh authenticated branches/main and rulesets reads",
       "repositories": [
@@ -7313,7 +7302,275 @@
       ],
       "outcome": "No required observer context or rule; actual instruction-defined candidate gates retained."
     },
-    "updated_at_utc": "2026-12-16 22:33:37 UTC"
+    "updated_at_utc": "2026-12-16 22:33:37 UTC",
+    "additional_receiving": {
+      "riopa_814": {
+        "repository": "edithatogo/riopa-infrastructure",
+        "pr": "https://github.com/edithatogo/riopa-infrastructure/pull/814",
+        "reviewed_head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+        "receiving_commit": "b3f119074450a6fc20031331c7eb66051cec9f52",
+        "receiving_tree": "20a495f37bb14fb7976e4749cec9ef6bd07ef910",
+        "tested_tree_identical": true,
+        "merged_at": "2026-12-16T23:02:09Z",
+        "merge_method": "squash",
+        "expected_head_enforced": true,
+        "dependabot_blob": "7bfae850b48f861581fc2b570495bbe5c202c96e",
+        "renovate_blob": "607feef623e44816a03411aefa1bf1c2a02b5218",
+        "checks": [
+          {
+            "name": "CodeQL",
+            "id": 153872752087,
+            "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/riopa-infrastructure/runs/153872752087",
+            "completed_at": "2026-12-16T22:49:02Z"
+          },
+          {
+            "name": "Dependency change review",
+            "id": 153857422600,
+            "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49920473055/job/153857422600",
+            "completed_at": "2026-12-16T22:58:53Z"
+          },
+          {
+            "name": "Tests on Python 3.14",
+            "id": 153857422519,
+            "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49920473055/job/153857422519",
+            "completed_at": "2026-12-16T22:57:57Z"
+          },
+          {
+            "name": "Quality, contracts, and packaging",
+            "id": 153857421854,
+            "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49920473055/job/153857421854",
+            "completed_at": "2026-12-16T22:31:35Z"
+          },
+          {
+            "name": "Analyze Python",
+            "id": 153857421833,
+            "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49920473041/job/153857421833",
+            "completed_at": "2026-12-16T22:49:08Z"
+          },
+          {
+            "name": "privacy-and-secrets",
+            "id": 153857421482,
+            "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49920473037/job/153857421482",
+            "completed_at": "2026-12-16T22:59:16Z"
+          }
+        ],
+        "native_tests": {
+          "python_passed": 2014,
+          "python_skipped": 1,
+          "coverage_percent": 90.71,
+          "rust_passed": 6,
+          "canonical_parity_cases": 7,
+          "job": 153857422519,
+          "run": 49920473055
+        },
+        "post_receiving_dashboard": {
+          "url": "https://github.com/edithatogo/riopa-infrastructure/issues/751",
+          "updated_at": "2026-12-16T23:04:51Z",
+          "managers": [
+            "cargo",
+            "git-submodules",
+            "github-actions",
+            "pep621"
+          ],
+          "manifest_paths": 15,
+          "live_workflows": 12,
+          "historical_snapshot_extracted": false,
+          "python_requirement": ">=3.14,<3.15",
+          "errors_reported": false
+        },
+        "routine_lock_maintenance": {
+          "requests": "Only the two specific lock-maintenance schedule overrides; major approvals and global controls unchanged",
+          "prs": [
+            {
+              "number": 815,
+              "head": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+              "path": "rust/riopa-conformance/Cargo.lock",
+              "created_at": "2026-12-16T23:07:50Z"
+            },
+            {
+              "number": 816,
+              "head": "6e456d389ce8bb1852f3282e7783a2c5daaab3d5",
+              "path": "uv.lock",
+              "created_at": "2026-12-16T23:08:18Z"
+            }
+          ],
+          "native_receiving_status": "queued at observation"
+        },
+        "retirement_accepted": false
+      },
+      "node_17": {
+        "schema_version": 1,
+        "repository": "edithatogo/template-solo-node",
+        "scope": "Received manager-coverage prerequisite; Dependabot retained",
+        "pr": "https://github.com/edithatogo/template-solo-node/pull/17",
+        "base": "15aa8c1093f8c825de0c1481ffa73569f49f64d2",
+        "tested_head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+        "receiving_commit": "c0aff02c4df62abd9589d336e87859abe6032417",
+        "received_at_utc": "2026-12-16T23:02:30Z",
+        "merge_method": "squash",
+        "expected_head_enforced": true,
+        "receiving_tree": "9cd0306d6917638a954da4cf085399389087cdf7",
+        "tested_tree_identical": true,
+        "renovate_blob": "ef87df9dc540e6fe9ea26cbc277b14029340b545",
+        "dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+        "config": {
+          "extends": [
+            "github>edithatogo/renovate-config"
+          ],
+          "dependencyDashboard": {
+            "enabled": true
+          },
+          "pre-commit": {
+            "enabled": true
+          },
+          "packageRules": [
+            {
+              "description": "Qualify external pre-commit hook updates before merging",
+              "matchManagers": [
+                "pre-commit"
+              ],
+              "automerge": false,
+              "platformAutomerge": false
+            }
+          ]
+        },
+        "native_validation": {
+          "node": "24.22.3",
+          "npm": "11.19.1",
+          "install": "npm ci succeeded;55 packages installed",
+          "test": "npm test succeeded;1 passed,0 failed",
+          "coverage": "Separate PR Codecov OIDC artifact-download and upload steps passed",
+          "local_pass_claimed": false
+        },
+        "checks": [
+          {
+            "name": "ci / coverage",
+            "id": 153852448525,
+            "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+            "conclusion": "success",
+            "completed_at": "2026-12-16T22:58:06Z",
+            "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153852448525"
+          },
+          {
+            "name": "ci / coverage",
+            "id": 153852413978,
+            "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+            "conclusion": "success",
+            "completed_at": "2026-12-16T22:29:05Z",
+            "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153852413978"
+          },
+          {
+            "name": "ci / test",
+            "id": 153835442203,
+            "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+            "conclusion": "success",
+            "completed_at": "2026-12-16T22:18:07Z",
+            "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153835442203"
+          },
+          {
+            "name": "privacy-and-secrets",
+            "id": 153835442003,
+            "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+            "conclusion": "success",
+            "completed_at": "2026-12-16T22:18:27Z",
+            "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227155/job/153835442003"
+          },
+          {
+            "name": "ci / test",
+            "id": 153835411987,
+            "head": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+            "conclusion": "success",
+            "completed_at": "2026-12-16T22:18:04Z",
+            "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153835411987"
+          }
+        ],
+        "review": {
+          "exact_head_independently_reviewed": true,
+          "outstanding_reviews": [],
+          "inline_comments": [],
+          "requested_reviewers": []
+        },
+        "dashboard": {
+          "url": "https://github.com/edithatogo/template-solo-node/issues/1",
+          "updated_at": "2026-12-16T23:05:39Z",
+          "precommit_detected": true,
+          "hooks": {
+            "gitleaks/gitleaks": "v8.30.1",
+            "pre-commit/mirrors-eslint": "v10.8.0",
+            "pre-commit/pre-commit-hooks": "v6.0.0"
+          },
+          "warning_sections": [],
+          "manual_run_requested": false
+        },
+        "limits": {
+          "dependabot_retirement_claimed": false,
+          "estate_acceptance_claimed": false,
+          "settings_permissions_credentials_or_spend_changed": false
+        }
+      }
+    },
+    "node_hold_history": {
+      "repository": "edithatogo/template-solo-node",
+      "pr_number": 17,
+      "candidate_sha": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+      "native_checks": [
+        {
+          "id": 153852448525,
+          "name": "ci / coverage",
+          "status": "queued",
+          "conclusion": null,
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153852448525"
+        },
+        {
+          "id": 153852413978,
+          "name": "ci / coverage",
+          "status": "queued",
+          "conclusion": null,
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153852413978"
+        },
+        {
+          "id": 153835442203,
+          "name": "ci / test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153835442203"
+        },
+        {
+          "id": 153835442003,
+          "name": "privacy-and-secrets",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227155/job/153835442003"
+        },
+        {
+          "id": 153835411987,
+          "name": "ci / test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153835411987"
+        }
+      ],
+      "remaining_gate": "Separate hosted coverage jobs remain queued."
+    },
+    "pending_consumer_scope": "The two originally pending prerequisites are now received. Additional onboarding/configuration and retirement candidates are tracked separately; this is not an estate completion count."
   },
   "account_observation_history": [
     {
@@ -7329,6 +7586,74 @@
         "spend_or_credential_change": false
       },
       "reason": "Later authenticated UI reads resolved the installation-scope inspection boundary and observed an actual free plan for Citeweft."
+    },
+    {
+      "source": "renovate_account_ui",
+      "observed_at_utc_approx": "2026-12-16 22:41 UTC",
+      "renovate_app_installed": "verified active",
+      "owner": "edithatogo",
+      "installation_id": 115207811,
+      "repository_selection": {
+        "status": "verified",
+        "value": "All repositories",
+        "covers": "All current and future repositories owned by edithatogo; the UI also notes public read-only access.",
+        "save_button": "disabled",
+        "settings_changed": false
+      },
+      "actual_mend_free_plan": {
+        "status": "observed in the logged-in Citeweft portal",
+        "repository": "edithatogo/citeweft",
+        "plan": "Community (Free)",
+        "mode": "Interactive",
+        "reported_renovate_version": "45.36.0"
+      },
+      "installed_app_description": {
+        "public_and_private_repositories": "free",
+        "paid_plan_required": false,
+        "scope": "Observed installed-app description; not an independent account-wide limits/billing audit."
+      },
+      "provider_jobs": [
+        {
+          "id": "48dcd13b-724f-4c53-86d8-472d3eaabd52",
+          "status": "DONE",
+          "portal_timestamp_utc": "2026-12-16T22:19:40Z"
+        },
+        {
+          "id": "327d2fd0-4eb6-48db-8bc8-610c79952ca5",
+          "status": "DONE",
+          "portal_timestamp_utc": "2026-12-16T22:16:41Z"
+        }
+      ],
+      "account_overview_and_global_plan_limits": "Account overview UI not observed before browser/executor went offline; official Community limits are recorded. A redundant billing UI is not an added acceptance requirement.",
+      "published_offering_source": "https://docs.renovatebot.com/mend-hosted/overview/",
+      "authentication_request_currently_needed": false,
+      "spend_settings_permissions_or_credential_change": false,
+      "scope": "Actual All repositories authorization is verified for the owned account. Actual Community (Free) use, Interactive mode, reported version and DONE jobs are observed for Citeweft; published Community repository and resource limits are recorded. Other effective repository or organization overrides, every repository's first run and manager coverage, private-repository execution, and estate acceptance remain outside this observation.",
+      "published_community_limits": {
+        "source": "mend_community_terms",
+        "public_repositories": "unlimited",
+        "private_repositories": "unlimited",
+        "concurrent_jobs_per_org": 1,
+        "active_repository_schedule_hours": 4,
+        "vcpus": 1,
+        "memory_gb": 3,
+        "disk_gb": 15,
+        "job_timeout_minutes": 30
+      },
+      "community_plan_terms_verified": true,
+      "all_repository_or_org_overrides_inspected": false,
+      "mode_defaults": {
+        "source": "mend_hosted_app_defaults",
+        "all_repositories_default_mode": "Silent",
+        "dryRun": "lookup",
+        "forkProcessing": "disabled",
+        "interactive_requires": "Repository or organization setting",
+        "actual_citeweft_mode": "Interactive",
+        "other_effective_repository_modes": "not individually observed",
+        "global_mode_changed": false
+      },
+      "published_offering_alone_establishes_actual_plan": false,
+      "actual_plan_and_published_terms_support_free_tier_evidence": true
     }
   ],
   "phase_a_acceptance": {
@@ -7341,9 +7666,10 @@
       "status": "satisfied_for_observed_community_plan_with_published_terms",
       "sources": [
         "renovate_account_ui",
-        "mend_community_terms"
+        "mend_community_terms",
+        "mend_account_overview"
       ],
-      "scope": "Actual logged-in Community (Free) plan plus official unlimited public/private Community terms and resource limits; no added billing UI criterion."
+      "scope": "Actual Community (Free) plan directly observed on the account overview and Citeweft portal; official unlimited public/private terms and resource limits recorded."
     },
     "applicable_account_wide_limits": {
       "status": "published_community_limits_recorded",
@@ -7362,7 +7688,7 @@
     },
     "repository_first_runs_managers_and_errors": {
       "status": "partial_repository_specific",
-      "scope": "Citeweft replacement and the recorded DONE jobs are verified, including actual Interactive mode. All repositories authorization defaults to Silent lookup; Interactive operation requires a repository or organization setting. Remaining repositories require their own activation, first-run and manager-coverage evidence."
+      "scope": "The actual account default is Interactive, superseding the earlier unobserved default. Citeweft's ordered retirement is verified. Other repositories still require their specific successful execution, manager/error and ordered-retirement evidence; individual overrides were not exhaustively inspected."
     },
     "authentication_handoff": {
       "status": "not_currently_required",

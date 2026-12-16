@@ -91,6 +91,10 @@ identity, private aggregate boundaries and capture-time limitations.
   terms and resource, concurrency and schedule limits; the unavailable overview
   UI adds no billing requirement. Other repositories' effective activation and
   successful execution remain within the existing provider-qualification gates.
+- [x] Subsequently observe the account overview itself: Community (Free),
+  default Interactive mode, reported version 45.36.0 and 283 repositories.
+  Incomplete five-page pagination is not a new complete estate census;
+  individual repository overrides and manager qualification remain separate.
 - [x] Verify Citeweft #43's ordered migration, identical tested/received tree,
   subsequent provider extraction and individual replacement-PR dispositions;
   promote only its repository-specific status and retain the earlier capture.
@@ -99,9 +103,12 @@ identity, private aggregate boundaries and capture-time limitations.
 - [x] Receive Arxiv #13 and Latex #12 after their actual native and visual
   requirements pass; retain the unchanged observer startup failures as separate
   operational nonacceptance and keep Dependabot configured.
-- [ ] Receive the two remaining consumer PR candidates through native gates,
-  including Riopa's generated issue-body correction, and verify applicable
-  provider behavior before any further updater retirement.
+- [x] Receive Riopa #814 and Node #17 after all six and five native checks,
+  respectively, and verify their identical receiving trees. Observe Riopa's
+  live extraction guards and Node's three external hooks after receipt.
+- [ ] Complete Riopa routine-lock #815/#816 and further onboarding/configuration
+  repairs through their own native gates; prove applicable provider behavior
+  before any further updater retirement.
 - [ ] Resolve all relevant onboarding/configuration errors, manager gaps and
   existing Dependabot PR dispositions; preserve intentional manual pin ownership.
   Qualify shared validator 44.166.0 against observed hosted 45.36.0 behavior;

@@ -3,7 +3,7 @@
 **Keep [issue #2](https://github.com/edithatogo/repository-standards/issues/2) open.**
 This work package reconciles the authenticated connector-visible population,
 records public migration holds and receiving advances. Citeweft's replacement is
-verified; Typst, Rust, Arxiv and Latex prerequisites are received.
+verified; all five template prerequisites and Riopa's two prerequisite PRs are received.
 It records All repositories authorization, Citeweft's observed Community (Free)
 plan and the published Community limits. Estate-wide execution and dependency-update
 coverage are not established. The owning F01 track remains open.
@@ -69,15 +69,19 @@ free and no paid plan is required. The observed Community (Free) label and the
 [official Community terms](https://docs.renovatebot.com/mend-hosted/overview/)
 support free use of unlimited public and private repositories. Published limits
 are one concurrent job per organization, a four-hour active-repository schedule,
-one vCPU, 3 GB RAM, 15 GB disk and a 30-minute job timeout. The account overview
-UI was not observed before the browser/executor went offline; this read boundary
-does not add a redundant billing-UI acceptance requirement.
+one vCPU, 3 GB RAM, 15 GB disk and a 30-minute job timeout. A later authenticated
+[account overview](https://developer.mend.io/github/edithatogo), observed at
+approximately `23:07Z`, directly confirmed **Community (Free)**, **Interactive**
+as the account default, reported version **45.36.0** and **283 repositories**.
+Five pages containing 250 rows were read before a browser renderer failure;
+that incomplete pagination is not a new complete estate census.
 
 The [hosted-app configuration documentation](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/)
 says an All repositories installation defaults to **Silent** mode
 (`dryRun=lookup`), with fork processing disabled. Interactive operation requires
-a repository or organization setting. Citeweft's actual Interactive mode is
-observed; other effective repository modes or overrides were not individually
+a repository or organization setting. The actual account default is now observed
+as Interactive, superseding the earlier unobserved default; Citeweft's actual mode
+is also Interactive. Individual repository overrides were not exhaustively
 verified. Authorization and published plan terms do not establish private
 repository execution or successful operation throughout the estate.
 No spending, permissions, settings, global mode or credentials were changed.
@@ -89,9 +93,13 @@ not a current blocker or a reason to request user authentication.
 | Phase A condition | Current bounded disposition |
 | --- | --- |
 | Renovate authorization scope | Verified active installation with All repositories selected for the owned account. |
-| Actual free-provider use | Community (Free) observed in the signed-in Citeweft portal, with official unlimited public/private Community terms recorded. |
+| Actual free-provider use | Community (Free) observed on the account overview and in Citeweft's portal, with official unlimited public/private Community terms recorded. |
 | Applicable published plan limits | Recorded resource, concurrency and schedule limits; effective repository or organization overrides were not exhaustively inspected. |
-| Repository activation, first runs, managers and errors | Remain repository-specific. All repositories defaults to Silent lookup; actual Citeweft Interactive operation does not complete the rest of the eligible estate. |
+| Repository activation, first runs, managers and errors | The account default is verified as Interactive. Individual repository overrides, successful execution, manager coverage and errors remain repository-specific. |
+
+Earlier immutable receiving receipts retain account holds as they stood at their
+capture. The current account observation supersedes only those account components;
+it does not refresh their other evidence or accept an estate-wide migration.
 
 The existing [F01 scope receipt](scope-readiness-20261217.md) remains separate.
 [Run 49895769882](https://github.com/edithatogo/repository-standards/actions/runs/49895769882)
@@ -129,7 +137,7 @@ are supported by the exact heads, source files, dashboard dates and PR IDs in th
 | nhra_game | Onboarding #31 only; first successful provider execution, coverage and ten bot PR dispositions remain. |
 | nztaxmicrosim | Config is absent; removal preceded the observed dashboard. Canonical-preset adoption and unversioned/optional-manager coverage remain. |
 | rac-conformance | Onboarding #190 only; actual execution, coverage and Dependabot #187 disposition remain. |
-| riopa-infrastructure | #813 received; prerequisite #814 and subsequent runtime/history/lock-maintenance evidence remain. Dependabot is retained. |
+| riopa-infrastructure | #813 and #814 received; subsequent extraction verifies runtime/history guards. Routine lock-maintenance #815/#816 still require receiving qualification. Dependabot is retained. |
 | vop_poc_nz | Onboarding #77 only; actual execution, coverage and 13 bot PR dispositions remain. |
 | aegisworkbench | Config sets version-PR limit zero and retains security updates; hash-locked/optional-manager qualification remains. |
 
@@ -199,12 +207,29 @@ provider extraction remains to be recorded for these two new receptions.
 
 The 19-row historical cohort, 66 configurations and 377-PR total remain the
 earlier dated capture; these later receiving deltas are not a new estate sweep.
-Two consumer PR candidates remain open:
+The two previously pending consumer prerequisites subsequently received:
 
-| Pending candidate | Exact head | Remaining receipt |
+| Received prerequisite | Tested head / receiving commit | Remaining qualification |
 | --- | --- | --- |
-| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `47b92e5e2c7e53a2f06037465c725c6cf4440c28` | Native receiving gates and applicable hosted provider qualification. |
-| [template-solo-node #17](https://github.com/edithatogo/template-solo-node/pull/17) | `c22f2b110e1d510a04afa01589fa0d2128065c36` | Native receiving gates and applicable hosted provider qualification. |
+| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `47b92e5e2c7e53a2f06037465c725c6cf4440c28` / `b3f119074450a6fc20031331c7eb66051cec9f52` | Routine lock-maintenance receipt and ordered retirement. |
+| [template-solo-node #17](https://github.com/edithatogo/template-solo-node/pull/17) | `c22f2b110e1d510a04afa01589fa0d2128065c36` / `c0aff02c4df62abd9589d336e87859abe6032417` | Remaining retirement qualification; Dependabot remains present. |
+
+Riopa received at `23:02:09Z` after all six native checks passed. Its tested and
+received tree is `20a495f37bb14fb7976e4749cec9ef6bd07ef910`; the native test log
+records **2,014 Python tests passed, one skipped, 90.71% coverage**, six Rust tests
+and seven canonical-parity cases. The dashboard updated at `23:04:51Z` detects
+15 live manifests across four managers, omits the historical snapshot and retains
+Python `>=3.14,<3.15`. Two specifically requested routine-lock branches produced
+[#815](https://github.com/edithatogo/riopa-infrastructure/pull/815) for Cargo and
+[#816](https://github.com/edithatogo/riopa-infrastructure/pull/816) for UV; their
+new native gates were queued at observation. Major approvals were untouched.
+
+Node received at `23:02:30Z` after all five candidate checks passed, including
+the separate PR Codecov OIDC job that completed at `22:58:06Z`. Its identical
+tree is `9cd0306d6917638a954da4cf085399389087cdf7`. Dashboard #1 updated at
+`23:05:39Z` detects all three external hooks without reported warnings. The
+[receiving receipt](https://api.github.com/repos/edithatogo/template-solo-node/git/blobs/f3b6870d40b46f8f92b7f4a92283ba93a013c153)
+retains tool versions, native checks, source blobs and the unchanged Dependabot blob.
 
 Riopa #814 preserves Python 3.14, enables reviewed routine lock maintenance and
 excludes the immutable historical subtree at extraction while preserving inherited
@@ -217,13 +242,15 @@ failures and the quality failure arose from stale generated `project/issues.yaml
 after R.19. The existing generator added one issue-body line, blob
 `daeb7f7992575e8eac2a0c5f0f858bf2fb2c4cd7`. Those four tests and roadmap
 validation now pass locally. Current head `47b92e5e2c7e53a2f06037465c725c6cf4440c28`
-contains that correction without a Renovate configuration change; new native
-gates and actual hosted behavior remain pending.
+contains that correction without a Renovate configuration change. The later
+passing native results and post-receiving extraction above supersede that pending
+state; routine-lock receiving evidence and ordered retirement remain separate.
 
 The five template prerequisite changes enable external pre-commit hook maintenance with
 automatic merging disabled. Latex corrects only an invalid version comment at an
 unchanged SHA; Rust retains its SHA and qualifies shared-workflow proposals
-without automatic merging. Typst, Rust, Arxiv and Latex are received; Node remains open. All five retain Dependabot. Pending or unstarted
+without automatic merging. All five prerequisites are received and all five
+retain Dependabot. Pending or unstarted
 native checks do not count as passes.
 
 ### Observed workflow startup holds
@@ -269,9 +296,11 @@ The integrator's local full suite reported **3,284 cases, two failures, one erro
 and 70 skips**, with the failures attributed to an `AF_UNIX` `PermissionError` in
 the execution environment. This is not a passing result or a waiver, and does
 not qualify the new candidate bytes. After correcting ambiguous external file references and changed-line endings,
-all eight focused registry-integrity tests passed at preceding head `85cf2ce`,
-including schema and local reference validation. They must be rerun for these
-receiving-reconciliation bytes. Exact published-head central native and hosted checks
+all eight focused registry-integrity tests passed at published head
+`2e4595a0521fb1023389cfc10882711dda67b7bf`, including schema and local reference
+validation. Its changed-file preflight also passed: 17 blob/integrity, four
+Conductor-coherence and four compile/diff checks. The later account/receiving
+observation bytes require their own applicable qualification. Exact published-head central native and hosted checks
 remain required. No new framework or tests are introduced for
 these observation records.
 
