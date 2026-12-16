@@ -11,12 +11,13 @@ import tempfile
 import unittest
 import urllib.error
 from contextlib import redirect_stdout
+from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from merge_conflict_controller import ControllerError, empty_state, normalize, operation_key, reconcile, validate_state
-from merge_conflict_github import (API, CENTRAL, MAX_RESPONSE, QueueStore, TransportError,
+from merge_conflict_github import (API, CENTRAL, MAX_RESPONSE, MutationResponseError, QueueStore, TransportError,
     _connection, canonical, decode, discover, main, observe)
 from test_merge_conflict_controller import POLICY, fixture
 
@@ -758,6 +759,92 @@ class QueueTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
+    def test_mutation_error_keeps_only_one_bounded_native_request_id(self):
+        native_id = '1C73:26D4:E2E500:1EF78F4:62EC2479'
+        cases = [([native_id], native_id), ([native_id.lower()], native_id.lower()),
+                 ([], None), ([''], None), (['private-secret'], None),
+                 ([native_id + '\r\nprivate-secret'], None), ([native_id + ' '], None),
+                 ([native_id, native_id], None), (['A' * 17 + ':B:C:D:E'], None),
+                 ([':'.join(['A' * 16] * 5)], ':'.join(['A' * 16] * 5)),
+                 ([':'.join(['A' * 16] * 6)], None), ([123], None)]
+        for request_ids, expected in cases:
+            with self.subTest(request_id_count=len(request_ids), accepted=expected is not None):
+                response = io.BytesIO(b'{"errors":[{"message":"private-provider-detail"}]}')
+                response.status, response.headers = 201, Message()
+                response.headers['X-Unrelated'] = 'private-secret'
+                for request_id in request_ids:
+                    response.headers['X-GitHub-Request-Id'] = request_id
+                opener = SimpleNamespace(open=lambda *args, **kwargs: response)
+                api = API('invented-fixture-token', opener=opener)
+                with self.assertRaises(MutationResponseError) as caught:
+                    api.graphql_mutation('mutation{updateRefs{clientMutationId}}', {})
+                self.assertEqual(caught.exception.observed_http_status, 201)
+                self.assertEqual(caught.exception.status, 201)
+                self.assertEqual(caught.exception.github_request_id, expected)
+                self.assertEqual(str(caught.exception), 'graphql_incomplete')
+                self.assertEqual(api.calls, 1)
+
+    def test_missing_or_invalid_native_status_is_unknown(self):
+        for status in (None, True, '200', 99, 600):
+            with self.subTest(status=status):
+                response = io.BytesIO(b'{"errors":[{"message":"untyped"}]}')
+                if status is not None:
+                    response.status = status
+                api = API('invented-fixture-token', opener=SimpleNamespace(open=lambda *args, **kwargs: response))
+                with self.assertRaises(MutationResponseError) as caught:
+                    api.graphql_mutation('mutation{updateRefs{clientMutationId}}', {})
+                self.assertIsNone(caught.exception.status)
+                self.assertIsNone(caught.exception.observed_http_status)
+                self.assertIsNone(caught.exception.github_request_id)
+                self.assertEqual(api.calls, 1)
+
+    def test_http_mutation_failure_keeps_trace_without_retry(self):
+        headers = Message()
+        headers['X-GitHub-Request-Id'] = '1C73:26D4:E2E500:1EF78F4:62EC2479'
+        class Opener:
+            def open(self, request, timeout):
+                raise urllib.error.HTTPError(request.full_url, 502, 'private-provider-detail', headers, None)
+        api = API('invented-fixture-token', opener=Opener())
+        with patch('merge_conflict_github.time.sleep') as sleep:
+            with self.assertRaises(TransportError) as caught:
+                api.graphql_mutation('mutation{updateRefs{clientMutationId}}', {})
+        self.assertEqual(caught.exception.status, 502)
+        self.assertEqual(caught.exception.observed_http_status, 502)
+        self.assertEqual(caught.exception.github_request_id, headers['X-GitHub-Request-Id'])
+        self.assertEqual(str(caught.exception), 'api_unavailable')
+        self.assertEqual(api.calls, 1)
+        sleep.assert_not_called()
+
+    def test_invalid_or_unreadable_mutation_body_preserves_response_trace(self):
+        class Unreadable(io.BytesIO):
+            def read(self, *args):
+                raise OSError('private-read-failure')
+        for response, code in [(io.BytesIO(b'{'), 'invalid_json'),
+                               (io.BytesIO(b'{"data":{},"data":{}}'), 'invalid_json'),
+                               (io.BytesIO(b'x' * (MAX_RESPONSE + 1)), 'api_bytes_budget'),
+                               (Unreadable(), 'api_transport_unavailable')]:
+            with self.subTest(code=code):
+                response.status, response.headers = 200, Message()
+                response.headers['X-GitHub-Request-Id'] = '1C73:26D4:E2E500:1EF78F4:62EC2479'
+                api = API('invented-fixture-token', opener=SimpleNamespace(open=lambda *args, **kwargs: response))
+                with self.assertRaisesRegex(TransportError, code) as caught:
+                    api.graphql_mutation('mutation{updateRefs{clientMutationId}}', {})
+                self.assertEqual(caught.exception.observed_http_status, 200)
+                self.assertEqual(caught.exception.github_request_id, response.headers['X-GitHub-Request-Id'])
+                self.assertIsNone(caught.exception.status)
+                self.assertEqual(api.calls, 1)
+
+    def test_trace_response_option_is_restricted_to_single_attempt_graphql(self):
+        api = API('invented-fixture-token')
+        for method, path, read_only, include_link in [
+                ('GET', '/graphql', False, False), ('POST', '/repos/owner/project', False, False),
+                ('POST', '/graphql', True, False), ('POST', '/graphql', False, True)]:
+            with self.subTest(method=method, path=path, read_only=read_only, include_link=include_link):
+                with self.assertRaisesRegex(TransportError, 'invalid_api_request'):
+                    api.request(method, path, {'query': 'query{viewer{login}}', 'variables': {}},
+                                include_trace=True, read_only_graphql=read_only, include_link=include_link)
+        self.assertEqual(api.calls, 0)
+
     def test_gateway_failure_retries_only_read_operations_with_finite_budget(self):
         class Opener:
             def __init__(self):

@@ -1,13 +1,15 @@
 # Security alerts, accessibility and coverage evidence
 
-Status: source implementation received; reader commissioning and bounded consumer rollout in progress.
+Status: source implementation received; central reader commissioned and recurring
+observation enabled. One consumer community-guidance update is received; general
+agent execution, writer qualification and further consumer rollout remain open.
 Owner authorization: 16 December 2026, proceed with the reviewed recommendations
 using Ponytail. This increment belongs to F03/#192 and the existing community
 bootstrap track; it creates no second scheduler, queue or autonomous writer.
 
-## Work package and ownership
+## Original implementation work package and ownership
 
-The central candidate is `codex/security-community-automation-20261216`, based
+The original central candidate was `codex/security-community-automation-20261216`, based
 on `ece689c342512afd7ab6bb92de06a99a2c073f65`. The ChatGPT integrator owns
 reception, the estate auditor, workflow wiring, this record and central links.
 The community writer owns its existing auditor, profiles/schema, tests, guidance
@@ -44,10 +46,100 @@ dependency exceptions and independent agent-skill qualification.
   exact-head hosted checks and receiving-main verification.
 - [x] Observe the hosted security mode with its real credential and record each
   endpoint's actual completeness. Unavailable permissions remain an explicit gate.
-- [ ] Resolve the unavailable Dependabot and secret-scanning API observations
+- [x] Resolve the unavailable Dependabot and secret-scanning API observations
   before enabling `SECURITY_ALERT_OBSERVATION_ENABLED` for recurring observation.
 - [ ] Qualify actual agent runtime, private durable coordinator, existing writer
   and per-consumer receiving contracts before unattended security repair/closure.
+
+## Current operational receipt — 16 December 2026
+
+[PR #530](https://github.com/edithatogo/repository-standards/pull/530) received the
+existing credential-wrapper integration at
+`3a36f2b31620f21f50a4ab0dd2c32ee0e4544aee`. Its final reviewed head, native-tested
+merge and receiving commit share tree
+`2d1c0f49146f749982c08506394ee455f5a23f20`. The receiving
+[policy job 153395056533](https://github.com/edithatogo/repository-standards/actions/runs/49790065765/job/153395056533)
+ran 3,032 tests on Python 3.15.2 with 69 capability skips and no failures/errors;
+all four schema acceptance tests also passed. The source branch was pruned.
+
+The owner's continuation authorized the reviewed read-only grants on the
+existing `edithatogo-estate-audit` App and installation. Native settings confirmed
+both the App update and installation approval for Dependabot alerts, code
+scanning alerts and secret scanning alerts. The installation still selects only
+`repository-standards` and `rare-venomics`; the security wrapper further narrows
+its short-lived token to `repository-standards` alone. Existing F01 grants and
+the security job's native `contents: read` permission remain unchanged.
+
+The first complete manual
+[security observation 49796382436](https://github.com/edithatogo/repository-standards/actions/runs/49796382436),
+attempt 1, succeeded at source
+`a8c56dd414973c75560bc281a143821990b881c0`. Its
+[security job 153416833797](https://github.com/edithatogo/repository-standards/actions/runs/49796382436/job/153416833797)
+completed the wrapper, observation, verification and enforced token-revocation
+path. The other five jobs skipped. The aggregate was observed at 12:27:52 UTC
+(22:27:52 Australia/Brisbane).
+
+| Native category | Observed records | Open records | Declared scope |
+| --- | ---: | ---: | --- |
+| Dependabot | 70 | 0 | All states, default branch; general 70, malware 0, unknown classification 0 |
+| Code scanning | 47 | 1 | All states, default branch |
+| Secret scanning | 0 | 0 | Provider-default secret patterns |
+
+Every category reports `complete: true`. These are provider alert inventories,
+not proof that all packages are benign, all secret patterns are covered, or all
+products satisfy security and accessibility requirements. Execution, write and
+closure authorization remain false in the aggregate.
+
+Artifact `16996704698` (`security-observation-49796382436-1`) contains only the
+1,152-byte `security-observation.json`. Its 700-byte archive has SHA-256
+`bca71f641c5a1940a4de00d02a33d81fdd231fceca92270ead0fbe533b8f6a27`;
+the JSON has SHA-256
+`b9b17ff303df375f73f4512da53bae8a77c2fd624eb9c4ff1ca61d1ba33ef475`.
+Independent checks verified native identity, archive digest, CRC, sole member,
+JSON digest and aggregate bounds. No individual alert records, secret values,
+locations, snippets or raw provider bodies are included.
+
+Only after that verification, the existing repository opt-in
+`SECURITY_ALERT_OBSERVATION_ENABLED=true` was saved and read back in the native
+settings UI. The existing `41 */6 * * *` estate-workflow schedule is unchanged.
+Configuration and the manual execution are verified; the first natural
+scheduled security execution remains to be observed. No added scheduler,
+credential, repository enrollment or writer authority is implied.
+
+### Remaining native code-scanning finding
+
+The one open finding is
+[Scorecard Branch-Protection #1](https://github.com/edithatogo/repository-standards/security/code-scanning/1),
+rule `BranchProtectionID`, high severity, score 4. Native details identify stale
+review dismissal, zero required approvers, no required CODEOWNERS review and
+last-push approval as warnings. The finding reappeared at `3a36f2b`.
+
+The repository's sole-maintainer policy explicitly excludes mandatory human
+approvers and CODEOWNERS approval requirements. That policy tradeoff is retained
+as an open native finding. No dismissal, risk-acceptance mutation or protection
+change was made. This receipt does not claim the remaining warnings are fixed.
+
+### Runtime and transaction boundary
+
+A fresh startup probe after executor restoration again failed before any model
+event with `Read-only file system (os error 30)` during Codex app-server
+initialization. Codex 0.172.0-alpha.2 and existing ChatGPT authentication were
+available; no alternative Desktop Commander device was connected. No credential
+copy, authentication-directory redirection or provider activation was used.
+
+The existing transaction qualification remains held at `repeat_apply_rejected`.
+Current-source inspection verified that all 23 transaction-bound source files
+in [run 49778799971](https://github.com/edithatogo/repository-standards/actions/runs/49778799971)
+were unchanged through `a8c56dd`. Its successful atomic application and cleanup
+do not establish the required stale-OID rejection or later compensation checks.
+A bounded follow-up carries actual HTTP status and a validated provider request
+identifier into the existing failure receipt; missing metadata stays unknown.
+The exact rejection predicate, single-attempt mutation boundary, synthetic
+namespace, cleanup and dedicated App-writer admission requirements remain.
+
+Earlier dated observations below are historical. Their unavailable-reader and
+unconfigured-opt-in statements are superseded by this operational receipt;
+their independent runtime, writer and per-consumer gates remain open.
 
 ## Product accessibility and rollout
 
