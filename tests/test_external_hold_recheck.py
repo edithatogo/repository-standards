@@ -144,6 +144,61 @@ class SemverRangeEvaluationTests(unittest.TestCase):
                 self.assertTrue(warning)
 
 
+class KatexTargetResolutionTests(unittest.TestCase):
+    def test_resolves_actual_repo_templates_docs_package_json_override(self) -> None:
+        resolved = recheck.resolve_katex_target_from_package_json(
+            ROOT / "templates" / "docs" / "package.json"
+        )
+        self.assertEqual(resolved, "0.19.1")
+        self.assertEqual(recheck.DEFAULT_KATEX_TARGET, "0.19.1")
+
+    def test_resolves_nested_prefixed_top_level_and_fallback_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            base = Path(tmpdir)
+
+            nested_exact = base / "nested_exact.json"
+            nested_exact.write_text(
+                json.dumps({"overrides": {"micromark-extension-math": {"katex": "0.20.3"}}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                recheck.resolve_katex_target_from_package_json(nested_exact),
+                "0.20.3",
+            )
+
+            nested_range = base / "nested_range.json"
+            nested_range.write_text(
+                json.dumps({"overrides": {"micromark-extension-math": {"katex": ">=0.19.4"}}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                recheck.resolve_katex_target_from_package_json(nested_range),
+                "0.19.4",
+            )
+
+            top_level = base / "top_level.json"
+            top_level.write_text(
+                json.dumps({"overrides": {"katex": "^0.19.2"}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                recheck.resolve_katex_target_from_package_json(top_level),
+                "0.19.2",
+            )
+
+            missing_override = base / "no_override.json"
+            missing_override.write_text(json.dumps({"name": "docs"}), encoding="utf-8")
+            self.assertEqual(
+                recheck.resolve_katex_target_from_package_json(missing_override),
+                recheck.DEFAULT_KATEX_TARGET,
+            )
+
+            self.assertEqual(
+                recheck.resolve_katex_target_from_package_json(base / "missing.json"),
+                recheck.DEFAULT_KATEX_TARGET,
+            )
+
+
 class NpmProbeTests(unittest.TestCase):
     def test_npm_probe_reads_dependencies_katex_blocked_manifest(self) -> None:
         def fake_fetch(url: str, headers: dict[str, str]) -> dict[str, object]:
@@ -154,6 +209,7 @@ class NpmProbeTests(unittest.TestCase):
         result = recheck.probe_npm_katex_readiness(fetcher=fake_fetch)
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["latest_version"], "3.1.0")
+        self.assertEqual(result["katex_target"], "0.19.1")
         self.assertEqual(result["dependency_field"], "dependencies")
         self.assertEqual(result["katex_range"], "^0.16.0")
         self.assertEqual(result["dependencies_katex"], "^0.16.0")
@@ -162,25 +218,39 @@ class NpmProbeTests(unittest.TestCase):
         self.assertIsNone(result["parse_warning"])
         self.assertIsNone(result["error"])
 
-    def test_npm_probe_reads_dependencies_katex_retirable_manifest(self) -> None:
+    def test_npm_probe_rejects_caret_0_18_against_0_19_1_override(self) -> None:
         def fake_fetch(_url: str, _headers: dict[str, str]) -> dict[str, object]:
             return _micromark_math_manifest(version="4.0.0", katex_dep="^0.18.0")
 
         result = recheck.probe_npm_katex_readiness(fetcher=fake_fetch)
         self.assertEqual(result["status"], "ok")
-        self.assertEqual(result["latest_version"], "4.0.0")
+        self.assertEqual(result["katex_target"], "0.19.1")
         self.assertEqual(result["dependency_field"], "dependencies")
         self.assertEqual(result["katex_range"], "^0.18.0")
-        self.assertEqual(result["dependencies_katex"], "^0.18.0")
-        self.assertTrue(result["override_retirable"])
+        self.assertFalse(result["override_retirable"])
         self.assertIsNone(result["parse_warning"])
+
+    def test_npm_probe_accepts_caret_0_19_and_gte_0_19_1_under_dependencies(self) -> None:
+        for katex_dep in ("^0.19.0", ">=0.19.1", "^0.16.0 || ^0.19.0"):
+            with self.subTest(katex_dep=katex_dep):
+                result = recheck.probe_npm_katex_readiness(
+                    fetcher=lambda _u, _h, dep=katex_dep: _micromark_math_manifest(
+                        version="4.0.0", katex_dep=dep
+                    )
+                )
+                self.assertEqual(result["status"], "ok")
+                self.assertEqual(result["katex_target"], "0.19.1")
+                self.assertEqual(result["dependency_field"], "dependencies")
+                self.assertEqual(result["katex_range"], katex_dep)
+                self.assertTrue(result["override_retirable"])
+                self.assertIsNone(result["parse_warning"])
 
     def test_npm_probe_prefers_dependencies_over_peer_dependencies(self) -> None:
         def fake_fetch(_url: str, _headers: dict[str, str]) -> dict[str, object]:
             return _micromark_math_manifest(
                 version="3.2.0",
                 katex_dep="^0.16.0",
-                peer_katex="^0.18.0",
+                peer_katex="^0.19.0",
             )
 
         result = recheck.probe_npm_katex_readiness(fetcher=fake_fetch)
@@ -188,7 +258,7 @@ class NpmProbeTests(unittest.TestCase):
         self.assertEqual(result["dependency_field"], "dependencies")
         self.assertEqual(result["katex_range"], "^0.16.0")
         self.assertEqual(result["dependencies_katex"], "^0.16.0")
-        self.assertEqual(result["peer_dependencies_katex"], "^0.18.0")
+        self.assertEqual(result["peer_dependencies_katex"], "^0.19.0")
         self.assertFalse(result["override_retirable"])
 
     def test_npm_probe_falls_back_to_peer_dependencies_when_absent_in_dependencies(
@@ -198,15 +268,15 @@ class NpmProbeTests(unittest.TestCase):
             return _micromark_math_manifest(
                 version="4.1.0",
                 katex_dep=None,
-                peer_katex="^0.16.0 || ^0.18.0",
+                peer_katex="^0.16.0 || ^0.19.0",
             )
 
         result = recheck.probe_npm_katex_readiness(fetcher=fake_fetch)
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["dependency_field"], "peerDependencies")
-        self.assertEqual(result["katex_range"], "^0.16.0 || ^0.18.0")
+        self.assertEqual(result["katex_range"], "^0.16.0 || ^0.19.0")
         self.assertIsNone(result["dependencies_katex"])
-        self.assertEqual(result["peer_dependencies_katex"], "^0.16.0 || ^0.18.0")
+        self.assertEqual(result["peer_dependencies_katex"], "^0.16.0 || ^0.19.0")
         self.assertTrue(result["override_retirable"])
         self.assertIsNone(result["parse_warning"])
 
@@ -399,25 +469,26 @@ class RecheckOrchestrationAndCliTests(unittest.TestCase):
         report_dep = recheck.run_recheck(
             skip_github=True,
             npm_fetcher=lambda _u, _h: _micromark_math_manifest(
-                version="4.0.0", katex_dep="^0.18.0"
+                version="4.0.0", katex_dep="^0.19.0"
             ),
             now=now,
         )
         md_dep = recheck.render_markdown(report_dep)
         self.assertIn("- Dependency field: `dependencies`", md_dep)
-        self.assertIn("- Declared `dependencies.katex`: `^0.18.0`", md_dep)
+        self.assertIn("- Declared `dependencies.katex`: `^0.19.0`", md_dep)
+        self.assertIn("- Target KaTeX version: `0.19.1`", md_dep)
         self.assertIn("**PR #508 KaTeX override retirable**: `True`", md_dep)
 
         report_peer = recheck.run_recheck(
             skip_github=True,
             npm_fetcher=lambda _u, _h: _micromark_math_manifest(
-                version="4.1.0", katex_dep=None, peer_katex="^0.16.0 || ^0.18.0"
+                version="4.1.0", katex_dep=None, peer_katex="^0.16.0 || ^0.19.0"
             ),
             now=now,
         )
         md_peer = recheck.render_markdown(report_peer)
         self.assertIn("- Dependency field: `peerDependencies`", md_peer)
-        self.assertIn("- Declared `peerDependencies.katex`: `^0.16.0 || ^0.18.0`", md_peer)
+        self.assertIn("- Declared `peerDependencies.katex`: `^0.16.0 || ^0.19.0`", md_peer)
 
     def test_partial_outage_is_fail_safe_and_writes_outputs(self) -> None:
         now = datetime(2026, 6, 15, 12, 0, 0, tzinfo=UTC)

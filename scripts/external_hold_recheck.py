@@ -8,8 +8,8 @@ Probes:
   1. npm KaTeX dependency readiness (`micromark-extension-math/latest`):
      inspects `dependencies.katex` first (falling back to
      `peerDependencies.katex` only if absent) and conservatively evaluates
-     whether the declared range satisfies the target KaTeX version (default
-     ``0.18.2``), signaling whether PR #508's KaTeX override can be retired.
+     whether the declared range satisfies the active KaTeX override version
+     from `templates/docs/package.json` (default ``0.19.1``), signaling whether PR #508's KaTeX override can be retired.
   2. GitHub `external-hold` & unlabeled open issues audit:
      paginates open repository issues (filtering out pull requests), summarizes
      `external-hold` age/staleness and review readiness, and reports the
@@ -39,7 +39,10 @@ socket.setdefaulttimeout(HTTP_TIMEOUT_SECONDS)
 SCHEMA_VERSION = "1.0"
 DEFAULT_REPO = "edithatogo/repository-standards"
 DEFAULT_STALE_DAYS = 30
-DEFAULT_KATEX_TARGET = "0.18.2"
+DEFAULT_KATEX_TARGET = "0.19.1"
+DEFAULT_PACKAGE_JSON_PATH = (
+    Path(__file__).resolve().parents[1] / "templates" / "docs" / "package.json"
+)
 NPM_PACKAGE_NAME = "micromark-extension-math"
 NPM_LATEST_URL = f"https://registry.npmjs.org/{NPM_PACKAGE_NAME}/latest"
 GITHUB_API_BASE = "https://api.github.com"
@@ -63,6 +66,7 @@ _PARTIAL_VERSION_RE = re.compile(
 )
 _COMPARATOR_RE = re.compile(r"^(?P<op><=|>=|<|>|=|\^|~)?(?P<ver>.+)$")
 _LINK_NEXT_RE = re.compile(r'<([^>]+)>\s*;\s*[^,]*rel="next"')
+_OVERRIDE_PREFIX_RE = re.compile(r"^(?:<=|>=|<|>|=|\^|~)\s*")
 
 
 @dataclass(frozen=True)
@@ -461,11 +465,56 @@ def _extract_katex_spec(mapping: Any) -> tuple[bool, str | None]:
     return True, raw_value if isinstance(raw_value, str) else str(raw_value)
 
 
+def resolve_katex_target_from_package_json(
+    package_json_path: Path | str = DEFAULT_PACKAGE_JSON_PATH,
+    *,
+    fallback: str = DEFAULT_KATEX_TARGET,
+) -> str:
+    """Derive the active KaTeX override version from ``templates/docs/package.json``.
+
+    Inspects ``overrides["micromark-extension-math"]["katex"]`` first and
+    ``overrides["katex"]`` second. Accepts either an exact semver string
+    (e.g. ``"0.19.1"``) or a single prefixed semver constraint (e.g.
+    ``"^0.19.1"`` / ``">=0.19.1"``). Falls back cleanly to ``fallback`` if the
+    file or override is absent or unparseable.
+    """
+    parse_semver(fallback)
+    path = Path(package_json_path)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return fallback
+
+    if not isinstance(payload, dict):
+        return fallback
+    overrides = payload.get("overrides")
+    if not isinstance(overrides, dict):
+        return fallback
+
+    raw_spec: Any = None
+    pkg_override = overrides.get(NPM_PACKAGE_NAME)
+    if isinstance(pkg_override, dict) and "katex" in pkg_override:
+        raw_spec = pkg_override["katex"]
+    elif isinstance(overrides.get("katex"), str):
+        raw_spec = overrides["katex"]
+
+    if not isinstance(raw_spec, str) or not raw_spec.strip():
+        return fallback
+
+    candidate = _OVERRIDE_PREFIX_RE.sub("", raw_spec.strip())
+    try:
+        parse_semver(candidate)
+    except ValueError:
+        return fallback
+    return candidate
+
+
 def probe_npm_katex_readiness(
     *,
-    katex_target: str = DEFAULT_KATEX_TARGET,
+    katex_target: str | None = None,
     fetcher: Fetcher = default_http_fetcher,
     package_url: str = NPM_LATEST_URL,
+    package_json_path: Path | str = DEFAULT_PACKAGE_JSON_PATH,
 ) -> dict[str, Any]:
     """Probe npm registry for micromark-extension-math KaTeX dependency range.
 
@@ -473,7 +522,12 @@ def probe_npm_katex_readiness(
     manifest structure) and falls back to ``peerDependencies.katex`` only when
     ``dependencies.katex`` is absent.
     """
-    parse_semver(katex_target)
+    resolved_target = (
+        katex_target
+        if katex_target is not None
+        else resolve_katex_target_from_package_json(package_json_path)
+    )
+    parse_semver(resolved_target)
     headers = {
         "Accept": "application/json",
         "User-Agent": USER_AGENT,
@@ -504,7 +558,7 @@ def probe_npm_katex_readiness(
             dependency_field = None
             active_range = None
 
-        retirable, parse_warning = evaluate_semver_range(active_range, katex_target)
+        retirable, parse_warning = evaluate_semver_range(active_range, resolved_target)
         return {
             "status": "ok",
             "package": NPM_PACKAGE_NAME,
@@ -514,7 +568,7 @@ def probe_npm_katex_readiness(
             "katex_range": active_range,
             "dependencies_katex": deps_katex,
             "peer_dependencies_katex": peer_katex,
-            "katex_target": katex_target,
+            "katex_target": resolved_target,
             "override_retirable": retirable,
             "parse_warning": parse_warning,
             "error": None,
@@ -536,7 +590,7 @@ def probe_npm_katex_readiness(
             "katex_range": None,
             "dependencies_katex": None,
             "peer_dependencies_katex": None,
-            "katex_target": katex_target,
+            "katex_target": resolved_target,
             "override_retirable": False,
             "parse_warning": None,
             "error": _sanitize_error(f"{type(exc).__name__}: {exc}"),
@@ -723,20 +777,26 @@ def run_recheck(
     *,
     repo: str = DEFAULT_REPO,
     stale_days: int = DEFAULT_STALE_DAYS,
-    katex_target: str = DEFAULT_KATEX_TARGET,
+    katex_target: str | None = None,
     skip_npm: bool = False,
     skip_github: bool = False,
     npm_fetcher: Fetcher = default_http_fetcher,
     github_fetcher: Fetcher = default_http_fetcher,
     now: datetime | None = None,
     token: str | None = None,
+    package_json_path: Path | str = DEFAULT_PACKAGE_JSON_PATH,
 ) -> dict[str, Any]:
     """Execute enabled read-only probes and build the structured report."""
     if not _REPO_RE.fullmatch(repo):
         raise ValueError(f"Invalid --repo value: {repo!r}")
     if stale_days < 0:
         raise ValueError(f"--stale-days must be >= 0, got {stale_days}")
-    parse_semver(katex_target)
+    resolved_target = (
+        katex_target
+        if katex_target is not None
+        else resolve_katex_target_from_package_json(package_json_path)
+    )
+    parse_semver(resolved_target)
 
     reference_now = (now or datetime.now(UTC)).astimezone(UTC)
 
@@ -750,15 +810,16 @@ def run_recheck(
             "katex_range": None,
             "dependencies_katex": None,
             "peer_dependencies_katex": None,
-            "katex_target": katex_target,
+            "katex_target": resolved_target,
             "override_retirable": False,
             "parse_warning": None,
             "error": None,
         }
     else:
         npm_result = probe_npm_katex_readiness(
-            katex_target=katex_target,
+            katex_target=resolved_target,
             fetcher=npm_fetcher,
+            package_json_path=package_json_path,
         )
 
     if skip_github:
@@ -801,7 +862,7 @@ def run_recheck(
         "generated_at": reference_now.isoformat().replace("+00:00", "Z"),
         "repo": repo,
         "stale_days_threshold": stale_days,
-        "katex_target": katex_target,
+        "katex_target": resolved_target,
         "overall_status": overall_status,
         "probes": {
             "npm_katex_readiness": npm_result,
@@ -971,8 +1032,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--katex-target",
-        default=DEFAULT_KATEX_TARGET,
-        help=f"Target KaTeX semantic version (default: {DEFAULT_KATEX_TARGET})",
+        default=None,
+        help=(
+            "Target KaTeX semantic version (default: derived from "
+            f"templates/docs/package.json override, fallback {DEFAULT_KATEX_TARGET})"
+        ),
     )
     parser.add_argument(
         "--json-out",
@@ -1009,15 +1073,20 @@ def main(
 
     if not _REPO_RE.fullmatch(args.repo):
         parser.error(f"Invalid --repo value: {args.repo!r}")
+    resolved_katex_target = (
+        args.katex_target
+        if args.katex_target is not None
+        else resolve_katex_target_from_package_json()
+    )
     try:
-        parse_semver(args.katex_target)
+        parse_semver(resolved_katex_target)
     except ValueError as exc:
         parser.error(f"Invalid --katex-target value: {exc}")
 
     report = run_recheck(
         repo=args.repo,
         stale_days=args.stale_days,
-        katex_target=args.katex_target,
+        katex_target=resolved_katex_target,
         skip_npm=args.skip_npm,
         skip_github=args.skip_github,
         npm_fetcher=npm_fetcher,
