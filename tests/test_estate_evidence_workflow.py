@@ -8,6 +8,40 @@ import yaml
 
 
 class EstateWorkflowTests(unittest.TestCase):
+    def test_full_policy_suite_receives_the_pinned_native_contract_without_package_execution(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        steps = workflow['jobs']['validate-policy']['steps']
+        checkout = next(step for step in steps if step.get('with', {}).get('repository') == 'edithatogo/models_lang')
+        self.assertEqual(checkout['with'], {
+            'repository': 'edithatogo/models_lang',
+            'ref': 'ae72bcc2c39e2ea91319af5b11e29d69547ec987',
+            'path': '.generated/native-decision-runtime',
+            'persist-credentials': 'false',
+            'submodules': 'false',
+        })
+        install = next(step for step in steps if 'install_verified_local_package.py' in step.get('run', ''))
+        run = install['run']
+        self.assertIn('python -I -B scripts/install_verified_local_package.py', run)
+        self.assertIn('--expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987', run)
+        self.assertIn('--expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0', run)
+        self.assertIn('--expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa', run)
+        self.assertNotIn('pip install', run)
+        validation = next(step for step in steps if step.get('name') == 'Validate policy and adversarial evidence fixtures')
+        self.assertLess(steps.index(checkout), steps.index(install))
+        self.assertLess(steps.index(install), steps.index(validation))
+        self.assertIn('scripts/install_verified_local_package.py', workflow['on']['push']['paths'])
+
+    def test_live_schedule_collection_installs_the_existing_hash_locked_yaml_parser(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        steps = workflow['jobs']['reconcile-estate']['steps']
+        installation = next(step['run'] for step in steps if step.get('name') == 'Install hash-verified schema tooling')
+        self.assertIn('--require-hashes -r tooling/community-bootstrap-requirements.txt', installation)
+        self.assertIn('-r tooling/community-bootstrap-build-requirements.txt', installation)
+        self.assertIn('PYYAML_FORCE_LIBYAML=0', installation)
+        self.assertIn('tooling/community-bootstrap*.txt', workflow['on']['push']['paths'])
+
     def test_live_collector_never_mints_implicitly_installation_wide_app_token(self):
         workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/estate-conformance.yml').read_text()
         self.assertNotIn('actions/create-github-app-token@', workflow)
@@ -39,6 +73,7 @@ class EstateWorkflowTests(unittest.TestCase):
             'ESTATE_AUDIT_AUTH_MODE': '${{ vars.ESTATE_AUDIT_AUTH_MODE }}',
             'ESTATE_AUDIT_APP_ID': '${{ vars.ESTATE_AUDIT_APP_ID }}',
             'ESTATE_AUDIT_INSTALLATION_ID': '${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}',
+            'ESTATE_AUDIT_INSTALLATION_SELECTION': '${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}',
             'ESTATE_AUDIT_OWNER': '${{ github.repository_owner }}',
             'ESTATE_AUDIT_APP_PRIVATE_KEY': '${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}',
             'ESTATE_AUDIT_REPOSITORY_IDS': '${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}',

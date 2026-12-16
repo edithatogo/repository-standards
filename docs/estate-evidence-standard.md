@@ -37,14 +37,55 @@ missing required contexts and nonterminal/neutral/skipped/cancelled results cann
 pass. The current-CI result is limited to observed checks, not all possible merge
 requirements or downstream consumers.
 
-Scheduled execution is queried separately for every active workflow, on the
-default branch, without filtering to completed or successful runs. The latest
-scheduled run is bound to its own source commit and run ID. A missing run is
-unknown, not evidence that a schedule is absent. This API-history contract does
-not parse YAML or assert that every configured cron has been enumerated.
+Schedule history first inspects each enumerated workflow's definition at the
+captured default-branch commit. Three bounded, nonrecursive Git-tree reads must
+establish the regular workflow file's mode and blob at that exact path; directory
+witnesses and failures are cached by immutable commit within one repository.
+Truncated, missing or ambiguous trees, symlinks and submodules remain unknown.
+Directory entries are limited to 10,000 and source commits to 128 per repository.
+The Contents API response must identify the same path, provide bounded inline
+file bytes, and match the witnessed Git blob hash. The existing
+hash-locked YAML parser reads those bytes as data; it does not execute a workflow.
+Aliases, explicit tags, duplicate keys, excessive size/depth and malformed source
+remain unknown. Missing, inaccessible or unsupported source is not proof that a
+schedule is absent. An incomplete workflow enumeration also remains unknown.
 
-Run evidence expires after eight days. Snapshot freshness is at most 24 hours and
-is shortened when an active policy exception reaches its expiry boundary.
+A definition with no schedule is `not_applicable` and does not cause an otherwise
+healthy scheduled-workflow aggregate to become unknown. A configured schedule
+with no observed run is unknown. A configured schedule that GitHub reports as
+disabled is fail. Only active scheduled workflows query execution history, on the
+default branch, without filtering to completed or successful runs. The latest
+run retains its own source commit and run ID; a queued, cancelled or failed latest
+run cannot be replaced by an older success. If that commit differs from the
+captured head, its workflow blob must equal the current definition's blob before
+it can support current schedule health. A changed or unavailable old definition
+is unknown. A moving default-branch head revokes schedule-configuration claims.
+
+The bounded cron interpreter handles five UTC fields with numeric values, named
+months/weekdays, lists, ranges and steps on ranges or `*`. It leaves simultaneous
+restrictions on day-of-month and day-of-week, timezone extensions and other
+unsupported forms unknown. Its search for the next opportunity is limited to
+366 days. This is an execution-freshness observation, not a count of missed cron
+invocations, a proof that each cron entry ran, or a guarantee about GitHub's
+scheduler. It does not inspect whether an individual workflow's jobs performed a
+useful mutation or were deliberately skipped.
+
+A successful schedule observation expires at the earlier of eight days after
+the run's creation and the next configured opportunity after that creation plus
+a one-hour delay allowance. The allowance is this collector's explicit
+observation policy, not a platform service guarantee. Recent completion or
+rerunning an old run cannot reset the creation-time deadline. Hourly/daily
+schedules therefore become stale well before the old blanket eight-day limit;
+monthly evidence still ages out after eight days without claiming a missed run.
+Current-CI run evidence retains its eight-day maximum age. Snapshot freshness is
+at most 24 hours and is shortened at any passing schedule's deadline and when an
+active policy exception reaches its expiry boundary. Revalidation recomputes the
+schedule deadline; a new envelope cannot refresh old execution evidence.
+The collector's daily schedule is unchanged. A passing hourly workflow can
+therefore make the aggregate expire between daily audits. An expired receipt is
+unavailable current evidence; it must not be presented as fresh until a new
+collection succeeds. Increasing the full-estate collection frequency or adding a
+lighter schedule monitor is a separate operational decision.
 Exception dates are evaluated at observation time, not module import. Unregistered
 exception policy is unknown, not an empty clean policy. Expired/invalid exceptions
 are reported; no exception suppresses an observation.
@@ -112,6 +153,10 @@ The ordinary unittest suite includes F01 pagination, scope, identity, freshness,
 protection, exception, privacy and publication counterexamples. The workflow also
 executes `tests/evidence_schema_acceptance.py` with the isolated validator: schemas,
 private-field rejection, historical preservation and a complete synthetic pipeline.
+Schedule counterexamples cover PR-only workflows, disabled schedules, missing or
+invalid source, symlink/tree/blob mismatches, changed definition bytes, delayed runs, stale successes and
+deadline/envelope tampering. Source/blob identities, cron expressions and timing
+details remain private; the public schema continues to expose state counts only.
 Synthetic qualification is not live-estate acceptance. Close F01 only after the
 source PR, hosted canary and authenticated inventory/publication evidence are
 verified at their actual source revisions. No completion flag is inferred from a

@@ -31,9 +31,19 @@ read implicitly. The remaining repository grants are:
 Install the App on **Only select repositories**, explicitly selecting the
 authorized owned repositories to audit. Include intended private repositories,
 forks and archived repositories in the selected scope. The wrapper rejects an
-installation configured for all repositories, an App or installation with
+installation whose selection differs from the explicit expected setting, an App or installation with
 unapproved permissions, a different owner, a mismatched App/installation ID, and a suspended
 installation. Use a separate App from any PR writer.
+
+After explicit owner approval, an installation may instead cover **All
+repositories**. Set `ESTATE_AUDIT_INSTALLATION_SELECTION=all` to declare that
+approved installation setting. The default remains `selected`; an unexpected
+scope change fails before token creation. An all-repository installation includes
+future repositories at the App boundary, but each workflow token still requests
+only the separately configured numeric ID allowlist and its fixed read-only
+permissions. The issued token must report `selected` scope with exactly those
+IDs, and is revoked if scope or permissions differ. There is no automatic
+installation-wide token fallback.
 
 ### Optional native security observation
 
@@ -75,7 +85,8 @@ After source review and normal integration, configure these in
 | Setting | Kind | Value |
 | --- | --- | --- |
 | `ESTATE_AUDIT_APP_ID` | Repository variable | Dedicated App's numeric ID |
-| `ESTATE_AUDIT_INSTALLATION_ID` | Repository variable | Its selected-repository installation's numeric ID |
+| `ESTATE_AUDIT_INSTALLATION_ID` | Repository variable | The authorized installation's numeric ID |
+| `ESTATE_AUDIT_INSTALLATION_SELECTION` | Repository variable | `selected` by default; `all` only after explicit approval of the installation scope |
 | `ESTATE_AUDIT_APP_PRIVATE_KEY` | Repository secret | Entire App-generated PEM private key |
 | `ESTATE_AUDIT_REPOSITORY_IDS` | Repository secret | Private JSON array of the selected stable numeric repository IDs |
 | `ESTATE_AUDIT_AUTH_MODE` | Repository variable | `app`, set last to select this mode |
@@ -135,7 +146,8 @@ private-repository Checks access, unavailable/unknown observations, signed publi
 aggregate and bounded existing-issue publication. Inventory completeness is
 limited to the explicitly selected credential-visible scope; it cannot prove
 that the account has no inaccessible repositories or that every control passed.
-New repositories require explicit App selection and allowlist updates.
+New repositories always require an explicit token allowlist update. A
+selected-repository installation also requires the corresponding App selection.
 
 Retain the F01 acceptance gates until those live receipts exist. A successful
 mock test, mint, collection or source merge alone does not close the full track.

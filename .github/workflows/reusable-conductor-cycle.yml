@@ -8,7 +8,7 @@ on:
         required: true
         type: string
       config-path:
-        description: Configuration path inside the persistent isolated consumer checkout
+        description: Public relative selector inside the runner service's persistent consumer checkout
         default: conductor/cycle.json
         type: string
       mode:
@@ -24,10 +24,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  configuration:
+    # Surface missing commissioning settings on a hosted runner. Otherwise an
+    # absent opt-in looks green, or a request waits for an unconfigured runner.
+    # Reject wrong-branch/event requests explicitly here, without private state.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate immutable tooling selector
+        env:
+          STANDARDS_REF: ${{ inputs.standards-ref }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          if not re.fullmatch(r'[0-9a-f]{40}', os.environ['STANDARDS_REF']):
+              raise SystemExit('standards-ref must be an immutable commit')
+          PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ inputs.standards-ref }}
+          path: .conductor-tooling
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Check declared commissioning settings
+        id: preflight
+        env:
+          CONDUCTOR_CYCLE_ENABLED: ${{ vars.CONDUCTOR_CYCLE_ENABLED }}
+          CONDUCTOR_CYCLE_MODE: ${{ inputs.mode }}
+          CONDUCTOR_CONFIG_PATH: ${{ inputs.config-path }}
+          CONDUCTOR_EXPECTED_REPOSITORY: ${{ github.repository }}
+          CONDUCTOR_CHECKOUT_DECLARED: ${{ vars.CONDUCTOR_CHECKOUT_ROOT != '' }}
+          CONDUCTOR_STATE_DECLARED: ${{ vars.CONDUCTOR_STATE_ROOT != '' }}
+          CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ inputs.standards-ref }}
+        run: python .conductor-tooling/scripts/conductor_cycle_workflow.py --settings-only
   cycle:
+    needs: configuration
     # Trusted default-branch callers only. A dedicated runner and durable private
     # checkout/state are commissioned explicitly; PR and fork events never run.
     if: >-
+      needs.configuration.result == 'success' &&
       vars.CONDUCTOR_CYCLE_ENABLED == 'true' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
@@ -51,13 +89,14 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Execute one configured unit
+        id: preflight
+        # Absolute paths are inherited from the qualified runner service.
+        # Actions prints declared step env, so do not bind private paths here.
         env:
           CONDUCTOR_CYCLE_ENABLED: ${{ vars.CONDUCTOR_CYCLE_ENABLED }}
           CONDUCTOR_CYCLE_MODE: ${{ inputs.mode }}
           CONDUCTOR_CONFIG_PATH: ${{ inputs.config-path }}
           CONDUCTOR_EXPECTED_REPOSITORY: ${{ github.repository }}
-          CONDUCTOR_CHECKOUT_ROOT: ${{ vars.CONDUCTOR_CHECKOUT_ROOT }}
-          CONDUCTOR_STATE_ROOT: ${{ vars.CONDUCTOR_STATE_ROOT }}
           CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ inputs.standards-ref }}
         run: |
           umask 077

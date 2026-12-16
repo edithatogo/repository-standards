@@ -153,26 +153,79 @@ not supported.
 The [shared workflow](../.github/workflows/reusable-conductor-cycle.yml) accepts
 trusted default-branch manual or scheduled callers. It requires a dedicated
 runner labelled `self-hosted`, `linux`, `conductor-cycle`. The
+[central manual caller](../.github/workflows/conductor-cycle.yml) is available as
+**Conductor execution cycle** and defaults to `plan`. Its local workflow call
+and tooling selector use the same received commit. It does not enroll a consumer
+or add a schedule. The
 [caller example](../examples/conductor-cycle/caller.yml) is manual only. Replace
 both tooling references with the same reviewed received commit before adoption.
 
-| Repository variable | Meaning |
+| Repository variable | Public commissioning declaration |
 | --- | --- |
 | `CONDUCTOR_CYCLE_ENABLED` | Set `true` after configuring the selected runner and consumer. |
-| `CONDUCTOR_CHECKOUT_ROOT` | Absolute path of the persistent isolated consumer candidate checkout. |
-| `CONDUCTOR_STATE_ROOT` | Absolute existing private directory, separate from consumer and tooling. |
+| `CONDUCTOR_CHECKOUT_ROOT` | Nonempty declaration that the persistent consumer checkout is configured; `configured` is sufficient. |
+| `CONDUCTOR_STATE_ROOT` | Nonempty declaration that private durable state is configured; `configured` is sufficient. |
 
-The wrapper validates repository, event, default branch, tooling commit and
-cleanliness. Its state namespace follows repository/package identity, so config
+The hosted job receives only presence booleans for the two path declarations.
+Their repository-variable values are not execution selectors and are not
+transmitted to the native job. This replaces the earlier direct path-variable
+binding. Set the actual `CONDUCTOR_CHECKOUT_ROOT` and `CONDUCTOR_STATE_ROOT` in
+the dedicated runner service's inherited environment: an absolute persistent
+consumer checkout and an absolute existing private state directory, respectively.
+Do not bind those values in workflow/job/step `env`, action inputs or run scripts;
+the [Actions script handler](https://github.com/actions/runner/blob/main/src/Runner.Worker/Handlers/ScriptHandler.cs)
+prints declared values before the wrapper can run. The
+[workflow `env` context](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#env-context)
+excludes variables inherited by the runner process. No new GitHub secret is
+required. The service configuration is authoritative for selecting the actual
+checkout and state directory and must be qualified for the intended consumer.
+
+Repository/package identity alone cannot distinguish two candidate checkouts of
+the same repository. The controller therefore retains its existing branch,
+source, contract, state-location and execution-binding verification. Changing a
+service path does not authorize a different candidate or reset existing limits.
+The `config-path` dispatch input is a public relative selector inside that
+service-selected checkout; put no private information in this input.
+
+An explicit dispatch first checks the declared settings on a hosted runner. A
+missing opt-in or persistent path fails that job with a fixed reason before
+selecting a self-hosted runner. A non-default-branch or unsupported event is also
+rejected explicitly by this unprivileged check. `settings_checked` means the
+presence declarations and public inputs passed;
+it does not establish that the runner exists, is online, can access the declared
+paths or can execute the configured model. A configured but unavailable runner
+can still leave the subsequent job queued. Inspect runner availability before
+commissioning it.
+
+The wrapper then validates repository, event, default branch, tooling commit,
+cleanliness and the actual persistent paths on the dedicated runner. Its state
+namespace follows repository/package identity, so config
 renames and job restarts preserve the budget. It supports a maximum 3,000-second
 unit within the 55-minute job limit. Permissions remain read-only; no checkout
 credentials, model secrets or PR writer token are passed to the controller.
 
+Both preflight stages retain a fixed status and reason in the job summary and
+step outputs (`preflight_status`, `preflight_reason`). The settings-only CLI also
+prints a JSON record. Public preflight records contain no configuration values,
+private paths or model output. `runner_checked` records the wrapper boundary;
+the controller's separate result and private durable state establish whether a
+unit actually ran, was held or produced a candidate. Preflight success does not
+assert model execution, consumer runner qualification or receiving acceptance.
+
+| Preflight reason | Required correction |
+| --- | --- |
+| `cycle_not_enabled` | Finish runner and consumer commissioning before setting `CONDUCTOR_CYCLE_ENABLED=true`. |
+| `missing_checkout_declaration` / `missing_state_declaration` | Set the corresponding nonempty public repository declaration after provisioning its service path. |
+| `missing_checkout_root` / `missing_state_root` | Set the actual persistent path in the dedicated runner service's inherited environment. |
+| `persistent_directory_unavailable` | Provision the declared existing path on that runner. |
+| `qualified_python_required` | Install the qualified Python 3.15.2 on the dedicated runner. |
+| `unqualified_tooling_source` | Use the reviewed immutable tooling commit and an unchanged checkout. |
+
 The consumer checkout is separately provisioned and persistent. It is not
 replaced with a fresh default-branch checkout on each run. The receiving process
-owns remote synchronization. An absent opt-in skips execution. This source
-change enrolls no consumer and adds no estate schedule. Configuration, fixture
-success and an actual model/runner execution are separate evidence.
+owns remote synchronization. An absent opt-in blocks the explicit request before
+execution. Configuration, fixture success and an actual model/runner execution
+are separate evidence.
 
 ## PR handoff and completion
 

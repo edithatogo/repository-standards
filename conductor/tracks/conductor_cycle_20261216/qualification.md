@@ -388,3 +388,65 @@ or the pinned Conductor installation. The Qodo Code Review GitHub App remains
 installed, and its configuration page requires GitHub administrator
 reauthentication before removal. Removal is therefore pending and is not
 claimed by this source receipt. Qodana is a separate JetBrains integration.
+
+### Commissioning diagnostics follow-up
+
+The 16 December workflow-effectiveness audit found no active caller of the
+reusable execution cycle. With no opt-in, its condition would skip the whole
+job. The existing Conductor validation successes did not establish a configured
+runner or an executed work package.
+The owner's instruction to implement the audit recommendations authorizes this
+follow-up in the existing cycle track. It does not close the actual-model,
+persistent-runner or issue receiving gates.
+
+The candidate based on `73b73f60736d8dc5966861c3bc1fe3ff29167d60` adds a manual
+**Conductor execution cycle** caller, with `plan` as its default and the same
+received commit for its workflow and tooling. A hosted settings check reports
+missing opt-in or persistent paths before selecting a dedicated runner. The
+runner wrapper reports fixed stage/reason codes without publishing private
+configuration, paths or model output. It retains `os.execv` replacement for
+cancellation and the existing controller's durable state and package budgets.
+It adds no scheduler, writer credential, model override or enabled profile.
+
+New behavioral regressions initially failed against the received source. The
+17 workflow-boundary tests then passed under qualified Python 3.15.2, covering
+disabled requests, absent settings, malformed private input, non-disclosure,
+settings-only limitations and controller process replacement. The broader
+Conductor suite passed all 172 tests in 87.650 seconds. The changed-file agent
+preflight passed for all eight candidate files, including workflow hygiene,
+pin integrity, Conductor coherence and source checks. Complete policy
+qualification, independent review and hosted reception remain pending for this
+candidate; this record does not pre-accept those gates.
+
+A fresh configured Codex `0.172.0-alpha.2` probe at 13:02 UTC on 16 December used
+the existing configuration and a read-only sandbox, requesting only `READY`
+with no tools or file changes. It exited 1 after 7.343 seconds before inference:
+`failed to initialize in-process app-server client: Read-only file system`.
+The 1,000-byte diagnostic log has SHA-256
+`37e3e25368eb03897ddfe61ed55d0d259df97eab408a1a0205b0520d382023f9`.
+No configuration, authentication, provider, model selection or execution budget
+was altered. This is a local runtime startup failure, not a GitHub runner test
+or a completed agent task. Phase 5 and the issue execution/closure gates remain
+open.
+
+#### Independent review correction
+
+Independent review of candidate `9f0db7f20298cf1073faab1ca6f84cd40be7427b`
+identified that Actions prints declared step environment values before the
+wrapper executes. Fixed Python diagnostics alone therefore did not prevent
+absolute checkout/state paths appearing in the job log. The follow-up passes
+only path-presence booleans to the hosted job and reads actual native paths
+from the qualified runner service's inherited environment. Public repository
+path variables now declare presence only; their values no longer select the
+executed checkout. The service configuration is authoritative, the relative
+dispatch selector is public, and the existing exact source, branch, contract
+and private-state bindings remain in force. No secret or digest dependency was
+introduced.
+
+The hosted preflight also now explicitly rejects non-default-branch and
+unsupported-event requests instead of skipping the whole job. Nineteen
+workflow tests first reproduced seven failing regressions against the initial
+candidate. After correction, those nineteen tests and four existing source,
+branch, contract and state-location mismatch regressions passed: 23 tests in
+3.303 seconds under qualified Python 3.15.2. Independent re-review and integrated
+policy/hosted reception still determine acceptance of this follow-up.
