@@ -4,6 +4,7 @@ import io
 import json
 import os
 import sys
+import urllib.error
 from types import SimpleNamespace
 from unittest.mock import patch
 from copy import deepcopy
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+from _github_api import GitHubAPIError
 from maintenance_ci_recovery import ROOT, REPOSITORY, REPOSITORY_ID, WORKFLOWS, recover, main
 
 NOW = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
@@ -147,6 +149,96 @@ class RecoveryTests(unittest.TestCase):
                 self.assertEqual(receipt['outcome'], outcome)
                 self.assertFalse(receipt['repair_verified'])
                 self.assertEqual(p.posts, [])
+
+    def test_recover_handles_github_api_error_fail_closed(self):
+        p = Provider()
+        p.get = lambda _path: (_ for _ in ()).throw(GitHubAPIError('untrusted diagnostic', status=503))
+        receipt = p.recover()
+        self.assertEqual(receipt['outcome'], 'held_provider_unavailable')
+        self.assertNotIn('untrusted diagnostic', str(receipt))
+        self.assertFalse(receipt['request_attempted'])
+
+        p = Provider()
+        def post_api_error(run_id):
+            p.posts.append(run_id)
+            p.run.update(run_attempt=2, status='queued', conclusion=None)
+            raise GitHubAPIError('ambiguous gateway text', status=503)
+        p.post = post_api_error
+        receipt = p.recover()
+        self.assertEqual(receipt['outcome'], 'retry_observed')
+        self.assertFalse(receipt['request_acknowledged'])
+        self.assertNotIn('ambiguous gateway text', str(receipt))
+        self.assertEqual(p.posts, [RUN])
+
+    def test_main_rerun_post_never_retries_on_transient_errors_and_requires_201(self):
+        class _FixedDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 4, 12, 0, tzinfo=UTC)
+        env = {
+            'GITHUB_REPOSITORY': REPOSITORY,
+            'GITHUB_REPOSITORY_ID': str(REPOSITORY_ID),
+            'GITHUB_REF': 'refs/heads/main',
+            'GITHUB_EVENT_NAME': 'workflow_run',
+            'GITHUB_RUN_ATTEMPT': '1',
+            'GITHUB_SHA': REVISION,
+            'TARGET_RUN_ID': str(RUN),
+            'TARGET_ATTEMPT': '1',
+            'RETRY_ENABLED': 'true',
+            'GH_TOKEN': 'dummy-tok',
+        }
+
+        class _Resp:
+            def __init__(self, status, body=b''):
+                self.status = status
+                self._body = body
+                self.headers = {}
+
+            def read(self, _n=-1):
+                return self._body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        cases = [
+            ('http_503', lambda url: urllib.error.HTTPError(url, 503, 'Unavailable', {}, io.BytesIO(b'')), False, 'held_retry_readback', 2),
+            ('http_429', lambda url: urllib.error.HTTPError(url, 429, 'Too Many', {'Retry-After': '1'}, io.BytesIO(b'')), False, 'held_retry_readback', 2),
+            ('timeout', lambda _url: TimeoutError('timed out'), False, 'held_retry_readback', 2),
+            ('http_200', lambda _url: _Resp(200, b'{}'), False, 'held_retry_readback', 2),
+            ('http_201', lambda _url: _Resp(201, b''), True, 'retry_observed', 0),
+        ]
+
+        for label, post_behavior, expected_ack, expected_outcome, expected_rc in cases:
+            with self.subTest(case=label):
+                p = Provider()
+                post_calls = []
+
+                def open_req(req, timeout=20):
+                    url = req.full_url
+                    method = req.get_method()
+                    if method == 'POST':
+                        post_calls.append(url)
+                        outcome = post_behavior(url)
+                        if isinstance(outcome, BaseException):
+                            raise outcome
+                        if outcome.status == 201:
+                            p.run.update(run_attempt=2, status='queued', conclusion=None)
+                        return outcome
+                    path = url.removeprefix('https://api.github.com')
+                    return _Resp(200, json.dumps(p.get(path)).encode('utf-8'))
+
+                fake_opener = SimpleNamespace(open=open_req)
+                with patch.dict(os.environ, env, clear=True),                         patch('maintenance_ci_recovery.build_opener', return_value=fake_opener),                         patch('maintenance_ci_recovery.datetime', _FixedDateTime),                         patch('time.sleep', side_effect=AssertionError('must_not_sleep_on_post')),                         contextlib.redirect_stdout(io.StringIO()) as stream:
+                    rc = main()
+                report = json.loads(stream.getvalue())
+                self.assertEqual(rc, expected_rc)
+                self.assertEqual(len(post_calls), 1)
+                self.assertEqual(report['outcome'], expected_outcome)
+                self.assertIs(report['request_attempted'], True)
+                self.assertIs(report['request_acknowledged'], expected_ack)
 
 
 class WorkflowBoundaryTests(unittest.TestCase):

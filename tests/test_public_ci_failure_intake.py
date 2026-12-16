@@ -1,15 +1,20 @@
+import contextlib
 import copy
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import unquote
 
+from _github_api import GitHubAPIError
 from merge_conflict_controller import canonical, digest, empty_state
-from public_ci_failure_intake import inspect, pages
+from public_ci_failure_intake import MAX_RESPONSE, check_refs, get_public, inspect, pages
 
 REPO = {'id': 10, 'name': 'demo', 'full_name': 'edithatogo/demo',
         'visibility': 'public', 'private': False, 'archived': False, 'fork': False,
@@ -654,3 +659,47 @@ print(json.dumps({'pid': os.getpid(), 'result': result, 'candidate': candidate,
         self.assertEqual(seen, healthy)
         self.assertEqual(len(pids), len(statuses))
         self.assertIn('restart_cursor_unverified', statuses)
+
+    def test_get_public_enforces_strict_json_budget_path_and_no_retries(self):
+        for bad_path in ('https://evil.example/repos', '//evil.example/repos', '/repos/../secret'):
+            with self.subTest(bad_path=bad_path),                     patch('public_ci_failure_intake.build_opener',
+                          side_effect=AssertionError('must_reject_before_transport')):
+                with self.assertRaises(ValueError):
+                    get_public(bad_path, token='')
+
+        for label, body in (('duplicate_key', b'{"a": 1, "a": 2}'),
+                            ('nonfinite', b'{"a": NaN}'),
+                            ('oversize', b'{' + b' ' * MAX_RESPONSE + b'}')):
+            with self.subTest(case=label):
+                opener = SimpleNamespace(
+                    open=lambda _req, timeout=6: contextlib.nullcontext(io.BytesIO(body))
+                )
+                with patch('public_ci_failure_intake.build_opener', return_value=opener):
+                    with self.assertRaises(GitHubAPIError):
+                        get_public('/repos/edithatogo/demo', token='')
+
+        attempts = []
+        def fail_503(req, timeout=6):
+            attempts.append(req.full_url)
+            raise urllib.error.HTTPError(req.full_url, 503, 'Unavailable', {}, io.BytesIO(b''))
+
+        with patch('public_ci_failure_intake.build_opener', return_value=SimpleNamespace(open=fail_503)),                 patch('time.sleep', side_effect=AssertionError('must_not_retry')):
+            with self.assertRaises(GitHubAPIError):
+                get_public('/repos/edithatogo/demo', token='')
+        self.assertEqual(len(attempts), 1)
+
+    def test_pages_and_check_refs_handle_github_api_error_fail_closed(self):
+        def failing_get(_path, **_query):
+            raise GitHubAPIError('untrusted provider text', status=503)
+
+        rows, coverage = pages(failing_get, '/metadata', key='jobs')
+        self.assertEqual(rows, [])
+        self.assertEqual(coverage['state'], 'unobservable')
+        self.assertNotIn('untrusted', repr(coverage))
+
+        reason = check_refs(
+            failing_get,
+            '/repos/edithatogo/demo',
+            {'kind': 'branch', 'ref': 'main', 'head_sha': SHA},
+        )
+        self.assertEqual(reason, 'ref_unobservable')
