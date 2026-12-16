@@ -1,7 +1,10 @@
 # Versioned agent skill updates
 
-Status: implementation complete. The owner authorized incorporating the assessed skill-update
-recommendations into Conductor and implementing them on 16 December 2026.
+Status: source implementation and follow-through qualification complete.
+Protected reception and branch cleanup are recorded by the linked PRs.
+The initial implementation is received.
+On 16 December 2026 the owner requested continued implementation, PR review and
+repair, protected merge and branch cleanup.
 
 - [Specification](spec.md)
 - [Implementation plan and evidence](plan.md)

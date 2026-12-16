@@ -16,8 +16,9 @@
   "receiving_prs": [
     "https://github.com/edithatogo/renovate-config/pull/17",
     "https://github.com/edithatogo/repository-standards/pull/504",
-    "https://github.com/edithatogo/pelican-bench/pull/255"
+    "https://github.com/edithatogo/pelican-bench/pull/255",
+    "https://github.com/edithatogo/repository-standards/pull/508"
   ],
   "estate_rollout": "not_in_scope",
-  "operational_observation": "first native APM update from the executing Renovate service remains to be observed"
+  "operational_observation": "executing Renovate detects both APM source pins and the available CLI/tool update; first source-pin update PR remains unobserved"
 }

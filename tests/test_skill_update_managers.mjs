@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Exercise the actual managers, including their replacement verification.
 // NODE_PATH selects CI's locked tooling/renovate-validation installation.
@@ -15,12 +16,71 @@ const { init } = await native('logger/index.js');
 await init();
 const { extractPackageFile: extractRelease } = await native('modules/manager/custom/regex/index.js');
 const { extractPackageFile: extractApm } = await native('modules/manager/apm/extract.js');
+const { extractPackageFile: extractRenovateConfig } = await native('modules/manager/renovate-config/extract.js');
+const { getConfig } = await native('config/defaults.js');
+const { getManagerConfig, mergeChildConfig } = await native('config/index.js');
+const { resolveConfigPresets } = await native('config/presets/index.js');
+const { getMatchingFiles } = await native('workers/repository/extract/file-match.js');
+const { getManagerPackageFiles } = await native('workers/repository/extract/manager-files.js');
+const { applyPackageRules } = await native('util/package-rules/index.js');
 const { doAutoReplace } = await native('workers/repository/update/branch/auto-replace.js');
 const { GlobalConfig } = await native('config/global.js');
 const { regexEngineStatus } = await native('util/regex.js');
 const config = JSON.parse(await readFile(new URL('../renovate.json', import.meta.url), 'utf8'));
 const lockText = await readFile(new URL('../tooling/conductor-lock.json', import.meta.url), 'utf8');
 const apmText = await readFile(new URL('../tooling/agent-skills-apm/apm.yml', import.meta.url), 'utf8');
+const cliInputPath = 'tooling/agent-skills-apm/requirements.in';
+const cliLockPath = 'tooling/agent-skills-apm/requirements.txt';
+
+async function cliDeclarations() {
+  const localDir = fileURLToPath(new URL('../', import.meta.url));
+  const trackedFiles = execFileSync('git', ['ls-files', '-z'], { cwd: localDir, encoding: 'utf8' })
+    .split('\0').filter(Boolean);
+  // The shared preset extends config:recommended without changing Python file
+  // discovery. Resolve that native baseline locally so this test needs no API.
+  const { config: recommended } = await resolveConfigPresets({ extends: ['config:recommended'] });
+  const baseline = mergeChildConfig(getConfig(), recommended);
+  const resolved = mergeChildConfig(baseline, config);
+  const compileConfig = getManagerConfig(resolved, 'pip-compile');
+  const requirementsConfig = getManagerConfig(resolved, 'pip_requirements');
+  assert.deepEqual(getMatchingFiles(getManagerConfig(baseline, 'pip-compile'), trackedFiles), [],
+    'Native pip-compile needs an explicit file pattern');
+  const matchedFiles = getMatchingFiles(compileConfig, trackedFiles);
+  assert.deepEqual(matchedFiles, [cliLockPath], 'Discover only the pilot generated lock');
+  assert.equal(getMatchingFiles(requirementsConfig, trackedFiles).includes(cliLockPath), false,
+    'The generated lock must not have a second direct requirements writer');
+  // Manager ignorePaths replaces, rather than extends, the inherited list.
+  assert.deepEqual(requirementsConfig.ignorePaths, [...recommended.ignorePaths, cliLockPath]);
+  const probeFiles = [
+    cliLockPath, `${cliLockPath}.bak`, cliInputPath,
+    'other/requirements.txt', 'requirements.txt', 'tests/requirements.txt',
+    'vendor/requirements.txt', 'node_modules/example/requirements.txt',
+  ];
+  assert.deepEqual(getMatchingFiles(compileConfig, probeFiles), [cliLockPath]);
+  assert.deepEqual(getMatchingFiles(requirementsConfig, probeFiles),
+    ['other/requirements.txt', 'requirements.txt']);
+  GlobalConfig.set({ localDir });
+  try {
+    const files = await getManagerPackageFiles({ ...compileConfig, fileList: matchedFiles });
+    assert.equal(files?.length, 1, 'Renovate must recognize the generated uv compile header');
+    assert.equal(files[0].packageFile, cliInputPath);
+    assert.deepEqual(files[0].lockFiles, [cliLockPath]);
+    const cli = files[0].deps.find((item) => item.depName === 'apm-cli');
+    assert.equal(cli?.enabled, undefined, 'The CLI must be a direct input dependency');
+    assert.equal(cli?.skipReason, undefined);
+    const constraint = extractRenovateConfig(JSON.stringify(config), 'renovate.json')
+      .deps.find((item) => item.depName === 'apm' && item.depType === 'tool-constraint');
+    assert.equal(constraint?.packageName, 'microsoft/apm');
+    assert.equal(constraint?.skipReason, undefined);
+    assert.equal(cli.currentVersion, constraint.currentValue);
+    return [
+      { ...cli, manager: 'pip-compile', packageFile: cliInputPath },
+      { ...constraint, manager: 'renovate-config', packageFile: 'renovate.json' },
+    ];
+  } finally {
+    GlobalConfig.reset();
+  }
+}
 
 async function replace(upgrade, content) {
   const scratch = await mkdtemp(join(tmpdir(), 'skill-manager-'));
@@ -79,4 +139,30 @@ test('native APM replacement keeps the branch comment, package subpath and other
   }, apmText);
   assert.equal(changed, apmText.replace(dependency.currentDigest, newDigest));
   assert.equal(extractApm(changed).deps[depIndex].currentDigest, newDigest);
+});
+
+test('native CLI and tool-constraint discovery shares one qualified update group', async () => {
+  for (const dependency of await cliDeclarations()) {
+    const result = await applyPackageRules({
+      ...dependency, packageRules: config.packageRules,
+      automerge: true, platformAutomerge: true,
+    });
+    assert.equal(result.groupName, 'apm-cli');
+    assert.equal(result.minimumGroupSize, 2);
+    assert.equal(result.automerge, false);
+    assert.equal(result.platformAutomerge, false);
+  }
+  const unrelated = [
+    { depName: 'apm-cli', packageName: 'apm-cli', manager: 'pip-compile', packageFile: 'requirements.in' },
+    { depName: 'apm-cli', packageName: 'apm-cli', manager: 'pip_requirements', packageFile: cliLockPath },
+    { depName: 'apm-cli', packageName: 'apm-cli', manager: 'pip-compile', packageFile: cliLockPath },
+    { depName: 'requests', packageName: 'requests', manager: 'pip-compile', packageFile: cliInputPath },
+    { depName: 'apm', packageName: 'apm', manager: 'pip-compile', packageFile: cliInputPath },
+    { depName: 'apm', packageName: 'microsoft/apm', depType: 'tool-constraint', manager: 'renovate-config', packageFile: 'other/renovate.json' },
+    ...extractApm(apmText).deps.map((item) => ({ ...item, manager: 'apm', packageFile: 'tooling/agent-skills-apm/apm.yml' })),
+  ];
+  for (const dependency of unrelated) {
+    const result = await applyPackageRules({ ...dependency, packageRules: config.packageRules });
+    assert.equal(result.groupName, undefined, `Unexpected CLI grouping: ${dependency.depName} in ${dependency.packageFile}`);
+  }
 });

@@ -3,6 +3,24 @@
   "extends": [
     "github>edithatogo/renovate-config"
   ],
+  "pip-compile": {
+    "managerFilePatterns": ["/^tooling/agent-skills-apm/requirements\\.txt$/"]
+  },
+  "pip_requirements": {
+    "ignorePaths": [
+      "**/node_modules/**",
+      "**/bower_components/**",
+      "**/vendor/**",
+      "**/examples/**",
+      "**/__tests__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/__fixtures__/**",
+      "**/.mise/locks/**",
+      "**/.config/mise/locks/**",
+      "tooling/agent-skills-apm/requirements.txt"
+    ]
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -40,14 +58,28 @@
       "matchManagers": ["apm"],
       "matchFileNames": ["tooling/agent-skills-apm/apm.yml"],
       "pinDigests": true,
-      "constraints": {"apm": "0.41.0"},
+      "constraints": {"apm": "0.42.0"},
       "automerge": false,
       "platformAutomerge": false
     },
     {
       "description": "Qualify pilot CLI changes with its hashed requirements and frozen-install checks",
+      "matchManagers": ["pip-compile"],
       "matchPackageNames": ["apm-cli"],
-      "matchFileNames": ["tooling/agent-skills-apm/requirements.in", "tooling/agent-skills-apm/requirements.txt"],
+      "matchFileNames": ["tooling/agent-skills-apm/requirements.in"],
+      "groupName": "apm-cli",
+      "minimumGroupSize": 2,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Update the native APM tool constraint with the pilot CLI and generated Python lock",
+      "matchManagers": ["renovate-config"],
+      "matchDepNames": ["apm"],
+      "matchDepTypes": ["tool-constraint"],
+      "matchFileNames": ["renovate.json"],
+      "groupName": "apm-cli",
+      "minimumGroupSize": 2,
       "automerge": false,
       "platformAutomerge": false
     },

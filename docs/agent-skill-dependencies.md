@@ -80,6 +80,17 @@ Use the documented frozen install and audit on a clean checkout. Update tracked
 deployment files together when a consumer commits them; this pilot ignores its
 deployed copies and reconstructs them from the lock.
 
+The pilot's CLI and Renovate tool constraint use one `apm-cli` update group with
+both declarations required. A scoped file pattern enables native `pip-compile`
+discovery of the pilot lock. `pip_requirements` excludes that generated file
+while retaining the recommended directory exclusions, leaving one update owner.
+The compile manager connects the input and generated lock using the recorded
+`uv pip compile` command; preserve the documented `=` argument syntax when
+regenerating it. CLI upgrades must pass
+hash-verified installation, frozen deployment, native audit and live behavior
+checks before reception. The qualified CLI is currently APM 0.42.0; the existing
+0.41.0-generated deployment lock remains byte-for-byte reproducible with it.
+
 The existing [Conductor CI workflow](../.github/workflows/conductor.yml) verifies
 the actual dependency managers using the npm-locked
 [Renovate validation runtime](../tooling/renovate-validation/package.json), then
