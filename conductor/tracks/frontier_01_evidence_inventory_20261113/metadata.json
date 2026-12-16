@@ -112,8 +112,9 @@
     "public_evidence_record": "codecov-public-evidence-20261217.json",
     "account_entitlement_observed": true,
     "eligible_repository_visibility_verified": true,
-    "installation_selection_inspected": false,
+    "installation_selection_inspected": true,
     "public_receiving_main_qualified_scopes": 14,
-    "estate_rollout_verified": false
+    "estate_rollout_verified": false,
+    "installation_all_repositories_verified": true
   }
 }

@@ -17,8 +17,10 @@ features and future consumption still need qualification.
 All 283 rows in the fully expanded authenticated Codecov repository table match
 GitHub names and visibility, including all 106 eligible public and 87 eligible
 private repositories. Account settings confirm a configured GitHub App.
-GitHub's installation detail page requires reauthentication, so its
-repository-selection setting remains uninspected.
+The [GitHub installation page](https://github.com/settings/installations/78482648)
+was subsequently accessible and directly confirmed **All repositories**, covering
+all current and future owned repositories. It already has read/write access to
+checks, commit statuses and pull requests. No setting was changed.
 
 | Observed scope | Public | Private | Total |
 | --- | ---: | ---: | ---: |
@@ -120,8 +122,9 @@ historical report is not evidence for its current observed source revision.
 
 Four inactive registry entries now have qualified evidence: archive-govt-nz,
 authentext, innovate and voiage. Sixty already-registered eligible private rows
-receive visibility-only observations. No private ingestion, repository selection,
-new private enrollment or private source classification is inferred. Two already
+receive visibility-only observations. No private ingestion, new private enrollment or private source classification
+is inferred from the visibility observation. The separate installation read
+confirms all-repository selection. Two already
 registered repositories had stale public visibility; current authenticated private
 visibility is now recorded, with historical Codecov classifications retained
 separately and current private ingestion unverified.
@@ -161,7 +164,6 @@ privacy guard must pass before source publication.
 
 Remaining acceptance:
 
-- Inspect actual GitHub App repository selection after reauthentication.
 - Complete applicability and public coverage repairs, then verify exact PR and
   receiving-main provider receipts across the eligible executable scope.
 - Apply private source/data controls, execution eligibility and the bounded

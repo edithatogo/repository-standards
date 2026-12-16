@@ -126,7 +126,8 @@ receiving-main provider receipt.
   receiving-main ingestion and provider-status receipts separately.
 - [ ] Complete OncoReg-NLP's local pre-transfer gate and native synthetic coverage
   before publishing and qualifying its protected PR and receiving main.
-- [ ] Inspect GitHub App repository selection after GitHub reauthentication.
+- [x] Inspect the GitHub App installation: existing all-current-and-future
+  repository selection and status/check permissions are verified without changes.
 - [ ] Complete remaining public applicability/coverage repairs and eligible
   private source, execution, allowance and ingestion qualification.
 - [ ] Resolve unmatched/unavailable enrollment through existing F01 ownership;

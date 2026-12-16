@@ -44,8 +44,23 @@
   },
   "installation": {
     "configured_via_github_app": true,
-    "selected_repository_scope": "not inspected; GitHub reauthentication required",
-    "permission_changes_made": false
+    "selected_repository_scope": "all_current_and_future_owned_repositories",
+    "permission_changes_made": false,
+    "selection_verified": true,
+    "url": "https://github.com/settings/installations/78482648",
+    "permissions": {
+      "read": [
+        "administration",
+        "code",
+        "issues",
+        "metadata"
+      ],
+      "read_write": [
+        "checks",
+        "commit_statuses",
+        "pull_requests"
+      ]
+    }
   },
   "authenticated_visibility": {
     "source": "Codecov repository table; Load More exhausted",
@@ -81,7 +96,7 @@
   },
   "closure": {
     "eligible": false,
-    "reason": "Full eligible-estate exact-commit coverage and installation-scope acceptance remain open."
+    "reason": "Full eligible-estate source and exact-commit coverage qualification remain open."
   },
   "changes_to_billing_credentials_or_permissions": false,
   "public_applicability_review": {

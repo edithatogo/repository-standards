@@ -66,7 +66,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -104,7 +104,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -142,7 +142,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -180,7 +180,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -360,7 +360,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -852,7 +852,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -955,7 +955,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1024,7 +1024,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1093,7 +1093,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         },
@@ -1233,7 +1233,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1271,7 +1271,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1510,7 +1510,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1679,7 +1679,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1829,7 +1829,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -1929,7 +1929,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -2194,7 +2194,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -2351,7 +2351,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -2389,7 +2389,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -2533,7 +2533,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -2608,7 +2608,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         },
@@ -2688,7 +2688,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -2870,7 +2870,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3083,7 +3083,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3392,7 +3392,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3464,7 +3464,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3502,7 +3502,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3540,7 +3540,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3578,7 +3578,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3616,7 +3616,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3654,7 +3654,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3723,7 +3723,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3761,7 +3761,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3799,7 +3799,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3868,7 +3868,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -3968,7 +3968,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4042,7 +4042,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4229,7 +4229,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4334,7 +4334,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4476,7 +4476,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4514,7 +4514,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4552,7 +4552,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4590,7 +4590,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4659,7 +4659,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -4697,7 +4697,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5200,7 +5200,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5238,7 +5238,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5276,7 +5276,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5314,7 +5314,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5352,7 +5352,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5390,7 +5390,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5428,7 +5428,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5466,7 +5466,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5504,7 +5504,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5573,7 +5573,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5712,7 +5712,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5818,7 +5818,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5856,7 +5856,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5894,7 +5894,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5932,7 +5932,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }
@@ -5970,7 +5970,7 @@
         "visibility_observation": {
           "observed_on": "2026-12-17",
           "visible_in_authenticated_codecov": true,
-          "installation_selection": "not_inspected_github_reauthentication_required",
+          "installation_selection": "all_current_and_future_owned_repositories_verified",
           "ingestion_qualified_by_this_observation": false,
           "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-rollout-readiness.json"
         }

@@ -111,7 +111,7 @@ artifact attestation verification, `lifecycle_lineage_native_canary_verified`
 [public exact-revision evidence](codecov-public-evidence-20261217.json) supersede
 older unresolved account-entitlement and repository-visibility observations for
 issue #3. All 193 eligible repositories are visible in the authenticated account;
-installation selection, complete executable-scope rollout, private execution and
-full acceptance remain open. Fourteen measured default-branch scopes have
+the GitHub App already selects all current and future repositories. Complete
+executable-scope rollout, private execution and full acceptance remain open. Fourteen measured default-branch scopes have
 qualified ingestion receipts, and stale/missing public applicability records are
 reconciled. This increment does not complete or archive F01.
