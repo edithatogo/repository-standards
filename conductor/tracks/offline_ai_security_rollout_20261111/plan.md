@@ -17,7 +17,7 @@ tasks 03 and 08.
 - [x] Qualify the [#446 Go dependency update](go-446-candidate-20261216.md)
   with independent native resolution, hosted source build and clean/canary
   fixtures; bind the actual generated locks and preparation catalog.
-- [ ] Receive the #446 repair after fresh policy, candidate and image checks;
+- [x] Verify receipt of the #446 repair with fresh policy, candidate and image checks;
   retain the separate vulnerability, release, runner and consumer gates.
 - [ ] Verify each consumer against the permanent policy and workflow pins
   after the corresponding central changes pass receiving checks.
