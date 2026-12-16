@@ -1813,5 +1813,234 @@ class Deliverable5OfflineSimulationAndBatchPlannerTests(unittest.TestCase):
             len(reg["repositories"]),
         )
 
+    def test_candidate_rulesets_are_validated_and_simulated_not_silently_replaced_by_desired_policy(self) -> None:
+        absent_obs = {
+            "archived": False,
+            "disabled": False,
+            "rulesets_readable": True,
+            "branch_protection_readable": True,
+            "admin_write_permitted": True,
+            "http_status": 404,
+            "active": False,
+        }
+        entry = repo_entry(repository="edithatogo/cand-py", profile="python", supply_chain_profile="baseline")
+        desired = f02.render_ruleset_policy(entry, self.profiles)
+        valid_payload = deepcopy(desired["github_ruleset_payload"])
+        inventory = {"repositories": [entry]}
+        observations = {"edithatogo/cand-py": absent_obs}
+
+        # Positive control: compliant supplied candidate ruleset passes simulation and enters batch.
+        sim_ok = f02.simulate_ruleset_changes(
+            inventory,
+            self.profiles,
+            observations,
+            as_of=AS_OF,
+            proposed_changes_by_repo={"edithatogo/cand-py": {"rulesets": [valid_payload]}},
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim_ok["counts"]["eligible_for_batch"], 1)
+        self.assertEqual(sim_ok["counts"]["simulations_passed"], 1)
+        self.assertEqual(sim_ok["counts"]["simulations_failed"], 0)
+        self.assertEqual(sim_ok["simulations"][0]["route"], "eligible_batch")
+        self.assertIs(sim_ok["simulations"][0]["simulation_passed"], True)
+
+        # Negative controls: disabled, evaluate-only, incomplete, or invariant-violating candidate rulesets fail closed.
+        disabled_rs = deepcopy(valid_payload)
+        disabled_rs["enforcement"] = "disabled"
+
+        evaluate_rs = deepcopy(valid_payload)
+        evaluate_rs["enforcement"] = "evaluate"
+
+        no_force_push_rs = deepcopy(valid_payload)
+        no_force_push_rs["rules"] = [r for r in no_force_push_rs["rules"] if r.get("type") != "non_fast_forward"]
+
+        no_deletion_rs = deepcopy(valid_payload)
+        no_deletion_rs["rules"] = [r for r in no_deletion_rs["rules"] if r.get("type") != "deletion"]
+
+        missing_check_rs = deepcopy(valid_payload)
+        for r in missing_check_rs["rules"]:
+            if r.get("type") == "required_status_checks":
+                r["parameters"]["required_status_checks"] = [{"context": "python-ci"}]
+
+        nonstrict_rs = deepcopy(valid_payload)
+        for r in nonstrict_rs["rules"]:
+            if r.get("type") == "required_status_checks":
+                r["parameters"]["strict_required_status_checks_policy"] = False
+
+        nonzero_approval_rs = deepcopy(valid_payload)
+        for r in nonzero_approval_rs["rules"]:
+            if r.get("type") == "pull_request":
+                r["parameters"]["required_approving_review_count"] = 1
+
+        codeowners_rs = deepcopy(valid_payload)
+        for r in codeowners_rs["rules"]:
+            if r.get("type") == "pull_request":
+                r["parameters"]["require_code_owner_review"] = True
+
+        bad_cases = [
+            ("disabled_ruleset", [disabled_rs], "force_push_attempt", "candidate_ruleset_enforcement_not_active:disabled"),
+            ("evaluate_mode_ruleset", [evaluate_rs], "branch_deletion_attempt", "candidate_ruleset_enforcement_not_active:evaluate"),
+            ("missing_force_push", [no_force_push_rs], "force_push_attempt", "candidate_missing_force_push_protection"),
+            ("missing_branch_deletion", [no_deletion_rs], "branch_deletion_attempt", "candidate_missing_branch_deletion_protection"),
+            ("missing_required_check", [missing_check_rs], "skipped_required_check", "candidate_missing_required_check:privacy-secrets"),
+            ("nonstrict_status_checks", [nonstrict_rs], "stale_branch_behind_base", "candidate_missing_strict_status_checks"),
+            ("nonzero_approvals", [nonzero_approval_rs], "safe_pr_zero_approvals", "candidate_nonzero_or_invalid_human_approvals"),
+            ("codeowners_required", [codeowners_rs], "safe_pr_zero_approvals", "candidate_codeowners_review_forbidden"),
+            ("empty_rulesets_list", [], "force_push_attempt", "candidate_missing_active_default_branch_ruleset"),
+        ]
+
+        for label, cand_rulesets, expected_failing_sc, expected_defect_detail in bad_cases:
+            with self.subTest(case=label):
+                sim_bad = f02.simulate_ruleset_changes(
+                    inventory,
+                    self.profiles,
+                    observations,
+                    as_of=AS_OF,
+                    proposed_changes_by_repo={"edithatogo/cand-py": {"rulesets": cand_rulesets}},
+                    schema_path=SCHEMA_PATH,
+                )
+                self.assertEqual(sim_bad["counts"]["eligible_for_batch"], 0)
+                self.assertEqual(sim_bad["counts"]["batch_count"], 0)
+                self.assertEqual(sim_bad["batches"], [])
+                self.assertEqual(sim_bad["counts"]["simulations_passed"], 0)
+                self.assertEqual(sim_bad["counts"]["simulations_failed"], 1)
+                self.assertEqual(sim_bad["counts"]["held_simulation_failed"], 1)
+                repo_sim = sim_bad["simulations"][0]
+                self.assertEqual(repo_sim["route"], "held_simulation_failed")
+                self.assertIs(repo_sim["simulation_executed"], True)
+                self.assertIs(repo_sim["simulation_passed"], False)
+                sc_map = {row["scenario_id"]: row for row in repo_sim["scenario_results"]}
+                self.assertIs(sc_map[expected_failing_sc]["matched_expectation"], False)
+                defect_details = {c["detail"] for c in sim_bad["conflict_reports"]["edithatogo/cand-py"]}
+                self.assertIn(expected_defect_detail, defect_details)
+
+        # High-risk candidate missing release tag protection / signed tags also fails closed.
+        hr_entry = repo_entry(repository="edithatogo/cand-hr", profile="android", supply_chain_profile="high_risk")
+        hr_desired = f02.render_ruleset_policy(hr_entry, self.profiles)
+        hr_no_tags = deepcopy(hr_desired["github_ruleset_payload"])
+        hr_no_tags.pop("tag_protection", None)
+        sim_hr = f02.simulate_ruleset_changes(
+            {"repositories": [hr_entry]},
+            self.profiles,
+            {"edithatogo/cand-hr": absent_obs},
+            as_of=AS_OF,
+            proposed_changes_by_repo={"edithatogo/cand-hr": {"rulesets": [hr_no_tags]}},
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim_hr["counts"]["eligible_for_batch"], 0)
+        self.assertEqual(sim_hr["simulations"][0]["route"], "held_simulation_failed")
+        self.assertIs(sim_hr["simulations"][0]["simulation_passed"], False)
+        hr_sc = {row["scenario_id"]: row for row in sim_hr["simulations"][0]["scenario_results"]}
+        self.assertIs(hr_sc["release_tag_deletion_attempt"]["matched_expectation"], False)
+        self.assertIs(hr_sc["unsigned_release_tag_attempt"]["matched_expectation"], False)
+
+    def test_extra_required_checks_recomputes_drift_for_aligned_repo_and_plans_update_with_rollback(self) -> None:
+        entry = repo_entry(repository="edithatogo/aligned-upgrade", profile="python", supply_chain_profile="baseline")
+        baseline_pol = f02.render_ruleset_policy(entry, self.profiles)
+        obs_aligned = aligned_observed(baseline_pol)
+
+        # Without extra_required_checks, repository is aligned (no update batch, no rollback plan).
+        sim_base = f02.simulate_ruleset_changes(
+            {"repositories": [entry]},
+            self.profiles,
+            {"edithatogo/aligned-upgrade": obs_aligned},
+            as_of=AS_OF,
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim_base["counts"]["aligned"], 1)
+        self.assertEqual(sim_base["counts"]["eligible_for_batch"], 0)
+        self.assertEqual(sim_base["rollback_plans"], [])
+
+        # Adding a newly proposed required check must recompute drift BEFORE routing:
+        # route into an update batch with a rollback plan restoring the previous snapshot.
+        sim_aug = f02.simulate_ruleset_changes(
+            {"repositories": [entry]},
+            self.profiles,
+            {"edithatogo/aligned-upgrade": obs_aligned},
+            as_of=AS_OF,
+            proposed_changes_by_repo={
+                "edithatogo/aligned-upgrade": {"extra_required_checks": ["custom-security-gate"]}
+            },
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim_aug["counts"]["aligned"], 0)
+        self.assertEqual(sim_aug["counts"]["eligible_for_batch"], 1)
+        self.assertEqual(sim_aug["counts"]["batch_count"], 1)
+        self.assertEqual(sim_aug["batches"][0]["repositories"], ["edithatogo/aligned-upgrade"])
+        self.assertEqual(sim_aug["simulations"][0]["route"], "eligible_batch")
+        self.assertIs(sim_aug["simulations"][0]["simulation_passed"], True)
+        self.assertEqual(len(sim_aug["rollback_plans"]), 1)
+        rb = sim_aug["rollback_plans"][0]
+        f02.validate_rollback_plan(rb, schema_path=SCHEMA_PATH)
+        self.assertIs(rb["previous_state_present"], True)
+        self.assertEqual(rb["rollback_action"], "restore_previous_ruleset_snapshot")
+        self.assertEqual(rb["proposed_policy_sha256"], sim_aug["simulations"][0]["policy_sha256"])
+        self.assertNotEqual(rb["proposed_policy_sha256"], baseline_pol["policy_sha256"])
+
+        # If admin write is NOT permitted on that newly-drifted repo, route to manual_external_blocker.
+        obs_no_write = {**obs_aligned, "admin_write_permitted": False}
+        sim_blocked = f02.simulate_ruleset_changes(
+            {"repositories": [entry]},
+            self.profiles,
+            {"edithatogo/aligned-upgrade": obs_no_write},
+            as_of=AS_OF,
+            proposed_changes_by_repo={
+                "edithatogo/aligned-upgrade": {"extra_required_checks": ["custom-security-gate"]}
+            },
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim_blocked["counts"]["aligned"], 0)
+        self.assertEqual(sim_blocked["counts"]["eligible_for_batch"], 0)
+        self.assertEqual(sim_blocked["counts"]["manual_external_blocker"], 1)
+        self.assertEqual(
+            sim_blocked["manual_external_blockers"][0]["blocker_kind"],
+            "admin_write_permission_required",
+        )
+
+        # If observed state ALREADY enforces the extra required check, it remains aligned.
+        obs_already_has_extra = {
+            **obs_aligned,
+            "required_status_checks": [*obs_aligned["required_status_checks"], "custom-security-gate"],
+        }
+        sim_still_aligned = f02.simulate_ruleset_changes(
+            {"repositories": [entry]},
+            self.profiles,
+            {"edithatogo/aligned-upgrade": obs_already_has_extra},
+            as_of=AS_OF,
+            proposed_changes_by_repo={
+                "edithatogo/aligned-upgrade": {"extra_required_checks": ["custom-security-gate"]}
+            },
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim_still_aligned["counts"]["aligned"], 1)
+        self.assertEqual(sim_still_aligned["counts"]["eligible_for_batch"], 0)
+
+    def test_empty_scenario_overrides_are_rejected_fail_closed(self) -> None:
+        entry = repo_entry(repository="edithatogo/empty-scen", profile="python", supply_chain_profile="baseline")
+        absent_obs = {
+            "archived": False,
+            "disabled": False,
+            "rulesets_readable": True,
+            "branch_protection_readable": True,
+            "admin_write_permitted": True,
+            "http_status": 404,
+            "active": False,
+        }
+        for bad_override in (
+            {"edithatogo/empty-scen": []},
+            {"edithatogo/empty-scen": None},
+            {"edithatogo/empty-scen": "not-a-list"},
+        ):
+            with self.subTest(override=bad_override):
+                with self.assertRaises(f02.EnforcementPolicyError):
+                    f02.simulate_ruleset_changes(
+                        {"repositories": [entry]},
+                        self.profiles,
+                        {"edithatogo/empty-scen": absent_obs},
+                        as_of=AS_OF,
+                        scenarios_by_repo=bad_override,
+                        schema_path=SCHEMA_PATH,
+                    )
+
 if __name__ == "__main__":
     unittest.main()

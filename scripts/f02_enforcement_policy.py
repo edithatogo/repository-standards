@@ -893,8 +893,24 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
     return True
 
 
-def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
-    """Deterministically evaluate allow/deny merge-gate and branch/tag protection semantics."""
+def _evaluate_effective_controls_gate(
+    controls: dict[str, Any],
+    owner_recovery: dict[str, Any],
+    event: dict[str, Any],
+    *,
+    require_nonempty_policy_checks: bool = True,
+) -> dict[str, Any]:
+    """Evaluate a merge/branch/tag event against concrete effective controls."""
+    req_approvals = 0
+    try:
+        req_approvals = require_nonbool_int(
+            controls.get("required_human_approvals", 0),
+            "controls.required_human_approvals",
+            minimum=0,
+        )
+    except PolicyValidationError:
+        req_approvals = 0
+
     invalid_verdict = {
         "decision": "deny",
         "allowed": False,
@@ -902,12 +918,10 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
         "checked_contexts": [],
         "recovery_bypass_used": False,
         "bypass_audit_record": None,
-        "required_human_approvals": 0,
+        "required_human_approvals": req_approvals,
     }
-    if not _validate_rendered_policy(policy) or not isinstance(event, dict):
+    if not isinstance(controls, dict) or not isinstance(owner_recovery, dict) or not isinstance(event, dict):
         return invalid_verdict
-    controls = policy["controls"]
-    owner_recovery = policy["owner_recovery"]
 
     action = event.get("action")
     actor = event.get("actor")
@@ -939,11 +953,20 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
     else:
         checks = event.get("checks")
         try:
-            require_nonbool_int(event.get("approval_count", 0), "event.approval_count", minimum=0)
+            event_approvals = require_nonbool_int(
+                event.get("approval_count", 0),
+                "event.approval_count",
+                minimum=0,
+            )
         except PolicyValidationError:
             return invalid_verdict
         if not isinstance(checks, list):
             return invalid_verdict
+
+        if req_approvals > event_approvals:
+            reasons.append("insufficient_human_approvals")
+        if controls.get("require_code_owner_review") is True:
+            reasons.append("codeowners_review_required_by_ruleset")
 
         if "require_code_owner_review" in event:
             try:
@@ -990,8 +1013,11 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
             reasons.append("unsigned_commit_blocked")
 
         required_contexts = controls.get("required_status_checks", [])
-        if not isinstance(required_contexts, list) or not required_contexts:
+        if not isinstance(required_contexts, list):
             reasons.append("missing_required_policy_checks")
+        elif not required_contexts:
+            if require_nonempty_policy_checks:
+                reasons.append("missing_required_policy_checks")
         else:
             checks_by_context: dict[str, list[dict[str, Any]]] = {}
             for item in checks:
@@ -1029,7 +1055,7 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
             "checked_contexts": checked_contexts,
             "recovery_bypass_used": False,
             "bypass_audit_record": None,
-            "required_human_approvals": 0,
+            "required_human_approvals": req_approvals,
         }
 
     if bypass_requested:
@@ -1057,7 +1083,7 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
                     "recovery_audit_reason": audit_reason.strip(),
                     "recovery_ticket_ref": ticket_ref.strip(),
                 },
-                "required_human_approvals": 0,
+                "required_human_approvals": req_approvals,
             }
         reasons.append("unauthorized_bypass_blocked")
 
@@ -1068,8 +1094,28 @@ def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dic
         "checked_contexts": checked_contexts,
         "recovery_bypass_used": False,
         "bypass_audit_record": None,
-        "required_human_approvals": 0,
+        "required_human_approvals": req_approvals,
     }
+
+
+def evaluate_pr_merge_gate(policy: dict[str, Any], event: dict[str, Any]) -> dict[str, Any]:
+    """Deterministically evaluate allow/deny merge-gate and branch/tag protection semantics."""
+    if not _validate_rendered_policy(policy) or not isinstance(event, dict):
+        return {
+            "decision": "deny",
+            "allowed": False,
+            "reasons": ["invalid_gate_input"],
+            "checked_contexts": [],
+            "recovery_bypass_used": False,
+            "bypass_audit_record": None,
+            "required_human_approvals": 0,
+        }
+    return _evaluate_effective_controls_gate(
+        policy["controls"],
+        policy["owner_recovery"],
+        event,
+        require_nonempty_policy_checks=True,
+    )
 
 
 def reconcile_privacy_status(privacy_status: dict[str, Any] | None) -> str:
@@ -1617,6 +1663,7 @@ def evaluate_ruleset_drift(
     as_of: date | None = None,
     privacy_status: dict[str, Any] | None = None,
     requested_features: list[str] | None = None,
+    extra_required_checks: list[str] | None = None,
 ) -> dict[str, Any]:
     """Evaluate drift between desired F02 policy and observed live protection state."""
     today = as_of or date.today()
@@ -1631,6 +1678,7 @@ def evaluate_ruleset_drift(
         entry,
         profiles_doc,
         existing_protection=existing_for_render,
+        extra_required_checks=extra_required_checks,
     )
     repo = policy["repository"]
     default_owner = (
@@ -2447,6 +2495,351 @@ def detect_ruleset_conflicts(
     return conflicts
 
 
+def _ref_scope_covers_literal(includes: list[str], excludes: list[str], literal_ref: str) -> bool:
+    if not any(_glob_matches_literal(pattern, literal_ref) for pattern in includes):
+        return False
+    if any(_glob_matches_literal(pattern, literal_ref) for pattern in excludes):
+        return False
+    return True
+
+
+def evaluate_candidate_rulesets_against_policy(
+    desired_policy: dict[str, Any],
+    proposed_rulesets: list[dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """Derive effective runtime controls from proposed candidate rulesets and validate against F02 requirements."""
+    if not _validate_rendered_policy(desired_policy):
+        raise EnforcementPolicyError("invalid_desired_policy")
+    if not isinstance(proposed_rulesets, list):
+        raise EnforcementPolicyError("invalid_proposed_rulesets")
+
+    default_branch = desired_policy["default_branch"]
+    default_branch_ref = f"refs/heads/{default_branch}"
+    desired_controls = desired_policy["controls"]
+
+    flattened: list[dict[str, Any]] = []
+    for item in proposed_rulesets:
+        if isinstance(item, dict) and "tag_protection" in item:
+            flattened.extend(_flatten_ruleset_payloads(item))
+        else:
+            flattened.append(item)
+
+    defects: list[dict[str, Any]] = []
+    active_branch_rulesets: list[dict[str, Any]] = []
+    active_tag_rulesets: list[dict[str, Any]] = []
+
+    for idx, rs in enumerate(flattened):
+        if not isinstance(rs, dict):
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": [f"candidate_{idx}"],
+                    "overlapping_refs": [],
+                    "severity": "blocking",
+                    "detail": "candidate_ruleset_must_be_object",
+                }
+            )
+            continue
+        raw_name = rs.get("name")
+        name = raw_name.strip() if _valid_nonempty_str(raw_name, 160) else f"candidate_{idx}"
+        target = rs.get("target")
+        if target not in ("branch", "tag"):
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": [name],
+                    "overlapping_refs": [],
+                    "severity": "blocking",
+                    "detail": "candidate_invalid_ruleset_target",
+                }
+            )
+            continue
+
+        enforcement = rs.get("enforcement")
+        if enforcement != "active":
+            enf_label = enforcement if _valid_nonempty_str(enforcement, 40) else "missing"
+            defects.append(
+                {
+                    "conflict_kind": "conflicting_enforcement_mode",
+                    "target": target,
+                    "rulesets": [name],
+                    "overlapping_refs": [],
+                    "severity": "blocking",
+                    "detail": f"candidate_ruleset_enforcement_not_active:{enf_label}",
+                }
+            )
+            continue
+
+        includes, excludes = _extract_ref_conditions(rs, target=target, default_branch=default_branch)
+        if target == "branch" and _ref_scope_covers_literal(includes, excludes, default_branch_ref):
+            active_branch_rulesets.append(rs)
+        elif target == "tag" and (
+            _ref_scope_covers_literal(includes, excludes, "refs/tags/v1.0.0")
+            and _ref_scope_covers_literal(includes, excludes, "refs/tags/v0.1.0")
+        ):
+            active_tag_rulesets.append(rs)
+
+    # Extract actual effective controls from active matching rulesets (start permissive/unprotected).
+    block_force_push = False
+    block_branch_deletion = False
+    require_conversation_resolution = False
+    require_linear_history = False
+    require_signed_commits = False
+    saw_strict_checks_rule = False
+    saw_nonstrict_checks_rule = False
+    candidate_checks: set[str] = set()
+    max_approvals = 0
+    invalid_approvals = False
+    require_code_owner_review = False
+    invalid_codeowners = False
+    audited_recovery_enabled = False
+
+    branch_names = [
+        rs["name"].strip() if _valid_nonempty_str(rs.get("name"), 160) else "candidate_branch"
+        for rs in active_branch_rulesets
+    ] or ["<candidate_branch>"]
+
+    for rs in active_branch_rulesets:
+        rules = rs.get("rules")
+        if not isinstance(rules, list):
+            continue
+        for rule in rules:
+            if not isinstance(rule, dict):
+                continue
+            rtype = rule.get("type")
+            params = rule.get("parameters") if isinstance(rule.get("parameters"), dict) else {}
+            if rtype == "non_fast_forward":
+                block_force_push = True
+            elif rtype == "deletion":
+                block_branch_deletion = True
+            elif rtype == "required_linear_history":
+                require_linear_history = True
+            elif rtype == "required_signatures":
+                require_signed_commits = True
+            elif rtype == "pull_request":
+                if params.get("required_review_thread_resolution") is True:
+                    require_conversation_resolution = True
+                raw_approvals = params.get("required_approving_review_count", 0)
+                try:
+                    parsed_approvals = require_nonbool_int(
+                        raw_approvals,
+                        "required_approving_review_count",
+                        minimum=0,
+                    )
+                    if parsed_approvals > max_approvals:
+                        max_approvals = parsed_approvals
+                except PolicyValidationError:
+                    invalid_approvals = True
+                if "require_code_owner_review" in params:
+                    try:
+                        if require_bool(params.get("require_code_owner_review"), "require_code_owner_review") is True:
+                            require_code_owner_review = True
+                    except PolicyValidationError:
+                        invalid_codeowners = True
+            elif rtype == "required_status_checks":
+                if params.get("strict_required_status_checks_policy") is True:
+                    saw_strict_checks_rule = True
+                else:
+                    saw_nonstrict_checks_rule = True
+                raw_checks = params.get("required_status_checks")
+                if isinstance(raw_checks, list):
+                    for item in raw_checks:
+                        if isinstance(item, dict) and _valid_nonempty_str(item.get("context"), 120):
+                            candidate_checks.add(item["context"].strip())
+
+        bypass_actors = rs.get("bypass_actors", [])
+        if isinstance(bypass_actors, list) and bypass_actors:
+            if all(isinstance(actor, dict) and actor.get("audit_required") is True for actor in bypass_actors):
+                audited_recovery_enabled = True
+
+    require_strict_status_checks = saw_strict_checks_rule and not saw_nonstrict_checks_rule
+
+    tag_names = [
+        rs["name"].strip() if _valid_nonempty_str(rs.get("name"), 160) else "candidate_tag"
+        for rs in active_tag_rulesets
+    ] or ["<candidate_tag>"]
+    tag_has_deletion = False
+    tag_has_update = False
+    tag_has_signed = False
+    for rs in active_tag_rulesets:
+        rules = rs.get("rules")
+        if not isinstance(rules, list):
+            continue
+        for rule in rules:
+            if not isinstance(rule, dict):
+                continue
+            rtype = rule.get("type")
+            if rtype == "deletion":
+                tag_has_deletion = True
+            elif rtype == "update":
+                tag_has_update = True
+            elif rtype == "required_signatures":
+                tag_has_signed = True
+
+    protect_release_tags = tag_has_deletion and tag_has_update
+    require_signed_tags = bool(active_tag_rulesets) and tag_has_signed
+
+    # Fail-closed validation of candidate protections against desired_policy.
+    if not active_branch_rulesets:
+        defects.append(
+            {
+                "conflict_kind": "invalid_ruleset_definition",
+                "target": "branch",
+                "rulesets": branch_names,
+                "overlapping_refs": [default_branch_ref],
+                "severity": "blocking",
+                "detail": "candidate_missing_active_default_branch_ruleset",
+            }
+        )
+    else:
+        if not block_force_push:
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_missing_force_push_protection",
+                }
+            )
+        if not block_branch_deletion:
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_missing_branch_deletion_protection",
+                }
+            )
+        if not require_conversation_resolution:
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_missing_conversation_resolution",
+                }
+            )
+        if invalid_approvals or max_approvals != 0:
+            defects.append(
+                {
+                    "conflict_kind": "conflicting_approval_requirement",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_nonzero_or_invalid_human_approvals",
+                }
+            )
+        if invalid_codeowners or require_code_owner_review:
+            defects.append(
+                {
+                    "conflict_kind": "conflicting_codeowners_requirement",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_codeowners_review_forbidden",
+                }
+            )
+        if not require_strict_status_checks:
+            defects.append(
+                {
+                    "conflict_kind": "conflicting_required_checks_or_strictness",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_missing_strict_status_checks",
+                }
+            )
+        for req_ctx in desired_controls["required_status_checks"]:
+            if req_ctx not in candidate_checks:
+                defects.append(
+                    {
+                        "conflict_kind": "conflicting_required_checks_or_strictness",
+                        "target": "branch",
+                        "rulesets": branch_names,
+                        "overlapping_refs": [default_branch_ref],
+                        "severity": "blocking",
+                        "detail": f"candidate_missing_required_check:{req_ctx}",
+                    }
+                )
+        if desired_controls["require_signed_commits"] is True and not require_signed_commits:
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_missing_signed_commits_protection",
+                }
+            )
+        if desired_controls["require_linear_history"] is True and not require_linear_history:
+            defects.append(
+                {
+                    "conflict_kind": "invalid_ruleset_definition",
+                    "target": "branch",
+                    "rulesets": branch_names,
+                    "overlapping_refs": [default_branch_ref],
+                    "severity": "blocking",
+                    "detail": "candidate_missing_linear_history_protection",
+                }
+            )
+
+    if desired_controls["protect_release_tags"] is True and not protect_release_tags:
+        defects.append(
+            {
+                "conflict_kind": "invalid_ruleset_definition",
+                "target": "tag",
+                "rulesets": tag_names,
+                "overlapping_refs": ["refs/tags/v*"],
+                "severity": "blocking",
+                "detail": "candidate_missing_release_tag_protection",
+            }
+        )
+    if desired_controls["require_signed_tags"] is True and not require_signed_tags:
+        defects.append(
+            {
+                "conflict_kind": "conflicting_tag_signature_policy",
+                "target": "tag",
+                "rulesets": tag_names,
+                "overlapping_refs": ["refs/tags/v*"],
+                "severity": "blocking",
+                "detail": "candidate_missing_signed_tag_protection",
+            }
+        )
+
+    effective_controls = {
+        "required_human_approvals": max_approvals if not invalid_approvals else 1,
+        "require_code_owner_review": bool(require_code_owner_review or invalid_codeowners),
+        "block_force_push": block_force_push,
+        "block_branch_deletion": block_branch_deletion,
+        "require_conversation_resolution": require_conversation_resolution,
+        "require_strict_status_checks": require_strict_status_checks,
+        "required_status_checks": sorted(candidate_checks),
+        "protect_release_tags": protect_release_tags,
+        "require_signed_tags": require_signed_tags,
+        "require_signed_commits": require_signed_commits,
+        "require_linear_history": require_linear_history,
+    }
+    effective_owner_recovery = {
+        "enabled": audited_recovery_enabled,
+        "mode": desired_policy["owner_recovery"]["mode"],
+        "allowed_actors": list(desired_policy["owner_recovery"]["allowed_actors"]) if audited_recovery_enabled else [],
+        "audit_required": True,
+    }
+    return effective_controls, effective_owner_recovery, defects
+
+
 def build_default_simulation_scenarios(
     policy: dict[str, Any],
     *,
@@ -2697,8 +3090,12 @@ def simulate_ruleset_changes(
         raise EnforcementPolicyError("invalid_observations_document")
     if proposed_changes_by_repo is not None and not isinstance(proposed_changes_by_repo, dict):
         raise EnforcementPolicyError("invalid_proposed_changes_document")
-    if scenarios_by_repo is not None and not isinstance(scenarios_by_repo, dict):
-        raise EnforcementPolicyError("invalid_scenarios_document")
+    if scenarios_by_repo is not None:
+        if not isinstance(scenarios_by_repo, dict):
+            raise EnforcementPolicyError("invalid_scenarios_document")
+        for sc_repo, sc_list in scenarios_by_repo.items():
+            if not _valid_repo_name(sc_repo) or not isinstance(sc_list, list) or not sc_list:
+                raise EnforcementPolicyError("empty_or_invalid_simulation_scenarios")
     if privacy_by_repo is not None and not isinstance(privacy_by_repo, dict):
         raise EnforcementPolicyError("invalid_privacy_document")
 
@@ -2748,6 +3145,7 @@ def simulate_ruleset_changes(
             if isinstance(proposed, dict) and isinstance(proposed.get("requested_features"), list)
             else None
         )
+        extra_checks = proposed.get("extra_required_checks") if isinstance(proposed, dict) else None
         evaluation = evaluate_ruleset_drift(
             entry,
             profiles_doc,
@@ -2755,16 +3153,9 @@ def simulate_ruleset_changes(
             as_of=as_of,
             privacy_status=priv,
             requested_features=req_features,
+            extra_required_checks=extra_checks,
         )
         desired_policy = evaluation["_desired_policy"]
-        if isinstance(proposed, dict) and proposed.get("extra_required_checks") is not None:
-            existing_for_render = obs if isinstance(obs, dict) and obs.get("active") is True else None
-            desired_policy = render_ruleset_policy(
-                entry,
-                profiles_doc,
-                existing_protection=existing_for_render,
-                extra_required_checks=proposed.get("extra_required_checks"),
-            )
 
         tier = evaluation["risk_tier"]
         tier_counts[tier] += 1
@@ -2805,10 +3196,16 @@ def simulate_ruleset_changes(
                         )
                     )
 
-        # Evaluate candidate rulesets for branch/tag conflicts.
+        # Evaluate candidate rulesets for branch/tag conflicts and protection completeness.
+        supplied_rulesets: list[dict[str, Any]] | None = None
+        if isinstance(proposed, dict) and "rulesets" in proposed and proposed.get("rulesets") is not None:
+            if not isinstance(proposed.get("rulesets"), list):
+                raise EnforcementPolicyError("invalid_proposed_rulesets")
+            supplied_rulesets = proposed["rulesets"]
+
         candidate_rulesets: list[dict[str, Any]] = []
-        if isinstance(proposed, dict) and isinstance(proposed.get("rulesets"), list):
-            candidate_rulesets.extend(proposed["rulesets"])
+        if supplied_rulesets is not None:
+            candidate_rulesets.extend(supplied_rulesets)
         else:
             candidate_rulesets.append(desired_policy["github_ruleset_payload"])
         if isinstance(obs, dict) and isinstance(obs.get("existing_rulesets"), list):
@@ -2818,6 +3215,40 @@ def simulate_ruleset_changes(
             candidate_rulesets,
             default_branch=desired_policy["default_branch"],
         )
+        candidate_effective_controls: dict[str, Any] | None = None
+        candidate_effective_recovery: dict[str, Any] | None = None
+        candidate_defects: list[dict[str, Any]] = []
+        if supplied_rulesets is not None and not desired_policy["classification_required"]:
+            (
+                candidate_effective_controls,
+                candidate_effective_recovery,
+                candidate_defects,
+            ) = evaluate_candidate_rulesets_against_policy(desired_policy, supplied_rulesets)
+            if candidate_defects:
+                seen_conflict_keys = {
+                    (c["target"], c["conflict_kind"], tuple(c["rulesets"]), tuple(c["overlapping_refs"]), c["detail"])
+                    for c in conflicts
+                }
+                for defect in candidate_defects:
+                    key = (
+                        defect["target"],
+                        defect["conflict_kind"],
+                        tuple(defect["rulesets"]),
+                        tuple(defect["overlapping_refs"]),
+                        defect["detail"],
+                    )
+                    if key not in seen_conflict_keys:
+                        seen_conflict_keys.add(key)
+                        conflicts.append(defect)
+                conflicts.sort(
+                    key=lambda c: (
+                        c["target"],
+                        c["conflict_kind"],
+                        tuple(c["rulesets"]),
+                        tuple(c["overlapping_refs"]),
+                        c["detail"],
+                    )
+                )
         if conflicts:
             conflict_reports[repo_name] = conflicts
 
@@ -2909,11 +3340,15 @@ def simulate_ruleset_changes(
             continue
 
         # Run offline allow/deny simulation scenarios for aligned/drifted repos.
-        repo_scenarios = (
-            scenarios_by_repo[repo_name]
-            if scenarios_by_repo and repo_name in scenarios_by_repo
-            else build_default_simulation_scenarios(desired_policy)
-        )
+        if scenarios_by_repo is not None and repo_name in scenarios_by_repo:
+            repo_scenarios = scenarios_by_repo[repo_name]
+            if not isinstance(repo_scenarios, list) or not repo_scenarios:
+                raise EnforcementPolicyError("empty_or_invalid_simulation_scenarios")
+        else:
+            repo_scenarios = build_default_simulation_scenarios(desired_policy)
+        if not repo_scenarios:
+            raise EnforcementPolicyError("empty_or_invalid_simulation_scenarios")
+
         scenario_results: list[dict[str, Any]] = []
         all_matched = True
         for sc in repo_scenarios:
@@ -2923,7 +3358,15 @@ def simulate_ruleset_changes(
             if expected not in ("allow", "deny", "allow_via_audited_recovery"):
                 raise EnforcementPolicyError("invalid_simulation_expected_decision")
             event = sc.get("event")
-            verdict = evaluate_pr_merge_gate(desired_policy, event)
+            if candidate_effective_controls is not None and candidate_effective_recovery is not None:
+                verdict = _evaluate_effective_controls_gate(
+                    candidate_effective_controls,
+                    candidate_effective_recovery,
+                    event,
+                    require_nonempty_policy_checks=False,
+                )
+            else:
+                verdict = evaluate_pr_merge_gate(desired_policy, event)
             matched = verdict["decision"] == expected
             if not matched:
                 all_matched = False
@@ -2943,10 +3386,40 @@ def simulate_ruleset_changes(
                 }
             )
 
-        if all_matched:
+        if not scenario_results:
+            raise EnforcementPolicyError("empty_or_invalid_simulation_scenarios")
+
+        candidate_passed = all_matched and not candidate_defects
+        if candidate_passed:
             sims_passed += 1
         else:
             sims_failed += 1
+
+        if not candidate_passed:
+            held_sim_failed_count += 1
+            sim_fail_eval = {
+                **_strip_internal(evaluation),
+                "status": "held",
+                "reason": "offline_simulation_mismatch" if not all_matched else "candidate_ruleset_validation_failed",
+                "policy_conflicts": sorted(
+                    set(evaluation["policy_conflicts"]) | {c["conflict_kind"] for c in conflicts}
+                ),
+            }
+            held_repos.append(sim_fail_eval)
+            simulations.append(
+                {
+                    "repository": repo_name,
+                    "profile": evaluation["profile"],
+                    "risk_tier": tier,
+                    "route": "held_simulation_failed",
+                    "simulation_executed": True,
+                    "simulation_passed": False,
+                    "scenario_results": scenario_results,
+                    "conflicts": conflicts,
+                    "policy_sha256": desired_policy["policy_sha256"],
+                }
+            )
+            continue
 
         if conflicts:
             held_conflict_count += 1
@@ -2966,32 +3439,9 @@ def simulate_ruleset_changes(
                     "risk_tier": tier,
                     "route": "held_conflict",
                     "simulation_executed": True,
-                    "simulation_passed": all_matched,
+                    "simulation_passed": True,
                     "scenario_results": scenario_results,
                     "conflicts": conflicts,
-                    "policy_sha256": desired_policy["policy_sha256"],
-                }
-            )
-            continue
-
-        if not all_matched:
-            held_sim_failed_count += 1
-            sim_fail_eval = {
-                **_strip_internal(evaluation),
-                "status": "held",
-                "reason": "offline_simulation_mismatch",
-            }
-            held_repos.append(sim_fail_eval)
-            simulations.append(
-                {
-                    "repository": repo_name,
-                    "profile": evaluation["profile"],
-                    "risk_tier": tier,
-                    "route": "held_simulation_failed",
-                    "simulation_executed": True,
-                    "simulation_passed": False,
-                    "scenario_results": scenario_results,
-                    "conflicts": [],
                     "policy_sha256": desired_policy["policy_sha256"],
                 }
             )
