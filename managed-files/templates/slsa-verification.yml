@@ -221,35 +221,68 @@ jobs:
           ):
               raise SystemExit("provenance_builder_id_mismatch")
 
-          observed_commits = set()
+          def normalize_source_uri(raw_uri):
+              if not isinstance(raw_uri, str):
+                  return None
+              uri = raw_uri.strip()
+              if uri.startswith("git+"):
+                  uri = uri[4:]
+              uri = uri.split("@", 1)[0]
+              uri = uri.rstrip("/")
+              if uri.endswith(".git"):
+                  uri = uri[:-4]
+              if not SOURCE_URI_RE.fullmatch(uri):
+                  return None
+              return uri.lower()
+
+          def extract_entry_commit_shas(entry, expected_len):
+              digest = entry.get("digest")
+              if not isinstance(digest, dict):
+                  return set()
+              shas = set()
+              for key in ("gitCommit", "sha1", "sha256"):
+                  val = digest.get(key)
+                  if isinstance(val, str):
+                      cleaned = val.strip().lower()
+                      if not cleaned:
+                          continue
+                      if key == "gitCommit" or len(cleaned) == expected_len or not COMMIT_SHA_RE.fullmatch(cleaned):
+                          shas.add(cleaned)
+              return shas
+
+          expected_norm_uri = normalize_source_uri(expected_source_uri)
+          if not expected_norm_uri:
+              raise SystemExit("invalid_source_uri")
+
+          authoritative_source_entries = []
+          invocation = predicate.get("invocation")
+          if isinstance(invocation, dict) and isinstance(invocation.get("configSource"), dict):
+              cfg = invocation["configSource"]
+              if normalize_source_uri(cfg.get("uri")) != expected_norm_uri:
+                  raise SystemExit("provenance_config_source_uri_mismatch")
+              authoritative_source_entries.append(("invocation.configSource", cfg))
+
           build_def = predicate.get("buildDefinition")
           if isinstance(build_def, dict):
               deps = build_def.get("resolvedDependencies")
               if isinstance(deps, list):
                   for dep in deps:
-                      if isinstance(dep, dict) and isinstance(dep.get("digest"), dict):
-                          for key in ("gitCommit", "sha1", "sha256"):
-                              val = dep["digest"].get(key)
-                              if isinstance(val, str):
-                                  observed_commits.add(val)
-          invocation = predicate.get("invocation")
-          if isinstance(invocation, dict) and isinstance(invocation.get("configSource"), dict):
-              cfg_digest = invocation["configSource"].get("digest")
-              if isinstance(cfg_digest, dict):
-                  for key in ("gitCommit", "sha1", "sha256"):
-                      val = cfg_digest.get(key)
-                      if isinstance(val, str):
-                          observed_commits.add(val)
+                      if isinstance(dep, dict) and normalize_source_uri(dep.get("uri")) == expected_norm_uri:
+                          authoritative_source_entries.append(("buildDefinition.resolvedDependencies", dep))
+
           materials = predicate.get("materials")
           if isinstance(materials, list):
               for mat in materials:
-                  if isinstance(mat, dict) and isinstance(mat.get("digest"), dict):
-                      for key in ("gitCommit", "sha1", "sha256"):
-                          val = mat["digest"].get(key)
-                          if isinstance(val, str):
-                              observed_commits.add(val)
-          if expected_source_sha not in observed_commits:
-              raise SystemExit("provenance_source_sha_mismatch")
+                  if isinstance(mat, dict) and normalize_source_uri(mat.get("uri")) == expected_norm_uri:
+                      authoritative_source_entries.append(("materials", mat))
+
+          if not authoritative_source_entries:
+              raise SystemExit("provenance_source_uri_missing")
+
+          for _, entry in authoritative_source_entries:
+              entry_shas = extract_entry_commit_shas(entry, len(expected_source_sha))
+              if entry_shas != {expected_source_sha}:
+                  raise SystemExit("provenance_source_sha_mismatch")
 
           contract_rel = os.environ.get("CONTRACT_PATH", "").strip()
           if contract_rel:

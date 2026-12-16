@@ -1632,6 +1632,190 @@ class SlsaVerificationTemplateTests(unittest.TestCase):
         self.assertNotEqual(res_prt.returncode, 0)
         self.assertIn("untrusted_pull_request_target", res_prt.stderr)
 
+        # Multi-material / resolvedDependencies source-URI + commit binding controls (PR #520 review):
+        default_art_sha = hashlib.sha256(b"deterministic-release-artifact").hexdigest()
+
+        def wrap_statement(predicate_type: str, predicate: dict) -> dict:
+            stmt = {
+                "_type": "https://in-toto.io/Statement/v1",
+                "subject": [{"name": "dist/release.tar.gz", "digest": {"sha256": default_art_sha}}],
+                "predicateType": predicate_type,
+                "predicate": predicate,
+            }
+            return {
+                "payloadType": "application/vnd.in-toto+json",
+                "payload": base64.b64encode(json.dumps(stmt).encode("utf-8")).decode("ascii"),
+                "signatures": [{"sig": "MEUCIQDfaketestsignaturevalue=="}],
+            }
+
+        # Positive multi-dependency SLSA v1.0: authoritative source-uri carries expected source-sha alongside other deps.
+        multi_dep_ok = wrap_statement(
+            "https://slsa.dev/provenance/v1",
+            {
+                "buildDefinition": {
+                    "buildType": "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
+                    "resolvedDependencies": [
+                        {
+                            "uri": f"git+{SOURCE_URI}.git@refs/tags/v0.1.0",
+                            "digest": {"gitCommit": COMMIT_SHA},
+                        },
+                        {
+                            "uri": "git+https://github.com/other/dependency@refs/tags/v2.0.0",
+                            "digest": {"gitCommit": "d" * 40},
+                        },
+                    ],
+                },
+                "runDetails": {"builder": {"id": TRUSTED_BUILDERS[0]}},
+            },
+        )
+        res_multi_ok = run_preverify(envelope_override=multi_dep_ok)
+        self.assertEqual(res_multi_ok.returncode, 0, res_multi_ok.stdout + res_multi_ok.stderr)
+
+        # Positive multi-material SLSA v0.2: configSource and matching material carry expected source-sha alongside other materials.
+        v02_ok = wrap_statement(
+            "https://slsa.dev/provenance/v0.2",
+            {
+                "builder": {"id": TRUSTED_BUILDERS[0]},
+                "invocation": {
+                    "configSource": {
+                        "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                        "digest": {"sha1": COMMIT_SHA},
+                        "entryPoint": ".github/workflows/release.yml",
+                    }
+                },
+                "materials": [
+                    {
+                        "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                        "digest": {"sha1": COMMIT_SHA},
+                    },
+                    {
+                        "uri": "git+https://github.com/other/tool@refs/tags/v1.0.0",
+                        "digest": {"sha1": "e" * 40},
+                    },
+                ],
+            },
+        )
+        res_v02_ok = run_preverify(envelope_override=v02_ok)
+        self.assertEqual(res_v02_ok.returncode, 0, res_v02_ok.stdout + res_v02_ok.stderr)
+
+        # Adversarial negative control A (SLSA v1.0): unrelated dependency carries expected source-sha
+        # while authoritative source-uri entry carries a DIFFERENT commit SHA -> MUST fail closed.
+        multi_dep_spoof = wrap_statement(
+            "https://slsa.dev/provenance/v1",
+            {
+                "buildDefinition": {
+                    "buildType": "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
+                    "resolvedDependencies": [
+                        {
+                            "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                            "digest": {"gitCommit": "b" * 40},
+                        },
+                        {
+                            "uri": "git+https://github.com/other/dependency@refs/tags/v1.0.0",
+                            "digest": {"gitCommit": COMMIT_SHA},
+                        },
+                    ],
+                },
+                "runDetails": {"builder": {"id": TRUSTED_BUILDERS[0]}},
+            },
+        )
+        res_spoof_v1 = run_preverify(envelope_override=multi_dep_spoof)
+        self.assertNotEqual(res_spoof_v1.returncode, 0)
+        self.assertIn("provenance_source_sha_mismatch", res_spoof_v1.stderr)
+
+        # Adversarial negative control B (SLSA v0.2): unrelated material carries expected source-sha
+        # while configSource and source-uri material carry a DIFFERENT commit SHA -> MUST fail closed.
+        v02_spoof = wrap_statement(
+            "https://slsa.dev/provenance/v0.2",
+            {
+                "builder": {"id": TRUSTED_BUILDERS[0]},
+                "invocation": {
+                    "configSource": {
+                        "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                        "digest": {"sha1": "b" * 40},
+                    }
+                },
+                "materials": [
+                    {
+                        "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                        "digest": {"sha1": "b" * 40},
+                    },
+                    {
+                        "uri": "git+https://github.com/other/dependency@refs/tags/v1.0.0",
+                        "digest": {"sha1": COMMIT_SHA},
+                    },
+                ],
+            },
+        )
+        res_spoof_v02 = run_preverify(envelope_override=v02_spoof)
+        self.assertNotEqual(res_spoof_v02.returncode, 0)
+        self.assertIn("provenance_source_sha_mismatch", res_spoof_v02.stderr)
+
+        # Adversarial negative control C: source-uri entry absent; only unrelated repo carries source-sha -> MUST fail closed.
+        missing_source_uri_env = wrap_statement(
+            "https://slsa.dev/provenance/v1",
+            {
+                "buildDefinition": {
+                    "resolvedDependencies": [
+                        {
+                            "uri": f"git+{SOURCE_URI}-fork@refs/tags/v0.1.0",
+                            "digest": {"gitCommit": COMMIT_SHA},
+                        }
+                    ]
+                },
+                "runDetails": {"builder": {"id": TRUSTED_BUILDERS[0]}},
+            },
+        )
+        res_missing_uri = run_preverify(envelope_override=missing_source_uri_env)
+        self.assertNotEqual(res_missing_uri.returncode, 0)
+        self.assertIn("provenance_source_uri_missing", res_missing_uri.stderr)
+
+        # Adversarial negative control D: conflicting duplicate source-uri entries (one matching, one mismatched) -> MUST fail closed.
+        conflicting_source_env = wrap_statement(
+            "https://slsa.dev/provenance/v1",
+            {
+                "buildDefinition": {
+                    "resolvedDependencies": [
+                        {
+                            "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                            "digest": {"gitCommit": COMMIT_SHA},
+                        },
+                        {
+                            "uri": f"{SOURCE_URI}.git",
+                            "digest": {"gitCommit": "c" * 40},
+                        },
+                    ]
+                },
+                "runDetails": {"builder": {"id": TRUSTED_BUILDERS[0]}},
+            },
+        )
+        res_conflict = run_preverify(envelope_override=conflicting_source_env)
+        self.assertNotEqual(res_conflict.returncode, 0)
+        self.assertIn("provenance_source_sha_mismatch", res_conflict.stderr)
+
+        # Adversarial negative control E: SLSA v0.2 configSource points to a different repository -> MUST fail closed.
+        bad_cfg_uri = wrap_statement(
+            "https://slsa.dev/provenance/v0.2",
+            {
+                "builder": {"id": TRUSTED_BUILDERS[0]},
+                "invocation": {
+                    "configSource": {
+                        "uri": "git+https://github.com/evil/repo@refs/tags/v0.1.0",
+                        "digest": {"sha1": COMMIT_SHA},
+                    }
+                },
+                "materials": [
+                    {
+                        "uri": f"git+{SOURCE_URI}@refs/tags/v0.1.0",
+                        "digest": {"sha1": COMMIT_SHA},
+                    }
+                ],
+            },
+        )
+        res_bad_cfg = run_preverify(envelope_override=bad_cfg_uri)
+        self.assertNotEqual(res_bad_cfg.returncode, 0)
+        self.assertIn("provenance_config_source_uri_mismatch", res_bad_cfg.stderr)
+
     def test_slsa_verifier_step_uses_env_bound_args_and_fails_closed(self):
         _, doc = _load_yaml_doc(SLSA_TEMPLATE_PATH)
         verify_run = _find_step(doc["jobs"]["verify"], "Verify SLSA provenance cryptographically")["run"]
