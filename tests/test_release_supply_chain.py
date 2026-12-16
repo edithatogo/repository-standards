@@ -1,11 +1,15 @@
 """Behavioral, schema, and negative-control tests for F05 release supply-chain evidence."""
 
+import base64
 import copy
 import datetime as dt
 import hashlib
 import io
 import json
+import os
+import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -13,6 +17,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import fastjsonschema
+import yaml
 
 import attested_evidence
 import grype_scan
@@ -1072,6 +1077,621 @@ class AdversarialHardeningTests(unittest.TestCase):
             self.assertEqual(verified["archetype"], "rust_crate")
             self.assertEqual(verified["reproducibility_status"], "reproducible")
             self.assertFalse(verified["publish_authorized"])
+
+
+SUPPLY_CHAIN_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "supply-chain-evidence.yml"
+SLSA_TEMPLATE_PATH = ROOT / "managed-files" / "templates" / "slsa-verification.yml"
+ASSURANCE_SCORECARDS_DOC_PATH = ROOT / "docs" / "assurance-scorecards.md"
+
+CANONICAL_WORKFLOW_PINS = {
+    "step-security/harden-runner": "a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+    "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+    "anchore/sbom-action": "dfcb83b97731532d72be422cbc51ee64adb6fd56",
+    "actions/attest-build-provenance": "4d101475d8b20a2381f78447822ac1eab6504dd8",
+    "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "slsa-framework/slsa-verifier/actions/installer": "ea584f4502babc6f60d9bc799dbbb13c1caa9ee6",
+}
+
+
+def _load_yaml_doc(path: Path) -> tuple[str, dict]:
+    text = path.read_text(encoding="utf-8")
+    return text, yaml.load(text, Loader=yaml.BaseLoader)
+
+
+def _find_step(job: dict, name: str) -> dict:
+    for step in job["steps"]:
+        if step.get("name") == name:
+            return step
+    raise AssertionError(f"Step {name!r} not found")
+
+
+def _fresh_contract_doc(**overrides) -> dict:
+    now = dt.datetime.now(dt.UTC).replace(microsecond=0)
+    doc = load_fixture()
+    doc["dependency_audit"]["database_built_at"] = (now - dt.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc["dependency_audit"]["database_age_hours"] = 1.0
+    doc["provenance"]["trust_not_before"] = (now - dt.timedelta(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc["provenance"]["trust_not_after"] = (now + dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc["pinned_actions_monitoring"]["dependency_freshness_checked_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc["verification"]["verified_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    for key, value in overrides.items():
+        doc[key] = value
+    return doc
+
+
+def _build_signed_dsse_envelope(
+    *,
+    artifact_sha256: str,
+    builder_id: str,
+    source_sha: str,
+    signatures=None,
+) -> dict:
+    statement = {
+        "_type": "https://in-toto.io/Statement/v1",
+        "subject": [
+            {
+                "name": "dist/example-0.1.0.tar.gz",
+                "digest": {"sha256": artifact_sha256},
+            }
+        ],
+        "predicateType": "https://slsa.dev/provenance/v1",
+        "predicate": {
+            "buildDefinition": {
+                "buildType": "https://slsa-framework.github.io/github-actions-buildtypes/workflow/v1",
+                "resolvedDependencies": [
+                    {
+                        "uri": SOURCE_URI,
+                        "digest": {"gitCommit": source_sha},
+                    }
+                ],
+            },
+            "runDetails": {
+                "builder": {"id": builder_id},
+            },
+        },
+    }
+    payload = base64.b64encode(json.dumps(statement).encode("utf-8")).decode("ascii")
+    return {
+        "payloadType": "application/vnd.in-toto+json",
+        "payload": payload,
+        "signatures": [{"sig": "MEUCIQDfaketestsignaturevalue=="}] if signatures is None else signatures,
+    }
+
+
+def _env_with_current_python(extra: dict[str, str]) -> dict[str, str]:
+    py_dir = str(Path(sys.executable).parent)
+    env = dict(os.environ)
+    env["PATH"] = os.pathsep.join([py_dir, env.get("PATH", "")])
+    env.update(extra)
+    return env
+
+
+class SupplyChainEvidenceWorkflowTests(unittest.TestCase):
+    def test_workflow_security_permissions_concurrency_pins_and_invocation(self):
+        text, doc = _load_yaml_doc(SUPPLY_CHAIN_WORKFLOW_PATH)
+        self.assertEqual(set(doc["on"]), {"workflow_call"})
+        self.assertNotIn("pull_request_target", doc["on"])
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        self.assertEqual(doc["concurrency"]["cancel-in-progress"], "false")
+        self.assertNotIn("zizmor: ignore", text)
+        self.assertNotIn("secrets.", text)
+        non_comment_text = "\n".join(
+            line for line in text.splitlines() if not line.lstrip().startswith("#")
+        )
+        self.assertNotIn("--hosted-attestation-verified", non_comment_text)
+        self.assertIn("scripts/release_supply_chain.py", text)
+        self.assertIn("actions/attest-build-provenance", text)
+
+        inputs = doc["on"]["workflow_call"]["inputs"]
+        self.assertEqual(inputs["artifact-path"]["required"], "true")
+        for opt_name in ("contract-path", "contract-sha256", "trusted-builder-id", "not-before", "standards-ref"):
+            self.assertIn(opt_name, inputs)
+            self.assertEqual(inputs[opt_name]["required"], "false")
+
+        self.assertEqual(set(doc["jobs"]), {"verify-contract", "evidence"})
+        verify_job = doc["jobs"]["verify-contract"]
+        evidence_job = doc["jobs"]["evidence"]
+
+        self.assertEqual(verify_job["permissions"], {"contents": "read"})
+        self.assertEqual(verify_job["runs-on"], "ubuntu-24.04")
+        self.assertIn("timeout-minutes", verify_job)
+        self.assertNotIn("continue-on-error", verify_job)
+
+        self.assertEqual(evidence_job["needs"], "verify-contract")
+        self.assertEqual(
+            evidence_job["permissions"],
+            {"contents": "read", "id-token": "write", "attestations": "write"},
+        )
+        self.assertEqual(evidence_job["runs-on"], "ubuntu-24.04")
+        self.assertIn("timeout-minutes", evidence_job)
+        self.assertNotIn("continue-on-error", evidence_job)
+
+        for job_name, job in doc["jobs"].items():
+            for step in job["steps"]:
+                if "uses" in step:
+                    action, sep, ref = step["uses"].partition("@")
+                    self.assertEqual(sep, "@", f"Unpinned action in {job_name}: {step['uses']}")
+                    self.assertRegex(ref, r"^[0-9a-f]{40}$")
+                    self.assertIn(action, CANONICAL_WORKFLOW_PINS)
+                    self.assertEqual(ref, CANONICAL_WORKFLOW_PINS[action])
+                    if action == "actions/checkout":
+                        self.assertEqual(step.get("with", {}).get("persist-credentials"), "false")
+                        self.assertEqual(step.get("with", {}).get("submodules"), "false")
+                if "run" in step:
+                    self.assertNotIn("${{", step["run"], f"Template expression in run step {step.get('name')}")
+                    syntax = subprocess.run(
+                        ["bash", "-n"],
+                        input=step["run"],
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual(syntax.returncode, 0, syntax.stderr)
+
+    def test_guard_step_validates_trigger_inputs_and_pinned_workflow_identity(self):
+        _, doc = _load_yaml_doc(SUPPLY_CHAIN_WORKFLOW_PATH)
+        guard_run = _find_step(doc["jobs"]["verify-contract"], "Validate trigger boundary, inputs, and central workflow identity")["run"]
+        wf_sha = "b" * 40
+        base_env = {
+            "EVENT_NAME": "push",
+            "ARTIFACT_PATH": "dist/app.tar.gz",
+            "CONTRACT_PATH": "",
+            "CONTRACT_SHA256": "",
+            "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
+            "STANDARDS_REF": "",
+            "WORKFLOW_REPOSITORY": "edithatogo/repository-standards",
+            "WORKFLOW_FILE_PATH": ".github/workflows/supply-chain-evidence.yml",
+            "WORKFLOW_SHA": wf_sha,
+            "WORKFLOW_REF": f"edithatogo/repository-standards/.github/workflows/supply-chain-evidence.yml@{wf_sha}",
+            "CALLER_REPOSITORY": REPOSITORY,
+            "CALLER_REF": "refs/tags/v0.1.0",
+            "CALLER_SHA": COMMIT_SHA,
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gh_out = Path(tmp) / "github_output.txt"
+            env = {**os.environ, **base_env, "GITHUB_OUTPUT": str(gh_out)}
+            ok_skip = subprocess.run(["bash", "-c", guard_run], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(ok_skip.returncode, 0, ok_skip.stderr)
+            self.assertIn("verify_contract=false", gh_out.read_text(encoding="utf-8"))
+
+            gh_out.write_text("", encoding="utf-8")
+            env_contract = {
+                **env,
+                "CONTRACT_PATH": "evidence/contract.json",
+                "CONTRACT_SHA256": "c" * 64,
+                "STANDARDS_REF": wf_sha,
+            }
+            ok_verify = subprocess.run(["bash", "-c", guard_run], env=env_contract, capture_output=True, text=True, check=False)
+            self.assertEqual(ok_verify.returncode, 0, ok_verify.stderr)
+            out_text = gh_out.read_text(encoding="utf-8")
+            self.assertIn("verify_contract=true", out_text)
+            self.assertIn(f"standards_sha={wf_sha}", out_text)
+
+            bad_cases = [
+                {"EVENT_NAME": "pull_request_target"},
+                {"ARTIFACT_PATH": "../outside.tar.gz"},
+                {"CONTRACT_SHA256": "c" * 64},
+                {"CONTRACT_PATH": "../escape.json", "CONTRACT_SHA256": "c" * 64},
+                {"CONTRACT_PATH": "evidence/contract.json", "CONTRACT_SHA256": "not-a-sha"},
+                {"CONTRACT_PATH": "evidence/contract.json", "CONTRACT_SHA256": "c" * 64, "STANDARDS_REF": "d" * 40},
+                {
+                    "CONTRACT_PATH": "evidence/contract.json",
+                    "CONTRACT_SHA256": "c" * 64,
+                    "WORKFLOW_REF": "edithatogo/repository-standards/.github/workflows/supply-chain-evidence.yml@refs/heads/main",
+                },
+                {
+                    "CONTRACT_PATH": "evidence/contract.json",
+                    "CONTRACT_SHA256": "c" * 64,
+                    "WORKFLOW_REPOSITORY": "untrusted/repository-standards",
+                },
+            ]
+            for overrides in bad_cases:
+                bad_env = {**env, **overrides}
+                proc = subprocess.run(["bash", "-c", guard_run], env=bad_env, capture_output=True, text=True, check=False)
+                self.assertEqual(proc.returncode, 2, f"Expected rc=2 for {overrides}, got {proc.returncode}")
+
+    def test_offline_contract_verification_step_positive_and_negative_controls(self):
+        _, doc = _load_yaml_doc(SUPPLY_CHAIN_WORKFLOW_PATH)
+        verify_run = _find_step(
+            doc["jobs"]["verify-contract"],
+            "Verify F05 release supply-chain contract (offline fail-closed)",
+        )["run"]
+
+        def run_step(contract_doc: dict, *, sha_override=None, event_name="push", use_symlink=False):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                caller_dir = root / "caller" / "evidence"
+                caller_dir.mkdir(parents=True)
+                (root / "standards").symlink_to(ROOT)
+                runner_temp = root / "runner_temp"
+                runner_temp.mkdir()
+
+                raw = json.dumps(contract_doc, indent=2).encode("utf-8")
+                real_contract = caller_dir / "real-contract.json"
+                real_contract.write_bytes(raw)
+                if use_symlink:
+                    target = caller_dir / "contract.json"
+                    target.symlink_to(real_contract)
+                    rel_path = "evidence/contract.json"
+                else:
+                    rel_path = "evidence/real-contract.json"
+
+                digest = hashlib.sha256(raw).hexdigest() if sha_override is None else sha_override
+                env = _env_with_current_python(
+                    {
+                        "CONTRACT_PATH": rel_path,
+                        "CONTRACT_SHA256": digest,
+                        "EXPECTED_REPOSITORY": REPOSITORY,
+                        "EXPECTED_SOURCE_SHA": COMMIT_SHA,
+                        "TRUSTED_BUILDER_ID": TRUSTED_BUILDERS[0],
+                        "NOT_BEFORE": (dt.datetime.now(dt.UTC) - dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "EVENT_NAME": event_name,
+                        "RUNNER_TEMP": str(runner_temp),
+                    }
+                )
+                proc = subprocess.run(
+                    ["bash", "-c", verify_run],
+                    cwd=root,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                receipt_path = runner_temp / "f05-contract-verification.json"
+                receipt = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.is_file() else None
+                return proc, receipt
+
+        # Positive control: coherent offline contract passes offline check while staying held / non-publishing.
+        proc, receipt = run_step(_fresh_contract_doc())
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIsNotNone(receipt)
+        self.assertEqual(receipt["mode"], "offline_contract_only")
+        self.assertEqual(receipt["status"], "held")
+        self.assertFalse(receipt["hosted_attestation_verified"])
+        self.assertFalse(receipt["publish_authorized"])
+        self.assertFalse(receipt["write_authorized"])
+        self.assertEqual(receipt["slsa_level_claim"], "none")
+        self.assertTrue(receipt["all_actions_sha_pinned"])
+        self.assertTrue(receipt["hosted_gates_open"])
+
+        # Negative control 1: tampered contract digest fails closed.
+        proc_bad_sha, receipt_bad_sha = run_step(_fresh_contract_doc(), sha_override="0" * 64)
+        self.assertNotEqual(proc_bad_sha.returncode, 0)
+        self.assertIsNone(receipt_bad_sha)
+
+        # Negative control 2: untrusted PR publication fails closed.
+        pr_pub = _fresh_contract_doc()
+        pr_pub["publication"]["trigger_event"] = "pull_request"
+        pr_pub["publication"]["publish_authorized"] = True
+        pr_pub["publication"]["dry_run"] = False
+        pr_pub["publication"]["target_channel"] = "github_release"
+        proc_pr_pub, receipt_pr_pub = run_step(pr_pub)
+        self.assertNotEqual(proc_pr_pub.returncode, 0)
+        self.assertIsNone(receipt_pr_pub)
+
+        # Negative control 3: fabricated SLSA level claim without hosted attestation fails closed.
+        slsa_claim = _fresh_contract_doc()
+        slsa_claim["provenance"]["slsa_level_claim"] = "SLSA_BUILD_L3"
+        proc_slsa, receipt_slsa = run_step(slsa_claim)
+        self.assertNotEqual(proc_slsa.returncode, 0)
+        self.assertIsNone(receipt_slsa)
+
+        # Negative control 4: unsigned provenance fails closed.
+        unsigned_doc = _fresh_contract_doc()
+        unsigned_doc["provenance"]["signing_status"] = "unsigned"
+        proc_unsigned, receipt_unsigned = run_step(unsigned_doc)
+        self.assertNotEqual(proc_unsigned.returncode, 0)
+        self.assertIsNone(receipt_unsigned)
+
+        # Negative control 5: unpinned action fails closed.
+        unpinned = _fresh_contract_doc()
+        unpinned["pinned_actions_monitoring"]["all_actions_sha_pinned"] = False
+        unpinned["pinned_actions_monitoring"]["unpinned_references"] = ["actions/checkout@v7"]
+        proc_unpinned, _ = run_step(unpinned)
+        self.assertNotEqual(proc_unpinned.returncode, 0)
+
+        # Negative control 6: blocked vulnerability audit fails closed.
+        blocked_audit = _fresh_contract_doc()
+        blocked_audit["dependency_audit"]["outcome"] = "blocked"
+        blocked_audit["dependency_audit"]["blocking_matches"] = 1
+        blocked_audit["dependency_audit"]["total_matches"] = 1
+        proc_blocked, _ = run_step(blocked_audit)
+        self.assertNotEqual(proc_blocked.returncode, 0)
+
+        # Negative control 7: symlinked contract path and pull_request_target event fail closed.
+        proc_symlink, _ = run_step(_fresh_contract_doc(), use_symlink=True)
+        self.assertNotEqual(proc_symlink.returncode, 0)
+        proc_prt, _ = run_step(_fresh_contract_doc(), event_name="pull_request_target")
+        self.assertNotEqual(proc_prt.returncode, 0)
+
+    def test_assurance_scorecards_documents_wired_f05_claim_boundary(self):
+        doc_text = ASSURANCE_SCORECARDS_DOC_PATH.read_text(encoding="utf-8")
+        self.assertIn(".github/workflows/supply-chain-evidence.yml", doc_text)
+        self.assertIn("managed-files/templates/slsa-verification.yml", doc_text)
+        self.assertIn("scripts/release_supply_chain.py", doc_text)
+        self.assertIn("offline_contract_only", doc_text)
+        self.assertIn("hosted_attestation_verified", doc_text)
+
+
+class SlsaVerificationTemplateTests(unittest.TestCase):
+    def test_template_security_permissions_pins_and_separation(self):
+        text, doc = _load_yaml_doc(SLSA_TEMPLATE_PATH)
+        self.assertEqual(set(doc["on"]), {"workflow_call"})
+        self.assertNotIn("pull_request_target", doc["on"])
+        self.assertEqual(doc["permissions"], {"contents": "read"})
+        self.assertEqual(doc["concurrency"]["cancel-in-progress"], "false")
+        self.assertNotIn("zizmor: ignore", text)
+        self.assertNotIn("secrets.", text)
+        self.assertIn("slsa-verifier", text)
+
+        inputs = doc["on"]["workflow_call"]["inputs"]
+        for req_name in ("artifact", "artifact-sha256", "provenance", "source-uri", "source-sha"):
+            self.assertIn(req_name, inputs)
+            self.assertEqual(inputs[req_name]["required"], "true")
+        for opt_name in ("builder-id", "source-tag", "contract-path"):
+            self.assertIn(opt_name, inputs)
+            self.assertEqual(inputs[opt_name]["required"], "false")
+
+        self.assertEqual(set(doc["jobs"]), {"verify"})
+        verify_job = doc["jobs"]["verify"]
+        self.assertEqual(verify_job["permissions"], {"contents": "read"})
+        self.assertEqual(verify_job["runs-on"], "ubuntu-24.04")
+        self.assertIn("timeout-minutes", verify_job)
+        self.assertNotIn("continue-on-error", verify_job)
+
+        for step in verify_job["steps"]:
+            if "uses" in step:
+                action, sep, ref = step["uses"].partition("@")
+                self.assertEqual(sep, "@", f"Unpinned action in slsa template: {step['uses']}")
+                self.assertRegex(ref, r"^[0-9a-f]{40}$")
+                self.assertIn(action, CANONICAL_WORKFLOW_PINS)
+                self.assertEqual(ref, CANONICAL_WORKFLOW_PINS[action])
+                if action == "actions/checkout":
+                    self.assertEqual(step.get("with", {}).get("persist-credentials"), "false")
+                    self.assertEqual(step.get("with", {}).get("submodules"), "false")
+            if "run" in step:
+                self.assertNotIn("${{", step["run"], f"Template expression in run step {step.get('name')}")
+                syntax = subprocess.run(
+                    ["bash", "-n"],
+                    input=step["run"],
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertEqual(syntax.returncode, 0, syntax.stderr)
+
+    def test_preverify_step_positive_and_negative_controls(self):
+        _, doc = _load_yaml_doc(SLSA_TEMPLATE_PATH)
+        preverify_run = _find_step(
+            doc["jobs"]["verify"],
+            "Pre-verify artifact digest, source SHA, builder ID, and signed provenance envelope",
+        )["run"]
+
+        def run_preverify(
+            *,
+            artifact_bytes=b"deterministic-release-artifact",
+            artifact_sha_override=None,
+            source_uri=SOURCE_URI,
+            source_sha=COMMIT_SHA,
+            builder_id=TRUSTED_BUILDERS[0],
+            envelope_override=None,
+            contract_doc=None,
+            event_name="workflow_call",
+            symlink_provenance=False,
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                dist = root / "dist"
+                dist.mkdir()
+                artifact = dist / "release.tar.gz"
+                artifact.write_bytes(artifact_bytes)
+                actual_sha = hashlib.sha256(artifact_bytes).hexdigest()
+                expected_sha = actual_sha if artifact_sha_override is None else artifact_sha_override
+
+                envelope = (
+                    _build_signed_dsse_envelope(
+                        artifact_sha256=actual_sha,
+                        builder_id=builder_id,
+                        source_sha=source_sha,
+                    )
+                    if envelope_override is None
+                    else envelope_override
+                )
+                real_prov = dist / "real.intoto.jsonl"
+                real_prov.write_text(json.dumps(envelope), encoding="utf-8")
+                if symlink_provenance:
+                    prov_target = dist / "release.intoto.jsonl"
+                    prov_target.symlink_to(real_prov)
+                    prov_rel = "dist/release.intoto.jsonl"
+                else:
+                    prov_rel = "dist/real.intoto.jsonl"
+
+                contract_rel = ""
+                if contract_doc is not None:
+                    contract_path = dist / "contract.json"
+                    contract_path.write_text(json.dumps(contract_doc), encoding="utf-8")
+                    contract_rel = "dist/contract.json"
+
+                env = _env_with_current_python(
+                    {
+                        "EVENT_NAME": event_name,
+                        "ARTIFACT_PATH": "dist/release.tar.gz",
+                        "ARTIFACT_SHA256": expected_sha,
+                        "PROVENANCE_PATH": prov_rel,
+                        "SOURCE_URI": source_uri,
+                        "SOURCE_SHA": source_sha,
+                        "SOURCE_TAG": "v0.1.0",
+                        "BUILDER_ID": builder_id,
+                        "CONTRACT_PATH": contract_rel,
+                    }
+                )
+                return subprocess.run(
+                    ["bash", "-c", preverify_run],
+                    cwd=root,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+        # Positive control without contract.
+        ok = run_preverify()
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+
+        # Positive control with aligned F05 v1 contract.
+        art_bytes = b"contract-bound-release-artifact"
+        art_sha = hashlib.sha256(art_bytes).hexdigest()
+        aligned_contract = _fresh_contract_doc()
+        aligned_contract["artifacts"][0]["sha256"] = art_sha
+        aligned_contract["provenance"]["subject_digests"][0]["sha256"] = art_sha
+        ok_contract = run_preverify(artifact_bytes=art_bytes, contract_doc=aligned_contract)
+        self.assertEqual(ok_contract.returncode, 0, ok_contract.stdout + ok_contract.stderr)
+
+        # Negative control 1: tampered artifact bytes / digest mismatch.
+        bad_digest = run_preverify(artifact_sha_override="f" * 64)
+        self.assertNotEqual(bad_digest.returncode, 0)
+        self.assertIn("artifact_digest_mismatch", bad_digest.stderr)
+
+        # Negative control 2: unsigned provenance envelope (empty signatures).
+        unsigned_env = _build_signed_dsse_envelope(
+            artifact_sha256=hashlib.sha256(b"deterministic-release-artifact").hexdigest(),
+            builder_id=TRUSTED_BUILDERS[0],
+            source_sha=COMMIT_SHA,
+            signatures=[],
+        )
+        bad_unsigned = run_preverify(envelope_override=unsigned_env)
+        self.assertNotEqual(bad_unsigned.returncode, 0)
+        self.assertIn("unsigned_provenance_envelope", bad_unsigned.stderr)
+
+        # Negative control 3: blank signature string.
+        blank_sig_env = _build_signed_dsse_envelope(
+            artifact_sha256=hashlib.sha256(b"deterministic-release-artifact").hexdigest(),
+            builder_id=TRUSTED_BUILDERS[0],
+            source_sha=COMMIT_SHA,
+            signatures=[{"sig": "   "}],
+        )
+        bad_blank_sig = run_preverify(envelope_override=blank_sig_env)
+        self.assertNotEqual(bad_blank_sig.returncode, 0)
+        self.assertIn("unsigned_provenance_envelope", bad_blank_sig.stderr)
+
+        # Negative control 4: provenance subject digest mismatch (tampered payload).
+        tampered_subj_env = _build_signed_dsse_envelope(
+            artifact_sha256="1" * 64,
+            builder_id=TRUSTED_BUILDERS[0],
+            source_sha=COMMIT_SHA,
+        )
+        bad_subj = run_preverify(envelope_override=tampered_subj_env)
+        self.assertNotEqual(bad_subj.returncode, 0)
+        self.assertIn("provenance_subject_digest_mismatch", bad_subj.stderr)
+
+        # Negative control 5: untrusted builder ID in provenance.
+        wrong_builder_env = _build_signed_dsse_envelope(
+            artifact_sha256=hashlib.sha256(b"deterministic-release-artifact").hexdigest(),
+            builder_id="https://evil.example/untrusted-builder",
+            source_sha=COMMIT_SHA,
+        )
+        bad_builder = run_preverify(envelope_override=wrong_builder_env)
+        self.assertNotEqual(bad_builder.returncode, 0)
+        self.assertIn("provenance_builder_id_mismatch", bad_builder.stderr)
+
+        # Negative control 6: source commit SHA mismatch in provenance.
+        wrong_sha_env = _build_signed_dsse_envelope(
+            artifact_sha256=hashlib.sha256(b"deterministic-release-artifact").hexdigest(),
+            builder_id=TRUSTED_BUILDERS[0],
+            source_sha="b" * 40,
+        )
+        bad_sha = run_preverify(envelope_override=wrong_sha_env)
+        self.assertNotEqual(bad_sha.returncode, 0)
+        self.assertIn("provenance_source_sha_mismatch", bad_sha.stderr)
+
+        # Negative control 7: all-zero commit SHA rejected.
+        zero_sha = run_preverify(source_sha="0" * 40)
+        self.assertNotEqual(zero_sha.returncode, 0)
+        self.assertIn("invalid_source_sha", zero_sha.stderr)
+
+        # Negative control 8: contract signing_status=unsigned or publication not separated.
+        bad_contract_unsigned = copy.deepcopy(aligned_contract)
+        bad_contract_unsigned["provenance"]["signing_status"] = "unsigned"
+        res_cu = run_preverify(artifact_bytes=art_bytes, contract_doc=bad_contract_unsigned)
+        self.assertNotEqual(res_cu.returncode, 0)
+        self.assertIn("contract_provenance_status_rejected", res_cu.stderr)
+
+        bad_contract_pub = copy.deepcopy(aligned_contract)
+        bad_contract_pub["publication"]["stage_separated_from_validation"] = False
+        res_cp = run_preverify(artifact_bytes=art_bytes, contract_doc=bad_contract_pub)
+        self.assertNotEqual(res_cp.returncode, 0)
+        self.assertIn("contract_publication_not_separated", res_cp.stderr)
+
+        # Negative control 9: symlinked provenance and pull_request_target event.
+        res_sym = run_preverify(symlink_provenance=True)
+        self.assertNotEqual(res_sym.returncode, 0)
+        self.assertIn("symlink_provenance_rejected", res_sym.stderr)
+        res_prt = run_preverify(event_name="pull_request_target")
+        self.assertNotEqual(res_prt.returncode, 0)
+        self.assertIn("untrusted_pull_request_target", res_prt.stderr)
+
+    def test_slsa_verifier_step_uses_env_bound_args_and_fails_closed(self):
+        _, doc = _load_yaml_doc(SLSA_TEMPLATE_PATH)
+        verify_run = _find_step(doc["jobs"]["verify"], "Verify SLSA provenance cryptographically")["run"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            log_file = root / "argv.json"
+            stub = bin_dir / "slsa-verifier"
+            stub.write_text(
+                "#!/usr/bin/env python3\n"
+                "import json, os, sys\n"
+                "with open(os.environ['STUB_LOG'], 'w', encoding='utf-8') as fh:\n"
+                "    json.dump(sys.argv[1:], fh)\n"
+                "raise SystemExit(int(os.environ.get('STUB_RC', '0')))\n",
+                encoding="utf-8",
+            )
+            stub.chmod(0o755)
+
+            env = _env_with_current_python(
+                {
+                    "PATH": os.pathsep.join([str(bin_dir), os.environ.get("PATH", "")]),
+                    "STUB_LOG": str(log_file),
+                    "STUB_RC": "0",
+                    "ARTIFACT_PATH": "dist/app$(echo pwn).tar.gz",
+                    "PROVENANCE_PATH": "dist/app.intoto.jsonl",
+                    "SOURCE_URI": SOURCE_URI,
+                    "SOURCE_TAG": "v0.1.0",
+                    "BUILDER_ID": TRUSTED_BUILDERS[0],
+                }
+            )
+            ok = subprocess.run(["bash", "-c", verify_run], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            argv = json.loads(log_file.read_text(encoding="utf-8"))
+            self.assertEqual(
+                argv,
+                [
+                    "verify-artifact",
+                    "dist/app$(echo pwn).tar.gz",
+                    "--provenance-path",
+                    "dist/app.intoto.jsonl",
+                    "--source-uri",
+                    SOURCE_URI,
+                    "--builder-id",
+                    TRUSTED_BUILDERS[0],
+                    "--source-tag",
+                    "v0.1.0",
+                ],
+            )
+
+            # Negative control: non-zero slsa-verifier exit fails closed.
+            fail = subprocess.run(
+                ["bash", "-c", verify_run],
+                env={**env, "STUB_RC": "1"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(fail.returncode, 1)
 
 if __name__ == "__main__":
     unittest.main()
