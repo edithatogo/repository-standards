@@ -22,6 +22,13 @@ bounded Conductor implementation/review and native-evidence closure to F03.
 Its read-only observer is available through the existing estate workflow;
 unattended execution remains subject to the recorded runtime and writer gates.
 
+The [native security alert observer](docs/native-security-alerts.md) collects
+complete, bounded Dependabot, code-scanning and secret-scanning observations,
+prepares source-bound handoffs and checks native closure without creating a
+second writer. The [security and community increment](conductor/tracks/frontier_03_managed_remediation_20261113/security-community-20261216.md)
+records its receiving and operational evidence alongside the accessibility
+community gate and native CodeQL coverage correction.
+
 The [Conductor execution cycle](docs/conductor-cycle.md) adds opt-in phase/track
 implementation, fresh read-only review and bounded repair on one candidate branch.
 It reuses existing work-package ownership and retains receiving-main acceptance

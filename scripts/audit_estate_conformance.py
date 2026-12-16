@@ -278,6 +278,84 @@ def protection_state(
     return "unknown" if rulesets is None else "absent"
 
 
+def observe_codeql(client: GitHub, repository: str, branch: str) -> dict[str, Any]:
+    """Observe native configuration and analysis separately from SARIF uploads."""
+    setup = client.get(
+        f"/repos/{repository}/code-scanning/default-setup",
+        tolerated={403, 404, 422},
+    )
+    state = setup.get("state") if isinstance(setup, dict) else None
+    if not isinstance(state, str) or state not in {"configured", "not-configured"}:
+        state = "unknown"
+    repository_info = client.get(f"/repos/{repository}", tolerated={403, 404, 422})
+    live_branch = repository_info.get("default_branch") if isinstance(repository_info, dict) else None
+    full_name = repository_info.get("full_name") if isinstance(repository_info, dict) else None
+    if (not isinstance(full_name, str) or full_name.casefold() != repository.casefold()
+            or not isinstance(live_branch, str) or not 1 <= len(live_branch) <= 255
+            or any(ord(char) < 32 or ord(char) == 127 for char in live_branch)):
+        live_branch = None
+    analyses = client.get(
+        f"/repos/{repository}/code-scanning/analyses?tool_name=CodeQL"
+        f"&ref={quote('refs/heads/' + live_branch, safe='')}&sort=created&direction=desc&per_page=1",
+        tolerated={403, 404, 422},
+    ) if live_branch else None
+    evidence = {
+        "default_setup": state,
+        "default_branch": live_branch,
+        "registry_branch_matches": branch == live_branch if live_branch else None,
+        "configuration_observed": state == "configured",
+        "latest_analysis": "unknown",
+        "analysis_id": None,
+        "source_sha": None,
+        "created_at": None,
+        "matches_default_head": None,
+        "recent_within_eight_days": None,
+        "language_coverage": "not_verified",
+        "required_check_enforcement": "not_verified",
+    }
+    if analyses == []:
+        evidence["latest_analysis"] = "not_observed"
+        return evidence
+    if not isinstance(analyses, list) or len(analyses) != 1:
+        return evidence
+    analysis = analyses[0]
+    if not isinstance(analysis, dict):
+        return evidence
+    tool = analysis.get("tool")
+    source = analysis.get("commit_sha")
+    if (not isinstance(tool, dict) or tool.get("name") != "CodeQL"
+            or type(analysis.get("id")) is not int or analysis["id"] <= 0
+            or not isinstance(source, str) or not re.fullmatch(r"[0-9a-f]{40}", source)
+            or analysis.get("ref") != f"refs/heads/{live_branch}"
+            or not isinstance(analysis.get("error"), str)):
+        return evidence
+    try:
+        created = datetime.fromisoformat(analysis["created_at"].replace("Z", "+00:00"))
+        age = (datetime.now(UTC) - created).total_seconds()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return evidence
+    if created.tzinfo is None or age < 0:
+        return evidence
+    head = client.get(
+        f"/repos/{repository}/branches/{quote(live_branch, safe='')}",
+        tolerated={403, 404, 422},
+    )
+    commit = head.get("commit") if isinstance(head, dict) else None
+    head_sha = commit.get("sha") if isinstance(commit, dict) else None
+    evidence.update({
+        "latest_analysis": "failed" if analysis["error"] else "succeeded",
+        "analysis_id": analysis["id"],
+        "source_sha": source,
+        "created_at": created.isoformat(),
+        "matches_default_head": source == head_sha
+        if isinstance(head_sha, str) and re.fullmatch(r"[0-9a-f]{40}", head_sha) else None,
+        "recent_within_eight_days": age <= 8 * 86400,
+    })
+    # Historical analysis is execution history, not evidence of active setup.
+    # Native setup, current-source execution and enforcement remain separate.
+    return evidence
+
+
 def audit_one(
     client: GitHub,
     entry: dict[str, Any],
@@ -363,6 +441,12 @@ def audit_one(
         rulesets_accessible=rulesets_accessible and rulesets is not None,
         branch_protection_accessible=branch_protection_accessible,
     )
+    codeql = observe_codeql(client, repository, branch)
+    current_codeql_analysis = (
+        codeql["latest_analysis"] == "succeeded"
+        and codeql["matches_default_head"] is True
+        and codeql["recent_within_eight_days"] is True
+    )
 
     profile_name = entry["profile"]
     profile = inherited_profile(profile_name, profiles_document["profiles"])
@@ -417,8 +501,8 @@ def audit_one(
         )
         or "verification-receipt" in workflow,
         "agents": "AGENTS.md" in paths,
-        "codeql": any("codeql" in path.casefold() for path in workflow_paths)
-        or "github/codeql-action" in workflow,
+        "codeql": codeql["configuration_observed"] or current_codeql_analysis,
+        "codeql_current_analysis": current_codeql_analysis,
         "dependency_review": "actions/dependency-review-action" in workflow,
         "scorecard": "ossf/scorecard-action" in workflow,
         "security_insights": any(path.casefold().endswith("security-insights.yml") for path in paths),
@@ -529,6 +613,7 @@ def audit_one(
         "unpinned_actions": unpinned,
         "invalid_action_pins": invalid_pins,
         "ruleset": ruleset_state,
+        "codeql_evidence": codeql,
         "protection_evidence": {
             "state": ruleset_state,
             "rulesets_readable": rulesets_accessible and rulesets is not None,

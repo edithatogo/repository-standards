@@ -26,13 +26,13 @@ except ImportError:  # Missing parser is unknown evidence, never a successful ch
 MAX_BYTES = 262_144
 MAX_FILES = 20_000
 CONTROLS = (
-    "readme", "contributing", "code_of_conduct", "security", "support",
+    "readme", "contributing", "code_of_conduct", "security", "accessibility", "support",
     "issue_templates", "issue_chooser", "pull_request_template", "agents",
     "workflows", "dependency_updates", "gitignore", "editorconfig",
     "env_example", "devcontainer", "discussion_templates", "template_repository",
 )
 NATIVE_COMMUNITY_CONTROLS = (
-    "readme", "contributing", "code_of_conduct", "security",
+    "readme", "contributing", "code_of_conduct", "security", "accessibility",
     "issue_templates", "pull_request_template",
 )
 DEFAULT_POLICY = {
@@ -50,6 +50,14 @@ GUIDANCE = {
     "contributing": ("getting started|setup|development", "validation|verification|testing|tests", "pull requests?|submitting|making changes"),
     "code_of_conduct": ("expected behavio[u]?r|standards|conduct", "reporting|report a concern", "enforcement|consequences"),
     "security": ("supported versions?|support policy", "reporting|report a vulnerability", "response|disclosure"),
+    "accessibility": (
+        "scope|goals|priorities",
+        "supported (environments|surfaces)|compatibility",
+        "known (barriers|limitations)|conformance|assessment status",
+        "reporting|report a barrier|feedback",
+        "contribut|verification|testing",
+        "ownership|maintenance",
+    ),
     "support": ("getting help|where to ask|support channels?", "what to include|information to provide", "availability|expectations|response"),
     "agents": ("architecture|structure|operating model|boundaries", "validation|verification|testing|required evidence"),
     "pull_request_template": ("summary|change|purpose", "related|issues?|references", "validation|evidence|tests?|verification", "compatibility|rollout|risk", "documentation|docs"),
@@ -57,6 +65,7 @@ GUIDANCE = {
 DOC_NAMES = {
     "readme": "README.md", "contributing": "CONTRIBUTING.md",
     "code_of_conduct": "CODE_OF_CONDUCT.md", "security": "SECURITY.md",
+    "accessibility": "ACCESSIBILITY.md",
     "support": "SUPPORT.md", "agents": "AGENTS.md",
 }
 
@@ -225,8 +234,9 @@ def nonempty(value):
 
 
 def guidance_errors(text, control, *, native=False):
-    if native:
+    if native or control == "accessibility":
         text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    if native and control != "accessibility":
         body = "\n".join(line for line in text.splitlines() if line.strip()
                          and not re.match(r"^\s*(?:#{1,6}\s|`{3,}|~{3,}|[-*_]{3,}\s*$)", line))
         return [] if nonempty(body) and not re.match(r"^\s*(TODO|TBD|placeholder)\b", body, re.I) else ["Empty or placeholder community document"]
@@ -684,7 +694,7 @@ def audit_repository(repository_dir, *, defaults_dir=None, metadata=None, policy
         "schema_version": 1, "conformant": not failures, "failures": failures,
         "checks": checks,
         "metadata": {key: metadata[key] for key in ("repository", "revision", "defaults_repository", "defaults_revision", "defaults_visibility", "has_discussions", "discussion_categories", "is_template") if key in metadata},
-        "limitations": ["Read-only source and caller-supplied settings audit; hosted execution, credential availability and reporting-channel activation are not verified", "Baseline YAML form subset; unsupported forms, JSON5 and JSONC are not silently certified"],
+        "limitations": ["Read-only source and caller-supplied settings audit; hosted execution, credential availability and reporting-channel activation are not verified", "Baseline YAML form subset; unsupported forms, JSON5 and JSONC are not silently certified", "Accessibility guidance only; product testing, assistive-technology compatibility and WCAG conformance are not verified"],
     }
 
 

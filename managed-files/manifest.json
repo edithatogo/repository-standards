@@ -124,6 +124,7 @@
     "inheritance": "Resolve supported GitHub defaults before remediation; local issue directories replace the default group.",
     "delivery": "Focused reviewed PRs; preserve local extensions. F03 apply mode remains gated.",
     "controls": [
+      "accessibility",
       "issue_templates",
       "issue_chooser",
       "pull_request_template",

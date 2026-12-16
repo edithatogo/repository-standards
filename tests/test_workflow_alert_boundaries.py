@@ -30,5 +30,24 @@ class ManagedRemediationCredentialTests(unittest.TestCase):
         self.assertNotIn('--issue-repository', audit['run'])
 
 
+class SecurityObservationWorkflowTests(unittest.TestCase):
+    def test_security_mode_is_read_only_and_excludes_other_writers(self):
+        workflow = yaml.safe_load((ROOT / '.github/workflows/estate-merge-conflicts.yml').read_text())
+        job = workflow['jobs']['security-observe']
+        self.assertEqual(job['permissions'], {'contents': 'read', 'security-events': 'read'})
+        self.assertIn("github.ref == 'refs/heads/main'", job['if'])
+        self.assertIn("inputs.mode == 'security_observe'", job['if'])
+        self.assertIn("vars.SECURITY_ALERT_OBSERVATION_ENABLED == 'true'", job['if'])
+        for name in ('public-estate', 'completion', 'completion-publish'):
+            self.assertIn("inputs.mode != 'security_observe'", workflow['jobs'][name]['if'])
+        run = '\n'.join(step.get('run', '') for step in job['steps'])
+        self.assertIn('security_alerts.py observe', run)
+        self.assertNotIn('--include-records', run)
+        self.assertNotIn('--apply', run)
+        self.assertNotIn('prepare-handoff', run)
+        artifact = next(step for step in job['steps'] if 'actions/upload-artifact@' in step.get('uses', ''))
+        self.assertEqual(artifact['with']['path'], '${{ runner.temp }}/security-observation.json')
+
+
 if __name__ == '__main__':
     unittest.main()

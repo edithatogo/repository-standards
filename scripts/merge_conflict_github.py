@@ -100,10 +100,11 @@ class API:
         self.deadline = time.monotonic() + 600
         self.opener = opener or urllib.request.build_opener(NoRedirect())
 
-    def request(self, method, path, payload=None, *, read_only_graphql=False):
+    def request(self, method, path, payload=None, *, read_only_graphql=False, include_link=False):
         if (not path.startswith('/') or path.startswith('//') or '..' in path
                 or method not in ('GET', 'POST', 'PATCH')
                 or type(read_only_graphql) is not bool
+                or type(include_link) is not bool or (include_link and method != 'GET')
                 or (read_only_graphql and (
                     method != 'POST' or path != '/graphql' or type(payload) is not dict
                     or set(payload) != {'query', 'variables'} or type(payload.get('query')) is not str
@@ -127,7 +128,8 @@ class API:
                     self.bytes += len(output)
                     if len(output) > MAX_RESPONSE or self.bytes > MAX_TRANSFER:
                         raise TransportError('api_bytes_budget')
-                    return decode(output)
+                    value = decode(output)
+                    return (value, response.headers.get('Link', '')) if include_link else value
             except urllib.error.HTTPError as error:
                 status = error.code
                 error.close()
