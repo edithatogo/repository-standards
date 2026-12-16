@@ -64,12 +64,27 @@ malware inventory. This is known-advisory intake, not behavioral malware detecti
 
 Dispatch the existing `estate-merge-conflicts.yml` workflow on `main` with mode
 `security_observe`. Its `security-observe` job reads only the central repository,
-using the existing `ESTATE_AUDIT_TOKEN` when present and otherwise the native
-workflow token. The credential must have the native read permissions for each
-requested alert API; a fallback token does not imply those permissions.
+using the existing [estate audit credential wrapper](estate-audit-app-setup.md).
+The fixed `security-observe` wrapper mode selects the configured authentication
+mode; it never falls back to the workflow token. With `ESTATE_AUDIT_AUTH_MODE=app`,
+the native `GITHUB_REPOSITORY` and `GITHUB_REPOSITORY_ID` must match the configured
+owner and existing private repository-ID allowlist. The wrapper requests a token
+for that one repository with Contents, Metadata, Code scanning alerts,
+Dependabot alerts and Secret scanning alerts read access. It verifies the issued
+scope and revokes the token after the observer exits. The existing F01 collector
+continues requesting its original permission map and selected repository scope.
 
-The job uploads only the aggregate result, retained for 14 days. It grants no
-write permission and runs no issue or pull-request source. The existing scheduled
+The dedicated App and installed grants must include the documented security
+reads before this mode can run. Legacy App configuration remains valid for F01;
+missing security grants fail closed before minting. Token mode still requires
+an explicitly configured `ESTATE_AUDIT_TOKEN` with the corresponding native
+alert read access and the same private repository-ID allowlist membership.
+Its actual token grants are not inferred from configuration. Credential
+configuration does not prove a complete live read.
+
+The job uploads only the aggregate result, retained for 14 days. Its workflow
+token has only Contents read access; neither reader mode writes or dismisses
+alerts. It runs no issue or pull-request source. The existing scheduled
 cadence also invokes it when `SECURITY_ALERT_OBSERVATION_ENABLED` is `true`;
 first qualify a manual observation before enabling that opt-in. Both the source
 and selected repository are fixed to the central trusted default-branch run.

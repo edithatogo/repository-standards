@@ -215,7 +215,7 @@ class AutomationTests(unittest.TestCase):
             if name != 'security-observe':
                 self.assertNotIn('secrets.', str(job), name)
         security = workflow['jobs']['security-observe']
-        self.assertEqual(security['permissions'], {'contents': 'read', 'security-events': 'read'})
+        self.assertEqual(security['permissions'], {'contents': 'read'})
         self.assertIn("inputs.mode != 'security_observe'", workflow['jobs']['public-estate']['if'])
         self.assertNotIn('head.ref', text)
         self.assertNotIn('pull_request_target', text)
