@@ -942,5 +942,876 @@ class DriftEvaluationAndPlanTests(unittest.TestCase):
         evidence.schema_check(plan, SCHEMA_PATH)
 
 
+
+class Deliverable1ContractAndAdversarialTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.profiles = load_profiles()
+        self.assurance_controls = json.loads(
+            (ROOT / "registry" / "assurance-controls.json").read_text(encoding="utf-8")
+        )
+
+    def test_build_and_validate_enforcement_contract_covers_all_tiers_and_archetypes(self) -> None:
+        contract = f02.build_enforcement_contract(
+            self.profiles,
+            self.assurance_controls,
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(contract["contract_id"], f02.CONTRACT_ID)
+        self.assertIs(contract["solo_maintainer"], True)
+        self.assertEqual(contract["human_approval_required"], 0)
+        self.assertIs(contract["require_code_owner_review"], False)
+        self.assertIs(contract["write_activation_authorized"], False)
+        self.assertIs(contract["live_enforcement_verified"], False)
+        self.assertIs(contract["immutable_evidence_binding"], True)
+        self.assertEqual(set(contract["risk_tiers"]), set(f02.RISK_TIER_ORDER))
+        self.assertFalse(contract["risk_tiers"]["unclassified"]["eligible_for_activation"])
+        self.assertTrue(contract["risk_tiers"]["high_risk"]["protect_release_tags"])
+        self.assertTrue(contract["risk_tiers"]["high_risk"]["require_signed_tags"])
+        self.assertTrue(contract["risk_tiers"]["published"]["protect_release_tags"])
+        self.assertFalse(contract["risk_tiers"]["published"]["require_signed_tags"])
+        self.assertFalse(contract["risk_tiers"]["baseline"]["protect_release_tags"])
+        self.assertEqual(set(contract["archetypes"]), set(self.profiles["profiles"]))
+        for profile_name, entry in contract["archetypes"].items():
+            with self.subTest(profile=profile_name):
+                self.assertEqual(entry["required_human_approvals"], 0)
+                self.assertIs(entry["require_code_owner_review"], False)
+        # Re-validates cleanly and deterministically.
+        self.assertEqual(
+            contract,
+            f02.build_enforcement_contract(
+                self.profiles,
+                self.assurance_controls,
+                schema_path=SCHEMA_PATH,
+            ),
+        )
+        f02.validate_enforcement_contract(contract, schema_path=SCHEMA_PATH)
+
+    def test_contract_rejects_tampered_approvals_codeowners_live_flags_and_digest(self) -> None:
+        contract = f02.build_enforcement_contract(self.profiles, self.assurance_controls)
+
+        def _rehash(doc: dict) -> dict:
+            body = {k: v for k, v in doc.items() if k != "contract_sha256"}
+            return {**body, "contract_sha256": evidence.digest(body)}
+
+        tamper_cases = [
+            ("nonzero_approvals", _rehash({**contract, "human_approval_required": 1})),
+            ("bool_approvals", _rehash({**contract, "human_approval_required": False})),
+            ("codeowners_enabled", _rehash({**contract, "require_code_owner_review": True})),
+            ("write_authorized_true", _rehash({**contract, "write_activation_authorized": True})),
+            ("live_verified_true", _rehash({**contract, "live_enforcement_verified": True})),
+            ("bad_digest", {**contract, "contract_sha256": "0" * 64}),
+        ]
+        for label, bad in tamper_cases:
+            with self.subTest(case=label):
+                with self.assertRaises(f02.EnforcementPolicyError):
+                    f02.validate_enforcement_contract(bad, schema_path=SCHEMA_PATH)
+
+        # Unclassified tier cannot be flipped to activation eligible even with recomputed hash.
+        bad_tier = deepcopy(contract)
+        bad_tier["risk_tiers"]["unclassified"]["eligible_for_activation"] = True
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.validate_enforcement_contract(_rehash(bad_tier), schema_path=SCHEMA_PATH)
+
+    def test_adversarial_rejection_of_codeowners_and_nonzero_approvals_everywhere(self) -> None:
+        # 1. Repository entry requesting CODEOWNERS review is rejected.
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.render_ruleset_policy(
+                repo_entry(require_code_owner_review=True),
+                self.profiles,
+            )
+        # 2. Existing protection with CODEOWNERS is flagged as conflict, never enabled.
+        rendered = f02.render_ruleset_policy(
+            repo_entry(),
+            self.profiles,
+            existing_protection={"require_code_owner_review": True},
+        )
+        self.assertIs(rendered["controls"]["require_code_owner_review"], False)
+        self.assertIn("existing_codeowners_review_conflict", rendered["policy_conflicts"])
+
+        # 3. Observed active protection with CODEOWNERS enabled is detected as drift.
+        obs_co = aligned_observed(rendered, require_code_owner_review=True)
+        drift_eval = f02.evaluate_ruleset_drift(repo_entry(), self.profiles, obs_co, as_of=AS_OF)
+        self.assertEqual(drift_eval["status"], "drifted")
+        self.assertIn("codeowners_review_enabled", drift_eval["drift_items"])
+
+        # 4. Tampering embedded github_ruleset_payload (even with recomputed policy_sha256) fails closed.
+        for label, mutator in (
+            (
+                "payload_approvals_gt_0",
+                lambda p: p["github_ruleset_payload"]["rules"][2]["parameters"].update(
+                    {"required_approving_review_count": 1}
+                ),
+            ),
+            (
+                "payload_codeowners_true",
+                lambda p: p["github_ruleset_payload"]["rules"][2]["parameters"].update(
+                    {"require_code_owner_review": True}
+                ),
+            ),
+            (
+                "payload_strict_false",
+                lambda p: p["github_ruleset_payload"]["rules"][3]["parameters"].update(
+                    {"strict_required_status_checks_policy": False}
+                ),
+            ),
+            (
+                "digest_tampered",
+                lambda p: p.update({"policy_sha256": "f" * 64}),
+            ),
+        ):
+            with self.subTest(case=label):
+                tampered = deepcopy(rendered)
+                mutator(tampered)
+                if label != "digest_tampered":
+                    body = {k: v for k, v in tampered.items() if k != "policy_sha256"}
+                    tampered["policy_sha256"] = evidence.digest(body)
+                verdict = f02.evaluate_pr_merge_gate(
+                    tampered,
+                    {
+                        "action": "merge_pr",
+                        "actor": "edithatogo",
+                        "head_sha": HEAD_SHA,
+                        "approval_count": 0,
+                        "unresolved_conversations": 0,
+                        "branch_up_to_date": True,
+                        "checks": passing_checks(rendered, HEAD_SHA),
+                        "bypass_requested": False,
+                    },
+                )
+                self.assertFalse(verdict["allowed"])
+                self.assertEqual(verdict["reasons"], ["invalid_gate_input"])
+
+        # 5. Merge event attempting to require CODEOWNERS or skip required checks is denied.
+        for extra, expected_reason in (
+            ({"require_code_owner_review": True}, "codeowners_review_forbidden"),
+            ({"allow_skipped_checks": True}, "check_bypass_flag_forbidden"),
+            ({"skip_required_checks": True}, "check_bypass_flag_forbidden"),
+            ({"expected_head_sha": OTHER_SHA}, "stale_pr_head_sha"),
+        ):
+            with self.subTest(extra=extra):
+                verdict = f02.evaluate_pr_merge_gate(
+                    rendered,
+                    {
+                        "action": "merge_pr",
+                        "actor": "edithatogo",
+                        "head_sha": HEAD_SHA,
+                        "approval_count": 0,
+                        "unresolved_conversations": 0,
+                        "branch_up_to_date": True,
+                        "checks": passing_checks(rendered, HEAD_SHA),
+                        "bypass_requested": False,
+                        **extra,
+                    },
+                )
+                self.assertFalse(verdict["allowed"])
+                self.assertIn(expected_reason, verdict["reasons"])
+
+    def test_stale_check_conclusion_and_release_tag_protection_gate(self) -> None:
+        high_policy = f02.render_ruleset_policy(
+            repo_entry(
+                repository="edithatogo/example-high",
+                profile="android",
+                supply_chain_profile="high_risk",
+            ),
+            self.profiles,
+        )
+        # Stale conclusion on exact HEAD_SHA is denied.
+        stale_checks = passing_checks(high_policy, HEAD_SHA)
+        stale_checks[0]["conclusion"] = "stale"
+        verdict = f02.evaluate_pr_merge_gate(
+            high_policy,
+            {
+                "action": "merge_pr",
+                "actor": "edithatogo",
+                "head_sha": HEAD_SHA,
+                "approval_count": 0,
+                "unresolved_conversations": 0,
+                "branch_up_to_date": True,
+                "checks": stale_checks,
+                "bypass_requested": False,
+            },
+        )
+        self.assertFalse(verdict["allowed"])
+        self.assertTrue(any(r.startswith("check_failed:") and r.endswith(":stale") for r in verdict["reasons"]))
+
+        # Release tag deletion and unsigned tag updates are denied on high_risk.
+        tag_del = f02.evaluate_pr_merge_gate(
+            high_policy,
+            {"action": "delete_tag", "actor": "edithatogo", "head_sha": HEAD_SHA, "bypass_requested": False},
+        )
+        self.assertFalse(tag_del["allowed"])
+        self.assertIn("release_tag_deletion_blocked", tag_del["reasons"])
+
+        tag_unsigned = f02.evaluate_pr_merge_gate(
+            high_policy,
+            {
+                "action": "update_tag",
+                "actor": "edithatogo",
+                "head_sha": HEAD_SHA,
+                "signed_tag_verified": False,
+                "bypass_requested": False,
+            },
+        )
+        self.assertFalse(tag_unsigned["allowed"])
+        self.assertIn("release_tag_update_blocked", tag_unsigned["reasons"])
+        self.assertIn("unsigned_tag_blocked", tag_unsigned["reasons"])
+
+    def test_cli_contract_subcommand_outputs_valid_contract(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "contract.json"
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = f02.main(
+                    [
+                        "contract",
+                        "--profiles",
+                        str(PROFILES_PATH),
+                        "--assurance-controls",
+                        str(ROOT / "registry" / "assurance-controls.json"),
+                        "--output",
+                        str(out_path),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            summary = json.loads(buf.getvalue())
+            self.assertEqual(summary["human_approval_required"], 0)
+            self.assertIs(summary["require_code_owner_review"], False)
+            self.assertIs(summary["write_activation_authorized"], False)
+            written = json.loads(out_path.read_text(encoding="utf-8"))
+            f02.validate_enforcement_contract(written, schema_path=SCHEMA_PATH)
+
+
+class Deliverable4BlockersExceptionsAndRollbackTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.profiles = load_profiles()
+
+    def test_user_owned_merge_queue_entitlement_gap_becomes_dated_owned_blocker(self) -> None:
+        entry = repo_entry(
+            repository="edithatogo/user-repo",
+            owner_type="User",
+            requested_features=["merge_queue"],
+        )
+        obs = {
+            "archived": False,
+            "disabled": False,
+            "owner_type": "User",
+            "rulesets_readable": True,
+            "branch_protection_readable": True,
+            "admin_write_permitted": True,
+            "http_status": 200,
+            "active": False,
+        }
+        res = f02.evaluate_ruleset_drift(entry, self.profiles, obs, as_of=AS_OF)
+        self.assertEqual(res["status"], "manual_external_blocker")
+        self.assertEqual(res["blocker_kind"], "plan_entitlement_unsupported")
+        self.assertEqual(res["reason"], "user_owned_entitlement_unsupported:merge_queue")
+        blk = res["blocker_record"]
+        self.assertIsNotNone(blk)
+        self.assertEqual(blk["status"], "blocked_external")
+        self.assertIs(blk["applied"], False)
+        self.assertIs(blk["write_authorized"], False)
+        self.assertEqual(blk["owner"], "edithatogo")
+        self.assertEqual(blk["recorded_at"], AS_OF.isoformat())
+        self.assertEqual(blk["owner_type"], "User")
+        self.assertEqual(blk["entitlement_feature"], "merge_queue")
+        f02.validate_manual_external_blocker_record(blk, schema_path=SCHEMA_PATH)
+
+    def test_fabricated_success_rejected_on_403_admins_only_or_unsupported_entitlement(self) -> None:
+        observations = [
+            (
+                "http_403_admin_denied",
+                {
+                    "rulesets_readable": False,
+                    "branch_protection_readable": False,
+                    "admin_write_permitted": False,
+                    "http_status": 403,
+                },
+            ),
+            (
+                "admins_only_no_write",
+                {
+                    "rulesets_readable": True,
+                    "branch_protection_readable": True,
+                    "admin_write_permitted": False,
+                    "http_status": 200,
+                },
+            ),
+            (
+                "user_owned_merge_queue",
+                {
+                    "owner_type": "User",
+                    "requested_features": ["merge_queue"],
+                    "rulesets_readable": True,
+                    "branch_protection_readable": True,
+                    "admin_write_permitted": True,
+                    "http_status": 200,
+                },
+            ),
+            (
+                "plan_entitlement_blocked",
+                {
+                    "entitlement_blocked": True,
+                    "rulesets_readable": True,
+                    "branch_protection_readable": True,
+                    "admin_write_permitted": True,
+                    "http_status": 403,
+                },
+            ),
+            ("missing_observation", None),
+        ]
+        for label, obs in observations:
+            for fake_status in ("applied", "success", "enforced", "verified", "live"):
+                with self.subTest(case=label, fake_status=fake_status):
+                    claim = {
+                        "repository": "edithatogo/example-py",
+                        "status": fake_status,
+                        "applied": True,
+                        "write_authorized": True,
+                    }
+                    with self.assertRaises(f02.EnforcementPolicyError):
+                        f02.validate_enforcement_outcome_claim(claim, obs, schema_path=SCHEMA_PATH)
+
+        # Even with full observation, claiming applied without write_authorized=True fails closed.
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.validate_enforcement_outcome_claim(
+                {"repository": "edithatogo/example-py", "status": "applied", "write_authorized": False},
+                {
+                    "rulesets_readable": True,
+                    "branch_protection_readable": True,
+                    "admin_write_permitted": True,
+                    "http_status": 200,
+                },
+            )
+
+        # Blocker record itself rejects fabricated status/applied or missing owner/date/bad digest.
+        valid_blk = f02.build_manual_external_blocker_record(
+            "edithatogo/example-py",
+            "github_app_admin_permission_limited",
+            reason="github_app_lacks_administration_read",
+            owner="edithatogo",
+            recorded_at=AS_OF,
+            http_status=403,
+        )
+        self.assertEqual(
+            f02.validate_enforcement_outcome_claim(valid_blk, {"http_status": 403})["status"],
+            "blocked_external",
+        )
+        for bad_kwargs in (
+            {"owner": ""},
+            {"owner": "   "},
+            {"reason": ""},
+            {"review_after": date(2026, 12, 1)},
+        ):
+            with self.subTest(bad_kwargs=bad_kwargs):
+                with self.assertRaises(f02.EnforcementPolicyError):
+                    f02.build_manual_external_blocker_record(
+                        "edithatogo/example-py",
+                        "admin_write_permission_required",
+                        reason=bad_kwargs.get("reason", "admins only"),
+                        owner=bad_kwargs.get("owner", "edithatogo"),
+                        recorded_at=AS_OF,
+                        review_after=bad_kwargs.get("review_after"),
+                    )
+
+        tampered_blk = {**valid_blk, "status": "applied", "applied": True}
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.validate_manual_external_blocker_record(tampered_blk)
+
+    def test_unowned_unrationalized_or_expired_exceptions_are_rejected_and_audited(self) -> None:
+        absent_obs = {
+            "archived": False,
+            "disabled": False,
+            "rulesets_readable": True,
+            "branch_protection_readable": True,
+            "admin_write_permitted": True,
+            "http_status": 404,
+            "active": False,
+        }
+        bad_exceptions = [
+            (
+                "missing_owner",
+                {"control": "ruleset", "reason": "Temporary hold", "review_after": "2027-02-01"},
+                "exception_missing_owner",
+            ),
+            (
+                "whitespace_owner",
+                {"control": "ruleset", "owner": "   ", "reason": "Temporary hold", "review_after": "2027-02-01"},
+                "exception_missing_owner",
+            ),
+            (
+                "missing_rationale",
+                {"control": "ruleset", "owner": "edithatogo", "review_after": "2027-02-01"},
+                "exception_missing_rationale",
+            ),
+            (
+                "expired_date",
+                {
+                    "control": "ruleset",
+                    "owner": "edithatogo",
+                    "reason": "Old waiver",
+                    "review_after": "2026-12-01",
+                },
+                "exception_expired",
+            ),
+            (
+                "malformed_date",
+                {
+                    "control": "ruleset",
+                    "owner": "edithatogo",
+                    "reason": "Bad date",
+                    "review_after": "2027-99-99",
+                },
+                "exception_invalid_expiry",
+            ),
+            (
+                "expiry_before_creation",
+                {
+                    "control": "ruleset",
+                    "owner": "edithatogo",
+                    "reason": "Impossible range",
+                    "created_at": "2027-03-01",
+                    "review_after": "2027-02-01",
+                },
+                "exception_expiry_before_creation",
+            ),
+        ]
+        for label, exc, expected_reason in bad_exceptions:
+            with self.subTest(case=label):
+                entry = repo_entry(exceptions=[exc])
+                res = f02.evaluate_ruleset_drift(entry, self.profiles, absent_obs, as_of=AS_OF)
+                self.assertNotEqual(res["status"], "exception_active")
+                self.assertEqual(res["status"], "drifted")
+                audit_rec = res["exception_audit_record"]
+                self.assertIsNotNone(audit_rec)
+                self.assertEqual(audit_rec["action_type"], "exception_reject")
+                self.assertIn(expected_reason, audit_rec["rejection_reasons"])
+                f02.validate_exception_audit_record(audit_rec, schema_path=SCHEMA_PATH)
+
+                # Tampering a rejected exception audit record into active fails closed.
+                forged = {**audit_rec, "action_type": "exception_grant", "status": "active", "rejection_reasons": []}
+                body = {k: v for k, v in forged.items() if k != "audit_sha256"}
+                forged["audit_sha256"] = evidence.digest(body)
+                with self.assertRaises(f02.EnforcementPolicyError):
+                    f02.validate_exception_audit_record(forged, schema_path=SCHEMA_PATH)
+
+    def test_rollback_plan_validation_and_tamper_resistance(self) -> None:
+        entry = repo_entry(profile="python", supply_chain_profile="baseline")
+        policy = f02.render_ruleset_policy(entry, self.profiles)
+
+        # Case 1: Previously absent -> remove_introduced_f02_ruleset
+        rb_absent = f02.build_rollback_plan(policy, {"active": False}, schema_path=SCHEMA_PATH)
+        self.assertIs(rb_absent["previous_state_present"], False)
+        self.assertIsNone(rb_absent["previous_snapshot_sha256"])
+        self.assertEqual(rb_absent["rollback_action"], "remove_introduced_f02_ruleset")
+        self.assertIs(rb_absent["write_authorized"], False)
+
+        # Case 2: Previously active -> restore_previous_ruleset_snapshot with digest
+        prev_obs = aligned_observed(policy, block_force_push=False)
+        rb_active = f02.build_rollback_plan(policy, prev_obs, schema_path=SCHEMA_PATH)
+        self.assertIs(rb_active["previous_state_present"], True)
+        self.assertEqual(rb_active["previous_snapshot_sha256"], evidence.digest(prev_obs))
+        self.assertEqual(rb_active["rollback_action"], "restore_previous_ruleset_snapshot")
+
+        # Tampering fails closed.
+        for bad in (
+            {**rb_active, "previous_snapshot_sha256": None},
+            {**rb_active, "rollback_action": "remove_introduced_f02_ruleset"},
+            {**rb_active, "write_authorized": True},
+            {**rb_active, "rollback_plan_sha256": "0" * 64},
+            {**rb_active, "verification_steps": []},
+        ):
+            with self.subTest(bad_keys=sorted(bad.keys())):
+                with self.assertRaises(f02.EnforcementPolicyError):
+                    f02.validate_rollback_plan(bad, schema_path=SCHEMA_PATH)
+
+
+class Deliverable5OfflineSimulationAndBatchPlannerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.profiles = load_profiles()
+
+    def _valid_branch_ruleset(self, name: str, include: list[str], exclude: list[str] | None = None) -> dict:
+        return {
+            "name": name,
+            "target": "branch",
+            "enforcement": "active",
+            "conditions": {"ref_name": {"include": include, "exclude": exclude or []}},
+            "bypass_actors": [
+                {
+                    "actor_type": "RepositoryRole",
+                    "actor_id": 5,
+                    "bypass_mode": "always",
+                    "audit_required": True,
+                }
+            ],
+            "rules": [
+                {"type": "deletion"},
+                {"type": "non_fast_forward"},
+                {
+                    "type": "pull_request",
+                    "parameters": {
+                        "required_approving_review_count": 0,
+                        "require_code_owner_review": False,
+                        "required_review_thread_resolution": True,
+                    },
+                },
+                {
+                    "type": "required_status_checks",
+                    "parameters": {
+                        "strict_required_status_checks_policy": True,
+                        "required_status_checks": [{"context": "python-ci"}],
+                    },
+                },
+            ],
+        }
+
+    def _valid_tag_ruleset(
+        self,
+        name: str,
+        include: list[str],
+        *,
+        signed: bool = False,
+        exclude: list[str] | None = None,
+    ) -> dict:
+        rules = [{"type": "deletion"}, {"type": "update"}]
+        if signed:
+            rules.append({"type": "required_signatures"})
+        return {
+            "name": name,
+            "target": "tag",
+            "enforcement": "active",
+            "conditions": {"ref_name": {"include": include, "exclude": exclude or []}},
+            "bypass_actors": [],
+            "rules": rules,
+        }
+
+    def test_detect_ruleset_conflicts_across_overlapping_branches_and_tags(self) -> None:
+        # Overlapping branch rulesets: ~DEFAULT_BRANCH vs refs/heads/main
+        rs_main = self._valid_branch_ruleset("f02-main", ["refs/heads/main"])
+        rs_default = self._valid_branch_ruleset("legacy-default", ["~DEFAULT_BRANCH"])
+        conflicts = f02.detect_ruleset_conflicts([rs_main, rs_default], default_branch="main")
+        self.assertTrue(any(c["conflict_kind"] == "overlapping_target_rulesets" for c in conflicts))
+
+        # Wildcard branch overlap: refs/heads/release/* vs refs/heads/*
+        rs_wild = self._valid_branch_ruleset("all-branches", ["refs/heads/*"])
+        rs_rel = self._valid_branch_ruleset("release-branches", ["refs/heads/release/*"])
+        wild_conflicts = f02.detect_ruleset_conflicts([rs_wild, rs_rel], default_branch="main")
+        self.assertTrue(any(c["conflict_kind"] == "overlapping_target_rulesets" for c in wild_conflicts))
+
+        # Properly excluded branch does NOT conflict.
+        rs_wild_excl = self._valid_branch_ruleset(
+            "non-main-branches", ["refs/heads/*"], exclude=["refs/heads/main"]
+        )
+        self.assertEqual(f02.detect_ruleset_conflicts([rs_main, rs_wild_excl], default_branch="main"), [])
+
+        # Overlapping tag rulesets with contradictory signature posture.
+        tag_a = self._valid_tag_ruleset("f02-tags", ["refs/tags/v*"], signed=True)
+        tag_b = self._valid_tag_ruleset("legacy-tags", ["refs/tags/*"], signed=False)
+        tag_conflicts = f02.detect_ruleset_conflicts([tag_a, tag_b], default_branch="main")
+        kinds = {c["conflict_kind"] for c in tag_conflicts}
+        self.assertIn("overlapping_target_rulesets", kinds)
+        self.assertIn("conflicting_tag_signature_policy", kinds)
+
+        # Ruleset violating approval_count > 0 or CODEOWNERS or unaudited bypass is flagged.
+        bad_rs = deepcopy(rs_main)
+        bad_rs["rules"][2]["parameters"]["required_approving_review_count"] = 2
+        bad_rs["rules"][2]["parameters"]["require_code_owner_review"] = True
+        bad_rs["bypass_actors"] = [{"actor_type": "Team", "actor_id": 9, "bypass_mode": "always"}]
+        inv_conflicts = f02.detect_ruleset_conflicts([bad_rs], default_branch="main")
+        inv_kinds = {c["conflict_kind"] for c in inv_conflicts}
+        self.assertIn("conflicting_approval_requirement", inv_kinds)
+        self.assertIn("conflicting_codeowners_requirement", inv_kinds)
+        self.assertIn("conflicting_bypass_actors", inv_kinds)
+
+    def test_simulate_ruleset_changes_partitions_conflict_free_batches_and_routes_blockers(self) -> None:
+        absent_obs = {
+            "archived": False,
+            "disabled": False,
+            "rulesets_readable": True,
+            "branch_protection_readable": True,
+            "admin_write_permitted": True,
+            "http_status": 404,
+            "active": False,
+        }
+        aligned_entry = repo_entry(
+            repository="edithatogo/aligned-py",
+            profile="python",
+            supply_chain_profile="baseline",
+        )
+        aligned_pol = f02.render_ruleset_policy(aligned_entry, self.profiles)
+
+        inventory = {
+            "repositories": [
+                repo_entry(repository="edithatogo/high-1", profile="android", supply_chain_profile="high_risk"),
+                repo_entry(repository="edithatogo/high-2", profile="android", supply_chain_profile="high_risk"),
+                repo_entry(repository="edithatogo/high-3", profile="android", supply_chain_profile="high_risk"),
+                repo_entry(repository="edithatogo/pub-1", profile="data-pipeline", supply_chain_profile="published"),
+                repo_entry(repository="edithatogo/base-1", profile="python", supply_chain_profile="baseline"),
+                repo_entry(
+                    repository="edithatogo/base-unowned-exc",
+                    profile="python",
+                    supply_chain_profile="baseline",
+                    exceptions=[
+                        {
+                            "control": "ruleset",
+                            "reason": "Missing owner waiver",
+                            "review_after": "2027-03-01",
+                        }
+                    ],
+                ),
+                aligned_entry,
+                repo_entry(repository="edithatogo/conflict-repo", profile="python", supply_chain_profile="baseline"),
+                repo_entry(repository="edithatogo/admin-403", profile="rust", supply_chain_profile="baseline"),
+                repo_entry(
+                    repository="edithatogo/user-mq-blocked",
+                    profile="python",
+                    supply_chain_profile="baseline",
+                    owner_type="User",
+                    requested_features=["merge_queue"],
+                ),
+                repo_entry(
+                    repository="edithatogo/valid-exc",
+                    profile="python",
+                    supply_chain_profile="baseline",
+                    exceptions=[
+                        {
+                            "control": "ruleset",
+                            "owner": "edithatogo",
+                            "reason": "Awaiting hosted canary qualification",
+                            "review_after": "2027-02-01",
+                        }
+                    ],
+                ),
+                repo_entry(
+                    repository="edithatogo/unclassified-held",
+                    profile="empty-or-unclassified",
+                    supply_chain_profile="none",
+                ),
+                repo_entry(repository="edithatogo/archived-repo", profile="python", supply_chain_profile="baseline"),
+            ]
+        }
+        observations = {
+            "edithatogo/high-1": absent_obs,
+            "edithatogo/high-2": absent_obs,
+            "edithatogo/high-3": absent_obs,
+            "edithatogo/pub-1": absent_obs,
+            "edithatogo/base-1": absent_obs,
+            "edithatogo/base-unowned-exc": absent_obs,
+            "edithatogo/aligned-py": aligned_observed(aligned_pol),
+            "edithatogo/conflict-repo": {
+                **absent_obs,
+                "existing_rulesets": [
+                    self._valid_branch_ruleset("legacy-main", ["~DEFAULT_BRANCH"]),
+                ],
+            },
+            "edithatogo/admin-403": {
+                "rulesets_readable": False,
+                "branch_protection_readable": False,
+                "admin_write_permitted": False,
+                "http_status": 403,
+            },
+            "edithatogo/user-mq-blocked": {**absent_obs, "owner_type": "User"},
+            "edithatogo/valid-exc": absent_obs,
+            "edithatogo/unclassified-held": absent_obs,
+            "edithatogo/archived-repo": {"archived": True},
+        }
+
+        sim = f02.simulate_ruleset_changes(
+            inventory,
+            self.profiles,
+            observations,
+            as_of=AS_OF,
+            batch_size=2,
+            schema_path=SCHEMA_PATH,
+        )
+        # Determinism check
+        sim2 = f02.simulate_ruleset_changes(
+            inventory,
+            self.profiles,
+            observations,
+            as_of=AS_OF,
+            batch_size=2,
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(sim, sim2)
+
+        # Safety flags remain strictly offline / non-mutating.
+        self.assertEqual(sim["mode"], "offline_simulation")
+        self.assertIs(sim["write_authorized"], False)
+        self.assertIs(sim["live_enforcement_verified"], False)
+        self.assertIs(sim["hosted_canary_verified"], False)
+        self.assertIs(sim["estate_rollout_verified"], False)
+        self.assertEqual(sim["human_approval_required"], 0)
+        self.assertIs(sim["require_code_owner_review"], False)
+
+        # Eligible repos: 3 high_risk + 1 published + 2 baseline (including base-unowned-exc whose unowned exception failed closed) = 6
+        self.assertEqual(sim["counts"]["eligible_for_batch"], 6)
+        self.assertEqual(sim["counts"]["aligned"], 1)
+        self.assertEqual(sim["counts"]["manual_external_blocker"], 2)
+        self.assertEqual(sim["counts"]["exception_active"], 1)
+        self.assertEqual(sim["counts"]["held_conflict"], 1)
+        self.assertEqual(sim["counts"]["held_unclassified"], 1)
+        self.assertEqual(sim["counts"]["not_applicable"], 1)
+        self.assertEqual(sim["counts"]["simulations_failed"], 0)
+
+        # Tier-homogeneous conflict-free batches of size <= 2 ordered high_risk -> published -> baseline:
+        # Batch 1: high-1, high-2 (high_risk)
+        # Batch 2: high-3 (high_risk)
+        # Batch 3: pub-1 (published)
+        # Batch 4: base-1, base-unowned-exc (baseline)
+        self.assertEqual(len(sim["batches"]), 4)
+        self.assertEqual([b["risk_tier"] for b in sim["batches"]], ["high_risk", "high_risk", "published", "baseline"])
+        self.assertEqual(sim["batches"][0]["repositories"], ["edithatogo/high-1", "edithatogo/high-2"])
+        self.assertEqual(sim["batches"][1]["repositories"], ["edithatogo/high-3"])
+        self.assertEqual(sim["batches"][2]["repositories"], ["edithatogo/pub-1"])
+        self.assertEqual(sim["batches"][3]["repositories"], ["edithatogo/base-1", "edithatogo/base-unowned-exc"])
+
+        # Zero conflicting, blocked, unclassified, or archived repos appear in any batch.
+        batched_repos = [r for b in sim["batches"] for r in b["repositories"]]
+        self.assertEqual(len(batched_repos), len(set(batched_repos)))
+        for excluded in (
+            "edithatogo/conflict-repo",
+            "edithatogo/admin-403",
+            "edithatogo/user-mq-blocked",
+            "edithatogo/valid-exc",
+            "edithatogo/unclassified-held",
+            "edithatogo/archived-repo",
+        ):
+            self.assertNotIn(excluded, batched_repos)
+
+        # Conflict report captures overlapping target on conflict-repo.
+        self.assertIn("edithatogo/conflict-repo", sim["conflict_reports"])
+        self.assertTrue(
+            any(
+                c["conflict_kind"] == "overlapping_target_rulesets"
+                for c in sim["conflict_reports"]["edithatogo/conflict-repo"]
+            )
+        )
+
+        # Blockers are dated, owned, and never marked applied.
+        blocker_by_repo = {b["repository"]: b for b in sim["manual_external_blockers"]}
+        self.assertEqual(set(blocker_by_repo), {"edithatogo/admin-403", "edithatogo/user-mq-blocked"})
+        self.assertEqual(blocker_by_repo["edithatogo/admin-403"]["blocker_kind"], "github_app_admin_permission_limited")
+        self.assertEqual(blocker_by_repo["edithatogo/user-mq-blocked"]["blocker_kind"], "plan_entitlement_unsupported")
+        self.assertEqual(blocker_by_repo["edithatogo/user-mq-blocked"]["entitlement_feature"], "merge_queue")
+        for blk in blocker_by_repo.values():
+            f02.validate_manual_external_blocker_record(blk, schema_path=SCHEMA_PATH)
+
+        # Exception audit records capture both active grant and unowned rejection.
+        exc_by_repo = {e["repository"]: e for e in sim["exception_audit_records"]}
+        self.assertEqual(exc_by_repo["edithatogo/valid-exc"]["action_type"], "exception_grant")
+        self.assertEqual(exc_by_repo["edithatogo/base-unowned-exc"]["action_type"], "exception_reject")
+        self.assertIn("exception_missing_owner", exc_by_repo["edithatogo/base-unowned-exc"]["rejection_reasons"])
+
+        # High-risk simulation battery covers all required allow/deny scenarios including release tags.
+        high_sim = next(s for s in sim["simulations"] if s["repository"] == "edithatogo/high-1")
+        self.assertTrue(high_sim["simulation_executed"])
+        self.assertTrue(high_sim["simulation_passed"])
+        sc_ids = {row["scenario_id"] for row in high_sim["scenario_results"]}
+        for required_sc in (
+            "safe_pr_zero_approvals",
+            "missing_required_check",
+            "failed_required_check",
+            "skipped_required_check",
+            "cancelled_required_check",
+            "queued_required_check",
+            "not_started_required_check",
+            "stale_head_sha_check",
+            "stale_branch_behind_base",
+            "unauthorized_bypass_attempt",
+            "force_push_attempt",
+            "branch_deletion_attempt",
+            "audited_owner_recovery",
+            "release_tag_deletion_attempt",
+            "unsigned_release_tag_attempt",
+        ):
+            self.assertIn(required_sc, sc_ids)
+
+    def test_plan_conflict_free_batches_rejects_conflicts_unclassified_and_bool_batch_size(self) -> None:
+        entry = repo_entry(repository="edithatogo/ok-repo")
+        pol = f02.render_ruleset_policy(entry, self.profiles)
+        rb = f02.build_rollback_plan(pol, {"active": False})
+        valid_item = {"repository": "edithatogo/ok-repo", "risk_tier": "baseline", "conflicts": [], "rollback_plan": rb}
+
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.plan_conflict_free_batches([valid_item], batch_size=True)
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.plan_conflict_free_batches([valid_item], batch_size=0)
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.plan_conflict_free_batches([{**valid_item, "conflicts": [{"conflict_kind": "overlapping_target_rulesets"}]}])
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.plan_conflict_free_batches([{**valid_item, "risk_tier": "unclassified"}])
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.plan_conflict_free_batches([valid_item, {**valid_item, "repository": "edithatogo/OK-REPO"}])
+
+    def test_cli_simulate_end_to_end_and_real_registry_offline_simulation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inv_path = root / "inventory.json"
+            obs_path = root / "obs.json"
+            out_path = root / "sim.json"
+            inv_path.write_text(
+                json.dumps({"repositories": [repo_entry(repository="edithatogo/sim-cli-repo")]}),
+                encoding="utf-8",
+            )
+            obs_path.write_text(
+                json.dumps(
+                    {
+                        "edithatogo/sim-cli-repo": {
+                            "archived": False,
+                            "disabled": False,
+                            "rulesets_readable": True,
+                            "branch_protection_readable": True,
+                            "admin_write_permitted": True,
+                            "http_status": 404,
+                            "active": False,
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                rc = f02.main(
+                    [
+                        "simulate",
+                        "--inventory",
+                        str(inv_path),
+                        "--profiles",
+                        str(PROFILES_PATH),
+                        "--observations",
+                        str(obs_path),
+                        "--as-of",
+                        "2026-12-16",
+                        "--batch-size",
+                        "5",
+                        "--output",
+                        str(out_path),
+                    ]
+                )
+            self.assertEqual(rc, 0)
+            written = json.loads(out_path.read_text(encoding="utf-8"))
+            self.assertEqual(written["mode"], "offline_simulation")
+            self.assertEqual(written["counts"]["eligible_for_batch"], 1)
+            self.assertEqual(written["counts"]["batch_count"], 1)
+            self.assertIs(written["write_authorized"], False)
+
+        # Real 183-repo registry with empty observations routes all repos fail-closed (0 batches, 0 fabricated).
+        reg = json.loads((ROOT / "registry" / "repositories.json").read_text(encoding="utf-8"))
+        real_sim = f02.simulate_ruleset_changes(
+            reg,
+            self.profiles,
+            {},
+            as_of=date(2026, 12, 16),
+            batch_size=10,
+            schema_path=SCHEMA_PATH,
+        )
+        self.assertEqual(real_sim["repository_count"], len(reg["repositories"]))
+        self.assertEqual(real_sim["counts"]["eligible_for_batch"], 0)
+        self.assertEqual(real_sim["counts"]["batch_count"], 0)
+        self.assertEqual(
+            real_sim["counts"]["manual_external_blocker"] + real_sim["counts"]["held_unclassified"],
+            len(reg["repositories"]),
+        )
+
 if __name__ == "__main__":
     unittest.main()
