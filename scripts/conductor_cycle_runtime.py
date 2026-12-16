@@ -233,15 +233,18 @@ def _stop_group(process):
         except ProcessLookupError:
             pass
         except PermissionError:
-            # On macOS the last descendant can be exiting after SIGTERM.
-            # Accept only verified disappearance after reaping the leader.
-            if sig != signal.SIGKILL or process.returncode is None:
+            # macOS can report EPERM for a zombie leader before SIGTERM or
+            # a dying descendant during escalation. Never retry a signal.
+            if sig == signal.SIGTERM:
+                if process.returncode is not None or process.poll() is None:
+                    raise
+            elif process.returncode is None:
                 raise
             time.sleep(0.05)
             try:
                 os.killpg(process.pid, 0)
             except ProcessLookupError:
-                pass
+                break
             else:
                 raise
         if sig == signal.SIGTERM:

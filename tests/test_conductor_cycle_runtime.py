@@ -330,6 +330,24 @@ class ConductorCycleRuntimeTests(unittest.TestCase):
         self.assertEqual(failed['status'], 'failed')
         self.assertEqual(failed['returncode'], 7)
 
+    def test_exited_leader_is_reaped_before_confirming_group_absence(self):
+        process = Mock(pid=123, returncode=None)
+        process.poll.return_value = 0
+        with patch('conductor_cycle_runtime.os.killpg',
+                   side_effect=[PermissionError, ProcessLookupError]) as send:
+            _stop_group(process)
+        process.poll.assert_called_once_with()
+        self.assertEqual(send.call_args_list, [call(123, signal.SIGTERM), call(123, 0)])
+
+    def test_initial_denial_requires_exit_and_verified_group_absence(self):
+        for exit_code, signals in ((None, [PermissionError]), (0, [PermissionError, None]),
+                                   (0, [PermissionError, PermissionError])):
+            process = Mock(pid=123, returncode=None)
+            process.poll.return_value = exit_code
+            with self.subTest(exit_code=exit_code, signals=signals), self.assertRaises(PermissionError):
+                with patch('conductor_cycle_runtime.os.killpg', side_effect=signals):
+                    _stop_group(process)
+
     def test_reaped_group_can_disappear_during_escalation(self):
         process = Mock(pid=123, returncode=0)
         with patch('conductor_cycle_runtime.os.killpg',
