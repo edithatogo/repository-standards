@@ -23,3 +23,5 @@ tasks 03 and 08.
   after the corresponding central changes pass receiving checks.
 - [ ] Complete the remaining vulnerability dispositions, isolated runner
   and consumer qualifications in the rollout record.
+
+- [x] Bind the [Workbench signed release selection](workbench-signed-release-20261216.md) to 135 targets and the same 20 reviewed identities.
