@@ -4,8 +4,9 @@
 This work package reconciles the authenticated connector-visible population,
 records public migration holds and receiving advances. Citeweft's replacement is
 verified; Typst, Rust, Arxiv and Latex prerequisites are received.
-It does not establish account entitlement, complete installation scope or estate-wide
-dependency-update coverage. The owning F01 track remains open.
+It records All repositories authorization, Citeweft's observed Community (Free)
+plan and the published Community limits. Estate-wide execution and dependency-update
+coverage are not established. The owning F01 track remains open.
 
 The [machine-readable receipt](renovate-rollout-20261217.json) contains the source
 Git objects, aggregate methodology, 106 public repository observations, 12 refreshed
@@ -48,12 +49,49 @@ it does not prove extraction of every dependency or optional manager.
 
 ## Account and F01 boundaries
 
-The integrator observed Renovate in the authenticated GitHub account's installed
-Apps. GitHub **Confirm access** blocks inspection of the actual repository selection.
-The actual Mend free-plan entitlement remains unverified. The
-[published free offering](https://docs.renovatebot.com/mend-hosted/overview/)
-does not establish this account's plan, limits or installed scope. No new spending
-or credential change is recorded.
+At approximately **2026-12-16 22:41 UTC** (17 December in Brisbane), the integrator
+read the authenticated [Renovate installation](https://github.com/settings/installations/115207811)
+for `edithatogo`. Renovate was active and **All repositories** was selected,
+covering current and future owned repositories; the UI also notes public
+read-only access. The Save button was disabled and no settings were changed.
+This verifies the installation-selection condition. It does not show that every
+repository has completed a successful run or resolved its manager errors.
+
+The logged-in [Citeweft Mend portal](https://developer.mend.io/github/edithatogo/citeweft)
+showed **Community (Free)**, **Interactive** mode and reported Renovate version
+**45.36.0**. It listed requested jobs `48dcd13b-724f-4c53-86d8-472d3eaabd52`
+and `327d2fd0-4eb6-48db-8bc8-610c79952ca5` as **DONE**, with portal timestamps
+`22:19:40Z` and `22:16:41Z`, respectively. These are observed provider records
+for Citeweft, not a claim that a local validator version is the hosted version.
+
+The installed-app description states that public and private repository use is
+free and no paid plan is required. The observed Community (Free) label and the
+[official Community terms](https://docs.renovatebot.com/mend-hosted/overview/)
+support free use of unlimited public and private repositories. Published limits
+are one concurrent job per organization, a four-hour active-repository schedule,
+one vCPU, 3 GB RAM, 15 GB disk and a 30-minute job timeout. The account overview
+UI was not observed before the browser/executor went offline; this read boundary
+does not add a redundant billing-UI acceptance requirement.
+
+The [hosted-app configuration documentation](https://docs.renovatebot.com/mend-hosted/hosted-apps-config/)
+says an All repositories installation defaults to **Silent** mode
+(`dryRun=lookup`), with fork processing disabled. Interactive operation requires
+a repository or organization setting. Citeweft's actual Interactive mode is
+observed; other effective repository modes or overrides were not individually
+verified. Authorization and published plan terms do not establish private
+repository execution or successful operation throughout the estate.
+No spending, permissions, settings, global mode or credentials were changed.
+
+The earlier **Confirm access** inspection block is retained in the JSON as dated
+history. It was superseded by the successful authenticated reads above and is
+not a current blocker or a reason to request user authentication.
+
+| Phase A condition | Current bounded disposition |
+| --- | --- |
+| Renovate authorization scope | Verified active installation with All repositories selected for the owned account. |
+| Actual free-provider use | Community (Free) observed in the signed-in Citeweft portal, with official unlimited public/private Community terms recorded. |
+| Applicable published plan limits | Recorded resource, concurrency and schedule limits; effective repository or organization overrides were not exhaustively inspected. |
+| Repository activation, first runs, managers and errors | Remain repository-specific. All repositories defaults to Silent lookup; actual Citeweft Interactive operation does not complete the rest of the eligible estate. |
 
 The existing [F01 scope receipt](scope-readiness-20261217.md) remains separate.
 [Run 49895769882](https://github.com/edithatogo/repository-standards/actions/runs/49895769882)
@@ -129,7 +167,9 @@ hooks, without errors. #13/#39/#40 were closed after verified replacement;
 Renovate independently closed #41. The JSON retains exact checks, file blobs and
 individual closure evidence. Separate receiving-main push checks were queued
 at capture and are not claimed passed. Only this repository's replacement is
-accepted; account scope, entitlement and the manual privacy-pin boundary remain open.
+accepted. Later account inspection verifies installation scope and Citeweft's
+free plan with published Community limits; unobserved effective overrides and
+the manual privacy-pin boundary remain separate.
 
 [Typst #15](https://github.com/edithatogo/template-solo-typst/pull/15) received
 `48a77d3406ce3ec52977e41ecac7fb2b367f73e3` at `22:21:38Z` after all three
@@ -235,7 +275,13 @@ receiving-reconciliation bytes. Exact published-head central native and hosted c
 remain required. No new framework or tests are introduced for
 these observation records.
 
-Complete account authorization/entitlement evidence, receive the consumer
-prerequisites, resolve onboarding and manager gaps, verify all ordered retirements
-and PR dispositions, and reconcile the eligible estate before closing #2.
+The shared validator is pinned to 44.166.0 with a boolean default dashboard form,
+while Citeweft's portal reports hosted Renovate 45.36.0. This is compatibility
+qualification debt; the version/form difference alone does not establish a
+runtime failure.
+
+Complete the remaining repository activation and coverage evidence under the
+recorded Community terms, receive the consumer prerequisites, resolve onboarding
+and manager gaps, verify all ordered retirements and PR dispositions, and
+reconcile the eligible estate before closing #2.
 F01 attestation, lifecycle acceptance and evidence expiry retain their own gates.

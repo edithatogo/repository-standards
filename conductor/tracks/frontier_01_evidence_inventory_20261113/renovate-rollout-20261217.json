@@ -3,7 +3,7 @@
   "public_only": true,
   "client_date": "2026-12-17",
   "timezone": "Australia/Brisbane",
-  "built_at_utc": "2026-12-16T22:30:34Z",
+  "built_at_utc": "2026-12-16T22:57:34Z",
   "issue": {
     "url": "https://github.com/edithatogo/repository-standards/issues/2",
     "disposition": "keep_open"
@@ -44,9 +44,27 @@
       "repository": "edithatogo/repository-standards",
       "blob_sha": "14ab95eb9f113004ea093fb8aa5778c5bdbfdad4",
       "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/14ab95eb9f113004ea093fb8aa5778c5bdbfdad4"
+    },
+    "renovate_account_ui": {
+      "source": "Root integrator's authenticated browser observation",
+      "owner": "edithatogo",
+      "observed_at_utc_approx": "2026-12-16 22:41 UTC",
+      "timestamp_precision": "approximate minute; exact observation seconds not supplied",
+      "github_installation_url": "https://github.com/settings/installations/115207811",
+      "mend_repository_portal_url": "https://developer.mend.io/github/edithatogo/citeweft"
+    },
+    "mend_community_terms": {
+      "url": "https://docs.renovatebot.com/mend-hosted/overview/",
+      "source": "Primary documentation freshly read by root",
+      "observed_on": "2026-12-17"
+    },
+    "mend_hosted_app_defaults": {
+      "url": "https://docs.renovatebot.com/mend-hosted/hosted-apps-config/",
+      "source": "Primary documentation freshly read by root",
+      "observed_on": "2026-12-17"
     }
   },
-  "scope": "Authenticated connector-visible owned census and bounded provider/source observations; unobservable owned scope, actual Renovate repository selection, account entitlement, complete manager coverage and migration acceptance remain unknown or pending.",
+  "scope": "Dated, public-only issue #2 reconciliation with private aggregate counts. All repositories installation authorization, an actual Community (Free) plan and its published limits are recorded; unobserved effective overrides, estate-wide execution/coverage and F01 acceptance are not claimed.",
   "time_semantics": {
     "built_at_is_compilation_only": true,
     "uniform_endpoint_capture_timestamps_available": false,
@@ -141,13 +159,72 @@
     "registry": "183 registry rows reconciled to 283 distinct authenticated owned repository IDs. No account installation-scope claim."
   },
   "account_observation": {
-    "source": "Integrator's authenticated GitHub account UI observation during this work package",
-    "renovate_app_installed": "observed",
-    "repository_selection": "unknown; GitHub Confirm access blocks installation-scope inspection",
-    "actual_mend_free_plan": "unknown",
+    "source": "renovate_account_ui",
+    "observed_at_utc_approx": "2026-12-16 22:41 UTC",
+    "renovate_app_installed": "verified active",
+    "owner": "edithatogo",
+    "installation_id": 115207811,
+    "repository_selection": {
+      "status": "verified",
+      "value": "All repositories",
+      "covers": "All current and future repositories owned by edithatogo; the UI also notes public read-only access.",
+      "save_button": "disabled",
+      "settings_changed": false
+    },
+    "actual_mend_free_plan": {
+      "status": "observed in the logged-in Citeweft portal",
+      "repository": "edithatogo/citeweft",
+      "plan": "Community (Free)",
+      "mode": "Interactive",
+      "reported_renovate_version": "45.36.0"
+    },
+    "installed_app_description": {
+      "public_and_private_repositories": "free",
+      "paid_plan_required": false,
+      "scope": "Observed installed-app description; not an independent account-wide limits/billing audit."
+    },
+    "provider_jobs": [
+      {
+        "id": "48dcd13b-724f-4c53-86d8-472d3eaabd52",
+        "status": "DONE",
+        "portal_timestamp_utc": "2026-12-16T22:19:40Z"
+      },
+      {
+        "id": "327d2fd0-4eb6-48db-8bc8-610c79952ca5",
+        "status": "DONE",
+        "portal_timestamp_utc": "2026-12-16T22:16:41Z"
+      }
+    ],
+    "account_overview_and_global_plan_limits": "Account overview UI not observed before browser/executor went offline; official Community limits are recorded. A redundant billing UI is not an added acceptance requirement.",
     "published_offering_source": "https://docs.renovatebot.com/mend-hosted/overview/",
-    "published_offering_is_account_entitlement": false,
-    "spend_or_credential_change": false
+    "authentication_request_currently_needed": false,
+    "spend_settings_permissions_or_credential_change": false,
+    "scope": "Actual All repositories authorization is verified for the owned account. Actual Community (Free) use, Interactive mode, reported version and DONE jobs are observed for Citeweft; published Community repository and resource limits are recorded. Other effective repository or organization overrides, every repository's first run and manager coverage, private-repository execution, and estate acceptance remain outside this observation.",
+    "published_community_limits": {
+      "source": "mend_community_terms",
+      "public_repositories": "unlimited",
+      "private_repositories": "unlimited",
+      "concurrent_jobs_per_org": 1,
+      "active_repository_schedule_hours": 4,
+      "vcpus": 1,
+      "memory_gb": 3,
+      "disk_gb": 15,
+      "job_timeout_minutes": 30
+    },
+    "community_plan_terms_verified": true,
+    "all_repository_or_org_overrides_inspected": false,
+    "mode_defaults": {
+      "source": "mend_hosted_app_defaults",
+      "all_repositories_default_mode": "Silent",
+      "dryRun": "lookup",
+      "forkProcessing": "disabled",
+      "interactive_requires": "Repository or organization setting",
+      "actual_citeweft_mode": "Interactive",
+      "other_effective_repository_modes": "not individually observed",
+      "global_mode_changed": false
+    },
+    "published_offering_alone_establishes_actual_plan": false,
+    "actual_plan_and_published_terms_support_free_tier_evidence": true
   },
   "f01_boundary": {
     "source": "conductor/tracks/frontier_01_evidence_inventory_20261113/scope-readiness-20261217.md",
@@ -6686,10 +6763,19 @@
         "compile_and_diff": 4
       },
       "scope": "Preceding reviewed source; current exact-head follow-through is recorded in the PR and final checkpoint."
+    },
+    "shared_validator_alignment": {
+      "status": "qualification_debt",
+      "shared_validator_version": "44.166.0",
+      "shared_default_dependencyDashboard_form": "boolean",
+      "observed_hosted_version": "45.36.0",
+      "source": "Root integrator's shared-source qualification and actual Citeweft portal observations.",
+      "runtime_failure_claimed": false,
+      "scope": "Qualify validator/shared-preset compatibility against observed hosted behavior; the version/form difference alone does not establish broken runtime."
     }
   },
   "remaining_acceptance": [
-    "Verify actual free account entitlement and installed repository selection against eligible scope.",
+    "Complete remaining repository-specific activation and execution under the recorded Community terms. All repositories authorization alone does not prove Interactive operation or successful first runs everywhere; no current authentication or billing-UI handoff is required.",
     "Receive the two remaining consumer PR candidates through native gates. Typst/Rust post-receiving hook extraction is observed; keep their additional manual requests and any subsequent retirement separate.",
     "Resolve onboarding/config errors and manager gaps; retain explicit manual maintenance boundaries.",
     "Disposition each Dependabot PR, prove ordered retirement including absent configs, and verify continuity.",
@@ -7228,5 +7314,63 @@
       "outcome": "No required observer context or rule; actual instruction-defined candidate gates retained."
     },
     "updated_at_utc": "2026-12-16 22:33:37 UTC"
+  },
+  "account_observation_history": [
+    {
+      "status": "superseded",
+      "recorded_before_utc_approx": "2026-12-16 22:41 UTC",
+      "observation": {
+        "source": "Integrator's authenticated GitHub account UI observation during this work package",
+        "renovate_app_installed": "observed",
+        "repository_selection": "unknown; GitHub Confirm access blocks installation-scope inspection",
+        "actual_mend_free_plan": "unknown",
+        "published_offering_source": "https://docs.renovatebot.com/mend-hosted/overview/",
+        "published_offering_is_account_entitlement": false,
+        "spend_or_credential_change": false
+      },
+      "reason": "Later authenticated UI reads resolved the installation-scope inspection boundary and observed an actual free plan for Citeweft."
+    }
+  ],
+  "phase_a_acceptance": {
+    "installation_authorization": {
+      "status": "satisfied_as_observed_installation_scope",
+      "source": "renovate_account_ui",
+      "scope": "Renovate active with All repositories selected for the owned account; no settings edited."
+    },
+    "actual_free_plan": {
+      "status": "satisfied_for_observed_community_plan_with_published_terms",
+      "sources": [
+        "renovate_account_ui",
+        "mend_community_terms"
+      ],
+      "scope": "Actual logged-in Community (Free) plan plus official unlimited public/private Community terms and resource limits; no added billing UI criterion."
+    },
+    "applicable_account_wide_limits": {
+      "status": "published_community_limits_recorded",
+      "source": "mend_community_terms",
+      "limits": {
+        "public_repositories": "unlimited",
+        "private_repositories": "unlimited",
+        "concurrent_jobs_per_org": 1,
+        "active_repository_schedule_hours": 4,
+        "vcpus": 1,
+        "memory_gb": 3,
+        "disk_gb": 15,
+        "job_timeout_minutes": 30
+      },
+      "scope": "Applicable published Community terms are recorded. Effective repository or organization overrides were not exhaustively inspected."
+    },
+    "repository_first_runs_managers_and_errors": {
+      "status": "partial_repository_specific",
+      "scope": "Citeweft replacement and the recorded DONE jobs are verified, including actual Interactive mode. All repositories authorization defaults to Silent lookup; Interactive operation requires a repository or organization setting. Remaining repositories require their own activation, first-run and manager-coverage evidence."
+    },
+    "authentication_handoff": {
+      "status": "not_currently_required",
+      "scope": "The earlier Confirm access blocker is historical, superseded by successful authenticated inspection."
+    },
+    "issue_closure": {
+      "status": "not_satisfied",
+      "scope": "Phase A repository-specific work and Phase B estate retirement/continuity acceptance remain incomplete."
+    }
   }
 }

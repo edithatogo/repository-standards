@@ -82,8 +82,15 @@ identity, private aggregate boundaries and capture-time limitations.
   12 public historical Renovate observations without enrolling repositories.
 - [x] Record Riopa #813's exact receiving commit and six passing native checks;
   retain all unaccepted migration states and historical removal-order holds.
-- [ ] Verify actual free-plan entitlement and installed repository selection
-  after the GitHub Confirm access boundary is resolved.
+- [x] Observe the active Renovate installation with All repositories selected
+  for the owned account; no settings changed. The earlier Confirm access block
+  is superseded, with no current user-authentication request needed.
+- [x] Observe Community (Free), Interactive mode, reported version 45.36.0 and
+  completed jobs in Citeweft's logged-in Mend portal; retain repository scope.
+- [x] Record the observed Community plan's official unlimited public/private
+  terms and resource, concurrency and schedule limits; the unavailable overview
+  UI adds no billing requirement. Other repositories' effective activation and
+  successful execution remain within the existing provider-qualification gates.
 - [x] Verify Citeweft #43's ordered migration, identical tested/received tree,
   subsequent provider extraction and individual replacement-PR dispositions;
   promote only its repository-specific status and retain the earlier capture.
@@ -97,6 +104,8 @@ identity, private aggregate boundaries and capture-time limitations.
   provider behavior before any further updater retirement.
 - [ ] Resolve all relevant onboarding/configuration errors, manager gaps and
   existing Dependabot PR dispositions; preserve intentional manual pin ownership.
+  Qualify shared validator 44.166.0 against observed hosted 45.36.0 behavior;
+  the version/form difference is not itself evidence of a broken runtime.
 - [ ] Pass exact-candidate central hosted qualification. The local baseline's
   two failures and one error are retained, not waived.
 - [ ] Close #2 only after eligible-estate acceptance; keep expired F01 receipt
