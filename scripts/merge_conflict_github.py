@@ -52,10 +52,29 @@ REPO_FIELDS = '''databaseId nameWithOwner isPrivate isArchived
 PAGE_FIELDS = 'pageInfo { hasNextPage endCursor }'
 
 
+def _bounded_http_trace(status, request_id):
+    # Only a narrow native request-ID format is retained. Missing, duplicate,
+    # malformed or future unsupported formats remain unknown, never raw text.
+    return {'observed_http_status': status if type(status) is int and 100 <= status <= 599 else None,
+            'github_request_id': request_id if (type(request_id) is str and len(request_id) <= 84
+                and re.fullmatch(r'[0-9A-Fa-f]{1,16}(?::[0-9A-Fa-f]{1,16}){4}', request_id)) else None}
+
+
+def _response_trace(response):
+    headers = getattr(response, 'headers', None)
+    get_all = getattr(headers, 'get_all', None)
+    values = get_all('X-GitHub-Request-Id', []) if callable(get_all) else []
+    return _bounded_http_trace(getattr(response, 'status', None),
+                               values[0] if type(values) is list and len(values) == 1 else None)
+
+
 class TransportError(ControllerError):
-    def __init__(self, code, status=None):
+    def __init__(self, code, status=None, *, observed_http_status=None, github_request_id=None):
         super().__init__(code)
         self.status = status
+        trace = _bounded_http_trace(observed_http_status, github_request_id)
+        self.observed_http_status = trace['observed_http_status']
+        self.github_request_id = trace['github_request_id']
 
 
 class MutationResponseError(TransportError):
@@ -65,8 +84,10 @@ class MutationResponseError(TransportError):
     GraphQL error as proof that a mutation's precondition was evaluated.
     """
 
-    def __init__(self, response):
-        super().__init__('graphql_incomplete', 200)
+    def __init__(self, response, *, observed_http_status=None, github_request_id=None):
+        super().__init__('graphql_incomplete', observed_http_status=observed_http_status,
+                         github_request_id=github_request_id)
+        self.status = self.observed_http_status
         self.response = response
 
 
@@ -99,11 +120,14 @@ class API:
         self.deadline = time.monotonic() + 600
         self.opener = opener or urllib.request.build_opener(NoRedirect())
 
-    def request(self, method, path, payload=None, *, read_only_graphql=False, include_link=False):
+    def request(self, method, path, payload=None, *, read_only_graphql=False, include_link=False,
+                include_trace=False):
         if (not path.startswith('/') or path.startswith('//') or '..' in path
                 or method not in ('GET', 'POST', 'PATCH')
                 or type(read_only_graphql) is not bool
                 or type(include_link) is not bool or (include_link and method != 'GET')
+                or type(include_trace) is not bool or (include_trace and (
+                    method != 'POST' or path != '/graphql' or read_only_graphql or include_link))
                 or (read_only_graphql and (
                     method != 'POST' or path != '/graphql' or type(payload) is not dict
                     or set(payload) != {'query', 'variables'} or type(payload.get('query')) is not str
@@ -121,25 +145,35 @@ class API:
             if self.calls >= MAX_REQUESTS or time.monotonic() >= self.deadline:
                 raise TransportError('api_budget')
             self.calls += 1
+            trace = {}
             try:
                 with self.opener.open(request, timeout=min(30, max(1, self.deadline - time.monotonic()))) as response:
+                    trace = _response_trace(response) if include_trace else {}
                     output = response.read(MAX_RESPONSE + 1)
                     self.bytes += len(output)
                     if len(output) > MAX_RESPONSE or self.bytes > MAX_TRANSFER:
-                        raise TransportError('api_bytes_budget')
-                    value = decode(output)
+                        raise TransportError('api_bytes_budget', **trace)
+                    try:
+                        value = decode(output)
+                    except ControllerError as error:
+                        if include_trace:
+                            raise TransportError(str(error), **trace) from None
+                        raise
+                    if include_trace:
+                        return value, trace
                     return (value, response.headers.get('Link', '')) if include_link else value
             except urllib.error.HTTPError as error:
                 status = error.code
+                trace = _response_trace(error)
                 error.close()
                 if status in (502, 503, 504) and attempt + 1 < attempts:
                     time.sleep(attempt + 1)
                     continue
                 # No raw response, repository name or credential in diagnostics.
                 raise TransportError('api_rate_limited' if status in (429, 403) else 'api_unavailable',
-                                     status) from None
+                                     status, **trace) from None
             except (urllib.error.URLError, TimeoutError, OSError):
-                raise TransportError('api_transport_unavailable') from None
+                raise TransportError('api_transport_unavailable', **trace) from None
 
     def graphql(self, query, variables):
         # Only an explicit query (or GraphQL's anonymous query shorthand) may
@@ -157,13 +191,14 @@ class API:
         """One attempt only; a caller must reconcile an ambiguous remote result."""
         if type(query) is not str or re.match(r'\s*mutation(?=[\s({])', query) is None:
             raise TransportError('mutation_required')
-        response = self.request('POST', '/graphql', {'query': query, 'variables': variables})
+        response, trace = self.request('POST', '/graphql', {'query': query, 'variables': variables},
+                                       include_trace=True)
         if (type(response) is dict and type(response.get('errors')) is list and response['errors']
                 and all(type(error) is dict and error.get('type') == 'FORBIDDEN'
                         for error in response['errors'])):
-            raise TransportError('graphql_forbidden', 403)
+            raise TransportError('graphql_forbidden', 403, **trace)
         if type(response) is not dict or response.get('errors') or type(response.get('data')) is not dict:
-            raise MutationResponseError(response)
+            raise MutationResponseError(response, **trace)
         return response['data']
 
 
