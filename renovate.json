@@ -36,6 +36,29 @@
       "matchStrings": ["\"npm\"\\s*:\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
       "depNameTemplate": "npm",
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^templates/typst/\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["https://github\\.com/typst/typst/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/"],
+      "depNameTemplate": "typst/typst",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^templates/typst/\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["https://github\\.com/typstyle-rs/typstyle/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/"],
+      "depNameTemplate": "typstyle-rs/typstyle",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^templates/latex/\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["docker_image:\\s*(?<depName>ghcr\\.io/xu-cheng/texlive-debian)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "datasourceTemplate": "docker",
+      "currentValueTemplate": "latest"
     }
   ],
   "packageRules": [
@@ -128,6 +151,48 @@
       "matchFileNames": [
         "security/offline-ai/provision/promptfoo/**"
       ],
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Typst and LaTeX starter custom-manager updates behind coherent hash and catalog checks",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["templates/typst/**", "templates/latex/**"],
+      "groupName": "templates-typst-latex",
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Update `TYPST_SHA256` and `TYPSTYLE_SHA256` coherently in `templates/typst/.github/workflows/ci.yml` in the same PR when bumping Typst or Typstyle, and run `template-catalog.yml` before merging."]
+    },
+    {
+      "description": "Group Python and Data starter lockfile and tool updates",
+      "matchManagers": ["pep621", "pip_requirements"],
+      "matchFileNames": ["templates/python/**", "templates/data/**"],
+      "groupName": "templates-python-data",
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Node and Docs starter npm updates",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["templates/node/**", "templates/docs/**"],
+      "groupName": "templates-node-docs",
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Track upstream KaTeX compatibility for micromark-extension-math in the Docs starter",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["templates/docs/package.json"],
+      "matchPackageNames": ["micromark-extension-math", "markdownlint-cli2", "katex"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Check whether `micromark-extension-math` upstream natively accepts `katex >= 0.18.2` so the PR #508 scoped KaTeX override in `templates/docs/package.json` can be retired cleanly."]
+    },
+    {
+      "description": "Group Rust starter Cargo updates",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["templates/rust/**"],
+      "groupName": "templates-rust",
       "automerge": false,
       "platformAutomerge": false
     }
