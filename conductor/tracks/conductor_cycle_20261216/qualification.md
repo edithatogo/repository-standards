@@ -1,13 +1,16 @@
 # Qualification record — 16 December 2026
 
-This is the pre-reception source record for the Conductor execution cycle.
-Hosted checks and receiving-main evidence belong to the delivery PR. Actual
-model execution and deployment on a consumer runner remain separate gates.
+This record preserves source qualification, receiving-main verification and
+the outstanding operational gates for the Conductor execution cycle. The
+historical pre-reception observations below retain their original candidate
+identities. The final reception and fresh runtime attempt are reconciled in
+the [receiving checkpoint](#receiving-reconciliation-and-fresh-runtime-attempt).
 
 Delivery PR: [#505](https://github.com/edithatogo/repository-standards/pull/505).
 The source qualification below is bound to candidate
 `a13ea1f5d4a0e11bc8d875fe4f93cda897e3d111`; subsequent evidence-only edits retain
-the same implementation and tests. The PR's live checks govern final reception.
+the same implementation and tests. Final candidate and receiving identities
+are recorded below.
 
 ## Implemented and reviewed
 
@@ -101,3 +104,45 @@ No consumer is enrolled by this source change. The adoption workflow requires
 an opted-in persistent runner, an isolated consumer branch, private state and
 an appropriately configured agent runtime. Existing receiving and provider
 requirements remain in force.
+
+## Receiving reconciliation and fresh runtime attempt
+
+On 16 December 2026 (Australia/Brisbane), the receiving lane was rechecked
+against main `4ffa433445e516337dde35f7041d6352905baa36`. PR #505 was merged
+at `18eea779f4bf0d7e300755ee9536c96faa7a14cf` on 16 December at 09:47 AEST
+(15 December at 23:47 UTC). Its final candidate was
+`e7bc941bedf61430457d8f0f139b829568f2bd52`.
+
+The final candidate's
+[policy gate](https://github.com/edithatogo/repository-standards/actions/runs/49676707944/job/153014915187)
+passed **2,618 tests with zero failures/errors and 67 skips**. All applicable
+final-candidate checks passed. All applicable checks attached to the receiving
+commit also passed, including
+[Conductor runtime/context](https://github.com/edithatogo/repository-standards/actions/runs/49677205870),
+CodeQL, privacy and starter-profile checks. Event-dependent estate publication
+jobs were skipped; they are not deployment evidence. The six cycle implementation
+and test files were unchanged between that receiving commit and the observed
+main. Phase 4 and its metadata now reflect this verified source reception.
+
+A fresh synthetic pilot then used the current-main controller, the pinned
+Conductor implement/review protocols and the installed Codex
+`0.172.0-alpha.2` executable. Its isolated candidate began at
+`90cb5579f72e2c07cdbd90edc32cbde8ae80ccc4`, with a protected four-case check
+and a second phase that must remain pending. The actual subprocess again
+failed before inference with the read-only filesystem initialization error
+quoted above. The process exited with code 1; its 94-byte log has SHA-256
+`8b1cfa9d9bc69140f7cdb1f12333e44c1fcd137533bab35bef86c476ab55cc9c`.
+
+The controller returned `held` with `reason: execution_failed`, retained one
+attempt and zero repair rounds, left Git HEAD unchanged, marked the selected
+phase tasks `[!]`, and preserved the next phase as pending. This is actual
+failure-retention evidence. It does not qualify implementation, review,
+repair or consumer handoff through a model. Private invocation state and logs
+remain outside committed source. No credentials or runtime configuration were
+changed to bypass the restriction. No Desktop Commander device was connected
+when an existing alternative execution surface was checked.
+
+The track therefore remains `in_progress`. Phase 5 requires an available,
+appropriately configured runtime on an opted-in persistent consumer runner,
+followed by actual restart and consumer-PR handoff verification. Source
+reception does not complete those tasks or enroll any additional repository.
