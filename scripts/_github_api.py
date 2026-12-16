@@ -182,25 +182,22 @@ def parse_retry_after(
     return max(0.0, min(seconds, max_seconds))
 
 
-def _redact_errors_list(
-    errors: Sequence[Any] | None,
-    token: str | None,
-) -> list[dict[str, Any]] | None:
-    if errors is None:
-        return None
-    sanitized: list[dict[str, Any]] = []
-    for item in errors:
-        if isinstance(item, dict):
-            cleaned: dict[str, Any] = {}
-            for key, value in item.items():
-                if isinstance(value, str):
-                    cleaned[key] = redact_secrets(value, token)
-                else:
-                    cleaned[key] = value
-            sanitized.append(cleaned)
-        else:
-            sanitized.append({"message": redact_secrets(str(item), token)})
-    return sanitized
+def _redact_value(value: Any, token: str | None) -> Any:
+    """Recursively redact secrets in strings without altering container/value shapes."""
+    if isinstance(value, str):
+        return redact_secrets(value, token)
+    if type(value) is list:
+        return [_redact_value(item, token) for item in value]
+    if type(value) is tuple:
+        return tuple(_redact_value(item, token) for item in value)
+    if type(value) is dict:
+        return {
+            (redact_secrets(key, token) if isinstance(key, str) else key): _redact_value(
+                val, token
+            )
+            for key, val in value.items()
+        }
+    return value
 
 
 class GitHubAPIError(RuntimeError):
@@ -214,14 +211,14 @@ class GitHubAPIError(RuntimeError):
         url: str = "",
         retry_after: float | None = None,
         token: str | None = None,
-        errors: Sequence[Any] | None = None,
+        errors: Any = None,
         error_code: str | None = None,
     ) -> None:
         self.status = status
         self.url = redact_secrets(url, token) if url else ""
         self.message = redact_secrets(message, token)
         self.retry_after = retry_after
-        self.errors = _redact_errors_list(errors, token)
+        self.errors = _redact_value(errors, token)
         self.error_code = error_code
         super().__init__(self.message)
 
@@ -625,19 +622,22 @@ class GitHubAPIClient:
 
         raw_errors = payload.get("errors")
         if raw_errors:
-            errors_seq = raw_errors if isinstance(raw_errors, list) else [raw_errors]
-            messages = [
-                str(err.get("message"))
-                for err in errors_seq
-                if isinstance(err, dict) and err.get("message")
-            ]
+            messages = (
+                [
+                    err["message"]
+                    for err in raw_errors
+                    if type(err) is dict and type(err.get("message")) is str and err["message"]
+                ]
+                if type(raw_errors) is list
+                else []
+            )
             summary = "; ".join(messages) if messages else "GraphQL operation returned errors"
             raise GitHubAPIError(
                 summary,
                 status=200,
                 url=target_url,
                 token=self._token,
-                errors=errors_seq,
+                errors=raw_errors,
                 error_code="graphql_errors",
             )
 

@@ -553,5 +553,82 @@ class Wave4ClientDelegationTests(unittest.TestCase):
                 self.assertEqual(sleeps, [])
 
 
+    def test_graphql_malformed_errors_preserve_shape_and_fail_closed_in_automerge_guard(
+        self,
+    ) -> None:
+        marker = "placeholder-alpha"
+        malformed_cases: list[tuple[str, object, type]] = [
+            (
+                "bare_string",
+                f"Pull request is in clean status {marker}",
+                str,
+            ),
+            (
+                "list_of_strings",
+                [f"Pull request is in clean status {marker}"],
+                list,
+            ),
+            (
+                "bare_dict",
+                {"message": f"Pull request is in clean status {marker}"},
+                dict,
+            ),
+            (
+                "dict_with_non_str_message",
+                [{"message": 123, "extensions": {"detail": f"leaked {marker}"}}],
+                list,
+            ),
+        ]
+
+        for label, raw_errors, expected_type in malformed_cases:
+            with self.subTest(case=label):
+                body = json.dumps({"data": None, "errors": raw_errors})
+                client = gapi.GitHubAPIClient(
+                    token=marker,
+                    opener=lambda _req, timeout, b=body: FakeResponse(b),
+                    sleep=lambda _s: None,
+                )
+                with self.assertRaises(gapi.GitHubAPIError) as api_ctx:
+                    client.graphql("mutation { enablePullRequestAutoMerge { id } }")
+                self.assertEqual(api_ctx.exception.error_code, "graphql_errors")
+                self.assertIs(type(api_ctx.exception.errors), expected_type)
+                serialized_errors = json.dumps(api_ctx.exception.errors)
+                self.assertNotIn(marker, serialized_errors)
+                self.assertIn("[REDACTED]", serialized_errors)
+                if label == "list_of_strings":
+                    self.assertIs(type(api_ctx.exception.errors[0]), str)
+                elif label == "dict_with_non_str_message":
+                    self.assertIs(type(api_ctx.exception.errors[0]["message"]), int)
+                    self.assertEqual(api_ctx.exception.errors[0]["message"], 123)
+
+                # Must NOT be misclassified as graphql_pr_in_clean_status by pr_automerge_guard.
+                gql_client = guard.GitHubGraphQLClient(
+                    marker,
+                    allow_mutations=True,
+                    opener=lambda _req, timeout, b=body: FakeResponse(b),
+                    sleep=lambda _s: None,
+                )
+                with self.assertRaises(guard.GuardAPIError) as guard_ctx:
+                    gql_client.execute(
+                        guard.ENABLE_AUTOMERGE_MUTATION,
+                        {"pullRequestId": "PR_1"},
+                    )
+                self.assertEqual(guard_ctx.exception.code, "graphql_errors")
+
+        # Positive control: well-formed list-of-dict clean-status error still maps cleanly.
+        valid_body = json.dumps(
+            {"data": None, "errors": [{"message": "Pull request is in clean status"}]}
+        )
+        valid_client = guard.GitHubGraphQLClient(
+            "synthetic-token",
+            allow_mutations=True,
+            opener=lambda _req, timeout: FakeResponse(valid_body),
+            sleep=lambda _s: None,
+        )
+        with self.assertRaises(guard.GuardAPIError) as valid_ctx:
+            valid_client.execute(guard.ENABLE_AUTOMERGE_MUTATION, {"pullRequestId": "PR_1"})
+        self.assertEqual(valid_ctx.exception.code, "graphql_pr_in_clean_status")
+
+
 if __name__ == "__main__":
     unittest.main()
