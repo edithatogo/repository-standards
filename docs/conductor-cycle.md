@@ -170,6 +170,36 @@ success and an actual model/runner execution are separate evidence.
 
 ## PR handoff and completion
 
+Run `status` against the same consumer checkout, configuration and private state
+immediately before handing the candidate to the PR lane. A saved successful
+receipt is execution history. Current readiness also requires a valid state
+binding, unchanged contract and protected context, the recorded branch and HEAD,
+committed candidate files, and checks/review evidence bound to that candidate.
+The `acceptance_binding` saved from successful review also records source
+permissions, repository-local Git execution controls and logical index entries.
+Both `status` and resumed `run` verify this binding before reusing an accepted
+candidate. A mode change such as `0644` to `0600`, or a changed local hook or Git
+setting, can invalidate the checked conditions while leaving Git HEAD unchanged.
+Ordinary fetch/ref bookkeeping and index stat-cache refreshes are excluded from
+the binding; the qualified-runner boundary still applies.
+The inspection refuses readiness while a local controller holds the writer lock
+or the observed candidate or state changes during verification.
+
+`candidate_verified: true` identifies this fresh local inspection. The separate
+`recorded_status` and `recorded_reason` fields preserve the execution result.
+A stale candidate or mismatched valid ledger returns `held` with its reason and
+original attempt and repair counts; malformed or unbound state fails preflight.
+The CLI returns exit code 2 for a hold. Inspection is read-only: it does not
+rerun checks or a model, restore plan markers, replay an interrupted attempt or
+rewrite the saved state. Held and running histories remain available for
+reconciliation without being promoted to ready.
+
+Older successful records without an acceptance binding remain historical
+evidence. They return `held` with `acceptance_binding_missing` when readiness is
+requested. Inspection or resumption does not backfill a binding from the current
+checkout, replay the work or reset the execution budget. Preserve those records
+and their budgets for reconciliation before using the candidate for handoff.
+
 `candidate_ready` means the local candidate passed its declared checks and
 independent review. Its record identifies the reviewed commit and retains false
 receiving-verification and merge-authority flags. The existing PR lane publishes

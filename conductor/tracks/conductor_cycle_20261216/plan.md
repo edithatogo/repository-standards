@@ -38,6 +38,16 @@
   reproduce the executor-specific failures against unchanged received source.
 - [x] Pass applicable hosted checks and verify the corrected source on main.
 
+## Phase 4 follow-up: Fresh status and handoff
+
+- [x] Reproduce stale `candidate_ready` status after file, HEAD and configuration
+  changes; identify unbound state and same-HEAD permission/control changes.
+- [x] Bind current readiness to the accepted source, permissions and local Git
+  execution controls; validate saved identity and contract while preserving
+  diagnostics and private attempt budgets.
+- [x] Run behavioral regressions, the complete policy suite and independent review.
+- [ ] Pass applicable hosted checks and verify the corrected source on main.
+
 ## Phase 5: Operational qualification
 
 - [!] Exercise an actual configured model on one authorized consumer phase.

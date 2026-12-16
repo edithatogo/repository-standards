@@ -20,3 +20,8 @@ Source delivery was received through PR #505 at
 receiving checks verified. Phase 4 is complete. Phase 5 remains held after the
 fresh configured-runtime attempt failed before inference; see the
 [qualification record](qualification.md#receiving-reconciliation-and-fresh-runtime-attempt).
+
+The [fresh status and handoff follow-up](qualification.md#fresh-status-and-handoff-follow-up)
+addresses stale local readiness after a candidate or its contract changes.
+Its source qualification and reception are tracked separately from the
+previously received implementation and the open operational gates.

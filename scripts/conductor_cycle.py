@@ -392,6 +392,82 @@ def _load_state(path):
     return value
 
 
+def _validate_ledger(ledger):
+    """Reject malformed execution history before deriving any public receipt."""
+    def revision(value):
+        return isinstance(value, str) and re.fullmatch(r'(?:[0-9a-f]{40}|[0-9a-f]{64})', value)
+
+    if (type(ledger.get('schema_version')) is not int or ledger['schema_version'] != 1
+            or not all(_text(ledger.get(key)) for key in ('repository', 'track_id', 'package_id', 'branch'))
+            or not all(revision(ledger.get(key)) for key in ('base_sha', 'head_sha'))
+            or not all(isinstance(ledger.get(key), str) and re.fullmatch(r'[0-9a-f]{64}', ledger[key])
+                       for key in ('config_digest', 'contract_digest'))
+            or not isinstance(ledger.get('units'), list)):
+        raise CycleError('invalid_persistent_state')
+    previous, identifiers = ledger['base_sha'], set()
+    for number, unit in enumerate(ledger['units']):
+        if (not isinstance(unit, dict) or not _text(unit.get('unit_id'))
+                or unit['unit_id'] in identifiers
+                or not isinstance(unit.get('status'), str)
+                or unit['status'] not in {'running', 'held', 'candidate_ready'}
+                or number < len(ledger['units']) - 1 and unit['status'] != 'candidate_ready'
+                or unit.get('reason') is not None and not _text(unit['reason'])
+                or not all(revision(unit.get(key)) for key in ('base_sha', 'head_sha'))
+                or unit['base_sha'] != previous
+                or not _integer(unit.get('attempts'), 0, 11)
+                or not _integer(unit.get('repair_rounds'), 0, 10)
+                or unit['attempts'] != unit['repair_rounds'] + 1 and
+                   (unit['attempts'] != 0 or unit['repair_rounds'] != 0)
+                or not isinstance(unit.get('checks'), list)
+                or 'review' not in unit):
+            raise CycleError('invalid_persistent_state')
+        identifiers.add(unit['unit_id'])
+        previous = unit['head_sha']
+    if previous != ledger['head_sha']:
+        raise CycleError('invalid_persistent_state')
+
+
+def _validate_persistent_contract(ledger, config, branch):
+    if (ledger['config_digest'] != _digest(config)
+            or ledger['repository'] != config['repository']
+            or ledger['package_id'] != config['package_id']
+            or ledger['track_id'] != config['track_id'] or ledger['branch'] != branch):
+        raise CycleError('persistent_contract_changed')
+
+
+def _validate_ready_evidence(ledger, config):
+    """Bind saved successful units to the checks and reviews actually recorded."""
+    if not ledger['units']:
+        raise CycleError('invalid_candidate_readiness')
+    for unit in ledger['units']:
+        if (unit['status'] != 'candidate_ready' or unit.get('reason') is not None
+                or unit['attempts'] == 0 or unit['repair_rounds'] > config['limits']['max_repair_rounds']
+                or len(unit['checks']) != len(config['checks'])):
+            raise CycleError('invalid_candidate_readiness')
+        for observed, declared in zip(unit['checks'], config['checks']):
+            if (not isinstance(observed, dict) or observed.get('id') != declared['id']
+                    or observed.get('stage') != 'candidate-head' or observed.get('head_sha') != unit['head_sha']
+                    or observed.get('status') != 'passed' or type(observed.get('returncode')) is not int
+                    or observed['returncode'] != 0 or observed.get('timed_out') is not False
+                    or observed.get('output_limited') is not False):
+                raise CycleError('invalid_candidate_readiness')
+        try:
+            _validate_result(unit['review'], 'review', unit)
+        except CycleError:
+            raise CycleError('invalid_candidate_readiness') from None
+        if unit['review']['status'] != 'complete':
+            raise CycleError('invalid_candidate_readiness')
+    binding = ledger['units'][-1].get('acceptance_binding')
+    if binding is None:
+        raise CycleError('acceptance_binding_missing')
+    digests = {'source_sha256', 'git_controls_sha256', 'index_entries_sha256'}
+    if (not isinstance(binding, dict) or set(binding) != digests | {'schema_version'}
+            or type(binding['schema_version']) is not int or binding['schema_version'] != 1
+            or not all(isinstance(binding[key], str) and re.fullmatch(r'[0-9a-f]{64}', binding[key])
+                       for key in digests)):
+        raise CycleError('invalid_candidate_readiness')
+
+
 @contextmanager
 def _writer_lock(common):
     lock = common / 'conductor-cycle.lock'
@@ -424,7 +500,7 @@ def _state_paths(root, config, state_dir, common, *, create=False):
             raise CycleError('state_directory_changed')
         if not state.is_file():
             raise CycleError('persistent_state_missing')
-    elif create and state.exists():
+    elif state.exists() or state.is_symlink():
         raise CycleError('unbound_state_file')
     return directory, state, location
 
@@ -531,14 +607,55 @@ def _operation_snapshot(root):
         for flag in ('--git-dir', '--git-common-dir'):
             directories.add(Path(_git(repository, 'rev-parse', '--path-format=absolute', flag)).resolve(strict=True))
         indexes.add(Path(_git(repository, 'rev-parse', '--path-format=absolute', '--git-path', 'index')))
+    control_roots = sorted(directories)
     directories = sorted(path for path in directories
                          if not any(path != other and path.is_relative_to(other) for other in directories))
     budget = [0, 0]
     return {'repositories': repositories, 'directories': directories, 'indexes': indexes,
+            'control_roots': control_roots,
             'source': _files_snapshot(root, budget),
             'metadata': {str(path): _files_snapshot(path, budget, metadata=True, indexes=indexes)
                          for path in directories},
-            'entries': {str(repository): _index_entries(repository) for repository in repositories}}
+            'entries': {str(repository): _index_entries(repository) for repository in repositories},
+            'replace_refs': {str(repository): _git(repository, 'for-each-ref',
+                                                 '--format=%(refname) %(objectname)', 'refs/replace/', raw=True)
+                             for repository in repositories}}
+
+
+def _acceptance_binding(snapshot):
+    """Retain review-time source and execution controls, excluding Git bookkeeping.
+
+    Fetches, unrelated refs/reflogs, immutable object additions and ordinary
+    index stat-cache refreshes do not change the accepted candidate. Local
+    configuration, hooks, attributes, exclusions and replacement/ancestry
+    controls do. External host configuration remains operator-owned.
+    """
+    controls = {}
+    worktree_roots = {path.parent for path in snapshot['indexes']}
+    worktree_names = {'HEAD', 'index', 'config.worktree', 'commondir', 'gitdir'}
+    names = {'config', 'shallow', 'hooks', 'info',
+             'objects/info/alternates', 'objects/info/http-alternates'}
+    for control_root in snapshot['control_roots']:
+        container = next(path for path in snapshot['directories'] if control_root.is_relative_to(path))
+        prefix = control_root.relative_to(container).as_posix()
+        prefix = '' if prefix == '.' else prefix + '/'
+        for relative, observed in snapshot['metadata'][str(container)].items():
+            if not relative.startswith(prefix):
+                continue
+            name = relative[len(prefix):]
+            if (name in names or name.startswith(('hooks/', 'info/'))
+                    or name in worktree_names and control_root in worktree_roots):
+                controls[str(container / relative)] = observed
+    return {'schema_version': 1, 'source_sha256': _digest(snapshot['source']),
+            'git_controls_sha256': _digest({'files': controls, 'replace_refs': {
+                path: _digest(refs) for path, refs in snapshot['replace_refs'].items()}}),
+            'index_entries_sha256': _digest({path: _digest(entries)
+                                             for path, entries in snapshot['entries'].items()})}
+
+
+def _check_acceptance_binding(ledger, snapshot):
+    if _acceptance_binding(snapshot) != ledger['units'][-1]['acceptance_binding']:
+        raise CycleError('candidate_changed_since_review')
 
 
 def _operation_changes(root, before):
@@ -724,12 +841,8 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
         directory, state_path, location = _state_paths(root, config, state_dir, common, create=True)
         ledger = _load_state(state_path) if state_path.exists() else None
         if ledger is not None:
-            if (ledger.get('schema_version') != 1 or ledger.get('config_digest') != _digest(config)
-                    or ledger.get('repository') != config['repository']
-                    or ledger.get('package_id') != config['package_id']
-                    or ledger.get('track_id') != config['track_id'] or ledger.get('branch') != branch
-                    or not isinstance(ledger.get('units'), list)):
-                raise CycleError('persistent_contract_changed')
+            _validate_ledger(ledger)
+            _validate_persistent_contract(ledger, config, branch)
             if ledger['units'] and ledger['units'][-1]['status'] != 'candidate_ready':
                 last = ledger['units'][-1]
                 if last['status'] != 'held':
@@ -745,6 +858,9 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
         packet = plan_cycle(root, config_path)
         if ledger is not None and ledger['contract_digest'] != _digest(packet['control_digests']):
             raise CycleError('persistent_context_changed')
+        if ledger is not None and ledger['units']:
+            _validate_ready_evidence(ledger, config)
+            _check_acceptance_binding(ledger, _operation_snapshot(root))
         if ledger is None:
             ledger = {'schema_version': 1, 'repository': config['repository'], 'track_id': config['track_id'],
                       'package_id': config['package_id'], 'branch': branch, 'base_sha': head, 'head_sha': head,
@@ -785,6 +901,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
         started = time.monotonic()
         observed_changes = set()
         git_controls_trusted = True
+        review_snapshot = None
 
         def persist():
             unit['spent_seconds'] = time.monotonic() - started
@@ -803,7 +920,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
             _mark(root, packet, marker, reserve)
 
         def invoke(name, operation, timeout=None):
-            nonlocal observed_changes, git_controls_trusted
+            nonlocal observed_changes, git_controls_trusted, review_snapshot
             remaining = config['limits']['max_seconds'] - (time.monotonic() - started)
             if remaining < 1:
                 raise CycleError('time_budget_exhausted')
@@ -828,6 +945,8 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
             if observed_changes and name not in {'implement', 'repair'}:
                 raise CycleError('review_mutated_candidate' if name == 'review'
                                  else 'verification_mutated_candidate')
+            if name == 'review':
+                review_snapshot = before
             call['status'] = 'returned'
             persist()
             return result
@@ -897,6 +1016,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
                         unit['review'] = review
                         unit['findings'] = review['findings']
                         if review['status'] == 'complete':
+                            unit['acceptance_binding'] = _acceptance_binding(review_snapshot)
                             unit.update(status='candidate_ready', reason=None)
                             persist()
                             receipt = _receipt(ledger, unit)
@@ -924,15 +1044,45 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
 
 
 def status_cycle(root, config_path, state_dir):
-    """Read execution history without treating a saved claim as receiving proof."""
+    """Inspect saved history and freshly verify readiness without changing it."""
     root = Path(root).resolve(strict=True)
     config = load_config(root, config_path)
-    _, _, common = _identity(root, config['repository'])
+    branch, head, common = _identity(root, config['repository'])
     _, state_path, _ = _state_paths(root, config, state_dir, common)
     if not state_path.exists():
         return {'schema_version': 1, 'status': 'not_started', 'receiving_verified': False,
-                'merge_authorized': False, 'track_completed': False}
-    return _receipt(_load_state(state_path))
+                'merge_authorized': False, 'track_completed': False, 'candidate_verified': False}
+    ledger = _load_state(state_path)
+    _validate_ledger(ledger)
+    result = _receipt(ledger)
+    result.update(candidate_verified=False, recorded_status=result['status'], recorded_reason=result['reason'])
+    try:
+        _validate_persistent_contract(ledger, config, branch)
+        # Held and interrupted work can have provisional edits. Inspection must
+        # preserve its diagnostics and budgets without reconciling or replaying it.
+        if result['status'] != 'candidate_ready':
+            return result
+        lock = common / 'conductor-cycle.lock'
+        if lock.exists() or lock.is_symlink():
+            raise CycleError('conductor_writer_lock_held')
+        if ledger['head_sha'] != head:
+            raise CycleError('candidate_head_changed')
+        _validate_ready_evidence(ledger, config)
+        before = _operation_snapshot(root)
+        _clean_execution_source(root)
+        packet = plan_cycle(root, config_path)
+        if ledger['contract_digest'] != _digest(packet['control_digests']):
+            raise CycleError('persistent_context_changed')
+        _check_acceptance_binding(ledger, before)
+        if _operation_changes(root, before):
+            raise CycleError('candidate_changed_during_status')
+        if (_identity(root, config['repository']) != (branch, head, common)
+                or _load_state(state_path) != ledger or lock.exists() or lock.is_symlink()):
+            raise CycleError('candidate_changed_during_status')
+        result['candidate_verified'] = True
+    except CycleError as error:
+        result.update(status='held', reason=str(error))
+    return result
 
 
 def main(argv=None):
@@ -955,6 +1105,8 @@ def main(argv=None):
         result = {'schema_version': 1, 'status': 'held',
                   'reason': str(error) if isinstance(error, CycleError) else 'invalid_execution_context',
                   'receiving_verified': False, 'merge_authorized': False, 'track_completed': False}
+        if args.action == 'status':
+            result['candidate_verified'] = False
     print(json.dumps(result, sort_keys=True))
     return 0 if result['status'] in {'ready', 'candidate_ready', 'awaiting_receiving', 'not_started'} else 2
 

@@ -33,5 +33,32 @@
     "qualified_source_head": "5430262600d5be3aa136b7486ec4585ca28c5233",
     "hosted_checks_verified": true,
     "receiving_commit": "6f9e1c4c858e3dda049955b778fbf10198134b77"
+  },
+  "status_handoff_followup": {
+    "record": "qualification.md#fresh-status-and-handoff-follow-up",
+    "stage": "source_candidate_pending_hosted",
+    "based_on_main": "7a7eb98f4990025a811124fead870a51d6d165db",
+    "source_qualified": false,
+    "hosted_checks_verified": false,
+    "received_on_main": false,
+    "source_sha256": "d612bedb05ed0c7149fd398b2bb6141854bd21d4993d28d22b9ea60a00cc77ec",
+    "focused_tests_passed": 82,
+    "local_policy": {
+      "tests_run": 2782,
+      "modules_passed": 233,
+      "modules_total": 236,
+      "failures": 6,
+      "errors": 1,
+      "skipped": 68,
+      "crashes": 0,
+      "timeouts": 0,
+      "failures_match_received_baseline": true,
+      "log_sha256": "fb1996b58a073ce43767ce4c6f1694769e1f18e280110ff1fdd8640ee639af62",
+      "duration_seconds": 85.25,
+      "observed_base": "dd02619fe3b82c09d484e86b3dbf8d5f38c2e4e1"
+    },
+    "synchronized_base": "dd02619fe3b82c09d484e86b3dbf8d5f38c2e4e1",
+    "tests_sha256": "2f2a3677a01b0702881d856b078fff08fde23fa6d909f63f541a6e59aedc4a9c",
+    "independent_review_verified": true
   }
 }

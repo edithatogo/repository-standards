@@ -242,3 +242,95 @@ inventory confirmed automatic deletion of the merged candidate branch.
 This checkpoint supersedes the preceding pre-reception observation and completes
 the candidate-integrity source task. Phase 5 and automatic issue-to-phase
 claim/receipt binding retain their actual operational acceptance requirements.
+
+## Fresh status and handoff follow-up
+
+The 16 December continuation starts from received main
+`7a7eb98f4990025a811124fead870a51d6d165db`. Disposable Git reproductions
+showed that `status` returned a saved `candidate_ready` result after an owned
+file was changed, after a different HEAD was committed, and after the configured
+repair limit changed. Inspection also found that the read path accepted an
+existing state file without its common-Git-directory location binding.
+
+Independent review then reproduced a further gap in the initial repair:
+changing a checked file from mode `0644` to `0600` could invalidate the original
+check while leaving Git HEAD and its clean-worktree report unchanged. Changes
+to repository-local hooks or Git configuration also escaped a comparison
+limited to the current inspection. A persisted acceptance binding lets `status`
+compare source permissions and local execution controls with the conditions
+under which the candidate was checked.
+
+The per-unit `acceptance_binding` is derived from the successful review snapshot.
+It binds complete source bytes, modes and directories, relevant repository-local
+execution controls, and logical index entries and flags. Both status and resumed
+execution compare it before reusing readiness. Ordinary Git fetch/ref bookkeeping,
+object additions and index stat-cache refreshes are excluded. External host
+configuration remains operator-owned.
+
+This follow-up validates saved-state identity and the current candidate before
+presenting local readiness for PR handoff. `candidate_verified` distinguishes
+fresh local validation from `recorded_status` and `recorded_reason`, which
+retain the historical execution result. Inspection checks the current branch,
+HEAD, configuration, protected context, candidate source and recorded evidence;
+it refuses readiness during an active local writer or an observed change.
+Successful historical records lacking the acceptance binding hold with
+`acceptance_binding_missing`. Inspection and resumption preserve their history
+and budgets without synthesizing missing acceptance evidence or replaying work.
+
+Inspection remains read-only: it does not dispatch a model, rerun native checks,
+restore plan markers, change attempt budgets or rewrite the saved execution
+record. Held and interrupted diagnostics remain available for reconciliation.
+The regression controls, independent review, current-candidate hosted checks
+and receiving-main verification are required before this source follow-up is
+complete.
+
+The actual configured-model startup failure and Phase 5 requirements remain
+unchanged. Fresh local status does not verify a remote branch, authorize a merge,
+complete a track or enroll a consumer.
+
+### Local qualification of the status repair
+
+The integrated controller source SHA-256 is
+`d612bedb05ed0c7149fd398b2bb6141854bd21d4993d28d22b9ea60a00cc77ec`.
+The focused suite passed 82 controller tests, including 28 new tests, in
+48.972 seconds with no failures, errors or skips. The integrated canonical
+`run_policy_gate.py --full --workers 4` invocation exercised 2,782 tests in
+236 modules in 88.38 seconds. All 82 controller tests passed again; 233 modules
+passed overall, with 68 skips and no crashes or timeouts.
+
+The complete local invocation retains the same six failures and one error in
+three unchanged modules documented above: socket creation and the executor's
+relocated Python standard-library resolution. The seven test identities match
+the preceding received-source run and its separate unchanged-source
+reproduction exactly. These remain local failures, not successful qualification.
+The full local log SHA-256 is
+`92e9e36d50da2ba1bfcb6e4431e9952bdb9d6a980ef549598ebffcb455cd48d1`.
+Conductor installation/context validation and `git diff --check` also passed.
+Fresh hosted validation and actual reception remain required for this candidate.
+
+Independent review approved the unchanged controller after ten separate
+acceptance-boundary scenarios, including native failing checks for changed
+permissions and Git configuration, initialized submodule controls, replacement
+refs, linked worktrees and a real local fetch. Review also traced an initial
+read-only test assertion failure to detached post-commit Git maintenance:
+`maintenance.lock` cleanup raced the test's before-snapshot after the commit
+returned. The disposable fixture now sets `maintenance.auto=false` before its
+initial commits. Production behavior and the complete read-only assertion are
+unchanged. Three fresh confirmation fixtures preserved all observed file bytes,
+modes and modification times, with no maintenance dispatch in native Git
+TRACE2. The confirmation log SHA-256 is
+`04dd87a350b6ccaf1e10dc74a7740ca921d2d7276f7f84acb77ff56b7e8ff796`.
+
+The final test source SHA-256 is
+`2f2a3677a01b0702881d856b078fff08fde23fa6d909f63f541a6e59aedc4a9c`.
+The integration was synchronized without path conflicts onto receiving main
+`dd02619fe3b82c09d484e86b3dbf8d5f38c2e4e1` after the separate security PR #512.
+
+After fixture isolation, the focused suite again passed all 82 tests in
+106.977 seconds (log SHA-256
+`f9cf664e180ef5eb325560acd8e19996d39d795900d785cf7c71b81cc995ff25`).
+The complete gate was rerun on the synchronized candidate: 2,782 tests,
+233/236 modules passed, the same six failures and one error, 68 skips, and no
+crashes or timeouts in 85.25 seconds. All 82 controller tests passed in that
+invocation. Its log SHA-256 is
+`fb1996b58a073ce43767ce4c6f1694769e1f18e280110ff1fdd8640ee639af62`.

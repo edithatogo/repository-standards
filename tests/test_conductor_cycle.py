@@ -54,6 +54,8 @@ class CycleTests(unittest.TestCase):
         self.root.mkdir()
         self.state = self.directory / 'state'
         self.git('init', '-q', '-b', 'candidate/phase')
+        # Detached post-commit maintenance must not race read-only observations.
+        self.git('config', 'maintenance.auto', 'false')
         self.git('config', 'user.name', 'Conductor fixture')
         self.git('config', 'user.email', 'fixture@example.invalid')
         self.git('remote', 'add', 'origin', 'https://github.com/fixture/repo.git')
@@ -715,6 +717,371 @@ class CycleTests(unittest.TestCase):
         unchanged = BoundAdapter('a' * 64)
         self.assertEqual(self.run_cycle(unchanged)['status'], 'candidate_ready')
         self.assertEqual(unchanged.expected, first.identity)
+
+    def read_status_without_writes(self):
+        """Observe independent filesystem evidence around the public status API."""
+        def files():
+            result = {}
+            for directory in (self.root, self.state):
+                result[str(directory)] = directory.exists()
+                for path in directory.rglob('*'):
+                    details = path.lstat()
+                    content = (os.readlink(path) if path.is_symlink() else
+                               path.read_bytes() if path.is_file() else None)
+                    result[str(path)] = (details.st_mode, details.st_mtime_ns, content)
+            return result
+        before = files()
+        try:
+            with patch('conductor_cycle_runtime.CodexAdapter.run', side_effect=AssertionError('status dispatched an agent')):
+                with patch('conductor_cycle_runtime.run_check', side_effect=AssertionError('status dispatched a check')):
+                    return cycle.status_cycle(self.root, self.config_path, self.state)
+        finally:
+            after = files()
+            changed = {path: (before.get(path), after.get(path)) for path in before.keys() | after.keys()
+                       if before.get(path) != after.get(path)}
+            self.assertEqual(changed, {}, f'status changed these paths: {sorted(changed)}')
+
+    def test_status_not_started_does_not_create_state(self):
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'not_started')
+        self.assertFalse(result['candidate_verified'])
+        self.assertFalse(self.state.exists())
+
+    def test_status_freshly_verifies_candidate_without_advancing_phase(self):
+        accepted = self.run_cycle()
+        result = self.read_status_without_writes()
+        self.assertTrue(result['candidate_verified'])
+        self.assertEqual(result['recorded_status'], 'candidate_ready')
+        self.assertIsNone(result['recorded_reason'])
+        self.assertEqual({key: result[key] for key in accepted}, accepted)
+        self.assertIn('- [ ] Document the capability', (self.track / 'plan.md').read_text())
+        for key in ('receiving_verified', 'merge_authorized', 'track_completed', 'remote_state_verified'):
+            self.assertFalse(result[key])
+
+    def test_status_accepts_history_after_multiple_reviewed_phases(self):
+        first = self.run_cycle()
+        last = self.run_cycle()
+        result = self.read_status_without_writes()
+        self.assertNotEqual(first['unit_id'], last['unit_id'])
+        self.assertEqual(result['unit_id'], last['unit_id'])
+        self.assertEqual(result['head_sha'], last['head_sha'])
+        self.assertTrue(result['candidate_verified'])
+
+    def test_status_preserves_held_diagnostics_and_dirty_plan(self):
+        self.config['limits']['max_repair_rounds'] = 0
+        self.save_config()
+        self.checkpoint()
+        held = self.run_cycle(ScriptedAdapter(values=['bad\n']))
+        self.assertEqual(held['status'], 'held')
+        self.assertIn('[!]', (self.track / 'plan.md').read_text())
+        result = self.read_status_without_writes()
+        self.assertEqual({key: result[key] for key in held}, held)
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_preserves_interrupted_dispatch_without_reconciling_it(self):
+        adapter = ScriptedAdapter()
+        def interrupt(*_args):
+            raise KeyboardInterrupt()
+        adapter.mutate = interrupt
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_cycle(adapter)
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'running')
+        self.assertEqual(result['attempts'], 1)
+        self.assertEqual(result['repair_rounds'], 0)
+        self.assertFalse(result['candidate_verified'])
+        self.assertIn('[~]', (self.track / 'plan.md').read_text())
+
+    def test_status_holds_a_changed_head_and_retains_reviewed_identity(self):
+        accepted = self.run_cycle()
+        (self.root / 'value.txt').write_text('A later unreviewed candidate\n')
+        self.checkpoint()
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_head_changed')
+        self.assertEqual(result['recorded_status'], 'candidate_ready')
+        self.assertEqual(result['head_sha'], accepted['head_sha'])
+        self.assertEqual(result['attempts'], accepted['attempts'])
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_holds_a_renamed_candidate_branch(self):
+        self.run_cycle()
+        self.git('branch', '-m', 'candidate/unreviewed')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'persistent_contract_changed')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_holds_a_changed_config_without_replenishing_limits(self):
+        accepted = self.run_cycle(ScriptedAdapter(values=['bad\n', 'good\n']))
+        self.config['limits']['max_repair_rounds'] = 10
+        self.save_config()
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'persistent_contract_changed')
+        self.assertEqual(result['repair_rounds'], accepted['repair_rounds'])
+        self.assertEqual(result['attempts'], accepted['attempts'])
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_holds_dirty_committed_files(self):
+        self.run_cycle()
+        (self.root / 'value.txt').write_text('Changed after review\n')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'clean_candidate_required')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_holds_untracked_inputs(self):
+        self.run_cycle()
+        (self.root / 'unpublished.txt').write_text('Absent from the reviewed commit\n')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'unversioned_candidate_input')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_holds_ignored_inputs(self):
+        self.ignore_cache()
+        self.run_cycle()
+        (self.root / '.cache').mkdir()
+        (self.root / '.cache/helper').write_text('Absent from the reviewed commit\n')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'unversioned_candidate_input')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_does_not_trust_a_forged_index_stat_cache(self):
+        self.run_cycle()
+        (self.root / 'value.txt').write_text('evil\n')
+        self.forge_index_stat_cache('value.txt')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_bytes_differ_from_commit')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_validates_pinned_submodule_despite_ignore_setting(self):
+        module = self.add_submodule()
+        self.run_cycle()
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
+        self.git('config', 'submodule.deps/module.ignore', 'all')
+        (module / 'pinned.txt').write_text('Changed after review\n')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'clean_candidate_required')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_refuses_readiness_while_writer_lock_exists(self):
+        self.run_cycle()
+        lock = self.root / '.git/conductor-cycle.lock'
+        lock.mkdir()
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'conductor_writer_lock_held')
+        self.assertFalse(result['candidate_verified'])
+        self.assertTrue(lock.is_dir())
+
+    def test_status_requires_the_existing_git_state_location_binding(self):
+        self.run_cycle()
+        binding = next((self.root / '.git').glob('conductor-cycle-*.json'))
+        binding.unlink()
+        with self.assertRaisesRegex(ValueError, 'unbound_state_file'):
+            self.read_status_without_writes()
+
+    def test_status_rejects_malformed_history_before_emitting_a_receipt(self):
+        self.run_cycle()
+        state = next(self.state.glob('cycle-*.json'))
+        original = json.loads(state.read_text())
+        for field, invalid in (('attempts', True), ('repair_rounds', -1), ('head_sha', 'f' * 40),
+                               ('status', {}), ('base_sha', 'not-a-commit')):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(original)
+                changed['units'][-1][field] = invalid
+                state.write_text(json.dumps(changed))
+                with self.assertRaisesRegex(ValueError, 'invalid_persistent_state'):
+                    self.read_status_without_writes()
+
+    def test_status_refuses_evidence_for_a_different_or_unpassed_candidate(self):
+        self.run_cycle()
+        state = next(self.state.glob('cycle-*.json'))
+        original = json.loads(state.read_text())
+        mutations = (
+            lambda unit: unit['review'].update(head_sha='f' * 40),
+            lambda unit: unit['review'].update(base_sha='f' * 40),
+            lambda unit: unit['review'].update(status='changes_required'),
+            lambda unit: unit.update(review=None),
+            lambda unit: unit.update(checks=[]),
+            lambda unit: unit['checks'][0].update(head_sha='f' * 40),
+            lambda unit: unit['checks'][0].update(status='failed'),
+            lambda unit: unit['checks'][0].update(stage='working-tree'),
+            lambda unit: unit['checks'][0].update(returncode=False),
+            lambda unit: unit['checks'][0].update(timed_out=True),
+        )
+        for number, mutate in enumerate(mutations):
+            with self.subTest(mutation=number):
+                changed = copy.deepcopy(original)
+                mutate(changed['units'][-1])
+                state.write_text(json.dumps(changed))
+                result = self.read_status_without_writes()
+                self.assertEqual(result['status'], 'held')
+                self.assertEqual(result['reason'], 'invalid_candidate_readiness')
+                self.assertFalse(result['candidate_verified'])
+
+    def test_status_refuses_foreign_contract_or_stale_protected_context(self):
+        self.run_cycle()
+        state = next(self.state.glob('cycle-*.json'))
+        original = json.loads(state.read_text())
+        for field, invalid, reason in (
+                ('repository', 'fixture/foreign', 'persistent_contract_changed'),
+                ('track_id', 'foreign', 'persistent_contract_changed'),
+                ('package_id', 'WP-OTHER', 'persistent_contract_changed'),
+                ('contract_digest', 'f' * 64, 'persistent_context_changed')):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(original)
+                changed[field] = invalid
+                state.write_text(json.dumps(changed))
+                result = self.read_status_without_writes()
+                self.assertEqual(result['status'], 'held')
+                self.assertEqual(result['reason'], reason)
+                self.assertFalse(result['candidate_verified'])
+
+    def test_status_detects_source_change_during_inspection(self):
+        self.run_cycle()
+        state = next(self.state.glob('cycle-*.json'))
+        saved = state.read_bytes()
+        original = cycle._clean_execution_source
+        def concurrent_edit(root):
+            original(root)
+            (root / 'value.txt').write_text('Concurrent writer changed the candidate\n')
+        with patch.object(cycle, '_clean_execution_source', side_effect=concurrent_edit):
+            result = cycle.status_cycle(self.root, self.config_path, self.state)
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_during_status')
+        self.assertFalse(result['candidate_verified'])
+        self.assertEqual(state.read_bytes(), saved)
+        self.assertIn('Concurrent writer', (self.root / 'value.txt').read_text())
+
+    def test_status_detects_state_change_during_inspection(self):
+        self.run_cycle()
+        state = next(self.state.glob('cycle-*.json'))
+        original = cycle.plan_cycle
+        changed = json.loads(state.read_text())
+        changed['units'][-1].update(status='held', reason='concurrent_observer')
+        def concurrent_state(root, config_path):
+            result = original(root, config_path)
+            state.write_text(json.dumps(changed))
+            return result
+        with patch.object(cycle, 'plan_cycle', side_effect=concurrent_state):
+            result = cycle.status_cycle(self.root, self.config_path, self.state)
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_during_status')
+        self.assertFalse(result['candidate_verified'])
+        self.assertEqual(json.loads(state.read_text()), changed)
+
+    def test_status_cli_returns_nonzero_for_stale_readiness(self):
+        self.run_cycle()
+        (self.root / 'value.txt').write_text('Unreviewed change\n')
+        result = subprocess.run([sys.executable, '-B', cycle.__file__, 'status', '--root', str(self.root),
+                                 '--config', self.config_path, '--state-dir', str(self.state)],
+                                check=False, capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertEqual(result.stderr, '')
+        receipt = json.loads(result.stdout)
+        self.assertEqual(receipt['status'], 'held')
+        self.assertEqual(receipt['recorded_status'], 'candidate_ready')
+        self.assertFalse(receipt['candidate_verified'])
+
+    def test_status_binds_permissions_observed_by_the_successful_review(self):
+        (self.root / 'check.py').write_text(
+            "from pathlib import Path\nimport stat\n"
+            "assert Path('value.txt').read_text().strip() == 'good'\n"
+            "assert stat.S_IMODE(Path('value.txt').stat().st_mode) == 0o644\n")
+        self.checkpoint()
+        self.run_cycle()
+        (self.root / 'value.txt').chmod(0o600)
+        self.assertEqual(self.git('status', '--porcelain'), '')
+        check = subprocess.run([sys.executable, '-B', 'check.py'], cwd=self.root, capture_output=True)
+        self.assertNotEqual(check.returncode, 0)
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_since_review')
+        self.assertFalse(result['candidate_verified'])
+        adapter = ScriptedAdapter()
+        with self.assertRaisesRegex(ValueError, 'candidate_changed_since_review'):
+            self.run_cycle(adapter)
+        self.assertEqual(adapter.calls, [])
+
+    def test_status_binds_git_configuration_observed_at_review(self):
+        self.run_cycle()
+        self.git('config', 'core.hooksPath', str(self.directory / 'later-hooks'))
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_since_review')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_binds_local_hooks_observed_at_review(self):
+        self.run_cycle()
+        hook = self.root / '.git/hooks/pre-push'
+        hook.write_text('#!/bin/sh\nexit 1\n')
+        hook.chmod(0o755)
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_since_review')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_status_binds_local_attributes_and_exclusions_observed_at_review(self):
+        self.run_cycle()
+        exclude = self.root / '.git/info/exclude'
+        exclude.write_text(exclude.read_text() + '\nnew-hidden-input\n')
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_changed_since_review')
+        self.assertFalse(result['candidate_verified'])
+
+    def test_legacy_ready_state_cannot_be_requalified_by_reading_or_replaying(self):
+        self.run_cycle()
+        state = next(self.state.glob('cycle-*.json'))
+        saved = json.loads(state.read_text())
+        saved['units'][-1].pop('acceptance_binding')
+        state.write_text(json.dumps(saved))
+        result = self.read_status_without_writes()
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'acceptance_binding_missing')
+        self.assertEqual(result['recorded_status'], 'candidate_ready')
+        self.assertFalse(result['candidate_verified'])
+        adapter = ScriptedAdapter()
+        with self.assertRaisesRegex(ValueError, 'acceptance_binding_missing'):
+            self.run_cycle(adapter)
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(json.loads(state.read_text()), saved)
+
+    def test_normal_git_observation_and_remote_bookkeeping_preserve_readiness(self):
+        self.run_cycle()
+        self.git('status', '--porcelain')
+        self.git('update-index', '--refresh')
+        self.git('update-ref', 'refs/remotes/origin/observed', self.base)
+        self.git('pack-refs', '--all', '--prune')
+        (self.root / '.git/FETCH_HEAD').write_text(self.base + '\t\tread-only observation\n')
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
+        # A fresh unit can still use the same retained budget and state after
+        # harmless Git observations; no migration or reset is performed.
+        self.assertEqual(self.run_cycle()['status'], 'candidate_ready')
+
+    def test_status_acceptance_binding_supports_linked_worktrees(self):
+        primary = self.root
+        candidate = self.directory / 'linked'
+        self.git('config', 'extensions.worktreeConfig', 'true')
+        self.git('switch', '-c', 'fixture/source')
+        self.git('worktree', 'add', str(candidate), 'candidate/phase')
+        self.root = candidate
+        self.track = candidate / 'conductor/tracks/demo'
+        self.run_cycle()
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
+        subprocess.check_output(['git', '-C', str(primary), 'switch', '-c', 'fixture/unrelated'],
+                                stderr=subprocess.PIPE)
+        subprocess.check_output(['git', '-C', str(primary), 'update-index', '--refresh'],
+                                stderr=subprocess.PIPE)
+        subprocess.check_output(['git', '-C', str(primary), 'config', '--worktree', 'user.name', 'Primary checkout only'],
+                                stderr=subprocess.PIPE)
+        self.assertTrue(self.read_status_without_writes()['candidate_verified'])
 
 
 if __name__ == '__main__':
