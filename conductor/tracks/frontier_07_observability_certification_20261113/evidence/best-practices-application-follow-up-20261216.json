@@ -1817,7 +1817,7 @@
     {
       "path": "tooling/npm-cli/backport-manifest.json",
       "bytes": 15733,
-      "sha256": "4d618428f8abbc3df7c587fedf93c7e1aab4816a91e584fec0036f082f8b3644"
+      "sha256": "d2bfd28503e96b63c211b133eb562c706715f16cf88561c6fef769b35878dd29"
     }
   ],
   "validation": {
@@ -1886,7 +1886,7 @@
         "earlier_development_tree": "Existing all-file snapshot limit correctly rejected the working checkout containing its large private virtual environment before the new blob-read stage. No limit was changed."
       }
     },
-    "source_quality_sha256": "6c074998b02a2633bb2591399f658b6393c1ca3f256579a2265d6d9463b31fe8",
+    "source_quality_sha256": "b0310f8b62a73db80c15472e794e5632de8e82ab5d51532c1283210a011f3fbe",
     "current_local_policy": {
       "source_checkpoint": "fb6259e29b74848701ac4de5fcc7ef72a3a09bb2",
       "tests": 2885,
@@ -1989,7 +1989,8 @@
         "url": "https://github.com/edithatogo/repository-standards/actions/runs/49773299731/job/153337298959"
       },
       "scope": "All three required checks, four CodeQL analyses, source quality, privacy, npm and publication checks passed at this head. The final protected-branch update inherits PR #523; receiving results remain bound to that final PR head."
-    }
+    },
+    "npm_failure_contract": "Substantive correction and independent pinned-source review are recorded in source-quality-20261216.json at checks.npm_integrity_failure_contract. Original failed hosted run is retained; fresh final-head qualification remains required."
   },
   "history_evidence": [
     "conductor/tracks/frontier_07_observability_certification_20261113/evidence/alert-dispositions-follow-up-20261216.json",

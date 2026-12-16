@@ -329,7 +329,7 @@
     "vendor/upstream-advisories.json": "ae0cb1a54fe059b5d49f9a0ee674c10774c077aa6c13b455238872898e2b13df",
     "vendor/upstream-test-identity.json": "ef6adc1631cf6351636ffa07a5396919c8eb6d1eb39b13234276a435545ea9b5",
     "vendor/upstream-test-origins.json": "7e40e6f00e7a4fd8d7834ed6fe10025a91805eb2ccbb1b39384aca88198094c5",
-    "verify_npm_cli.py": "08c1f4a250bb7a23eb853b745192aca0e897d83c78f442df21c8da09dea07def",
+    "verify_npm_cli.py": "e2cd45dbd311597d983111f385b95d88224952d21f682361eb309295bd6c4874",
     "vendor/metadata-representation-qualification.json": "eceba7f4beb54d6aec505009069c4f7da123bad2421202124549c9d87344071c"
   },
   "reconstruction": {

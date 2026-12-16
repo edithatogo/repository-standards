@@ -28,7 +28,7 @@
   "source_census": {
     "python": {
       "files": 476,
-      "sha256": "ea7a2e044d3cae57251394d3565332febe6cd4eb739c9196401a4f71811acf36",
+      "sha256": "ce4b6f64131019bbad0d4ff88a2d1faa5d43c4445a7da6ef373c5627338a3cfa",
       "encoding": "UTF-8 sorted relative path, NUL, lowercase file SHA256, newline; one row per tracked file"
     },
     "shell": {
@@ -97,13 +97,14 @@
     "tests/test_run_policy_gate.py": "sha256:716c9d9ac96c9a1c9497c473b6615751d914b639ae9fb358276bd4132b3fe816",
     "tests/test_security_alerts.py": "sha256:d8589d88d3cd6e665f16ac9fa71b0e46dd800543a46b4a30aa822b4f80a96a05",
     "tooling/npm-cli/test_backport_monitor.py": "sha256:18d803da226e2943c8d2cc1d7c9fa0975aef6f4a1586c8623f641d1cf4673d65",
-    "tooling/npm-cli/verify_npm_cli.py": "sha256:08c1f4a250bb7a23eb853b745192aca0e897d83c78f442df21c8da09dea07def"
+    "tooling/npm-cli/verify_npm_cli.py": "sha256:e2cd45dbd311597d983111f385b95d88224952d21f682361eb309295bd6c4874"
   },
   "check_definition_sha256": {
     ".github/workflows/source-quality.yml": "5af7d7e9a61d4a48a600b2ce894dbec916ea2c23912429e848c7e473cbad4cb6",
     ".github/workflows/python-quality.yml": "9128bae5c1d366608e57dc4d4e1ddaf5ce62b4f65b67b4503fd3c1b7dc0670be",
-    "tooling/npm-cli/backport-manifest.json": "4d618428f8abbc3df7c587fedf93c7e1aab4816a91e584fec0036f082f8b3644",
-    "security/offline-ai/provision/sources.json": "d945d49f3e763d56d88c1b749227e1417aba6febfad41cb57b413af299833385"
+    "tooling/npm-cli/backport-manifest.json": "d2bfd28503e96b63c211b133eb562c706715f16cf88561c6fef769b35878dd29",
+    "security/offline-ai/provision/sources.json": "d945d49f3e763d56d88c1b749227e1417aba6febfad41cb57b413af299833385",
+    ".github/workflows/npm-tooling-security.yml": "e7aee8e42172d29b78c70aa05a3e202e52f439471a62871dbc3b508e34ab8419"
   },
   "checks": {
     "ruff_tracked_python": {
@@ -150,7 +151,7 @@
       "inline_path_initialisations": 2,
       "unused_path_assignment_removed": 1,
       "normalised_ast_equal": true,
-      "normalisation_scope": "Ignore only reviewed unused-import removals, represent lambda assignments and equivalent one-return local definitions identically, and account for the two explicit path-expression inlinings and one unused path assignment. Statement expansion preserves the unnormalised AST. The separate credential change is not part of this mechanical equivalence result. This is the original 48-file mechanical-only review, not the substantive RSA or three source-admission repairs and their regression tests."
+      "normalisation_scope": "Ignore only reviewed unused-import removals, represent lambda assignments and equivalent one-return local definitions identically, and account for the two explicit path-expression inlinings and one unused path assignment. Statement expansion preserves the unnormalised AST. The separate credential change is not part of this mechanical equivalence result. This is the original 48-file mechanical-only review, not the substantive RSA or three source-admission repairs and their regression tests. The later npm failed-install verification-contract repair is substantive and recorded separately, outside this original mechanical comparison."
     },
     "create_project_tests": {
       "passed": 15,
@@ -204,6 +205,60 @@
       "new_controls": 9,
       "negative_controls_failed_before_fix": 4,
       "outside_mechanical_equivalence_scope": true
+    },
+    "npm_integrity_failure_contract": {
+      "failed_head": "a5fefe4a44b02595e5b9b8de852ce92e8145277d",
+      "failed_job_url": "https://github.com/edithatogo/repository-standards/actions/runs/49775016185/job/153343238441",
+      "failed_log_sha256": "sha256:43a2ade94b65c0953c380e9f49e5c620aebf5b07a63f9d0ef3bd41a45b473b3f",
+      "observation": "The failure was the unsupported atomic-cleanup assertion after expected exit 1 and EINTEGRITY had already passed. Exact filesystem cause was not retained by the original workflow.",
+      "substantive": true,
+      "outside_original_mechanical_equivalence_scope": true,
+      "production_archives_dependencies_and_runtime_source_unchanged": true,
+      "controls": [
+        "Expected exit status 1",
+        "EINTEGRITY in stderr",
+        "Rejected project manifest and lock remain byte-identical",
+        "No successful hidden installation lock",
+        "Residual package-file presence recorded without execution or reuse"
+      ],
+      "pinned_source_review": [
+        {
+          "package": "ssri@14.0.0",
+          "path": "lib/index.js",
+          "sha256": "sha256:e36be1a5e67217f423148f206bce2ea3aa04bb1271e5ea8069836c4a331f4d3b"
+        },
+        {
+          "package": "pacote@22.0.1",
+          "path": "lib/fetcher.js",
+          "sha256": "sha256:b7d5a642322323017f778d113729a87dd340d4155bab90c44089b8b0ffced486"
+        },
+        {
+          "package": "@npmcli/arborist@10.0.5",
+          "path": "lib/arborist/reify.js",
+          "sha256": "sha256:d43747975102489ed4f7579e779e68c099688f16192b4f8b9599eaf647112766"
+        },
+        {
+          "package": "npm@12.2.3",
+          "path": "lib/commands/ci.js",
+          "sha256": "sha256:f592777c4270b6ecc2fb4abd4e81acfa78b490c79157ce2c4e446e44bb9ff983"
+        }
+      ],
+      "bounded_local_observations": {
+        "node": "v26.15.0",
+        "original_checks_passed": 13,
+        "corrected_checks_passed": 14,
+        "corrected_command_count": 20,
+        "failed_install_observation": {
+          "package_manifest_leftover": false,
+          "completion_lock_present": false,
+          "interpretation": "Rejected installation; any residual files are untrusted and never executed or reused."
+        },
+        "corrected_receipt_sha256": "sha256:ebd8e01c43ffd8b1322f82196f993fbc0d95973c92a3c1104b82eb127c736cd6",
+        "focused_generator_distribution_tests_passed": 16
+      },
+      "independent_review": "No blocker in verifier/README changes; completion metadata assertion verified against pinned Arborist order.",
+      "retention": "Pinned read-only workflow now uploads the JSON command/observation receipt for 14 days even after failure.",
+      "receiving": "Fresh hosted qualification is required on the updated candidate."
     }
   },
   "publication_gate": {
