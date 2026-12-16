@@ -7,6 +7,10 @@ Owner authorization: 16 December 2026, proceed with the reviewed recommendations
 using Ponytail. This increment belongs to F03/#192 and the existing community
 bootstrap track; it creates no second scheduler, queue or autonomous writer.
 
+The [maintenance stream routing](../../../docs/estate-maintenance-streams.md)
+maps branch cleanup, security, drift, issues and release notes to their existing
+entrypoints and preserves each stream's operational and consumer acceptance gates.
+
 ## Original implementation work package and ownership
 
 The original central candidate was `codex/security-community-automation-20261216`, based

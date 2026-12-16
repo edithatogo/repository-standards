@@ -519,3 +519,31 @@ Independent source review, native test execution, the CodeQL aggregate,
 live platform-context verification and receiving acceptance remain required.
 No branch was updated by the source producer, and no operational qualification
 flag or permission was changed.
+
+## Runtime alignment and current commissioning — 17 December 2026
+
+PR #550 moved the qualified policy interpreter to Python 3.15.3. The cycle
+wrapper and reusable settings job still independently required 3.15.2. Running
+the received wrapper on actual Python 3.15.3 with a valid synthetic settings-only
+fixture reproduced `qualified_python_required` before runner or model access.
+The repair reuses `prepare_ci_python.VERSION` and aligns the workflow and setup
+guide. The same fixture then returns `settings_checked`; all 28 existing
+workflow-boundary tests pass on 3.15.3, including rejection of 3.15.2 and
+agreement between the workflow pin and the policy runtime. The focused suite
+ran in 2.938 seconds. Full candidate CI and receiving verification remain with
+the integrating work package.
+
+The independent native [plan attempt 49901028333](https://github.com/edithatogo/repository-standards/actions/runs/49901028333/attempts/1)
+at source `6464bcf72b2af6f1dd012899fea166ada92e4079` used 3.15.2 and reached
+the settings boundary. It failed with `cycle_not_enabled`: the opt-in was
+absent and both persistent-path declarations were false. Its execution job
+was skipped. The interpreter repair does not resolve those commissioning
+requirements or establish that a model executed.
+
+A bounded read-only startup probe of the existing ChatGPT-authenticated Codex
+0.172.0-alpha.2 also failed before any model event at 20:50:55 UTC on 16 December
+(17 December Brisbane time), with read-only in-process app-server initialization
+and zero stdout bytes. No authentication values or configuration were copied or
+changed. The issue policy enables execution and closure, but its acceptance
+manifest remains empty. Phase 5 retains its actual runtime, durable-state and
+receiving gates.

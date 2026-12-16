@@ -8,6 +8,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -123,11 +124,39 @@ class IntegrationModelTimeoutTests(unittest.TestCase):
         except subprocess.TimeoutExpired:
             self.fail('workflow timeout did not forcibly stop the synthetic process group')
         finally:
+            self._cleanup(process)
+
+    @staticmethod
+    def _cleanup(process):
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        except PermissionError:
+            # A dying descendant can briefly produce EPERM on macOS.
+            # Require a reaped leader and an absent group before accepting it.
+            if process.returncode is None:
+                raise
+            time.sleep(0.05)
             try:
-                os.killpg(process.pid, signal.SIGKILL)
+                os.killpg(process.pid, 0)
             except ProcessLookupError:
                 pass
-            process.communicate(timeout=2)
+            else:
+                raise
+        process.communicate(timeout=2)
+
+    def test_cleanup_requires_verified_absence_after_permission_error(self):
+        process = mock.Mock(pid=123, returncode=0)
+        with mock.patch.object(os, 'killpg', side_effect=[PermissionError, ProcessLookupError]) as send:
+            self._cleanup(process)
+        self.assertEqual(send.call_args_list, [mock.call(123, signal.SIGKILL), mock.call(123, 0)])
+        process.communicate.assert_called_once_with(timeout=2)
+        for status, responses in ((None, [PermissionError]), (0, [PermissionError, None]),
+                                  (0, [PermissionError, PermissionError])):
+            with self.subTest(status=status, responses=responses), self.assertRaises(PermissionError):
+                with mock.patch.object(os, 'killpg', side_effect=responses):
+                    self._cleanup(mock.Mock(pid=123, returncode=status))
 
     def test_ordinary_exit_status_and_output_are_preserved(self):
         for status in (0, 23):
@@ -182,11 +211,7 @@ class IntegrationModelTimeoutTests(unittest.TestCase):
         finally:
             # Also bound cleanup when the fixture implementation regresses.
             for process in processes:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                process.communicate(timeout=2)
+                self._cleanup(process)
 
 
 if __name__ == '__main__':

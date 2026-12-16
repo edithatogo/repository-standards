@@ -15,6 +15,8 @@ import re
 import subprocess
 import sys
 
+from prepare_ci_python import VERSION as QUALIFIED_PYTHON
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -175,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args not in ([], ['--settings-only']):
             raise PreflightError('invalid_workflow_arguments')
-        if sys.version_info[:3] != (3, 15, 2):
+        if sys.version_info[:3] != QUALIFIED_PYTHON:
             raise PreflightError('qualified_python_required')
         if stage == 'settings':
             check_settings(env, presence_only=True)
