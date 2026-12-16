@@ -132,6 +132,9 @@ class LocalReconcileTests(unittest.TestCase):
                                           ('POST', '/graphql', {'query': 'mutation { x }'})):
                 with self.assertRaisesRegex(ValueError, '^local_writer_refused$'):
                     api.request(method, path, payload)
+            with self.assertRaisesRegex(ValueError, '^local_writer_refused$'):
+                api.graphql_mutation('mutation($input:UpdateRefsInput!){updateRefs(input:$input){clientMutationId}}',
+                                     {'input': {}})
             request.assert_not_called()
             api.request('GET', '/repos/example/repo')
             api.request('POST', '/graphql', {'query': 'query { viewer { login } }', 'variables': {}},
