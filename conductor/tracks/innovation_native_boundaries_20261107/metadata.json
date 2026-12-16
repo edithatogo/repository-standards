@@ -3,8 +3,10 @@
   "type": "policy",
   "status": "in_progress",
   "created_at": "2026-11-07",
-  "updated_at": "2026-11-07",
+  "updated_at": "2026-12-16",
   "central_policy_implemented": true,
   "consumer_runtime_accepted": false,
-  "automatic_rollout": false
+  "automatic_rollout": false,
+  "central_readonly_boundary_checker_implemented": true,
+  "central_boundary_checker": "scripts/innovation_native_boundaries.py"
 }

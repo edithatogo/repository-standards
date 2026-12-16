@@ -138,7 +138,7 @@ reviewers do not write overlapping paths.
   tar APIs. Record the evidence and exact disposition for every alert.
 - [x] Run fresh frozen installation, native qualification and the documented
   Python 3.15.2 policy suite; obtain independent review and repair its findings.
-- [ ] Receive the reviewed head through required hosted checks and verify the
+- [x] Receive the reviewed head through required hosted checks and verify the
   resulting main and authenticated Dependabot state before claiming closure.
 
 The Renovate candidate audits with zero findings and passes the strict native
@@ -304,3 +304,25 @@ historical. The receipt attributes the 21,271/85 earlier suite results to their
 unchanged executable/source bytes without claiming those suites were rerun.
 The receiving PR will record the corrected source identity, unchanged scanner
 result and fresh hosted reception when those gates complete.
+
+### Hosted reception and authenticated Dependabot reconciliation on main
+
+Verified on 16 December 2026 against `main` merge history and the authenticated
+GitHub REST API for `edithatogo/repository-standards`:
+
+| Receiving PR | Reviewed head SHA | `main` merge commit | Merged (UTC) | Observed hosted checks |
+| --- | --- | --- | --- | --- |
+| [PR #504](https://github.com/edithatogo/repository-standards/pull/504) | `0cb006bde7319181b0768acf5cfd540115aa2639` | `4ffa433445e516337dde35f7041d6352905baa36` | `2026-12-16T00:24:01Z` | 20/20 head check-runs `success` |
+| [PR #508](https://github.com/edithatogo/repository-standards/pull/508) | `74cb00330e739f16f4d298ceead4f58af9d9422e` | `b754ce5c1d27849a4491b57a1c4830bb567bafac` | `2026-12-16T06:30:13Z` | 18/18 head check-runs `success` |
+| [PR #516](https://github.com/edithatogo/repository-standards/pull/516) | `72d0bb357476d44f816661c6ebeefb048aa01cca` | `ece689c342512afd7ab6bb92de06a99a2c073f65` | `2026-12-16T08:37:40Z` | 28 `success`, 1 `skipped` (29 head check-runs); `main` `ece689c` 36 `success`, 6 `skipped` (42 check-runs, 0 failures); head branch `security/dependabot-remediation-20261216` deleted (HTTP 404) |
+
+Authenticated Dependabot verification on `edithatogo/repository-standards` confirms
+**0 open alerts**, **0 dismissed alerts**, and **70 fixed alerts** across the
+repository, including all **50** tracked initial alerts (alert numbers 13–67 in
+`security/dependabot-remediation-20261216.json`) observed in state `fixed`.
+
+Scope boundary retained: this closes central hosted reception and Dependabot
+verification for the `repository-standards` remediation package only. Whole-estate
+consumer rollout and separately installed host/desktop plugin updates remain
+explicitly out of scope, and the executing Renovate service's first live APM
+source-pin update PR remains a separate operational observation.
