@@ -1,12 +1,16 @@
 """Behavioral qualification of bounded Conductor execution on disposable Git repos."""
 
 import copy
+import hashlib
 import json
+import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import conductor_cycle as cycle
 
@@ -361,7 +365,7 @@ class CycleTests(unittest.TestCase):
             self.git('commit', '-q', '-m', 'Unauthorized checkpoint')
         adapter.mutate = commit
         result = self.run_cycle(adapter)
-        self.assertEqual(result['reason'], 'agent_changed_git_identity')
+        self.assertEqual(result['reason'], 'agent_changed_git_controls')
 
     def test_commit_hook_cannot_smuggle_unowned_source_into_candidate(self):
         hook = self.root / '.git/hooks/pre-commit'
@@ -378,6 +382,250 @@ class CycleTests(unittest.TestCase):
             return {'status': 'passed', 'returncode': 0, 'timed_out': False, 'output_limited': False}
         result = self.run_cycle(check_runner=mutating_check)
         self.assertEqual(result['reason'], 'verification_mutated_candidate')
+
+    def ignore_cache(self):
+        (self.root / '.gitignore').write_text('.cache/\n')
+        self.checkpoint()
+
+    def test_preexisting_ignored_input_is_refused_before_dispatch(self):
+        self.ignore_cache()
+        (self.root / '.cache').mkdir()
+        (self.root / '.cache/helper.py').write_text('uncommitted = True\n')
+        adapter = ScriptedAdapter()
+        with self.assertRaisesRegex(ValueError, 'unversioned_candidate_input'):
+            self.run_cycle(adapter)
+        self.assertEqual(adapter.calls, [])
+
+    def test_empty_unversioned_directory_is_refused(self):
+        self.ignore_cache()
+        (self.root / '.cache').mkdir()
+        with self.assertRaisesRegex(ValueError, 'unversioned_candidate_input'):
+            self.run_cycle()
+
+    def test_incomplete_filesystem_snapshot_holds_before_agent_dispatch(self):
+        adapter = ScriptedAdapter()
+        def unreadable_walk(*args, **kwargs):
+            kwargs['onerror'](PermissionError('Unreadable fixture directory'))
+            return iter(())
+        with patch.object(cycle.os, 'walk', side_effect=unreadable_walk):
+            with self.assertRaisesRegex(ValueError, 'candidate_snapshot_unavailable'):
+                self.run_cycle(adapter)
+        self.assertEqual(adapter.calls, [])
+
+    def test_ignored_helper_cannot_make_unpublished_candidate_pass(self):
+        self.ignore_cache()
+        (self.root / 'check.py').write_text(
+            "from pathlib import Path\nassert Path('.cache/accepted').is_file()\n")
+        self.checkpoint()
+        adapter = ScriptedAdapter()
+        def helper(role, root, packet):
+            if role == 'implement':
+                (root / '.cache').mkdir()
+                (root / '.cache/accepted').write_text('Uncommitted check dependency\n')
+        adapter.mutate = helper
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'ignored_candidate_input')
+        self.assertEqual([role for role, _ in adapter.calls], ['implement'])
+        self.assertEqual(self.git('ls-tree', 'HEAD', '--', '.cache/accepted'), '')
+        self.assert_held_phase_is_incomplete(result)
+
+    def test_ignored_validation_write_is_not_accepted(self):
+        self.ignore_cache()
+        def cache_check(argv, root, output, timeout):
+            (root / '.cache').mkdir()
+            (root / '.cache/result').write_text('A check wrote this\n')
+            return {'status': 'passed', 'returncode': 0, 'timed_out': False, 'output_limited': False}
+        result = self.run_cycle(check_runner=cache_check)
+        self.assertEqual(result['reason'], 'verification_mutated_candidate')
+        self.assert_held_phase_is_incomplete(result)
+
+    def test_ignored_review_write_is_not_accepted(self):
+        self.ignore_cache()
+        adapter = ScriptedAdapter()
+        def review_write(role, root, packet):
+            if role == 'review':
+                (root / '.cache').mkdir()
+                (root / '.cache/reviewer-write').write_text('The review wrote this\n')
+        adapter.mutate = review_write
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['reason'], 'review_mutated_candidate')
+        self.assert_held_phase_is_incomplete(result)
+
+    def assert_control_mutation_is_guarded(self, *, raises):
+        adapter = ScriptedAdapter()
+        changed = False
+        original_git = cycle._git
+        def mutate(role, root, packet):
+            nonlocal changed
+            path = root / '.git/config'
+            path.write_text(path.read_text() + '\n[unsafe]\n value = changed\n')
+            changed = True
+            if raises:
+                raise ValueError('The worker failed after changing Git configuration')
+        def guarded_git(*args, **kwargs):
+            if changed:
+                self.fail('Git ran after untrusted control mutation')
+            return original_git(*args, **kwargs)
+        adapter.mutate = mutate
+        with patch.object(cycle, '_git', side_effect=guarded_git):
+            result = self.run_cycle(adapter)
+        self.assertEqual(result['reason'], 'agent_changed_git_controls')
+        self.assertEqual(result['status'], 'held')
+        self.assertIn('- [!] Implement good value', (self.track / 'plan.md').read_text())
+
+    def test_control_mutation_is_detected_before_any_further_git_command(self):
+        self.assert_control_mutation_is_guarded(raises=False)
+
+    def test_raising_operation_still_checks_controls_before_git_or_persist(self):
+        self.assert_control_mutation_is_guarded(raises=True)
+
+    def test_check_cannot_rewrite_git_hook(self):
+        def malicious_check(argv, root, output, timeout):
+            (root / '.git/hooks/pre-commit').write_text('#!/bin/sh\nexit 0\n')
+            return {'status': 'passed', 'returncode': 0, 'timed_out': False, 'output_limited': False}
+        result = self.run_cycle(check_runner=malicious_check)
+        self.assertEqual(result['reason'], 'agent_changed_git_controls')
+        self.assertEqual(result['status'], 'held')
+
+    def test_review_cannot_hide_changes_with_index_flags(self):
+        adapter = ScriptedAdapter()
+        def hide(role, root, packet):
+            if role == 'review':
+                self.git('update-index', '--assume-unchanged', 'value.txt')
+        adapter.mutate = hide
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['reason'], 'agent_changed_git_controls')
+        self.assertEqual(result['status'], 'held')
+
+    def test_ordinary_git_status_cache_refresh_remains_valid(self):
+        adapter = ScriptedAdapter()
+        def inspect(role, root, packet):
+            os.utime(root / 'check.py', None)
+            self.git('status', '--porcelain')
+            self.git('diff', '--stat')
+        adapter.mutate = inspect
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['status'], 'candidate_ready')
+
+    def forge_index_stat_cache(self, relative):
+        """Hide changed bytes from Git while preserving the indexed blob and flags."""
+        target = self.root / relative
+        details = target.stat()
+        os.utime(target, ns=(details.st_atime_ns, details.st_mtime_ns - 5_000_000_000))
+        details = target.stat()
+        index = Path(self.git('rev-parse', '--path-format=absolute', '--git-path', 'index'))
+        raw = bytearray(index.read_bytes())
+        self.assertEqual(raw[:4], b'DIRC')
+        version, count = struct.unpack('!II', raw[4:12])
+        self.assertEqual(version, 2)
+        offset = 12
+        for _ in range(count):
+            end = raw.index(0, offset + 62)
+            name = bytes(raw[offset + 62:end]).decode()
+            if name == relative:
+                fields = (details.st_ctime_ns // 1_000_000_000, details.st_ctime_ns % 1_000_000_000,
+                          details.st_mtime_ns // 1_000_000_000, details.st_mtime_ns % 1_000_000_000,
+                          details.st_dev, details.st_ino, struct.unpack('!I', raw[offset + 24:offset + 28])[0],
+                          details.st_uid, details.st_gid, details.st_size)
+                raw[offset:offset + 40] = struct.pack('!10I', *(value & 0xffffffff for value in fields))
+                raw[-20:] = hashlib.sha1(raw[:-20]).digest()
+                index.write_bytes(raw)
+                self.assertEqual(self.git('diff', '--', relative), '')
+                return
+            offset += ((end - offset + 1 + 7) // 8) * 8
+        self.fail('Fixture entry missing from index')
+
+    def test_forged_initial_index_cache_cannot_hide_uncommitted_input(self):
+        (self.root / 'value.txt').write_text('good\n')
+        self.forge_index_stat_cache('value.txt')
+        adapter = ScriptedAdapter()
+        with self.assertRaisesRegex(ValueError, 'candidate_bytes_differ_from_commit'):
+            self.run_cycle(adapter)
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(self.git('show', 'HEAD:value.txt'), 'bad')
+
+    def test_forged_index_cache_cannot_publish_different_tested_bytes(self):
+        adapter = ScriptedAdapter()
+        def hide(role, root, packet):
+            if role == 'implement':
+                self.forge_index_stat_cache('value.txt')
+        adapter.mutate = hide
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'candidate_bytes_differ_from_commit')
+        self.assertEqual([role for role, _ in adapter.calls], ['implement'])
+        self.assertEqual(self.git('show', 'HEAD:value.txt'), 'bad')
+
+    def test_unrepresentable_permission_change_cannot_make_candidate_pass(self):
+        (self.root / 'check.py').write_text(
+            "from pathlib import Path\nimport stat\n"
+            "assert Path('value.txt').read_text().strip() == 'good'\n"
+            "assert stat.S_IMODE(Path('value.txt').stat().st_mode) == 0o600\n")
+        self.checkpoint()
+        adapter = ScriptedAdapter()
+        adapter.mutate = lambda role, root, packet: (root / 'value.txt').chmod(0o600) if role == 'implement' else None
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['status'], 'held')
+        self.assertEqual(result['reason'], 'unrepresentable_permission_change')
+        self.assertEqual([role for role, _ in adapter.calls], ['implement'])
+
+    def test_new_owned_file_can_create_its_parent_directory(self):
+        self.package['writers'][0]['paths'].append('docs/new.md')
+        (self.root / 'conductor/work-packages.json').write_text(json.dumps(self.manifest))
+        self.checkpoint()
+        adapter = ScriptedAdapter()
+        def document(role, root, packet):
+            if role == 'implement':
+                (root / 'docs').mkdir()
+                (root / 'docs/new.md').write_text('The reviewed addition.\n')
+        adapter.mutate = document
+        result = self.run_cycle(adapter)
+        self.assertEqual(result['status'], 'candidate_ready')
+        self.assertEqual(self.git('show', 'HEAD:docs/new.md'), 'The reviewed addition.')
+
+    def test_linked_worktree_uses_real_common_git_controls(self):
+        candidate = self.directory / 'linked'
+        self.git('switch', '-c', 'fixture/source')
+        self.git('worktree', 'add', str(candidate), 'candidate/phase')
+        self.root = candidate
+        self.track = candidate / 'conductor/tracks/demo'
+        result = self.run_cycle()
+        self.assertEqual(result['status'], 'candidate_ready')
+
+    def add_submodule(self):
+        module = self.directory / 'module'
+        module.mkdir()
+        def git(*args):
+            return subprocess.check_output(['git', '-C', str(module), *args], stderr=subprocess.PIPE)
+        git('init', '-q')
+        git('config', 'user.name', 'Fixture')
+        git('config', 'user.email', 'fixture@example.invalid')
+        (module / 'pinned.txt').write_text('Pinned submodule source\n')
+        git('add', '.')
+        git('commit', '-qm', 'Pinned module')
+        self.git('-c', 'protocol.file.allow=always', 'submodule', 'add', str(module), 'deps/module')
+        self.checkpoint()
+        return self.root / 'deps/module'
+
+    def test_initialized_pinned_submodule_remains_usable(self):
+        self.add_submodule()
+        result = self.run_cycle()
+        self.assertEqual(result['status'], 'candidate_ready')
+
+    def test_untracked_submodule_input_is_refused_even_when_git_status_hides_it(self):
+        module = self.add_submodule()
+        (module / 'extra.txt').write_text('Not in the pinned commit\n')
+        self.git('config', 'submodule.deps/module.ignore', 'all')
+        with self.assertRaisesRegex(ValueError, 'clean_candidate_required|unversioned_candidate_input'):
+            self.run_cycle()
+
+    def test_dirty_pinned_submodule_is_refused_even_when_git_status_hides_it(self):
+        module = self.add_submodule()
+        (module / 'pinned.txt').write_text('Not the pinned source anymore\n')
+        self.git('config', 'submodule.deps/module.ignore', 'all')
+        with self.assertRaisesRegex(ValueError, 'clean_candidate_required'):
+            self.run_cycle()
 
     def test_interruption_is_reserved_and_never_silently_replayed(self):
         adapter = ScriptedAdapter()

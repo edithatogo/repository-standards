@@ -33,6 +33,8 @@ TASK = re.compile(r'^(\s*(?:[-*+]|\d+[.)])\s+\[)([ xX~!\-])(\]\s+.+?)(?:\r?\n)?$
 IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,99}')
 MAX_STATE_BYTES = 8 * 1024 * 1024
 MAX_AGENT_SECONDS = 7200
+MAX_SNAPSHOT_ENTRIES = 100000
+MAX_SNAPSHOT_BYTES = 128 * 1024 * 1024
 PLATFORM_FILES = ('scripts/conductor_cycle.py', 'scripts/conductor_cycle_runtime.py',
                   'scripts/conductor_cycle_workflow.py',
                   '.github/workflows/reusable-conductor-cycle.yml')
@@ -135,7 +137,7 @@ def load_config(root, config_path):
 
 def _git(root, *args, raw=False):
     try:
-        result = subprocess.run(['git', '-c', 'core.fsmonitor=false', '-C', str(root), *args],
+        result = subprocess.run(['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', str(root), *args],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 timeout=30, check=False)
     except (OSError, subprocess.SubprocessError):
@@ -436,19 +438,183 @@ def _changed_paths(root):
         raise CycleError('unsupported_changed_path') from None
 
 
+def _candidate_repositories(root):
+    """Include initialized, pinned submodules without treating their data as loose files."""
+    repositories = [root]
+    for repository in repositories:
+        entries = _git(repository, 'ls-files', '--stage', '-v', '-z', raw=True).split(b'\0')
+        for entry in filter(None, entries):
+            header, path = entry.split(b'\t', 1)
+            flag, mode, revision, stage = header.split()
+            if flag != b'H' or stage != b'0':
+                raise CycleError('index_visibility_override')
+            if mode != b'160000':
+                continue
+            module = _path(repository, path.decode('utf-8'))
+            if not (module / '.git').exists():
+                continue
+            if _git(module, 'rev-parse', 'HEAD') != revision.decode('ascii'):
+                raise CycleError('submodule_revision_changed')
+            if len(repositories) >= 100 or module in repositories:
+                raise CycleError('submodule_inventory_limit')
+            repositories.append(module)
+    return repositories
+
+
+def _files_snapshot(root, budget, *, metadata=False, indexes=()):
+    """Read all bytes, including ignored files, without following filesystem links.
+
+    Git object data is immutable and can be large: fingerprint its filesystem
+    identity rather than rehashing history. Mutable controls are hashed. Index
+    cache bytes are handled separately through their logical entries and flags.
+    """
+    if root.is_symlink() or not root.is_dir():
+        raise CycleError('unsafe_candidate_entry')
+    def unavailable(_error):
+        raise CycleError('candidate_snapshot_unavailable')
+    result = {}
+    for directory, directories, files in os.walk(root, followlinks=False, onerror=unavailable):
+        directories.sort()
+        files.sort()
+        for name in directories + files:
+            path = Path(directory) / name
+            details = path.lstat()
+            relative = path.relative_to(root).as_posix()
+            budget[0] += 1
+            if budget[0] > MAX_SNAPSHOT_ENTRIES:
+                raise CycleError('candidate_snapshot_limit')
+            mode = stat.S_IMODE(details.st_mode)
+            if stat.S_ISLNK(details.st_mode):
+                record = ('link', mode, os.readlink(path))
+            elif stat.S_ISDIR(details.st_mode):
+                record = ('directory', mode)
+                if not metadata and name == '.git':
+                    directories.remove(name)
+            elif stat.S_ISREG(details.st_mode):
+                if path in indexes:
+                    record = ('index', mode)
+                elif metadata and 'objects' in path.relative_to(root).parts[:-1] and name != 'alternates':
+                    record = ('object', mode, details.st_dev, details.st_ino, details.st_size,
+                              details.st_mtime_ns, details.st_ctime_ns)
+                else:
+                    header = f'blob {details.st_size}\0'.encode('ascii')
+                    digests = ([hashlib.sha256()] if metadata else
+                               [hashlib.sha1(header), hashlib.sha256(header)])
+                    size = 0
+                    with path.open('rb') as stream:
+                        for chunk in iter(lambda: stream.read(65536), b''):
+                            size += len(chunk)
+                            budget[1] += len(chunk)
+                            if budget[1] > MAX_SNAPSHOT_BYTES:
+                                raise CycleError('candidate_snapshot_limit')
+                            for digest in digests:
+                                digest.update(chunk)
+                    if size != details.st_size:
+                        raise CycleError('candidate_changed_during_snapshot')
+                    record = ('file', mode, *(digest.hexdigest() for digest in digests))
+            else:
+                raise CycleError('unsafe_candidate_entry')
+            result[relative] = record
+    return result
+
+
+def _index_entries(repository):
+    # -v retains assume-unchanged/skip-worktree flags, but excludes mutable stat
+    # cache fields that ordinary read-only `git status` can refresh.
+    return _git(repository, 'ls-files', '--stage', '-v', '-z', raw=True)
+
+
+def _operation_snapshot(root):
+    repositories = _candidate_repositories(root)
+    directories, indexes = set(), set()
+    for repository in repositories:
+        for flag in ('--git-dir', '--git-common-dir'):
+            directories.add(Path(_git(repository, 'rev-parse', '--path-format=absolute', flag)).resolve(strict=True))
+        indexes.add(Path(_git(repository, 'rev-parse', '--path-format=absolute', '--git-path', 'index')))
+    directories = sorted(path for path in directories
+                         if not any(path != other and path.is_relative_to(other) for other in directories))
+    budget = [0, 0]
+    return {'repositories': repositories, 'directories': directories, 'indexes': indexes,
+            'source': _files_snapshot(root, budget),
+            'metadata': {str(path): _files_snapshot(path, budget, metadata=True, indexes=indexes)
+                         for path in directories},
+            'entries': {str(repository): _index_entries(repository) for repository in repositories}}
+
+
+def _operation_changes(root, before):
+    """Inspect raw controls before running Git against potentially changed config."""
+    budget = [0, 0]
+    source = _files_snapshot(root, budget)
+    changes = {path for path in before['source'].keys() | source.keys()
+               if before['source'].get(path) != source.get(path)}
+    if any('.git' in Path(path).parts for path in changes):
+        raise CycleError('agent_changed_git_controls')
+    for path in before['directories']:
+        if _files_snapshot(path, budget, metadata=True, indexes=before['indexes']) != before['metadata'][str(path)]:
+            raise CycleError('agent_changed_git_controls')
+    for repository in before['repositories']:
+        if _index_entries(repository) != before['entries'][str(repository)]:
+            raise CycleError('agent_changed_git_controls')
+        if repository != root and any(path == repository.relative_to(root).as_posix()
+                                      or path.startswith(repository.relative_to(root).as_posix() + '/')
+                                      for path in changes):
+            raise CycleError('submodule_source_changed')
+    for path in changes:
+        previous, current = before['source'].get(path), source.get(path)
+        if (current and current[0] == 'file' and (not previous or previous[1] != current[1])
+                and current[1] not in (0o644, 0o755)):
+            raise CycleError('unrepresentable_permission_change')
+    # New/deleted parent directories are represented by their files in Git.
+    # Empty directories and mode changes remain visible and cannot be published.
+    changes = {path for path in changes if not (
+        (before['source'].get(path) is None and source[path][0] == 'directory'
+         or source.get(path) is None and before['source'][path][0] == 'directory')
+        and any(other.startswith(path + '/') and
+                (source.get(other) or before['source'][other])[0] != 'directory'
+                for other in changes))}
+    return changes
+
+
+def _committed_source_matches(repository):
+    """Prove checkout bytes against Git objects without trusting index stat caches."""
+    source = _files_snapshot(repository, [0, 0])
+    for entry in filter(None, _git(repository, 'ls-tree', '-r', '-z', 'HEAD', raw=True).split(b'\0')):
+        header, raw_path = entry.split(b'\t', 1)
+        mode, kind, revision = header.split()
+        if mode == b'160000':
+            continue  # Initialized modules are separately bound and checked.
+        path = raw_path.decode('utf-8')
+        actual = source.get(path)
+        expected = revision.decode('ascii')
+        if actual and kind == b'blob' and mode in (b'100644', b'100755') and actual[0] == 'file':
+            content = actual[2] if len(expected) == 40 else actual[3]
+            if content == expected and bool(actual[1] & 0o100) == (mode == b'100755'):
+                continue
+        elif actual and kind == b'blob' and mode == b'120000' and actual[0] == 'link':
+            target = os.fsencode(actual[2])
+            content = f'blob {len(target)}\0'.encode('ascii') + target
+            if hashlib.new('sha1' if len(expected) == 40 else 'sha256', content).hexdigest() == expected:
+                continue
+        raise CycleError('candidate_bytes_differ_from_commit')
+
+
+def _clean_execution_source(root):
+    # Unlike status --porcelain, this includes ignored inputs and empty loose
+    # directories. An unversioned helper must never make a candidate pass.
+    for repository in _candidate_repositories(root):
+        if _git(repository, 'ls-files', '--others', '--directory', '-z', raw=True):
+            raise CycleError('unversioned_candidate_input')
+        if _git(repository, 'status', '--porcelain', '--untracked-files=all', '--ignore-submodules=none'):
+            raise CycleError('clean_candidate_required')
+        _committed_source_matches(repository)
+
+
 def _tree_signature(root):
-    digest = hashlib.sha256(_git(root, 'rev-parse', 'HEAD').encode())
-    digest.update(_git(root, 'diff', '--binary', '--no-ext-diff', '--no-textconv', 'HEAD', raw=True))
-    for relative in _git(root, 'ls-files', '--others', '--exclude-standard', '-z', raw=True).split(b'\0'):
-        if relative:
-            path = _path(root, relative.decode('utf-8'))
-            if not path.is_file() or path.stat().st_size > packages.MAX_FILE_BYTES:
-                raise CycleError('invalid_generated_file')
-            digest.update(relative + b'\0' + path.read_bytes())
-    return digest.hexdigest()
+    return _digest(_files_snapshot(root, [0, 0]))
 
 
-def _scope_check(root, config_path, config, packet, expected_controls, expected_head, *, base_sha=None):
+def _scope_check(root, config_path, config, packet, expected_controls, expected_head, *, base_sha=None,
+                 observed_paths=()):
     if _git(root, 'rev-parse', 'HEAD') != expected_head or _git(root, 'symbolic-ref', '--short', 'HEAD') != packet['branch']:
         raise CycleError('agent_changed_git_identity')
     try:
@@ -456,7 +622,9 @@ def _scope_check(root, config_path, config, packet, expected_controls, expected_
             raise CycleError('protected_context_changed')
     except CycleError:
         raise CycleError('protected_context_changed') from None
-    changed = _changed_paths(root)
+    changed = sorted(set(_changed_paths(root)) | set(observed_paths))
+    if _git(root, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z', raw=True):
+        raise CycleError('ignored_candidate_input')
     if base_sha is not None:
         committed = _git(root, 'diff', '--name-only', '--no-renames', '-z', base_sha, expected_head, raw=True)
         try:
@@ -573,6 +741,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
                 raise CycleError('candidate_head_changed')
         if _git(root, 'status', '--porcelain', '--untracked-files=all'):
             raise CycleError('clean_candidate_required')
+        _clean_execution_source(root)
         packet = plan_cycle(root, config_path)
         if ledger is not None and ledger['contract_digest'] != _digest(packet['control_digests']):
             raise CycleError('persistent_context_changed')
@@ -614,10 +783,13 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
             raise CycleError('unit_output_directory_exists')
         _safe_directory(unit_dir, root, create=True)
         started = time.monotonic()
+        observed_changes = set()
+        git_controls_trusted = True
 
         def persist():
             unit['spent_seconds'] = time.monotonic() - started
-            unit['head_sha'] = ledger['head_sha'] = _git(root, 'rev-parse', 'HEAD')
+            if git_controls_trusted:
+                unit['head_sha'] = ledger['head_sha'] = _git(root, 'rev-parse', 'HEAD')
             _save(state_path, ledger)
 
         def mark(marker):
@@ -631,6 +803,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
             _mark(root, packet, marker, reserve)
 
         def invoke(name, operation, timeout=None):
+            nonlocal observed_changes, git_controls_trusted
             remaining = config['limits']['max_seconds'] - (time.monotonic() - started)
             if remaining < 1:
                 raise CycleError('time_budget_exhausted')
@@ -643,7 +816,18 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
             # cannot reset its attempt budget in a later scheduled run.
             unit['spent_seconds'] = time.monotonic() - started + allocated
             _save(state_path, ledger)
-            result = operation(output, allocated)
+            before = _operation_snapshot(root)
+            git_controls_trusted = False
+            try:
+                result = operation(output, allocated)
+            finally:
+                # No persist() or Git command may run until raw metadata has
+                # been checked, including when the operation raises.
+                observed_changes = _operation_changes(root, before)
+                git_controls_trusted = True
+            if observed_changes and name not in {'implement', 'repair'}:
+                raise CycleError('review_mutated_candidate' if name == 'review'
+                                 else 'verification_mutated_candidate')
             call['status'] = 'returned'
             persist()
             return result
@@ -651,12 +835,9 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
         def verify(stage):
             observations = []
             for check in config['checks']:
-                before = _tree_signature(root)
                 result = invoke(f"{stage}-{check['id']}",
                                 lambda output, timeout, check=check: check_runner(check['argv'], root, output, timeout),
                                 check['timeout_seconds'])
-                if _tree_signature(root) != before:
-                    raise CycleError('verification_mutated_candidate')
                 if (not isinstance(result, dict) or result.get('status') not in {'passed', 'failed', 'timed_out', 'output_limit'}
                         or type(result.get('timed_out')) is not bool or type(result.get('output_limited')) is not bool
                         or result.get('status') == 'passed' and (type(result.get('returncode')) is not int or result['returncode'] != 0
@@ -677,6 +858,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
                      'commit', '-m', f"feat(conductor): checkpoint {config['track_id']} {packet['scope']['heading'] or 'track'}")
             if _git(root, 'status', '--porcelain', '--untracked-files=all'):
                 raise CycleError('checkpoint_left_dirty_worktree')
+            _clean_execution_source(root)
             persist()
 
         try:
@@ -693,7 +875,8 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
                 packet['findings'] = unit['findings']
                 persist()
                 result = invoke(role, lambda output, timeout: adapter.run(role, root, deepcopy(packet), output, timeout))
-                _scope_check(root, config_path, config, packet, expected, packet['head_sha'])
+                _scope_check(root, config_path, config, packet, expected, packet['head_sha'],
+                             observed_paths=observed_changes)
                 _validate_result(result, role, packet)
                 unit['findings'] = result['findings']
                 if result['status'] == 'blocked':
@@ -708,10 +891,7 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
                     packet['head_sha'] = _git(root, 'rev-parse', 'HEAD')
                     _scope_check(root, config_path, config, packet, expected, packet['head_sha'], base_sha=unit['base_sha'])
                     if verify('candidate-head'):
-                        before = _tree_signature(root)
                         review = invoke('review', lambda output, timeout: adapter.run('review', root, deepcopy(packet), output, timeout))
-                        if _tree_signature(root) != before or _git(root, 'symbolic-ref', '--short', 'HEAD') != branch:
-                            raise CycleError('review_mutated_candidate')
                         _scope_check(root, config_path, config, packet, expected, packet['head_sha'])
                         _validate_result(review, 'review', packet)
                         unit['review'] = review

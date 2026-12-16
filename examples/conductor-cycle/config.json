@@ -9,7 +9,7 @@
   "dependency_graph": "conductor/dependencies.json",
   "package_id": "WP-EXAMPLE",
   "checks": [
-    {"id": "unit-tests", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"], "timeout_seconds": 300}
+    {"id": "unit-tests", "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"], "timeout_seconds": 300}
   ],
   "limits": {"max_repair_rounds": 3, "max_seconds": 2700},
   "skills": {"mode": "pinned_conductor"},
