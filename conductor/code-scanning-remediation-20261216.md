@@ -1,5 +1,72 @@
 # Code-scanning remediation — 16 December 2026
 
+## Current native checkpoint — 16 December 2026
+
+The continuation refreshed main at
+`d4a88d80f40ceb3c9221afc9eb3dbe0e6cf6f430` and found no open receiving PR.
+Authenticated code-scanning readback shows **one open alert and 46 closed** on
+`main`. The following outcomes supersede the earlier badge observations below;
+the remaining sections retain their original implementation and execution history.
+
+| Finding | Current observed state | Receiving evidence |
+| --- | --- | --- |
+| [#9 — CII-Best-Practices](https://github.com/edithatogo/repository-standards/security/code-scanning/9) | **Fixed** on main; saved public Passing badge at 100% | [PR #524](https://github.com/edithatogo/repository-standards/pull/524), received at `2e326c7de60f722a9e54fc0c8c009f0968097355`; [#30](https://github.com/edithatogo/repository-standards/issues/30) closed completed |
+| [#1 — Branch-Protection](https://github.com/edithatogo/repository-standards/security/code-scanning/1) | **Open**, score 4; reviewed under the existing single-maintainer policy | Native alert readback and the measured Scorecard result below; no new exception or dismissal |
+
+The [public assessment](https://www.bestpractices.dev/en/projects/18037/passing)
+was already saved when completion was checked. All 67 selected statuses and 66
+readable justifications matched the
+[reviewed application](tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-follow-up-20261216.json).
+Its 58 Met, three N/A and six explained Unmet answers support all 43 mandatory
+criteria; optional suggestions and the explained Git interoperability SHOULD
+exception remain Unmet. No duplicate submission or unsupported attestation was
+used. The password-storage justification textarea was excluded from this readback
+because the browser classified its field name as credential-like; its N/A status
+matched and its historical public rationale was unchanged.
+
+[Scorecard run 49794322450](https://github.com/edithatogo/repository-standards/actions/runs/49794322450)
+measured `a8c56dd414973c75560bc281a143821990b881c0` at 22:16:54 AEST on
+16 December using v5.7.0, scanner commit
+`d7552fb3cdc05e9f6426177d3328887304fce554`. CII-Best-Practices is score 5,
+Passing. The [verified SARIF artifact](https://github.com/edithatogo/repository-standards/actions/runs/49794322450/artifacts/16997392389)
+contains the rule definition and zero findings for it; GitHub completed processing.
+The native alert first became Fixed at `47ec5a59817c273b610f44dbd61776cf53350ad4`.
+That is the scan-observation commit, while #524 received the implementation.
+
+### Remaining branch-protection finding
+
+The four warnings concern required approving reviewers, last-push approval,
+CODEOWNERS approval and stale-review dismissal. The measured scan also confirms
+force pushes and deletion disabled, administrator enforcement, required PRs,
+up-to-date branches and a required status check. These are observations at the
+named scan, not a replacement for current native merge checks.
+
+[AGENTS.md](../AGENTS.md) and the
+[Scorecard standard](../docs/openssf-scorecard-standard.md) preserve zero
+mandatory human approvals and no CODEOWNERS or second-maintainer dependency.
+In the [pinned scoring implementation](https://github.com/ossf/scorecard/blob/d7552fb3cdc05e9f6426177d3328887304fce554/checks/evaluation/branch_protection.go),
+required reviewers and last-push approval are in tier 2. Scoring stops at that
+incomplete tier; stale dismissal is in tier 5. Enabling stale dismissal alone
+therefore leaves the score at 4 and does not resolve the finding.
+
+This assessment preserves the accurate open finding and existing protections.
+The earlier Code-Review/Contributors exceptions do not extend to #1. There is no
+new risk acceptance, invented expiry, score-threshold change or SARIF suppression.
+Retain ordinary Scorecard surveillance and reassess when the operating model,
+protection settings or scoring logic changes. [Parent #54](https://github.com/edithatogo/repository-standards/issues/54)
+records the central update and remains open for its separate estate work.
+
+### Separate transaction qualification
+
+The [#24 transaction prerequisite](https://github.com/edithatogo/repository-standards/issues/24)
+remains held at `repeat_apply_rejected`. The
+[response-status increment](tracks/frontier_03_managed_remediation_20261113/remote-transaction-canary-20261203.md#response-bound-http-status--16-december-2026)
+retains actual transport evidence separately from semantic error status. It does
+not turn a generic provider refusal into proven expected-OID rejection or grant
+runtime writer authority. That qualification does not reopen the resolved badge.
+
+## Historical remediation checkpoints
+
 This package continues the [earlier remediation record](code-scanning-remediation-20261129.md)
 for the owner's request to address each open alert in
 [repository-standards code scanning](https://github.com/edithatogo/repository-standards/security/code-scanning).
