@@ -340,6 +340,15 @@ independent rights, runtime, egress, admission and mutation gates unchanged.
 No champion, paid call, new credential, live PR input or execution is approved
 by this planning increment.
 
+The [16 December native candidate adapter](decision-candidates-20261216.md#offline-native-maintenance-adapter--16-december-2026)
+extends this existing F06/#192 scope with offline export and saved-response
+evaluation of the frozen 16-case, two-order maintenance diagnostic. Owned paths:
+the new adapter, protocol and regressions; the existing policy workflow,
+preflight import guard, held-workflow setup regression and README dependency
+instructions; this plan and candidate receipt. Reuse the
+shared parser and current metrics. No existing runtime allowlist or role gate
+changes; independent reference and operational acceptance remain open.
+
 ## 9 December — local document review and cross-provider alignment
 
 See [evidence-triggered document maintenance](../../../docs/document-alignment-maintenance.md). Deterministic comparisons precede local inference. Reuse the existing language, reasoning, coding, security_review and verification roles; separately scoped adversarial falsification and simulated peer review with exact candidate, evidence IDs, dissent and independent F04 verification. No model self-approval, cloud fallback, local device activation or authority. Qualify a frozen drift/false-history/abstention/injection corpus and actual admitted local runtime before dispatch. Existing F03 ledger and writer, #260 containment and role admission are unchanged.

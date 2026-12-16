@@ -9,7 +9,8 @@ failures before pushing:
                             (-I -S -W error) for pure-stdlib modules, or under
                             isolated Python (-I -W error) with an allowlist
                             import guard (stdlib + repo-local + hash-verified
-                            policy deps yaml/fastjsonschema) for dependency-
+                            policy deps yaml/fastjsonschema and the pinned
+                            first-party models_lang_decisions) for dependency-
                             backed tests, always blocking unapproved imports
                             such as pytest.
   2. blob_pin_integrity  -- static Git blob SHA-1 check of declared PRODUCER_PINS
@@ -48,7 +49,7 @@ DEFAULT_BASE_REF = "origin/main"
 DEFAULT_TIMEOUT_S = 120.0
 
 APPROVED_POLICY_THIRD_PARTY_MODULES: frozenset[str] = frozenset(
-    {"yaml", "_yaml", "fastjsonschema"}
+    {"yaml", "_yaml", "fastjsonschema", "models_lang_decisions"}
 )
 
 PIN_PRODUCER_SCRIPTS: tuple[str, ...] = (
@@ -110,7 +111,7 @@ _POLICY_GUARDED_RUNNER = (
     "from pathlib import Path\n"
     "scripts_dir, tests_dir, module_name = sys.argv[1], sys.argv[2], sys.argv[3]\n"
     "sys.path[:0] = [scripts_dir, tests_dir]\n"
-    "APPROVED = frozenset({'yaml', '_yaml', 'fastjsonschema'})\n"
+    "APPROVED = frozenset({'yaml', '_yaml', 'fastjsonschema', 'models_lang_decisions'})\n"
     "STDLIB = frozenset(sys.stdlib_module_names) | frozenset(sys.builtin_module_names)\n"
     "LOCAL_ROOTS = (Path(scripts_dir).resolve(), Path(tests_dir).resolve())\n"
     "REPO_ROOT = LOCAL_ROOTS[0].parent\n"
@@ -646,9 +647,10 @@ def run_isolated_stdlib_test(
 
     - Pure-stdlib test modules run under `-I -S -W error` (zero site-packages).
     - Test modules that directly or transitively import hash-verified policy
-      dependencies (`yaml`, `fastjsonschema`) run under `-I -W error` with a
+      dependencies (`yaml`, `fastjsonschema`) or the pinned first-party native
+      contract (`models_lang_decisions`) run under `-I -W error` with a
       `sys.meta_path` import guard that allows only stdlib, repo-local modules,
-      and approved policy deps (`yaml`, `_yaml`, `fastjsonschema`), rejecting
+      and these explicitly approved dependencies, rejecting
       unapproved third-party packages such as `pytest`.
     """
     module_name = _test_module_name(test_rel_path)

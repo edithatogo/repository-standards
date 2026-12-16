@@ -431,6 +431,41 @@ class PreflightExecutionAndFailClosedTests(unittest.TestCase):
         self.assertEqual(mixed_res["status"], "fail")
         self.assertIn("ModuleNotFoundError", str(mixed_res["detail"]))
 
+    def test_native_contract_dependency_uses_guard_and_blocks_unapproved_imports(self) -> None:
+        root, _ = self._make_repo()
+        _write_file(
+            root,
+            "scripts/native_helper.py",
+            "from models_lang_decisions.contract import request_bytes\n",
+        )
+        _write_file(
+            root,
+            "tests/test_native_contract.py",
+            (
+                "import unittest\n"
+                "from native_helper import request_bytes\n"
+                "class NativeContractTests(unittest.TestCase):\n"
+                "    def test_order(self):\n"
+                "        self.assertEqual(request_bytes({'z': 1, 'a': 2}), b'{\"z\":1,\"a\":2}')\n"
+            ),
+        )
+        _write_file(
+            root,
+            "tests/test_native_plus_pytest.py",
+            "import native_helper\nimport pytest\n",
+        )
+        self.assertEqual(
+            preflight.detect_approved_policy_deps(root, "tests/test_native_contract.py"),
+            ["models_lang_decisions"],
+        )
+        result = preflight.run_isolated_stdlib_test(root, "tests/test_native_contract.py")
+        self.assertEqual(result["isolation_mode"], "policy_guarded")
+        self.assertEqual(result["status"], "pass", result)
+        self.assertEqual(result["tests_run"], 1)
+        mixed = preflight.run_isolated_stdlib_test(root, "tests/test_native_plus_pytest.py")
+        self.assertEqual(mixed["status"], "fail")
+        self.assertIn("Blocked unapproved third-party import", str(mixed["detail"]))
+
     def test_blob_pin_integrity_fails_closed_on_hash_drift(self) -> None:
         root, _ = self._make_repo()
         pinned_bytes = b"print('pinned')\n"

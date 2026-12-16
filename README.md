@@ -315,11 +315,16 @@ python3.15 -m venv .venv
 PYYAML_FORCE_LIBYAML=0 .venv/bin/python -m pip install --disable-pip-version-check \
   --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
   -r tooling/community-bootstrap-requirements.txt
+.venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation \
+  'models-lang-decisions @ git+https://github.com/edithatogo/models_lang.git@ae72bcc2c39e2ea91319af5b11e29d69547ec987'
 ```
 
 The parser is built from a hash-verified source distribution with its native
 extension disabled; its build tools are pinned separately. It changes policy
 tooling only. Consumer language/runtime pins remain repository-owned.
+The last command installs the reviewed first-party, standard-library-only native
+decision contract from its immutable source revision. It adds no model runtime
+or model assets; the existing wheel/source dependency pins remain unchanged.
 
 Run the one-command policy test suite from the repository root:
 
