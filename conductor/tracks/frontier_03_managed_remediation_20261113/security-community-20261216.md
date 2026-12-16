@@ -40,10 +40,12 @@ dependency exceptions and independent agent-skill qualification.
   or privileged execution of issue/PR code, and retain aggregate-only artifacts.
 - [x] Add native Renovate cooldown presets for applicable routine package
   updates, preserving prompt vulnerability fixes and reviewed skill updates.
-- [ ] Pass independent review, the complete native policy gate, schema checks,
+- [x] Pass independent review, the complete native policy gate, schema checks,
   exact-head hosted checks and receiving-main verification.
-- [ ] Observe the hosted security mode with its real credential and record each
+- [x] Observe the hosted security mode with its real credential and record each
   endpoint's actual completeness. Unavailable permissions remain an explicit gate.
+- [ ] Resolve the unavailable Dependabot and secret-scanning API observations
+  before enabling `SECURITY_ALERT_OBSERVATION_ENABLED` for recurring observation.
 - [ ] Qualify actual agent runtime, private durable coordinator, existing writer
   and per-consumer receiving contracts before unattended security repair/closure.
 
@@ -71,8 +73,9 @@ policy suite ran 2,872 tests with 68 optional scanner tests skipped. Three socke
 tests are blocked by this executor's Unix-socket permission restriction. An
 older workflow-wide credential assertion was updated to preserve inherited and
 per-job protections while admitting only the new read-only security job; all
-10 focused automation/boundary tests pass. Hosted full-suite qualification
-remains required. Independent review corrected historical
+10 focused automation/boundary tests pass. Hosted full-suite qualification at
+`093c29aaf06948d5687cb5a79226819a50a9bd44` then passed all 2,872 tests, with zero
+failures/errors and the same 68 optional skips. Independent review corrected historical
 CodeQL evidence and default-branch drift; the revised source passed re-review.
 
 The shared default was received through
@@ -90,6 +93,36 @@ succeeded, while its issue #16 aggregate reported two credential-visible owned
 repositories and an unknown unobservable total. That proves an operational
 reader, not full-estate access or an unattended writer. The successful public
 observer run 49757255500 likewise proves observation, not autonomous repairs.
+
+## Receiving observations, 16 December 2026
+
+[Central PR #517](https://github.com/edithatogo/repository-standards/pull/517)
+merged as `fa66ebd53c18d3272e21f7f3481c1dafac09d3d3` after 25 successful checks,
+five deliberately skipped checks and a clean Codex review. Its receiving tree
+`c023a4eba2aeee8dff819d090cd636013f4c4571` matches the reviewed candidate exactly.
+The signed-in native settings page showed dependency graph, Dependabot alerts,
+malware alerts, security updates, CodeQL default setup, Secret Protection and
+push protection enabled for this central repository. This is a central settings
+observation, not an estate-wide coverage claim.
+
+The manual `security_observe`
+[run 49764072712](https://github.com/edithatogo/repository-standards/actions/runs/49764072712)
+read all 47 default-branch code-scanning records and counted one open alert.
+Dependabot and secret-scanning observations were unavailable, with unknown open
+counts. The aggregate artifact contains no alert records or secret values; all
+other workflow jobs were skipped. The reader returned exit 2 and recurring
+observation remains unenabled. The follow-up diagnostic preserves only bounded
+native HTTP status codes to distinguish API refusals from other failures; it
+does not infer permissions from an ambiguous status or change credentials.
+
+The receiving native transaction
+[run 49763812248](https://github.com/edithatogo/repository-standards/actions/runs/49763812248)
+again encountered the existing F03 #24 `repeat_apply_rejected` qualification
+hold. Creation, atomic application, source binding and cleanup passed, but an
+untyped provider refusal did not prove the required stale-OID rejection.
+Independent inspection confirmed the new GET-only Link option does not affect
+that unchanged GraphQL mutation path. Preserve the existing writer hold and
+the stricter native rejection predicate; this is not a qualified writer receipt.
 
 The existing disabled issue execution/closure and shadow-review policy are not
 changed by this increment. Permission, provider, credential and runtime gaps
