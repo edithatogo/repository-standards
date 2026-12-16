@@ -54,7 +54,7 @@ new writer or autonomous merge authority is granted. Existing gates prevail.
 
 ## Development and validation
 
-Install the hash-verified policy tooling using the Python 3.15.2 commands in
+Install the hash-verified policy tooling using the Python 3.15.3 commands in
 [README.md](README.md#installation-and-development). From the repository root run:
 
 ```sh

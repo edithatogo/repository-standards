@@ -96,7 +96,7 @@ class Provider(github_fixtures.NativeProvider):
 class CoordinatorTests(unittest.TestCase):
     def setUp(self):
         self.native = native_fixtures.CycleTests()
-        with patch.object(tempfile, "tempdir", "/tmp"):
+        with patch.object(tempfile, "tempdir", str(Path("/tmp").resolve(strict=True))):
             self.native.setUp()
         self.addCleanup(self.native.doCleanups)
         self.directory, self.candidate = self.native.directory, self.native.root

@@ -232,6 +232,21 @@ def _stop_group(process):
             os.killpg(process.pid, sig)
         except ProcessLookupError:
             pass
+        except PermissionError:
+            # macOS can report EPERM for a zombie leader before SIGTERM or
+            # a dying descendant during escalation. Never retry a signal.
+            if sig == signal.SIGTERM:
+                if process.returncode is not None or process.poll() is None:
+                    raise
+            elif process.returncode is None:
+                raise
+            time.sleep(0.05)
+            try:
+                os.killpg(process.pid, 0)
+            except ProcessLookupError:
+                break
+            else:
+                raise
         if sig == signal.SIGTERM:
             try:
                 process.wait(timeout=0.2)

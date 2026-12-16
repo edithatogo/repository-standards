@@ -3,14 +3,15 @@
 import json
 import os
 from pathlib import Path
+import signal
 import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 
 from conductor_cycle_runtime import (
-    CodexAdapter, RESULT_SCHEMA, run_check, validate_result,
+    CodexAdapter, RESULT_SCHEMA, _stop_group, run_check, validate_result,
 )
 
 
@@ -328,6 +329,41 @@ class ConductorCycleRuntimeTests(unittest.TestCase):
         self.assertEqual(len(ok['output_sha256']), 64)
         self.assertEqual(failed['status'], 'failed')
         self.assertEqual(failed['returncode'], 7)
+
+    def test_exited_leader_is_reaped_before_confirming_group_absence(self):
+        process = Mock(pid=123, returncode=None)
+        process.poll.return_value = 0
+        with patch('conductor_cycle_runtime.os.killpg',
+                   side_effect=[PermissionError, ProcessLookupError]) as send:
+            _stop_group(process)
+        process.poll.assert_called_once_with()
+        self.assertEqual(send.call_args_list, [call(123, signal.SIGTERM), call(123, 0)])
+
+    def test_initial_denial_requires_exit_and_verified_group_absence(self):
+        for exit_code, signals in ((None, [PermissionError]), (0, [PermissionError, None]),
+                                   (0, [PermissionError, PermissionError])):
+            process = Mock(pid=123, returncode=None)
+            process.poll.return_value = exit_code
+            with self.subTest(exit_code=exit_code, signals=signals), self.assertRaises(PermissionError):
+                with patch('conductor_cycle_runtime.os.killpg', side_effect=signals):
+                    _stop_group(process)
+
+    def test_reaped_group_can_disappear_during_escalation(self):
+        process = Mock(pid=123, returncode=0)
+        with patch('conductor_cycle_runtime.os.killpg',
+                   side_effect=[None, PermissionError, ProcessLookupError]) as send:
+            _stop_group(process)
+        self.assertEqual(send.call_args_list, [
+            call(123, signal.SIGTERM), call(123, signal.SIGKILL), call(123, 0)])
+        process.wait.assert_called_with(timeout=2)
+
+    def test_permission_failure_is_preserved_for_surviving_or_unverified_groups(self):
+        for signals, status in (([PermissionError], 0), ([None, PermissionError], None),
+                                ([None, PermissionError, None], 0),
+                                ([None, PermissionError, PermissionError], 0)):
+            with self.subTest(signals=signals, status=status), self.assertRaises(PermissionError):
+                with patch('conductor_cycle_runtime.os.killpg', side_effect=signals):
+                    _stop_group(Mock(pid=123, returncode=status))
 
     def test_timeout_and_normal_exit_both_stop_owned_descendants(self):
         for parent_wait in (True, False):

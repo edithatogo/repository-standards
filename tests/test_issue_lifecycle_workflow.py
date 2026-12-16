@@ -19,7 +19,7 @@ class IssueWorkflowTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(dir='/tmp')
         self.addCleanup(self.temporary.cleanup)
-        self.base = Path(self.temporary.name)
+        self.base = Path(self.temporary.name).resolve(strict=True)
         self.workspace = self.base / 'actions-workspace'
         self.workspace.mkdir()
         self.tooling = self.workspace / '.issue-tooling'
@@ -467,7 +467,7 @@ class IssueWorkflowTests(unittest.TestCase):
 
     def test_main_uses_documented_python_and_failure_exit(self):
         output = io.StringIO()
-        with patch.object(workflow.sys, 'version_info', (3, 15, 3)), patch.object(workflow, 'run') as run:
+        with patch.object(workflow.sys, 'version_info', (3, 15, 2)), patch.object(workflow, 'run') as run:
             with redirect_stdout(output):
                 status = workflow.main()
         run.assert_not_called()

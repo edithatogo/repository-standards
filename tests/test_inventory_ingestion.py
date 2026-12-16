@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+import tempfile
 import sqlite3
 import unittest
 from unittest.mock import patch
@@ -204,6 +206,20 @@ class InventoryIngestionTests(unittest.TestCase):
         self.assertEqual(result['local_recovery'], {'reopen_verified': True,
                          'backup_restore_verified': True, 'snapshots': 1, 'scope': 'ephemeral_runner'})
         self.assertFalse(result['production_persistence_verified'])
+
+    def test_canary_handles_aliased_system_temp_root(self):
+        provider = Provider(sample())
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            target = root / 'private'
+            target.mkdir(mode=0o700)
+            alias = root / 'alias'
+            alias.symlink_to(target, target_is_directory=True)
+            with patch.object(tempfile, 'tempdir', str(alias)):
+                result = canary(provider.get, provider.download, repository=REPO, repository_id=7,
+                                workflow_id=22, start=START, end=END, producer_pins=PINS)
+            self.assertTrue(result['local_recovery']['backup_restore_verified'])
+            self.assertEqual(list(target.iterdir()), [])
 
     def test_recovery_failure_keeps_committed_ingestion_accounting(self):
         provider = Provider(sample())

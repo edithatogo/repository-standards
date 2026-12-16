@@ -131,7 +131,7 @@ def canary(get, download, *, ingester=ingest, **context):
     from inventory_private_store import StoreError, backup_store, open_store, restore_store
 
     with tempfile.TemporaryDirectory(prefix='inventory-canary-') as temporary:
-        root = Path(temporary)
+        root = Path(temporary).resolve(strict=True)
         live, backups, restored = (root / name for name in ('live', 'backups', 'restored'))
         for directory in (live, backups, restored):
             directory.mkdir(mode=0o700)
