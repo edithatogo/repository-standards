@@ -18,6 +18,7 @@ import yaml
 
 import conductor_cycle_workflow as workflow_runner
 from conductor_cycle_workflow import prepare
+from prepare_ci_python import VERSION as QUALIFIED_PYTHON
 
 
 class CycleWorkflowTests(unittest.TestCase):
@@ -131,7 +132,7 @@ class CycleWorkflowTests(unittest.TestCase):
     def invoke(self, args, env=None):
         output = io.StringIO()
         with mock.patch.dict(workflow_runner.os.environ, env or self.env, clear=True), \
-                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 3)), \
+                mock.patch.object(workflow_runner.sys, 'version_info', QUALIFIED_PYTHON), \
                 redirect_stdout(output):
             status = workflow_runner.main(args)
         return status, json.loads(output.getvalue())
@@ -299,7 +300,7 @@ class CycleWorkflowTests(unittest.TestCase):
         env = {**self.env, 'GITHUB_OUTPUT': str(output), 'GITHUB_STEP_SUMMARY': str(summary)}
         command = ['python3.15', 'conductor_cycle.py', 'run', '--execute']
         with mock.patch.dict(workflow_runner.os.environ, env, clear=True), \
-                mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 3)), \
+                mock.patch.object(workflow_runner.sys, 'version_info', QUALIFIED_PYTHON), \
                 mock.patch.object(workflow_runner, 'prepare', return_value=(command, self.state)), \
                 mock.patch.object(workflow_runner.os, 'execv', side_effect=ReplacedProcess) as execute, \
                 self.assertRaises(ReplacedProcess):
@@ -310,13 +311,15 @@ class CycleWorkflowTests(unittest.TestCase):
         self.assertNotIn(str(self.consumer), summary.read_text())
 
     def test_unqualified_python_has_a_specific_failure(self):
-        output = io.StringIO()
-        with mock.patch.object(workflow_runner.sys, 'version_info', (3, 15, 2)), \
-                mock.patch.dict(workflow_runner.os.environ, self.env, clear=True), \
-                redirect_stdout(output):
-            status = workflow_runner.main(['--settings-only'])
-        self.assertEqual(status, 2)
-        self.assertEqual(json.loads(output.getvalue())['reason'], 'qualified_python_required')
+        for version in ((3, 12, 0), (3, 15, 2)):
+            with self.subTest(version=version):
+                output = io.StringIO()
+                with mock.patch.object(workflow_runner.sys, 'version_info', version), \
+                        mock.patch.dict(workflow_runner.os.environ, self.env, clear=True), \
+                        redirect_stdout(output):
+                    status = workflow_runner.main(['--settings-only'])
+                self.assertEqual(status, 2)
+                self.assertEqual(json.loads(output.getvalue())['reason'], 'qualified_python_required')
 
     def test_example_validates_and_contract_rejects_missing_checks(self):
         root = Path(__file__).resolve().parents[1]
@@ -372,10 +375,12 @@ class CycleWorkflowTests(unittest.TestCase):
         workflow = yaml.safe_load((root / '.github/workflows/reusable-conductor-cycle.yml').read_text())
         configuration = workflow['jobs']['configuration']
         self.assertEqual(configuration['runs-on'], 'ubuntu-24.04')
+        setup_python = next(step for step in configuration['steps']
+                            if step.get('uses', '').startswith('actions/setup-python@'))
+        self.assertEqual(setup_python['with']['python-version'],
+                         '.'.join(map(str, QUALIFIED_PYTHON)))
         self.assertNotIn('if', configuration)
         self.assertEqual(configuration['outputs']['settings_ready'], '${{ steps.preflight.outputs.settings_ready }}')
-        setup = next(step for step in configuration['steps'] if step.get('uses', '').startswith('actions/setup-python@'))
-        self.assertEqual(setup['with']['python-version'], '3.15.3')
         self.assertIn('--settings-only', configuration['steps'][-1]['run'])
         env = configuration['steps'][-1]['env']
         self.assertFalse({'CONDUCTOR_CHECKOUT_ROOT', 'CONDUCTOR_STATE_ROOT'} & set(env))
