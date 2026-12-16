@@ -25,8 +25,8 @@
 
 - [x] Run focused behavioral checks and the qualified complete policy suite.
 - [x] Obtain independent read-only review and apply material findings.
-- [~] Publish the coherent candidate and observe hosted checks for its head.
-- [ ] Verify receipt on main and record the actual evidence and limitations.
+- [x] Publish the coherent candidate and observe hosted checks for its head.
+- [x] Verify receipt on main and record the actual evidence and limitations.
 
 ## Phase 5: Operational qualification
 

@@ -10,8 +10,8 @@
 
 - [~] **Bounded implementation, independent review and repair by phase or track** —
   [Track](tracks/conductor_cycle_20261216/index.md). Reuses existing work-package
-  ownership and the pinned Conductor protocols. Source, hosted reception and
-  actual model/consumer execution are separate acceptance steps.
+  ownership and the pinned Conductor protocols. Source and hosted reception
+  passed in #505; actual model and consumer-runner qualification remain open.
 
 ## Frontier control-plane programme (13 November 2026)
 
