@@ -25,9 +25,13 @@
   "estate_rollout_verified": false,
   "candidate_integrity_followup": {
     "record": "qualification.md#candidate-integrity-follow-up",
-    "stage": "source_reviewed_hosted_reception_pending",
+    "stage": "source_received_operational_pending",
     "source_sha256": "ea958078b8f10370467afaedd24894368c319f3d8fa2691330aaf6fe64293e48",
     "focused_tests_passed": 54,
-    "received_on_main": false
+    "received_on_main": true,
+    "delivery_pull_request": "https://github.com/edithatogo/repository-standards/pull/509",
+    "qualified_source_head": "5430262600d5be3aa136b7486ec4585ca28c5233",
+    "hosted_checks_verified": true,
+    "receiving_commit": "6f9e1c4c858e3dda049955b778fbf10198134b77"
   }
 }

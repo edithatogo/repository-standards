@@ -214,3 +214,31 @@ This repair establishes candidate source consistency within a qualified
 runner. It does not establish an operating-system sandbox, model admission,
 consumer deployment, or automatic issue-to-phase claim and receipt binding.
 The operational tasks in Phase 5 remain open.
+
+
+### Candidate-integrity reception
+
+[PR #509](https://github.com/edithatogo/repository-standards/pull/509) received
+candidate `5430262600d5be3aa136b7486ec4585ca28c5233` at main
+`6f9e1c4c858e3dda049955b778fbf10198134b77`. Both have tree
+`d2708e90b0a12b1478a1136cbd7a185ab4966267`. All ten reported candidate
+checks passed; Codex review completed against that exact head with no findings.
+The [hosted policy gate](https://github.com/edithatogo/repository-standards/actions/runs/49734176726/job/153207148281)
+passed all 236 modules and 2,754 tests, with zero failures/errors, 68 skips and
+no crashes/timeouts. It includes the socket cases unavailable locally.
+
+The final canonical local gate on the same source also exercised 2,754 tests;
+only the three independently reproduced socket limitations remained. Its JSON
+receipt SHA-256 is
+`a778801f0ff5e846ab502b81edcde47ba89f6631935caf41930dfbdfe0924a8c`.
+All seven receiving push workflows passed, including
+[Conductor](https://github.com/edithatogo/repository-standards/actions/runs/49734625542),
+[privacy](https://github.com/edithatogo/repository-standards/actions/runs/49734625511)
+and [starter verification](https://github.com/edithatogo/repository-standards/actions/runs/49734625532).
+[Receiving CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/49734624058),
+inventory and conflict reconciliation also passed. A fresh native branch
+inventory confirmed automatic deletion of the merged candidate branch.
+
+This checkpoint supersedes the preceding pre-reception observation and completes
+the candidate-integrity source task. Phase 5 and automatic issue-to-phase
+claim/receipt binding retain their actual operational acceptance requirements.
