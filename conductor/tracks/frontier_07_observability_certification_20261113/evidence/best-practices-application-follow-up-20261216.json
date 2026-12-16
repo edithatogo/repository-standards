@@ -1817,7 +1817,7 @@
     {
       "path": "tooling/npm-cli/backport-manifest.json",
       "bytes": 15733,
-      "sha256": "d2bfd28503e96b63c211b133eb562c706715f16cf88561c6fef769b35878dd29"
+      "sha256": "94636e8e386459153a91bf5618fb784888dfa892bd46cc62d38161b06abb7562"
     }
   ],
   "validation": {
@@ -1886,7 +1886,7 @@
         "earlier_development_tree": "Existing all-file snapshot limit correctly rejected the working checkout containing its large private virtual environment before the new blob-read stage. No limit was changed."
       }
     },
-    "source_quality_sha256": "b0310f8b62a73db80c15472e794e5632de8e82ab5d51532c1283210a011f3fbe",
+    "source_quality_sha256": "9738a03421773685fb22c874f88977c19a45b5e035057b60cacf104302aec9dc",
     "current_local_policy": {
       "source_checkpoint": "fb6259e29b74848701ac4de5fcc7ef72a3a09bb2",
       "tests": 2885,

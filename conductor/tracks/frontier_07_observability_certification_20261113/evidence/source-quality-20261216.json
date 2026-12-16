@@ -102,7 +102,7 @@
   "check_definition_sha256": {
     ".github/workflows/source-quality.yml": "5af7d7e9a61d4a48a600b2ce894dbec916ea2c23912429e848c7e473cbad4cb6",
     ".github/workflows/python-quality.yml": "9128bae5c1d366608e57dc4d4e1ddaf5ce62b4f65b67b4503fd3c1b7dc0670be",
-    "tooling/npm-cli/backport-manifest.json": "d2bfd28503e96b63c211b133eb562c706715f16cf88561c6fef769b35878dd29",
+    "tooling/npm-cli/backport-manifest.json": "94636e8e386459153a91bf5618fb784888dfa892bd46cc62d38161b06abb7562",
     "security/offline-ai/provision/sources.json": "d945d49f3e763d56d88c1b749227e1417aba6febfad41cb57b413af299833385",
     ".github/workflows/npm-tooling-security.yml": "e7aee8e42172d29b78c70aa05a3e202e52f439471a62871dbc3b508e34ab8419"
   },
@@ -175,7 +175,8 @@
     "backport_manifest_refresh": {
       "changed_json_paths": [
         "evidence_files.test_backport_monitor.py",
-        "evidence_files.verify_npm_cli.py"
+        "evidence_files.verify_npm_cli.py",
+        "evidence_files.README.md"
       ],
       "all_other_values_identical": true,
       "archive_patch_and_advisory_identities_unchanged": true
@@ -258,7 +259,14 @@
       },
       "independent_review": "No blocker in verifier/README changes; completion metadata assertion verified against pinned Arborist order.",
       "retention": "Pinned read-only workflow now uploads the JSON command/observation receipt for 14 days even after failure.",
-      "receiving": "Fresh hosted qualification is required on the updated candidate."
+      "receiving": "Fresh hosted qualification is required on the updated candidate.",
+      "packaging_follow_up": {
+        "failed_head": "28e6ae61c612490cc3e489ec34ca6346af0781d8",
+        "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/49777426978/job/153351575996",
+        "cause": "The changed README retained its earlier digest in the current npm evidence manifest; preinstallation verification correctly rejected it.",
+        "repair": "Refresh only evidence_files.README.md to the current reviewed bytes. All other 39 manifest bindings already match.",
+        "current_distribution_inputs_verified": 41
+      }
     }
   },
   "publication_gate": {
