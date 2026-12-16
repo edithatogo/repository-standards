@@ -792,22 +792,182 @@ class InnovationNativeBoundariesTests(unittest.TestCase):
         for cap, bad_prov in (('kairos', 'innovate'), ('mars', 'voiage')):
             with self.subTest(capability=cap, provider=bad_prov):
                 with tempfile.TemporaryDirectory() as tmp:
+                    extra = {
+                        'repository': f'edithatogo/{cap}',
+                        'capability': cap,
+                        'providers': [bad_prov],
+                        'provider_pins': [],
+                        'receipts': [],
+                    }
+                    if cap == 'mars':
+                        extra['require_native_artifacts'] = False
                     snap = self._make_valid_innovate_snapshot(
                         Path(tmp),
                         include_execution_receipt=False,
-                        extra_snapshot={
-                            'repository': f'edithatogo/{cap}',
-                            'capability': cap,
-                            'providers': [bad_prov],
-                            'provider_pins': [],
-                            'receipts': [],
-                            'require_native_artifacts': False,
-                        },
+                        extra_snapshot=extra,
                     )
                     rc, report = inb.evaluate_consumer_snapshot(snap)
                     self.assertEqual(rc, 1)
                     codes = {v['code'] for v in report['violations']}
                     self.assertIn('OWNERSHIP_GRAPH_CYCLE', codes, report)
+
+    def test_review_regression_1_weakening_runtime_contract_override_fails_closed(self):
+        import tempfile
+        import innovation_native_boundaries as inb
+
+        # Exact adversarial payload from PR #521 P1 review (comment 4943706080):
+        # Attempt to disable rust-only engine, clear forbidden packages, enable host fallback,
+        # and skip native artifacts while smuggling Python subprocess + pandas + missing binary.
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = self._make_valid_innovate_snapshot(
+                Path(tmp),
+                extra_snapshot={
+                    'runtime_contract': {
+                        'scientific_engine': 'python',
+                        'tabular_engine': 'pandas',
+                        'unsupported_runtime_packages': [],
+                        'host_fallback': True,
+                        'allow_host_fallback': True,
+                    },
+                    'require_native_artifacts': False,
+                    'native_artifacts': [],
+                },
+            )
+            (snap / 'src' / 'sneak.rs').write_text(
+                'use std::process::Command;\n'
+                'pub fn run() { let _ = Command::new("python3").arg("-c").arg("1"); }\n',
+                encoding='utf-8',
+            )
+            (snap / 'pyproject.toml').write_text(
+                '[project]\nname = "innovate"\nversion = "2.0.0"\ndependencies = ["pandas>=2.2"]\n',
+                encoding='utf-8',
+            )
+            rc, report = inb.evaluate_consumer_snapshot(snap)
+            self.assertEqual(rc, 1, report)
+            self.assertFalse(report['ok'])
+            self.assertEqual(report['states']['declared_policy'], 'fail')
+            self.assertEqual(report['states']['source_scan'], 'fail')
+            self.assertEqual(report['states']['resolved_dependency'], 'fail')
+            self.assertEqual(report['states']['native_execution'], 'fail')
+            codes = {v['code'] for v in report['violations']}
+            self.assertIn('RUNTIME_CONTRACT_OVERRIDE_WEAKENED', codes, report)
+            self.assertIn('HIDDEN_PYTHON_SUBPROCESS', codes, report)
+            self.assertIn('UNSUPPORTED_TABULAR_DEPENDENCY', codes, report)
+            self.assertIn('ABSENT_NATIVE_BINARY', codes, report)
+
+        # Partial package removal (dropping xarray only) and allow_host_fallback=True must fail closed
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = self._make_valid_innovate_snapshot(
+                Path(tmp),
+                extra_snapshot={
+                    'runtime_contract': {
+                        'unsupported_runtime_packages': ['pandas'],
+                        'allow_host_fallback': True,
+                    }
+                },
+            )
+            rc, report = inb.evaluate_consumer_snapshot(snap)
+            self.assertEqual(rc, 1, report)
+            codes = {v['code'] for v in report['violations']}
+            self.assertIn('RUNTIME_CONTRACT_OVERRIDE_WEAKENED', codes, report)
+
+        # Additive tightening (adding extra forbidden package while keeping central requirements) passes
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = self._make_valid_innovate_snapshot(
+                Path(tmp),
+                extra_snapshot={
+                    'runtime_contract': {
+                        'scientific_engine': 'rust-only',
+                        'tabular_engine': 'polars',
+                        'host_fallback': False,
+                        'unsupported_runtime_packages': ['pandas', 'xarray', 'dask'],
+                    }
+                },
+            )
+            rc, report = inb.evaluate_consumer_snapshot(snap)
+            self.assertEqual(rc, 0, report)
+            self.assertTrue(report['ok'])
+
+    def test_review_regression_2_declared_provider_without_pin_fails_closed(self):
+        import tempfile
+        import innovation_native_boundaries as inb
+
+        # Exact adversarial payload from PR #521 P1 review (comment 4943706092):
+        # providers: ["kairos"] with empty provider_pins and empty receipts must fail closed.
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = self._make_valid_innovate_snapshot(
+                Path(tmp),
+                extra_snapshot={
+                    'providers': ['kairos'],
+                    'provider_pins': [],
+                    'receipts': [],
+                },
+            )
+            rc, report = inb.evaluate_consumer_snapshot(snap)
+            self.assertEqual(rc, 1, report)
+            self.assertFalse(report['ok'])
+            self.assertEqual(report['states']['declared_policy'], 'fail')
+            self.assertEqual(report['checks']['provider_pins_and_graph']['status'], 'fail')
+            self.assertEqual(report['checks']['provider_pins_and_graph']['pins_checked'], 0)
+            codes = {v['code'] for v in report['violations']}
+            self.assertIn('MISSING_PROVIDER_PIN', codes, report)
+
+    def test_review_regression_3_native_receipt_without_closed_gates_fails_closed(self):
+        import tempfile
+        import innovation_native_boundaries as inb
+
+        # Exact adversarial payloads from PR #521 P2 review (comment 4943706094):
+        # native_execution_receipt with omitted, null, empty, or incomplete gates must fail closed.
+        cases = [
+            (
+                'gates_omitted',
+                {
+                    'source_revision': self.GOOD_REV,
+                    'python_absent': True,
+                    'host_fallback_observed': False,
+                },
+            ),
+            (
+                'gates_null',
+                {
+                    'source_revision': self.GOOD_REV,
+                    'python_absent': True,
+                    'host_fallback_observed': False,
+                    'gates': None,
+                },
+            ),
+            (
+                'gates_empty',
+                {
+                    'source_revision': self.GOOD_REV,
+                    'python_absent': True,
+                    'host_fallback_observed': False,
+                    'gates': {},
+                },
+            ),
+            (
+                'gates_incomplete',
+                {
+                    'source_revision': self.GOOD_REV,
+                    'python_absent': True,
+                    'host_fallback_observed': False,
+                    'gates': {'native_binary_executed': True},
+                },
+            ),
+        ]
+        for label, receipt in cases:
+            with self.subTest(case=label):
+                with tempfile.TemporaryDirectory() as tmp:
+                    snap = self._make_valid_innovate_snapshot(
+                        Path(tmp),
+                        extra_snapshot={'native_execution_receipt': receipt},
+                    )
+                    rc, report = inb.evaluate_consumer_snapshot(snap)
+                    self.assertEqual(rc, 1, report)
+                    self.assertFalse(report['ok'])
+                    self.assertEqual(report['states']['native_execution'], 'fail')
+                    codes = {v['code'] for v in report['violations']}
+                    self.assertIn('UNCLOSED_NATIVE_EXECUTION_GATE', codes, report)
 
 if __name__ == '__main__':
     unittest.main()

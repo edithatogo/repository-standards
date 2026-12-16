@@ -977,11 +977,24 @@ def _check_native_binary_artifacts(
     check_name = "native_binary_artifacts"
     violations: list[dict[str, Any]] = []
 
-    require_native = runtime_contract.get("scientific_engine") == "rust-only"
+    central_requires_native = runtime_contract.get("scientific_engine") == "rust-only"
+    require_native = central_requires_native
     if "require_native_artifacts" in snapshot:
-        require_native = require_bool(
+        requested_native = require_bool(
             snapshot["require_native_artifacts"], "require_native_artifacts"
         )
+        if central_requires_native and not requested_native:
+            violations.append(
+                _violation(
+                    "RUNTIME_CONTRACT_OVERRIDE_WEAKENED",
+                    check_name,
+                    "Consumer snapshot cannot disable require_native_artifacts when central policy requires rust-only execution.",
+                    detail={"field": "require_native_artifacts"},
+                )
+            )
+            require_native = True
+        else:
+            require_native = requested_native
 
     if not require_native:
         return (
@@ -1130,7 +1143,15 @@ def _check_native_binary_artifacts(
                 )
             )
         gates = receipt.get("gates")
-        if gates is not None:
+        if not isinstance(gates, Mapping) or not gates:
+            violations.append(
+                _violation(
+                    "UNCLOSED_NATIVE_EXECUTION_GATE",
+                    check_name,
+                    "Native execution receipt must include a non-empty gates mapping closing native_binary_executed and no_host_fallback.",
+                )
+            )
+        else:
             try:
                 assert_closed_gate_prerequisites(
                     gates,
@@ -1333,6 +1354,7 @@ def _check_provider_pins_and_graph(
         raise PolicyValidationError("provider_pins: expected_list")
 
     pins_checked = 0
+    pinned_providers: set[str] = set()
     for idx, pin_entry in enumerate(raw_pins):
         if not isinstance(pin_entry, Mapping):
             raise PolicyValidationError(f"provider_pins[{idx}]: expected_object")
@@ -1341,6 +1363,7 @@ def _check_provider_pins_and_graph(
         )
         if provider not in declared_providers:
             declared_providers.append(provider)
+        pinned_providers.add(provider)
         pins_checked += 1
 
         if "ref" in pin_entry and pin_entry["ref"] is not None:
@@ -1440,6 +1463,7 @@ def _check_provider_pins_and_graph(
             if cap_for_repo is None:
                 continue
             pins_checked += 1
+            pinned_providers.add(cap_for_repo)
             if cap_for_repo not in declared_providers:
                 declared_providers.append(cap_for_repo)
             rev_m = re.search(r'rev\s*=\s*"([^"]+)"', body)
@@ -1542,6 +1566,18 @@ def _check_provider_pins_and_graph(
                         },
                     )
                 )
+
+    # Reconcile every declared provider against validated revision pin evidence
+    for prov in declared_providers:
+        if prov not in pinned_providers:
+            violations.append(
+                _violation(
+                    "MISSING_PROVIDER_PIN",
+                    check_name,
+                    f"Declared provider '{prov}' lacks revision pin evidence in provider_pins or Cargo.toml.",
+                    detail={"consumer": capability, "provider": prov},
+                )
+            )
 
     # Merge consumer edges into directed ownership graph and check constraints
     graph_edges_checked = 0
@@ -1809,29 +1845,105 @@ def evaluate_consumer_snapshot(
         policy_contracts = policy.get("runtime_contracts", {})
         if not isinstance(policy_contracts, Mapping):
             raise PolicyValidationError("policy.runtime_contracts: expected_mapping")
-        runtime_contract: dict[str, Any] = dict(policy_contracts.get(capability, {}))
+        central_contract: Mapping[str, Any] = policy_contracts.get(capability, {})
+        if not isinstance(central_contract, Mapping):
+            raise PolicyValidationError(f"policy.runtime_contracts.{capability}: expected_mapping")
+        runtime_contract: dict[str, Any] = dict(central_contract)
+        policy_override_violations: list[dict[str, Any]] = []
+
         contract_override = snapshot.get("runtime_contract")
         if contract_override is not None:
             if not isinstance(contract_override, Mapping):
                 raise PolicyValidationError("runtime_contract: expected_mapping")
+
             for key in ("scientific_engine", "tabular_engine"):
-                if key in contract_override and contract_override[key] is not None:
-                    runtime_contract[key] = require_nonempty_str(
-                        contract_override[key], f"runtime_contract.{key}"
+                if key in contract_override:
+                    central_val = central_contract.get(key)
+                    raw_val = contract_override[key]
+                    if raw_val is None:
+                        if central_val is not None:
+                            policy_override_violations.append(
+                                _violation(
+                                    "RUNTIME_CONTRACT_OVERRIDE_WEAKENED",
+                                    "declared_policy",
+                                    f"Consumer runtime_contract cannot clear central requirement '{key}'.",
+                                    detail={"field": key, "central": central_val},
+                                )
+                            )
+                    else:
+                        override_val = require_nonempty_str(raw_val, f"runtime_contract.{key}")
+                        if central_val is not None and override_val != central_val:
+                            policy_override_violations.append(
+                                _violation(
+                                    "RUNTIME_CONTRACT_OVERRIDE_WEAKENED",
+                                    "declared_policy",
+                                    f"Consumer runtime_contract cannot override central '{key}' requirement.",
+                                    detail={
+                                        "field": key,
+                                        "central": central_val,
+                                        "override": override_val,
+                                    },
+                                )
+                            )
+                        elif central_val is None:
+                            runtime_contract[key] = override_val
+
+            for fb_key in ("host_fallback", "allow_host_fallback"):
+                if fb_key in contract_override:
+                    override_fb = require_bool(
+                        contract_override[fb_key], f"runtime_contract.{fb_key}"
                     )
-            if "host_fallback" in contract_override:
-                runtime_contract["host_fallback"] = require_bool(
-                    contract_override["host_fallback"], "runtime_contract.host_fallback"
-                )
+                    if central_contract.get("host_fallback") is False and override_fb is True:
+                        policy_override_violations.append(
+                            _violation(
+                                "RUNTIME_CONTRACT_OVERRIDE_WEAKENED",
+                                "declared_policy",
+                                f"Consumer runtime_contract cannot enable {fb_key} when central policy forbids host fallback.",
+                                detail={"field": fb_key, "central": False, "override": True},
+                            )
+                        )
+                    elif fb_key == "host_fallback" and central_contract.get("host_fallback") is None:
+                        runtime_contract["host_fallback"] = override_fb
+
             if "unsupported_runtime_packages" in contract_override:
                 raw_u = contract_override["unsupported_runtime_packages"]
                 if not isinstance(raw_u, list):
                     raise PolicyValidationError(
                         "runtime_contract.unsupported_runtime_packages: expected_list"
                     )
-                runtime_contract["unsupported_runtime_packages"] = list(raw_u)
+                override_pkgs = {
+                    _normalize_pkg_name(
+                        require_nonempty_str(
+                            p, f"runtime_contract.unsupported_runtime_packages[{i}]"
+                        )
+                    )
+                    for i, p in enumerate(raw_u)
+                }
+                central_raw_u = central_contract.get("unsupported_runtime_packages", [])
+                central_pkgs = {
+                    _normalize_pkg_name(p)
+                    for p in central_raw_u
+                    if isinstance(p, str) and p.strip()
+                }
+                removed_pkgs = sorted(central_pkgs - override_pkgs)
+                if removed_pkgs:
+                    policy_override_violations.append(
+                        _violation(
+                            "RUNTIME_CONTRACT_OVERRIDE_WEAKENED",
+                            "declared_policy",
+                            "Consumer runtime_contract cannot remove centrally forbidden runtime packages.",
+                            detail={
+                                "field": "unsupported_runtime_packages",
+                                "removed_packages": removed_pkgs,
+                            },
+                        )
+                    )
+                # Preserve all central forbidden packages while permitting additive tightening.
+                runtime_contract["unsupported_runtime_packages"] = sorted(
+                    central_pkgs | override_pkgs
+                )
 
-        all_violations: list[dict[str, Any]] = []
+        all_violations: list[dict[str, Any]] = list(policy_override_violations)
 
         src_state, src_summary, src_violations = _check_hidden_python_subprocess(
             snapshot_root, snapshot, runtime_contract
@@ -1870,7 +1982,7 @@ def evaluate_consumer_snapshot(
             )
         )
 
-        declared_policy_state = "fail" if graph_violations else "pass"
+        declared_policy_state = "fail" if (policy_override_violations or graph_violations) else "pass"
         base_report["states"] = {
             "declared_policy": declared_policy_state,
             "source_scan": src_state,
