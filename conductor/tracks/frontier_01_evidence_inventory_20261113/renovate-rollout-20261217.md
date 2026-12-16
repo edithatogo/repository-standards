@@ -149,7 +149,7 @@ Neither template has retired Dependabot.
 received `ab28475289e6da87bbb11e59e1e80fa57c47893b` at `22:31:36Z`;
 [Latex #12](https://github.com/edithatogo/template-solo-latex/pull/12) received
 `f1f9e9d0ddac0b01251cb23abd97f09b5889284c` at `22:31:39Z`.
-The exact candidate checks and required artifact inspection passed. Their
+The scoped native candidate checks and required artifact inspection passed. Their
 receiving trees match `e885e33e365c158591d2b92a708eb1d5a04dac74` and
 `1de2d0590c05657f0931c314d4f8a5719206290e`, respectively. Both retain
 the same Dependabot blob as the other templates. The unchanged observer

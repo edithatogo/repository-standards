@@ -25,3 +25,15 @@ tasks 03 and 08.
   and consumer qualifications in the rollout record.
 
 - [x] Bind the [Workbench signed release selection](workbench-signed-release-20261216.md) to 135 targets and the same 20 reviewed identities.
+
+- [x] Verify Workbench console recovery and narrow-screen changes against
+  the same 135 targets. The review covers source 7b13421c46a402ded1570d31690ffd999af7b99d
+  with normalized digest `e40640af8cde9c18ab57675a1e3aec44d69446a9f7198a49c3e8e1553924f2a3`.
+  The browser test's fixed status output moved from lines 219–222 to 243–246.
+  Its bytes and the other 19 reviewed locations are unchanged. The portal
+  reset removes the previous destination while checking the workspace.
+  The fictional error and reflow checks add no external destination.
+  Strict OpenGrep 2.0.0 reported zero blockers after the review.
+  Mismatches in source, targets and rules, incomplete, duplicate or new
+  results and scanner errors still block. Receiving and the consumer pin
+  are separate. Revert the binding with its consumer change if needed.

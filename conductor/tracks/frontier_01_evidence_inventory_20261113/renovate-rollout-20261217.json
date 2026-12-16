@@ -6672,11 +6672,25 @@
       "repair": "External consumer file references use qualified URLs; existing local-path/schema guards and whitespace checks remain unchanged.",
       "tested_head": "85cf2ce63087f219a08ead08e6c170d4f2938e3e",
       "scope": "Passed preceding revision; root will rerun applicable qualification on this receiving reconciliation."
+    },
+    "last_integrator_qualification": {
+      "head": "aa2bf16e7dbe984b91320abca723fc57cb7ffd01",
+      "focused_registry_tests": {
+        "passed": 8,
+        "failed": 0
+      },
+      "changed_only_preflight": {
+        "result": "pass",
+        "blob_pin_integrity": 17,
+        "conductor_coherence": 4,
+        "compile_and_diff": 4
+      },
+      "scope": "Preceding reviewed source; current exact-head follow-through is recorded in the PR and final checkpoint."
     }
   },
   "remaining_acceptance": [
     "Verify actual free account entitlement and installed repository selection against eligible scope.",
-    "Receive the four remaining consumer PR candidates through native gates. Typst/Rust post-receiving hook extraction is observed; keep their additional manual requests and any subsequent retirement separate.",
+    "Receive the two remaining consumer PR candidates through native gates. Typst/Rust post-receiving hook extraction is observed; keep their additional manual requests and any subsequent retirement separate.",
     "Resolve onboarding/config errors and manager gaps; retain explicit manual maintenance boundaries.",
     "Disposition each Dependabot PR, prove ordered retirement including absent configs, and verify continuity.",
     "Reconcile all eligible repositories without exposing private identities.",
