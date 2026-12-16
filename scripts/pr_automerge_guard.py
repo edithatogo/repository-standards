@@ -18,23 +18,28 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from pathlib import Path
 import re
 from typing import Any, Callable
-import urllib.error
-import urllib.parse
-import urllib.request
+
+from _github_api import (
+    ALLOWED_API_HOSTS,
+    DEFAULT_TIMEOUT_SECONDS,
+    GitHubAPIClient,
+    GitHubAPIError,
+    resolve_github_token,
+    strict_json_loads as _shared_strict_json_loads,
+    validate_api_url,
+)
 
 SCHEMA_VERSION = 1
 DEFAULT_API_URL = "https://api.github.com/graphql"
-ALLOWED_API_HOSTS = frozenset({"api.github.com"})
 DEFAULT_BASE_BRANCH = "main"
 REQUIRED_LABEL = "automerge"
 MERGE_METHOD = "SQUASH"
 CLEAN_MERGE_STATE = "CLEAN"
 CLEAN_STATUS_ERROR_MARKER = "pull request is in clean status"
-REQUEST_TIMEOUT_SECONDS = 30
+REQUEST_TIMEOUT_SECONDS = DEFAULT_TIMEOUT_SECONDS
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_PR_PAGES = 5
 
@@ -153,33 +158,7 @@ class GuardAPIError(RuntimeError):
 
 def strict_json_loads(raw: bytes | str) -> Any:
     """Parse JSON strictly, rejecting duplicate object keys and non-finite numbers."""
-    if isinstance(raw, bytes):
-        if len(raw) > MAX_RESPONSE_BYTES:
-            raise ValueError("response_too_large")
-        text = raw.decode("utf-8")
-    elif isinstance(raw, str):
-        if len(raw.encode("utf-8")) > MAX_RESPONSE_BYTES:
-            raise ValueError("response_too_large")
-        text = raw
-    else:
-        raise ValueError("invalid_json_input")
-
-    def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-        obj: dict[str, Any] = {}
-        for key, value in pairs:
-            if key in obj:
-                raise ValueError("duplicate_json_key")
-            obj[key] = value
-        return obj
-
-    def _reject_nonfinite(_token: str) -> Any:
-        raise ValueError("nonfinite_json_number")
-
-    return json.loads(
-        text,
-        object_pairs_hook=_no_duplicate_keys,
-        parse_constant=_reject_nonfinite,
-    )
+    return _shared_strict_json_loads(raw, max_bytes=MAX_RESPONSE_BYTES)
 
 
 def _is_clean_status_graphql_error(errors: Any) -> bool:
@@ -223,16 +202,37 @@ def parse_pr_number(raw: str | int | None) -> int | None:
 
 
 def _validate_api_url(api_url: str) -> str:
-    parsed = urllib.parse.urlsplit(api_url)
-    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_API_HOSTS:
-        raise ValueError("disallowed_api_url")
-    if parsed.username or parsed.password:
-        raise ValueError("disallowed_api_url")
-    return api_url
+    return validate_api_url(api_url, allowed_hosts=ALLOWED_API_HOSTS)
+
+
+def _map_api_error(query: str, exc: GitHubAPIError) -> GuardAPIError:
+    if exc.error_code == "graphql_errors":
+        if query == ENABLE_AUTOMERGE_MUTATION and _is_clean_status_graphql_error(exc.errors):
+            return GuardAPIError("graphql_pr_in_clean_status")
+        return GuardAPIError("graphql_errors")
+    if exc.error_code in {
+        "response_too_large",
+        "invalid_json_response",
+        "invalid_graphql_payload",
+        "missing_graphql_data",
+        "request_timeout",
+        "network_error",
+        "transport_os_error",
+    }:
+        return GuardAPIError(exc.error_code)
+    if exc.status is not None:
+        if exc.status in (401, 403):
+            return GuardAPIError(f"http_{exc.status}_unauthorized")
+        if exc.status == 429:
+            return GuardAPIError("http_429_rate_limited")
+        if exc.error_code == f"http_{exc.status}_unexpected":
+            return GuardAPIError(exc.error_code)
+        return GuardAPIError(f"http_{exc.status}_error")
+    return GuardAPIError(exc.error_code or "transport_os_error")
 
 
 class GitHubGraphQLClient:
-    """Minimal stdlib HTTPS GraphQL client with strict fixed-operation allowlist."""
+    """HTTPS GraphQL client backed by ``_github_api`` with strict operation allowlist."""
 
     def __init__(
         self,
@@ -242,6 +242,7 @@ class GitHubGraphQLClient:
         api_url: str = DEFAULT_API_URL,
         timeout: int = REQUEST_TIMEOUT_SECONDS,
         opener: Callable[..., Any] | None = None,
+        sleep: Callable[[float], Any] | None = None,
     ) -> None:
         if not isinstance(token, str) or not token.strip():
             raise ValueError("missing_github_token")
@@ -249,72 +250,38 @@ class GitHubGraphQLClient:
         self._allow_mutations = bool(allow_mutations)
         self._api_url = _validate_api_url(api_url)
         self._timeout = int(timeout)
-        self._opener = opener or urllib.request.urlopen
+        self._api = GitHubAPIClient(
+            token=self._token,
+            api_base=self._api_url,
+            timeout=self._timeout,
+            user_agent="repository-standards-pr-automerge-guard/1",
+            allowed_hosts=ALLOWED_API_HOSTS,
+            max_response_bytes=MAX_RESPONSE_BYTES,
+            strict_json=True,
+            opener=opener,
+            sleep=sleep,
+        )
 
     def execute(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         """Execute an allowlisted GraphQL query or mutation."""
         if query in READ_ONLY_QUERIES:
-            pass
+            is_mutation = False
         elif query in ALLOWED_MUTATIONS:
             if not self._allow_mutations:
                 raise ValueError("mutations_not_authorized")
+            is_mutation = True
         else:
             raise ValueError("disallowed_graphql_operation")
 
-        body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
-        request = urllib.request.Request(
-            self._api_url,
-            data=body,
-            method="POST",
-            headers={
-                "Accept": "application/vnd.github+json",
-                "Authorization": f"Bearer {self._token}",
-                "Content-Type": "application/json",
-                "User-Agent": "repository-standards-pr-automerge-guard/1",
-                "X-GitHub-Api-Version": "2022-11-28",
-            },
-        )
         try:
-            with self._opener(request, timeout=self._timeout) as response:
-                status = getattr(response, "status", 200)
-                raw = response.read(MAX_RESPONSE_BYTES + 1)
-        except urllib.error.HTTPError as exc:
-            code = getattr(exc, "code", 0)
-            if code in (401, 403):
-                raise GuardAPIError(f"http_{code}_unauthorized") from None
-            if code == 429:
-                raise GuardAPIError("http_429_rate_limited") from None
-            raise GuardAPIError(f"http_{code}_error") from None
-        except urllib.error.URLError:
-            raise GuardAPIError("network_error") from None
-        except TimeoutError:
-            raise GuardAPIError("request_timeout") from None
-        except OSError:
-            raise GuardAPIError("transport_os_error") from None
-
-        if status != 200:
-            raise GuardAPIError(f"http_{status}_unexpected")
-        if len(raw) > MAX_RESPONSE_BYTES:
-            raise GuardAPIError("response_too_large")
-
-        try:
-            payload = strict_json_loads(raw)
-        except (ValueError, UnicodeDecodeError):
-            raise GuardAPIError("invalid_json_response") from None
-
-        if type(payload) is not dict:
-            raise GuardAPIError("invalid_graphql_payload")
-        if payload.get("errors"):
-            if (
-                query == ENABLE_AUTOMERGE_MUTATION
-                and _is_clean_status_graphql_error(payload["errors"])
-            ):
-                raise GuardAPIError("graphql_pr_in_clean_status")
-            raise GuardAPIError("graphql_errors")
-        data = payload.get("data")
-        if type(data) is not dict:
-            raise GuardAPIError("missing_graphql_data")
-        return data
+            return self._api.graphql(
+                query,
+                variables,
+                graphql_url=self._api_url,
+                max_retries=(0 if is_mutation else None),
+            )
+        except GitHubAPIError as exc:
+            raise _map_api_error(query, exc) from None
 
 
 def _extract_strict_bool_setting(
@@ -924,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"pr-automerge-guard error: {exc}")
         return 2
 
-    token = os.environ.get(args.token_env) or os.environ.get("GH_TOKEN") or ""
+    token = resolve_github_token(env_vars=(args.token_env, "GH_TOKEN")) or ""
     if not token.strip():
         failure = {
             "base_branch": args.base_branch,
