@@ -27,6 +27,7 @@ jobs:
       - name: Verify installation and active context
         run: |
           python scripts/conductor_runtime.py check --track template_consolidation_20261212
+          python scripts/conductor_runtime.py check --track conductor_cycle_20261216
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_conductor_runtime.py -v
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

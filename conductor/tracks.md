@@ -6,6 +6,13 @@
   Shared Renovate rules, coherent Conductor release/adaptation updates and a
   native APM pilot; consumer reception is distinct from whole-estate rollout.
 
+## Conductor execution cycle (16 December 2026)
+
+- [~] **Bounded implementation, independent review and repair by phase or track** —
+  [Track](tracks/conductor_cycle_20261216/index.md). Reuses existing work-package
+  ownership and the pinned Conductor protocols. Source, hosted reception and
+  actual model/consumer execution are separate acceptance steps.
+
 ## Frontier control-plane programme (13 November 2026)
 
 [Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05

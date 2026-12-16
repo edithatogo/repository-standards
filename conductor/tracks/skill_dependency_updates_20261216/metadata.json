@@ -8,7 +8,8 @@
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
     "frontier_06_agent_assurance_20261113",
-    "template_consolidation_20261212"
+    "template_consolidation_20261212",
+    "conductor_cycle_20261216"
   ],
   "implementation_complete": true,
   "completion_scope": "source implementation and qualification; protected reception is recorded by the linked PRs",

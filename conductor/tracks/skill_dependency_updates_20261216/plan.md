@@ -68,6 +68,12 @@ dismissal or suppression was used. Independent review verified all 619 npm
 dependency identities, registry URLs and integrity hashes against the qualified
 runtime. The exact npm-locked install and native tests also passed locally.
 
+Concurrent [Conductor cycle PR #505](https://github.com/edithatogo/repository-standards/pull/505)
+landed at `18eea779f4bf0d7e300755ee9536c96faa7a14cf` during reception. The merge
+preserves its accepted source, workflow check and both sets of context links.
+The final combined branch requires fresh receiving checks; earlier counts above
+are attributed to their actual source rather than substituted for the new head.
+
 PelicanBench's initial full Python stage passed locally. Its subsequent complete
 local harness was terminated with exit 137; that attempt is not recorded as a
 pass. The actual hosted full harness above supplies the receiving qualification.
