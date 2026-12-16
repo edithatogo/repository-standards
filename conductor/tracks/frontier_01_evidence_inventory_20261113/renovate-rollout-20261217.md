@@ -2,7 +2,8 @@
 
 **Keep [issue #2](https://github.com/edithatogo/repository-standards/issues/2) open.**
 This work package reconciles the authenticated connector-visible population,
-records current public migration holds, and advances bounded consumer prerequisites.
+records public migration holds and receiving advances. Citeweft's replacement is
+verified; Typst, Rust, Arxiv and Latex prerequisites are received.
 It does not establish account entitlement, complete installation scope or estate-wide
 dependency-update coverage. The owning F01 track remains open.
 
@@ -67,8 +68,8 @@ The current registry contains **19** historical migration rows, rather than the
 issue's earlier 18: 15 currently eligible (12 public, three private) and four
 archived private repositories excluded from this rollout. Archives remain untouched.
 
-Only the 12 observed-public rows' `renovate` objects change. Their migration states
-remain held. The original `generated_at`, all other 171 rows, every non-Renovate
+Only the 12 observed-public rows' `renovate` objects change. Citeweft alone advances to `hosted_app_verified`; the other states remain held.
+Citeweft's earlier capture is retained as dated history. The original `generated_at`, all other 171 rows, every non-Renovate
 field and surrounding registry bytes remain unchanged. Changed object lines use LF to satisfy native whitespace checks; existing line
 endings outside those objects, including the three earlier bare-LF lines, remain
 byte-identical. Consumer file references in the registry use qualified source
@@ -82,7 +83,7 @@ are supported by the exact heads, source files, dashboard dates and PR IDs in th
 | Public repository | Recorded disposition |
 | --- | --- |
 | CareOps | Retain Dependabot: Renovate Actions/requirements managers are disabled; lookup errors and six bot PR dispositions remain. |
-| Citeweft | Candidate #43 is open; qualify native gates, Cargo replacements, optional pre-commit extraction and Dependabot #13/#39 disposition. |
+| Citeweft | PR #43 received; exact-tree native qualification, subsequent provider extraction and individual PR dispositions verify its ordered migration. |
 | FOI-O | Canonical-preset adoption, conda lookup failures, manager qualification and 22 bot PR dispositions remain. |
 | global-family-justice-data | Config migration #271, operational coverage and three Dependabot PR dispositions remain. |
 | microcosting_healthworkforce | Config is absent; historical successful-run ordering and routine lockfile-only maintenance remain unproven. |
@@ -94,7 +95,8 @@ are supported by the exact heads, source files, dashboard dates and PR IDs in th
 | vop_poc_nz | Onboarding #77 only; actual execution, coverage and 13 bot PR dispositions remain. |
 | aegisworkbench | Config sets version-PR limit zero and retains security updates; hash-locked/optional-manager qualification remains. |
 
-Only microcosting and nztax receive `dependabot_detected: false` corrections.
+Microcosting and nztax receive source-only `dependabot_detected: false` corrections.
+Citeweft receives the same value with verified ordered migration evidence.
 Microcosting dashboard #44 was created before removal commit
 `fa4eda59704cdaa038882772b3f2dea66373f632` on 5 November, but its historical
 warning state and a successful actual update before removal were not observed.
@@ -108,7 +110,7 @@ security updates. It is not a competing version-update writer; its independent
 coverage gaps remain visible. The historical observation in its existing object
 is retained as history, with the new dated observation supplying the current qualification.
 
-## Received change and pending consumer work
+## Received consumer changes and remaining work
 
 [Riopa #813](https://github.com/edithatogo/riopa-infrastructure/pull/813) was received
 at `94341ffb505d78151026ba8ae6c693d294d14971` after all six native checks passed
@@ -116,27 +118,72 @@ on `f83b473c1671bae26d665b49b01896832cfdb06d`. Its two CodeQL references
 advance to immutable 4.39.6 source. This dependency receipt does not retire
 Dependabot or accept the repository's entire Renovate configuration.
 
+[Citeweft #43](https://github.com/edithatogo/citeweft/pull/43) received at
+`2270a23f20c1674d33f8f51e2c611186f41ebab0` at `2026-12-16T22:15:28Z`.
+All five native checks passed on `b94f38b8918d0af56d27b777c5e20a38575d22a6`;
+tested and receiving trees match exactly: `8e12b91da11892603dd2982d5bf4b74c98e336ea`.
+The complete receiving tree lacks Dependabot configuration. Prior Renovate
+#35/#36/#37 updates precede removal; subsequent dashboard observations at
+`22:16:34Z` and `22:19:38Z` detect all five managers, including both pre-commit
+hooks, without errors. #13/#39/#40 were closed after verified replacement;
+Renovate independently closed #41. The JSON retains exact checks, file blobs and
+individual closure evidence. Separate receiving-main push checks were queued
+at capture and are not claimed passed. Only this repository's replacement is
+accepted; account scope, entitlement and the manual privacy-pin boundary remain open.
+
+[Typst #15](https://github.com/edithatogo/template-solo-typst/pull/15) received
+`48a77d3406ce3ec52977e41ecac7fb2b367f73e3` at `22:21:38Z` after all three
+candidate checks passed; its identical tree is `555e6bc4045d4af81c6a6d19e3e699af481e9c3b`.
+[Rust #17](https://github.com/edithatogo/template-solo-rust/pull/17) received
+`69ed858ef7f9be08fdf8940b170f24e212978167` at `22:24:38Z` after all six
+candidate checks passed; its identical tree is `ad80998d0d3c14203940c320fa65e73d0f9b8558`.
+Both retain Dependabot blob `ca79ca5b4d5245d3dbcf49889b73d7fd0f076132`.
+Post-receiving dashboards at `22:25:18Z` (Typst) and `22:26:49Z` (Rust)
+detect both external pre-commit hooks. Rust detects both shared workflows as
+`main` references and no longer reports the prior lookup warning. Additional
+manual run requests at `22:27:41Z` remain pending at the bounded follow-up;
+they are distinct from the already observed post-receiving extraction.
+Neither template has retired Dependabot.
+
+[Arxiv #13](https://github.com/edithatogo/arxiv-latex-template/pull/13) subsequently
+received `ab28475289e6da87bbb11e59e1e80fa57c47893b` at `22:31:36Z`;
+[Latex #12](https://github.com/edithatogo/template-solo-latex/pull/12) received
+`f1f9e9d0ddac0b01251cb23abd97f09b5889284c` at `22:31:39Z`.
+The exact candidate checks and required artifact inspection passed. Their
+receiving trees match `e885e33e365c158591d2b92a708eb1d5a04dac74` and
+`1de2d0590c05657f0931c314d4f8a5719206290e`, respectively. Both retain
+the same Dependabot blob as the other templates. The unchanged observer
+startup failures below remain separately unaccepted operation; no policy,
+required check, observer pin or source control was relaxed. Subsequent
+provider extraction remains to be recorded for these two new receptions.
+
+The 19-row historical cohort, 66 configurations and 377-PR total remain the
+earlier dated capture; these later receiving deltas are not a new estate sweep.
+Two consumer PR candidates remain open:
+
 | Pending candidate | Exact head | Remaining receipt |
 | --- | --- | --- |
-| [citeweft #43](https://github.com/edithatogo/citeweft/pull/43) | `b94f38b8918d0af56d27b777c5e20a38575d22a6` | Native receiving gates and applicable hosted provider qualification. |
-| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb` | Native receiving gates and applicable hosted provider qualification. |
-| [arxiv-latex-template #13](https://github.com/edithatogo/arxiv-latex-template/pull/13) | `a1a887dbe0183c9559ad1c4330b14b47224eee2d` | Native receiving gates and applicable hosted provider qualification. |
-| [template-solo-latex #12](https://github.com/edithatogo/template-solo-latex/pull/12) | `ad726299d53e3a4ce37a2a14841eff4e96a9db87` | Native receiving gates and applicable hosted provider qualification. |
+| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `47b92e5e2c7e53a2f06037465c725c6cf4440c28` | Native receiving gates and applicable hosted provider qualification. |
 | [template-solo-node #17](https://github.com/edithatogo/template-solo-node/pull/17) | `c22f2b110e1d510a04afa01589fa0d2128065c36` | Native receiving gates and applicable hosted provider qualification. |
-| [template-solo-rust #17](https://github.com/edithatogo/template-solo-rust/pull/17) | `428a1798a2a07dbf2e25ed61d615f122089ecddf` | Native receiving gates and applicable hosted provider qualification. |
-| [template-solo-typst #15](https://github.com/edithatogo/template-solo-typst/pull/15) | `f113e62729867ca3b5ad7949661afee71fc4f97b` | Native receiving gates and applicable hosted provider qualification. |
 
 Riopa #814 preserves Python 3.14, enables reviewed routine lock maintenance and
 excludes the immutable historical subtree at extraction while preserving inherited
 ignore paths. The revised candidate fixes the independent review's forced-security
 override concern and the dashboard count: **16 listed files**, including 12 live
 workflows, one historical workflow, Cargo, `.gitmodules` and `pyproject.toml`.
-The integrator's native Minimatch cases passed. Actual hosted behavior remains required.
+The integrator's native Minimatch cases passed. Native predecessor `a8a76ad`
+recorded 2,010 passed, four failed, one skipped and 90.69% coverage; all four
+failures and the quality failure arose from stale generated `project/issues.yaml`
+after R.19. The existing generator added one issue-body line, blob
+`daeb7f7992575e8eac2a0c5f0f858bf2fb2c4cd7`. Those four tests and roadmap
+validation now pass locally. Current head `47b92e5e2c7e53a2f06037465c725c6cf4440c28`
+contains that correction without a Renovate configuration change; new native
+gates and actual hosted behavior remain pending.
 
-The five template candidates enable external pre-commit hook maintenance with
+The five template prerequisite changes enable external pre-commit hook maintenance with
 automatic merging disabled. Latex corrects only an invalid version comment at an
 unchanged SHA; Rust retains its SHA and qualifies shared-workflow proposals
-without automatic merging. All five retain Dependabot. Pending or unstarted
+without automatic merging. Typst, Rust, Arxiv and Latex are received; Node remains open. All five retain Dependabot. Pending or unstarted
 native checks do not count as passes.
 
 ### Observed workflow startup holds
@@ -147,7 +194,11 @@ and [latex run 49914198438](https://github.com/edithatogo/template-solo-latex/ac
 the current GitHub Actions policy restricts `pull_request_target` on public
 repositories by default. These unchanged observer callers failed before jobs
 started. Their other-event baseline successes do not waive the current failures.
-No Actions policy was relaxed; required gate acceptance remains open.
+No Actions policy was relaxed. These failures remain unaccepted operational
+behavior. Fresh current-main metadata reports no branch protection, required
+contexts or rulesets making this observer a receiving prerequisite for the scoped
+configuration changes. Actual instruction-defined manuscript/native PDF gates
+and the required visual artifact checks remain authoritative.
 
 ## Coverage and retirement rules
 
@@ -171,15 +222,16 @@ config file disappeared or a dashboard exists.
 ## Validation and remaining acceptance
 
 The in-memory candidate checks verify valid JSON, exactly 12 changed Renovate
-objects, all existing migration states preserved, no other row/field changes,
+objects, only Citeweft's verified migration status promoted, no other row/field changes,
 original generation time and byte-identical text outside those objects.
 
 The integrator's local full suite reported **3,284 cases, two failures, one error
 and 70 skips**, with the failures attributed to an `AF_UNIX` `PermissionError` in
 the execution environment. This is not a passing result or a waiver, and does
 not qualify the new candidate bytes. After correcting ambiguous external file references and changed-line endings,
-all eight focused registry-integrity tests pass, including schema and local
-reference validation. Exact published-head central native and hosted checks
+all eight focused registry-integrity tests passed at preceding head `85cf2ce`,
+including schema and local reference validation. They must be rerun for these
+receiving-reconciliation bytes. Exact published-head central native and hosted checks
 remain required. No new framework or tests are introduced for
 these observation records.
 

@@ -84,8 +84,17 @@ identity, private aggregate boundaries and capture-time limitations.
   retain all unaccepted migration states and historical removal-order holds.
 - [ ] Verify actual free-plan entitlement and installed repository selection
   after the GitHub Confirm access boundary is resolved.
-- [ ] Receive the seven consumer candidates through their native gates and
-  verify the subsequent applicable provider behavior before updater retirement.
+- [x] Verify Citeweft #43's ordered migration, identical tested/received tree,
+  subsequent provider extraction and individual replacement-PR dispositions;
+  promote only its repository-specific status and retain the earlier capture.
+- [x] Receive Typst #15 and Rust #17 at qualified exact trees and observe their
+  subsequent hook extraction; retain Dependabot and keep retirement open.
+- [x] Receive Arxiv #13 and Latex #12 after their actual native and visual
+  requirements pass; retain the unchanged observer startup failures as separate
+  operational nonacceptance and keep Dependabot configured.
+- [ ] Receive the two remaining consumer PR candidates through native gates,
+  including Riopa's generated issue-body correction, and verify applicable
+  provider behavior before any further updater retirement.
 - [ ] Resolve all relevant onboarding/configuration errors, manager gaps and
   existing Dependabot PR dispositions; preserve intentional manual pin ownership.
 - [ ] Pass exact-candidate central hosted qualification. The local baseline's

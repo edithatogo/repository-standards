@@ -3,7 +3,7 @@
   "public_only": true,
   "client_date": "2026-12-17",
   "timezone": "Australia/Brisbane",
-  "built_at_utc": "2026-12-16T22:05:53Z",
+  "built_at_utc": "2026-12-16T22:30:34Z",
   "issue": {
     "url": "https://github.com/edithatogo/repository-standards/issues/2",
     "disposition": "keep_open"
@@ -29,6 +29,21 @@
       "tree": "908f45ff04f02da5a6d028b9d9e7448c40ce5e2e",
       "path": "registry/repositories.json",
       "blob": "3ba8accfdf3b217c5e79f8f8dbe58dbf8f92fd36"
+    },
+    "citeweft_receiving": {
+      "repository": "edithatogo/citeweft",
+      "blob_sha": "a46d2a4c8f173a3d08cee6024fd62be8f93dd59a",
+      "url": "https://api.github.com/repos/edithatogo/citeweft/git/blobs/a46d2a4c8f173a3d08cee6024fd62be8f93dd59a"
+    },
+    "template_receiving": {
+      "repository": "edithatogo/repository-standards",
+      "blob_sha": "3de297e867f32823de2768b09601508c5586a882",
+      "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/3de297e867f32823de2768b09601508c5586a882"
+    },
+    "template_final_receiving": {
+      "repository": "edithatogo/repository-standards",
+      "blob_sha": "14ab95eb9f113004ea093fb8aa5778c5bdbfdad4",
+      "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/14ab95eb9f113004ea093fb8aa5778c5bdbfdad4"
     }
   },
   "scope": "Authenticated connector-visible owned census and bounded provider/source observations; unobservable owned scope, actual Renovate repository selection, account entitlement, complete manager coverage and migration acceptance remain unknown or pending.",
@@ -102,7 +117,8 @@
       "retained_configs_eligible": 12,
       "absent_configs_eligible": 3,
       "public_registry_objects_updated": 12,
-      "statuses_promoted": 0
+      "statuses_promoted": 1,
+      "promotion_scope": "Only Citeweft is promoted by the later receiving reconciliation; the 19-row historical cohort and captured counts are unchanged."
     },
     "structural_coverage": {
       "sources": [
@@ -156,48 +172,33 @@
   },
   "pending_consumer_candidates": [
     {
-      "repository": "edithatogo/citeweft",
-      "number": 43,
-      "url": "https://github.com/edithatogo/citeweft/pull/43",
-      "head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
-      "base": "9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
-      "state": "open",
-      "merged_at": null,
-      "updated_at": "2026-12-16T21:50:59Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
-    },
-    {
       "repository": "edithatogo/riopa-infrastructure",
       "number": 814,
       "url": "https://github.com/edithatogo/riopa-infrastructure/pull/814",
-      "head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
+      "head": "47b92e5e2c7e53a2f06037465c725c6cf4440c28",
       "base": "94341ffb505d78151026ba8ae6c693d294d14971",
       "state": "open",
       "merged_at": null,
-      "updated_at": "2026-12-16T21:56:23Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
-    },
-    {
-      "repository": "edithatogo/arxiv-latex-template",
-      "number": 13,
-      "url": "https://github.com/edithatogo/arxiv-latex-template/pull/13",
-      "head": "a1a887dbe0183c9559ad1c4330b14b47224eee2d",
-      "base": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
-      "state": "open",
-      "merged_at": null,
-      "updated_at": "2026-12-16T21:55:22Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
-    },
-    {
-      "repository": "edithatogo/template-solo-latex",
-      "number": 12,
-      "url": "https://github.com/edithatogo/template-solo-latex/pull/12",
-      "head": "ad726299d53e3a4ce37a2a14841eff4e96a9db87",
-      "base": "68d4c6b2694c83aaba636f78283a507eb0f0b81f",
-      "state": "open",
-      "merged_at": null,
-      "updated_at": "2026-12-16T21:54:39Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
+      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required.",
+      "prior_head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
+      "tree": "20a495f37bb14fb7976e4749cec9ef6bd07ef910",
+      "previous_observed_updated_at": "2026-12-16T21:56:23Z",
+      "corrective_validation": {
+        "source": "Integrator's exact-head native/local correction receipt during this receiving reconciliation",
+        "previous_head": "a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb",
+        "previous_native_tests": {
+          "passed": 2010,
+          "failed": 4,
+          "skipped": 1,
+          "coverage_percent": 90.69
+        },
+        "previous_quality": "failed because generated project/issues.yaml was stale after R.19",
+        "repair": "Ran existing roadmap generate-issues; single generated issue-body line added.",
+        "generated_blob": "daeb7f7992575e8eac2a0c5f0f858bf2fb2c4cd7",
+        "focused_local_result": "All four previously failing tests and roadmap validation pass.",
+        "renovate_config_changed": false,
+        "new_native_checks": "pending"
+      }
     },
     {
       "repository": "edithatogo/template-solo-node",
@@ -208,28 +209,6 @@
       "state": "open",
       "merged_at": null,
       "updated_at": "2026-12-16T21:54:22Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
-    },
-    {
-      "repository": "edithatogo/template-solo-rust",
-      "number": 17,
-      "url": "https://github.com/edithatogo/template-solo-rust/pull/17",
-      "head": "428a1798a2a07dbf2e25ed61d615f122089ecddf",
-      "base": "25cee71067a183adb3513ea44ddc7add2419cd1d",
-      "state": "open",
-      "merged_at": null,
-      "updated_at": "2026-12-16T21:55:03Z",
-      "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
-    },
-    {
-      "repository": "edithatogo/template-solo-typst",
-      "number": 15,
-      "url": "https://github.com/edithatogo/template-solo-typst/pull/15",
-      "head": "f113e62729867ca3b5ad7949661afee71fc4f97b",
-      "base": "d428971697a23223b33d6ca93dc1b0114e58a7dd",
-      "state": "open",
-      "merged_at": null,
-      "updated_at": "2026-12-16T21:55:09Z",
       "acceptance": "Exact receiving/native gates and applicable hosted provider evidence remain required."
     }
   ],
@@ -6644,7 +6623,7 @@
   ],
   "boundaries": {
     "privacy": "Only verified public repository identities are included; private repositories are aggregate-only.",
-    "registry": "Only 12 public-observed Renovate objects change. Preserve original generated_at, migration states, all other rows and every non-Renovate field. CareOps observed public visibility is inside Renovate; legacy outer visibility remains unchanged.",
+    "registry": "Only the 12 observed-public Renovate objects differ from the original registry. Citeweft alone advances to hosted_app_verified after exact receiving evidence; other current states, original generated_at, every non-Renovate field and all other rows are unchanged. Citeweft's pre-migration observation is retained as dated history.",
     "absence": "Microcosting successful-run ordering before removal is unproven; nztax removal predates its observed dashboard. Absence is not migration acceptance.",
     "warnings": "Scan complete dashboard bodies, including standalone WARNING blocks; headings-only screening was insufficient.",
     "coverage": "Bounded paths, dashboards and declarations do not prove all supported or optional managers. Qualify pre-commit, unversioned/locked manifests and explicit manual boundaries.",
@@ -6657,13 +6636,22 @@
       "changed_rows": 12,
       "other_rows_unchanged": 171,
       "non_renovate_fields_unchanged": true,
-      "existing_migration_statuses_unchanged": true,
       "generated_at": "2026-07-31T09:11:33.4485417Z",
       "bytes_outside_twelve_renovate_objects_unchanged": true,
       "source_crlf": 5831,
       "source_bare_lf": 3,
-      "result_crlf": 6457,
-      "result_bare_lf": 3
+      "result_crlf": 5753,
+      "result_bare_lf": 791,
+      "migration_status_changes": [
+        {
+          "repository": "edithatogo/citeweft",
+          "before": "migrate_from_dependabot_after_renovate_first_run",
+          "after": "hosted_app_verified",
+          "source": "citeweft_receiving"
+        }
+      ],
+      "other_existing_migration_statuses_unchanged": true,
+      "receiving_increment_outside_citeweft_object_unchanged": true
     },
     "integrator_reported_local_full_suite": {
       "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
@@ -6675,18 +6663,20 @@
       "disposition": "Not a pass; no waiver. This baseline does not qualify new candidate bytes."
     },
     "riopa_extraction_guard": "Integrator reports native Minimatch negative-includePaths cases passed; revised PR 814 fixes both source-review findings.",
-    "current_candidate_full_native_ci": "pending exact published head",
+    "current_candidate_full_native_ci": "Pending exact published receiving-reconciliation head; no predecessor result is promoted to a new-byte pass.",
     "new_code_framework_or_tests": false,
     "focused_registry_integrity": {
       "result": "passed",
       "tests": 8,
       "command": "PYTHONPATH=scripts:tests .venv/bin/python -m unittest test_registry_integrity -v",
-      "repair": "External consumer file references use qualified URLs; existing local-path/schema guards and whitespace checks remain unchanged."
+      "repair": "External consumer file references use qualified URLs; existing local-path/schema guards and whitespace checks remain unchanged.",
+      "tested_head": "85cf2ce63087f219a08ead08e6c170d4f2938e3e",
+      "scope": "Passed preceding revision; root will rerun applicable qualification on this receiving reconciliation."
     }
   },
   "remaining_acceptance": [
     "Verify actual free account entitlement and installed repository selection against eligible scope.",
-    "Receive prerequisite consumer changes through native gates and verify subsequent provider behavior.",
+    "Receive the four remaining consumer PR candidates through native gates. Typst/Rust post-receiving hook extraction is observed; keep their additional manual requests and any subsequent retirement separate.",
     "Resolve onboarding/config errors and manager gaps; retain explicit manual maintenance boundaries.",
     "Disposition each Dependabot PR, prove ordered retirement including absent configs, and verify continuity.",
     "Reconcile all eligible repositories without exposing private identities.",
@@ -6702,7 +6692,14 @@
       "conclusion": "startup_failure",
       "reason": "GitHub's current public-repository Actions policy restricts pull_request_target by default.",
       "policy_changed": false,
-      "acceptance": "held"
+      "acceptance": "operational_execution_unaccepted",
+      "receiving_gate_classification": "Not a required receiving context for the scoped configuration changes. Actual instruction-defined manuscript/native PDF and visual checks remain required.",
+      "current_main_protection_observation": {
+        "protected": false,
+        "required_contexts": [],
+        "rulesets": [],
+        "source": "Estate inventory agent's fresh current-main and ruleset reads, confirmed by the root integrator."
+      }
     },
     {
       "repository": "edithatogo/template-solo-latex",
@@ -6713,7 +6710,509 @@
       "conclusion": "startup_failure",
       "reason": "GitHub's current public-repository Actions policy restricts pull_request_target by default.",
       "policy_changed": false,
-      "acceptance": "held"
+      "acceptance": "operational_execution_unaccepted",
+      "receiving_gate_classification": "Not a required receiving context for the scoped configuration changes. Actual instruction-defined manuscript/native PDF and visual checks remain required.",
+      "current_main_protection_observation": {
+        "protected": false,
+        "required_contexts": [],
+        "rulesets": [],
+        "source": "Estate inventory agent's fresh current-main and ruleset reads, confirmed by the root integrator."
+      }
     }
-  ]
+  ],
+  "receiving_reconciliation_base": {
+    "commit": "85cf2ce63087f219a08ead08e6c170d4f2938e3e",
+    "tree": "03e2513cbceb8624865da2ff569ce712b1b7859b"
+  },
+  "capture_history": {
+    "scope": "The public_repository_inventory and public_historical_migration_observations arrays retain the earlier source-bound capture. Receiving overlays below and the registry's current observation supersede individual readiness states without rewriting that history.",
+    "historical_migration_rows": 19,
+    "dependabot_configurations": 66,
+    "open_dependabot_prs": 377,
+    "totals_recomputed_after_receiving": false
+  },
+  "receiving_reconciliation": {
+    "citeweft": {
+      "schema_version": 1,
+      "repository": "edithatogo/citeweft",
+      "observed_at_utc": "2026-12-16 22:20:28 UTC",
+      "issue": "https://github.com/edithatogo/repository-standards/issues/2",
+      "pull_request": "https://github.com/edithatogo/citeweft/pull/43",
+      "base": "9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+      "tested_head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+      "receiving_commit": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+      "receiving_tree": "8e12b91da11892603dd2982d5bf4b74c98e336ea",
+      "tested_and_receiving_trees_identical": true,
+      "received_at_utc": "2026-12-16T22:15:28Z",
+      "merge_method": "squash (only repository-enabled method; expected candidate head enforced)",
+      "receiving_tree_entries": 63,
+      "tree_truncated": false,
+      "dependabot_config_paths": [],
+      "lock_blob": "5ea0a2844f287d57668279b987a58bdfa1189e9c",
+      "renovate_config_blob": "ea77a74e785f3a1c71616f3407bb838804585a3d",
+      "received_versions": [
+        {
+          "name": "serde",
+          "version": "1.0.230"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230"
+        },
+        {
+          "name": "serde_derive",
+          "version": "1.0.230"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.10"
+        },
+        {
+          "name": "thiserror",
+          "version": "2.0.21"
+        },
+        {
+          "name": "thiserror-impl",
+          "version": "2.0.21"
+        }
+      ],
+      "checks_on_tested_head": [
+        {
+          "name": "rust",
+          "id": 153833711708,
+          "head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+          "conclusion": "success",
+          "completed_at_utc": "2026-12-16T22:06:21Z",
+          "url": "https://github.com/edithatogo/citeweft/actions/runs/49913683333/job/153833711708"
+        },
+        {
+          "name": "workflow-harness",
+          "id": 153833711575,
+          "head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+          "conclusion": "success",
+          "completed_at_utc": "2026-12-16T21:53:45Z",
+          "url": "https://github.com/edithatogo/citeweft/actions/runs/49913683333/job/153833711575"
+        },
+        {
+          "name": "supply-chain",
+          "id": 153833711406,
+          "head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+          "conclusion": "success",
+          "completed_at_utc": "2026-12-16T22:13:33Z",
+          "url": "https://github.com/edithatogo/citeweft/actions/runs/49913683333/job/153833711406"
+        },
+        {
+          "name": "package",
+          "id": 153833710669,
+          "head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+          "conclusion": "success",
+          "completed_at_utc": "2026-12-16T21:53:45Z",
+          "url": "https://github.com/edithatogo/citeweft/actions/runs/49913683333/job/153833710669"
+        },
+        {
+          "name": "privacy-and-secrets",
+          "id": 153833499153,
+          "head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+          "conclusion": "success",
+          "completed_at_utc": "2026-12-16T22:09:39Z",
+          "url": "https://github.com/edithatogo/citeweft/actions/runs/49913683257/job/153833499153"
+        }
+      ],
+      "subsequent_main_push_checks": {
+        "observed_status": "five queued; not claimed green",
+        "head": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+        "ci_run": "https://github.com/edithatogo/citeweft/actions/runs/49918541964",
+        "privacy_run": "https://github.com/edithatogo/citeweft/actions/runs/49918542352"
+      },
+      "preceding_renovate_updates": [
+        {
+          "number": 35,
+          "merged_at": "2026-12-12T18:57:59Z"
+        },
+        {
+          "number": 36,
+          "merged_at": "2026-12-13T14:43:31Z"
+        },
+        {
+          "number": 37,
+          "merged_at": "2026-12-13T21:52:04Z"
+        }
+      ],
+      "dashboard": {
+        "url": "https://github.com/edithatogo/citeweft/issues/31",
+        "pre_removal_updated_at_utc": "2026-12-13T21:52:59Z",
+        "first_post_receiving_hook_extraction_at_utc": "2026-12-16T22:16:34Z",
+        "manual_run_requested_at_utc": "2026-12-16T22:17:43Z",
+        "fresh_post_request_updated_at_utc": "2026-12-16T22:19:38Z",
+        "manual_checkbox_reset": true,
+        "ubuntu_major_approval_unchecked": true,
+        "manager_groups": [
+          "cargo",
+          "git-submodules",
+          "github-actions",
+          "pre-commit",
+          "rust-toolchain"
+        ],
+        "precommit_hooks": {
+          "gitleaks/gitleaks": "v8.30.1",
+          "pre-commit/pre-commit-hooks": "v6.0.0"
+        },
+        "configuration_or_lookup_warning_sections": []
+      },
+      "managed_exception": {
+        "action": "edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+        "automatic_action_occurrences": "14 of 15",
+        "native_skip_reason": "unversioned-reference",
+        "policy_commit": "f5ddb9438ee5fcd2583fb256549cc3a477a1d3af",
+        "policy_blob": "d070b010af277fde79d0afb7e8b253768e08411f",
+        "policy_url": "https://github.com/edithatogo/repository-standards/blob/f5ddb9438ee5fcd2583fb256549cc3a477a1d3af/docs/privacy-secrets-standard.md",
+        "maintenance_owner": "Shared privacy-action qualification: behavioral tests, checksum/hash-lock review, canary, explicit consumer-pin updates.",
+        "no_floating_annotation_or_auto_digest_tracking_added": true
+      },
+      "dispositions": [
+        {
+          "number": 13,
+          "head": "c8064c501033edaa0e90c4aef0565f8b3e7ab6be",
+          "state": "closed",
+          "merged": false,
+          "closed_at_utc": "2026-12-16T22:17:06Z",
+          "actor": "edithatogo",
+          "closure_event_id": 39643119594,
+          "basis": "Thiserror 2.0.21 received; older Syn 3.0.6 superseded by qualified Syn 3.0.10. Not byte-identical."
+        },
+        {
+          "number": 39,
+          "head": "e49938425e9c8e24e8398367e1bbe9dcdd00eebf",
+          "state": "closed",
+          "merged": false,
+          "closed_at_utc": "2026-12-16T22:17:08Z",
+          "actor": "edithatogo",
+          "closure_event_id": 39643122033,
+          "basis": "Requested Serde/Core/Derive 1.0.230 received in coherent combined lock."
+        },
+        {
+          "number": 40,
+          "head": "df6241c999445b5c250f429653308157aeb58796",
+          "state": "closed",
+          "merged": false,
+          "closed_at_utc": "2026-12-16T22:17:10Z",
+          "actor": "edithatogo",
+          "closure_event_id": 39643124626,
+          "basis": "Independently revised current head re-inspected: sole Cargo.lock change exactly equals receiving blob. Earlier head3b0344923fe2ab3d3db2f78a8256b5bbe2bc1b96 was not used for closure."
+        },
+        {
+          "number": 41,
+          "head": "0dc3d7f4a95b55ad52e9a77be6012810e7b36c28",
+          "state": "closed",
+          "merged": false,
+          "closed_at_utc": "2026-12-16T22:16:37Z",
+          "actor": "renovate[bot]",
+          "closure_event_id": 39643073182,
+          "basis": "Renovate closed independently after reception; unchanged requested Thiserror 2.0.21 and Syn 3.0.10 verified in receiving resolution."
+        }
+      ],
+      "unrelated_prs_preserved": [
+        {
+          "number": 30,
+          "head": "94ab1ed64697dc3a0b26dd8e190578f51557c5a1",
+          "draft": true
+        },
+        {
+          "number": 24,
+          "head": "4da86b7c48934cb84ec97599b5e5dfc14accf5d3",
+          "draft": false
+        },
+        {
+          "number": 22,
+          "head": "351f456660de277a7144c9d85fb7636cf8e63ef4",
+          "draft": true
+        }
+      ],
+      "local_validation": {
+        "rust": "1.100.1",
+        "tests_passed": 27,
+        "passed": [
+          "format",
+          "locked Clippy -D warnings",
+          "locked test",
+          "locked check",
+          "cargo-audit 0.23.0",
+          "cargo-deny 0.22.3",
+          "no duplicate crate versions",
+          "package verification"
+        ],
+        "advisory_database": "6ec1da012ca7d3ca50dbd106194d42cbf6d84f3b",
+        "renovate_validation": "Pinned baseline44.166.0 accepted strict/no-global config; native hook/Actions extraction and grouping evaluated. Version45 not qualified.",
+        "limitations": "Initial npm install exited137 and optional RE2 unavailable; no new regex. Initial audit-tool build interrupted; completed checks used verified official binaries."
+      },
+      "scope_limits": {
+        "complete_automatic_coverage_claimed": false,
+        "estate_entitlement_or_complete_installation_scope_claimed": false,
+        "account_settings_permissions_credentials_or_spend_changed": false,
+        "independent_release_or_downstream_acceptance_claimed": false
+      },
+      "source": "citeweft_receiving",
+      "registry_current": "hosted_app_verified",
+      "dependabot_detected": false,
+      "acceptance": "Repository-specific ordered configuration retirement and hosted Renovate replacement verified; account entitlement, full installation scope and estate acceptance remain open."
+    },
+    "received_template_prerequisites": [
+      {
+        "repository": "edithatogo/template-solo-typst",
+        "pr_number": 15,
+        "pr_url": "https://github.com/edithatogo/template-solo-typst/pull/15",
+        "candidate_sha": "f113e62729867ca3b5ad7949661afee71fc4f97b",
+        "receiving_sha": "48a77d3406ce3ec52977e41ecac7fb2b367f73e3",
+        "receiving_tree": "555e6bc4045d4af81c6a6d19e3e699af481e9c3b",
+        "receiving_tree_matches_candidate": true,
+        "received_at_utc": "2026-12-16T22:21:38Z",
+        "dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+        "dependabot_unchanged": true,
+        "native_candidate_checks": [
+          {
+            "name": "CI pull_request",
+            "run_id": 49914255249,
+            "conclusion": "success"
+          },
+          {
+            "name": "CI push",
+            "run_id": 49914245659,
+            "conclusion": "success"
+          },
+          {
+            "name": "Privacy and secrets pull_request",
+            "run_id": 49914254389,
+            "conclusion": "success"
+          }
+        ],
+        "provider_reextraction": "Verified in a post-receiving dashboard observation; additional requested manual rerun is still pending.",
+        "source": "template_receiving",
+        "acceptance": "Prerequisite and post-receiving extraction verified; Dependabot retained and ordered retirement remains pending.",
+        "post_receiving_dashboard": {
+          "url": "https://github.com/edithatogo/template-solo-typst/issues/1",
+          "updated_at_utc": "2026-12-16T22:25:18Z",
+          "precommit_hooks": {
+            "gitleaks/gitleaks": "v8.30.1",
+            "pre-commit/pre-commit-hooks": "v6.0.0"
+          },
+          "source": "Estate inventory agent's authenticated post-receiving dashboard observation supplied in this reconciliation."
+        },
+        "additional_manual_run": {
+          "requested_at_utc": "2026-12-16T22:27:41Z",
+          "status_at_single_follow_up": "requested checkbox remains checked; pending",
+          "scope": "Does not negate the separately observed earlier post-receiving extraction."
+        }
+      },
+      {
+        "repository": "edithatogo/template-solo-rust",
+        "pr_number": 17,
+        "pr_url": "https://github.com/edithatogo/template-solo-rust/pull/17",
+        "candidate_sha": "428a1798a2a07dbf2e25ed61d615f122089ecddf",
+        "receiving_sha": "69ed858ef7f9be08fdf8940b170f24e212978167",
+        "receiving_tree": "ad80998d0d3c14203940c320fa65e73d0f9b8558",
+        "receiving_tree_matches_candidate": true,
+        "received_at_utc": "2026-12-16T22:24:38Z",
+        "dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+        "dependabot_unchanged": true,
+        "native_candidate_checks": {
+          "all_6_checks_success": true,
+          "pr_ci_run_id": 49914506211,
+          "privacy_run_id": 49914505839,
+          "codecov_patch_check_id": 153856314499,
+          "codecov_oidc_upload": "accepted for exact candidate"
+        },
+        "provider_reextraction": "Verified in a post-receiving dashboard observation; additional requested manual rerun is still pending.",
+        "source": "template_receiving",
+        "acceptance": "Prerequisite and post-receiving extraction verified; Dependabot retained and ordered retirement remains pending.",
+        "post_receiving_dashboard": {
+          "url": "https://github.com/edithatogo/template-solo-rust/issues/1",
+          "updated_at_utc": "2026-12-16T22:26:49Z",
+          "precommit_hooks": {
+            "gitleaks/gitleaks": "v8.30.1",
+            "pre-commit/pre-commit-hooks": "v6.0.0"
+          },
+          "shared_workflows": [
+            "main@8bcbff054803b9ca974a7f51e1234509d73ed622",
+            "main@3fa29fff49268393e427ca3043fb6e1f0e49f877"
+          ],
+          "prior_lookup_warning_absent": true,
+          "source": "Estate inventory agent's authenticated post-receiving dashboard observation supplied in this reconciliation."
+        },
+        "additional_manual_run": {
+          "requested_at_utc": "2026-12-16T22:27:41Z",
+          "status_at_single_follow_up": "requested checkbox remains checked; pending",
+          "scope": "Does not negate the separately observed earlier post-receiving extraction."
+        }
+      },
+      {
+        "repository": "edithatogo/arxiv-latex-template",
+        "pull_request": 13,
+        "url": "https://github.com/edithatogo/arxiv-latex-template/pull/13",
+        "reviewed_head": "a1a887dbe0183c9559ad1c4330b14b47224eee2d",
+        "receiving_commit": "ab28475289e6da87bbb11e59e1e80fa57c47893b",
+        "merged_at": "2026-12-16T22:31:36Z",
+        "merged": true,
+        "checks": [
+          {
+            "name": "privacy-and-secrets",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49914186947/job/153835296220"
+          },
+          {
+            "name": "manuscript-pdf",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49914186773/job/153835295886"
+          },
+          {
+            "name": "arxiv-preflight",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49914186797/job/153835295477"
+          },
+          {
+            "name": "required-gate",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49914186889/job/153835295178"
+          }
+        ],
+        "receiving_tree": "e885e33e365c158591d2b92a708eb1d5a04dac74",
+        "receiving_tree_matches_reviewed_tree": true,
+        "dependabot_retained": true,
+        "dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+        "required_visual_review": "passed by estate inventory agent using exact-candidate hosted artifacts",
+        "provider_reextraction": "pending subsequent hosted observation",
+        "observer_operation": "Unchanged pull_request_target observer startup failure is separately recorded; not an instruction-defined or required receiving gate, and not claimed passing."
+      },
+      {
+        "repository": "edithatogo/template-solo-latex",
+        "pull_request": 12,
+        "url": "https://github.com/edithatogo/template-solo-latex/pull/12",
+        "reviewed_head": "ad726299d53e3a4ce37a2a14841eff4e96a9db87",
+        "receiving_commit": "f1f9e9d0ddac0b01251cb23abd97f09b5889284c",
+        "merged_at": "2026-12-16T22:31:39Z",
+        "merged": true,
+        "checks": [
+          {
+            "name": "privacy-and-secrets",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/49914197909/job/153835334540"
+          },
+          {
+            "name": "ci",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/49914197722/job/153835333664"
+          },
+          {
+            "name": "ci",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/49914193378/job/153835318761"
+          }
+        ],
+        "receiving_tree": "1de2d0590c05657f0931c314d4f8a5719206290e",
+        "receiving_tree_matches_reviewed_tree": true,
+        "dependabot_retained": true,
+        "dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+        "required_visual_review": "passed by estate inventory agent using exact-candidate hosted artifacts",
+        "provider_reextraction": "pending subsequent hosted observation",
+        "observer_operation": "Unchanged pull_request_target observer startup failure is separately recorded; not an instruction-defined or required receiving gate, and not claimed passing."
+      }
+    ],
+    "node_hold": {
+      "repository": "edithatogo/template-solo-node",
+      "pr_number": 17,
+      "candidate_sha": "c22f2b110e1d510a04afa01589fa0d2128065c36",
+      "native_checks": [
+        {
+          "id": 153852448525,
+          "name": "ci / coverage",
+          "status": "queued",
+          "conclusion": null,
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153852448525"
+        },
+        {
+          "id": 153852413978,
+          "name": "ci / coverage",
+          "status": "queued",
+          "conclusion": null,
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153852413978"
+        },
+        {
+          "id": 153835442203,
+          "name": "ci / test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227515/job/153835442203"
+        },
+        {
+          "id": 153835442003,
+          "name": "privacy-and-secrets",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914227155/job/153835442003"
+        },
+        {
+          "id": 153835411987,
+          "name": "ci / test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49914219265/job/153835411987"
+        }
+      ],
+      "remaining_gate": "Separate hosted coverage jobs remain queued."
+    },
+    "pending_consumer_pr_count": 2,
+    "observer_required_gate_verification": {
+      "source": "Root integrator's fresh authenticated branches/main and rulesets reads",
+      "repositories": [
+        {
+          "repo": "arxiv-latex-template",
+          "endpoint": "branches/main",
+          "data": {
+            "protected": false,
+            "protection": {
+              "enabled": false,
+              "required_status_checks": {
+                "enforcement_level": "off",
+                "contexts": [],
+                "checks": []
+              }
+            }
+          }
+        },
+        {
+          "repo": "arxiv-latex-template",
+          "endpoint": "rulesets",
+          "data": []
+        },
+        {
+          "repo": "template-solo-latex",
+          "endpoint": "branches/main",
+          "data": {
+            "protected": false,
+            "protection": {
+              "enabled": false,
+              "required_status_checks": {
+                "enforcement_level": "off",
+                "contexts": [],
+                "checks": []
+              }
+            }
+          }
+        },
+        {
+          "repo": "template-solo-latex",
+          "endpoint": "rulesets",
+          "data": []
+        }
+      ],
+      "outcome": "No required observer context or rule; actual instruction-defined candidate gates retained."
+    },
+    "updated_at_utc": "2026-12-16 22:33:37 UTC"
+  }
 }
