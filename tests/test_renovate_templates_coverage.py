@@ -12,6 +12,9 @@ RENOVATE_CONFIG = ROOT / "renovate.json"
 TYPST_CI = ROOT / "templates/typst/.github/workflows/ci.yml"
 LATEX_CI = ROOT / "templates/latex/.github/workflows/ci.yml"
 
+SEMVER_RE = r"^\d+\.\d+\.\d+$"
+SHA256_DIGEST_RE = r"^sha256:[0-9a-f]{64}$"
+
 VALID_TEMPLATE_MANAGERS = frozenset(
     {
         "cargo",
@@ -38,10 +41,31 @@ def _matches_manager_file_patterns(patterns: list[str], rel_path: str) -> bool:
     return False
 
 
+def _find_matches(manager: dict[str, object], content: str) -> list[re.Match[str]]:
+    match_strings = manager["matchStrings"]
+    if not isinstance(match_strings, list):
+        raise AssertionError(f"Expected list matchStrings, got {match_strings!r}")
+    return [
+        match
+        for pattern in match_strings
+        for match in _compile_renovate_regex(pattern).finditer(content)
+    ]
+
+
 class RenovateTemplatesCoverageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.config = json.loads(RENOVATE_CONFIG.read_text(encoding="utf-8"))
+
+    def _get_custom_manager(self, *, dep_name: str | None = None, datasource: str | None = None) -> dict[str, object]:
+        matches = [
+            manager
+            for manager in self.config.get("customManagers", [])
+            if (dep_name is None or manager.get("depNameTemplate") == dep_name)
+            and (datasource is None or manager.get("datasourceTemplate") == datasource)
+        ]
+        self.assertEqual(len(matches), 1)
+        return matches[0]
 
     def test_preserves_existing_custom_managers_and_github_actions_grouping(self) -> None:
         self.assertIn("github>edithatogo/renovate-config", self.config.get("extends", []))
@@ -65,87 +89,45 @@ class RenovateTemplatesCoverageTests(unittest.TestCase):
         self.assertNotIn("platformAutomerge", ga_rules[0])
 
     def test_custom_managers_match_live_typst_and_latex_workflows(self) -> None:
-        custom_managers = self.config.get("customManagers", [])
         typst_bytes = TYPST_CI.read_text(encoding="utf-8")
         latex_bytes = LATEX_CI.read_text(encoding="utf-8")
 
-        typst_managers = [
-            m for m in custom_managers if m.get("depNameTemplate") == "typst/typst"
-        ]
-        self.assertEqual(len(typst_managers), 1)
-        typst_mgr = typst_managers[0]
-        self.assertEqual(typst_mgr.get("customType"), "regex")
-        self.assertEqual(typst_mgr.get("datasourceTemplate"), "github-releases")
-        self.assertEqual(
-            typst_mgr.get("extractVersionTemplate"),
-            r"^v(?<version>\d+\.\d+\.\d+)$",
-        )
-        self.assertTrue(
-            _matches_manager_file_patterns(
-                typst_mgr["managerFilePatterns"],
-                "templates/typst/.github/workflows/ci.yml",
-            )
-        )
-        self.assertFalse(
-            _matches_manager_file_patterns(
-                typst_mgr["managerFilePatterns"],
-                "templates/latex/.github/workflows/ci.yml",
-            )
-        )
-        typst_matches = [
-            match
-            for pattern in typst_mgr["matchStrings"]
-            for match in _compile_renovate_regex(pattern).finditer(typst_bytes)
-        ]
-        self.assertEqual(len(typst_matches), 1)
-        self.assertEqual(typst_matches[0].group("currentValue"), "0.15.1")
-        typst_extract = _compile_renovate_regex(typst_mgr["extractVersionTemplate"])
-        self.assertEqual(typst_extract.match("v0.15.1").group("version"), "0.15.1")
-        self.assertIsNone(typst_extract.match("v0.15.1-rc.1"))
+        for repo in ("typst/typst", "typstyle-rs/typstyle"):
+            with self.subTest(repo=repo):
+                mgr = self._get_custom_manager(dep_name=repo)
+                self.assertEqual(mgr.get("customType"), "regex")
+                self.assertEqual(mgr.get("datasourceTemplate"), "github-releases")
+                self.assertEqual(
+                    mgr.get("extractVersionTemplate"),
+                    r"^v(?<version>\d+\.\d+\.\d+)$",
+                )
+                self.assertTrue(
+                    _matches_manager_file_patterns(
+                        mgr["managerFilePatterns"],
+                        "templates/typst/.github/workflows/ci.yml",
+                    )
+                )
+                self.assertFalse(
+                    _matches_manager_file_patterns(
+                        mgr["managerFilePatterns"],
+                        "templates/latex/.github/workflows/ci.yml",
+                    )
+                )
+                matches = _find_matches(mgr, typst_bytes)
+                self.assertEqual(len(matches), 1)
+                current_value = matches[0].group("currentValue")
+                self.assertRegex(current_value, SEMVER_RE)
+                self.assertIn(
+                    f"https://github.com/{repo}/releases/download/v{current_value}/",
+                    typst_bytes,
+                )
+                extract_re = _compile_renovate_regex(mgr["extractVersionTemplate"])
+                extracted = extract_re.match(f"v{current_value}")
+                self.assertIsNotNone(extracted)
+                self.assertEqual(extracted.group("version"), current_value)
+                self.assertIsNone(extract_re.match(f"v{current_value}-rc.1"))
 
-        typstyle_managers = [
-            m
-            for m in custom_managers
-            if m.get("depNameTemplate") == "typstyle-rs/typstyle"
-        ]
-        self.assertEqual(len(typstyle_managers), 1)
-        typstyle_mgr = typstyle_managers[0]
-        self.assertEqual(typstyle_mgr.get("customType"), "regex")
-        self.assertEqual(typstyle_mgr.get("datasourceTemplate"), "github-releases")
-        self.assertEqual(
-            typstyle_mgr.get("extractVersionTemplate"),
-            r"^v(?<version>\d+\.\d+\.\d+)$",
-        )
-        self.assertTrue(
-            _matches_manager_file_patterns(
-                typstyle_mgr["managerFilePatterns"],
-                "templates/typst/.github/workflows/ci.yml",
-            )
-        )
-        self.assertFalse(
-            _matches_manager_file_patterns(
-                typstyle_mgr["managerFilePatterns"],
-                "templates/latex/.github/workflows/ci.yml",
-            )
-        )
-        typstyle_matches = [
-            match
-            for pattern in typstyle_mgr["matchStrings"]
-            for match in _compile_renovate_regex(pattern).finditer(typst_bytes)
-        ]
-        self.assertEqual(len(typstyle_matches), 1)
-        self.assertEqual(typstyle_matches[0].group("currentValue"), "0.15.4")
-        typstyle_extract = _compile_renovate_regex(
-            typstyle_mgr["extractVersionTemplate"]
-        )
-        self.assertEqual(typstyle_extract.match("v0.15.4").group("version"), "0.15.4")
-        self.assertIsNone(typstyle_extract.match("v0.15.4-rc.1"))
-
-        latex_managers = [
-            m for m in custom_managers if m.get("datasourceTemplate") == "docker"
-        ]
-        self.assertEqual(len(latex_managers), 1)
-        latex_mgr = latex_managers[0]
+        latex_mgr = self._get_custom_manager(datasource="docker")
         self.assertEqual(latex_mgr.get("customType"), "regex")
         self.assertEqual(latex_mgr.get("currentValueTemplate"), "latest")
         self.assertTrue(
@@ -160,24 +142,61 @@ class RenovateTemplatesCoverageTests(unittest.TestCase):
                 "templates/typst/.github/workflows/ci.yml",
             )
         )
-        latex_matches = [
-            match
-            for pattern in latex_mgr["matchStrings"]
-            for match in _compile_renovate_regex(pattern).finditer(latex_bytes)
-        ]
+        latex_matches = _find_matches(latex_mgr, latex_bytes)
+        self.assertEqual(len(latex_matches), 1)
+        dep_name = latex_matches[0].group("depName")
+        current_digest = latex_matches[0].group("currentDigest")
+        self.assertEqual(dep_name, "ghcr.io/xu-cheng/texlive-debian")
+        self.assertRegex(current_digest, SHA256_DIGEST_RE)
+        self.assertIn(f"{dep_name}@{current_digest}", latex_bytes)
+
+    def test_custom_managers_extract_exact_values_from_fixed_fixtures(self) -> None:
+        typst_fixture = (
+            "curl --fail --location "
+            "https://github.com/typst/typst/releases/download/v1.2.3/"
+            "typst-x86_64-unknown-linux-musl.tar.xz\n"
+            "curl --fail --location "
+            "https://github.com/typstyle-rs/typstyle/releases/download/v4.5.6/"
+            "typstyle-x86_64-unknown-linux-musl\n"
+        )
+        typst_mgr = self._get_custom_manager(dep_name="typst/typst")
+        typst_matches = _find_matches(typst_mgr, typst_fixture)
+        self.assertEqual(len(typst_matches), 1)
+        self.assertEqual(typst_matches[0].group("currentValue"), "1.2.3")
+        typst_extract = _compile_renovate_regex(typst_mgr["extractVersionTemplate"])
+        self.assertEqual(typst_extract.match("v1.2.3").group("version"), "1.2.3")
+        self.assertIsNone(typst_extract.match("v1.2.3-rc.1"))
+
+        typstyle_mgr = self._get_custom_manager(dep_name="typstyle-rs/typstyle")
+        typstyle_matches = _find_matches(typstyle_mgr, typst_fixture)
+        self.assertEqual(len(typstyle_matches), 1)
+        self.assertEqual(typstyle_matches[0].group("currentValue"), "4.5.6")
+        typstyle_extract = _compile_renovate_regex(
+            typstyle_mgr["extractVersionTemplate"]
+        )
+        self.assertEqual(typstyle_extract.match("v4.5.6").group("version"), "4.5.6")
+        self.assertIsNone(typstyle_extract.match("v4.5.6-beta.1"))
+
+        synthetic_digest = "sha256:" + "a" * 64
+        latex_fixture = (
+            "        with:\n"
+            f"          docker_image: ghcr.io/xu-cheng/texlive-debian@{synthetic_digest}\n"
+            "          os: debian\n"
+        )
+        latex_mgr = self._get_custom_manager(datasource="docker")
+        latex_matches = _find_matches(latex_mgr, latex_fixture)
         self.assertEqual(len(latex_matches), 1)
         self.assertEqual(
             latex_matches[0].group("depName"),
             "ghcr.io/xu-cheng/texlive-debian",
         )
-        self.assertRegex(
-            latex_matches[0].group("currentDigest"),
-            r"^sha256:[0-9a-f]{64}$",
+        self.assertEqual(latex_matches[0].group("currentDigest"), synthetic_digest)
+
+        invalid_latex_fixture = (
+            "docker_image: ghcr.io/xu-cheng/texlive-debian@sha256:short\n"
+            f"docker_image: ghcr.io/other/image@{synthetic_digest}\n"
         )
-        self.assertEqual(
-            latex_matches[0].group("currentDigest"),
-            "sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e",
-        )
+        self.assertEqual(_find_matches(latex_mgr, invalid_latex_fixture), [])
 
     def test_templates_package_rules_enforce_automerge_holds_and_never_split_actions(
         self,
