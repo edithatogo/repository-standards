@@ -1,0 +1,26 @@
+{
+  "observed_on": "2026-12-16",
+  "timezone": "Australia/Brisbane",
+  "scanner_action": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+  "status": "source_equivalence_verified_current_execution_pending",
+  "source_equivalence": {
+    "evidence": "conductor/evidence/code-scanning-20261216.json",
+    "section": "alert_104",
+    "basis": "The received main-ancestry commit has identical Git objects for the inspected action, scanner code, dependency locks and reviewed-disposition registry closure."
+  },
+  "historical_qualification": {
+    "evidence": "conductor/tracks/template_consolidation_20261212/privacy-review-qualification.json",
+    "scanner_action": "61bb1a8d74bf58400111444bc1eb70162d83ee24",
+    "interpretation": "This unchanged 13 December record documents execution of the historical caller. It is not an execution receipt for the replacement pin or the current candidate."
+  },
+  "current_head_execution": {
+    "status": "pending",
+    "job_url": null
+  },
+  "receiving_main_execution": {
+    "status": "pending",
+    "job_url": null
+  },
+  "receiving_main_verified": false,
+  "scope_limit": "Source equivalence supports the provenance repair only. Current-head and receiving-main scan execution, hosted alert closure, branch gating and estate rollout remain separate observations."
+}

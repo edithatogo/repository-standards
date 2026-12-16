@@ -59,7 +59,7 @@ jobs:
           npm ci --prefix tooling/renovate-validation --ignore-scripts --no-audit --no-fund
           npm rebuild re2 --prefix tooling/renovate-validation
           tooling/renovate-validation/node_modules/.bin/renovate-config-validator --strict --no-global renovate.json
-          NODE_PATH="$PWD/tooling/renovate-validation/node_modules" node --test tests/test_skill_update_managers.mjs
+          NODE_PATH="$PWD/tooling/renovate-validation/node_modules" node --test tests/test_skill_update_managers.mjs tests/test_tooling_dependency_compat.mjs
       - name: Install the hash-verified APM CLI
         working-directory: tooling/agent-skills-apm
         run: |

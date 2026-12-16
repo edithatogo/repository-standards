@@ -1,0 +1,98 @@
+{
+  "source_base": "7a7eb98f4990025a811124fead870a51d6d165db",
+  "runtime": {
+    "node": "v24.24.0",
+    "npm": "11.21.3"
+  },
+  "changed_files": [
+    {
+      "path": "tooling/renovate-validation/package.json",
+      "sha256": "2658bbef3bf81ee86c9a9dd00b61e7a40c71d092c7edda59112cca8f2ca47c1b"
+    },
+    {
+      "path": "tooling/renovate-validation/package-lock.json",
+      "sha256": "f71549a42fc6a5e52b9e8e790e63f98d6d02f0c0a4f64a1b9bb4670c490688c5"
+    },
+    {
+      "path": "tests/test_tooling_dependency_compat.mjs",
+      "sha256": "882e78f3dfb2c45c53be8b69f69e6b1dafe303e179f4b22e0a647da66175008a"
+    }
+  ],
+  "native_ci": "passed; 594 packages installed with lifecycle scripts disabled",
+  "re2_rebuild": "passed; only targeted re2 rebuild requested",
+  "native_tests": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "compatibility_tests": 6,
+    "manager_tests": 4
+  },
+  "baseline_regressions": {
+    "failed": 4,
+    "passed": 2,
+    "tests": 6
+  },
+  "native_config_validation": "passed: strict --no-global renovate.json",
+  "npm_dependency_tree_validation": "passed: npm ls glob minimatch --package-lock-only --all --json",
+  "npm_audit_before": {
+    "info": 0,
+    "low": 0,
+    "moderate": 6,
+    "high": 1,
+    "critical": 0,
+    "total": 7
+  },
+  "npm_audit_after": {
+    "info": 0,
+    "low": 0,
+    "moderate": 5,
+    "high": 1,
+    "critical": 0,
+    "total": 6
+  },
+  "removed_lock_entries": [
+    "node_modules/@isaacs/cliui",
+    "node_modules/@isaacs/cliui/node_modules/ansi-regex",
+    "node_modules/@isaacs/cliui/node_modules/ansi-styles",
+    "node_modules/@isaacs/cliui/node_modules/emoji-regex",
+    "node_modules/@isaacs/cliui/node_modules/string-width",
+    "node_modules/@isaacs/cliui/node_modules/strip-ansi",
+    "node_modules/@isaacs/cliui/node_modules/wrap-ansi",
+    "node_modules/@pkgjs/parseargs",
+    "node_modules/cacache/node_modules/glob",
+    "node_modules/cacache/node_modules/minimatch",
+    "node_modules/cacache/node_modules/path-scurry",
+    "node_modules/eastasianwidth",
+    "node_modules/foreground-child",
+    "node_modules/jackspeak",
+    "node_modules/package-json-from-dist",
+    "node_modules/rimraf/node_modules/balanced-match",
+    "node_modules/rimraf/node_modules/brace-expansion",
+    "node_modules/rimraf/node_modules/glob",
+    "node_modules/rimraf/node_modules/lru-cache",
+    "node_modules/rimraf/node_modules/minimatch",
+    "node_modules/rimraf/node_modules/path-scurry",
+    "node_modules/string-width-cjs",
+    "node_modules/string-width-cjs/node_modules/emoji-regex",
+    "node_modules/strip-ansi-cjs",
+    "node_modules/wrap-ansi-cjs"
+  ],
+  "retained_entries_changed": [],
+  "remaining_npm_cli": "unchanged: 13 named audit findings; npm12.2.3 bundles old dependencies; manifest overrides did not replace even in a fresh native lock",
+  "remaining_renovate_roots": [
+    "@yarnpkg/core4.9.3 -> tar7.5.24",
+    "bunyan1.8.15 -> mv2.1.1 -> rimraf2.4.5 -> glob6.0.4"
+  ],
+  "tar8_counterexample": {
+    "normal_local_archive": "original pacote and Yarn extraction both passed",
+    "redirected_tar8": "pacote failed: this.dest.on is not a function; Yarn failed: parser.on is not a function",
+    "node": "24.24.0",
+    "tar": "8.1.5"
+  },
+  "references": [
+    "https://github.com/isaacs/node-tar/releases/tag/v8.0.0",
+    "https://github.com/isaacs/node-glob/security/advisories/GHSA-c6wh-w8c3-cv3g",
+    "https://github.com/isaacs/node-glob/security/advisories/GHSA-hp5p-9wvv-f553",
+    "https://github.com/isaacs/minimatch/security/advisories/GHSA-c859-jr93-m5j4"
+  ]
+}
