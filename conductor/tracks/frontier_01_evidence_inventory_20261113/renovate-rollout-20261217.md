@@ -1,0 +1,185 @@
+# Renovate scope and ordered retirement — 17 December 2026
+
+**Keep [issue #2](https://github.com/edithatogo/repository-standards/issues/2) open.**
+This work package reconciles the authenticated connector-visible population,
+records current public migration holds, and advances bounded consumer prerequisites.
+It does not establish account entitlement, complete installation scope or estate-wide
+dependency-update coverage. The owning F01 track remains open.
+
+The [machine-readable receipt](renovate-rollout-20261217.json) contains the source
+Git objects, aggregate methodology, 106 public repository observations, 12 refreshed
+historical migration observations and exact pending consumer heads. Private repository
+identities and raw private configurations are excluded.
+
+## Scope and evidence time
+
+The census and provider searches are bounded to the authenticated connector-visible
+owned repositories. The unobservable owned denominator remains unknown. The public
+inventory artifact was compiled at `2026-12-16T21:51:31.384Z`; endpoint capture times
+were not uniformly recorded. That compilation time, this document's build time and
+later reads are not a new atomic census or provider execution.
+
+| Observation at the recorded capture | Count |
+| --- | ---: |
+| Owned repositories visible to the connector | 283 |
+| Eligible active, non-fork, non-archived, non-disabled repositories | 193 |
+| Eligible public / private repositories | 106 / 87 |
+| Forks / archived / disabled | 61 / 29 / 0 |
+| Existing registry rows | 183 |
+| Registry rows currently eligible / excluded / unobserved | 165 / 17 / 1 |
+| Eligible repositories absent from the registry | 28: 1 public, 27 private |
+| Eligible repositories with a Renovate dashboard | 82 |
+| Eligible repositories with open Renovate onboarding | 69 |
+| Neither dashboard nor open onboarding | 42 |
+| Of those 42, other Renovate PR evidence / no searched evidence | 5 / 37 |
+| Dependabot configurations: nonhistorical / historical migration | 54 / 12, total 66 |
+| Open Dependabot PRs at search capture | 377 across 53 repositories |
+
+These are source/search counts, not accepted migrations. Onboarding-only PRs are
+not actual dependency updates. The later receipt of Riopa #813 does not silently
+recompute the captured estate-wide PR total. No registry row is enrolled by this change.
+
+The nonhistorical structural sweep covers 178 eligible repositories: 177 complete,
+untruncated recursive trees and one private receipt limited to root and `.github`
+after recursive retrieval failed. The historical migration audit separately binds
+15 eligible repositories to full trees. A complete tree establishes returned paths;
+it does not prove extraction of every dependency or optional manager.
+
+## Account and F01 boundaries
+
+The integrator observed Renovate in the authenticated GitHub account's installed
+Apps. GitHub **Confirm access** blocks inspection of the actual repository selection.
+The actual Mend free-plan entitlement remains unverified. The
+[published free offering](https://docs.renovatebot.com/mend-hosted/overview/)
+does not establish this account's plan, limits or installed scope. No new spending
+or credential change is recorded.
+
+The existing [F01 scope receipt](scope-readiness-20261217.md) remains separate.
+[Run 49895769882](https://github.com/edithatogo/repository-standards/actions/runs/49895769882)
+generated its aggregate at `2026-12-16T20:25:17Z`, with artifact `17045696856`,
+and expired at **`2026-12-16T21:27:00Z`**. This later connector reconciliation
+does not refresh that immutable deadline or claim a new F01 collection.
+Independent attestation verification and the native lifecycle lineage canary remain open.
+
+## Historical migration reconciliation
+
+The current registry contains **19** historical migration rows, rather than the
+issue's earlier 18: 15 currently eligible (12 public, three private) and four
+archived private repositories excluded from this rollout. Archives remain untouched.
+
+Only the 12 observed-public rows' `renovate` objects change. Their migration states
+remain held. The original `generated_at`, all other 171 rows, every non-Renovate
+field and surrounding registry bytes remain unchanged. New object lines preserve
+CRLF; the three pre-existing bare-LF lines elsewhere are retained.
+
+CareOps has fresh public metadata at stable repository ID `1424087901`.
+`renovate.observed_visibility` records that observation; its stale outer visibility
+field is deliberately preserved within this bounded ownership. The following holds
+are supported by the exact heads, source files, dashboard dates and PR IDs in the JSON.
+
+| Public repository | Recorded disposition |
+| --- | --- |
+| CareOps | Retain Dependabot: Renovate Actions/requirements managers are disabled; lookup errors and six bot PR dispositions remain. |
+| Citeweft | Candidate #43 is open; qualify native gates, Cargo replacements, optional pre-commit extraction and Dependabot #13/#39 disposition. |
+| FOI-O | Canonical-preset adoption, conda lookup failures, manager qualification and 22 bot PR dispositions remain. |
+| global-family-justice-data | Config migration #271, operational coverage and three Dependabot PR dispositions remain. |
+| microcosting_healthworkforce | Config is absent; historical successful-run ordering and routine lockfile-only maintenance remain unproven. |
+| new-drug-reimbursement-game | Config was reintroduced; config migration, paignia lookup failure, alert configuration and five bot PR dispositions remain. |
+| nhra_game | Onboarding #31 only; first successful provider execution, coverage and ten bot PR dispositions remain. |
+| nztaxmicrosim | Config is absent; removal preceded the observed dashboard. Canonical-preset adoption and unversioned/optional-manager coverage remain. |
+| rac-conformance | Onboarding #190 only; actual execution, coverage and Dependabot #187 disposition remain. |
+| riopa-infrastructure | #813 received; prerequisite #814 and subsequent runtime/history/lock-maintenance evidence remain. Dependabot is retained. |
+| vop_poc_nz | Onboarding #77 only; actual execution, coverage and 13 bot PR dispositions remain. |
+| aegisworkbench | Config sets version-PR limit zero and retains security updates; hash-locked/optional-manager qualification remains. |
+
+Only microcosting and nztax receive `dependabot_detected: false` corrections.
+Microcosting dashboard #44 was created before removal commit
+`fa4eda59704cdaa038882772b3f2dea66373f632` on 5 November, but its historical
+warning state and a successful actual update before removal were not observed.
+Nztax removal `49324cee0c3d0bb18a2a4f8b19bb775958774c71` on 9 August preceded
+dashboard #194 on 4 September. Absence does not establish ordered acceptance.
+New-drug's StepSecurity #109 reintroduced its configuration in
+`4cc227fd3889682ea02d3dc1bab993478194d98e` on 12 December.
+
+Aegisworkbench's `open-pull-requests-limit: 0` disables version PRs while retaining
+security updates. It is not a competing version-update writer; its independent
+coverage gaps remain visible. The historical observation in its existing object
+is retained as history, with the new dated observation supplying the current qualification.
+
+## Received change and pending consumer work
+
+[Riopa #813](https://github.com/edithatogo/riopa-infrastructure/pull/813) was received
+at `94341ffb505d78151026ba8ae6c693d294d14971` after all six native checks passed
+on `f83b473c1671bae26d665b49b01896832cfdb06d`. Its two CodeQL references
+advance to immutable 4.39.6 source. This dependency receipt does not retire
+Dependabot or accept the repository's entire Renovate configuration.
+
+| Pending candidate | Exact head | Remaining receipt |
+| --- | --- | --- |
+| [citeweft #43](https://github.com/edithatogo/citeweft/pull/43) | `b94f38b8918d0af56d27b777c5e20a38575d22a6` | Native receiving gates and applicable hosted provider qualification. |
+| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb` | Native receiving gates and applicable hosted provider qualification. |
+| [arxiv-latex-template #13](https://github.com/edithatogo/arxiv-latex-template/pull/13) | `a1a887dbe0183c9559ad1c4330b14b47224eee2d` | Native receiving gates and applicable hosted provider qualification. |
+| [template-solo-latex #12](https://github.com/edithatogo/template-solo-latex/pull/12) | `ad726299d53e3a4ce37a2a14841eff4e96a9db87` | Native receiving gates and applicable hosted provider qualification. |
+| [template-solo-node #17](https://github.com/edithatogo/template-solo-node/pull/17) | `c22f2b110e1d510a04afa01589fa0d2128065c36` | Native receiving gates and applicable hosted provider qualification. |
+| [template-solo-rust #17](https://github.com/edithatogo/template-solo-rust/pull/17) | `428a1798a2a07dbf2e25ed61d615f122089ecddf` | Native receiving gates and applicable hosted provider qualification. |
+| [template-solo-typst #15](https://github.com/edithatogo/template-solo-typst/pull/15) | `f113e62729867ca3b5ad7949661afee71fc4f97b` | Native receiving gates and applicable hosted provider qualification. |
+
+Riopa #814 preserves Python 3.14, enables reviewed routine lock maintenance and
+excludes the immutable historical subtree at extraction while preserving inherited
+ignore paths. The revised candidate fixes the independent review's forced-security
+override concern and the dashboard count: **16 listed files**, including 12 live
+workflows, one historical workflow, Cargo, `.gitmodules` and `pyproject.toml`.
+The integrator's native Minimatch cases passed. Actual hosted behavior remains required.
+
+The five template candidates enable external pre-commit hook maintenance with
+automatic merging disabled. Latex corrects only an invalid version comment at an
+unchanged SHA; Rust retains its SHA and qualifies shared-workflow proposals
+without automatic merging. All five retain Dependabot. Pending or unstarted
+native checks do not count as passes.
+
+### Observed workflow startup holds
+
+The signed-in GitHub run UI identifies the failures in
+[arxiv run 49914187302](https://github.com/edithatogo/arxiv-latex-template/actions/runs/49914187302)
+and [latex run 49914198438](https://github.com/edithatogo/template-solo-latex/actions/runs/49914198438):
+the current GitHub Actions policy restricts `pull_request_target` on public
+repositories by default. These unchanged observer callers failed before jobs
+started. Their other-event baseline successes do not waive the current failures.
+No Actions policy was relaxed; required gate acceptance remains open.
+
+## Coverage and retirement rules
+
+Scan full dashboard bodies, including standalone `WARNING` blocks: earlier
+headings-only screening missed real lookup failures. File-name inclusion alone
+is insufficient for unversioned dependencies, hash-locked inputs, optional
+pre-commit managers or other supported surfaces.
+
+The bare-SHA privacy action remains a deliberately manual maintenance boundary.
+The [central policy](../../../docs/privacy-secrets-standard.md) requires behavioral
+tests, checksum/hash-lock review, a canary and explicit consumer-pin updates.
+Do not add moving-branch annotations merely to make it appear in a dashboard.
+Merge-conflict observer `uses` and `standards_revision` remain paired within their
+existing qualified maintenance lane.
+
+Remove Dependabot only after successful replacement coverage and native receiving
+gates. Close or supersede each existing dependency PR only after its replacement
+is verified on the receiving branch. Do not claim complete automation because a
+config file disappeared or a dashboard exists.
+
+## Validation and remaining acceptance
+
+The in-memory candidate checks verify valid JSON, exactly 12 changed Renovate
+objects, all existing migration states preserved, no other row/field changes,
+original generation time and byte-identical text outside those objects.
+
+The integrator's local full suite reported **3,284 cases, two failures, one error
+and 70 skips**, with the failures attributed to an `AF_UNIX` `PermissionError` in
+the execution environment. This is not a passing result or a waiver, and does
+not qualify the new candidate bytes. Exact published-head central native and
+hosted checks remain required. No new framework or tests are introduced for
+these observation records.
+
+Complete account authorization/entitlement evidence, receive the consumer
+prerequisites, resolve onboarding and manager gaps, verify all ordered retirements
+and PR dispositions, and reconcile the eligible estate before closing #2.
+F01 attestation, lifecycle acceptance and evidence expiry retain their own gates.

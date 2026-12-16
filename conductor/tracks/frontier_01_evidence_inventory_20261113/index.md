@@ -14,6 +14,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
 - [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
 - [Current scope and commissioning follow-through — 17 December 2026](scope-readiness-20261217.md)
+- [Renovate scope, ordered-retirement holds and consumer candidates — 17 December 2026](renovate-rollout-20261217.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 

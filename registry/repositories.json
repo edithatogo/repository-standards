@@ -492,7 +492,65 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1424087901,
+          "default_branch": "main",
+          "source_commit": "8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a",
+          "source_tree": "67aa4e23d6755611534114722d3d68c55899f74b",
+          "source_commit_url": "https://github.com/edithatogo/careops/commit/8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a",
+          "metadata_source": "https://api.github.com/repos/edithatogo/careops",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "59df6e8ef98d81df6fd15808c3cc3e6cccea66cb",
+              "extends": [
+                "local>edithatogo/renovate-config",
+                "github>edithatogo/renovate-config:careops-dev#c11fa28421687fbdaccb92ae0f5006c484fc1ed2"
+              ],
+              "url": "https://github.com/edithatogo/careops/blob/8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/careops/issues/1",
+            "created_at": "2026-10-18T07:04:04Z",
+            "updated_at": "2026-12-16T21:06:22Z",
+            "warning_lines": [
+              "## Repository Problems",
+              " - ⚠️ WARN: Package lookup failures",
+              "> [!WARNING]",
+              "> Renovate failed to look up the following dependencies: `Failed to look up pypi package pyarrow: no-result`."
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              486,
+              485,
+              484,
+              483,
+              482,
+              481
+            ],
+            "renovate": [
+              489,
+              487,
+              479,
+              478
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Retain Dependabot until explicitly disabled Renovate github-actions and pip_requirements coverage is reconciled with repository policy, pyarrow lookup failure is resolved, and all six open Dependabot PRs have an evidence-backed disposition.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "private_unverified_requires_codecov_authorization",
@@ -819,7 +877,55 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1298259584,
+          "default_branch": "main",
+          "source_commit": "9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+          "source_tree": "777a8d5478c9e1f1c034cd444772e56a95b2df99",
+          "source_commit_url": "https://github.com/edithatogo/citeweft/commit/9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+          "metadata_source": "https://api.github.com/repos/edithatogo/citeweft",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "1c5b3ba6a04034c0ab4d4e0becdcd9c370177780",
+              "extends": [
+                "local>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/citeweft/blob/9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/citeweft/issues/31",
+            "created_at": "2026-12-05T13:30:06Z",
+            "updated_at": "2026-12-13T21:52:59Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [
+            14
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              39,
+              13
+            ],
+            "renovate": [
+              41,
+              40
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Qualify candidate PR 43 at b94f38b8918d0af56d27b777c5e20a38575d22a6 through native gates, observe optional pre-commit extraction, and validate each disposition of Dependabot 13/39 against the exact replacement changes. Default-branch migration remains held.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -1370,7 +1476,87 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1286665787,
+          "default_branch": "main",
+          "source_commit": "7fc93ec6eece0241eeb30fefcb829aefece3bcb7",
+          "source_tree": "d7d894a37a1b324cd64f982d018a006e76ae0494",
+          "source_commit_url": "https://github.com/edithatogo/foi-o/commit/7fc93ec6eece0241eeb30fefcb829aefece3bcb7",
+          "metadata_source": "https://api.github.com/repos/edithatogo/foi-o",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "f69fa9c65343e53f303654582b20ee8a18b784ce",
+              "extends": [
+                "config:recommended"
+              ],
+              "url": "https://github.com/edithatogo/foi-o/blob/7fc93ec6eece0241eeb30fefcb829aefece3bcb7/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/foi-o/issues/170",
+            "created_at": "2026-10-04T19:52:51Z",
+            "updated_at": "2026-12-14T15:09:37Z",
+            "warning_lines": [
+              "## Repository Problems",
+              " - ⚠️ WARN: Package lookup failures",
+              "> [!WARNING]",
+              "> Renovate failed to look up the following dependencies: `Failed to look up conda package mojo: no-result`, `Failed to look up conda package modular: no-result`."
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              223,
+              222,
+              221,
+              220,
+              219,
+              217,
+              216,
+              197,
+              194,
+              192,
+              191,
+              190,
+              188,
+              186,
+              185,
+              182,
+              179,
+              178,
+              176,
+              165,
+              164,
+              160
+            ],
+            "renovate": [
+              214,
+              207,
+              199,
+              196,
+              180,
+              174,
+              173,
+              172,
+              171,
+              169,
+              168
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Adopt the canonical preset through existing repository policy, resolve mojo/modular conda lookups, qualify git-submodule and optional-manager coverage, then disposition 22 Dependabot PRs before retirement.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -1562,7 +1748,60 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1313678863,
+          "default_branch": "main",
+          "source_commit": "b661af849381e6922f479b290959d305d3832b2a",
+          "source_tree": "230e19a556274dde69b469c8444d94eb4ef5a025",
+          "source_commit_url": "https://github.com/edithatogo/global-family-justice-data/commit/b661af849381e6922f479b290959d305d3832b2a",
+          "metadata_source": "https://api.github.com/repos/edithatogo/global-family-justice-data",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": ".github/renovate.json5",
+              "blob": "90cdfc641a8f6e5cdce8c852d462ae33b1b5e9c2",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/global-family-justice-data/blob/b661af849381e6922f479b290959d305d3832b2a/.github/renovate.json5"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/global-family-justice-data/issues/129",
+            "created_at": "2026-08-30T08:00:18Z",
+            "updated_at": "2026-12-12T11:52:34Z",
+            "warning_lines": [
+              "## Config Migration Needed"
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              273,
+              258,
+              256
+            ],
+            "renovate": [
+              271,
+              264,
+              263,
+              261,
+              254,
+              251
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Qualify config migration 271, current supported-manager coverage and actual update behavior, then disposition Dependabot 273/258/256 before retirement.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -2502,8 +2741,62 @@
         "current": "migrate_from_dependabot_after_renovate_first_run",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
-        "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1030289654,
+          "default_branch": "main",
+          "source_commit": "cbd28689eb4b2bb74c124879b9d5e9e1901e4977",
+          "source_tree": "cbd28689eb4b2bb74c124879b9d5e9e1901e4977",
+          "source_commit_url": "https://github.com/edithatogo/microcosting_healthworkforce/commit/cbd28689eb4b2bb74c124879b9d5e9e1901e4977",
+          "metadata_source": "https://api.github.com/repos/edithatogo/microcosting_healthworkforce",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "496f0c50c430961aeecd26ae66c47804e30ef269",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/microcosting_healthworkforce/blob/cbd28689eb4b2bb74c124879b9d5e9e1901e4977/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/microcosting_healthworkforce/issues/44",
+            "created_at": "2026-11-05T12:40:37Z",
+            "updated_at": "2026-12-14T22:00:39Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [
+            34
+          ],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": [
+              548,
+              547
+            ]
+          },
+          "dependabot_config_chronology": {
+            "sha": "fa4eda59704cdaa038882772b3f2dea66373f632",
+            "committer_date": "2026-11-05T21:03:04Z",
+            "files": [
+              {
+                "path": ".github/dependabot.yml",
+                "status": "removed",
+                "sha": "82c3b8ab388f5c00b2fcf442d8df0c79dfc1381b"
+              }
+            ],
+            "url": "https://github.com/edithatogo/microcosting_healthworkforce/commit/fa4eda59704cdaa038882772b3f2dea66373f632"
+          },
+          "pending_gate": "Keep migration held: dashboard creation predates deletion, but no actual update before deletion or historical warning-free dashboard body was observed. Qualify lockfile-only maintenance for unversioned requirements before full coverage acceptance.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "active_oidc_upload_verified",
@@ -2642,7 +2935,76 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1313656953,
+          "default_branch": "main",
+          "source_commit": "05b08cd0b73e57304591bbdfc5d14527879ec356",
+          "source_tree": "05b08cd0b73e57304591bbdfc5d14527879ec356",
+          "source_commit_url": "https://github.com/edithatogo/new-drug-reimbursement-game/commit/05b08cd0b73e57304591bbdfc5d14527879ec356",
+          "metadata_source": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "5d3b1ff48e36f16f383607936f0c3c662cb72ec6",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/new-drug-reimbursement-game/blob/05b08cd0b73e57304591bbdfc5d14527879ec356/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/new-drug-reimbursement-game/issues/90",
+            "created_at": "2026-09-05T04:10:13Z",
+            "updated_at": "2026-12-16T21:45:50Z",
+            "warning_lines": [
+              "## Config Migration Needed",
+              "## Repository Problems",
+              " - ⚠️ WARN: Could not determine new digest for update. Check the tag in the `newValue` - did you maybe mean the `suggestedValue`, with a `v` prefix?",
+              " - ⚠️ WARN: Package lookup failures",
+              "> [!WARNING]",
+              "> Renovate failed to look up the following dependencies: `Could not determine new digest for update (git-refs package https://github.com/edithatogo/paignia)`."
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              133,
+              132,
+              131,
+              130,
+              129
+            ],
+            "renovate": [
+              127,
+              110,
+              108,
+              91
+            ]
+          },
+          "dependabot_config_chronology": {
+            "sha": "4cc227fd3889682ea02d3dc1bab993478194d98e",
+            "committer_date": "2026-12-12T01:23:59Z",
+            "files": [
+              {
+                "path": ".github/dependabot.yml",
+                "status": "added",
+                "sha": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+              }
+            ],
+            "url": "https://github.com/edithatogo/new-drug-reimbursement-game/commit/4cc227fd3889682ea02d3dc1bab993478194d98e"
+          },
+          "pending_gate": "Retain reintroduced Dependabot config until config migration 110, paignia git-ref lookup failure, disabled Renovate vulnerability alerts and five open Dependabot PRs are reconciled. Renovate 95 merged, but current lookup/config warnings remain.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "active_oidc_upload_verified",
@@ -2676,7 +3038,48 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1120533800,
+          "default_branch": "main",
+          "source_commit": "466d73e70bda83e8bdf25855c34d612a976303fc",
+          "source_tree": "a742f05ac3c46db8135203740782e7c7bd1a128a",
+          "source_commit_url": "https://github.com/edithatogo/nhra_game/commit/466d73e70bda83e8bdf25855c34d612a976303fc",
+          "metadata_source": "https://api.github.com/repos/edithatogo/nhra_game",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [],
+          "dashboard": null,
+          "onboarding_pr_ids": [
+            31
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              52,
+              51,
+              50,
+              49,
+              48,
+              29,
+              28,
+              27,
+              23,
+              17
+            ],
+            "renovate": [
+              31
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Merge and observe existing onboarding 31 only after native gates; retain Dependabot until first successful provider run, manifest/optional-manager coverage and disposition of ten open Dependabot PRs.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -2867,8 +3270,67 @@
         "current": "migrate_from_dependabot_after_renovate_first_run",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
-        "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1012114147,
+          "default_branch": "main",
+          "source_commit": "1ed80deae27456a11298d1623cfa3368868a0d22",
+          "source_tree": "d7d77336a5ad0b06dcd1bc5ce0922b00a9dae6cd",
+          "source_commit_url": "https://github.com/edithatogo/nztaxmicrosim/commit/1ed80deae27456a11298d1623cfa3368868a0d22",
+          "metadata_source": "https://api.github.com/repos/edithatogo/nztaxmicrosim",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "b28748aad10312bdf3e2d0ab97dddad5597629be",
+              "extends": [
+                "config:recommended",
+                ":semanticCommits"
+              ],
+              "url": "https://github.com/edithatogo/nztaxmicrosim/blob/1ed80deae27456a11298d1623cfa3368868a0d22/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/nztaxmicrosim/issues/194",
+            "created_at": "2026-09-04T19:59:58Z",
+            "updated_at": "2026-12-16T19:30:55Z",
+            "warning_lines": [
+              "## Config Migration Needed"
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": [
+              210,
+              207,
+              205,
+              203,
+              202,
+              199
+            ]
+          },
+          "dependabot_config_chronology": {
+            "sha": "49324cee0c3d0bb18a2a4f8b19bb775958774c71",
+            "committer_date": "2026-08-09T16:33:03Z",
+            "files": [
+              {
+                "path": ".github/dependabot.yml",
+                "status": "removed",
+                "sha": "018847cc422735ae77fb48c564c1d3c4b58052e4"
+              }
+            ],
+            "url": "https://github.com/edithatogo/nztaxmicrosim/commit/49324cee0c3d0bb18a2a4f8b19bb775958774c71"
+          },
+          "pending_gate": "Keep migration held: Dependabot removal preceded observed dashboard. Qualify canonical-preset adoption candidate 208, schema migration, unversioned requirements/optional-manager maintenance and historical-order evidence; no open Dependabot PRs.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -3481,7 +3943,39 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1290905455,
+          "default_branch": "main",
+          "source_commit": "a0cefdb10a9d32c795a79ab155a8b17988703f23",
+          "source_tree": "2320a3e256ad53b5a4279da13043a46bd929a180",
+          "source_commit_url": "https://github.com/edithatogo/rac-conformance/commit/a0cefdb10a9d32c795a79ab155a8b17988703f23",
+          "metadata_source": "https://api.github.com/repos/edithatogo/rac-conformance",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [],
+          "dashboard": null,
+          "onboarding_pr_ids": [
+            190
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              187
+            ],
+            "renovate": [
+              190
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Qualify existing onboarding 190 and observe provider execution/complete relevant manager extraction before retiring Dependabot; disposition open PR 187.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -3801,7 +4295,51 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1313658257,
+          "default_branch": "main",
+          "source_commit": "94341ffb505d78151026ba8ae6c693d294d14971",
+          "source_tree": "94341ffb505d78151026ba8ae6c693d294d14971",
+          "source_commit_url": "https://github.com/edithatogo/riopa-infrastructure/commit/94341ffb505d78151026ba8ae6c693d294d14971",
+          "metadata_source": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "592f95ddf5b69d4af6cc1f5561a66a5b9ddcf392",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/riopa-infrastructure/blob/94341ffb505d78151026ba8ae6c693d294d14971/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/riopa-infrastructure/issues/751",
+            "created_at": "2026-08-30T07:58:42Z",
+            "updated_at": "2026-12-16T21:42:04Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": [
+              812,
+              778,
+              770
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "PR 813 is received at 94341ffb505d78151026ba8ae6c693d294d14971; no open Dependabot PR remains in this refresh. Qualify prerequisite PR 814 at a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb, observe hosted runtime/history guards and routine lock maintenance, then retire Dependabot only after replacement coverage and exact receiving gates.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -5330,7 +5868,51 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1105132655,
+          "default_branch": "main",
+          "source_commit": "ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+          "source_tree": "647ad33cef3e7e3cf10406923ea6c64030a29ad4",
+          "source_commit_url": "https://github.com/edithatogo/vop_poc_nz/commit/ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+          "metadata_source": "https://api.github.com/repos/edithatogo/vop_poc_nz",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [],
+          "dashboard": null,
+          "onboarding_pr_ids": [
+            77
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              97,
+              96,
+              95,
+              87,
+              85,
+              83,
+              82,
+              81,
+              79,
+              78,
+              73,
+              11,
+              10
+            ],
+            "renovate": [
+              77
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Qualify existing onboarding 77, successful provider execution, current manifest/optional-manager coverage and individual disposition of thirteen Dependabot PRs before retirement.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
+        }
       },
       "codecov": {
         "current": "listed_inactive",
@@ -5416,6 +5998,50 @@
           "dashboard": "https://github.com/edithatogo/aegisworkbench/issues/2",
           "dashboard_updated_at": "2026-12-06T18:31:59Z",
           "scope": "Positive dashboard with competing config; migration held"
+        },
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1357780061,
+          "default_branch": "main",
+          "source_commit": "a36637890c2af36031c5a86f3dfdcee68c853216",
+          "source_tree": "bf8af94f7ade888918ca649164fc018d79010505",
+          "source_commit_url": "https://github.com/edithatogo/aegisworkbench/commit/a36637890c2af36031c5a86f3dfdcee68c853216",
+          "metadata_source": "https://api.github.com/repos/edithatogo/aegisworkbench",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "dependabot_config_paths": [
+            ".github/dependabot.yml"
+          ],
+          "renovate_configs": [
+            {
+              "path": "renovate.json",
+              "blob": "7c1140bca5475a3eda67c89cbde5f827ca4c1bd9",
+              "extends": [
+                "local>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/aegisworkbench/blob/a36637890c2af36031c5a86f3dfdcee68c853216/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/aegisworkbench/issues/2",
+            "created_at": "2026-09-05T05:23:22Z",
+            "updated_at": "2026-12-16T13:12:57Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [
+            119,
+            1
+          ],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_chronology": null,
+          "dependabot_mode": "security_updates_retained_version_pr_limit_zero",
+          "pending_gate": "Keep existing security-only Dependabot config while coverage of five hash-locked requirements, external pre-commit and other optional inputs is unqualified. Do not describe open-pull-requests-limit 0 as a competing version writer. Shared manual control pins require their separate qualification.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted."
         }
       },
       "codecov": {

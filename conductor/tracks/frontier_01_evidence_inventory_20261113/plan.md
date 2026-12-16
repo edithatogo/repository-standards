@@ -72,6 +72,27 @@ setting change is inferred from these reporting improvements.
   protected receiving checks and an actual receiving audit before recording
   implementation acceptance.
 
+## 17 December 2026 — Renovate issue #2 reconciliation
+
+[Current public receipt](renovate-rollout-20261217.md) and
+[machine-readable observations](renovate-rollout-20261217.json) retain source
+identity, private aggregate boundaries and capture-time limitations.
+
+- [x] Prepare the 283-visible / 193-eligible population reconciliation and the
+  12 public historical Renovate observations without enrolling repositories.
+- [x] Record Riopa #813's exact receiving commit and six passing native checks;
+  retain all unaccepted migration states and historical removal-order holds.
+- [ ] Verify actual free-plan entitlement and installed repository selection
+  after the GitHub Confirm access boundary is resolved.
+- [ ] Receive the seven consumer candidates through their native gates and
+  verify the subsequent applicable provider behavior before updater retirement.
+- [ ] Resolve all relevant onboarding/configuration errors, manager gaps and
+  existing Dependabot PR dispositions; preserve intentional manual pin ownership.
+- [ ] Pass exact-candidate central hosted qualification. The local baseline's
+  two failures and one error are retained, not waived.
+- [ ] Close #2 only after eligible-estate acceptance; keep expired F01 receipt
+  handling, independent attestation and lifecycle acceptance separately open.
+
 ## 30 November 2026 — receiving checkpoint
 
 Latest live collection on #231 receiving main failed with estate_credential_unavailable ([job 141876221931](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931)). Source validation passed; aggregate publication skipped. Existing acceptance checklist remains authoritative.
