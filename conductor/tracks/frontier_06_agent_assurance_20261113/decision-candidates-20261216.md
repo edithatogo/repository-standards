@@ -5,6 +5,31 @@ for the existing comparison pipeline. This increment extends F06's existing
 catalogue producer and metadata review queue. It does not create a new provider,
 change the Liquid hosted transport, or change the canonical role-admission registry.
 
+## Current execution policy: free public runners only
+
+The owner's 16 December instruction restricts these three requested trials to
+free public runners with a total spending ceiling of USD 0. The paid A100
+proposal is cancelled. The shared
+[execution policy](https://github.com/edithatogo/models_lang/blob/main/docs/free-public-decision-runners.md)
+and `runner_policy` in its trial catalogue govern eligible routes: standard
+GitHub-hosted runners in public repositories for offline checks, and anonymous
+public ZeroGPU only within its actual available free quota. Exhausted quota
+keeps execution held; it does not authorize a paid fallback, upgrade or credential use.
+
+The existing catalogue, request export, preflight, saved-response evaluator and
+contract tests remain available on standard public runners. Their
+[published hardware](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+provides no CUDA GPU and is insufficient for the exact BF16 serving runtimes.
+[Larger and GPU runners are billed even for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+and are excluded. Do not substitute a chargeable hosted alias or a different
+quantized checkpoint for a requested pinned model.
+
+Eligibility under the free-runner policy does not establish loaded checkpoint
+identity, native runtime qualification, independent calibration or admission.
+Existing holds remain open until their own evidence is complete. This restriction
+changes no frozen protocol, fixture, model or shared source pin, runtime allowlist,
+workflow protection or held integration-model job.
+
 ## Source identities
 
 | Candidate | Official checkpoint | Observed revision |

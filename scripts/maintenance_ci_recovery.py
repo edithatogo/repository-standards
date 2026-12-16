@@ -4,7 +4,16 @@ import json
 import os
 import re
 from datetime import UTC, datetime, timedelta
+from urllib.request import HTTPRedirectHandler, build_opener
 
+from _github_api import (
+    ALLOWED_API_HOSTS,
+    GitHubAPIClient,
+    GitHubAPIError,
+    resolve_github_token,
+)
+
+MAX_RESPONSE = 4 * 1024 * 1024
 REPOSITORY = 'edithatogo/repository-standards'
 REPOSITORY_ID = 1318044577
 ROOT = '/repos/' + REPOSITORY
@@ -158,21 +167,38 @@ def recover(get, post, *, run_id, revision, now, apply=False, expected_attempt=N
         try:
             post(run_id)
             report['request_acknowledged'] = True
-        except (ValueError, OSError):
+        except (ValueError, OSError, GitHubAPIError):
             pass  # Ambiguous response: read back once, never repeat the POST.
         fresh = get(path)
         if identity(fresh, run_id, revision, **identity_scope) and fresh['run_attempt'] > attempt:
             return result('retry_observed', observed_attempt=fresh['run_attempt'])
         return result('held_retry_readback')
-    except (ValueError, OSError, TypeError, KeyError, RecursionError):
+    except (ValueError, OSError, TypeError, KeyError, RecursionError, GitHubAPIError):
         return result('held_provider_unavailable')
 
 
-def main():
-    from urllib.error import HTTPError
-    from urllib.request import Request
-    from merge_conflict_github import API
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
 
+
+def _build_client(raw_token):
+    token = resolve_github_token(raw_token, env_vars=())
+    if not isinstance(raw_token, str) or not token or any(ch.isspace() for ch in raw_token):
+        raise ValueError('credential_unavailable')
+    return GitHubAPIClient(
+        token=token,
+        timeout=20,
+        max_retries=2,
+        user_agent='standards-maintenance-ci-recovery',
+        allowed_hosts=ALLOWED_API_HOSTS,
+        max_response_bytes=MAX_RESPONSE,
+        strict_json=True,
+        opener=build_opener(_NoRedirect()).open,
+    )
+
+
+def main():
     env = os.environ
     try:
         if (env.get('GITHUB_REPOSITORY') != REPOSITORY or env.get('GITHUB_REPOSITORY_ID') != str(REPOSITORY_ID)
@@ -184,30 +210,23 @@ def main():
         expected = int(env['TARGET_ATTEMPT']) if event == 'workflow_run' else None
         apply = (event == 'workflow_run' and env.get('GITHUB_RUN_ATTEMPT') == '1'
                  and env.get('RETRY_ENABLED') == 'true')
-        api = API(env.get('GH_TOKEN', ''))
+        client = _build_client(env.get('GH_TOKEN', ''))
 
         def post(run_id):
-            # Reuse the bounded client's fixed host and no-redirect opener.
-            request = Request('https://api.github.com' + ROOT + f'/actions/runs/{run_id}/rerun',
-                              data=b'{}', method='POST', headers={
-                                  'Authorization': 'Bearer ' + api.token,
-                                  'Accept': 'application/vnd.github+json',
-                                  'X-GitHub-Api-Version': '2022-11-28',
-                                  'Content-Type': 'application/json'})
-            try:
-                with api.opener.open(request, timeout=20) as response:
-                    if response.status != 201:
-                        raise ValueError('retry_unavailable')
-            except HTTPError as error:
-                error.close()
-                raise ValueError('retry_unavailable') from None
-            except OSError:
-                raise ValueError('retry_unavailable') from None
+            # Mutation must never retry past TOCTOU revalidation; require 201.
+            client.request_json(
+                'POST',
+                f'{ROOT}/actions/runs/{run_id}/rerun',
+                payload={},
+                timeout=20,
+                max_retries=0,
+                expected_statuses=frozenset({201}),
+            )
 
-        report = recover(lambda path: api.request('GET', path), post, run_id=run_id,
+        report = recover(lambda path: client.request_json('GET', path), post, run_id=run_id,
                          revision=env.get('GITHUB_SHA'), now=datetime.now(UTC),
                          apply=apply, expected_attempt=expected)
-    except (ValueError, OSError, TypeError, KeyError):
+    except (ValueError, OSError, TypeError, KeyError, GitHubAPIError):
         report = {'schema_version': 1, 'scope': 'central_ci_startup_recovery',
                   'outcome': 'held_invalid_context', 'source_write_authorized': False,
                   'merge_authorized': False, 'repair_verified': False,

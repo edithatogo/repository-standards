@@ -448,6 +448,11 @@ class TestSyncConductorViews(unittest.TestCase):
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["authority"], scv.AUTHORITY_READONLY)
         self.assertEqual(payload["summary"]["frontier_tracks"], 7)
+        self.assertGreaterEqual(payload["summary"]["status_completed"], 1)
+        for track in payload["tracks"]:
+            if track["status"] == "completed":
+                self.assertEqual(track["open_gates_count"], 0, track["track_id"])
+                self.assertIn(track["plan_tasks_open"], (0, None), track["track_id"])
 
         after_sha = hashlib.sha256(tracks_md.read_bytes()).hexdigest()
         self.assertEqual(before_sha, after_sha)
