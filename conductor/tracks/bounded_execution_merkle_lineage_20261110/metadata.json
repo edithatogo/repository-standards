@@ -31,7 +31,7 @@
     "docs/bounded-execution-merkle-lineage.md",
     "schemas/two-tier-merkle-lineage-v1.schema.json",
     "profiles/scientific-native.json",
-    "scripts/bounded_process.py",
+    "scripts/bounded_execution_conformance.py",
     "scripts/lineage_manifest.py",
     "tests/test_bounded_process.py",
     "tests/test_lineage_manifest.py",

@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import unittest
 
+import bounded_execution_conformance as conformance
 import bounded_process
 import lineage_manifest
 import scientific_ecosystem as science
@@ -40,6 +41,8 @@ class BoundedExecutionStandardPolicyTests(unittest.TestCase):
         self.assertEqual(b01.get('canonical_runner_contract'), 'run_bounded.py')
         self.assertEqual(b01.get('central_helper'), 'scripts/bounded_process.py')
         self.assertTrue((ROOT / b01['central_helper']).is_file())
+        self.assertEqual(b01.get('conformance_helper'), 'scripts/bounded_execution_conformance.py')
+        self.assertTrue((ROOT / b01['conformance_helper']).is_file())
         self.assertTrue(b01.get('isolated_session_required', False))
         self.assertEqual(b01.get('session_parameter'), 'start_new_session=True')
         self.assertEqual(b01.get('rss_sampling_scope'), 'pgid-group')
@@ -52,10 +55,10 @@ class BoundedExecutionStandardPolicyTests(unittest.TestCase):
         self.assertFalse(b01.get('automatic_retries_allowed', True))
 
         defaults = b01.get('workstation_defaults', {})
-        self.assertEqual(defaults.get('rss_limit_gib'), bounded_process.DEFAULT_WORKSTATION_RSS_LIMIT_GIB)
-        self.assertEqual(defaults.get('rss_limit_bytes'), bounded_process.DEFAULT_WORKSTATION_RSS_LIMIT_BYTES)
-        self.assertEqual(defaults.get('wall_clock_limit_minutes'), bounded_process.DEFAULT_WORKSTATION_TIMEOUT_MINUTES)
-        self.assertEqual(defaults.get('wall_clock_limit_seconds'), bounded_process.DEFAULT_WORKSTATION_TIMEOUT_SECONDS)
+        self.assertEqual(defaults.get('rss_limit_gib'), conformance.DEFAULT_WORKSTATION_RSS_LIMIT_GIB)
+        self.assertEqual(defaults.get('rss_limit_bytes'), conformance.DEFAULT_WORKSTATION_RSS_LIMIT_BYTES)
+        self.assertEqual(defaults.get('wall_clock_limit_minutes'), conformance.DEFAULT_WORKSTATION_TIMEOUT_MINUTES)
+        self.assertEqual(defaults.get('wall_clock_limit_seconds'), conformance.DEFAULT_WORKSTATION_TIMEOUT_SECONDS)
 
         for token in (
             'start_new_session=True',
@@ -64,6 +67,7 @@ class BoundedExecutionStandardPolicyTests(unittest.TestCase):
             '40 minutes',
             'run_bounded.py',
             'scripts/bounded_process.py',
+            'scripts/bounded_execution_conformance.py',
             'os.killpg',
             'Zero automatic retries',
         ):

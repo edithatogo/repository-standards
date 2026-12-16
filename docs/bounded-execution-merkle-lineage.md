@@ -14,7 +14,7 @@ Central policy definitions, JSON schemas, and estate-audit checks verify structu
 
 ## B01 — PGID-scoped bounded process-group execution (`run_bounded.py` / `bounded_process.py`)
 
-Heavy test suites, calibrations, audits, and mutation runners on macOS and POSIX hosts must run under a bounded process-group wrapper conforming to the canonical `run_bounded.py` contract and reusing [`scripts/bounded_process.py`](../scripts/bounded_process.py) for bounded subprocess capture and structural conformance checks.
+Heavy test suites, calibrations, audits, and mutation runners on macOS and POSIX hosts must run under a bounded process-group wrapper conforming to the canonical `run_bounded.py` contract and reusing [`scripts/bounded_process.py`](../scripts/bounded_process.py) for bounded CLI subprocess capture and [`scripts/bounded_execution_conformance.py`](../scripts/bounded_execution_conformance.py) for read-only structural conformance checks.
 
 ### Mandatory contract
 
@@ -42,7 +42,7 @@ Heavy test suites, calibrations, audits, and mutation runners on macOS and POSIX
 
 ### Structural conformance and resource-receipt boundary
 
-- `scripts/bounded_process.py:assess_pgid_runner_conformance(source)` performs a read-only AST inspection (zero code execution, immune to comment/docstring spoofing) verifying `start_new_session=True`, PGID-scoped `ps -o pid=,rss= -g <pgid>` sampling, process-group termination, and absence of single-PID RSS polling. It always emits `runtime_verified: false`.
+- `scripts/bounded_execution_conformance.py:assess_pgid_runner_conformance(source)` performs a read-only AST inspection (zero code execution, inspecting subprocess command arguments and resolved local/module command variables rather than arbitrary diagnostic or log string literals) verifying `start_new_session=True`, PGID-scoped `ps -o pid=,rss= -g <pgid>` sampling, process-group termination, and absence of single-PID RSS polling. It always emits `runtime_verified: false`.
 - Per [`docs/scientific-native.md`](scientific-native.md) and `scripts/scientific_ecosystem.py`, local workstation PGID-scoped enforcement is **not** relabelled as `descendant-rss` or `cgroup-peak` resource-receipt proof. Any descendant that calls `setsid()` to leave the owned PGID is a documented limitation of PGID-scoped sampling.
 
 ---
