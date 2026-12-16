@@ -184,8 +184,10 @@ def coordinate(config_path, *, root=ROOT, expected_issue=None, forbidden_roots=(
                 if api is None:
                     api = API(os.environ.get("GH_TOKEN", ""))
                 return api.request(method, path, payload)
-            get = lambda path: transport("GET", path)
-            patch = lambda path, payload: transport("PATCH", path, payload)
+            def get(path):
+                return transport("GET", path)
+            def patch(path, payload):
+                return transport("PATCH", path, payload)
         def reset_reads():
             nonlocal api
             if native_transport:
