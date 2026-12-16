@@ -1,0 +1,40 @@
+# Risk-tiered enforcement policy standard (F02)
+
+This standard defines the central fail-closed enforcement contract, external-blocker and exception/rollback audit rules, and offline simulation and conflict-free batch planning semantics implemented in `scripts/f02_enforcement_policy.py` and validated by `schemas/enforcement-policy.schema.json`.
+
+## Solo-maintainer and fail-closed invariants
+
+All risk tiers and repository archetypes enforce the following non-negotiable invariants:
+
+1. **Zero mandatory human approvals (`required_human_approvals == 0`) and no CODEOWNERS review (`require_code_owner_review == false`)**: Solo-maintainer repositories never require a second human approver or CODEOWNERS review. Any ruleset or repository entry requiring human approvals or CODEOWNERS is rejected fail-closed.
+2. **Force-push and branch-deletion protection**: Both `non_fast_forward` and `deletion` protections are mandatory on the default branch across every tier.
+3. **Strict status checks and stale-SHA rejection**: `strict_required_status_checks_policy` is mandatory. Required checks must match the exact 40-hex lowercase PR `head_sha` (and `expected_head_sha` when supplied), and the PR branch must be up to date with the base branch.
+4. **No bypass on non-passing check states**: Missing checks, non-completed checks (`queued`, `in_progress`, `pending`, `waiting`, `not_started`, `requested`), and non-success conclusions (`skipped`, `cancelled`, `neutral`, `failure`, `timed_out`, `action_required`, `stale`) always deny merge.
+5. **Preserve repository-local stronger controls**: Central policy rendering never weakens repository-local stronger controls (`required_status_checks`, `require_signed_commits`, `require_linear_history`, `protect_release_tags`, `require_signed_tags`).
+6. **Scoped audited owner recovery**: Emergency bypass is restricted to explicitly listed repository admin actors and requires both a non-empty audit rationale and ticket reference, producing a structured bypass audit record.
+7. **Immutable evidence binding**: Rendered policies, enforcement contracts, external blocker records, exception/action audit records, rollback plans, and simulation batch plans carry deterministic SHA-256 content digests (`*_sha256`) verified fail-closed before evaluation.
+
+## Risk tiers and archetype mapping
+
+Risk tiers follow the canonical repository supply-chain vocabulary in `profiles/archetype-profiles.json` and escalate monotonically across profile defaults, `supply_chain_profile`, and explicit `risk` labels:
+
+| Risk tier | Activation eligible | Baseline required checks | Release tag protection (`refs/tags/v*`) | Signed release tags |
+| --- | --- | --- | --- | --- |
+| `unclassified` | No (held pending classification) | None (held) | No | No |
+| `baseline` | Yes | Profile workflow, `privacy-secrets`, `dependency-review` | No | No |
+| `published` | Yes | Profile workflow, `privacy-secrets`, `dependency-review` | Yes | No |
+| `high_risk` | Yes | Profile workflow, `privacy-secrets`, `dependency-review`, `codeql` | Yes | Yes |
+
+## Admins-only blockers, entitlement gaps, exceptions, and rollback audit
+
+- **Manual external blockers**: HTTP 401/403 administration read/write denials, missing protection observations, blocked privacy installations, and plan/account entitlement gaps (including GitHub User-owned repository Merge Queue or org-only features) must be recorded as dated, owned `manual_external_blocker_record` artifacts with `status: "blocked_external"`, `applied: false`, and `write_authorized: false`. Claiming `applied`, `success`, `enforced`, or `verified` when authority or entitlement is absent fails closed.
+- **Exceptions**: A `ruleset` exception is honored only when it has a non-empty `owner`, non-empty `reason` (rationale), and a valid ISO-8601 `review_after` expiry date on or after `as_of`. Expired, unowned, or unrationalized exceptions are rejected and logged as `exception_reject` audit records.
+- **Rollback plans**: Every eligible planned update emits a `rollback_plan_record` naming the recovery owner, pre-change snapshot digest (or removal action when previously absent), proposed policy digest, concrete readback verification steps, and `write_authorized: false`.
+
+## Offline ruleset simulation and conflict-free batch planning
+
+The offline simulator (`scripts/f02_enforcement_policy.py simulate`) evaluates allow/deny outcomes across the canary scenario battery, detects overlapping branch/tag ruleset conflicts (including wildcard and `~DEFAULT_BRANCH`/`~ALL` intersections), routes entitlement-blocked and admins-only repositories to explicit manual external blockers, holds conflicting or unclassified repositories, and partitions remaining eligible repositories into bounded, tier-homogeneous, conflict-free batches ordered `high_risk -> published -> baseline`.
+
+## Claim boundary
+
+Central offline contracts, validators, and simulation batch plans remain strictly non-mutating (`write_authorized: false`, `live_enforcement_verified: false`, `hosted_canary_verified: false`, `estate_rollout_verified: false`). Live GitHub ruleset activation, hosted canary execution, and consumer privacy rollout acceptance require separate credentialed verification.

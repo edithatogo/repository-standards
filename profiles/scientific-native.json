@@ -279,5 +279,96 @@
       ]
     },
     "implementation_acceptance": false
+  },
+  "bounded_execution_and_lineage": {
+    "track_id": "bounded_execution_merkle_lineage_20261110",
+    "document": "docs/bounded-execution-merkle-lineage.md",
+    "consumer_runtime_accepted": false,
+    "automatic_rollout": false,
+    "bounded_execution": {
+      "standard_id": "B01",
+      "canonical_runner_contract": "run_bounded.py",
+      "central_helper": "scripts/bounded_process.py",
+      "isolated_session_required": true,
+      "session_parameter": "start_new_session=True",
+      "rss_sampling_scope": "pgid-group",
+      "rss_sampling_command": [
+        "ps",
+        "-o",
+        "pid=,rss=",
+        "-g",
+        "<pgid>"
+      ],
+      "single_pid_polling_allowed": false,
+      "workstation_defaults": {
+        "host_class": "single-developer-macos-posix-workstation",
+        "rss_limit_gib": 4,
+        "rss_limit_bytes": 4294967296,
+        "wall_clock_limit_minutes": 40,
+        "wall_clock_limit_seconds": 2400
+      },
+      "serial_heavy_runner_discipline": true,
+      "stream_logs_to_disk": true,
+      "fail_closed_budget_breach": true,
+      "process_group_cleanup_required": true,
+      "automatic_retries_allowed": false,
+      "resource_receipt_boundary": "PGID-scoped local workstation enforcement is distinct from descendant-rss and cgroup-peak resource receipts validated by scripts/scientific_ecosystem.py",
+      "conformance_helper": "scripts/bounded_execution_conformance.py"
+    },
+    "two_tier_merkle_lineage": {
+      "standard_id": "B02",
+      "schema": "schemas/two-tier-merkle-lineage-v1.schema.json",
+      "central_verifier": "scripts/lineage_manifest.py",
+      "candidate_algorithm": "sha256-merkle-candidate-v1",
+      "consumer_encoding_parity_qualified": false,
+      "tier_1_digest_field": "runner_closure_sha256",
+      "tier_2_root_field": "evidence_registry_merkle_root",
+      "disjoint_tiers_required": true,
+      "acyclic_declared_dependencies_required": true,
+      "self_referential_hash_cycles_allowed": false,
+      "reference_alignment": {
+        "tobac": {
+          "repository": "edithatogo/tobac",
+          "reference_path": "scripts/hosted_lineage.py",
+          "reference_commit": "fe06ef5958ba0f218317a738fe8de95973300a12"
+        },
+        "archive_govt_nz": {
+          "repository": "edithatogo/archive-govt-nz",
+          "reference_track": "tobac_merkle_lineage_provenance_20261110",
+          "reference_commit": "a17b5cf537f06fcd5bce977854da40e51a059c81"
+        }
+      }
+    },
+    "metamorphic_property_gate": {
+      "standard_id": "B03",
+      "deterministic_execution_required": true,
+      "hypothesis_settings": {
+        "derandomize": true,
+        "deadline": null
+      },
+      "proptest_deterministic_seed_required": true,
+      "analytical_reference_oracles_required": true,
+      "required_invariant_families": [
+        "semigroup-subdivision",
+        "mass-cohort-conservation",
+        "dominance-partial-identification-interval-monotonicity",
+        "blackwell-garbling-non-negativity"
+      ],
+      "reference_consumers": {
+        "tobac": {
+          "repository": "edithatogo/tobac",
+          "reference_path": "tests/engineering/test_properties.py"
+        },
+        "voiage": {
+          "repository": "edithatogo/voiage"
+        },
+        "innovate": {
+          "repository": "edithatogo/innovate"
+        },
+        "kairos": {
+          "repository": "edithatogo/kairos"
+        }
+      }
+    }
   }
 }
