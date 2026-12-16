@@ -635,6 +635,69 @@ class CycleTests(unittest.TestCase):
         self.assertEqual([role for role, _ in adapter.calls], ['implement'])
         self.assertEqual(self.git('show', 'HEAD:value.txt'), 'bad')
 
+    def test_committed_file_check_does_not_admit_a_matching_short_hash_claim(self):
+        before = cycle._files_snapshot(self.root, [0, 0])
+        (self.root / 'value.txt').write_text('different fixture bytes\n')
+        changed = cycle._files_snapshot(self.root, [0, 0])
+        row = changed['value.txt']
+        changed['value.txt'] = (*row[:2], before['value.txt'][2], row[3])
+        # A synthetic misleading legacy identity must not replace the
+        # independent comparison with actual committed bytes.
+        with patch.object(cycle, '_files_snapshot', return_value=changed):
+            with self.assertRaisesRegex(cycle.CycleError, 'candidate_bytes_differ_from_commit'):
+                cycle._committed_source_matches(self.root)
+
+    def test_committed_link_check_does_not_admit_a_matching_short_hash_claim(self):
+        link = self.root / 'fixture-link'
+        link.symlink_to('value.txt')
+        self.checkpoint()
+        expected = self.git('rev-parse', 'HEAD:fixture-link')
+        link.unlink()
+        link.symlink_to('different-fixture.txt')
+        with patch.object(cycle.hashlib, 'new') as legacy_hash:
+            legacy_hash.return_value.hexdigest.return_value = expected
+            with self.assertRaisesRegex(cycle.CycleError, 'candidate_bytes_differ_from_commit'):
+                cycle._committed_source_matches(self.root)
+
+    def test_committed_blob_stream_retains_the_snapshot_size_contract(self):
+        (self.root / 'large-fixture.bin').write_bytes(b'x' * (16 * 1024 * 1024 + 1))
+        self.checkpoint()
+        cycle._committed_source_matches(self.root)
+
+    def test_committed_blob_stream_rejects_short_extra_and_failed_reads(self):
+        revision = self.git('rev-parse', 'HEAD:value.txt')
+        for size in (3, 5):
+            with self.subTest(size=size):
+                with self.assertRaisesRegex(cycle.CycleError, 'candidate_blob_size_mismatch'):
+                    cycle._committed_blob_digest(self.root, revision, size, cycle.time.monotonic() + 10)
+        with self.assertRaisesRegex(cycle.CycleError, 'git_command_failed'):
+            cycle._committed_blob_digest(self.root, '0' * 40, 4, cycle.time.monotonic() + 10)
+
+    def test_committed_blob_stream_refuses_an_expired_budget_before_dispatch(self):
+        with patch.object(cycle.subprocess, 'Popen') as native:
+            with self.assertRaisesRegex(cycle.CycleError, 'git_command_failed'):
+                cycle._committed_blob_digest(self.root, '0' * 40, 4, 0)
+            native.assert_not_called()
+
+    def test_committed_blob_inventory_refuses_an_oversized_object_before_reading(self):
+        listing = (f'100644 blob {"0" * 40} {cycle.MAX_SNAPSHOT_BYTES + 1}\tvalue.txt\0').encode()
+        with patch.object(cycle, '_git', return_value=listing), patch.object(cycle.subprocess, 'Popen') as native:
+            with self.assertRaisesRegex(cycle.CycleError, 'candidate_snapshot_limit'):
+                cycle._committed_source_matches(self.root)
+            native.assert_not_called()
+
+    def test_committed_byte_checks_support_native_sha256_repositories_and_links(self):
+        self.root = self.directory / 'sha256-repo'
+        self.root.mkdir()
+        self.git('init', '-q', '--object-format=sha256')
+        self.git('config', 'user.name', 'Conductor fixture')
+        self.git('config', 'user.email', 'fixture@example.invalid')
+        (self.root / 'file.txt').write_bytes(b'fixture bytes\n')
+        (self.root / 'link').symlink_to('file.txt')
+        self.checkpoint()
+        self.assertEqual(len(self.git('rev-parse', 'HEAD')), 64)
+        cycle._committed_source_matches(self.root)
+
     def test_unrepresentable_permission_change_cannot_make_candidate_pass(self):
         (self.root / 'check.py').write_text(
             "from pathlib import Path\nimport stat\n"

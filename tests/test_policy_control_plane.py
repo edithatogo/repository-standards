@@ -1,16 +1,12 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import json
-import tempfile
 import urllib.error
 import unittest
 from datetime import date, timedelta
-from pathlib import Path
 from unittest.mock import Mock, patch
 
 import audit_estate_conformance as audit
-import simulate_policy_impact as impact
 
 
 class PolicyTests(unittest.TestCase):

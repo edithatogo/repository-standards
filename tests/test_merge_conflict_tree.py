@@ -138,6 +138,24 @@ class TreeAdapterTests(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', result['candidate_tree_sha'] + ':assets/unchanged.bin'),
                          self.git('rev-parse', head + ':assets/unchanged.bin'))
 
+    def test_replacement_requires_actual_blob_bytes_after_native_write(self):
+        _, head, base = self.branches()
+        native = offline._Git.required
+        written = {}
+
+        def readback(git, *args, **kwargs):
+            result = native(git, *args, **kwargs)
+            if args[:3] == ('hash-object', '-w', '--stdin'):
+                written['oid'] = result.strip().decode('ascii')
+            if args == ('cat-file', 'blob', written.get('oid')):
+                return b'{"left":9,"right":3}\n'
+            return result
+
+        with patch.object(offline._Git, 'required', readback):
+            result = self.generate(head, base)
+        self.assertEqual(result['disposition'], 'hold')
+        self.assertEqual(result['reason'], 'replacement_blob_mismatch')
+
     def test_changed_large_blob_still_holds_before_tree_publication(self):
         large = b'x' * (MAX_BYTES + 1)
         ancestor = self.commit({'src/options.json': b'{"left":1,"right":1}\n', 'assets/file.bin': large})

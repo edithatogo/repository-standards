@@ -198,9 +198,12 @@ class ClosureTests(unittest.TestCase):
                 if case == "extra_checkbox":
                     p.issue["body"] += "- [ ] Qualify unattended runtime.\n"
                     d["issue_digest"] = issue_digest(observe_issue(p.get, ENABLED, 283))
-                elif case == "external_gate": d["external_gates"] = ["runtime"]
-                elif case == "missing_criterion": d["criteria"] = []
-                else: p.issue["labels"] = [{"name": "umbrella"}]
+                elif case == "external_gate":
+                    d["external_gates"] = ["runtime"]
+                elif case == "missing_criterion":
+                    d["criteria"] = []
+                else:
+                    p.issue["labels"] = [{"name": "umbrella"}]
                 self.assertEqual(p.verify(d)["outcome"], "held")
                 self.assertEqual(p.writes, [])
 
@@ -209,16 +212,21 @@ class ClosureTests(unittest.TestCase):
             with self.subTest(case=case):
                 p = NativeProvider()
                 d = p.declaration()
-                if case == "failed": p.runs[("push", MERGE)]["workflow_runs"][0]["conclusion"] = "failure"
-                elif case == "skipped": p.jobs[12]["jobs"][0]["conclusion"] = "skipped"
+                if case == "failed":
+                    p.runs[("push", MERGE)]["workflow_runs"][0]["conclusion"] = "failure"
+                elif case == "skipped":
+                    p.jobs[12]["jobs"][0]["conclusion"] = "skipped"
                 elif case == "newer":
                     listing = p.runs[("push", MERGE)]
                     listing["workflow_runs"].append(dict(listing["workflow_runs"][0], id=44,
                                                         run_number=2, conclusion="failure"))
                     listing["total_count"] = 2
-                elif case == "head": p.pr["head"]["sha"] = "f" * 40
-                elif case == "source": p.blobs[MAIN] = "f" * 40
-                else: p.pr["merged"] = False
+                elif case == "head":
+                    p.pr["head"]["sha"] = "f" * 40
+                elif case == "source":
+                    p.blobs[MAIN] = "f" * 40
+                else:
+                    p.pr["merged"] = False
                 self.assertEqual(p.verify(d)["outcome"], "held")
 
     def test_lost_response_is_persisted_and_never_retried(self):

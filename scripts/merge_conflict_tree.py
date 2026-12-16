@@ -278,7 +278,7 @@ def _prepare(repo, head, base, allowed_paths, temporary_parent):
                 raise TreeError('proposal_budget')
             oid = _oid(git.required('hash-object', '-w', '--stdin', data=data))
             actual = hashlib.sha1(b'blob ' + str(len(data)).encode('ascii') + b'\0' + data).hexdigest()
-            if oid != actual:
+            if oid != actual or offline._blob(git, ('100644', 'blob', oid)) != data:
                 raise TreeError('replacement_blob_mismatch')
             replacements[path] = oid
         tree = _replace(git, native, replacements)

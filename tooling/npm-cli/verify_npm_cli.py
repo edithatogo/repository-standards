@@ -24,7 +24,6 @@ def main() -> None:
     parser.add_argument("--label", required=True)
     parser.add_argument("--report", type=Path)
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent
     npm = args.npm.resolve()
     node = Path(shutil.which(args.node) or args.node).resolve()
     fixture = Path(tempfile.mkdtemp(prefix="repository-standards-npm-check-")) / args.label

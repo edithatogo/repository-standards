@@ -11,7 +11,6 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 import security_alerts as alerts
-from issue_lifecycle import digest
 from merge_conflict_github import API, TransportError
 
 

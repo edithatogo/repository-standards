@@ -100,14 +100,23 @@ class QueueTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 data = free_fixture()
                 p = data['providers']['openrouter']
-                if mode == 'authority': data['inference_authorized'] = True
-                elif mode == 'aggregate': data['all_catalogues_eligible'] = False
-                elif mode == 'duplicate': p['free_candidates'] = [LIGHTNING, LIGHTNING]
-                elif mode == 'paid': p['free_candidates'] = ['org/paid']
-                elif mode == 'bool': p['virtual_router_price_zero'] = 1
-                elif mode == 'unknown_status': data['providers']['kilo'] = {'status': 'unknown'}
-                elif mode == 'window': data['observed_at'] = '2026-12-03T11:00:00Z'
-                elif mode == 'count': p['model_count'] = 1
-                else: data['schema_version'] = True
+                if mode == 'authority':
+                    data['inference_authorized'] = True
+                elif mode == 'aggregate':
+                    data['all_catalogues_eligible'] = False
+                elif mode == 'duplicate':
+                    p['free_candidates'] = [LIGHTNING, LIGHTNING]
+                elif mode == 'paid':
+                    p['free_candidates'] = ['org/paid']
+                elif mode == 'bool':
+                    p['virtual_router_price_zero'] = 1
+                elif mode == 'unknown_status':
+                    data['providers']['kilo'] = {'status': 'unknown'}
+                elif mode == 'window':
+                    data['observed_at'] = '2026-12-03T11:00:00Z'
+                elif mode == 'count':
+                    p['model_count'] = 1
+                else:
+                    data['schema_version'] = True
                 with self.assertRaisesRegex(ValueError, 'invalid_free_catalogue'):
                     free_router_review(data, started=START, uploaded=END, roles=ROLES)

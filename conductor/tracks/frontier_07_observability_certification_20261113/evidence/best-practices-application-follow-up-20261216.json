@@ -1,0 +1,2094 @@
+{
+  "schema_version": 1,
+  "review_id": "repository-standards-openssf-alert-9-follow-up-20261216",
+  "date": "2026-12-16",
+  "timezone": "Australia/Brisbane",
+  "state": "Reviewed source proposal; apply only after the accompanying implementation passes required receiving checks and is merged. External save and public readback are separate.",
+  "source_revision": "9551fb291a8b335848addee3ab5cdcd45b57e4a2",
+  "source_scope": "The stated received baseline plus the accompanying source/documentation changes identified below. The resulting PR/receiving identity belongs in the external submission receipt.",
+  "project_fields": {
+    "name": "Repository standards",
+    "repository_url": "https://github.com/edithatogo/repository-standards",
+    "project_homepage_url": "https://github.com/edithatogo/repository-standards",
+    "description": "Executable shared CI, security, dependency, release and solo-maintainer standards with policy tooling and reusable workflows.",
+    "license": "Apache-2.0",
+    "primary_language": "Python"
+  },
+  "previous_application": {
+    "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+    "sha256": "474e6febe21e1d0954dfd1f153e49de8ebc20fb2473b14de33d0335eb7465072",
+    "status_counts": {
+      "Met": 45,
+      "?": 18,
+      "Unmet": 3,
+      "N/A": 1
+    },
+    "modified": false
+  },
+  "official_sources": [
+    {
+      "url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true",
+      "reviewed_date": "2026-12-16",
+      "use": "Criterion scope and applicability; 67 passing-level questions."
+    },
+    {
+      "url": "https://www.bestpractices.dev/en/criteria_discussion",
+      "reviewed_date": "2026-12-16",
+      "use": "MUST, SHOULD and SUGGESTED semantics, permissible tools and one-maintainer projects."
+    },
+    {
+      "url": "https://docs.github.com/en/code-security/reference/code-scanning/codeql/codeql-queries/python-built-in-queries",
+      "reviewed_date": "2026-12-16",
+      "use": "CodeQL Python rules for common vulnerability classes."
+    },
+    {
+      "url": "https://docs.python.org/3/library/secrets.html",
+      "reviewed_date": "2026-12-16",
+      "use": "Standard secure generator behavior."
+    },
+    {
+      "url": "https://docs.python.org/3/library/uuid.html",
+      "reviewed_date": "2026-12-16",
+      "use": "uuid4 secure random generation and distinction from other UUID variants."
+    }
+  ],
+  "status_counts": {
+    "Met": 58,
+    "Unmet": 6,
+    "N/A": 3
+  },
+  "passing_badge_ready": true,
+  "badge_claimed": false,
+  "changed_answers": [
+    {
+      "criterion_id": "documentation_interface",
+      "from": "?",
+      "to": "Met",
+      "reason": "The delivered interface reference documents the supported operator commands, arguments, results, exit behavior and side effects; exchanged JSON records; Rust and optional DLP/socket APIs; and narrow private Node compatibility interfaces. Its census includes all 8 composite Actions (31 inputs, 6 outputs), all 19 reusable workflows (55 inputs), and all 16 root JSON schemas. Component READMEs and linked schema definitions retain detailed contracts and qualification limits. Development helpers and unqualified optional consumers are explicitly distinguished."
+    },
+    {
+      "criterion_id": "release_notes",
+      "from": "?",
+      "to": "Met",
+      "reason": "Human-readable release and source-delivery notes now cover both existing privacy-scanner component tags, their exact target revisions, changes and upgrade consequences, plus received source through 16 December. The changelog links ongoing delivered changes to those component notes. The two tag notes were prepared retrospectively; there were no GitHub Releases at the observation. Commit-based adoption remains supported and no new release, tag or deployment is implied."
+    },
+    {
+      "criterion_id": "release_notes_vulns",
+      "from": "?",
+      "to": "N/A",
+      "reason": "The completed public issue, PR and comment census and empty all-state project advisory overview identified no assigned public CVE/GHSA for a vulnerability in this project's own runtime. The release notes nevertheless describe actual own-source security corrections and their upgrade consequences. Dependency GHSA fixes are identified separately. This criterion's own-runtime identifier requirement is therefore not currently applicable; future notes must include an assigned identifier when one exists. This is a dated observation, not a claim that unknown vulnerabilities cannot exist."
+    },
+    {
+      "criterion_id": "vulnerability_report_response",
+      "from": "?",
+      "to": "Met",
+      "reason": "The six-month review covers all extant public history since repository creation at the recorded baseline: 511 issue/PR records, 1,400 complete discussion comments and 254 inline review comments, with every reported discussion-comment count reconciled. No external human vulnerability submission was identified. All 21 individual non-owner automated update proposals have a recorded response or disposition within 14 days; the longest explicit response was 13 days 22 hours. The aggregate Renovate dashboard is not treated as an individual intake. August Jules proposals are documented owner-initiated discovery/fix tasks, with fix commits predating opening; their 83\u2013100-day integration latency is retained separately from initial receipt. The published private-report channel currently shows zero triage, draft, published or closed advisories; the earlier owner statement covers 12 June\u201312 December. No new owner attestation or review of out-of-band communications is claimed. No qualifying unacknowledged intake was identified."
+    },
+    {
+      "criterion_id": "build",
+      "from": "?",
+      "to": "Met",
+      "reason": "The build reference maps project-produced results to automated reconstruction commands: policy tooling and schema checks; the dependency-free Rust gate; generated Python, Rust, Node, TypeScript, CLI, documentation and Typst starters; privacy wheels/scanner; source/PDF publication; and reviewed npm/Renovate distributions. Existing exact-source hosted runs at the stated baseline passed the starter, publication and npm routes. Optional offline image/model and project-pages upstream reconstruction paths retain their explicit candidate or reconstruction limits. This establishes automated rebuilding from changed source, without asserting reproducible bits for every upstream dependency, consumer deployment or a new release."
+    },
+    {
+      "criterion_id": "warnings",
+      "from": "?",
+      "to": "Met",
+      "reason": "Source-quality CI now applies the pinned Ruff default correctness rules to tracked Python and hash-verified ShellCheck to all tracked shell scripts. The 16 December census covers 476 Python files after reconciling PRs #517, #520, #518, #521, #522 and #523 and 11 shell scripts. Existing Rust Clippy, Node/browser lint and native build routes retain their language-specific controls. The workflow runs on pull requests, main pushes and merge groups with read-only permissions; its dependency-audit choice is explicit."
+    },
+    {
+      "criterion_id": "warnings_fixed",
+      "from": "?",
+      "to": "Met",
+      "reason": "The recorded Ruff census found 171 original warnings, two additional warnings received with PR #517 one unused import received with PR #520, one received with PR #518, and an assigned sort-key lambda received with PR #522; all were corrected without rule exclusions, suppression baselines or removed assertions. Independent AST review classified the mechanical import/statement changes, and the current default Ruff run reports zero. All 11 tracked shell scripts also pass ShellCheck. Deliberately defective synthetic lint controls fail as expected. Exact current policy-input and npm evidence hashes were refreshed where the mechanical source bytes changed; historical qualification receipts were preserved. Native test and hosted receiving gates remain applicable."
+    },
+    {
+      "criterion_id": "warnings_strict",
+      "from": "?",
+      "to": "Unmet",
+      "reason": "This suggestion was considered. The maintained Python lane uses Ruff's default correctness rules, and shell/Rust/browser lanes use their documented checks. The project has not established the most demanding practicable warning level for every produced language or optional component. The new zero-warning default scope is therefore not presented as universal maximum strictness."
+    },
+    {
+      "criterion_id": "crypto_keylength",
+      "from": "?",
+      "to": "Met",
+      "reason": "Owned source-admission mechanisms now compare independently captured full content: Conductor hashes actual referenced committed blobs and checkout or symlink bytes with SHA-256; both conflict assemblers require exact native blob readback equality. Native Git IDs remain locators and protocol consistency metadata, not the sole content-admission proof. The App signer enforces a real RSA modulus of at least 2,048 bits and RS256-compatible SHA-256 signatures. Independent receipt, asset, package and private-installation checks use SHA-256 or SHA-512, with independently supplied trusted bindings where required. Verified HTTPS retains TLS 1.2 or later and documented security-level-2 key strengths. The source-by-source inventory distinguishes authenticated provider responses, non-authoritative metadata and synthetic fixtures. No setting lowers these owned admission minimums. The explained SHA-1 interoperability SHOULD exception is not used to waive this MUST."
+    },
+    {
+      "criterion_id": "crypto_working",
+      "from": "?",
+      "to": "Met",
+      "reason": "Owned defaults delegate signing, hashes and transport to standard FLOSS implementations. No default MD4, MD5, single DES, RC4 or inappropriate custom cipher mode was found in owned security mechanisms. SHA-1 native identity remains a separately disclosed known weakness, distinct from the official criterion for completely broken defaults."
+    },
+    {
+      "criterion_id": "crypto_weaknesses",
+      "from": "?",
+      "to": "Unmet",
+      "reason": "Existing Git/GitHub protocols retain SHA-1 object IDs. Some checks participate in source trust, so universal absence of SHA-1 dependence would be false. Documented interoperability preserves native identities while independent artifact/asset integrity uses SHA-256 or stronger, authenticated source context and separate signature checks. This is an explained SHOULD exception; conversion of existing object names would break the protocol, and SHA-1 is not claimed strong."
+    },
+    {
+      "criterion_id": "crypto_pfs",
+      "from": "?",
+      "to": "Met",
+      "reason": "Owned network key agreement uses standard verified HTTPS. Documented Python defaults offer forward-secret AES/ChaCha20 suites; the observed Python 3.15.2/OpenSSL 3.5.10 context has TLS 1.2 ECDHE/DHE, TLS 1.3, certificate/hostname verification and security level 2. Source does not weaken these defaults. App JWT signing is not key agreement; the private Unix socket creates no network session key."
+    },
+    {
+      "criterion_id": "vulnerabilities_fixed_60_days",
+      "from": "?",
+      "to": "Met",
+      "reason": "Reviewed delivered scope has no current unpatched qualifying vulnerability known publicly for over 60 days. Main has only the Low badge alert after explicit triage of 46 closed records. All 50 locked-tooling Dependabot findings(39 High,11 Moderate) have project-shipped updates/removals/qualified backports received in merged PR #516, with exact advisory-to-remedy evidence. Reviewed public reports and inline findings have source-available corrections. Supported Dapane uses a distinct fixed Wolfi producer requiring passing installed-byte backport disposition on every execution; actual producer 48950784204 and receiving 48958128012 retained three CPython matches, zero ignores and qualified byte-bound dispositions. Separate held Debian-image experiments retain their 85-CVE review ledger; their image/vendor bundle is not exported or released."
+    },
+    {
+      "criterion_id": "vulnerabilities_critical_fixed",
+      "from": "?",
+      "to": "Met",
+      "reason": "No confirmed applicable Critical vulnerability in delivered project software was identified in the exhaustive reviewed channels. The 50 repaired dependency alerts have39 High and11 Moderate entries, no Critical. Historical Critical ImageMagick/libcurl matches belong to explicitly held pre-release image experiments, not an established released Critical defect; their mitigation/removal history stays public. Current confirmed security defects have prompt, source-bound correction examples. This answer concerns qualifying Critical reports, not a claim that every historical candidate match was fixed under an invented deadline."
+    },
+    {
+      "criterion_id": "static_analysis_fixed",
+      "from": "?",
+      "to": "Met",
+      "reason": "Complete current main alert triage separates 38 fixed, 6 false positives, 1 mitigation and 1 solo-maintainer policy disposition; only the Low badge alert remains open. Combine this with actual security-relevant corrections: isolated Markdown lint configuration #255(7m56s), caller-independent cargo audit #257(6m27s), removal of credential-bearing local execution #323(7h56m10s), duplicate reintroduction #372 removed(10m26s), package symlink rejection #437(48m17s), exact policy guard verification #487(3m11s). DLP key admission/socket deadlines are corrected in current source. August command-input proposals have delivered repairs/supersession; their titles alone did not establish unauthorized input access or confirmed medium+ exploitability. No outstanding qualifying static finding was identified in reviewed channels."
+    },
+    {
+      "criterion_id": "dynamic_analysis",
+      "from": "?",
+      "to": "Unmet",
+      "reason": "This suggestion was considered. Two actual Atheris campaigns exercised 94,997 and 93,640 varied inputs, with deterministic seeds and ten assertion/oracle controls. Five verifier/schema/harness/build files still match their packaged-source receipt, but the current builder and fastjsonschema lock differ. The evidence does not yet establish qualifying varied-input analysis for every applicable proposed major delivery on its current runtime. The historical campaigns remain valid observations; they are not relabelled as current runtime coverage. This does not imply an outstanding confirmed dynamic vulnerability."
+    },
+    {
+      "criterion_id": "dynamic_analysis_unsafe",
+      "from": "?",
+      "to": "N/A",
+      "reason": "Produced implementation is Python, JavaScript/TypeScript, shell and safe Rust. Tracked inventory has no C/C++ implementation files or C/C++ patches. The central Rust gate forbids unsafe code, and other produced Rust source has no unsafe blocks. Checked-in archive backports are JavaScript. Standard interpreters, Git, native scanner libraries and OS components are upstream dependencies, not a project-owned memory-unsafe implementation."
+    },
+    {
+      "criterion_id": "dynamic_analysis_fixed",
+      "from": "?",
+      "to": "Met",
+      "reason": "Dynamic analysis is run, so N/A would be inaccurate. Retained campaigns found no reportable crash. Public executable checks identified security-relevant manuscript packaging #437 and policy-guard inconsistency #487; both were promptly corrected with negative controls and remain fixed in current source. The package repair passed actual receiving publication gate 48992757236/job 150690857875 before reception. No outstanding confirmed medium+ dynamic finding was identified in the complete public/provider census reviewed for the application."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_id": "description_good",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.description_good",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README identifies the project as executable shared repository standards and explains its operating model.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "interact",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.interact",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README installation, CONTRIBUTING and SUPPORT explain obtaining the source, issue feedback, focused branches and pull requests. The public issue tracker remains available; current repository metadata limits direct PR creation to collaborators, so issue participation is the open contribution route.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "contribution",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.contribution",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README installation, CONTRIBUTING and SUPPORT explain obtaining the source, issue feedback, focused branches and pull requests. The public issue tracker remains available; current repository metadata limits direct PR creation to collaborators, so issue participation is the open contribution route.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "contribution_requirements",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.contribution_requirements",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "CONTRIBUTING specifies ownership, validation, source scope, regression evidence, documentation and privacy constraints.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "floss_license",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.floss_license",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current root LICENSE contains Apache-2.0 and live GitHub metadata detects that SPDX licence. The old missing-license observation is resolved.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "floss_license_osi",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.floss_license_osi",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current root LICENSE contains Apache-2.0 and live GitHub metadata detects that SPDX licence. The old missing-license observation is resolved.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "license_location",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.license_location",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current root LICENSE contains Apache-2.0 and live GitHub metadata detects that SPDX licence. The old missing-license observation is resolved.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "documentation_basics",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.documentation_basics",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README supplies Python3.15.2 setup, hash-verified dependencies, normal test invocation and linked secure-use/rollout guidance.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/continuous-conformance-standard.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/privacy/local-hooks.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "documentation_interface",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.documentation_interface",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "The delivered interface reference documents the supported operator commands, arguments, results, exit behavior and side effects; exchanged JSON records; Rust and optional DLP/socket APIs; and narrow private Node compatibility interfaces. Its census includes all 8 composite Actions (31 inputs, 6 outputs), all 19 reusable workflows (55 inputs), and all 16 root JSON schemas. Component READMEs and linked schema definitions retain detailed contracts and qualification limits. Development helpers and unqualified optional consumers are explicitly distinguished.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/interface-reference.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/delivered-interfaces-and-builds.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/interface-reference.md",
+        "docs/delivered-interfaces-and-builds.md"
+      ]
+    },
+    {
+      "criterion_id": "sites_https",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.sites_https",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The repository, public issue/archive URLs and documentation are accessible through HTTPS, are searchable and use English. A separate website or enabled Discussions service is not required.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "discussion",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.discussion",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The repository, public issue/archive URLs and documentation are accessible through HTTPS, are searchable and use English. A separate website or enabled Discussions service is not required.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "english",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.english",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The repository, public issue/archive URLs and documentation are accessible through HTTPS, are searchable and use English. A separate website or enabled Discussions service is not required.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "maintained",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.maintained",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current main has recent merged implementation/test changes and successful December12 source-bound security/privacy workflows; API marks the repository active and not archived.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/commit/5acf0b5363d5b2fab33b17ceb45272da1804f339",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725234"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "repo_public",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_public",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "repo_track",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_track",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "repo_interim",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_interim",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "repo_distributed",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_distributed",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "version_unique",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.version_unique",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Consumer use is pinned to unique immutable Git revisions. The official criterion explicitly permits commit identifiers; this does not require a fabricated release number.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/managed-files/manifest.json"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "version_semver",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.version_semver",
+      "proposed_answer": "Unmet",
+      "evidence_status": "considered_suggested",
+      "rationale": "Delivery primarily uses immutable source revisions. CITATION has a historical CalVer value, but a consistently applied project-wide SemVer/CalVer release scheme is not established by current evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CITATION.cff",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CHANGELOG.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Unmet"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "version_tags",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.version_tags",
+      "proposed_answer": "Unmet",
+      "evidence_status": "considered_suggested",
+      "rationale": "The verified public tag inventory contains two privacy-scanner component tags, both documented with exact targets in the release notes. The project also distributes reusable components through reviewed commit-based source deliveries and has not established a tag for every intended delivery. This suggestion is considered Unmet; the two existing tags are not represented as a universal release-tagging scheme.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/release-notes.md",
+        "https://api.github.com/repos/edithatogo/repository-standards/git/matching-refs/tags/"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Unmet"
+      },
+      "review_basis": "Verified public two-tag inventory and accompanying retrospective release notes on 16 December 2026."
+    },
+    {
+      "criterion_id": "release_notes",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.release_notes",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Human-readable release and source-delivery notes now cover both existing privacy-scanner component tags, their exact target revisions, changes and upgrade consequences, plus received source through 16 December. The changelog links ongoing delivered changes to those component notes. The two tag notes were prepared retrospectively; there were no GitHub Releases at the observation. Commit-based adoption remains supported and no new release, tag or deployment is implied.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/release-notes.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/CHANGELOG.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/release-notes.md",
+        "CHANGELOG.md"
+      ]
+    },
+    {
+      "criterion_id": "release_notes_vulns",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.release_notes_vulns",
+      "proposed_answer": "N/A",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "The completed public issue, PR and comment census and empty all-state project advisory overview identified no assigned public CVE/GHSA for a vulnerability in this project's own runtime. The release notes nevertheless describe actual own-source security corrections and their upgrade consequences. Dependency GHSA fixes are identified separately. This criterion's own-runtime identifier requirement is therefore not currently applicable; future notes must include an assigned identifier when one exists. This is a dated observation, not a claim that unknown vulnerabilities cannot exist.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/release-notes.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-history-follow-up-20261216.json"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/release-notes.md",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-history-follow-up-20261216.json"
+      ]
+    },
+    {
+      "criterion_id": "report_process",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_process",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SUPPORT and CONTRIBUTING describe issue submission and the publicly searchable, URL-addressable GitHub issue archive.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "report_tracker",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_tracker",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SUPPORT and CONTRIBUTING describe issue submission and the publicly searchable, URL-addressable GitHub issue archive.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "report_responses",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_responses",
+      "proposed_answer": "Met",
+      "evidence_status": "complete_public_issue_census_with_reviewed_classification",
+      "rationale": "Between 12 June and 12 December 2026, all four submitted functional-defect reports received substantive maintainer acknowledgements. Counting all 23 control-assessment/coordination reports as defects yields 18 of 27 acknowledged submissions (66.7%). Duplicate dispositions count as acknowledgements of submitted reports. Deduplicating the legacy control topics yields only 7 of 16 acknowledged topics (43.75%); no majority-of-distinct-topics claim is made. All 72 non-dashboard reports and all 50 observed first comments are maintainer-authored; this is not independent customer-response evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues",
+        "https://github.com/edithatogo/repository-standards/issues/76",
+        "https://github.com/edithatogo/repository-standards/issues/162",
+        "https://github.com/edithatogo/repository-standards/issues/180",
+        "https://github.com/edithatogo/repository-standards/issues/309"
+      ],
+      "remaining_evidence": null,
+      "evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "enhancement_responses",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.enhancement_responses",
+      "proposed_answer": "Met",
+      "evidence_status": "complete_public_issue_census_with_reviewed_classification",
+      "rationale": "Between 12 June and 12 December 2026, 32 of 45 enhancement/adoption requests received substantive maintainer acknowledgements (71.1%). All are maintainer-owned work. The first comment for each of all 50 commented non-dashboard issues was received and checked. The Renovate dashboard is excluded. This does not establish response latency, completion or independent customer satisfaction.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "report_archive",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_archive",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SUPPORT and CONTRIBUTING describe issue submission and the publicly searchable, URL-addressable GitHub issue archive.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "vulnerability_report_process",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerability_report_process",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SECURITY publishes the affected-repository reporting process and a no-sensitive-details fallback for requesting a private channel.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "vulnerability_report_private",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerability_report_private",
+      "proposed_answer": "Met",
+      "evidence_status": "actual_provider_evidence_received",
+      "rationale": "Live GitHub Security overview shows private vulnerability reporting enabled; SECURITY.md documents the route.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/conductor/tracks/frontier_07_observability_certification_20261113/evidence/security-disposition-20261212.json"
+      ],
+      "remaining_evidence": "None",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "vulnerability_report_response",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerability_report_response",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "The six-month review covers all extant public history since repository creation at the recorded baseline: 511 issue/PR records, 1,400 complete discussion comments and 254 inline review comments, with every reported discussion-comment count reconciled. No external human vulnerability submission was identified. All 21 individual non-owner automated update proposals have a recorded response or disposition within 14 days; the longest explicit response was 13 days 22 hours. The aggregate Renovate dashboard is not treated as an individual intake. August Jules proposals are documented owner-initiated discovery/fix tasks, with fix commits predating opening; their 83\u2013100-day integration latency is retained separately from initial receipt. The published private-report channel currently shows zero triage, draft, published or closed advisories; the earlier owner statement covers 12 June\u201312 December. No new owner attestation or review of out-of-band communications is claimed. No qualifying unacknowledged intake was identified.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/SECURITY.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-history-follow-up-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "SECURITY.md",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-history-follow-up-20261216.json",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.md"
+      ]
+    },
+    {
+      "criterion_id": "build",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.build",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "The build reference maps project-produced results to automated reconstruction commands: policy tooling and schema checks; the dependency-free Rust gate; generated Python, Rust, Node, TypeScript, CLI, documentation and Typst starters; privacy wheels/scanner; source/PDF publication; and reviewed npm/Renovate distributions. Existing exact-source hosted runs at the stated baseline passed the starter, publication and npm routes. Optional offline image/model and project-pages upstream reconstruction paths retain their explicit candidate or reconstruction limits. This establishes automated rebuilding from changed source, without asserting reproducible bits for every upstream dependency, consumer deployment or a new release.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/delivered-interfaces-and-builds.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/create_project.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/tooling/npm-cli/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/tooling/renovate-validation/README.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/delivered-interfaces-and-builds.md",
+        "scripts/create_project.py",
+        "tooling/npm-cli/README.md",
+        "tooling/renovate-validation/README.md"
+      ]
+    },
+    {
+      "criterion_id": "build_common_tools",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.build_common_tools",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Documented core setup uses Python venv/pip and open tooling; container/provisioning source uses common build tools. Proprietary hosted CI availability is not asserted as necessary for building the core source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/security/offline-ai/provision/Base.Dockerfile"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "build_floss_tools",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.build_floss_tools",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Documented core setup uses Python venv/pip and open tooling; container/provisioning source uses common build tools. Proprietary hosted CI availability is not asserted as necessary for building the core source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/security/offline-ai/provision/Base.Dockerfile"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "test",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Public Apache-licensed unittest suites are documented with a standard python -m unittest discovery invocation. This is evidence of an available suite and instructions, not a newly executed full-suite result.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "test_invocation",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_invocation",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Public Apache-licensed unittest suites are documented with a standard python -m unittest discovery invocation. This is evidence of an available suite and instructions, not a newly executed full-suite result.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "test_most",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_most",
+      "proposed_answer": "Unmet",
+      "evidence_status": "considered_suggested",
+      "rationale": "The repository contains many behavioral suites, but this review has no current whole-project branch/input/functionality coverage denominator. Test count is not a coverage proof.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md"
+      ],
+      "remaining_evidence": "A measured coverage denominator would improve this optional answer; it is not invented from source-file presence.",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Unmet"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "test_continuous_integration",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_continuous_integration",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Policy-gate runs on pull requests and invokes compile checks plus the automated policy suite. Current main also has successful privacy, workflow security and CodeQL observations.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/privacy-secrets.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725234"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "test_policy",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_policy",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "CONTRIBUTING asks for a concrete counterexample and useful regression test when behavior changes.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "tests_are_added",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.tests_are_added",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Three recent substantive merged changes add or amend behavioral tests with their implementation: performance budgets #405, continuation readers #420 and CI intake #417.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c",
+        "https://github.com/edithatogo/repository-standards/commit/17c31ac73b31524e33c99941c8204fb2b912cb64"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "tests_documented_added",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.tests_documented_added",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "CONTRIBUTING asks for a concrete counterexample and useful regression test when behavior changes.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "warnings",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.warnings",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Source-quality CI now applies the pinned Ruff default correctness rules to tracked Python and hash-verified ShellCheck to all tracked shell scripts. The 16 December census covers 476 Python files after reconciling PRs #517, #520, #518, #521, #522 and #523 and 11 shell scripts. Existing Rust Clippy, Node/browser lint and native build routes retain their language-specific controls. The workflow runs on pull requests, main pushes and merge groups with read-only permissions; its dependency-audit choice is explicit.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/source-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/python-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        ".github/workflows/source-quality.yml",
+        ".github/workflows/python-quality.yml",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json"
+      ]
+    },
+    {
+      "criterion_id": "warnings_fixed",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.warnings_fixed",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "The recorded Ruff census found 171 original warnings, two additional warnings received with PR #517 one unused import received with PR #520, one received with PR #518, and an assigned sort-key lambda received with PR #522; all were corrected without rule exclusions, suppression baselines or removed assertions. Independent AST review classified the mechanical import/statement changes, and the current default Ruff run reports zero. All 11 tracked shell scripts also pass ShellCheck. Deliberately defective synthetic lint controls fail as expected. Exact current policy-input and npm evidence hashes were refreshed where the mechanical source bytes changed; historical qualification receipts were preserved. Native test and hosted receiving gates remain applicable.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/source-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/sources.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/tooling/npm-cli/backport-manifest.json"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        ".github/workflows/source-quality.yml",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json",
+        "security/offline-ai/provision/sources.json",
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "criterion_id": "warnings_strict",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.warnings_strict",
+      "proposed_answer": "Unmet",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "This suggestion was considered. The maintained Python lane uses Ruff's default correctness rules, and shell/Rust/browser lanes use their documented checks. The project has not established the most demanding practicable warning level for every produced language or optional component. The new zero-warning default scope is therefore not presented as universal maximum strictness.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/source-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/python-quality.yml"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        ".github/workflows/source-quality.yml",
+        ".github/workflows/python-quality.yml"
+      ]
+    },
+    {
+      "criterion_id": "know_secure_design",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.know_secure_design",
+      "proposed_answer": "Met",
+      "evidence_status": "owner_attested_and_provider_observed",
+      "rationale": "The sole primary maintainer confirmed familiarity with the specific secure-design principles listed in the official criterion on12December2026.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/privacy-secrets-standard.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/merge-conflict-workflow.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/conductor/tracks/frontier_07_observability_certification_20261113/evidence/security-disposition-20261212.json"
+      ],
+      "remaining_evidence": "None",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "know_common_errors",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.know_common_errors",
+      "proposed_answer": "Met",
+      "evidence_status": "owner_attested_and_provider_observed",
+      "rationale": "The sole primary maintainer confirmed familiarity with common vulnerabilities and mitigations for this software on12December2026.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/privacy-secrets-standard.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/merge-conflict-workflow.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/conductor/tracks/frontier_07_observability_certification_20261113/evidence/security-disposition-20261212.json"
+      ],
+      "remaining_evidence": "None",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "crypto_published",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_published",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Reviewed project mechanisms call standard hashlib SHA-256, OpenSSL signing and standard provider transport rather than defining a new primitive. The underlying mechanisms are implementable with FLOSS. Scope is the project mechanisms, not every consumer deployment.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "crypto_call",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_call",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Reviewed project mechanisms call standard hashlib SHA-256, OpenSSL signing and standard provider transport rather than defining a new primitive. The underlying mechanisms are implementable with FLOSS. Scope is the project mechanisms, not every consumer deployment.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "crypto_floss",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_floss",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Reviewed project mechanisms call standard hashlib SHA-256, OpenSSL signing and standard provider transport rather than defining a new primitive. The underlying mechanisms are implementable with FLOSS. Scope is the project mechanisms, not every consumer deployment.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "crypto_keylength",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_keylength",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_source_admission_and_signing_controls",
+      "rationale": "Owned source-admission mechanisms now compare independently captured full content: Conductor hashes actual referenced committed blobs and checkout or symlink bytes with SHA-256; both conflict assemblers require exact native blob readback equality. Native Git IDs remain locators and protocol consistency metadata, not the sole content-admission proof. The App signer enforces a real RSA modulus of at least 2,048 bits and RS256-compatible SHA-256 signatures. Independent receipt, asset, package and private-installation checks use SHA-256 or SHA-512, with independently supplied trusted bindings where required. Verified HTTPS retains TLS 1.2 or later and documented security-level-2 key strengths. The source-by-source inventory distinguishes authenticated provider responses, non-authoritative metadata and synthetic fixtures. No setting lowers these owned admission minimums. The explained SHA-1 interoperability SHOULD exception is not used to waive this MUST.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/cryptographic-controls.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/tests/test_estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/attested_evidence.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_npm_probe.cjs",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/conductor_cycle.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_tree.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_verify.py"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/cryptographic-controls.md",
+        "scripts/estate_audit_credential.py",
+        "tests/test_estate_audit_credential.py",
+        "scripts/attested_evidence.py",
+        "scripts/merge_conflict_npm_probe.cjs",
+        "scripts/conductor_cycle.py",
+        "scripts/merge_conflict_tree.py",
+        "scripts/merge_conflict_verify.py"
+      ],
+      "scope_limits": [
+        "Native Git format and database provenance remain upstream trust requirements; no conversion of SHA-1 into a stronger hash is claimed.",
+        "The new controls preserve finite native read bounds and fail closed; source reception and external application persistence remain separate."
+      ]
+    },
+    {
+      "criterion_id": "crypto_working",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_working",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Owned defaults delegate signing, hashes and transport to standard FLOSS implementations. No default MD4, MD5, single DES, RC4 or inappropriate custom cipher mode was found in owned security mechanisms. SHA-1 native identity remains a separately disclosed known weakness, distinct from the official criterion for completely broken defaults.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/cryptographic-controls.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/attested_evidence.py"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/cryptographic-controls.md",
+        "scripts/estate_audit_credential.py",
+        "scripts/attested_evidence.py"
+      ],
+      "scope_limits": [
+        "Not certification of every upstream implementation or consumer deployment."
+      ]
+    },
+    {
+      "criterion_id": "crypto_weaknesses",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_weaknesses",
+      "proposed_answer": "Unmet",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Existing Git/GitHub protocols retain SHA-1 object IDs. Some checks participate in source trust, so universal absence of SHA-1 dependence would be false. Documented interoperability preserves native identities while independent artifact/asset integrity uses SHA-256 or stronger, authenticated source context and separate signature checks. This is an explained SHOULD exception; conversion of existing object names would break the protocol, and SHA-1 is not claimed strong.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/cryptographic-controls.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_tree.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_verify.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_github.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/conductor_cycle.py"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/cryptographic-controls.md",
+        "scripts/merge_conflict_tree.py",
+        "scripts/merge_conflict_verify.py",
+        "scripts/merge_conflict_github.py",
+        "scripts/conductor_cycle.py"
+      ],
+      "scope_limits": [
+        "Do not relabel Met to improve badge percentage.",
+        "The API flag usedforsecurity=False does not change hash strength."
+      ]
+    },
+    {
+      "criterion_id": "crypto_pfs",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_pfs",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Owned network key agreement uses standard verified HTTPS. Documented Python defaults offer forward-secret AES/ChaCha20 suites; the observed Python 3.15.2/OpenSSL 3.5.10 context has TLS 1.2 ECDHE/DHE, TLS 1.3, certificate/hostname verification and security level 2. Source does not weaken these defaults. App JWT signing is not key agreement; the private Unix socket creates no network session key.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/cryptographic-controls.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/merge_conflict_github.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/pr_overlap_check.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/nli_asset_snapshot.py"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "docs/cryptographic-controls.md",
+        "scripts/estate_audit_credential.py",
+        "scripts/merge_conflict_github.py",
+        "scripts/pr_overlap_check.py",
+        "scripts/nli_asset_snapshot.py"
+      ],
+      "scope_limits": [
+        "No remote handshake or every delegated CLI runtime is claimed."
+      ]
+    },
+    {
+      "criterion_id": "crypto_password_storage",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_password_storage",
+      "proposed_answer": "N/A",
+      "evidence_status": "scoped_source_and_interface_inventory_received",
+      "rationale": "The documented project-owned commands and starter skeletons do not implement external-user password authentication or a password database. The credential broker accepts supplied GitHub tokens or an App private key, signs in memory and obtains a scoped installation token. The DLP broker is a private local Unix socket; the documented offline tools run without network access. The source census found credential handling, URL-credential rejection, secret-detection patterns and GitHub identity metadata, but no external-user password store. Upstream software used in other configurations and future consumer applications are outside this statement.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/issue_lifecycle_worker.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/security/offline-ai/security/dlp_socket.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/security/offline-ai/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/security/offline-ai/docker/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/docs/issue-lifecycle.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/templates/README.md"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reconciled on 2026-12-16 against the stated source or provider observation; scope limits are retained.",
+      "evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+      "additional_evidence_path": "docs/delivered-interfaces-and-builds.md"
+    },
+    {
+      "criterion_id": "crypto_random",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_random",
+      "proposed_answer": "Met",
+      "evidence_status": "scoped_source_inventory_received",
+      "rationale": "The owned-source inventory distinguishes secure generation from non-cryptographic identifiers. Inventoried security-relevant nonce paths use Python secrets.token_hex or uuid.uuid4; several temporary names and request identifiers also use those secure APIs. The hosted image script uses Bash RANDOM plus a process ID only for a local Docker lifecycle name, and the Cargo SBOM generator uses deterministic uuid5 only for its serialNumber. Neither is a cryptographic key, authentication secret or cryptographic nonce. The GitHub App path receives an existing key and delegates RSA/SHA-256 signing to OpenSSL; no project-owned key generator was found. Seeded random.Random fixtures and the Rust timestamp nonce are test-only. This scoped generator assessment does not qualify every upstream package, effective key strength or runtime ownership boundary.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/audit_community_bootstrap.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/inventory_private_store.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/merge_conflict_external_check.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/nli_model_load_canary.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/merge_conflict_remote_transaction.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/nli_asset_snapshot.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/issue_lifecycle_worker.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/conductor_cycle.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/decision_cpu_research.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/runtime_isolation_canary.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/security/offline-ai/docker/qualify_image.py",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/estate_audit_credential.py",
+        "https://docs.python.org/3/library/secrets.html",
+        "https://docs.python.org/3/library/uuid.html",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/security/offline-ai/provision/qualify_hosted.sh",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/scripts/cargo_lock_sbom.py"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reconciled on 2026-12-16 against the stated source or provider observation; scope limits are retained.",
+      "evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json"
+    },
+    {
+      "criterion_id": "delivery_mitm",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.delivery_mitm",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Source delivery and documented dependency acquisitions use HTTPS with pinned hashes; official actions are revision-pinned. No HTTP-only integrity hash was used as delivery authority in the reviewed setup.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/opengrep-explicit-targets-canary.yml"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "delivery_unsigned",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.delivery_unsigned",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Source delivery and documented dependency acquisitions use HTTPS with pinned hashes; official actions are revision-pinned. No HTTP-only integrity hash was used as delivery authority in the reviewed setup.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/opengrep-explicit-targets-canary.yml"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "vulnerabilities_fixed_60_days",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerabilities_fixed_60_days",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Reviewed delivered scope has no current unpatched qualifying vulnerability known publicly for over 60 days. Main has only the Low badge alert after explicit triage of 46 closed records. All 50 locked-tooling Dependabot findings(39 High,11 Moderate) have project-shipped updates/removals/qualified backports received in merged PR #516, with exact advisory-to-remedy evidence. Reviewed public reports and inline findings have source-available corrections. Supported Dapane uses a distinct fixed Wolfi producer requiring passing installed-byte backport disposition on every execution; actual producer 48950784204 and receiving 48958128012 retained three CPython matches, zero ignores and qualified byte-bound dispositions. Separate held Debian-image experiments retain their 85-CVE review ledger; their image/vendor bundle is not exported or released.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/security/dependabot-remediation-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/dependabot-remediation-20261216.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/alert-dispositions-follow-up-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/DAPANE_HOSTED.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/offline_ai_security_rollout_20261111/image-vulnerability-triage-20261207.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/offline_ai_security_rollout_20261111/go-446-candidate-20261216.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "security/dependabot-remediation-20261216.json",
+        "security/dependabot-remediation-20261216.md",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/alert-dispositions-follow-up-20261216.json",
+        "security/offline-ai/provision/DAPANE_HOSTED.md",
+        "security/offline-ai/provision/README.md",
+        "conductor/tracks/offline_ai_security_rollout_20261111/image-vulnerability-triage-20261207.md",
+        "conductor/tracks/offline_ai_security_rollout_20261111/go-446-candidate-20261216.md"
+      ],
+      "scope_limits": [
+        "The rule is current unpatched state; historical late integrations are not a permanent failure after a released correction.",
+        "Upstream-compatible-fix unavailability is not an exception; actual received backports/removals are the correction.",
+        "Do not hide applicable dependencies or treat zero Dependabot as a vulnerability-free image claim.",
+        "Root owns final provider readback/released identity. Held Debian images and delivered Dapane are distinct immutable lineages."
+      ]
+    },
+    {
+      "criterion_id": "vulnerabilities_critical_fixed",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerabilities_critical_fixed",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "No confirmed applicable Critical vulnerability in delivered project software was identified in the exhaustive reviewed channels. The 50 repaired dependency alerts have39 High and11 Moderate entries, no Critical. Historical Critical ImageMagick/libcurl matches belong to explicitly held pre-release image experiments, not an established released Critical defect; their mitigation/removal history stays public. Current confirmed security defects have prompt, source-bound correction examples. This answer concerns qualifying Critical reports, not a claim that every historical candidate match was fixed under an invented deadline.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/security/dependabot-remediation-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/image-review-baseline.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/offline_ai_security_rollout_20261111/image-vulnerability-triage-20261207.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/DAPANE_HOSTED.md",
+        "https://github.com/edithatogo/repository-standards/blob/main/SECURITY.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "security/dependabot-remediation-20261216.json",
+        "security/offline-ai/provision/image-review-baseline.json",
+        "conductor/tracks/offline_ai_security_rollout_20261111/image-vulnerability-triage-20261207.md",
+        "security/offline-ai/provision/DAPANE_HOSTED.md",
+        "SECURITY.md"
+      ],
+      "scope_limits": [
+        "The official SHOULD criterion gives no numeric rapidity deadline.",
+        "No fresh owner statement or unobserved private communication review is claimed. Root observed an empty official private advisory channel and retains a prior dated owner statement.",
+        "If parent finds an actual delivered Critical report with delayed correction, use Unmet with the concrete timeline instead of this proposal."
+      ]
+    },
+    {
+      "criterion_id": "no_leaked_credentials",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.no_leaked_credentials",
+      "proposed_answer": "Met",
+      "evidence_status": "bounded_automated_evidence",
+      "rationale": "At exact main5acf, Privacy and secrets run48937725234 and job150514993546 completed successfully, including the explicit scan and full-history checkout steps. Source has no capability-skip success path asserted here. This supports the proposed answer without claiming mathematical absence of all secrets or attempting credential use.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/privacy-secrets.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725234"
+      ],
+      "remaining_evidence": "Before external attestation, retain the current scan report/coverage and account for any known exposure or revocation history; do not publish secret values.",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "static_analysis",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis",
+      "proposed_answer": "Met",
+      "evidence_status": "current_provider_execution_received",
+      "rationale": "CodeQL static analysis is actually applied to the project source. The 30 newest main commits at the reviewed revision map to 30 merged PR heads. Actual CodeQL Actions, Python and JavaScript/TypeScript checks succeeded before all 30 merges; Rust succeeded before 29 and 42 seconds after PR #446, with all 30 Rust checks eventually successful. This evidence covers the observed 15\u201316 December interval, not every past release or all possible analysis coverage. The official rule makes available FLOSS tooling an applicability condition; it does not require the tool actually used to be FLOSS. Successful execution does not establish that every finding was corrected.",
+      "evidence_urls": [
+        "https://api.github.com/repos/edithatogo/repository-standards/commits?sha=7a7eb98f4990025a811124fead870a51d6d165db&per_page=30",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083162",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083145",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083112",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215082674"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reconciled on 2026-12-16 against the stated source or provider observation; scope limits are retained.",
+      "evidence_path": "conductor/evidence/code-scanning-20261216.json"
+    },
+    {
+      "criterion_id": "static_analysis_common_vulnerabilities",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis_common_vulnerabilities",
+      "proposed_answer": "Met",
+      "evidence_status": "current_provider_execution_received",
+      "rationale": "The executed CodeQL Python analysis uses security analysis that includes common vulnerability queries. GitHub documents Python query coverage including code/command injection, SQL injection, path injection and unsafe deserialization. The claim is tool capability plus actual execution in the bounded 30-merge sample, not a claim that all vulnerabilities were detected or resolved.",
+      "evidence_urls": [
+        "https://api.github.com/repos/edithatogo/repository-standards/commits?sha=7a7eb98f4990025a811124fead870a51d6d165db&per_page=30",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083162",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083145",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083112",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215082674",
+        "https://docs.github.com/en/code-security/reference/code-scanning/codeql/codeql-queries/python-built-in-queries"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reconciled on 2026-12-16 against the stated source or provider observation; scope limits are retained.",
+      "evidence_path": "conductor/evidence/code-scanning-20261216.json"
+    },
+    {
+      "criterion_id": "static_analysis_fixed",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis_fixed",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Complete current main alert triage separates 38 fixed, 6 false positives, 1 mitigation and 1 solo-maintainer policy disposition; only the Low badge alert remains open. Combine this with actual security-relevant corrections: isolated Markdown lint configuration #255(7m56s), caller-independent cargo audit #257(6m27s), removal of credential-bearing local execution #323(7h56m10s), duplicate reintroduction #372 removed(10m26s), package symlink rejection #437(48m17s), exact policy guard verification #487(3m11s). DLP key admission/socket deadlines are corrected in current source. August command-input proposals have delivered repairs/supersession; their titles alone did not establish unauthorized input access or confirmed medium+ exploitability. No outstanding qualifying static finding was identified in reviewed channels.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/alert-dispositions-follow-up-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/evidence/code-scanning-20261216.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/scripts/local_reconcile.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/actions/universal-health/check.sh",
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/rust-audit.yml",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/security/local_dlp.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/security/dlp_socket.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/publishing/arxiv-latex/scripts/build_arxiv_source_package.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/select_policy.py"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/alert-dispositions-follow-up-20261216.json",
+        "conductor/evidence/code-scanning-20261216.json",
+        "scripts/local_reconcile.py",
+        ".github/actions/universal-health/check.sh",
+        ".github/workflows/rust-audit.yml",
+        "security/offline-ai/security/local_dlp.py",
+        "security/offline-ai/security/dlp_socket.py",
+        "publishing/arxiv-latex/scripts/build_arxiv_source_package.py",
+        "security/offline-ai/provision/select_policy.py"
+      ],
+      "scope_limits": [
+        "Closed is not synonymous with fixed; preserve reasons and disposition classes.",
+        "P1/P2 review labels are not CVSS scores. Cited examples conservatively include security-relevant repairs without inventing severity.",
+        "Root provider observations are attributed to root; no new private owner attestation is inferred."
+      ]
+    },
+    {
+      "criterion_id": "static_analysis_often",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis_often",
+      "proposed_answer": "Met",
+      "evidence_status": "current_provider_execution_received",
+      "rationale": "All 30 sampled merged PR heads have successful CodeQL Actions and Python checks before merge, establishing per-change analysis during the observed interval from 2026-12-15T11:30:05Z through 2026-12-16T06:42:09Z. JavaScript/TypeScript also passed before all 30 merges. Rust passed before 29 merges and after PR #446; no stronger all-language or all-history claim is made.",
+      "evidence_urls": [
+        "https://api.github.com/repos/edithatogo/repository-standards/commits?sha=7a7eb98f4990025a811124fead870a51d6d165db&per_page=30",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083162",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083145",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215083112",
+        "https://github.com/edithatogo/repository-standards/actions/runs/49736600252/job/153215082674"
+      ],
+      "remaining_evidence": null,
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reconciled on 2026-12-16 against the stated source or provider observation; scope limits are retained.",
+      "evidence_path": "conductor/evidence/code-scanning-20261216.json"
+    },
+    {
+      "criterion_id": "dynamic_analysis",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis",
+      "proposed_answer": "Unmet",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "This suggestion was considered. Two actual Atheris campaigns exercised 94,997 and 93,640 varied inputs, with deterministic seeds and ten assertion/oracle controls. Five verifier/schema/harness/build files still match their packaged-source receipt, but the current builder and fastjsonschema lock differ. The evidence does not yet establish qualifying varied-input analysis for every applicable proposed major delivery on its current runtime. The historical campaigns remain valid observations; they are not relabelled as current runtime coverage. This does not imply an outstanding confirmed dynamic vulnerability.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/.github/workflows/receipt-boundary-fuzz.yml",
+        "https://github.com/edithatogo/repository-standards/blob/main/tests/fuzz/receipt_boundary.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-fuzz-packaged-source-check.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        ".github/workflows/receipt-boundary-fuzz.yml",
+        "tests/fuzz/receipt_boundary.py",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-fuzz-packaged-source-check.json",
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json"
+      ],
+      "scope_limits": [
+        "Current builder082662... and fastjsonschema2.22.3 differ from historical receipts; do not claim those complete current runtime bytes were fuzzed by old runs. A newer receiving campaign can strengthen evidence but is not invented.",
+        "Historical builder-observation defect was corrected; mutable wrapper-image identity and deliberate-hang calibration remain separately stated limitations.",
+        "Official criterion does not demand universal fuzz coverage or independent runner/estate certification."
+      ]
+    },
+    {
+      "criterion_id": "dynamic_analysis_unsafe",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis_unsafe",
+      "proposed_answer": "N/A",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Produced implementation is Python, JavaScript/TypeScript, shell and safe Rust. Tracked inventory has no C/C++ implementation files or C/C++ patches. The central Rust gate forbids unsafe code, and other produced Rust source has no unsafe blocks. Checked-in archive backports are JavaScript. Standard interpreters, Git, native scanner libraries and OS components are upstream dependencies, not a project-owned memory-unsafe implementation.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/crates/evidence-gate/src/lib.rs",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/clients/rust/src/lib.rs",
+        "https://github.com/edithatogo/repository-standards/blob/main/templates/rust/src/lib.rs",
+        "https://github.com/edithatogo/repository-standards/blob/main/tooling/npm-cli/vendor/patches/ordinary-end-backpressure.patch",
+        "https://github.com/edithatogo/repository-standards/blob/main/docs/interface-reference.md"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "crates/evidence-gate/src/lib.rs",
+        "security/offline-ai/clients/rust/src/lib.rs",
+        "templates/rust/src/lib.rs",
+        "tooling/npm-cli/vendor/patches/ordinary-end-backpressure.patch",
+        "docs/interface-reference.md"
+      ],
+      "scope_limits": [
+        "Do not infer native ASan instrumentation from the workflow sanitizer field.",
+        "Reassess if produced native implementation changes; no memory-safety guarantee for native dependencies is asserted."
+      ]
+    },
+    {
+      "criterion_id": "dynamic_analysis_enable_assertions",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis_enable_assertions",
+      "proposed_answer": "Met",
+      "evidence_status": "actual_provider_evidence_received",
+      "rationale": "Two received native fuzz/corpus jobs executed ten assertion and adversarial oracle controls; the current source retains optimization-independent checks.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/receipt-boundary-fuzz.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/fuzz/receipt_boundary.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/conductor/receipt-fuzz-qualification-20261129.md",
+        "https://github.com/edithatogo/repository-standards/blob/7a7eb98f4990025a811124fead870a51d6d165db/conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json"
+      ],
+      "remaining_evidence": "None",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "date": "2026-12-12",
+        "proposed_answer": "Met"
+      },
+      "review_basis": "Inherited dated evidence; no new owner attestation or extended historical observation is implied."
+    },
+    {
+      "criterion_id": "dynamic_analysis_fixed",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis_fixed",
+      "proposed_answer": "Met",
+      "evidence_status": "reviewed_follow_up_source_and_history",
+      "rationale": "Dynamic analysis is run, so N/A would be inaccurate. Retained campaigns found no reportable crash. Public executable checks identified security-relevant manuscript packaging #437 and policy-guard inconsistency #487; both were promptly corrected with negative controls and remain fixed in current source. The package repair passed actual receiving publication gate 48992757236/job 150690857875 before reception. No outstanding confirmed medium+ dynamic finding was identified in the complete public/provider census reviewed for the application.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/main/conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json",
+        "https://github.com/edithatogo/repository-standards/blob/main/publishing/arxiv-latex/scripts/build_arxiv_source_package.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/publishing/arxiv-latex/tests/test_package_safety.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/security/offline-ai/provision/select_policy.py",
+        "https://github.com/edithatogo/repository-standards/blob/main/tests/test_offline_policy_source.py"
+      ],
+      "remaining_evidence": "",
+      "answer_origin": {
+        "application": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261216.json",
+        "date": "2026-12-16",
+        "proposed_answer": "?"
+      },
+      "review_basis": "Reassessed against the completed dated source, public/provider history and accompanying implementation. Candidate receiving and external save are separate observations.",
+      "evidence_paths": [
+        "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json",
+        "publishing/arxiv-latex/scripts/build_arxiv_source_package.py",
+        "publishing/arxiv-latex/tests/test_package_safety.py",
+        "security/offline-ai/provision/select_policy.py",
+        "tests/test_offline_policy_source.py"
+      ],
+      "scope_limits": [
+        "No-crash output is not proof of no vulnerabilities; this concerns disposition of reviewed findings.",
+        "Historical builder-observation mismatch was an evidence defect, not automatically an exploitable medium+ dynamic vulnerability.",
+        "Preserve fuzz coverage limitations and independent image/runner holds."
+      ]
+    }
+  ],
+  "remaining_unknowns_by_strength": {},
+  "considered_suggested_unmet": [
+    "version_semver",
+    "version_tags",
+    "test_most",
+    "warnings_strict",
+    "dynamic_analysis"
+  ],
+  "explained_should_unmet": [
+    "crypto_weaknesses"
+  ],
+  "source_file_identities": [
+    {
+      "path": ".github/workflows/source-quality.yml",
+      "bytes": 1896,
+      "sha256": "5af7d7e9a61d4a48a600b2ce894dbec916ea2c23912429e848c7e473cbad4cb6"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 4872,
+      "sha256": "a0ebff62a1a3c035ec82e9a0df70059a746971d500d4289f76ac193ff6106bb2"
+    },
+    {
+      "path": "docs/cryptographic-controls.md",
+      "bytes": 16919,
+      "sha256": "40f46052c34d294f30500b4917558bd81679e2dfd94a2964e3a82b8b9acfac3b"
+    },
+    {
+      "path": "docs/delivered-interfaces-and-builds.md",
+      "bytes": 18710,
+      "sha256": "39f1a8aaf153ec31b14b4b216fe0d4e83e8aaa763b6511ef860a4b61cf8b247b"
+    },
+    {
+      "path": "docs/interface-reference.md",
+      "bytes": 71292,
+      "sha256": "0333c420e7ff38e41f0399b71823531398ab750e060698b0133865647c4d73e0"
+    },
+    {
+      "path": "docs/release-notes.md",
+      "bytes": 15979,
+      "sha256": "20a047bfe599f691bc85733731858397517bc5398b88c6c33b5aed802db91083"
+    },
+    {
+      "path": "scripts/conductor_cycle.py",
+      "bytes": 90386,
+      "sha256": "ca15863de9259817ab7ed408f06b95c73b3c49ec20e942ae000bba665e33967d"
+    },
+    {
+      "path": "scripts/estate_audit_credential.py",
+      "bytes": 14720,
+      "sha256": "839bcbeed5bb36a8b65b9034e801d50b41c992b7053c8ad07437e318906235c9"
+    },
+    {
+      "path": "scripts/merge_conflict_tree.py",
+      "bytes": 18679,
+      "sha256": "bd642af0ec12237c8019845626f8c824ba8003d2688f1e179f9fb2445b6b56cf"
+    },
+    {
+      "path": "scripts/merge_conflict_verify.py",
+      "bytes": 13458,
+      "sha256": "fc8a87be65b125539c123a7d047ca39b36ad0e282d75e5d9ebc385e1035016d1"
+    },
+    {
+      "path": "scripts/security_alerts.py",
+      "bytes": 26374,
+      "sha256": "692b85e8d09478bc2b8b0ee09d8605cf5fa514c875d4066b540da14cfaa3b3bd"
+    },
+    {
+      "path": "security/offline-ai/provision/sources.json",
+      "bytes": 3857,
+      "sha256": "d945d49f3e763d56d88c1b749227e1417aba6febfad41cb57b413af299833385"
+    },
+    {
+      "path": "tests/test_conductor_cycle.py",
+      "bytes": 91332,
+      "sha256": "e3c670ab6eceec5328e378f938ba5d1620b93f56d3c6dd1719cd947107c4e22e"
+    },
+    {
+      "path": "tests/test_estate_audit_credential.py",
+      "bytes": 19815,
+      "sha256": "be7ab19fa64930c5cc975a72e7d2f1b8fdd7bd4ecd9cc5873955a1930dd33806"
+    },
+    {
+      "path": "tests/test_merge_conflict_tree.py",
+      "bytes": 18649,
+      "sha256": "7174254f663f5b49c54c5f21d96f5d64352741382f7ec952df85a7a5bdc844a2"
+    },
+    {
+      "path": "tests/test_merge_conflict_verify.py",
+      "bytes": 23946,
+      "sha256": "41f8b068e8f8fd1abb161c337120b9a299b627790ef1245c43938edf85099bfa"
+    },
+    {
+      "path": "tests/test_security_alerts.py",
+      "bytes": 20631,
+      "sha256": "d8589d88d3cd6e665f16ac9fa71b0e46dd800543a46b4a30aa822b4f80a96a05"
+    },
+    {
+      "path": "tooling/npm-cli/backport-manifest.json",
+      "bytes": 15733,
+      "sha256": "4d618428f8abbc3df7c587fedf93c7e1aab4816a91e584fec0036f082f8b3644"
+    }
+  ],
+  "validation": {
+    "credential_tests": {
+      "passed": 25,
+      "python": "3.15.2",
+      "negative_controls_failed_before_fix": true
+    },
+    "source_quality_receipt": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json",
+    "initial_local_policy": {
+      "tests": 2846,
+      "failures": 8,
+      "errors": 2,
+      "skipped": 68,
+      "interpretation": "Two catalog failures were corrected by updating one actual source hash; one source-identity check requires a committed candidate. Seven failures/errors are local socket/relocated-Python limitations. Current-head hosted policy remains required."
+    },
+    "catalog_recheck": {
+      "tests": 18,
+      "passed": 18
+    },
+    "independent_reviews": [
+      "Frozen signer and cryptography reference reviewed by an independent documentation agent.",
+      "A separate reviewer checked all 48 lint-owned files, exact manifests, pins and interface census; no blocking implementation finding."
+    ],
+    "publication_gate": "Citation check passed. Automatic approval review rejected the local PDF build when Tectonic attempted an unverified external asset download; no alternative network route was used. The ordinary existing receiving publication workflow is not replaced by a local success claim. The ordinary hosted legacy publication gate subsequently passed at candidate 31cb6005674a00061f8aeafecdec889a60c72971; final-head checks remain required.",
+    "source_identity_recheck": {
+      "tests": 1,
+      "passed": 1,
+      "after_local_commit": true
+    },
+    "source_admission": {
+      "negative_controls_failing_before_fix": 4,
+      "focused_modules": [
+        "test_conductor_cycle",
+        "test_merge_conflict_tree",
+        "test_merge_conflict_verify"
+      ],
+      "tests": 153,
+      "passed": 153,
+      "failures": 0,
+      "errors": 0,
+      "duration_seconds": 105.978,
+      "python": "3.15.2",
+      "ruff": "0.14.10, all six changed source/test files passed",
+      "native_compatibility": [
+        "Conductor: SHA1 and SHA256 repositories, symlinks and file larger than16MiB",
+        "Conflict assemblers: existing SHA1 protocol with exact bounded blob readback"
+      ],
+      "failure_controls": [
+        "different committed/readback bytes",
+        "short or excess native content",
+        "native command failure",
+        "expired deadline before process dispatch",
+        "oversized object before content read"
+      ],
+      "independent_review": "Final frozen source and all seven identities independently reviewed; no blocking correctness or security finding.",
+      "actual_repository_check": {
+        "source_commit": "46f58b54107c8773252cb1721146f79907ec33da",
+        "command": "conductor_cycle._committed_source_matches(repository)",
+        "passed": true,
+        "tracked_blobs": 1855,
+        "elapsed_seconds": 7.272,
+        "native_deadline_seconds": 30,
+        "python": "3.15.2",
+        "scope": "Clean detached checkout of all committed repository files; interpreter environment is outside the source tree.",
+        "earlier_development_tree": "Existing all-file snapshot limit correctly rejected the working checkout containing its large private virtual environment before the new blob-read stage. No limit was changed."
+      }
+    },
+    "source_quality_sha256": "6c074998b02a2633bb2591399f658b6393c1ca3f256579a2265d6d9463b31fe8",
+    "current_local_policy": {
+      "source_checkpoint": "fb6259e29b74848701ac4de5fcc7ef72a3a09bb2",
+      "tests": 2885,
+      "failures": 6,
+      "errors": 1,
+      "skipped": 68,
+      "duration_seconds": 303.66,
+      "remaining_limits": [
+        "Three Unix-socket cases denied by this executor.",
+        "Three trusted-wrapper cases and one receipt-fuzz subprocess case cannot locate the standard library after copying the relocatable Python executable under isolated invocation."
+      ],
+      "non_environment_failures": 0,
+      "afterward": "PR #519 was cleanly rebased and all 17 affected security-alert tests passed. Fresh hosted full-suite validation is required on the final PR head."
+    },
+    "first_hosted_candidate": {
+      "head": "31cb6005674a00061f8aeafecdec889a60c72971",
+      "policy_gate": {
+        "modules": 239,
+        "tests": 2886,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 68,
+        "crashes": 0,
+        "timeouts": 0,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49767794553/job/153318546856"
+      },
+      "source_quality": "Python and ShellCheck passed",
+      "publication_gate": {
+        "status": "success",
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49767794649/job/153318547732"
+      },
+      "privacy_scan": {
+        "status": "failed",
+        "detected_findings": 4,
+        "distinct_values": 2,
+        "rule": "generic-api-key",
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/source-quality-20261216.json",
+        "lines": [
+          44,
+          71
+        ],
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49767794487/job/153318546448",
+        "disposition": "Independent review recomputed both public source-file digests and all 58 original overrides. Algorithm prefixes preserve every digest; source bytes, scanner rules, allowlists and pinned action remain unchanged. The unmerged candidate is rebuilt with an explicit branch lease so obsolete metadata formatting is not reintroduced as history. Final-head hosted validation remains required."
+      }
+    },
+    "second_hosted_candidate": {
+      "head": "9c7f9799f2d51ebf302981f1b7e75670a7837170",
+      "policy_gate": {
+        "modules": 239,
+        "tests": 2893,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 68,
+        "crashes": 0,
+        "timeouts": 0,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49770047679/job/153326227043"
+      },
+      "privacy_scan": {
+        "gitleaks_findings": 0,
+        "reviewed_exceptions": 0,
+        "presidio_files_scanned": 74,
+        "presidio_files_selected": 74,
+        "presidio_blockers": 0,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49770047230/job/153326225574"
+      },
+      "scope": "This candidate received successful policy, privacy, CodeQL, source-quality, starter, npm and publication checks. New final-head qualification is required after the later B01-B03 integration."
+    },
+    "third_hosted_candidate": {
+      "head": "9702586d9626ee98ac264ecbf9b96747201d95c6",
+      "policy_gate": {
+        "modules": 240,
+        "tests": 2913,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 68,
+        "crashes": 0,
+        "timeouts": 0,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49771287592/job/153330455028"
+      },
+      "privacy_scan": {
+        "gitleaks_findings": 0,
+        "reviewed_exceptions": 0,
+        "presidio_files_scanned": 75,
+        "presidio_files_selected": 75,
+        "presidio_blockers": 0,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49771287250/job/153330429573"
+      },
+      "scope": "Policy, all four CodeQL analyses, privacy, source quality and npm checks passed on this exact head. Required up-to-date-branch protection then requires incorporation of subsequently received PR #521. Final receiving results belong to the integrating PR."
+    },
+    "fourth_hosted_candidate": {
+      "head": "de1297edc8bec64794e0f2ed4ebb050ffa0a6606",
+      "policy_gate": {
+        "modules": 240,
+        "tests": 2942,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 68,
+        "crashes": 0,
+        "timeouts": 0,
+        "url": "https://github.com/edithatogo/repository-standards/actions/runs/49773299731/job/153337298959"
+      },
+      "scope": "All three required checks, four CodeQL analyses, source quality, privacy, npm and publication checks passed at this head. The final protected-branch update inherits PR #523; receiving results remain bound to that final PR head."
+    }
+  },
+  "history_evidence": [
+    "conductor/tracks/frontier_07_observability_certification_20261113/evidence/alert-dispositions-follow-up-20261216.json",
+    "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-history-follow-up-20261216.json",
+    "security/dependabot-remediation-20261216.json"
+  ],
+  "external_application": {
+    "project_id": 18037,
+    "url": "https://www.bestpractices.dev/en/projects/18037/passing",
+    "observed_before_change": {
+      "percentage": 73,
+      "last_saved_at": "2026-12-16T07:46:03Z",
+      "default_branch_open_alert": 9
+    },
+    "proposal_saved": false,
+    "public_readback_verified": false,
+    "receiving_observation_location": "Integrating PR body; public project and alert UI are the live authority."
+  },
+  "scope_limits": [
+    "Five considered SUGGESTED criteria remain Unmet; native Git SHA-1 is an explained SHOULD exception. No answer is changed merely to increase a percentage.",
+    "The held Debian candidate image keeps its vulnerability/release gates. Supported hosted Wolfi/Dapane lineage has separate byte-bound dispositions.",
+    "No new private owner attestation, global source/runtime vulnerability guarantee, live credential permission, consumer adoption or frontier-programme completion is asserted.",
+    "Earlier dated applications and historical execution receipts are preserved byte-for-byte."
+  ],
+  "reconciled_main": "9551fb291a8b335848addee3ab5cdcd45b57e4a2",
+  "concurrent_integration": {
+    "pull_request": 517,
+    "received_commit": "fa66ebd53c18d3272e21f7f3481c1dafac09d3d3",
+    "overlap": "Preserved include_link GET pagination while removing the previously reviewed unused sys import.",
+    "additional_warning_repairs": [
+      "Equivalent local function for an assigned lambda in scripts/security_alerts.py",
+      "Unused import removed from tests/test_security_alerts.py"
+    ],
+    "focused_tests": {
+      "test_security_alerts": 16,
+      "passed": 16
+    },
+    "current_recovery_test": {
+      "test": "test_merge_conflict_recovery.RecoveryPackageTests.test_real_retained_installation_matches_native_canary_receipt",
+      "passed": true,
+      "source_checkpoint": "3a6aef5"
+    }
+  },
+  "initial_review_baseline": "ece689c342512afd7ab6bb92de06a99a2c073f65",
+  "interpretation_corrections": [
+    {
+      "criterion": "crypto_keylength",
+      "correction": "The original broad Met proposal was withdrawn after independent review found SHA-1-only content admission. Three actual source-boundary repairs now require SHA-256 or exact-byte comparisons. The SHOULD interoperability exception did not waive the MUST."
+    },
+    {
+      "criterion": "version_tags",
+      "correction": "Two existing component tags are verified; a tag for every source delivery remains unestablished."
+    },
+    {
+      "criterion": "test_most",
+      "correction": "The criterion asks for most branches, input fields and functionality; it does not prescribe an 80-percent branch threshold."
+    }
+  ],
+  "additional_concurrent_integration": {
+    "pull_request": 519,
+    "received_commit": "c94109daaf7cecf29c678c6184d954aa08aa47a6",
+    "scope": "Preserved native-status refusal diagnostics and their regression while retaining only our two mechanical warning changes.",
+    "focused_tests_passed": 17
+  },
+  "supply_chain_concurrent_integration": {
+    "pull_request": 520,
+    "received_commit": "401a34fa053f3766e99a7e64db928c0dcc02692d",
+    "scope": "Preserved F05 workflow/template implementation and all 40 tests; removed one unused test import. Interface references and current source census are reconciled separately."
+  },
+  "bounded_execution_concurrent_integration": {
+    "pull_request": 518,
+    "base_revision": "bf60d09842daf88a7eaed8601d1c9e9cc1a9d0fe",
+    "focused_tests_passed": 29,
+    "mechanical_cleanup": "Removed one newly received unused bounded_process import; all executable test logic and implementation are unchanged."
+  },
+  "innovation_concurrent_integration": {
+    "pull_request": 521,
+    "base_revision": "15010236bfbdd7cc43628dbb823dea893a097b2c",
+    "focused_tests_passed": 24,
+    "implementation_changed_by_this_follow_up": false,
+    "warning_findings_after_rebase": 0
+  },
+  "enforcement_concurrent_integration": {
+    "pull_request": 522,
+    "base_revision": "4f35f01b43d916e3a5b6205d242b5988324cecbe",
+    "focused_tests_passed": 49,
+    "mechanical_cleanup": "Replaced one newly received assigned sort-key lambda with the equivalent local return function; contract, schema and offline ruleset behavior are preserved."
+  },
+  "template_concurrent_integration": {
+    "pull_request": 523,
+    "base_revision": "9551fb291a8b335848addee3ab5cdcd45b57e4a2",
+    "focused_tests": {
+      "reported": 6,
+      "passed": 5,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "skip_reason": "pytest is not installed in the hash-verified policy-gate stdlib interpreter; native starter execution is qualified separately by the template catalogue."
+    },
+    "scope": "Inherited all template implementation and tests unchanged. Documented the optional local test-fast target; full verify and CI retain complete-suite execution."
+  }
+}

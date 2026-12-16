@@ -1,5 +1,4 @@
 """Bounded negative tests for the upstream-identity audit gate."""
-import copy
 import io
 import json
 from pathlib import Path

@@ -1,12 +1,10 @@
 """Composed read-only recovery drill with native-shaped provider fixtures and local ledger."""
 
-import copy
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 import unittest
 
-from merge_conflict_controller import digest
 from merge_conflict_recovery_drill import prepare_fixture_recovery
 from remediation_ledger import check_recovery, retire_recovery
 import test_merge_conflict_recovery as package_fixture

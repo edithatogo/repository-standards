@@ -12,14 +12,17 @@ def test_deterministic_redaction_with_mock_engine(monkeypatch):
         def analyze(self, **kwargs): return []
     monkeypatch.setattr(dlp, "_engine", lambda: Mock())
     class Result:
-        def __init__(self, **kw): self.start=kw["start"]; self.end=kw["end"]
+        def __init__(self, **kw):
+            self.start=kw["start"]
+            self.end=kw["end"]
     class Anonymizer:
         def anonymize(self, text, analyzer_results, operators):
             for match in sorted(analyzer_results, key=lambda v: v.start, reverse=True):
                 text=text[:match.start]+"[REDACTED]"+text[match.end:]
             return type("Output", (), {"text": text})()
     # Placeholder packages in tests only, not a substitute for production model checks.
-    import sys, types
+    import sys
+    import types
     analyzer = types.ModuleType("presidio_analyzer")
     analyzer.RecognizerResult = Result
     anonymizer = types.ModuleType("presidio_anonymizer")
