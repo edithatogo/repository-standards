@@ -24,14 +24,43 @@ def _on_block(workflow: dict):
     raise AssertionError("Workflow is missing an 'on' trigger block")
 
 
-def _has_trigger(on_block, event_name: str) -> bool:
+def _trigger_names(on_block) -> set[str]:
     if isinstance(on_block, str):
-        return on_block == event_name
+        return {on_block}
     if isinstance(on_block, list):
-        return event_name in on_block
+        return {str(event) for event in on_block}
     if isinstance(on_block, dict):
-        return event_name in on_block
-    return False
+        return {str(event) for event in on_block.keys()}
+    return set()
+
+
+def _has_trigger(on_block, event_name: str) -> bool:
+    return event_name in _trigger_names(on_block)
+
+
+def _is_valid_concurrency(concurrency) -> bool:
+    if not isinstance(concurrency, dict):
+        return False
+    group = concurrency.get("group")
+    cancel = concurrency.get("cancel-in-progress")
+    valid_cancel = isinstance(cancel, bool) or (
+        isinstance(cancel, str)
+        and cancel.strip().startswith("${{")
+        and cancel.strip().endswith("}}")
+        and len(cancel.strip()) > 5
+    )
+    return isinstance(group, str) and bool(group.strip()) and valid_cancel
+
+
+def _is_valid_timeout_minutes(value) -> bool:
+    if type(value) is int and value > 0:
+        return True
+    return (
+        isinstance(value, str)
+        and value.strip().startswith("${{")
+        and value.strip().endswith("}}")
+        and len(value.strip()) > 5
+    )
 
 
 class CITriggerHygieneTests(unittest.TestCase):
@@ -151,6 +180,51 @@ class CITriggerHygieneTests(unittest.TestCase):
             harden_steps[0]["uses"],
             "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
         )
+
+    def test_all_standalone_workflows_define_concurrency(self):
+        missing = []
+        invalid = []
+        standalone_count = 0
+
+        for path in sorted(WORKFLOWS_DIR.glob("*.yml")):
+            workflow = _load_workflow(path)
+            triggers = _trigger_names(_on_block(workflow))
+            if not (triggers - {"workflow_call"}):
+                continue
+            standalone_count += 1
+            concurrency = workflow.get("concurrency")
+            if not isinstance(concurrency, dict):
+                missing.append(path.name)
+            elif not _is_valid_concurrency(concurrency):
+                invalid.append((path.name, concurrency))
+
+        self.assertGreater(standalone_count, 0)
+        self.assertEqual(missing, [], f"Standalone workflows missing top-level concurrency: {missing}")
+        self.assertEqual(invalid, [], f"Standalone workflows with invalid concurrency config: {invalid}")
+
+    def test_all_non_reusable_caller_jobs_define_timeout_minutes(self):
+        missing = []
+        invalid = []
+        checked_jobs = 0
+
+        for path in sorted(WORKFLOWS_DIR.glob("*.yml")):
+            workflow = _load_workflow(path)
+            jobs = workflow.get("jobs")
+            self.assertIsInstance(jobs, dict, f"{path.name} missing jobs mapping")
+            for job_id, job in jobs.items():
+                if not isinstance(job, dict):
+                    continue
+                if "uses" in job or "steps" not in job:
+                    continue
+                checked_jobs += 1
+                if "timeout-minutes" not in job:
+                    missing.append(f"{path.name}:{job_id}")
+                elif not _is_valid_timeout_minutes(job["timeout-minutes"]):
+                    invalid.append((f"{path.name}:{job_id}", job["timeout-minutes"]))
+
+        self.assertGreater(checked_jobs, 0)
+        self.assertEqual(missing, [], f"Non-caller jobs missing timeout-minutes: {missing}")
+        self.assertEqual(invalid, [], f"Non-caller jobs with invalid timeout-minutes: {invalid}")
 
 
 if __name__ == "__main__":
