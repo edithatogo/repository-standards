@@ -19,20 +19,25 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, dataclass
 import json
-import os
 from pathlib import Path
 import re
 import socket
 import sys
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 import urllib.error
-import urllib.parse
-import urllib.request
+
+from _github_api import (
+    DEFAULT_API_BASE,
+    DEFAULT_TIMEOUT_SECONDS,
+    GitHubAPIClient,
+    GitHubAPIError,
+    redact_secrets,
+    resolve_github_token,
+    validate_repo_slug,
+)
 
 SCHEMA_VERSION = "1.0"
-_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_NEXT_LINK_RE = re.compile(r'<([^>]+)>;\s*rel="next"')
-_HTTP_TIMEOUT_S = 30
+_HTTP_TIMEOUT_S = DEFAULT_TIMEOUT_SECONDS
 
 
 @dataclass(frozen=True)
@@ -121,15 +126,6 @@ class IssueTriageRecord:
         payload["matched_rules"] = list(self.matched_rules)
         payload["missing_labels"] = list(self.missing_labels)
         return payload
-
-
-def validate_repo_slug(repo: str) -> str:
-    if not isinstance(repo, str) or not _REPO_RE.fullmatch(repo):
-        raise ValueError(f"Invalid repository slug (expected owner/name): {repo!r}")
-    owner, name = repo.split("/", 1)
-    if owner in {".", ".."} or name in {".", ".."}:
-        raise ValueError(f"Invalid repository slug: {repo!r}")
-    return repo
 
 
 def parse_issue_number(raw: str | int | None) -> int | None:
@@ -333,22 +329,31 @@ def _parse_issue_dict(raw: Mapping[str, Any]) -> IssueInput:
 
 
 class GitHubIssueClient:
-    """Minimal stdlib GitHub REST client for additive label triage."""
+    """GitHub REST client for additive label triage backed by ``_github_api``."""
 
-    def __init__(self, repo: str, token: str | None = None, api_base: str = "https://api.github.com") -> None:
+    def __init__(
+        self,
+        repo: str,
+        token: str | None = None,
+        api_base: str = DEFAULT_API_BASE,
+        *,
+        opener: Callable[..., Any] | None = None,
+        sleep: Callable[[float], Any] | None = None,
+    ) -> None:
         self.repo = validate_repo_slug(repo)
         self._token = token
         self.api_base = api_base.rstrip("/")
+        self._api = GitHubAPIClient(
+            token=token,
+            api_base=self.api_base,
+            timeout=_HTTP_TIMEOUT_S,
+            user_agent="repository-standards-issue-label-triage",
+            opener=opener,
+            sleep=sleep,
+        )
 
     def _headers(self) -> dict[str, str]:
-        headers = {
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "repository-standards-issue-label-triage",
-        }
-        if self._token:
-            headers["Authorization"] = f"Bearer {self._token}"
-        return headers
+        return self._api.headers()
 
     def _request_json(
         self,
@@ -357,31 +362,10 @@ class GitHubIssueClient:
         method: str = "GET",
         payload: Mapping[str, Any] | None = None,
     ) -> tuple[Any, dict[str, str]]:
-        body: bytes | None = None
-        headers = self._headers()
-        if payload is not None:
-            body = json.dumps(payload).encode("utf-8")
-            headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(url, data=body, headers=headers, method=method)
-        with urllib.request.urlopen(req, timeout=_HTTP_TIMEOUT_S) as resp:
-            resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-            raw = resp.read()
-            if not raw:
-                return None, resp_headers
-            return json.loads(raw.decode("utf-8")), resp_headers
+        return self._api.request_json(method, url, payload=payload, return_headers=True)
 
     def _get_paginated(self, path: str) -> list[dict[str, Any]]:
-        url: str | None = f"{self.api_base}{path}"
-        items: list[dict[str, Any]] = []
-        while url:
-            data, headers = self._request_json(url)
-            if not isinstance(data, list):
-                raise RuntimeError(f"Expected JSON list from GitHub API path {path}")
-            items.extend(item for item in data if isinstance(item, dict))
-            link = headers.get("link", "")
-            match = _NEXT_LINK_RE.search(link)
-            url = match.group(1) if match else None
-        return items
+        return self._api.get_paginated(path, page_fetcher=self._request_json)
 
     def list_repo_labels(self) -> list[str]:
         raw_labels = self._get_paginated(f"/repos/{self.repo}/labels?per_page=100")
@@ -416,6 +400,10 @@ class GitHubIssueClient:
                 },
             )
             return True
+        except GitHubAPIError as exc:
+            if exc.status == 422:
+                return False
+            raise
         except urllib.error.HTTPError as exc:
             if exc.code == 422:
                 return False
@@ -500,7 +488,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         mode = "live"
         repository = validate_repo_slug(args.repo)
-        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        token = resolve_github_token(env_vars=("GH_TOKEN", "GITHUB_TOKEN"))
         if args.apply and not token:
             raise SystemExit("ERROR: --apply in live mode requires GH_TOKEN or GITHUB_TOKEN")
         client = GitHubIssueClient(repository, token=token)
@@ -525,9 +513,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 try:
                     if client.create_label(spec):
                         created_labels.append(spec.name)
+                except GitHubAPIError as exc:
+                    errors.append({"target": f"label:{spec.name}", "error": exc.message})
                 except urllib.error.HTTPError as exc:
                     errors.append(
-                        {"target": f"label:{spec.name}", "error": f"HTTP {exc.code}: {exc.reason}"}
+                        {
+                            "target": f"label:{spec.name}",
+                            "error": redact_secrets(f"HTTP {exc.code}: {exc.reason}"),
+                        }
                     )
                 except OSError as exc:
                     errors.append(
@@ -555,9 +548,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                             "status": "applied",
                         }
                     )
+                except GitHubAPIError as exc:
+                    errors.append({"target": f"issue:#{rec.number}", "error": exc.message})
                 except urllib.error.HTTPError as exc:
                     errors.append(
-                        {"target": f"issue:#{rec.number}", "error": f"HTTP {exc.code}: {exc.reason}"}
+                        {
+                            "target": f"issue:#{rec.number}",
+                            "error": redact_secrets(f"HTTP {exc.code}: {exc.reason}"),
+                        }
                     )
                 except OSError as exc:
                     errors.append(
