@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import copy
 import hashlib
 import json
 import os
@@ -809,6 +810,24 @@ def collect_repo(api: Any, repo: dict[str, Any], entry: dict[str, Any], now: dat
     return row
 
 
+def snapshot_deadline(rows: list[dict[str, Any]], generated: datetime, now: datetime) -> datetime:
+    """Bound surviving claims by their original clocks, never by collection end."""
+    expirations = [generated + EVIDENCE_TTL]
+    for row in rows:
+        exceptions = row['observations']['exceptions']
+        expiry = exceptions['details'].get('next_expiry')
+        if expiry:
+            deadline = stamp(expiry)
+            if now < deadline or exceptions['state'] == 'pass':
+                expirations.append(deadline)
+        for key in ('current_ci', 'schedule_history'):
+            for item in row['observations'][key]['details'].get('observations', []):
+                if item['state'] == 'pass':
+                    expirations.append(stamp(item['details']['fresh_until']) if key == 'schedule_history'
+                                       else stamp(item['evidence_at']) + RUN_TTL)
+    return min(expirations)
+
+
 def make_snapshot(rows: list[dict[str, Any]], discovery: dict[str, Any], reconciliation: dict[str, Any],
                   now: datetime, source_sha: str, run_id: int, baselines: list[dict[str, Any]]) -> dict[str, Any]:
     private_reconciliation = {key: reconciliation[key] for key in
@@ -818,16 +837,8 @@ def make_snapshot(rows: list[dict[str, Any]], discovery: dict[str, Any], reconci
         private_reconciliation['identity_bindings'] = [
             {'repository_id': repo_id, 'binding': 'stable_id' if positive_id(entry.get('repository_id'))
              else 'name_or_alias'} for repo_id, entry in sorted(reconciliation['entries'].items())]
-    expirations = [now + EVIDENCE_TTL]
-    for row in rows:
-        expiry = row['observations']['exceptions']['details'].get('next_expiry')
-        if expiry:
-            expirations.append(stamp(expiry))
-        for item in row['observations']['schedule_history']['details'].get('observations', []):
-            if item['state'] == 'pass':
-                expirations.append(stamp(item['details']['fresh_until']))
     return {'schema_version': 1, 'generated_at': now.isoformat(),
-            'expires_at': min(expirations).isoformat(), 'source_repository': SOURCE_REPOSITORY,
+            'expires_at': snapshot_deadline(rows, now, now).isoformat(), 'source_repository': SOURCE_REPOSITORY,
             'source_sha': source_sha, 'source_run_id': run_id, 'python_version': sys.version.split()[0],
             'scope': 'credential_accessible_owned_including_forks_archived_disabled',
             'discovery': {key: discovery[key] for key in ('source', 'complete', 'problems', 'unobservable_owned_total')},
@@ -902,12 +913,24 @@ def validate_schedule_claim(item: dict[str, Any], sha: str, now: datetime, expir
             or details.get('run_workflow_blob_sha') != details['workflow_blob_sha']):
         raise EvidenceError('unsupported_schedule_execution_claim')
     created = stamp(details['run_created_at'])
+    if created > stamp(item['evidence_at']):
+        raise EvidenceError('unsupported_schedule_freshness_claim')
     due = next_schedule_at(details['schedule_crons'], created)
     deadline = min(created + RUN_TTL, due + SCHEDULE_GRACE)
-    if (created > stamp(item['evidence_at']) or stamp(details['next_schedule_at']) != due
+    if (stamp(details['next_schedule_at']) != due
             or details.get('schedule_grace_seconds') != int(SCHEDULE_GRACE.total_seconds())
             or stamp(details['fresh_until']) != deadline or now >= deadline or expires > deadline):
         raise EvidenceError('unsupported_schedule_freshness_claim')
+
+
+def validate_run_claim(item: dict[str, Any], now: datetime, expires: datetime) -> None:
+    if (not positive_id(item['run_id']) or not SHA.fullmatch(item['source_sha'])
+            or item['level'] != 'executed' or item['details'].get('conclusion') != 'success'
+            or item['details'].get('status') != 'completed'
+            or now - stamp(item['evidence_at']) > RUN_TTL
+            or stamp(item['evidence_at']) > now + timedelta(minutes=5)
+            or expires > stamp(item['evidence_at']) + RUN_TTL):
+        raise EvidenceError('unsupported_execution_claim')
 
 
 def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
@@ -928,8 +951,34 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
             for key, obs in row['observations'].items():
                 if obs['state'] not in STATES or obs['level'] not in {'observed', 'configured', 'executed'}:
                     raise EvidenceError('invalid_observation_state')
+                if not isinstance(obs['reason'], str) or len(obs['reason']) > 100:
+                    raise EvidenceError('invalid_observation_reason')
                 if not now - EVIDENCE_TTL <= stamp(obs['observed_at']) <= now + timedelta(minutes=5):
                     raise EvidenceError('future_observation')
+                if key in {'current_ci', 'schedule_history'}:
+                    nested = obs['details'].get('observations', [])
+                    if not isinstance(nested, list):
+                        raise EvidenceError('invalid_snapshot_structure')
+                    for item in nested:
+                        if item['state'] not in STATES or item['level'] not in {'observed', 'configured', 'executed'}:
+                            raise EvidenceError('invalid_observation_state')
+                        if not isinstance(item['reason'], str) or len(item['reason']) > 100:
+                            raise EvidenceError('invalid_observation_reason')
+                        if not now - EVIDENCE_TTL <= stamp(item['observed_at']) <= now + timedelta(minutes=5):
+                            raise EvidenceError('future_observation')
+                        # A failed/unknown sibling cannot hide an affirmative claim.
+                        if item['state'] == 'pass':
+                            validate_run_claim(item, now, expires)
+                            if row['head_stable'] is not True or obs['source_sha'] != row['source_sha']:
+                                raise EvidenceError('unsupported_commit_claim')
+                            if key == 'current_ci' and item['source_sha'] != row['source_sha']:
+                                raise EvidenceError('unsupported_commit_claim')
+                        if key == 'schedule_history' and item['state'] in {'pass', 'not_applicable'}:
+                            if row['head_stable'] is not True or obs['source_sha'] != row['source_sha']:
+                                raise EvidenceError('unsupported_schedule_configuration_claim')
+                            validate_schedule_claim(item, row['source_sha'], now, expires)
+                    if nested and obs['state'] != combine(nested, now, obs['reason'], obs['source_sha'])['state']:
+                        raise EvidenceError('inconsistent_composite_observation')
                 if key == 'schedule_history' and obs['state'] in {'pass', 'not_applicable'} and obs['reason'] not in {
                         'inactive_repository', 'empty_repository'}:
                     nested = obs['details'].get('observations', [])
@@ -937,20 +986,11 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
                             or any(item['state'] not in {'pass', 'not_applicable'} for item in nested)
                             or (obs['state'] == 'not_applicable' and any(item['state'] != 'not_applicable' for item in nested))):
                         raise EvidenceError('unsupported_schedule_configuration_claim')
-                    for item in nested:
-                        validate_schedule_claim(item, row['source_sha'], now, expires)
                 if obs['state'] == 'pass' and key in {'current_ci', 'schedule_history'}:
                     nested = obs['details'].get('observations', [])
                     applicable = [item for item in nested if key != 'schedule_history' or item['state'] != 'not_applicable']
                     if obs['level'] != 'executed' or not applicable or any(item['state'] != 'pass' for item in applicable):
                         raise EvidenceError('unsupported_execution_claim')
-                    for item in applicable:
-                        if (not positive_id(item['run_id']) or not SHA.fullmatch(item['source_sha'])
-                                or item['level'] != 'executed' or item['details'].get('conclusion') != 'success'
-                                or item['details'].get('status') != 'completed'
-                                or now - stamp(item['evidence_at']) > RUN_TTL
-                                or stamp(item['evidence_at']) > now + timedelta(minutes=5)):
-                            raise EvidenceError('unsupported_execution_claim')
                     if key == 'current_ci' and (row['head_stable'] is not True or
                             any(item['source_sha'] != row['source_sha'] for item in nested)):
                         raise EvidenceError('unsupported_commit_claim')
@@ -962,12 +1002,57 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
                 if key == 'enforcement' and obs['state'] == 'pass':
                     raise EvidenceError('enforcement_not_tested')
         for row in snapshot['repositories']:
-            expiry = row['observations']['exceptions']['details'].get('next_expiry')
-            if expiry and expires > stamp(expiry):
-                raise EvidenceError('exception_expiry_exceeded')
+            exceptions = row['observations']['exceptions']
+            expiry = exceptions['details'].get('next_expiry')
+            if expiry:
+                deadline = stamp(expiry)
+                if ((now >= deadline and exceptions['state'] == 'pass')
+                        or (now < deadline and expires > deadline)):
+                    raise EvidenceError('exception_expiry_exceeded')
         snapshot_registry_scope(snapshot)
     except (KeyError, TypeError, AttributeError):
         raise EvidenceError('invalid_snapshot_structure') from None
+
+
+def finalize_snapshot(snapshot: dict[str, Any], collection_start: datetime,
+                      collection_end: datetime) -> dict[str, Any]:
+    """Age a newly collected snapshot only after its original claims validate."""
+    try:
+        start, end = stamp(collection_start.isoformat()), stamp(collection_end.isoformat())
+        if start != stamp(snapshot['generated_at']) or end < start:
+            raise EvidenceError('invalid_collection_clock')
+    except (KeyError, TypeError, AttributeError):
+        raise EvidenceError('invalid_collection_clock') from None
+    # Validate before any copy/downgrade: elapsed time cannot launder a forged,
+    # malformed, future-dated or already-expired affirmative claim into unknown.
+    validate_snapshot(snapshot, start)
+    result = copy.deepcopy(snapshot)
+    for row in result['repositories']:
+        for key in ('current_ci', 'schedule_history'):
+            obs = row['observations'][key]
+            nested = obs['details'].get('observations', [])
+            changed = False
+            for item in nested:
+                if item['state'] != 'pass':
+                    continue
+                expired = (end >= stamp(item['details']['fresh_until']) if key == 'schedule_history'
+                           else end - stamp(item['evidence_at']) > RUN_TTL)
+                if expired:
+                    item.update(state='stale', level='observed',
+                                reason='schedule_evidence_expired' if key == 'schedule_history' else 'run_evidence_expired')
+                    changed = True
+            if changed:
+                combined = combine(nested, stamp(obs['observed_at']), obs['reason'], obs['source_sha'])
+                obs.update(state=combined['state'], level=combined['level'])
+        exceptions = row['observations']['exceptions']
+        expiry = exceptions['details'].get('next_expiry')
+        if expiry and end >= stamp(expiry) and exceptions['state'] == 'pass':
+            # Counts describe the original observation; individual review dates
+            # are unavailable here, so do not invent new active/expired counts.
+            exceptions.update(state='stale', level='observed', reason='exception_dates_expired_during_collection')
+    result['expires_at'] = snapshot_deadline(result['repositories'], start, end).isoformat()
+    validate_snapshot(result, end)
+    return result
 
 
 def drift_key(snapshot: dict[str, Any]) -> str:
@@ -1201,6 +1286,8 @@ def main(argv: list[str] | None = None) -> int:
             'registry_classifier': root / 'scripts/estate_registry_reconciliation.py',
             'private_schema': root / 'schemas/estate-evidence.schema.json',
             'public_schema': root / 'schemas/estate-evidence-public.schema.json'}.items()}
+        schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')
+        snapshot = finalize_snapshot(snapshot, now, datetime.now(UTC))
         schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')
         schema_check(public_report(snapshot), root / 'schemas/estate-evidence-public.schema.json')
         report = write_outputs(snapshot, args.private_output, args.public_dir, datetime.now(UTC))
