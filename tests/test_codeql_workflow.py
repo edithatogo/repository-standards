@@ -287,7 +287,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(
             workflow.get("concurrency"),
             {
-                "group": "codeql-${{ github.ref }}",
+                "group": "codeql-v2-${{ github.ref }}",
                 "cancel-in-progress": "${{ github.event_name == 'pull_request' }}",
             },
         )
@@ -330,8 +330,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
         self.assertEqual(analyze.get("needs"), "detect-changes")
         self.assertEqual(
             analyze.get("if"),
-            "${{ always() }}",
-            "Required check job must run under always() so detect-changes failure blocks merge",
+            "${{ !cancelled() }}",
+            "Required checks must handle scope failures but stop after workflow cancellation",
         )
         self.assertEqual(
             analyze.get("strategy"),

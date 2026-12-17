@@ -160,7 +160,7 @@
       "runtime_seconds": 194.5903,
       "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
     },
-    "changed_only_preflight": "passed_full_12_file_delta_against_e5afb46ee5ec3b7b43b48c125b8861d134a794be_with_normalization_correction",
+    "changed_only_preflight": "passed_full_14_file_delta_under_Python3.15.3_against_e5afb46ee5ec3b7b43b48c125b8861d134a794be",
     "schema_acceptance_tests_passed": 5,
     "conductor_context_check": "passed",
     "protected_hosted_checks": "pending_current_candidate",
@@ -214,7 +214,38 @@
       "source_blob_binding_preserved": true,
       "fresh_hosted_qualification": "pending"
     },
-    "focused_regression_tests_scope": "48 preceding-candidate combined regressions; 23 current normalization-focused tests"
+    "focused_regression_tests_scope": "48 preceding-candidate combined regressions; 23 current normalization-focused tests",
+    "superseded_pending_head": "30a39697c9177a9e1a46260394b8b84714514763",
+    "codeql_cancellation_repair": {
+      "obsolete_run": 49920570994,
+      "current_head_pending_run": 49930555770,
+      "observed_state": "Two required analysis jobs remain queued after scope cancellation and an acknowledged manual cancellation; the later run remains pending.",
+      "cause_supported_by_source": "Required analysis job uses always(), which remains true after cancellation.",
+      "change": "Use !cancelled() so scope failure still reaches the existing failure guard; migrate the per-ref concurrency group to codeql-v2 to avoid the old nonterminal group.",
+      "required_checks_permissions_and_scan_policy": "unchanged",
+      "local_regression_tests": {
+        "red": {
+          "tests": 6,
+          "failures": 2
+        },
+        "green": {
+          "tests": 6,
+          "failures": 0
+        }
+      },
+      "independent_review": "passed_no_findings_condition_semantics_preserved_controls_and_readiness",
+      "hosted_receipt": "pending",
+      "old_run_terminal": "not_observed",
+      "documentation": [
+        "https://docs.github.com/en/actions/how-tos/troubleshoot-workflows",
+        "https://docs.github.com/en/actions/reference/workflows-and-actions/expressions"
+      ],
+      "recorded_at_utc": "2026-12-17T00:12:21Z",
+      "observation_window_utc": [
+        "2026-12-17T00:08:23Z",
+        "2026-12-17T00:12:21Z"
+      ]
+    }
   },
   "candidate_base_commit": "e5afb46ee5ec3b7b43b48c125b8861d134a794be",
   "private_applicability_review": {
@@ -250,9 +281,9 @@
   },
   "oncoreg_implementation": {
     "pull_request": 26,
-    "head": "d46864ad89a5b8fad26b743367c7430a62a57846",
-    "tree": "d5597effc32b071c31cd5eaa7ba6bb0386aa1472",
-    "state": "green_candidate_published_pending_hosted",
+    "head": "b6174f1f38fd6b25e8c50984ca51dc29f77b55b5",
+    "tree": "08ad53296ba3b3ecb2833430251f66b4f84064d5",
+    "state": "tool_probe_repaired_pending_hosted",
     "red_checkpoint": {
       "head": "3d04a2c137061c06c5b1bb97339b768c302d4e3e",
       "tree": "aa5deb74f8f04685e203f78b1f311f8961f21c9d",
@@ -265,12 +296,57 @@
       "test_errors": 1,
       "expected_failure": "ModuleNotFoundError: No module named 'scripts.coverage_report'"
     },
-    "local_green_candidate": "a179e94138b1e8f7e346e6594fd7b3d73cfcb7a5",
+    "local_green_candidate": "2e27edea1a1871977e5b4d2c632647c9902e620b",
     "green_published": true,
     "pre_transfer_guard": "Installed staged and actual pre-push hooks passed for the exact reviewed candidate; unchanged previously admitted gitlink remains the explicit sole coverage gap.",
     "post_red_publication_review": "passed_content_history_payload_tree_and_destination",
     "development_tests": "hosted_only_per_consumer_T25",
     "pr_provider_receipt": "pending",
+    "receiving_main_provider_receipt": "pending",
+    "initial_green_hosted_failure": {
+      "head": "d46864ad89a5b8fad26b743367c7430a62a57846",
+      "run": 49930207614,
+      "synthetic_job": 153891477769,
+      "synthetic_job_conclusion": "success",
+      "coverage_job": 153903366433,
+      "coverage_job_conclusion": "failure",
+      "failure": "Direct cargo-llvm-cov --version invocation omitted its required llvm-cov subcommand; coverage did not run.",
+      "upload_job_conclusion": "skipped"
+    },
+    "tool_probe_repair": {
+      "argv": "cargo-llvm-cov llvm-cov --version",
+      "tool_version_and_checksum": "unchanged",
+      "independent_review": "passed_exact_payload_tree_history_destination",
+      "actual_installed_pre_push_hook": "passed_immediately_before_transfer",
+      "native_run": 49937016029,
+      "source_checks_run": 49937016458,
+      "hosted_status": "queued_at_last_observation"
+    }
+  },
+  "ginsim_implementation": {
+    "pull_request": 79,
+    "head": "9e941f183074ddced8989cf552c0a2ab155cffd9",
+    "tree": "766dc8c71299d8a97bbc36ce57641aa150a09487",
+    "base": "5daf18a8e4e99451e67d73b2c8dd2357d1c999ff",
+    "state": "draft_pending_hosted",
+    "files_changed": 2,
+    "scope": "Existing src/**/*.py report from the unchanged full Python 3.12 matrix suite; Python 3.11 remains a native gate.",
+    "independent_review": "passed_including_reconciled_base",
+    "boundary_probes_passed": 15,
+    "quality_gate": "passed",
+    "ruff": "passed",
+    "local_native_suite": "219 collected; terminated with exit 137 after 19 observed passes; incomplete, not passed",
+    "hosted_ci_run": 49936185788,
+    "hosted_ci": "queued_at_last_observation",
+    "pr_provider_receipt": "pending",
     "receiving_main_provider_receipt": "pending"
+  },
+  "private_execution_constraint": {
+    "source": "Authenticated GitHub billing overview Actions included-usage panel",
+    "included_compute_remaining": "exhausted_at_observation",
+    "reset_as_displayed": "16 days",
+    "execution": "No new private hosted generation started that could incur paid compute. Existing receipts may be inspected read-only.",
+    "settings_changed": false,
+    "codecov_private_upload_allowance": "separate_from_GitHub_compute"
   }
 }

@@ -195,10 +195,31 @@ Its two changed paths do not overlap the Codecov work package. This candidate
 incorporates that base and the complete source reconciliation. Its coverage implementation includes the independently reviewed correction for
 the hosted multiline statement mismatch; the updated source, metadata and base
 require fresh hosted qualification. Earlier queued PR runs and
-old local checks do not qualify this new commit. The workspace has reconnected, and the complete 12-file delta, including restored
+old local checks do not qualify this new commit. The workspace has reconnected, and the preceding 12-file delta, including restored
 original provider receipts and the normalization correction, passed changed-only
-preflight against the updated base. Required hosted checks and Codecov processing remain pending. No merge is
+preflight against the updated base. The subsequent cancellation repair expands
+the delta to 14 files; its Python 3.15.3 changed-only preflight also passed. Required hosted checks and Codecov processing remain pending. No merge is
 proposed.
+
+## Required CodeQL cancellation repair
+
+The obsolete [CodeQL run 49920570994](https://github.com/edithatogo/repository-standards/actions/runs/49920570994)
+still has two queued required analysis jobs after its scope job was cancelled and
+a manual cancellation was acknowledged. The later
+[run 49930555770](https://github.com/edithatogo/repository-standards/actions/runs/49930555770)
+remains pending. The analysis job uses `always()`. GitHub documents that this
+condition remains true during cancellation and recommends `!cancelled()` when
+failure handling must continue but cancellation must stop execution.
+
+The repair retains the existing scope-failure guard, required check names,
+permissions and scan decisions. It changes the job condition to `!cancelled()`
+and moves the same one-run-per-ref policy to a new concurrency group generation
+so the obsolete nonterminal run does not hold the new candidate. Six focused
+regressions first failed twice against the old configuration, then all passed
+with the repair. Independent review passed without findings. Actual hosted
+checks remain required; no terminal cancellation of the old run is claimed. See
+[GitHub cancellation troubleshooting](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows)
+and [status functions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions).
 
 ## OncoReg-NLP consumer checkpoint
 
@@ -225,9 +246,45 @@ that actual red receipt at local candidate
 the installed privacy gates passed for the exact candidate. T25 requires hosted
 consumer development tests. The reviewed implementation is now published at
 `d46864ad89a5b8fad26b743367c7430a62a57846`, with the exact reviewed tree
-`d5597effc32b071c31cd5eaa7ba6bb0386aa1472`. Hosted green and separate
-receiving-main provider receipts remain pending. No scientific or
+`d5597effc32b071c31cd5eaa7ba6bb0386aa1472`. Its native synthetic job passed, but
+[coverage job 153903366433](https://github.com/edithatogo/oncoreg-nlp/actions/runs/49930207614/job/153903366433)
+failed in the tool version probe before coverage generation: invoking the binary
+directly requires `cargo-llvm-cov llvm-cov --version`. The tool version, checksum
+and native test scope are unchanged. The exact argv repair and truthful track
+updates passed independent review and the installed pre-push hook immediately
+before publication at `b6174f1f38fd6b25e8c50984ca51dc29f77b55b5`, tree
+`08ad53296ba3b3ecb2833430251f66b4f84064d5`. Its fresh native run
+[49937016029](https://github.com/edithatogo/oncoreg-nlp/actions/runs/49937016029)
+and Source checks were queued at the latest observation. Hosted green and
+separate receiving-main provider receipts remain pending. No scientific or
 production-data acceptance is inferred.
+
+## GINSIM consumer checkpoint
+
+[GINSIM PR #79](https://github.com/edithatogo/ginsim/pull/79) preserves the existing
+Python 3.11/3.12 test matrix and quality gate, and publishes the real Python 3.12
+source report through an isolated OIDC job after both matrix jobs pass. The
+report is bound to regular Git source blobs, normalized to validated line records,
+and transferred with its exact artifact ID and digest. Unexpected branch data,
+source changes, paths, counters and metadata fail validation.
+
+The two-file candidate is `9e941f183074ddced8989cf552c0a2ab155cffd9`, tree
+`766dc8c71299d8a97bbc36ce57641aa150a09487`, based on current main `5daf18a8...`.
+All six upstream workflow changes were retained. Fifteen boundary probes, Ruff,
+format checks and the repository quality gate passed. The full local suite
+collected 219 tests but terminated with exit 137 after 19 observed passes; it is
+incomplete. Independent source and reconciled-base reviews passed. The actual
+[hosted CI run 49936185788](https://github.com/edithatogo/ginsim/actions/runs/49936185788)
+is queued. No PR or receiving-main provider result is accepted yet.
+
+## Private execution constraint
+
+The authenticated GitHub Actions billing panel shows the included compute
+allowance exhausted, with its reset displayed as 16 days. No new private hosted
+execution that could incur charges is started. Existing evidence can still be
+inspected read-only, and public standard-runner work can proceed. This is separate
+from Codecov's bounded free private upload allowance. No billing, budget, plan,
+credential or permission setting was changed.
 
 ## Remaining acceptance
 
