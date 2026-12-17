@@ -37,3 +37,15 @@ tasks 03 and 08.
   Mismatches in source, targets and rules, incomplete, duplicate or new
   results and scanner errors still block. Receiving and the consumer pin
   are separate. Revert the binding with its consumer change if needed.
+
+- [x] Verify the Workbench release documentation in
+  `8d7c0cf7cbe112f59e812128b4b8499115915d41`. The instructions now
+  protect an existing Archive source and checksum inventory. The only
+  consumer edits are in three guides. Strict OpenGrep 2.0.0 scanned the
+  same 135 targets and matched all 20 reviewed locations at the same
+  lines. The normalized source digest is
+  `dba73ab32294d613c982c9fc2d738b65ed0b891fa0a086d93df30957d5e5c685`.
+  The old digest blocked. The current review passed. Changed digests,
+  incomplete or duplicate results, new findings and scanner errors still
+  block. Revert this binding with the consumer documentation and pin if
+  needed. Release approval remains separate.
