@@ -14,6 +14,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
 - [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
 - [Current scope and commissioning follow-through — 17 December 2026](scope-readiness-20261217.md)
+- [Renovate scope, ordered-retirement holds and consumer candidates — 17 December 2026](renovate-rollout-20261217.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -103,3 +104,7 @@ This supersedes the earlier `estate_credential_unavailable` blocker (runs
 authenticated credential is live. Full-estate owned-repository scope, independent
 artifact attestation verification, `lifecycle_lineage_native_canary_verified`
 (`false`), and track completion/archival remain open.
+
+## Renovate continuation — 17 December 2026
+
+The [current rollout receipt](renovate-rollout-20261217.md) records 19 receiving changes and six ordered configuration retirements. Five templates now join Citeweft as individually verified replacements. The dated 193-eligible denominator, other migrations, private boundary and F01 acceptance remain open; onboarding and source prerequisites are not retirements.
