@@ -1,0 +1,1143 @@
+{
+  "schema_version": 1,
+  "public_only": true,
+  "recorded_at_utc": "2026-12-17 02:18:47 UTC",
+  "issue": "https://github.com/edithatogo/repository-standards/issues/2",
+  "issue_state": "open",
+  "estate_complete": false,
+  "source_base": "926dade4ec7631547bb4b68dac75ac998d120d69",
+  "time_semantics": "Dated independent observations, not an atomic refreshed estate sweep.",
+  "received_consumer_pr_count": 39,
+  "public_received_consumer_pr_count": 38,
+  "private_received_consumer_pr_count": 1,
+  "received_repository_count": 23,
+  "ordered_retirements_in_this_task": 11,
+  "received_changes": [
+    {
+      "repository": "edithatogo/citeweft",
+      "pull_request": 43,
+      "url": "https://github.com/edithatogo/citeweft/pull/43",
+      "receiving_commit": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 813,
+      "url": "https://github.com/edithatogo/riopa-infrastructure/pull/813",
+      "receiving_commit": "94341ffb505d78151026ba8ae6c693d294d14971",
+      "kind": "native_ci_prerequisite"
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 814,
+      "url": "https://github.com/edithatogo/riopa-infrastructure/pull/814",
+      "receiving_commit": "b3f119074450a6fc20031331c7eb66051cec9f52",
+      "kind": "coverage_prerequisite"
+    },
+    {
+      "repository": "edithatogo/template-solo-typst",
+      "pull_request": 15,
+      "url": "https://github.com/edithatogo/template-solo-typst/pull/15",
+      "receiving_commit": "48a77d3406ce3ec52977e41ecac7fb2b367f73e3",
+      "kind": "coverage_prerequisite"
+    },
+    {
+      "repository": "edithatogo/template-solo-rust",
+      "pull_request": 17,
+      "url": "https://github.com/edithatogo/template-solo-rust/pull/17",
+      "receiving_commit": "69ed858ef7f9be08fdf8940b170f24e212978167",
+      "kind": "coverage_prerequisite"
+    },
+    {
+      "repository": "edithatogo/arxiv-latex-template",
+      "pull_request": 13,
+      "url": "https://github.com/edithatogo/arxiv-latex-template/pull/13",
+      "receiving_commit": "ab28475289e6da87bbb11e59e1e80fa57c47893b",
+      "kind": "coverage_prerequisite"
+    },
+    {
+      "repository": "edithatogo/template-solo-latex",
+      "pull_request": 12,
+      "url": "https://github.com/edithatogo/template-solo-latex/pull/12",
+      "receiving_commit": "f1f9e9d0ddac0b01251cb23abd97f09b5889284c",
+      "kind": "coverage_prerequisite"
+    },
+    {
+      "repository": "edithatogo/template-solo-node",
+      "pull_request": 17,
+      "url": "https://github.com/edithatogo/template-solo-node/pull/17",
+      "receiving_commit": "c0aff02c4df62abd9589d336e87859abe6032417",
+      "kind": "coverage_prerequisite"
+    },
+    {
+      "repository": "edithatogo/nztaxmicrosim",
+      "pull_request": 198,
+      "url": "https://github.com/edithatogo/nztaxmicrosim/pull/198",
+      "receiving_commit": "360c903f90b0dc5e37ac4fa6914be4433bb58541",
+      "kind": "native_ci_prerequisite"
+    },
+    {
+      "repository": "edithatogo/vop_poc_nz",
+      "pull_request": 77,
+      "url": "https://github.com/edithatogo/vop_poc_nz/pull/77",
+      "receiving_commit": "6e9247f59ab486a9c499ea40f123bcee0a53f8b6",
+      "kind": "onboarding"
+    },
+    {
+      "repository": "edithatogo/nsw-organ-donation-sources",
+      "pull_request": 1,
+      "url": "https://github.com/edithatogo/nsw-organ-donation-sources/pull/1",
+      "receiving_commit": "831ac798b79afed84e1b6e41e3b0da02375b3da2",
+      "kind": "onboarding"
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 815,
+      "url": "https://github.com/edithatogo/riopa-infrastructure/pull/815",
+      "receiving_commit": "bd7225d14c64d041e8f18d6499738f7d5aa87aea",
+      "kind": "qualified_dependency_update"
+    },
+    {
+      "repository": "edithatogo/arxiv-latex-template",
+      "pull_request": 14,
+      "url": "https://github.com/edithatogo/arxiv-latex-template/pull/14",
+      "receiving_commit": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/template-solo-latex",
+      "pull_request": 13,
+      "url": "https://github.com/edithatogo/template-solo-latex/pull/13",
+      "receiving_commit": "a40d669375f93f486ac0ad31d7032b9192a846df",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/template-solo-rust",
+      "pull_request": 18,
+      "url": "https://github.com/edithatogo/template-solo-rust/pull/18",
+      "receiving_commit": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/template-solo-typst",
+      "pull_request": 16,
+      "url": "https://github.com/edithatogo/template-solo-typst/pull/16",
+      "receiving_commit": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/template-solo-node",
+      "pull_request": 18,
+      "url": "https://github.com/edithatogo/template-solo-node/pull/18",
+      "receiving_commit": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/ecosystem-docs",
+      "pull_request": 11,
+      "url": "https://github.com/edithatogo/ecosystem-docs/pull/11",
+      "receiving_commit": "b6810f44b7a1cf17c1f00d0841b4843f35079ef5",
+      "kind": "native_ci_prerequisite"
+    },
+    {
+      "repository": "edithatogo/homebrew-osf",
+      "pull_request": 3,
+      "url": "https://github.com/edithatogo/homebrew-osf/pull/3",
+      "receiving_commit": "0dcde574b8f14091323c2cad3d2270fd582a577c",
+      "kind": "onboarding"
+    },
+    {
+      "repository": "edithatogo/nztaxmicrosim",
+      "pull_request": 211,
+      "url": "https://github.com/edithatogo/nztaxmicrosim/pull/211",
+      "receiving_commit": "57dc996365bbef938151f1e09a230853c81fb31a",
+      "kind": "configuration_repair"
+    },
+    {
+      "repository": "edithatogo/unisa-tbi",
+      "pull_request": 4,
+      "url": "https://github.com/edithatogo/unisa-tbi/pull/4",
+      "receiving_commit": "3a16873945c4bbb5252b10d59d46dfce64509546",
+      "kind": "onboarding"
+    },
+    {
+      "repository": "edithatogo/rac-conformance",
+      "pull_request": 190,
+      "receiving_commit": "42a30d2806f319a3e5f641bc09737e83af0b3176",
+      "kind": "coverage_prerequisite",
+      "url": "https://github.com/edithatogo/rac-conformance/pull/190"
+    },
+    {
+      "repository": "edithatogo/ecosystem-docs",
+      "pull_request": 5,
+      "receiving_commit": "2977ac9c7c07aa64afd96845c9d0f46d6eecedfa",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/ecosystem-docs/pull/5"
+    },
+    {
+      "repository": "edithatogo/hermes-lfm2-lab",
+      "pull_request": 12,
+      "receiving_commit": "34f1753ce1d2e2fd86c6e4617ecf325edb1f75d3",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/hermes-lfm2-lab/pull/12"
+    },
+    {
+      "repository": "edithatogo/hermes-ollama-pack",
+      "pull_request": 12,
+      "receiving_commit": "4256da3c9b020b9371be3a449897c523109f2eef",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/hermes-ollama-pack/pull/12"
+    },
+    {
+      "repository": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "pull_request": 6,
+      "receiving_commit": "466a8ec40e4067f03f6776e57116accfe6fcbb84",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/pull/6"
+    },
+    {
+      "repository": "edithatogo/UOGTO",
+      "pull_request": 121,
+      "receiving_commit": "a145c06cedf9cd862c06085931cce727faba9ca1",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/UOGTO/pull/121"
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 816,
+      "receiving_commit": "02743d84d9a0db39541cc43d86f3e5ab45c6765d",
+      "kind": "qualified_lock_maintenance",
+      "url": "https://github.com/edithatogo/riopa-infrastructure/pull/816"
+    },
+    {
+      "repository": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "pull_request": 15,
+      "receiving_commit": "00449d8be91798a1442e6decdc201e1609e79474",
+      "kind": "ordered_retirement",
+      "url": "https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/pull/15"
+    },
+    {
+      "repository": "edithatogo/new-drug-reimbursement-game",
+      "pull_request": 136,
+      "receiving_commit": "f84c680201137aa773d9566bba9a881a599c28e6",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/new-drug-reimbursement-game/pull/136"
+    },
+    {
+      "repository": "edithatogo/mailweft",
+      "pull_request": 1,
+      "receiving_commit": "cc1ed954ea688a63cb564a37bdba8b12602ff414",
+      "kind": "onboarding",
+      "url": "https://github.com/edithatogo/mailweft/pull/1"
+    },
+    {
+      "repository": "edithatogo/homebrew-osf",
+      "pull_request": 12,
+      "receiving_commit": "b98c3f5ae55c5726c559adbc4ba20215dd4101c1",
+      "kind": "coverage_prerequisite",
+      "url": "https://github.com/edithatogo/homebrew-osf/pull/12"
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 817,
+      "receiving_commit": "d8ba714365b0c040002a6468633b8e2d6988c541",
+      "kind": "ordered_retirement",
+      "url": "https://github.com/edithatogo/riopa-infrastructure/pull/817"
+    },
+    {
+      "repository": "edithatogo/linear-history",
+      "pull_request": 6,
+      "url": "https://github.com/edithatogo/linear-history/pull/6",
+      "receiving_commit": "875e235b10c30d59406d1c6d0ad052c00e284f8d",
+      "kind": "onboarding"
+    },
+    {
+      "repository": "edithatogo/homebrew-osf",
+      "pull_request": 13,
+      "url": "https://github.com/edithatogo/homebrew-osf/pull/13",
+      "receiving_commit": "8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2",
+      "kind": "ordered_retirement"
+    },
+    {
+      "repository": "edithatogo/microcosting_healthworkforce",
+      "pull_request": 556,
+      "receiving_commit": "ab02fb4a939e73378bf14c7fa5c44b77a49c8b38",
+      "kind": "configuration_repair",
+      "url": "https://github.com/edithatogo/microcosting_healthworkforce/pull/556"
+    },
+    {
+      "repository": "edithatogo/hermes-lfm2-lab",
+      "pull_request": 15,
+      "receiving_commit": "5d73a50466bf870fa9dfff7bc0390b9efb7cacf0",
+      "kind": "ordered_retirement",
+      "url": "https://github.com/edithatogo/hermes-lfm2-lab/pull/15"
+    },
+    {
+      "repository": "edithatogo/hermes-ollama-pack",
+      "pull_request": 14,
+      "receiving_commit": "13843fd151befd09765b39c033dd64b08fb25ab9",
+      "kind": "ordered_retirement",
+      "url": "https://github.com/edithatogo/hermes-ollama-pack/pull/14"
+    }
+  ],
+  "private_receiving_scope": "One private configuration admission; its hosted manager coverage remains unaccepted. All identities and receiving commits are excluded.",
+  "gate_interpretation": "Successful first hosted run, appropriate manager coverage and deliberate Dependabot PR dispositions precede removal. A merged dependency update is not a universal extra requirement; actual repository-specific stricter requirements remain.",
+  "central_received": {
+    "pr": 556,
+    "receiving_commit": "926dade4ec7631547bb4b68dac75ac998d120d69",
+    "tree": "1339e6521afbe8359b2f1e247fc303114ec1256e",
+    "frozen_source_cohort": 19,
+    "required_policy_and_codeql": "passed",
+    "privacy": "failed; exact deterministic digest review proposal pending"
+  },
+  "f01": {
+    "producer_scope": 283,
+    "eligible_originals": 193,
+    "attestation": "cryptographically_verified",
+    "attestation_id": 82571320,
+    "verification_receipt": "7d5af28e08cfd58d6662d5cc70f3ddc26299d79b",
+    "expires_at": "2026-12-17T00:41:00Z",
+    "publication": "failed after expiry at01:18; pure exact-source freshness replay rejects",
+    "freshness": "expired",
+    "lifecycle": "unaccepted"
+  },
+  "public_repository_continuation": [
+    {
+      "repository": "edithatogo/ecosystem-docs",
+      "renovate_state": "hosted_app_verified",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1241229407,
+        "default_branch": "main",
+        "source_commit": "2977ac9c7c07aa64afd96845c9d0f46d6eecedfa",
+        "source_tree": "ef2be7a218b0f58be2d00be225163c7c009188fb",
+        "source_commit_url": "https://github.com/edithatogo/ecosystem-docs/commit/2977ac9c7c07aa64afd96845c9d0f46d6eecedfa",
+        "source_tree_entries": 45,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "7cebb71a03d415479030eca081dcb81d2a9174d3",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/ecosystem-docs/blob/2977ac9c7c07aa64afd96845c9d0f46d6eecedfa/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/ecosystem-docs/pull/5",
+          "receiving_commit": "2977ac9c7c07aa64afd96845c9d0f46d6eecedfa",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Successful first hosted run and complete current Actions/npm/pnpm coverage qualified. Dependabot already absent and no open Dependabot PR observed; no deletion or historical removal chronology is claimed.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/ecosystem-docs/issues/12",
+          "number": 12,
+          "created_at": "2026-12-17T01:25:52Z",
+          "updated_at": "2026-12-17T01:25:52Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "npm"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/ecosystem-docs",
+          "blob_sha": "bf3fd75259ca4cb09893b16af58a26c633cbdddc",
+          "url": "https://api.github.com/repos/edithatogo/ecosystem-docs/git/blobs/bf3fd75259ca4cb09893b16af58a26c633cbdddc"
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/hermes-lfm2-lab",
+      "renovate_state": "hosted_app_verified",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1241166717,
+        "default_branch": "main",
+        "source_commit": "5d73a50466bf870fa9dfff7bc0390b9efb7cacf0",
+        "source_tree": "124a9e15d6f238407591d0af0adf95125d41b648",
+        "source_commit_url": "https://github.com/edithatogo/hermes-lfm2-lab/commit/5d73a50466bf870fa9dfff7bc0390b9efb7cacf0",
+        "source_tree_entries": 76,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "f0eb96d9b36b144ece97f24f06f7e16110643fe8",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/hermes-lfm2-lab/blob/5d73a50466bf870fa9dfff7bc0390b9efb7cacf0/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "repository_replacement_verified",
+          "pull_request": "https://github.com/edithatogo/hermes-lfm2-lab/pull/15",
+          "receiving_commit": "5d73a50466bf870fa9dfff7bc0390b9efb7cacf0",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": true
+        },
+        "pending_gate": "Ordered configuration retirement received after complete appropriate hosted Actions/hooks extraction, independent source review and fresh native privacy success. Required hub readiness invocation failed on runtime/artifact groups and is retained; no model, hub or programme promotion.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/hermes-lfm2-lab/issues/14",
+          "number": 14,
+          "created_at": "2026-12-17T01:37:32Z",
+          "updated_at": "2026-12-17T01:37:32Z",
+          "read_at": "2026-12-17 02:18:47 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "pre-commit"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "5896ed8389f4dc08fae09e5c3f5fa162f63aa53f",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5896ed8389f4dc08fae09e5c3f5fa162f63aa53f"
+        },
+        "open_dependabot_pr_ids": [],
+        "dependabot_config_chronology": {
+          "receiving_commit": "5d73a50466bf870fa9dfff7bc0390b9efb7cacf0",
+          "receiving_commit_time": "2026-12-17T02:17:03Z",
+          "first_successful_run_preceded_removal": true
+        },
+        "manual_maintenance_boundary": "Shared privacy and applicable paired observer controls retain their existing explicit qualified consumer-pin update route."
+      }
+    },
+    {
+      "repository": "edithatogo/hermes-ollama-pack",
+      "renovate_state": "hosted_app_verified",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1240259969,
+        "default_branch": "main",
+        "source_commit": "13843fd151befd09765b39c033dd64b08fb25ab9",
+        "source_tree": "deecfd6ae18b5ea1ff709d1dec3e7321d27aeca0",
+        "source_commit_url": "https://github.com/edithatogo/hermes-ollama-pack/commit/13843fd151befd09765b39c033dd64b08fb25ab9",
+        "source_tree_entries": 42,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "f0eb96d9b36b144ece97f24f06f7e16110643fe8",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/hermes-ollama-pack/blob/13843fd151befd09765b39c033dd64b08fb25ab9/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "repository_replacement_verified",
+          "pull_request": "https://github.com/edithatogo/hermes-ollama-pack/pull/14",
+          "receiving_commit": "13843fd151befd09765b39c033dd64b08fb25ab9",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": true
+        },
+        "pending_gate": "Ordered configuration retirement received after complete appropriate hosted Actions/hooks extraction, independent source review and fresh native privacy success. Conditional live-model smoke was unavailable; no runtime usability or benchmark promotion is claimed.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/hermes-ollama-pack/issues/13",
+          "number": 13,
+          "created_at": "2026-12-17T01:37:54Z",
+          "updated_at": "2026-12-17T01:37:54Z",
+          "read_at": "2026-12-17 02:18:47 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "pre-commit"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "5896ed8389f4dc08fae09e5c3f5fa162f63aa53f",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5896ed8389f4dc08fae09e5c3f5fa162f63aa53f"
+        },
+        "open_dependabot_pr_ids": [],
+        "dependabot_config_chronology": {
+          "receiving_commit": "13843fd151befd09765b39c033dd64b08fb25ab9",
+          "receiving_commit_time": "2026-12-17T02:16:35Z",
+          "first_successful_run_preceded_removal": true
+        },
+        "manual_maintenance_boundary": "Shared privacy and applicable paired observer controls retain their existing explicit qualified consumer-pin update route."
+      }
+    },
+    {
+      "repository": "edithatogo/homebrew-osf",
+      "renovate_state": "hosted_app_verified",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1298304254,
+        "default_branch": "main",
+        "source_commit": "8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2",
+        "source_tree": "1d6565b61e0c8aff930ca8a9de025cde6b8276d9",
+        "source_commit_url": "https://github.com/edithatogo/homebrew-osf/commit/8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2",
+        "source_tree_entries": 15,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "d6f664933340fceeb2144d44ddf8c667d0dca315",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/homebrew-osf/blob/8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "repository_replacement_verified",
+          "pull_request": "https://github.com/edithatogo/homebrew-osf/pull/13",
+          "receiving_commit": "8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": true
+        },
+        "pending_gate": "Ordered configuration retirement verified after successful hosted Actions/formula/hooks extraction, independent review and native privacy gate. Separate observer startup failure remains operationally unaccepted.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/homebrew-osf/issues/11",
+          "number": 11,
+          "created_at": "2026-12-17T00:26:54Z",
+          "updated_at": "2026-12-17T01:55:15Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "homebrew",
+            "pre-commit"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "24a4e20c7b2f7efd6cfef0b3094de7d06cfa85f7",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/24a4e20c7b2f7efd6cfef0b3094de7d06cfa85f7"
+        },
+        "open_dependabot_pr_ids": [],
+        "dependabot_config_chronology": {
+          "receiving_commit": "8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2",
+          "receiving_commit_time": "2026-12-17T02:11:16Z",
+          "first_successful_run_preceded_removal": true
+        },
+        "manual_maintenance_boundary": "Shared privacy and applicable paired observer controls retain their existing explicit qualified consumer-pin update route."
+      }
+    },
+    {
+      "repository": "edithatogo/linear-history",
+      "renovate_state": "activate_via_inherited_config",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1158384560,
+        "default_branch": "master",
+        "source_commit": "875e235b10c30d59406d1c6d0ad052c00e284f8d",
+        "source_tree": "491858d5fbf0527ad5304f864f0cd709903ba265",
+        "source_commit_url": "https://github.com/edithatogo/linear-history/commit/875e235b10c30d59406d1c6d0ad052c00e284f8d",
+        "source_tree_entries": 71,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "7cebb71a03d415479030eca081dcb81d2a9174d3",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/linear-history/blob/875e235b10c30d59406d1c6d0ad052c00e284f8d/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/linear-history/pull/6",
+          "receiving_commit": "875e235b10c30d59406d1c6d0ad052c00e284f8d",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "One-file canonical configuration received with strict validation and native privacy gate; runtime/dependency/workflow bytes unchanged. TypeScript build diagnostics and unresolved ESLint preset are recorded, not accepted. First hosted run, manager coverage and existing bot PR disposition remain pending; no Dependabot configuration removal is claimed.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": null,
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "d7fbf9fd7ec8adbb3bb2a9bc387d14d601a38430",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/d7fbf9fd7ec8adbb3bb2a9bc387d14d601a38430"
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "renovate_state": "hosted_app_verified",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1249326557,
+        "default_branch": "main",
+        "source_commit": "00449d8be91798a1442e6decdc201e1609e79474",
+        "source_tree": "d0deb16b54dc82528788817232ca9f07c844e910",
+        "source_commit_url": "https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/commit/00449d8be91798a1442e6decdc201e1609e79474",
+        "source_tree_entries": 21,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "5391f54e448ab861bd7f0b651727ebb44e3026f7",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/blob/00449d8be91798a1442e6decdc201e1609e79474/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "repository_replacement_verified",
+          "pull_request": "https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/pull/15",
+          "receiving_commit": "00449d8be91798a1442e6decdc201e1609e79474",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": true
+        },
+        "pending_gate": "Ordered configuration retirement verified after successful hosted Actions/hooks extraction, Julia tests and native privacy/FAIR checks. Separate blocked security proposal remains unchanged.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/issues/14",
+          "number": 14,
+          "created_at": "2026-12-17T01:39:48Z",
+          "updated_at": "2026-12-17T01:39:48Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "pre-commit"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "b8e8a73d67ddd1a27bfb5fd10d1070991541f828",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/b8e8a73d67ddd1a27bfb5fd10d1070991541f828"
+        },
+        "open_dependabot_pr_ids": [],
+        "dependabot_config_chronology": {
+          "receiving_commit": "00449d8be91798a1442e6decdc201e1609e79474",
+          "receiving_commit_time": "2026-12-17T01:48:49Z",
+          "first_successful_run_preceded_removal": true
+        },
+        "manual_maintenance_boundary": "Shared privacy and applicable paired observer controls retain their existing explicit qualified consumer-pin update route."
+      }
+    },
+    {
+      "repository": "edithatogo/new-drug-reimbursement-game",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": true,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1313656953,
+        "default_branch": "main",
+        "source_commit": "f84c680201137aa773d9566bba9a881a599c28e6",
+        "source_tree": "e6c9b8c38b2ed19974afd14f651c5215fda9e805",
+        "source_commit_url": "https://github.com/edithatogo/new-drug-reimbursement-game/commit/f84c680201137aa773d9566bba9a881a599c28e6",
+        "source_tree_entries": 595,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "694dd9b760d1e0fc6b2abf83979345d343b83f9e",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/new-drug-reimbursement-game/blob/f84c680201137aa773d9566bba9a881a599c28e6/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [
+          "https://github.com/edithatogo/new-drug-reimbursement-game/blob/f84c680201137aa773d9566bba9a881a599c28e6/.github/dependabot.yml"
+        ],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/new-drug-reimbursement-game/pull/136",
+          "receiving_commit": "f84c680201137aa773d9566bba9a881a599c28e6",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Configuration received after all eight native checks; post-receiving hosted dashboard has no warnings. Complete relevant manager coverage and individual Dependabot PR dispositions remain pending; retain Dependabot.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/new-drug-reimbursement-game/issues/90",
+          "number": 90,
+          "created_at": "2026-09-05T04:10:13Z",
+          "updated_at": "2026-12-17T01:55:59Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "cargo",
+            "github-actions",
+            "pep621",
+            "pre-commit",
+            "pyenv"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/new-drug-reimbursement-game",
+          "blob_sha": "810b12fda2e896d90b751908017f67ff33c43e4c",
+          "url": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game/git/blobs/810b12fda2e896d90b751908017f67ff33c43e4c"
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/nztaxmicrosim",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1012114147,
+        "default_branch": "main",
+        "source_commit": "57dc996365bbef938151f1e09a230853c81fb31a",
+        "source_tree": "1375d91c0b74ee6e39d01589ad3768eea848763d",
+        "source_commit_url": "https://github.com/edithatogo/nztaxmicrosim/commit/57dc996365bbef938151f1e09a230853c81fb31a",
+        "source_tree_entries": 244,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "83c98e2a888ac178c663a301bd3c87f170130cf6",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/nztaxmicrosim/blob/57dc996365bbef938151f1e09a230853c81fb31a/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/nztaxmicrosim/pull/211",
+          "receiving_commit": "57dc996365bbef938151f1e09a230853c81fb31a",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Received configuration repair and successful post-receiving extraction observed. Historical removal chronology remains unproved. The proposed setuptools floor does not resolve cited advisories and the patched release conflicts with current Python 3.9 support; candidate remains draft.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/nztaxmicrosim/issues/194",
+          "number": 194,
+          "created_at": "2026-09-04T19:59:58Z",
+          "updated_at": "2026-12-17T00:42:32Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "pep621",
+            "pre-commit"
+          ]
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/rac-conformance",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": true,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1290905455,
+        "default_branch": "main",
+        "source_commit": "42a30d2806f319a3e5f641bc09737e83af0b3176",
+        "source_tree": "f972090e62f37338f865112b91704502f5ca9475",
+        "source_commit_url": "https://github.com/edithatogo/rac-conformance/commit/42a30d2806f319a3e5f641bc09737e83af0b3176",
+        "source_tree_entries": 1161,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "30e54197e9b74efdb846f6089e661a3167626dcb",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/rac-conformance/blob/42a30d2806f319a3e5f641bc09737e83af0b3176/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [
+          "https://github.com/edithatogo/rac-conformance/blob/42a30d2806f319a3e5f641bc09737e83af0b3176/.github/dependabot.yml"
+        ],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/rac-conformance/pull/190",
+          "receiving_commit": "42a30d2806f319a3e5f641bc09737e83af0b3176",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Onboarding received with eleven required checks. The ordinary provider rerun completed, but Maven rate-limiting and release-interceptor warnings remain. Retain Dependabot and proposal 187.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/rac-conformance/issues/196",
+          "number": 196,
+          "created_at": "2026-12-17T01:08:44Z",
+          "updated_at": "2026-12-17T01:37:51Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [
+            "## Repository Problems",
+            " - ⚠️ WARN: Maven Central rate limiting detected despite Redis caching.",
+            " - ⚠️ WARN: Release interceptor failed"
+          ],
+          "detected_managers": [
+            "github-actions",
+            "maven",
+            "pep621",
+            "poetry",
+            "pre-commit"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "9f6517e1a95ac21dc4dd75b0cf92ab8a2d6d2223",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/9f6517e1a95ac21dc4dd75b0cf92ab8a2d6d2223"
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "renovate_state": "hosted_app_verified",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1313658257,
+        "default_branch": "main",
+        "source_commit": "d8ba714365b0c040002a6468633b8e2d6988c541",
+        "source_tree": "4adc2dc6802c63bc3a8fde71b6693149b6ffe40e",
+        "source_commit_url": "https://github.com/edithatogo/riopa-infrastructure/commit/d8ba714365b0c040002a6468633b8e2d6988c541",
+        "source_tree_entries": 1935,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "607feef623e44816a03411aefa1bf1c2a02b5218",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/riopa-infrastructure/blob/d8ba714365b0c040002a6468633b8e2d6988c541/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "repository_replacement_verified",
+          "pull_request": "https://github.com/edithatogo/riopa-infrastructure/pull/817",
+          "receiving_commit": "d8ba714365b0c040002a6468633b8e2d6988c541",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": true
+        },
+        "pending_gate": "Ordered retirement verified after qualified Cargo/UV maintenance, all six native checks, byte-reproduction and complete Actions/Python coverage. Remaining Renovate proposals keep their individual scientific qualification requirements.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/riopa-infrastructure/issues/751",
+          "number": 751,
+          "created_at": "2026-08-30T07:58:42Z",
+          "updated_at": "2026-12-17T01:45:52Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "cargo",
+            "git-submodules",
+            "github-actions",
+            "pep621"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "8486602986cd982bb601c24a9c1168f9f43adf18",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/8486602986cd982bb601c24a9c1168f9f43adf18"
+        },
+        "open_dependabot_pr_ids": [],
+        "dependabot_config_chronology": {
+          "receiving_commit": "d8ba714365b0c040002a6468633b8e2d6988c541",
+          "receiving_commit_time": "2026-12-17T01:59:53Z",
+          "first_successful_run_preceded_removal": true
+        },
+        "manual_maintenance_boundary": "Shared privacy and applicable paired observer controls retain their existing explicit qualified consumer-pin update route."
+      }
+    },
+    {
+      "repository": "edithatogo/unisa-tbi",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": true,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 270257101,
+        "default_branch": "master",
+        "source_commit": "3a16873945c4bbb5252b10d59d46dfce64509546",
+        "source_tree": "afd379e76dac345c428aceb5e68a748ad6ea468b",
+        "source_commit_url": "https://github.com/edithatogo/unisa-tbi/commit/3a16873945c4bbb5252b10d59d46dfce64509546",
+        "source_tree_entries": 141,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "5391f54e448ab861bd7f0b651727ebb44e3026f7",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/unisa-tbi/blob/3a16873945c4bbb5252b10d59d46dfce64509546/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [
+          "https://github.com/edithatogo/unisa-tbi/blob/3a16873945c4bbb5252b10d59d46dfce64509546/.github/dependabot.yml"
+        ],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/unisa-tbi/pull/4",
+          "receiving_commit": "3a16873945c4bbb5252b10d59d46dfce64509546",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Onboarding and invalid requirement repair received; hosted Actions/HTML/pip/hooks extraction succeeds. Full source-to-manager review and individual PR disposition precede retirement; Dependabot is retained.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/unisa-tbi/issues/11",
+          "number": 11,
+          "created_at": "2026-12-17T00:50:10Z",
+          "updated_at": "2026-12-17T00:50:10Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "html",
+            "pip_requirements",
+            "pre-commit"
+          ]
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/UOGTO",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": true,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1276079952,
+        "default_branch": "main",
+        "source_commit": "a145c06cedf9cd862c06085931cce727faba9ca1",
+        "source_tree": "152395d0945fd321d97097e79d44abb7fadbb220",
+        "source_commit_url": "https://github.com/edithatogo/UOGTO/commit/a145c06cedf9cd862c06085931cce727faba9ca1",
+        "source_tree_entries": 1016,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "5391f54e448ab861bd7f0b651727ebb44e3026f7",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/UOGTO/blob/a145c06cedf9cd862c06085931cce727faba9ca1/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [
+          "https://github.com/edithatogo/UOGTO/blob/a145c06cedf9cd862c06085931cce727faba9ca1/.github/dependabot.yml"
+        ],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/UOGTO/pull/121",
+          "receiving_commit": "a145c06cedf9cd862c06085931cce727faba9ca1",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Onboarding received after native protected gates and local validation. Post-receiving Actions/Python/Pixi/hooks/runtime extraction observed. Dependabot proposals 151,153,154 require individual qualification/disposition before retirement.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/UOGTO/issues/155",
+          "number": 155,
+          "created_at": "2026-12-17T01:40:02Z",
+          "updated_at": "2026-12-17T01:40:02Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "pep621",
+            "pixi",
+            "pre-commit",
+            "pyenv"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "fcc0faa9e604af09cb37423e794b228b3dc59b35",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/fcc0faa9e604af09cb37423e794b228b3dc59b35"
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/mailweft",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": true,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1450183374,
+        "default_branch": "main",
+        "source_commit": "cc1ed954ea688a63cb564a37bdba8b12602ff414",
+        "source_tree": "0d447eecd026dcd26e105b93330fe60299791bda",
+        "source_commit_url": "https://github.com/edithatogo/mailweft/commit/cc1ed954ea688a63cb564a37bdba8b12602ff414",
+        "source_tree_entries": 331,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "7cebb71a03d415479030eca081dcb81d2a9174d3",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/mailweft/blob/cc1ed954ea688a63cb564a37bdba8b12602ff414/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [
+          "https://github.com/edithatogo/mailweft/blob/cc1ed954ea688a63cb564a37bdba8b12602ff414/.github/dependabot.yml"
+        ],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/mailweft/pull/1",
+          "receiving_commit": "cc1ed954ea688a63cb564a37bdba8b12602ff414",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Onboarding received with applicable planning/privacy gates. First hosted dashboard observed; hooks and immutable Action version-hint coverage are being qualified separately. Dependabot proposals 30,31 remain. No runtime/release acceptance is implied.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/mailweft/issues/33",
+          "number": 33,
+          "created_at": "2026-12-17T01:58:07Z",
+          "updated_at": "2026-12-17T02:05:05Z",
+          "read_at": "2026-12-17 02:11:43 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "cargo",
+            "git-submodules",
+            "github-actions",
+            "pip_requirements",
+            "rust-toolchain"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "bf8b44c0847fa103010daa72654b691537ebd19f",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/bf8b44c0847fa103010daa72654b691537ebd19f"
+        }
+      }
+    },
+    {
+      "repository": "edithatogo/microcosting_healthworkforce",
+      "renovate_state": "migrate_from_dependabot_after_renovate_first_run",
+      "dependabot_detected": false,
+      "observation": {
+        "observed_on": "2026-12-17",
+        "observation_timezone": "Australia/Brisbane",
+        "repository_id": 1030289654,
+        "default_branch": "main",
+        "source_commit": "ab02fb4a939e73378bf14c7fa5c44b77a49c8b38",
+        "source_tree": "537cc00c79d5338836fa418a5accd64bf972e27a",
+        "source_commit_url": "https://github.com/edithatogo/microcosting_healthworkforce/commit/ab02fb4a939e73378bf14c7fa5c44b77a49c8b38",
+        "source_tree_entries": 599,
+        "source_tree_complete": true,
+        "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+        "renovate_configs": [
+          {
+            "blob": "1aac79261dc98e53c85e3d326565dfc3d2592ed0",
+            "extends": [
+              "github>edithatogo/renovate-config"
+            ],
+            "url": "https://github.com/edithatogo/microcosting_healthworkforce/blob/ab02fb4a939e73378bf14c7fa5c44b77a49c8b38/renovate.json"
+          }
+        ],
+        "dependabot_config_urls": [],
+        "receiving_acceptance": {
+          "status": "configuration_received_with_bounded_qualification",
+          "pull_request": "https://github.com/edithatogo/microcosting_healthworkforce/pull/556",
+          "receiving_commit": "ab02fb4a939e73378bf14c7fa5c44b77a49c8b38",
+          "tested_and_receiving_trees_identical": true,
+          "ordered_retirement_claimed": false
+        },
+        "pending_gate": "Configuration repair received after all nine fresh native checks on the current base, independent source review and mandatory privacy qualification. Requested ordinary hosted run completed without warnings. Complete manager review and historical Dependabot-removal chronology remain unaccepted.",
+        "scope": "Dated public repository observation; does not recalculate the estate census, change account/security settings or confer programme/release acceptance.",
+        "dashboard": {
+          "url": "https://github.com/edithatogo/microcosting_healthworkforce/issues/44",
+          "number": 44,
+          "created_at": "2026-11-05T12:40:37Z",
+          "updated_at": "2026-12-17T02:15:46Z",
+          "read_at": "2026-12-17 02:18:47 UTC",
+          "warning_lines": [],
+          "detected_managers": [
+            "github-actions",
+            "pep621",
+            "pyenv"
+          ]
+        },
+        "source_receipt": {
+          "repository": "edithatogo/repository-standards",
+          "blob_sha": "72566a37b94147a05c87320e99a7a823f15493c4",
+          "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/72566a37b94147a05c87320e99a7a823f15493c4"
+        }
+      }
+    }
+  ],
+  "public_receipt_refs": {
+    "riopa817": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/8486602986cd982bb601c24a9c1168f9f43adf18",
+    "julia15": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/b8e8a73d67ddd1a27bfb5fd10d1070991541f828",
+    "mailweft1": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/bf8b44c0847fa103010daa72654b691537ebd19f",
+    "ndrg136": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game/git/blobs/810b12fda2e896d90b751908017f67ff33c43e4c",
+    "ee4": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/27d8783a5703e5be9c08cc5395e6a3f919f23829",
+    "f01": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/7d5af28e08cfd58d6662d5cc70f3ddc26299d79b"
+  },
+  "additional_receipt_refs": {
+    "linear6": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/d7fbf9fd7ec8adbb3bb2a9bc387d14d601a38430",
+    "homebrew13": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/24a4e20c7b2f7efd6cfef0b3094de7d06cfa85f7"
+  },
+  "ee_trd_native_diagnostic": {
+    "head": "ffcc3ac21ede63d7c7bf5fa077f36492be268705",
+    "test": {
+      "job": 153971677677,
+      "error": "ImportError: cannot import name 'validate_parameters' from src.trd_cea.core.config",
+      "collected": "18 items / 1 collection error",
+      "package_import_repaired": true
+    },
+    "lint": {
+      "job": 153971677572,
+      "error_count": 519,
+      "syntax_errors": false,
+      "status": "failed; numerous existing source/test diagnostics, no remaining E999 syntax diagnostics in this job"
+    },
+    "status": "candidate remains draft; no numerical, clinical, application or security acceptance"
+  },
+  "registry_preservation": {
+    "rows": 183,
+    "changed_public_renovate_objects": 14,
+    "unchanged_outside_selected_renovate_objects": true,
+    "non_renovate_fields_unchanged": true,
+    "generated_at_unchanged": true,
+    "no_private_enrollment": true,
+    "historical_observations_retained": true
+  },
+  "central_continuation_qualification": {
+    "status": "Receipt-only candidate; source review passed. Local and exact-head hosted qualification remain separately recorded.",
+    "privacy_producer_handoff": "Exact two-permanent-commit review proposal is unpublished; PR557 retains shared writer ownership. No temporary merge or generic pattern is admitted."
+  },
+  "registry_publication": {
+    "status": "prepared_not_published",
+    "active_integrator_pr": "https://github.com/edithatogo/repository-standards/pull/558",
+    "integrator_head_at_observation": "53af7de0b58c4a5236253123fdcefde186d61a4f",
+    "scope": "The reviewed 14-object registry and F01 index/plan reconciliation is an additive handoff. This receiving-evidence continuation changes only its three Renovate receipt paths.",
+    "preservation_evidence_scope": "The183-row invariants describe the separate reviewed candidate based on926dade4, not an update delivered by this receipt-only change. A future integration must preserve the concurrent Codecov row admission and all non-Renovate changes."
+  }
+}

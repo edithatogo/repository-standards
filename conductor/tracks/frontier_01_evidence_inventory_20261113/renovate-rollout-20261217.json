@@ -10391,7 +10391,7 @@
           "private": 116
         },
         "discovery_source": "installation_accessible_owned",
-        "drift_key": "03aeecbacc9557e320e5e135702ee6ef8c63021a80717976a079c2616a95fd04",
+        "drift_key": "sha256:03aeecbacc9557e320e5e135702ee6ef8c63021a80717976a079c2616a95fd04",
         "evidence_sha256": "fd530564394c15ff786f94da5972df2126814e8e913e1654ae4f20bac5f809ae",
         "expires_at": "2026-12-17T00:41:00+00:00",
         "generated_at": "2026-12-17T00:33:49.157012+00:00",
@@ -10453,5 +10453,14 @@
       "F01 attempt2 collection and aggregate artifact are verified, but its own00:41Z expiry has elapsed; queued aggregate publication, independent attestation and lifecycle acceptance remain separate."
     ]
   },
-  "continuation_checkpoint_history": []
+  "continuation_checkpoint_history": [],
+  "current_continuation_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-current-20261217.json",
+  "digest_representation": {
+    "field": "continuation_checkpoint.f01.aggregate.drift_key",
+    "encoding": "sha256: followed by the unchanged original hexadecimal digest",
+    "original_source_blob": "7b734aa1f9559e42d7b65609464c7ab605ed3bd9",
+    "signed_artifact_sha256": "6b48f68c62f2bb3ef6e57425fe886d404f57314028fd75342432c78a96c39a1a",
+    "original_signed_artifact_modified": false,
+    "historical_scanner_failure_remains_recorded": true
+  }
 }

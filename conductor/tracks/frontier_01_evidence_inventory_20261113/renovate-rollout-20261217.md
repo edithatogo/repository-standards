@@ -1,3 +1,111 @@
+# Renovate scope and ordered retirement — current 17 December 2026 continuation
+
+**Open: estate acceptance is not complete.** This checkpoint records **39 received consumer changes across 23 repositories**, including **11 verified ordered Dependabot retirements**. The central registry work package is received separately. Configuration admission, successful hosted extraction, actual dependency updates and retirement are recorded as distinct outcomes.
+
+The dated authenticated census remains **283 owned repositories**, with **193 eligible active originals: 106 public and 87 private**. Individual changes do not silently recompute that census. Private repository identities and receiving commits remain outside this public record. Current reconciliation time: 2026-12-17 02:18:47 UTC.
+
+### Verified account conditions
+
+The captured signed-in [Renovate installation](https://github.com/settings/installations/115207811) has **All repositories** selected for current and future owned repositories. The authenticated [Mend account overview](https://developer.mend.io/github/edithatogo) showed **Community (Free)**, **Interactive as the account default**, and version **45.36.0**. Published [Community limits](https://docs.renovatebot.com/mend-hosted/overview/) and the actual entitlement were checked. No plan, expenditure, credential, account setting or repository visibility changed. Existing exclusions and the 1 March 2027 review date remain intact.
+
+### Received consumer changes
+
+| Repository / PR | Receiving commit | Bounded result |
+| --- | --- | --- |
+| [citeweft #43](https://github.com/edithatogo/citeweft/pull/43) | `2270a23f20c1674d33f8f51e2c611186f41ebab0` | ordered retirement |
+| [riopa-infrastructure #813](https://github.com/edithatogo/riopa-infrastructure/pull/813) | `94341ffb505d78151026ba8ae6c693d294d14971` | native ci prerequisite |
+| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `b3f119074450a6fc20031331c7eb66051cec9f52` | coverage prerequisite |
+| [template-solo-typst #15](https://github.com/edithatogo/template-solo-typst/pull/15) | `48a77d3406ce3ec52977e41ecac7fb2b367f73e3` | coverage prerequisite |
+| [template-solo-rust #17](https://github.com/edithatogo/template-solo-rust/pull/17) | `69ed858ef7f9be08fdf8940b170f24e212978167` | coverage prerequisite |
+| [arxiv-latex-template #13](https://github.com/edithatogo/arxiv-latex-template/pull/13) | `ab28475289e6da87bbb11e59e1e80fa57c47893b` | coverage prerequisite |
+| [template-solo-latex #12](https://github.com/edithatogo/template-solo-latex/pull/12) | `f1f9e9d0ddac0b01251cb23abd97f09b5889284c` | coverage prerequisite |
+| [template-solo-node #17](https://github.com/edithatogo/template-solo-node/pull/17) | `c0aff02c4df62abd9589d336e87859abe6032417` | coverage prerequisite |
+| [nztaxmicrosim #198](https://github.com/edithatogo/nztaxmicrosim/pull/198) | `360c903f90b0dc5e37ac4fa6914be4433bb58541` | native ci prerequisite |
+| [vop_poc_nz #77](https://github.com/edithatogo/vop_poc_nz/pull/77) | `6e9247f59ab486a9c499ea40f123bcee0a53f8b6` | onboarding |
+| [nsw-organ-donation-sources #1](https://github.com/edithatogo/nsw-organ-donation-sources/pull/1) | `831ac798b79afed84e1b6e41e3b0da02375b3da2` | onboarding |
+| [riopa-infrastructure #815](https://github.com/edithatogo/riopa-infrastructure/pull/815) | `bd7225d14c64d041e8f18d6499738f7d5aa87aea` | qualified dependency update |
+| [arxiv-latex-template #14](https://github.com/edithatogo/arxiv-latex-template/pull/14) | `f28b34801ed017cc8e2cc22fc05975a27fdd60ce` | ordered retirement |
+| [template-solo-latex #13](https://github.com/edithatogo/template-solo-latex/pull/13) | `a40d669375f93f486ac0ad31d7032b9192a846df` | ordered retirement |
+| [template-solo-rust #18](https://github.com/edithatogo/template-solo-rust/pull/18) | `6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed` | ordered retirement |
+| [template-solo-typst #16](https://github.com/edithatogo/template-solo-typst/pull/16) | `f976fd815d4b85ec08f2ba7018f606c41446125f` | ordered retirement |
+| [template-solo-node #18](https://github.com/edithatogo/template-solo-node/pull/18) | `d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad` | ordered retirement |
+| [ecosystem-docs #11](https://github.com/edithatogo/ecosystem-docs/pull/11) | `b6810f44b7a1cf17c1f00d0841b4843f35079ef5` | native ci prerequisite |
+| [homebrew-osf #3](https://github.com/edithatogo/homebrew-osf/pull/3) | `0dcde574b8f14091323c2cad3d2270fd582a577c` | onboarding |
+| [nztaxmicrosim #211](https://github.com/edithatogo/nztaxmicrosim/pull/211) | `57dc996365bbef938151f1e09a230853c81fb31a` | configuration repair |
+| [unisa-tbi #4](https://github.com/edithatogo/unisa-tbi/pull/4) | `3a16873945c4bbb5252b10d59d46dfce64509546` | onboarding |
+| [rac-conformance #190](https://github.com/edithatogo/rac-conformance/pull/190) | `42a30d2806f319a3e5f641bc09737e83af0b3176` | coverage prerequisite |
+| [ecosystem-docs #5](https://github.com/edithatogo/ecosystem-docs/pull/5) | `2977ac9c7c07aa64afd96845c9d0f46d6eecedfa` | onboarding |
+| [hermes-lfm2-lab #12](https://github.com/edithatogo/hermes-lfm2-lab/pull/12) | `34f1753ce1d2e2fd86c6e4617ecf325edb1f75d3` | onboarding |
+| [hermes-ollama-pack #12](https://github.com/edithatogo/hermes-ollama-pack/pull/12) | `4256da3c9b020b9371be3a449897c523109f2eef` | onboarding |
+| [NationalWeightedActivityUnitWrapper.jl #6](https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/pull/6) | `466a8ec40e4067f03f6776e57116accfe6fcbb84` | onboarding |
+| [UOGTO #121](https://github.com/edithatogo/UOGTO/pull/121) | `a145c06cedf9cd862c06085931cce727faba9ca1` | onboarding |
+| [riopa-infrastructure #816](https://github.com/edithatogo/riopa-infrastructure/pull/816) | `02743d84d9a0db39541cc43d86f3e5ab45c6765d` | qualified lock maintenance |
+| [NationalWeightedActivityUnitWrapper.jl #15](https://github.com/edithatogo/NationalWeightedActivityUnitWrapper.jl/pull/15) | `00449d8be91798a1442e6decdc201e1609e79474` | ordered retirement |
+| [new-drug-reimbursement-game #136](https://github.com/edithatogo/new-drug-reimbursement-game/pull/136) | `f84c680201137aa773d9566bba9a881a599c28e6` | onboarding |
+| [mailweft #1](https://github.com/edithatogo/mailweft/pull/1) | `cc1ed954ea688a63cb564a37bdba8b12602ff414` | onboarding |
+| [homebrew-osf #12](https://github.com/edithatogo/homebrew-osf/pull/12) | `b98c3f5ae55c5726c559adbc4ba20215dd4101c1` | coverage prerequisite |
+| [riopa-infrastructure #817](https://github.com/edithatogo/riopa-infrastructure/pull/817) | `d8ba714365b0c040002a6468633b8e2d6988c541` | ordered retirement |
+| [linear-history #6](https://github.com/edithatogo/linear-history/pull/6) | `875e235b10c30d59406d1c6d0ad052c00e284f8d` | onboarding |
+| [homebrew-osf #13](https://github.com/edithatogo/homebrew-osf/pull/13) | `8b0fa0fdd310f38c48f488dde8d8d3ce8c6bd5b2` | ordered retirement |
+| [microcosting_healthworkforce #556](https://github.com/edithatogo/microcosting_healthworkforce/pull/556) | `ab02fb4a939e73378bf14c7fa5c44b77a49c8b38` | configuration repair |
+| [hermes-lfm2-lab #15](https://github.com/edithatogo/hermes-lfm2-lab/pull/15) | `5d73a50466bf870fa9dfff7bc0390b9efb7cacf0` | ordered retirement |
+| [hermes-ollama-pack #14](https://github.com/edithatogo/hermes-ollama-pack/pull/14) | `13843fd151befd09765b39c033dd64b08fb25ab9` | ordered retirement |
+
+The total is **38 public receiving changes plus one private onboarding**. That private repository's later dashboard reports no detected dependencies despite manifests observed during onboarding; its coverage remains unaccepted. Its full receipt is retained privately.
+
+**Citeweft, five templates, NationalWeightedActivityUnitWrapper.jl, Riopa, Homebrew and both Hermes leaf repositories have verified ordered retirement.** The five templates had 21 passing native checks and three inspected document artifacts. The Julia wrapper had a successful post-onboarding dashboard covering three workflow files and two external hooks, no open Dependabot PR, passing wrapper tests and passing native retirement checks. Its received tree equals the reviewed candidate. [Template receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72); [Julia retirement receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/b8e8a73d67ddd1a27bfb5fd10d1070991541f828).
+
+The issue's general removal gate is a **successful first hosted run, appropriate manager coverage and deliberate disposition of existing Dependabot PRs**. A merged replacement update is not a universal extra prerequisite. Actual repository-specific requirements still apply; Riopa's scientific lock lane therefore received its real qualified maintenance update before retirement assessment. Central privacy and paired-observer pins retain explicit qualified manual maintenance. Separate GitHub security-update settings are not claimed disabled.
+
+### Additional qualification and remaining work
+
+- **Riopa:** #816 is received with all six native contexts successful: 2,015 Python tests, one skip, 90.70% coverage, six Rust tests, seven-case Python/Node parity and unchanged WP007/research-object reproduction. Its subsequent dashboard covers all 50 automatic Action references, 25 Python requirement occurrences and the runtime range without warnings. Retirement #817 is also received with all six fresh native contexts passed and an identical receiving tree; the complete tree has no Dependabot configuration and no Dependabot PR needed closure. [Receiving receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/0633b161ecf64931286a790ae7acbe2193e9c8a5).
+- **Ecosystem:** #5 is received with the exact docs-build and privacy gates passed. The complete source inventory and frozen native install qualify the current Actions/npm/pnpm scope. Dependabot configuration and Dependabot-authored open PRs are already absent; no removal action or historical chronology is invented. [Coverage receipt](https://api.github.com/repos/edithatogo/ecosystem-docs/git/blobs/bf3fd75259ca4cb09893b16af58a26c633cbdddc).
+- **UOGTO:** #121 is received after native Required Gate, validate, privacy, FAIR and community checks. Before/after local validation and 454 tests passed with one skip. Dashboard #155 now detects Actions, Python, Pixi, pre-commit and Python runtime declarations. Dependabot proposals #151/#153/#154 retain their individual qualification/disposition requirements.
+- **NDRG:** #136 is received after all eight native checks, including required Python/Rust, privacy, dependency review and coverage, preserving concurrent received source updates. Exact receiving tree identity is verified. Dependabot remains pending post-receiving hosted manager/error assessment. [Receiving receipt](https://api.github.com/repos/edithatogo/new-drug-reimbursement-game/git/blobs/810b12fda2e896d90b751908017f67ff33c43e4c).
+- **Mailweft:** #1 is received after the applicable planning/privacy checks. Its 117 pre-existing task objects and product/runtime gates are preserved. T00b.01 remains in progress pending actual hosted coverage. The earlier added universal Rust/runtime configuration hold was corrected transparently against the existing workflow scope; no release-security pass is claimed. [Receiving receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/bf8b44c0847fa103010daa72654b691537ebd19f).
+- **Hermes leaves:** LFM and Ollama #12 are received as configuration-only changes. Their post-receiving dashboards show Actions and all three external hooks without warnings. Model/runtime promotion and the hub's separate validation-stop instruction are unchanged. Both focused retirements have now received: LFM #15 and Ollama #14 passed fresh native privacy checks with identical receiving trees, complete appropriate coverage and no open Dependabot PR. Required offline checks and actual model/runtime limitations remain recorded. [Leaf receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/7815d7a67dc0c31a1489118e35e286ecec36dcc0).
+- **Homebrew:** #12 is received after its exact-head privacy check and independent review. The subsequent requested normal run completed and detects Actions, the formula and both external hooks without warnings. Retirement #13 has now received after its fresh native privacy gate and independent review, with the exact tested tree received and Dependabot absent. Formula, workflow and canonical configuration bytes remain unchanged; the separate observer startup failure is retained.
+- **RAC:** #190 is received with all 11 required candidate checks passed. The requested normal rerun completed, but the Maven-rate-limit and release-interceptor warnings remain. Dependabot #187 is retained.
+- **Microcosting:** #556 is received at ab02fb4a939e73378bf14c7fa5c44b77a49c8b38 after all nine fresh native checks on the strict current base, independent source review and mandatory complete-range privacy qualification. Its requested ordinary hosted run completed without warnings. Full manager assessment and historical removal chronology remain unaccepted.
+- **EE_TRD:** draft #4 is now `ffcc3ac21ede63d7c7bf5fa077f36492be268705`. Packaging/discovery and the nonexistent development-pin repairs are retained. This continuation installs the local package in its existing test jobs and fixes two Python 3.10 syntax errors. All 219 source files parse, 24 isolated metadata-method equivalence cases and an actual editable-install check pass. The fresh package build passes; native tests now reach an existing missing validate_parameters import, and lint/type/security gates still fail. The candidate remains draft with no application acceptance. [Latest receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/27d8783a5703e5be9c08cc5395e6a3f919f23829).
+- **NZ tax / Unisa:** received repairs have successful post-receiving hosted processing and hook extraction. NZ #212 stays draft because its proposed setuptools floor does not resolve the cited advisories and the patched upstream release conflicts with the existing Python 3.9 support. Historical NZ Dependabot-removal chronology remains unproved; Unisa retains its configuration.
+- **Notion / NHRA / Conductor / Syspop:** actual source, lint, type, runtime-import or provider failures remain recorded. No failure is treated as a pass because the onboarding diff is small.
+- **NSW sources:** hosted Actions extraction succeeds but captured raw source triggers a hidden-Unicode warning. Source-fidelity requirements remain; no captured HTML is silently sanitized.
+- **GFJD / Hermes hub:** the concrete signed-successor packet and draft-only exception proposal are saved in Library. Existing signing capability and the hub's explicit validation-stop requirement remain the user-dependent steps already raised.
+- **Process Mappings:** canonical source records defer standalone cutover. That hold remains.
+- Other eligible repositories still need their own execution, coverage, error resolution and ordered-retirement evidence. Captured totals of 69 onboarding PRs, 66 configurations and 377 Dependabot PRs remain dated observations, not current counts inferred from this receiving table.
+
+**Linear History:** #6 received the sole canonical config after strict validation and its native privacy check. Application, dependency and workflow bytes are identical to master. The 34 TypeScript diagnostics, unresolved ESLint preset and 22 passing tests are recorded separately. Hosted manager coverage and existing bot PR dispositions remain open; no removal is claimed.
+
+### Central registry and privacy qualification
+
+[PR #556](https://github.com/edithatogo/repository-standards/pull/556) **was received** by its existing protected squash auto-merge setting at 01:40:11 UTC as `926dade4ec7631547bb4b68dac75ac998d120d69`. Its tree `1339e6521afbe8359b2f1e247fc303114ec1256e` equals the reviewed candidate. Required policy and Actions/Python CodeQL checks passed. The frozen source cohort contains 19 consumer changes/six retirements and preserves all 183 registry rows, non-Renovate fields, original generation time and historical observations; later changes above are a separate continuation.
+
+**The separate privacy check failed and remains open.** It matched the deterministic F01 drift digest in the evidence receipt. Actual scanner replay distinguishes the original published commit, the received squash commit and a temporary merge. The proposed exact review covers only the two permanent source occurrences; it does not admit the temporary merge, a path, a field name or a generic digest pattern. Shared registry ownership currently sits with the existing privacy integrator in #557; the additive proposal preserves that ownership. No scanner rule, review threshold or required-check setting changed.
+
+Eight registry tests and changed-file preflight passed for the received source. The complete local suite ran 3,284 tests; after a scoped retry cleared shared-disk failures, two failures and one error remained from the existing AF_UNIX restriction, with 70 skips. Those limits remain recorded. Receipt and registry continuation changes need their own qualification.
+
+### Separate F01 acceptance
+
+Approved read-only [run 49895769882, attempt 2](https://github.com/edithatogo/repository-standards/actions/runs/49895769882/attempts/2) successfully collected the declared 283-repository scope, created an attestation and uploaded artifact **17065903075**. Archive and member checksums match.
+
+[Attestation 82571320](https://github.com/edithatogo/repository-standards/attestations/82571320) is now **independently cryptographically verified** with official checksum-verified GitHub CLI 2.108.0. Verification enforces the exact repository, workflow, source commit/ref and GitHub-hosted runner. [Verification receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/7d5af28e08cfd58d6662d5cc70f3ddc26299d79b).
+
+The artifact expired at **00:41 UTC**. The publisher started at **01:18 UTC** and failed its freshness guard before an issue API call; exact-source pure replay reproduces `stale_public_evidence`. Signature validity does not renew the receipt. Fresh aggregate publication, broader conformance and lifecycle acceptance remain open. The original artifact, failed publication and old expiry are preserved.
+
+Complete all eligible-repository execution/coverage, native qualification, individual PR dispositions, ordered retirements and registry reconciliation before closing #2.
+
+## Current registry reconciliation
+
+The [current machine-readable receipt](renovate-rollout-current-20261217.json) records 39 received consumer changes and their exact source/provider boundaries. The independently reviewed reconciliation of 14 public Renovate objects and the F01 index/plan remains **prepared, not published**: active [PR #558](https://github.com/edithatogo/repository-standards/pull/558) owns those shared paths. The complete additive handoff preserves its Codecov work and future public row admission.
+
+This continuation changes only the three Renovate receipt files. The separate six-file candidate preserved all 183 baseline registry rows and exact bytes outside 14 selected Renovate objects, other fields, original generation time, exclusions and history. Those are evidence about the prepared candidate; this PR does not claim to have received its registry updates. The new evidence digest representation preserves the original signed artifact and immutable prior source.
+
+## Received PR #556 — historical 19-change source cohort
+
+The following received source is retained as dated history. The continuation above supplies later receiving and gate states without changing its original captures.
+
 # Renovate scope and ordered retirement — 17 December 2026
 
 **Issue #2 remains open.** This continuation records **19 verified receiving changes** and **six ordered Dependabot retirements** in this task. The five templates now join Citeweft as repository-specific replacements. Onboarding and prerequisite receipts are counted separately from retirement; separately received work such as RAC #194 is excluded from this 19-change count.
