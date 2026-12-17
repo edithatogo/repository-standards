@@ -6690,7 +6690,7 @@
   ],
   "boundaries": {
     "privacy": "Only verified public repository identities are included; private repositories are aggregate-only.",
-    "registry": "Only the 12 observed-public Renovate objects differ from the original registry. Citeweft alone advances to hosted_app_verified after exact receiving evidence; other current states, original generated_at, every non-Renovate field and all other rows are unchanged. Citeweft's pre-migration observation is retained as dated history.",
+    "registry": "Relative to the original registry, only17 observed-public Renovate objects differ. The five template rows now join Citeweft as repository-specific hosted_app_verified after ordered receiving/coverage evidence. This continuation changes8 Renovate objects relative to c29416d; it preserves all183 rows, all non-Renovate fields, original generated_at, other rows and dated capture counts. Prior observations and declarations remain history.",
     "absence": "Microcosting successful-run ordering before removal is unproven; nztax removal predates its observed dashboard. Absence is not migration acceptance.",
     "warnings": "Scan complete dashboard bodies, including standalone WARNING blocks; headings-only screening was insufficient.",
     "coverage": "Bounded paths, dashboards and declarations do not prove all supported or optional managers. Qualify pre-commit, unversioned/locked manifests and explicit manual boundaries.",
@@ -6762,15 +6762,79 @@
       "source": "Root integrator's shared-source qualification and actual Citeweft portal observations.",
       "runtime_failure_claimed": false,
       "scope": "Qualify validator/shared-preset compatibility against observed hosted behavior; the version/form difference alone does not establish broken runtime."
+    },
+    "continuation_registry_invariants": {
+      "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+      "changed_renovate_objects": [
+        "edithatogo/arxiv-latex-template",
+        "edithatogo/citeweft",
+        "edithatogo/riopa-infrastructure",
+        "edithatogo/template-solo-latex",
+        "edithatogo/template-solo-node",
+        "edithatogo/template-solo-rust",
+        "edithatogo/template-solo-typst",
+        "edithatogo/vop_poc_nz"
+      ],
+      "changed_count": 8,
+      "row_count": 183,
+      "non_renovate_fields_unchanged": true,
+      "generated_at_unchanged": true,
+      "bytes_outside_eight_changed_renovate_objects_unchanged": true,
+      "new_promotions": [
+        "arxiv-latex-template",
+        "template-solo-latex",
+        "template-solo-rust",
+        "template-solo-typst",
+        "template-solo-node"
+      ],
+      "full_native_qualification": "Focused registry and changed-file checks pass; complete local suite retains2failures/1error from AF_UNIX permissions. Exact new hosted qualification is still required."
+    },
+    "continuation_full_suite_first_attempt": {
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+      "tests": 3284,
+      "failures": 31,
+      "errors": 258,
+      "skips": 70,
+      "duration_seconds": 133.069,
+      "result": "fail",
+      "observed_environment_causes": {
+        "no_space_left_on_device_terminal_traces": 250,
+        "AF_UNIX_permission_terminal_traces": 3
+      },
+      "remaining": "Disk-triggered cascades are not a pass. One scoped-temporary-directory retry is running; complete hosted qualification remains required."
+    },
+    "continuation_full_suite_retry": {
+      "command": "TMPDIR=/tmp/f942a31b36ca-central-policy PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+      "python": "3.15.3",
+      "tests": 3284,
+      "failures": 2,
+      "errors": 1,
+      "skips": 70,
+      "duration_seconds": 151.66,
+      "result": "fail",
+      "cause": "Three existing AF_UNIX PermissionError cases in this local runtime; disk-related failures cleared on retry. No test or policy changed.",
+      "log_sha256": "ca8f7b037bf91c2d058fb07ddc6278f884395fc1d40d3329aff3b21406ccd8fc",
+      "first_attempt_log_sha256": "05c99d4c54ec5e814e2d8db787a8a50fde1fc2cdc8cd27850212819b475ba7cc",
+      "acceptance": "Not a full local pass. New exact-head protected policy/CodeQL and other applicable hosted checks remain required."
+    },
+    "continuation_focused_validation": {
+      "registry_tests": 8,
+      "registry_result": "pass",
+      "changed_only_preflight": "pass",
+      "blob_pin_integrity_passed": 17,
+      "conductor_coherence_passed": 4,
+      "compile_and_diff_passed": 4,
+      "independent_review": "All19 PR receiving commits independently fetched and matched;183rows/nonRenovate/generated_at/bytes outside8objects preserved. Complete17-object diff againstoriginalbase verified. F01 job/workflow labelfinding corrected."
     }
   },
   "remaining_acceptance": [
-    "Complete repository-specific activation/execution/coverage under verified Community terms and observed account-default Interactive mode. Individual overrides and first-run/manager evidence remain bounded; no current authentication or billing-UI handoff is needed.",
-    "All seven original prerequisite/repair PRs plus Citeweft retirement are received. Finish further onboarding/configuration repairs, actual routine-lock receiving qualification and subsequent retirements without recomputing the dated estate census.",
-    "Resolve onboarding/config errors and manager gaps; retain explicit manual maintenance boundaries.",
-    "Disposition each Dependabot PR, prove ordered retirement including absent configs, and verify continuity.",
-    "Reconcile all eligible repositories without exposing private identities.",
-    "Pass exact-candidate central hosted qualification; keep F01 attestation/lifecycle and expired-receipt handling separate."
+    "193 eligible repositories remain the dated denominator. This19-change cohort is not193 migrations; private identities remain out of public records.",
+    "VOP's successful first hosted run still omits relevant immutable Action pins; unversioned requirements and mypy additional dependencies require actual coverage, then individual update/Dependabot PR dispositions.",
+    "Riopa816 and other published onboarding candidates require their own exact-head local/native receiving conditions; queued jobs are not pass.",
+    "Notion4 has concrete Ruff/Black/MyPy and missing Node source/lock baseline failures; linear-history6 has TypeScript/ESLint baseline failures. No broad suppressions or fabricated scientific behavior.",
+    "NZ and microcosting historical Dependabot-removal chronology remains unproven; absence is not accepted retirement.",
+    "Template manual central privacy/paired-observer pin ownership and unverified separate GitHub security-update settings remain explicit.",
+    "F01 freshness, independent attestation and lifecycle acceptance remain separate."
   ],
   "workflow_startup_holds": [
     {
@@ -7688,7 +7752,7 @@
     },
     "repository_first_runs_managers_and_errors": {
       "status": "partial_repository_specific",
-      "scope": "The actual account default is Interactive, superseding the earlier unobserved default. Citeweft's ordered retirement is verified. Other repositories still require their specific successful execution, manager/error and ordered-retirement evidence; individual overrides were not exhaustively inspected."
+      "scope": "Account default Interactive and All repositories authorization verified. Six ordered retirements in this task are verified: Citeweft and five templates. Other repositories require individual successful execution, complete applicable manager coverage, error resolution and ordered retirement; individual overrides were not exhaustively inspected."
     },
     "authentication_handoff": {
       "status": "not_currently_required",
@@ -7698,5 +7762,2696 @@
       "status": "not_satisfied",
       "scope": "Phase A repository-specific work and Phase B estate retirement/continuity acceptance remain incomplete."
     }
-  }
+  },
+  "continuation_checkpoint": {
+    "schema_version": 1,
+    "public_only": true,
+    "recorded_at_utc": "2026-12-17 00:39:38 UTC",
+    "date_semantics": "Dated continuation assembled from independently timed receipts, not a new atomic estate census.",
+    "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+    "receiving_changes_in_this_task": 19,
+    "ordered_retirements_in_this_task": 6,
+    "received_changes": [
+      {
+        "repository": "edithatogo/citeweft",
+        "pull_request": 43,
+        "url": "https://github.com/edithatogo/citeweft/pull/43",
+        "receiving_commit": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+        "kind": "ordered_retirement"
+      },
+      {
+        "repository": "edithatogo/riopa-infrastructure",
+        "pull_request": 813,
+        "url": "https://github.com/edithatogo/riopa-infrastructure/pull/813",
+        "receiving_commit": "94341ffb505d78151026ba8ae6c693d294d14971",
+        "kind": "native_ci_prerequisite"
+      },
+      {
+        "repository": "edithatogo/riopa-infrastructure",
+        "pull_request": 814,
+        "url": "https://github.com/edithatogo/riopa-infrastructure/pull/814",
+        "receiving_commit": "b3f119074450a6fc20031331c7eb66051cec9f52",
+        "kind": "coverage_prerequisite"
+      },
+      {
+        "repository": "edithatogo/template-solo-typst",
+        "pull_request": 15,
+        "url": "https://github.com/edithatogo/template-solo-typst/pull/15",
+        "receiving_commit": "48a77d3406ce3ec52977e41ecac7fb2b367f73e3",
+        "kind": "coverage_prerequisite"
+      },
+      {
+        "repository": "edithatogo/template-solo-rust",
+        "pull_request": 17,
+        "url": "https://github.com/edithatogo/template-solo-rust/pull/17",
+        "receiving_commit": "69ed858ef7f9be08fdf8940b170f24e212978167",
+        "kind": "coverage_prerequisite"
+      },
+      {
+        "repository": "edithatogo/arxiv-latex-template",
+        "pull_request": 13,
+        "url": "https://github.com/edithatogo/arxiv-latex-template/pull/13",
+        "receiving_commit": "ab28475289e6da87bbb11e59e1e80fa57c47893b",
+        "kind": "coverage_prerequisite"
+      },
+      {
+        "repository": "edithatogo/template-solo-latex",
+        "pull_request": 12,
+        "url": "https://github.com/edithatogo/template-solo-latex/pull/12",
+        "receiving_commit": "f1f9e9d0ddac0b01251cb23abd97f09b5889284c",
+        "kind": "coverage_prerequisite"
+      },
+      {
+        "repository": "edithatogo/template-solo-node",
+        "pull_request": 17,
+        "url": "https://github.com/edithatogo/template-solo-node/pull/17",
+        "receiving_commit": "c0aff02c4df62abd9589d336e87859abe6032417",
+        "kind": "coverage_prerequisite"
+      },
+      {
+        "repository": "edithatogo/nztaxmicrosim",
+        "pull_request": 198,
+        "url": "https://github.com/edithatogo/nztaxmicrosim/pull/198",
+        "receiving_commit": "360c903f90b0dc5e37ac4fa6914be4433bb58541",
+        "kind": "native_ci_prerequisite"
+      },
+      {
+        "repository": "edithatogo/vop_poc_nz",
+        "pull_request": 77,
+        "url": "https://github.com/edithatogo/vop_poc_nz/pull/77",
+        "receiving_commit": "6e9247f59ab486a9c499ea40f123bcee0a53f8b6",
+        "kind": "onboarding"
+      },
+      {
+        "repository": "edithatogo/nsw-organ-donation-sources",
+        "pull_request": 1,
+        "url": "https://github.com/edithatogo/nsw-organ-donation-sources/pull/1",
+        "receiving_commit": "831ac798b79afed84e1b6e41e3b0da02375b3da2",
+        "kind": "onboarding"
+      },
+      {
+        "repository": "edithatogo/riopa-infrastructure",
+        "pull_request": 815,
+        "url": "https://github.com/edithatogo/riopa-infrastructure/pull/815",
+        "receiving_commit": "bd7225d14c64d041e8f18d6499738f7d5aa87aea",
+        "kind": "qualified_dependency_update"
+      },
+      {
+        "repository": "edithatogo/arxiv-latex-template",
+        "pull_request": 14,
+        "url": "https://github.com/edithatogo/arxiv-latex-template/pull/14",
+        "receiving_commit": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+        "kind": "ordered_retirement"
+      },
+      {
+        "repository": "edithatogo/template-solo-latex",
+        "pull_request": 13,
+        "url": "https://github.com/edithatogo/template-solo-latex/pull/13",
+        "receiving_commit": "a40d669375f93f486ac0ad31d7032b9192a846df",
+        "kind": "ordered_retirement"
+      },
+      {
+        "repository": "edithatogo/template-solo-rust",
+        "pull_request": 18,
+        "url": "https://github.com/edithatogo/template-solo-rust/pull/18",
+        "receiving_commit": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+        "kind": "ordered_retirement"
+      },
+      {
+        "repository": "edithatogo/template-solo-typst",
+        "pull_request": 16,
+        "url": "https://github.com/edithatogo/template-solo-typst/pull/16",
+        "receiving_commit": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+        "kind": "ordered_retirement"
+      },
+      {
+        "repository": "edithatogo/template-solo-node",
+        "pull_request": 18,
+        "url": "https://github.com/edithatogo/template-solo-node/pull/18",
+        "receiving_commit": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+        "kind": "ordered_retirement"
+      },
+      {
+        "repository": "edithatogo/ecosystem-docs",
+        "pull_request": 11,
+        "url": "https://github.com/edithatogo/ecosystem-docs/pull/11",
+        "receiving_commit": "b6810f44b7a1cf17c1f00d0841b4843f35079ef5",
+        "kind": "native_ci_prerequisite"
+      },
+      {
+        "repository": "edithatogo/homebrew-osf",
+        "pull_request": 3,
+        "url": "https://github.com/edithatogo/homebrew-osf/pull/3",
+        "receiving_commit": "0dcde574b8f14091323c2cad3d2270fd582a577c",
+        "kind": "onboarding"
+      }
+    ],
+    "templates": {
+      "schema": "repository-standards.issue2.template-retirements.v2",
+      "observed_at": "2026-12-17 00:27:43 UTC",
+      "prior_preparation_blob": "7f1042c93c40c19493975d1de687aa46f4fcac44",
+      "scope": "Retirement of the six-line weekly GitHub Actions Dependabot configuration only, after prior actual Renovate update, manager qualification, exact candidate native checks and individual open-PR disposition verification.",
+      "old_dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+      "limits": [
+        "Separate GitHub Dependabot security-update settings were not inspected or changed.",
+        "Central manually qualified privacy and paired observer pins are explicit exceptions; complete automatic dependency coverage is not claimed.",
+        "No account-wide entitlement, rollout, control or issue2 completion claim.",
+        "Receiving qualification uses exact candidate native checks and verified identical receiving trees; subsequent main-push jobs are separate."
+      ],
+      "repositories": {
+        "arxiv-latex-template": {
+          "repository": "edithatogo/arxiv-latex-template",
+          "pr": 14,
+          "url": "https://github.com/edithatogo/arxiv-latex-template/pull/14",
+          "tested_head": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+          "base": "ab28475289e6da87bbb11e59e1e80fa57c47893b",
+          "tree": "20c727b57f214c47bfc63b558a321ac38cfd24d3",
+          "source_review": {
+            "status": "pass",
+            "kind": "independent read-only agent",
+            "scope": "Exact deletion candidate; no gate waiver"
+          },
+          "prior_actual_renovate_update": {
+            "pr": 5,
+            "merged_at": "2026-11-12T20:34:32Z",
+            "receiving": "a1361d0f158cdf18681971c768e3b3ee826d2ec2",
+            "native_success_count": 4
+          },
+          "provider_coverage": {
+            "dashboard": "https://github.com/edithatogo/arxiv-latex-template/issues/4",
+            "updated": "2026-12-16T22:34:29Z",
+            "workflow_references": [
+              {
+                "file": ".github/workflows/arxiv-preflight.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/arxiv-preflight.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/arxiv-preflight.yml",
+                "reference": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/arxiv-preflight.yml",
+                "reference": "wtfjoke/setup-tectonic@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/arxiv-preflight.yml",
+                "reference": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/arxiv-preflight.yml",
+                "reference": "actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/manuscript-pdf.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/manuscript-pdf.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/manuscript-pdf.yml",
+                "reference": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/manuscript-pdf.yml",
+                "reference": "wtfjoke/setup-tectonic@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/manuscript-pdf.yml",
+                "reference": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/merge-conflict-reconcile.yml",
+                "reference": "edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@815472862ddc38564816363f1d7d98a9a83306dd",
+                "classification": "paired-central-observer-qualified-pin",
+                "present_in_dashboard": false
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+                "classification": "central-privacy-qualified-pin",
+                "present_in_dashboard": false
+              },
+              {
+                "file": ".github/workflows/required-gate.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/required-gate.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/required-gate.yml",
+                "reference": "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/required-gate.yml",
+                "reference": "wtfjoke/setup-tectonic@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              }
+            ],
+            "automatic": 17,
+            "manual": 2,
+            "missing_automatic": [],
+            "latest_full_dashboard": {
+              "url": "https://github.com/edithatogo/arxiv-latex-template/issues/4",
+              "provider_updated_at": "2026-12-16T22:34:29Z",
+              "read_at": "2026-12-17 00:27:43 UTC",
+              "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/arxiv-latex-template).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Detected Dependencies\n\n<details><summary>github-actions (4)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/arxiv-preflight.yml (7)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/setup-python v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`\n - `wtfjoke/setup-tectonic v4.0.6@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n - `actions/attest-build-provenance v4.2.2@4d101475d8b20a2381f78447822ac1eab6504dd8`\n - `python 3.15`\n\n</details>\n\n<details><summary>.github/workflows/manuscript-pdf.yml (6)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/setup-python v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`\n - `wtfjoke/setup-tectonic v4.0.6@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n - `python 3.15`\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n<details><summary>.github/workflows/required-gate.yml (5)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `actions/setup-python v7.1.0@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`\n - `wtfjoke/setup-tectonic v4.0.6@5e1ba6e10229bd876c6594189bdab1a62b9d0b1c`\n - `python 3.15`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pep621 (1)</summary>\n<blockquote>\n\n<details><summary>pyproject.toml (1)</summary>\n\n - `python >=3.10`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pre-commit (1)</summary>\n<blockquote>\n\n<details><summary>.pre-commit-config.yaml (2)</summary>\n\n - `gitleaks/gitleaks v8.30.1`\n - `pre-commit/pre-commit-hooks v6.0.0`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+              "warning_sections_present": false
+            }
+          },
+          "native_checks": [
+            {
+              "id": 153889387549,
+              "name": "privacy-and-secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+              "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49929613117/job/153889387549"
+            },
+            {
+              "id": 153889385493,
+              "name": "arxiv-preflight",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+              "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49929613150/job/153889385493"
+            },
+            {
+              "id": 153889385480,
+              "name": "manuscript-pdf",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+              "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49929613199/job/153889385480"
+            },
+            {
+              "id": 153889385459,
+              "name": "required-gate",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+              "url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/49929613107/job/153889385459"
+            }
+          ],
+          "visual": {
+            "repo": "edithatogo/arxiv-latex-template",
+            "head": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+            "artifact_id": 17063706701,
+            "run_id": 49929613199,
+            "zip_sha256": "f541abbeb980dcc5c1f8e55cf6d2cda069a02ef9397468516197434a33d34c29",
+            "pdf_sha256": "57abbbdb252f94c4f35dc53fc3e74abf7837f83d2fa4a5faeefe4bb944286eda",
+            "archive_members": [
+              "paper.pdf"
+            ],
+            "page_count": 5,
+            "visual_inspection": "All rendered pages inspected: legible expected content; no clipping, overlap or missing glyphs observed."
+          },
+          "state": "received",
+          "receiving_sha": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+          "receiving_tree_equals_tested": true,
+          "receiving_main_verified": true,
+          "merged_at": "2026-12-17T00:12:23Z",
+          "merged_by": "edithatogo",
+          "dependabot_file_present": false,
+          "renovate_blob": "2044ae9399992814e5988850bedd8616e3c00e21",
+          "post_receiving_open_prs": [],
+          "native_details": {
+            "python": "3.15.2",
+            "tectonic": "0.17.0",
+            "pytest_passed": 3,
+            "score": 1000,
+            "score_threshold": 900,
+            "citations": 2,
+            "bibitems": 2,
+            "csl_references": 2
+          },
+          "default_branch_observation": {
+            "ref": "main",
+            "sha": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+            "tree": "20c727b57f214c47bfc63b558a321ac38cfd24d3",
+            "observed_at": "2026-12-17 00:27:43 UTC"
+          }
+        },
+        "template-solo-latex": {
+          "repository": "edithatogo/template-solo-latex",
+          "pr": 13,
+          "url": "https://github.com/edithatogo/template-solo-latex/pull/13",
+          "tested_head": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+          "base": "f1f9e9d0ddac0b01251cb23abd97f09b5889284c",
+          "tree": "1acdf72a06f08a5a384a70dff592a237c06f6cb0",
+          "source_review": {
+            "status": "pass",
+            "kind": "independent read-only agent",
+            "scope": "Exact deletion candidate; no gate waiver"
+          },
+          "prior_actual_renovate_update": {
+            "pr": 3,
+            "merged_at": "2026-11-13T06:29:57Z",
+            "receiving": "7a22108e49827509e2c35e82f13fb32bb6cd203e",
+            "native_success_count": 3
+          },
+          "provider_coverage": {
+            "dashboard": "https://github.com/edithatogo/template-solo-latex/issues/1",
+            "updated": "2026-12-16T22:34:33Z",
+            "workflow_references": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/merge-conflict-reconcile.yml",
+                "reference": "edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@815472862ddc38564816363f1d7d98a9a83306dd",
+                "classification": "paired-central-observer-qualified-pin",
+                "present_in_dashboard": false
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+                "classification": "central-privacy-qualified-pin",
+                "present_in_dashboard": false
+              }
+            ],
+            "automatic": 6,
+            "manual": 2,
+            "missing_automatic": [],
+            "latest_full_dashboard": {
+              "url": "https://github.com/edithatogo/template-solo-latex/issues/1",
+              "provider_updated_at": "2026-12-16T22:34:33Z",
+              "read_at": "2026-12-17 00:27:43 UTC",
+              "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-latex).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (4)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `xu-cheng/latex-action 4.1.0@6549dc21effb2730855a1281407ecfcececc6c1b`\n - `actions/upload-artifact v7.0.2@cf430e030ddbb5b0abf93d22962f4752f3646cd9`\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pre-commit (1)</summary>\n<blockquote>\n\n<details><summary>.pre-commit-config.yaml (2)</summary>\n\n - `gitleaks/gitleaks v8.30.1`\n - `pre-commit/pre-commit-hooks v6.0.0`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+              "warning_sections_present": false
+            }
+          },
+          "native_checks": [
+            {
+              "id": 153889403040,
+              "name": "privacy-and-secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+              "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/49929617942/job/153889403040"
+            },
+            {
+              "id": 153889402437,
+              "name": "ci",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+              "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/49929617929/job/153889402437"
+            },
+            {
+              "id": 153889386359,
+              "name": "ci",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+              "url": "https://github.com/edithatogo/template-solo-latex/actions/runs/49929612604/job/153889386359"
+            }
+          ],
+          "visual": {
+            "repo": "edithatogo/template-solo-latex",
+            "head": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+            "artifact_id": 17060086408,
+            "run_id": 49929612604,
+            "zip_sha256": "1523022e4dae2e1795fadd74c659504a9eebcbd275879674cc9ba2daf266c7cf",
+            "pdf_sha256": "147313c7977974249a8264ee2532fdf4a6ac64c151963291db2560edeebef1de",
+            "archive_members": [
+              "main.pdf"
+            ],
+            "page_count": 1,
+            "visual_inspection": "All rendered pages inspected: legible expected content; no clipping, overlap or missing glyphs observed."
+          },
+          "state": "received",
+          "receiving_sha": "a40d669375f93f486ac0ad31d7032b9192a846df",
+          "receiving_tree_equals_tested": true,
+          "receiving_main_verified": true,
+          "merged_at": "2026-12-17T00:14:17Z",
+          "merged_by": "edithatogo",
+          "dependabot_file_present": false,
+          "renovate_blob": "2044ae9399992814e5988850bedd8616e3c00e21",
+          "post_receiving_open_prs": [],
+          "default_branch_observation": {
+            "ref": "main",
+            "sha": "a40d669375f93f486ac0ad31d7032b9192a846df",
+            "tree": "1acdf72a06f08a5a384a70dff592a237c06f6cb0",
+            "observed_at": "2026-12-17 00:27:43 UTC"
+          }
+        },
+        "template-solo-rust": {
+          "repository": "edithatogo/template-solo-rust",
+          "pr": 18,
+          "url": "https://github.com/edithatogo/template-solo-rust/pull/18",
+          "tested_head": "24942b8388689b008244817d037550b6071a85fb",
+          "base": "69ed858ef7f9be08fdf8940b170f24e212978167",
+          "tree": "e62e5d1527debc623f8585d61b006246fd48c69d",
+          "source_review": {
+            "status": "pass",
+            "kind": "independent read-only agent",
+            "scope": "Exact deletion candidate; no gate waiver"
+          },
+          "prior_actual_renovate_update": {
+            "pr": 16,
+            "merged_at": "2026-12-13T17:15:03Z",
+            "receiving": "25cee71067a183adb3513ea44ddc7add2419cd1d",
+            "native_success_count": 6
+          },
+          "provider_coverage": {
+            "dashboard": "https://github.com/edithatogo/template-solo-rust/issues/1",
+            "updated": "2026-12-16T22:30:03Z",
+            "workflow_references": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "edithatogo/repository-standards/.github/workflows/rust-ci.yml@8bcbff054803b9ca974a7f51e1234509d73ed622",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "edithatogo/repository-standards/.github/workflows/rust-dependency-policy.yml@3fa29fff49268393e427ca3043fb6e1f0e49f877",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+                "classification": "central-privacy-qualified-pin",
+                "present_in_dashboard": false
+              }
+            ],
+            "automatic": 4,
+            "manual": 1,
+            "missing_automatic": [],
+            "latest_full_dashboard": {
+              "url": "https://github.com/edithatogo/template-solo-rust/issues/1",
+              "provider_updated_at": "2026-12-17T00:16:47Z",
+              "read_at": "2026-12-17 00:27:43 UTC",
+              "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-rust).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to e5afb46\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (2)</summary>\n\n - `edithatogo/repository-standards main@8bcbff054803b9ca974a7f51e1234509d73ed622` → [Updates: `main`]\n - `edithatogo/repository-standards main@3fa29fff49268393e427ca3043fb6e1f0e49f877` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2.24.0@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pre-commit (1)</summary>\n<blockquote>\n\n<details><summary>.pre-commit-config.yaml (2)</summary>\n\n - `gitleaks/gitleaks v8.30.1`\n - `pre-commit/pre-commit-hooks v6.0.0`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+              "warning_sections_present": false
+            }
+          },
+          "native_checks": [
+            {
+              "id": 153920785955,
+              "name": "codecov/patch",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "24942b8388689b008244817d037550b6071a85fb",
+              "url": "https://github.com/edithatogo/template-solo-rust/runs/153920785955"
+            },
+            {
+              "id": 153889441128,
+              "name": "supply-chain / dependency-policy",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "24942b8388689b008244817d037550b6071a85fb",
+              "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/49929628122/job/153889441128"
+            },
+            {
+              "id": 153889440635,
+              "name": "ci / test",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "24942b8388689b008244817d037550b6071a85fb",
+              "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/49929628122/job/153889440635"
+            },
+            {
+              "id": 153889437579,
+              "name": "privacy-and-secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "24942b8388689b008244817d037550b6071a85fb",
+              "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/49929627599/job/153889437579"
+            },
+            {
+              "id": 153889413167,
+              "name": "supply-chain / dependency-policy",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "24942b8388689b008244817d037550b6071a85fb",
+              "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/49929620950/job/153889413167"
+            },
+            {
+              "id": 153889412633,
+              "name": "ci / test",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "24942b8388689b008244817d037550b6071a85fb",
+              "url": "https://github.com/edithatogo/template-solo-rust/actions/runs/49929620950/job/153889412633"
+            }
+          ],
+          "visual": null,
+          "state": "received",
+          "receiving_sha": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+          "receiving_tree_equals_tested": true,
+          "receiving_main_verified": true,
+          "merged_at": "2026-12-17T00:14:23Z",
+          "merged_by": "edithatogo",
+          "dependabot_file_present": false,
+          "renovate_blob": "5d50cc85d5a19aff9c00f87c4c099c404699d9ea",
+          "post_receiving_open_prs": [],
+          "native_details": {
+            "rustc": "1.100.1",
+            "fmt": "pass",
+            "clippy_warnings_denied": "pass",
+            "test_coverage": "pass",
+            "codecov_oidc_uploads": "Both completed with fail-on-error; exact-commit Codecov patch check succeeded."
+          },
+          "default_branch_observation": {
+            "ref": "main",
+            "sha": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+            "tree": "e62e5d1527debc623f8585d61b006246fd48c69d",
+            "observed_at": "2026-12-17 00:27:43 UTC"
+          }
+        },
+        "template-solo-typst": {
+          "repository": "edithatogo/template-solo-typst",
+          "pr": 16,
+          "url": "https://github.com/edithatogo/template-solo-typst/pull/16",
+          "tested_head": "fd424544e1440a845017b8a56c1452e0fe4786db",
+          "base": "48a77d3406ce3ec52977e41ecac7fb2b367f73e3",
+          "tree": "eb99607b10d48139a2119f4e7aeddc4a68fb10b7",
+          "source_review": {
+            "status": "pass",
+            "kind": "independent read-only agent",
+            "scope": "Exact deletion candidate; no gate waiver"
+          },
+          "prior_actual_renovate_update": {
+            "pr": 14,
+            "merged_at": "2026-12-14T05:42:41Z",
+            "receiving": "d428971697a23223b33d6ca93dc1b0114e58a7dd",
+            "native_success_count": 3
+          },
+          "provider_coverage": {
+            "dashboard": "https://github.com/edithatogo/template-solo-typst/issues/1",
+            "updated": "2026-12-16T22:30:05Z",
+            "workflow_references": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "edithatogo/repository-standards/.github/workflows/typst-ci.yml@6faa4ea62abd85e5036ddc1f3d477de41b78a12c",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "step-security/harden-runner@v2",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+                "classification": "central-privacy-qualified-pin",
+                "present_in_dashboard": false
+              }
+            ],
+            "automatic": 3,
+            "manual": 1,
+            "missing_automatic": [],
+            "latest_full_dashboard": {
+              "url": "https://github.com/edithatogo/template-solo-typst/issues/1",
+              "provider_updated_at": "2026-12-17T00:10:58Z",
+              "read_at": "2026-12-17 00:27:43 UTC",
+              "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-typst).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to e5afb46\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@6faa4ea62abd85e5036ddc1f3d477de41b78a12c` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pre-commit (1)</summary>\n<blockquote>\n\n<details><summary>.pre-commit-config.yaml (2)</summary>\n\n - `gitleaks/gitleaks v8.30.1`\n - `pre-commit/pre-commit-hooks v6.0.0`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+              "warning_sections_present": false
+            }
+          },
+          "native_checks": [
+            {
+              "id": 153889468863,
+              "name": "ci / build",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "fd424544e1440a845017b8a56c1452e0fe4786db",
+              "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/49929636075/job/153889468863"
+            },
+            {
+              "id": 153889466920,
+              "name": "privacy-and-secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "fd424544e1440a845017b8a56c1452e0fe4786db",
+              "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/49929635752/job/153889466920"
+            },
+            {
+              "id": 153889444372,
+              "name": "ci / build",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "fd424544e1440a845017b8a56c1452e0fe4786db",
+              "url": "https://github.com/edithatogo/template-solo-typst/actions/runs/49929629070/job/153889444372"
+            }
+          ],
+          "visual": {
+            "repo": "edithatogo/template-solo-typst",
+            "head": "fd424544e1440a845017b8a56c1452e0fe4786db",
+            "artifact_id": 17060734800,
+            "run_id": 49929629070,
+            "zip_sha256": "b41eec60b4037eb9dcdda1237d058a616c6a2197b2f37834dbbe64ce946e890a",
+            "pdf_sha256": "f987497b145d403fa74de881a14ee55ef61b12bac6620d29bdab31419c1ae060",
+            "archive_members": [
+              "main.pdf"
+            ],
+            "page_count": 1,
+            "visual_inspection": "All rendered pages inspected: legible expected content; no clipping, overlap or missing glyphs observed."
+          },
+          "state": "received",
+          "receiving_sha": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+          "receiving_tree_equals_tested": true,
+          "receiving_main_verified": true,
+          "merged_at": "2026-12-17T00:09:50Z",
+          "merged_by": "edithatogo",
+          "dependabot_file_present": false,
+          "renovate_blob": "2044ae9399992814e5988850bedd8616e3c00e21",
+          "post_receiving_open_prs": [],
+          "native_details": {
+            "typst": "0.15.1",
+            "typstyle": "0.15.4",
+            "existing_documentation_difference": "CONTRIBUTING names Typstyle0.15.0; pinned reusable workflow selects/checksum-verifies0.15.4, unchanged by this retirement."
+          },
+          "default_branch_observation": {
+            "ref": "main",
+            "sha": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+            "tree": "eb99607b10d48139a2119f4e7aeddc4a68fb10b7",
+            "observed_at": "2026-12-17 00:27:43 UTC"
+          }
+        },
+        "template-solo-node": {
+          "repository": "edithatogo/template-solo-node",
+          "pr": 18,
+          "url": "https://github.com/edithatogo/template-solo-node/pull/18",
+          "tested_head": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+          "base": "c0aff02c4df62abd9589d336e87859abe6032417",
+          "tree": "51f5e18375d8a16cf8a537224e448bf4c25c932c",
+          "source_review": {
+            "status": "pass",
+            "kind": "independent read-only agent",
+            "scope": "Exact deletion candidate; no gate waiver"
+          },
+          "prior_actual_renovate_update": {
+            "pr": 16,
+            "merged_at": "2026-12-14T00:56:34Z",
+            "receiving": "15aa8c1093f8c825de0c1481ffa73569f49f64d2",
+            "native_success_count": 5
+          },
+          "provider_coverage": {
+            "dashboard": "https://github.com/edithatogo/template-solo-node/issues/1",
+            "updated": "2026-12-16T23:05:39Z",
+            "workflow_references": [
+              {
+                "file": ".github/workflows/ci.yml",
+                "reference": "edithatogo/repository-standards/.github/workflows/node-ci.yml@6faa4ea62abd85e5036ddc1f3d477de41b78a12c",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "step-security/harden-runner@v2",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                "classification": "automatic",
+                "present_in_dashboard": true
+              },
+              {
+                "file": ".github/workflows/privacy-secrets.yml",
+                "reference": "edithatogo/repository-standards/.github/actions/privacy-secrets@985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+                "classification": "central-privacy-qualified-pin",
+                "present_in_dashboard": false
+              }
+            ],
+            "automatic": 3,
+            "manual": 1,
+            "missing_automatic": [],
+            "latest_full_dashboard": {
+              "url": "https://github.com/edithatogo/template-solo-node/issues/1",
+              "provider_updated_at": "2026-12-16T23:05:39Z",
+              "read_at": "2026-12-17 00:27:43 UTC",
+              "body": "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.<br>[View this repository on the Mend.io Web Portal](https://developer.mend.io/github/edithatogo/template-solo-node).\n\n## Pending Approval\n\nThe following branches are pending approval. To create them, click on a checkbox below.\n\n - [ ] <!-- approve-branch=renovate/major-github-actions -->chore(deps): update dependency ubuntu to v26\n\n## Awaiting Schedule\n\nThe following updates are awaiting their schedule. To get an update now, click on a checkbox below.\n\n - [ ] <!-- unschedule-branch=renovate/github-actions -->chore(deps): update edithatogo/repository-standards digest to e5afb46\n - [ ] <!-- unschedule-branch=renovate/pre-commit-mirrors-eslint-10.x -->chore(deps): update pre-commit hook pre-commit/mirrors-eslint to v10.17.0\n - [ ] <!-- create-all-awaiting-schedule-prs -->🔐 **Create all awaiting schedule PRs at once** 🔐\n\n## Detected Dependencies\n\n<details><summary>github-actions (2)</summary>\n<blockquote>\n\n<details><summary>.github/workflows/ci.yml (1)</summary>\n\n - `edithatogo/repository-standards main@6faa4ea62abd85e5036ddc1f3d477de41b78a12c` → [Updates: `main`]\n\n</details>\n\n<details><summary>.github/workflows/privacy-secrets.yml (3)</summary>\n\n - `step-security/harden-runner v2`\n - `actions/checkout v7.0.1@3d3c42e5aac5ba805825da76410c181273ba90b1`\n - `ubuntu 24.04` → [Updates: `26.04`]\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>npm (1)</summary>\n<blockquote>\n\n<details><summary>package.json (2)</summary>\n\n - `c8 12.0.0`\n - `node >=24`\n\n</details>\n\n</blockquote>\n</details>\n\n<details><summary>pre-commit (1)</summary>\n<blockquote>\n\n<details><summary>.pre-commit-config.yaml (3)</summary>\n\n - `gitleaks/gitleaks v8.30.1`\n - `pre-commit/mirrors-eslint v10.8.0` → [Updates: `v10.17.0`]\n - `pre-commit/pre-commit-hooks v6.0.0`\n\n</details>\n\n</blockquote>\n</details>\n\n---\n\n- [ ] <!-- manual job -->Check this box to trigger a request for Renovate to run again on this repository\n\n",
+              "warning_sections_present": false
+            }
+          },
+          "native_checks": [
+            {
+              "id": 153919318007,
+              "name": "ci / coverage",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+              "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49929640510/job/153919318007"
+            },
+            {
+              "id": 153892394163,
+              "name": "ci / coverage",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+              "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49929636486/job/153892394163"
+            },
+            {
+              "id": 153889484854,
+              "name": "ci / test",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+              "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49929640510/job/153889484854"
+            },
+            {
+              "id": 153889482423,
+              "name": "privacy-and-secrets",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+              "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49929639812/job/153889482423"
+            },
+            {
+              "id": 153889469039,
+              "name": "ci / test",
+              "status": "completed",
+              "conclusion": "success",
+              "head_sha": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+              "url": "https://github.com/edithatogo/template-solo-node/actions/runs/49929636486/job/153889469039"
+            }
+          ],
+          "visual": null,
+          "state": "received",
+          "receiving_sha": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+          "receiving_tree_equals_tested": true,
+          "receiving_main_verified": true,
+          "default_branch_observation": {
+            "ref": "main",
+            "sha": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+            "tree": "51f5e18375d8a16cf8a537224e448bf4c25c932c",
+            "observed_at": "2026-12-17 00:27:43 UTC"
+          },
+          "post_receiving_open_prs": [],
+          "dependabot_file_present": false,
+          "merged_at": "2026-12-17T00:27:18Z",
+          "merged_by": "edithatogo",
+          "renovate_blob": "ef87df9dc540e6fe9ea26cbc277b14029340b545",
+          "receiving_tree_entry_count": 22,
+          "native_details": {
+            "node": "24.22.3",
+            "npm": "11.19.1",
+            "npm_ci": "passed",
+            "npm_test": "1 passed, 0 failed",
+            "codecov": "Both push and PR OIDC uploads passed with artifact digest checks and fail-on-error. PR job targets exact tested head; successful upload is recorded without asserting downstream processing.",
+            "pr_coverage_job": 153919318007,
+            "pr_coverage_completed_at": "2026-12-17T00:25:09Z"
+          }
+        }
+      },
+      "prior_four_received_blob": "f4ca62f3b4e082b3741cc92a40a0587d8a39fc9a",
+      "acceptance": {
+        "received_repositories": 5,
+        "exact_candidate_successful_checks": 21,
+        "pdf_artifacts_visually_reviewed": 3,
+        "open_dependabot_prs": 0,
+        "source_schedule_files_remaining": 0
+      }
+    },
+    "nz198": {
+      "schema_version": 1,
+      "repository": "edithatogo/nztaxmicrosim",
+      "client_date": "2026-12-17",
+      "issue": "https://github.com/edithatogo/repository-standards/issues/2",
+      "pull_request": "https://github.com/edithatogo/nztaxmicrosim/pull/198",
+      "tested_head": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+      "base": "1ed80deae27456a11298d1623cfa3368868a0d22",
+      "receiving_commit": "360c903f90b0dc5e37ac4fa6914be4433bb58541",
+      "tested_tree": "6900834eb93e67816f59395b8e3bff1640b0087e",
+      "receiving_tree": "6900834eb93e67816f59395b8e3bff1640b0087e",
+      "trees_identical": true,
+      "merge_method": "squash (only enabled normal merge method)",
+      "source_diff": "Only .github/workflows/ci.yml test runner ubuntu-latest -> ubuntu-24.04 and explanatory comment; Python 3.9/3.10/3.11 matrix and test/lint/coverage behavior unchanged.",
+      "checks": [
+        {
+          "id": 131543953939,
+          "name": "codecov/patch",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "success",
+          "completed_at": "2026-11-12T22:38:31Z",
+          "url": "https://app.codecov.io/gh/edithatogo/nztaxmicrosim/pull/198"
+        },
+        {
+          "id": 131503471168,
+          "name": "Test (3.11)",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "success",
+          "completed_at": "2026-11-12T22:39:24Z",
+          "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/43310057221/job/131503471168"
+        },
+        {
+          "id": 131503471069,
+          "name": "Test (3.9)",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "success",
+          "completed_at": "2026-11-12T22:39:15Z",
+          "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/43310057221/job/131503471069"
+        },
+        {
+          "id": 131503470984,
+          "name": "privacy-and-secrets",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "success",
+          "completed_at": "2026-11-12T22:36:51Z",
+          "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/43310057132/job/131503470984"
+        },
+        {
+          "id": 131503470949,
+          "name": "Test (3.10)",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "success",
+          "completed_at": "2026-11-12T22:38:20Z",
+          "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/43310057221/job/131503470949"
+        },
+        {
+          "id": 131503470610,
+          "name": "lint",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "success",
+          "completed_at": "2026-11-12T22:36:24Z",
+          "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/43310057221/job/131503470610"
+        },
+        {
+          "id": 131503470151,
+          "name": "review-pr",
+          "head_sha": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "conclusion": "failure",
+          "completed_at": "2026-11-12T22:36:47Z",
+          "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/43310056814/job/131503470151"
+        }
+      ],
+      "review_status": "No inline findings or requested-change reviews. Gemini auth failure and Codex/Copilot quota failures retained as operationally unaccepted; receiving source review covered exact one-file runner repair.",
+      "ruleset_id": 7289064,
+      "required_approvals": 0,
+      "required_conversation_resolution": true,
+      "live_legacy_branch_protection_read": "403 integration access; normal merge operation enforced live protection.",
+      "setting_or_credential_changes": false,
+      "dependabot_configuration_change": false,
+      "estate_acceptance": false
+    },
+    "nz211": {
+      "repository": "edithatogo/nztaxmicrosim",
+      "client_date": "2026-12-17",
+      "source_pr": 208,
+      "successor_pr": 211,
+      "successor_head": "e1374767b0f2a1c2c52899f3ad1363b97676dfc6",
+      "successor_tree": "1375d91c0b74ee6e39d01589ad3768eea848763d",
+      "parents": [
+        "694c6039bc50c1f10324bc61e864147e0ce313c5",
+        "360c903f90b0dc5e37ac4fa6914be4433bb58541"
+      ],
+      "source_scope": [
+        ".github/workflows/renovate-validation.yml",
+        "docs/dependency-maintenance.md",
+        "docs/development_log.md",
+        "renovate.json"
+      ],
+      "source_blobs": {
+        ".github/workflows/renovate-validation.yml": "3a43c33f09cf32100f880919390b14073cfd10f5",
+        "docs/dependency-maintenance.md": "ebbec03e73d444df7b05af0c11a36719829abf92",
+        "docs/development_log.md": "c7c21187a323790d4a0edaf87eb0eea49e080fd6",
+        "renovate.json": "83c98e2a888ac178c663a301bd3c87f170130cf6"
+      },
+      "receiving_runner_receipt_blob": "9efb794fe4cd96ff194ab1f58af9408a80bb682c",
+      "independent_review": "Passed exact source; applied minor wording correction distinguishing configured proposals from observed hosted extraction.",
+      "validation": {
+        "renovate": "44.166.0 strict/no-global passed, optional RE2 native binary absent warning retained",
+        "ruff": "check passed; 96 files already formatted",
+        "mypy": "passed for 88 source files",
+        "json_invariants": "passed",
+        "git_diff_check": "passed",
+        "pytest": "No complete local pass; initial missing dependencies; initial install exit137; bounded dependency retry passed; monolithic pytest emitted success markers before exit137. No application/test/dependency changes compared with received runner source."
+      },
+      "publication": {
+        "original_ref_update": "returned Action failed; exact readback unchanged at694c6039bc50c1f10324bc61e864147e0ce313c5",
+        "new_branch": "ci/shared-renovate-preset-20261217",
+        "new_pr_draft": true,
+        "original_pr_closed_as_superseded": true,
+        "source_history_preserved": true,
+        "settings_or_credentials_changed": false
+      },
+      "remaining": "Exact-head native gates and later hosted extraction; historical Dependabot order remains unproved; estate acceptance open."
+    },
+    "vop": {
+      "schema_version": "1.0",
+      "repository": "edithatogo/vop_poc_nz",
+      "pr_number": 77,
+      "url": "https://github.com/edithatogo/vop_poc_nz/pull/77",
+      "candidate_sha": "875faec8c819334e50ad8541a5957226901d21c9",
+      "base_sha": "ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+      "merged_at": "2026-12-16T23:52:50Z",
+      "receiving_sha": "6e9247f59ab486a9c499ea40f123bcee0a53f8b6",
+      "candidate_tree_sha": "f27150f6b016244bf8db715002c2ab7136afc5a5",
+      "receiving_tree_sha": "f27150f6b016244bf8db715002c2ab7136afc5a5",
+      "identical_receiving_tree": true,
+      "expected_head_lease": true,
+      "method": "squash",
+      "config_blob": "30e54197e9b74efdb846f6089e661a3167626dcb",
+      "dependabot": {
+        "retained": true,
+        "blob": "dfec6f28d09fdf28dbe9e8392fc240605e7e579c",
+        "existing_prs_preserved": true
+      },
+      "premerge_checks": [
+        {
+          "name": "Compare Linux and Windows normalized artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044634/job/153899280601"
+        },
+        {
+          "name": "${{ matrix.lane }} evidence",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044565/job/153877027338"
+        },
+        {
+          "name": "build (3.12)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044444/job/153877026011"
+        },
+        {
+          "name": "Dynamic version, wheel, and install smoke test",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044565/job/153877025655"
+        },
+        {
+          "name": "Python 3.14t observation",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044444/job/153877025612"
+        },
+        {
+          "name": "OTLP privacy and scientific oracle contracts",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044634/job/153877025569"
+        },
+        {
+          "name": "build (3.13)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044444/job/153877025400"
+        },
+        {
+          "name": "Ruff, BasedPyright, ty, and logging contract",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044565/job/153877025386"
+        },
+        {
+          "name": "build (3.14)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044444/job/153877025353"
+        },
+        {
+          "name": "Normalized wheel and sdist digests (windows-2025)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044634/job/153877025157"
+        },
+        {
+          "name": "Normalized wheel and sdist digests (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044634/job/153877025084"
+        },
+        {
+          "name": "Confidence performance (windows-2025)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044634/job/153877025019"
+        },
+        {
+          "name": "quality-ratchets",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044444/job/153877024844"
+        },
+        {
+          "name": "evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044432/job/153877024748"
+        },
+        {
+          "name": "coverage-policy",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044450/job/153877024581"
+        },
+        {
+          "name": "community-standards",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044581/job/153877024544"
+        },
+        {
+          "name": "Confidence performance (ubuntu-24.04)",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49926044634/job/153877024487"
+        }
+      ],
+      "local_receipt_blob": "17a8d4af034feaf6a7437c9dd1df3ea492173e83",
+      "reviews": {
+        "independent_source_review": "migration_audit accepted exact875faec8",
+        "formal_reviews": 0,
+        "open_inline_threads": 0
+      },
+      "branch": {
+        "protected": false,
+        "rulesets": [],
+        "mergeable_state": "clean"
+      },
+      "receiving_main_ci": {
+        "status": "pending",
+        "initial_checks": [
+          {
+            "name": "${{ matrix.lane }} evidence",
+            "status": "completed",
+            "conclusion": "skipped",
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884784/job/153911121105"
+          },
+          {
+            "name": "Python 3.14t observation",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120976"
+          },
+          {
+            "name": "Confidence performance (windows-2025)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120895"
+          },
+          {
+            "name": "build (3.14)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120817"
+          },
+          {
+            "name": "Confidence performance (ubuntu-24.04)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120816"
+          },
+          {
+            "name": "quality-ratchets",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120798"
+          },
+          {
+            "name": "build (3.13)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120760"
+          },
+          {
+            "name": "Normalized wheel and sdist digests (ubuntu-24.04)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120683"
+          },
+          {
+            "name": "Normalized wheel and sdist digests (windows-2025)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120583"
+          },
+          {
+            "name": "build (3.12)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120294"
+          },
+          {
+            "name": "OTLP privacy and scientific oracle contracts",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120186"
+          },
+          {
+            "name": "release-please",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884879/job/153911119762"
+          },
+          {
+            "name": "Dynamic version, wheel, and install smoke test",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884784/job/153911119687"
+          },
+          {
+            "name": "coverage-policy",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884760/job/153911119123"
+          },
+          {
+            "name": "community-standards",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884780/job/153911119116"
+          },
+          {
+            "name": "Ruff, BasedPyright, ty, and logging contract",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884784/job/153911119018"
+          }
+        ],
+        "latest_checks": [
+          {
+            "name": "${{ matrix.lane }} evidence",
+            "status": "completed",
+            "conclusion": "skipped",
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884784/job/153911121105"
+          },
+          {
+            "name": "Python 3.14t observation",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120976"
+          },
+          {
+            "name": "Confidence performance (windows-2025)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120895"
+          },
+          {
+            "name": "build (3.14)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120817"
+          },
+          {
+            "name": "Confidence performance (ubuntu-24.04)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120816"
+          },
+          {
+            "name": "quality-ratchets",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120798"
+          },
+          {
+            "name": "build (3.13)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120760"
+          },
+          {
+            "name": "Normalized wheel and sdist digests (ubuntu-24.04)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120683"
+          },
+          {
+            "name": "Normalized wheel and sdist digests (windows-2025)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120583"
+          },
+          {
+            "name": "build (3.12)",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884774/job/153911120294"
+          },
+          {
+            "name": "OTLP privacy and scientific oracle contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884776/job/153911120186"
+          },
+          {
+            "name": "release-please",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884879/job/153911119762"
+          },
+          {
+            "name": "Dynamic version, wheel, and install smoke test",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884784/job/153911119687"
+          },
+          {
+            "name": "coverage-policy",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884760/job/153911119123"
+          },
+          {
+            "name": "community-standards",
+            "status": "queued",
+            "conclusion": null,
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884780/job/153911119116"
+          },
+          {
+            "name": "Ruff, BasedPyright, ty, and logging contract",
+            "status": "completed",
+            "conclusion": "success",
+            "url": "https://github.com/edithatogo/vop_poc_nz/actions/runs/49935884784/job/153911119018"
+          }
+        ],
+        "latest_observed_counts": {
+          "success": 2,
+          "queued": 13,
+          "skipped": 1
+        }
+      },
+      "provider": {
+        "first_postmerge_read_at": "2026-12-16T23:53:12Z",
+        "open_renovate_issues": 0,
+        "dashboard_pending": false,
+        "default_branch_extraction_not_yet_observed": false,
+        "retirement_not_performed": true,
+        "first_postmerge_read": {
+          "read_at": "2026-12-16T23:53:12Z",
+          "open_renovate_issues": 0
+        },
+        "first_hosted_dashboard": {
+          "number": 104,
+          "url": "https://github.com/edithatogo/vop_poc_nz/issues/104",
+          "updated_at": "2026-12-16T23:55:13Z",
+          "managers": [
+            "github-actions",
+            "pep621",
+            "pixi",
+            "pre-commit",
+            "setup-cfg"
+          ],
+          "detected_external_precommit_hooks": [
+            "astral-sh/ruff-pre-commit",
+            "pre-commit/mirrors-mypy",
+            "RobertCraigie/pyright-python"
+          ]
+        },
+        "update_prs_created": [
+          98,
+          99,
+          100,
+          101,
+          102,
+          103
+        ],
+        "update_prs_received_in_this_task": [],
+        "coverage_accepted": false,
+        "approval_boxes_unchanged": true,
+        "warning_history": [
+          {
+            "datasource": "pypi",
+            "package": "psutil",
+            "path": "pyproject.toml",
+            "result": "no-result"
+          }
+        ],
+        "manual_run_request": {
+          "requested_at": "2026-12-17T00:14:40Z",
+          "issue_number": 104,
+          "only_manual_job_checkbox_changed": true,
+          "other_approval_boxes_preserved": true,
+          "completed_dashboard_updated_at": "2026-12-17T00:17:26Z",
+          "manual_checkbox_reset": true
+        },
+        "latest_dashboard": {
+          "number": 104,
+          "url": "https://github.com/edithatogo/vop_poc_nz/issues/104",
+          "updated_at": "2026-12-17T00:17:26Z",
+          "lookup_warnings": [],
+          "managers": [
+            "github-actions",
+            "pep621",
+            "pixi",
+            "pre-commit",
+            "setup-cfg"
+          ]
+        },
+        "remaining_acceptance": [
+          "Reconcile complete active dependency surface",
+          "Receive actual qualified update proposals",
+          "Complete receiving-main CI and existing Dependabot PR dispositions before retirement"
+        ]
+      },
+      "supersedes_receipt_blob": "42bd778d2b624e861ad05344ae912d00375eb82e"
+    },
+    "nsw": {
+      "repository": "edithatogo/nsw-organ-donation-sources",
+      "pull_request": 1,
+      "tested_head": "b2e7539d0b03e4cf2738d5e34248369997232391",
+      "receiving_commit": "831ac798b79afed84e1b6e41e3b0da02375b3da2",
+      "receiving_tree": "74ae0ab4e4b91386a53885f9781d95b022812274",
+      "trees_identical": true,
+      "merged_at": "2026-12-17T00:07:11Z",
+      "checks": [
+        {
+          "id": 153912053118,
+          "name": "privacy-and-secrets",
+          "node_id": "CR_kwDOTr0trc8AAAAj1d-Nfg",
+          "head_sha": "b2e7539d0b03e4cf2738d5e34248369997232391",
+          "external_id": "900ea758-6000-5494-b4c4-b32e006b00ad",
+          "url": "https://api.github.com/repos/edithatogo/nsw-organ-donation-sources/check-runs/153912053118",
+          "html_url": "https://github.com/edithatogo/nsw-organ-donation-sources/actions/runs/49936153971/job/153912053118",
+          "details_url": "https://github.com/edithatogo/nsw-organ-donation-sources/actions/runs/49936153971/job/153912053118",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-17T00:01:51Z",
+          "completed_at": "2026-12-17T00:02:16Z",
+          "output": {
+            "title": null,
+            "summary": null,
+            "text": null,
+            "annotations_count": 0,
+            "annotations_url": "https://api.github.com/repos/edithatogo/nsw-organ-donation-sources/check-runs/153912053118/annotations"
+          },
+          "check_suite": {
+            "id": 134976500450
+          },
+          "app": {
+            "id": 15368,
+            "client_id": "Iv1.05c79e9ad1f6bdfa",
+            "slug": "github-actions",
+            "node_id": "MDM6QXBwMTUzNjg=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Actions",
+            "description": "Automate your workflow from idea to production",
+            "external_url": "https://help.github.com/en/actions",
+            "html_url": "https://github.com/apps/github-actions",
+            "created_at": "2018-07-30T09:30:17Z",
+            "updated_at": "2026-06-18T16:17:48Z",
+            "permissions": {
+              "actions": "write",
+              "administration": "read",
+              "artifact_metadata": "write",
+              "attestations": "write",
+              "checks": "write",
+              "code_quality": "write",
+              "contents": "write",
+              "copilot_requests": "write",
+              "deployments": "write",
+              "discussions": "write",
+              "drives": "write",
+              "issues": "write",
+              "merge_queues": "write",
+              "metadata": "read",
+              "models": "read",
+              "packages": "write",
+              "pages": "write",
+              "pull_requests": "write",
+              "repository_hooks": "write",
+              "repository_projects": "write",
+              "security_events": "write",
+              "statuses": "write",
+              "vulnerability_alerts": "read"
+            },
+            "events": [
+              "branch_protection_rule",
+              "check_run",
+              "check_suite",
+              "create",
+              "delete",
+              "deployment",
+              "deployment_status",
+              "discussion",
+              "discussion_comment",
+              "fork",
+              "gollum",
+              "issues",
+              "issue_comment",
+              "label",
+              "merge_group",
+              "milestone",
+              "page_build",
+              "public",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "push",
+              "registry_package",
+              "release",
+              "repository",
+              "repository_dispatch",
+              "status",
+              "watch",
+              "workflow_dispatch",
+              "workflow_run"
+            ]
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/nsw-organ-donation-sources/pulls/1",
+              "id": 4398154305,
+              "number": 1,
+              "head": {
+                "ref": "renovate/configure",
+                "sha": "b2e7539d0b03e4cf2738d5e34248369997232391",
+                "repo": {
+                  "id": 1321020845,
+                  "url": "https://api.github.com/repos/edithatogo/nsw-organ-donation-sources",
+                  "name": "nsw-organ-donation-sources"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "fdc01f931b60b30873ff021d0bef05a432021217",
+                "repo": {
+                  "id": 1321020845,
+                  "url": "https://api.github.com/repos/edithatogo/nsw-organ-donation-sources",
+                  "name": "nsw-organ-donation-sources"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "scope": "Canonical configuration only; native privacy passed. No package, hook or Dependabot manifest in the inspected complete tree. Hosted first dashboard/extraction not yet observed; not an accepted estate migration."
+    },
+    "riopa815": {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 815,
+      "tested_head": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+      "receiving_commit": "bd7225d14c64d041e8f18d6499738f7d5aa87aea",
+      "receiving_tree": "2f2d91302e95943bb757e06d381bd7d9d0b8545b",
+      "trees_identical": true,
+      "checks": [
+        {
+          "id": 153916178702,
+          "name": "CodeQL",
+          "node_id": "CR_kwDOTkzVkc8AAAAj1h6BDg",
+          "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+          "external_id": "",
+          "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153916178702",
+          "html_url": "https://github.com/edithatogo/riopa-infrastructure/runs/153916178702",
+          "details_url": "https://github.com/edithatogo/riopa-infrastructure/runs/153916178702",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-17T00:02:08Z",
+          "completed_at": "2026-12-17T00:02:11Z",
+          "output": {
+            "title": "No new alerts in code changed by this pull request",
+            "summary": "[View all branch alerts](/edithatogo/riopa-infrastructure/security/code-scanning?query=pr%3A815+tool%3ACodeQL+is%3Aopen).",
+            "text": null,
+            "annotations_count": 0,
+            "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153916178702/annotations"
+          },
+          "check_suite": {
+            "id": 134979668257
+          },
+          "app": {
+            "id": 57789,
+            "client_id": "Iv1.4643383dd86f00de",
+            "slug": "github-advanced-security",
+            "node_id": "MDM6QXBwNTc3ODk=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Advanced Security",
+            "description": "",
+            "external_url": "https://github.com/features/security",
+            "html_url": "https://github.com/apps/github-advanced-security",
+            "created_at": "2020-03-17T21:25:09Z",
+            "updated_at": "2026-09-14T08:13:48Z",
+            "permissions": {
+              "actions": "read",
+              "checks": "write",
+              "contents": "read",
+              "copilot_requests": "write",
+              "metadata": "read",
+              "pull_requests": "read"
+            },
+            "events": []
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+              "id": 5875966359,
+              "number": 815,
+              "head": {
+                "ref": "renovate/lock-file-maintenance",
+                "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 153884572197,
+          "name": "Dependency change review",
+          "node_id": "CR_kwDOTkzVkc8AAAAj1Dw6JQ",
+          "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+          "external_id": "7a479733-43a5-5a8c-a7b1-d5f97feddeb9",
+          "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572197",
+          "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572197",
+          "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572197",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-17T00:08:08Z",
+          "completed_at": "2026-12-17T00:08:14Z",
+          "output": {
+            "title": null,
+            "summary": null,
+            "text": null,
+            "annotations_count": 2,
+            "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572197/annotations"
+          },
+          "check_suite": {
+            "id": 134956120303
+          },
+          "app": {
+            "id": 15368,
+            "client_id": "Iv1.05c79e9ad1f6bdfa",
+            "slug": "github-actions",
+            "node_id": "MDM6QXBwMTUzNjg=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Actions",
+            "description": "Automate your workflow from idea to production",
+            "external_url": "https://help.github.com/en/actions",
+            "html_url": "https://github.com/apps/github-actions",
+            "created_at": "2018-07-30T09:30:17Z",
+            "updated_at": "2026-06-18T16:17:48Z",
+            "permissions": {
+              "actions": "write",
+              "administration": "read",
+              "artifact_metadata": "write",
+              "attestations": "write",
+              "checks": "write",
+              "code_quality": "write",
+              "contents": "write",
+              "copilot_requests": "write",
+              "deployments": "write",
+              "discussions": "write",
+              "drives": "write",
+              "issues": "write",
+              "merge_queues": "write",
+              "metadata": "read",
+              "models": "read",
+              "packages": "write",
+              "pages": "write",
+              "pull_requests": "write",
+              "repository_hooks": "write",
+              "repository_projects": "write",
+              "security_events": "write",
+              "statuses": "write",
+              "vulnerability_alerts": "read"
+            },
+            "events": [
+              "branch_protection_rule",
+              "check_run",
+              "check_suite",
+              "create",
+              "delete",
+              "deployment",
+              "deployment_status",
+              "discussion",
+              "discussion_comment",
+              "fork",
+              "gollum",
+              "issues",
+              "issue_comment",
+              "label",
+              "merge_group",
+              "milestone",
+              "page_build",
+              "public",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "push",
+              "registry_package",
+              "release",
+              "repository",
+              "repository_dispatch",
+              "status",
+              "watch",
+              "workflow_dispatch",
+              "workflow_run"
+            ]
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+              "id": 5875966359,
+              "number": 815,
+              "head": {
+                "ref": "renovate/lock-file-maintenance",
+                "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 153884572174,
+          "name": "Tests on Python 3.14",
+          "node_id": "CR_kwDOTkzVkc8AAAAj1Dw6Dg",
+          "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+          "external_id": "eaf04c77-d104-5bd9-b14a-65b9acce4fb0",
+          "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572174",
+          "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572174",
+          "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572174",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-17T00:06:16Z",
+          "completed_at": "2026-12-17T00:07:34Z",
+          "output": {
+            "title": null,
+            "summary": null,
+            "text": null,
+            "annotations_count": 0,
+            "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572174/annotations"
+          },
+          "check_suite": {
+            "id": 134956120303
+          },
+          "app": {
+            "id": 15368,
+            "client_id": "Iv1.05c79e9ad1f6bdfa",
+            "slug": "github-actions",
+            "node_id": "MDM6QXBwMTUzNjg=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Actions",
+            "description": "Automate your workflow from idea to production",
+            "external_url": "https://help.github.com/en/actions",
+            "html_url": "https://github.com/apps/github-actions",
+            "created_at": "2018-07-30T09:30:17Z",
+            "updated_at": "2026-06-18T16:17:48Z",
+            "permissions": {
+              "actions": "write",
+              "administration": "read",
+              "artifact_metadata": "write",
+              "attestations": "write",
+              "checks": "write",
+              "code_quality": "write",
+              "contents": "write",
+              "copilot_requests": "write",
+              "deployments": "write",
+              "discussions": "write",
+              "drives": "write",
+              "issues": "write",
+              "merge_queues": "write",
+              "metadata": "read",
+              "models": "read",
+              "packages": "write",
+              "pages": "write",
+              "pull_requests": "write",
+              "repository_hooks": "write",
+              "repository_projects": "write",
+              "security_events": "write",
+              "statuses": "write",
+              "vulnerability_alerts": "read"
+            },
+            "events": [
+              "branch_protection_rule",
+              "check_run",
+              "check_suite",
+              "create",
+              "delete",
+              "deployment",
+              "deployment_status",
+              "discussion",
+              "discussion_comment",
+              "fork",
+              "gollum",
+              "issues",
+              "issue_comment",
+              "label",
+              "merge_group",
+              "milestone",
+              "page_build",
+              "public",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "push",
+              "registry_package",
+              "release",
+              "repository",
+              "repository_dispatch",
+              "status",
+              "watch",
+              "workflow_dispatch",
+              "workflow_run"
+            ]
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+              "id": 5875966359,
+              "number": 815,
+              "head": {
+                "ref": "renovate/lock-file-maintenance",
+                "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 153884571912,
+          "name": "privacy-and-secrets",
+          "node_id": "CR_kwDOTkzVkc8AAAAj1Dw5CA",
+          "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+          "external_id": "21ca2a53-da5a-5d9d-bf54-e7228aabe349",
+          "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571912",
+          "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226300/job/153884571912",
+          "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226300/job/153884571912",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-16T23:28:11Z",
+          "completed_at": "2026-12-16T23:28:40Z",
+          "output": {
+            "title": null,
+            "summary": null,
+            "text": null,
+            "annotations_count": 0,
+            "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571912/annotations"
+          },
+          "check_suite": {
+            "id": 134956120354
+          },
+          "app": {
+            "id": 15368,
+            "client_id": "Iv1.05c79e9ad1f6bdfa",
+            "slug": "github-actions",
+            "node_id": "MDM6QXBwMTUzNjg=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Actions",
+            "description": "Automate your workflow from idea to production",
+            "external_url": "https://help.github.com/en/actions",
+            "html_url": "https://github.com/apps/github-actions",
+            "created_at": "2018-07-30T09:30:17Z",
+            "updated_at": "2026-06-18T16:17:48Z",
+            "permissions": {
+              "actions": "write",
+              "administration": "read",
+              "artifact_metadata": "write",
+              "attestations": "write",
+              "checks": "write",
+              "code_quality": "write",
+              "contents": "write",
+              "copilot_requests": "write",
+              "deployments": "write",
+              "discussions": "write",
+              "drives": "write",
+              "issues": "write",
+              "merge_queues": "write",
+              "metadata": "read",
+              "models": "read",
+              "packages": "write",
+              "pages": "write",
+              "pull_requests": "write",
+              "repository_hooks": "write",
+              "repository_projects": "write",
+              "security_events": "write",
+              "statuses": "write",
+              "vulnerability_alerts": "read"
+            },
+            "events": [
+              "branch_protection_rule",
+              "check_run",
+              "check_suite",
+              "create",
+              "delete",
+              "deployment",
+              "deployment_status",
+              "discussion",
+              "discussion_comment",
+              "fork",
+              "gollum",
+              "issues",
+              "issue_comment",
+              "label",
+              "merge_group",
+              "milestone",
+              "page_build",
+              "public",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "push",
+              "registry_package",
+              "release",
+              "repository",
+              "repository_dispatch",
+              "status",
+              "watch",
+              "workflow_dispatch",
+              "workflow_run"
+            ]
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+              "id": 5875966359,
+              "number": 815,
+              "head": {
+                "ref": "renovate/lock-file-maintenance",
+                "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 153884571575,
+          "name": "Quality, contracts, and packaging",
+          "node_id": "CR_kwDOTkzVkc8AAAAj1Dw3tw",
+          "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+          "external_id": "636beade-80d4-52cc-9401-72d1bf13fef3",
+          "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571575",
+          "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884571575",
+          "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884571575",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-17T00:05:41Z",
+          "completed_at": "2026-12-17T00:06:08Z",
+          "output": {
+            "title": null,
+            "summary": null,
+            "text": null,
+            "annotations_count": 0,
+            "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571575/annotations"
+          },
+          "check_suite": {
+            "id": 134956120303
+          },
+          "app": {
+            "id": 15368,
+            "client_id": "Iv1.05c79e9ad1f6bdfa",
+            "slug": "github-actions",
+            "node_id": "MDM6QXBwMTUzNjg=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Actions",
+            "description": "Automate your workflow from idea to production",
+            "external_url": "https://help.github.com/en/actions",
+            "html_url": "https://github.com/apps/github-actions",
+            "created_at": "2018-07-30T09:30:17Z",
+            "updated_at": "2026-06-18T16:17:48Z",
+            "permissions": {
+              "actions": "write",
+              "administration": "read",
+              "artifact_metadata": "write",
+              "attestations": "write",
+              "checks": "write",
+              "code_quality": "write",
+              "contents": "write",
+              "copilot_requests": "write",
+              "deployments": "write",
+              "discussions": "write",
+              "drives": "write",
+              "issues": "write",
+              "merge_queues": "write",
+              "metadata": "read",
+              "models": "read",
+              "packages": "write",
+              "pages": "write",
+              "pull_requests": "write",
+              "repository_hooks": "write",
+              "repository_projects": "write",
+              "security_events": "write",
+              "statuses": "write",
+              "vulnerability_alerts": "read"
+            },
+            "events": [
+              "branch_protection_rule",
+              "check_run",
+              "check_suite",
+              "create",
+              "delete",
+              "deployment",
+              "deployment_status",
+              "discussion",
+              "discussion_comment",
+              "fork",
+              "gollum",
+              "issues",
+              "issue_comment",
+              "label",
+              "merge_group",
+              "milestone",
+              "page_build",
+              "public",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "push",
+              "registry_package",
+              "release",
+              "repository",
+              "repository_dispatch",
+              "status",
+              "watch",
+              "workflow_dispatch",
+              "workflow_run"
+            ]
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+              "id": 5875966359,
+              "number": 815,
+              "head": {
+                "ref": "renovate/lock-file-maintenance",
+                "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": 153884570535,
+          "name": "Analyze Python",
+          "node_id": "CR_kwDOTkzVkc8AAAAj1Dwzpw",
+          "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+          "external_id": "d0f91cc9-af86-52bb-aea3-89229cfe607f",
+          "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884570535",
+          "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226066/job/153884570535",
+          "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226066/job/153884570535",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-17T00:00:59Z",
+          "completed_at": "2026-12-17T00:02:17Z",
+          "output": {
+            "title": null,
+            "summary": null,
+            "text": null,
+            "annotations_count": 0,
+            "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884570535/annotations"
+          },
+          "check_suite": {
+            "id": 134956119913
+          },
+          "app": {
+            "id": 15368,
+            "client_id": "Iv1.05c79e9ad1f6bdfa",
+            "slug": "github-actions",
+            "node_id": "MDM6QXBwMTUzNjg=",
+            "owner": {
+              "login": "github",
+              "id": 9919,
+              "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+              "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+              "gravatar_id": "",
+              "url": "https://api.github.com/users/github",
+              "html_url": "https://github.com/github",
+              "followers_url": "https://api.github.com/users/github/followers",
+              "following_url": "https://api.github.com/users/github/following{/other_user}",
+              "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+              "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+              "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+              "organizations_url": "https://api.github.com/users/github/orgs",
+              "repos_url": "https://api.github.com/users/github/repos",
+              "events_url": "https://api.github.com/users/github/events{/privacy}",
+              "received_events_url": "https://api.github.com/users/github/received_events",
+              "type": "Organization",
+              "user_view_type": "public",
+              "site_admin": false
+            },
+            "name": "GitHub Actions",
+            "description": "Automate your workflow from idea to production",
+            "external_url": "https://help.github.com/en/actions",
+            "html_url": "https://github.com/apps/github-actions",
+            "created_at": "2018-07-30T09:30:17Z",
+            "updated_at": "2026-06-18T16:17:48Z",
+            "permissions": {
+              "actions": "write",
+              "administration": "read",
+              "artifact_metadata": "write",
+              "attestations": "write",
+              "checks": "write",
+              "code_quality": "write",
+              "contents": "write",
+              "copilot_requests": "write",
+              "deployments": "write",
+              "discussions": "write",
+              "drives": "write",
+              "issues": "write",
+              "merge_queues": "write",
+              "metadata": "read",
+              "models": "read",
+              "packages": "write",
+              "pages": "write",
+              "pull_requests": "write",
+              "repository_hooks": "write",
+              "repository_projects": "write",
+              "security_events": "write",
+              "statuses": "write",
+              "vulnerability_alerts": "read"
+            },
+            "events": [
+              "branch_protection_rule",
+              "check_run",
+              "check_suite",
+              "create",
+              "delete",
+              "deployment",
+              "deployment_status",
+              "discussion",
+              "discussion_comment",
+              "fork",
+              "gollum",
+              "issues",
+              "issue_comment",
+              "label",
+              "merge_group",
+              "milestone",
+              "page_build",
+              "public",
+              "pull_request",
+              "pull_request_review",
+              "pull_request_review_comment",
+              "push",
+              "registry_package",
+              "release",
+              "repository",
+              "repository_dispatch",
+              "status",
+              "watch",
+              "workflow_dispatch",
+              "workflow_run"
+            ]
+          },
+          "pull_requests": [
+            {
+              "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+              "id": 5875966359,
+              "number": 815,
+              "head": {
+                "ref": "renovate/lock-file-maintenance",
+                "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              },
+              "base": {
+                "ref": "main",
+                "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                "repo": {
+                  "id": 1313658257,
+                  "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                  "name": "riopa-infrastructure"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "scope": "Cargo.lock routine maintenance received after all six exact-head native checks. Dependabot retained; UV update and remaining replacement/PR disposition acceptance separate."
+    },
+    "riopa816": {
+      "repository": "edithatogo/riopa-infrastructure",
+      "pull_request": 816,
+      "head": "26f68aaca9e1efc839826d04f30138aaec500805",
+      "tree": "4be15706ca4672f5ae7382384e2928a448644a97",
+      "parents": [
+        "e5fcad2b6a314588275315c3261eca8308cbbb72",
+        "6e456d389ce8bb1852f3282e7783a2c5daaab3d5"
+      ],
+      "failures_repaired": [
+        "Ruff 0.17.7 Python-fence formatting",
+        "WP007 reproducible Parquet bytes changed by PyArrow 26.0.1 and PyProj 3.8 metadata"
+      ],
+      "repair": "Preserve qualified PyArrow23.0.1 and PyProj3.7.2 explicitly; exact old lock entries and hashes retained. Other proposed new resolutions unchanged; documentation example AST unchanged.",
+      "local_validation": [
+        "uv0.11.16 lock --check --offline:127 packages pass",
+        "Focused WP007 byte and semantic reproduction passes with new DuckDB2.0.1/Numpy2.5.5/Shapely2.2 and qualified Arrow/PyProj",
+        "13 spatial/WCC tests pass",
+        "Ruff0.17.7 lint and776 format files pass",
+        "MyPy2.5:62 source files pass",
+        "Tracked-secret and diff checks pass",
+        "Independent exact-source review passes"
+      ],
+      "limitations": [
+        "Not a complete local new-lock environment; full fresh hosted suite still required",
+        "Initial unconstrained resolver exit137 retained",
+        "Pre-repair native2014 tests pass/1skip/90.70%coverage did not satisfy subsequent reproducibility gate"
+      ],
+      "receiving_status": "Fresh native checks pending at recorded observation; not received"
+    },
+    "ecosystem": {
+      "schema": 1,
+      "recorded_at_utc": "2026-12-17 00:22:23 UTC",
+      "repository": "edithatogo/ecosystem-docs",
+      "prerequisite": {
+        "pull_request": 11,
+        "candidate": "5e16160af532038cf1e65fc02b6685b1785fc0e4",
+        "receiving_commit": "b6810f44b7a1cf17c1f00d0841b4843f35079ef5",
+        "merged_at_utc": "2026-12-17T00:19:28Z",
+        "candidate_and_receiving_tree": "aca0fa183cd661e51a6b8ff4fe4ceb3137015a24",
+        "source_review_receipt": "https://api.github.com/repos/edithatogo/ecosystem-docs/git/blobs/28d5e84473d4b8af1c9ae65cbbd9bf0ef8bd0069",
+        "native_checks": {
+          "build": "success:153855254399",
+          "privacy": "success:153855259766",
+          "deploy": "skipped:153858713203; main-only condition"
+        }
+      },
+      "onboarding": {
+        "pull_request": 5,
+        "candidate": "0afcd8356995ab7a5ca21a2e0d99caf18d99ecea",
+        "tree": "ef2be7a218b0f58be2d00be225163c7c009188fb",
+        "parents": [
+          "dcef9fd203640b7bed83a54b61ad4bdc100e3298",
+          "b6810f44b7a1cf17c1f00d0841b4843f35079ef5"
+        ],
+        "diff_from_received_main": [
+          {
+            "path": "renovate.json",
+            "sha": "7cebb71a03d415479030eca081dcb81d2a9174d3"
+          }
+        ],
+        "validation": "Strict Renovate44.166.0 passes; optional RE2 fallback warning retained; whitespace passes",
+        "publication": "Normal expected-head, non-force update of original renovate/configure branch",
+        "receiving": "pending exact-head native build and privacy checks",
+        "provider": "Hosted extraction and dependency-update qualification not yet observed"
+      },
+      "limits": [
+        "No browser visual review was possible; this is explicitly recorded for prerequisite11.",
+        "Production deployment and read-only observer operation remain separate.",
+        "No repository retirement or complete estate acceptance."
+      ]
+    },
+    "homebrew": {
+      "repo": "edithatogo/homebrew-osf",
+      "pr": 3,
+      "branch": "renovate/configure",
+      "old_head": "f18bb0d67b354e2a9a66d707d45d47893b556cef",
+      "base": "8e020427cf139584c5b92b8aa967c7af0802d15d",
+      "base_branch": "main",
+      "head": "726bc1e407d93dc90397a8677ae575d54972d452",
+      "tree": "b12ab921813b021be13b9a916367c270733612e0",
+      "files": [
+        {
+          "path": "renovate.json",
+          "sha": "7cebb71a03d415479030eca081dcb81d2a9174d3"
+        }
+      ],
+      "published": true,
+      "independent_source_review": "pass at exact head; native/local holds remain",
+      "checks": [
+        {
+          "name": "privacy-and-secrets",
+          "id": 153924998062,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/homebrew-osf/actions/runs/49939925138/job/153924998062"
+        },
+        {
+          "name": ".github/dependabot.yml",
+          "id": 153924988514,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/homebrew-osf/runs/153924988514"
+        }
+      ],
+      "validation": {
+        "formula": "unchanged from main",
+        "dependabot": "retained",
+        "native_privacy": "pass",
+        "formula_blob": "33d76949eee8fe6fc37b3df7dc3fbca44ba69838",
+        "dependabot_blob": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+        "renovate_blob": "7cebb71a03d415479030eca081dcb81d2a9174d3"
+      },
+      "state": "received",
+      "receiving_sha": "0dcde574b8f14091323c2cad3d2270fd582a577c",
+      "merged_at": "2026-12-17T00:23:28Z",
+      "merged_by": "edithatogo",
+      "receiving_tree": "b12ab921813b021be13b9a916367c270733612e0",
+      "receiving_tree_equals_tested": true,
+      "default_branch_verified": true,
+      "scope_limit": "Onboarding only; provider dependency extraction, actual qualified dependency update and PR disposition remain prerequisites to retiring Dependabot."
+    },
+    "additional_published_candidates": [
+      {
+        "repository": "edithatogo/ee_trd",
+        "pull_request": 4,
+        "head": "40719780f196186992c89a32f5e1b4ad94162297",
+        "tree": "ddee6577c4dcca666b4036c63f189db375d4f33d",
+        "scope": "Canonical preset, pre-commit opt-in, manual proposals, explicit archive exclusion. Same dependency/scientific manifests.",
+        "validation": "Strict44 validator and 650-path exclusion test pass; independent source review passes. Native checks pending; draft."
+      },
+      {
+        "repository": "edithatogo/unisa-tbi",
+        "pull_request": 4,
+        "head": "fc2c75aa376cd447915c9b4251cbe03914e78bfd",
+        "tree": "afd379e76dac345c428aceb5e68a748ad6ea468b",
+        "scope": "Canonical preset, pre-commit and manual proposals; repair sole invalid trailing dot in Flask-WTF>=0.14. to >=0.14. All15 other declarations unchanged.",
+        "validation": "16 declarations parse; strict44 validator and independent source review pass. No full install or unavailable study-data test claim; fresh native privacy pending; draft."
+      }
+    ],
+    "external_receiving_observation": {
+      "repository": "edithatogo/rac-conformance",
+      "pull_request": 194,
+      "receiving_commit": "02403f5be0e8f43c3a731bdcfbfa0d23dbbfa328",
+      "scope": "Received separately by edithatogo; excluded from this task's19 receiving count. Onboarding190 refreshed on that actual base."
+    },
+    "f01": {
+      "run_id": 49895769882,
+      "attempt": 2,
+      "reconcile_job": 153910305716,
+      "observation_at_utc": "2026-12-17 00:39:38 UTC",
+      "source_receipt_expired_at": "2026-12-16T21:27:00Z",
+      "acceptance": "Successful declared-scope collection and aggregate artifact are verified. Publication, independent provenance verification and lifecycle acceptance remain separate; source snapshot is not certification.",
+      "reconcile_job_status": "completed",
+      "reconcile_job_conclusion": "success",
+      "validate_policy_job_status": "completed",
+      "validate_policy_job_conclusion": "success",
+      "publish_aggregate_job": 153936562415,
+      "publish_aggregate_job_status": "queued",
+      "workflow_status": "queued",
+      "workflow_conclusion": null,
+      "workflow_observation_at_utc": "2026-12-17T00:41:18Z",
+      "artifact_id": 17065903075,
+      "artifact_name": "estate-evidence-49895769882-2",
+      "artifact_sha256": "c947ffa0486d2ae335d0c94cfea48be983f0337018756e6d7046262e0e6d7a1a",
+      "artifact_bytes_verified": true,
+      "member_checksums_verified": true,
+      "aggregate": {
+        "assurance": "not_certified",
+        "baselines": [
+          {
+            "compliance_trend_comparable": false,
+            "count": 163,
+            "expected_historical_count": 163,
+            "observed_at": "2026-07-31T22:07:24.790733+00:00",
+            "scope": "legacy_active_nonfork",
+            "source_sha256": "b16194028c8e15bb073eac091687b3f3297eb3b56b98bc66101f3e7fcde9751f"
+          },
+          {
+            "compliance_trend_comparable": false,
+            "count": 303,
+            "expected_historical_count": 303,
+            "observed_at": "2026-11-10T08:09:07+00:00",
+            "scope": "privacy_all_owned",
+            "source_sha256": "a89ec2670f853e2ccaba6c36dc9eb6bcfb483bb9b01a282b01fd6ed32952198c"
+          }
+        ],
+        "controls": {
+          "current_ci": {
+            "fail": 138,
+            "not_applicable": 29,
+            "pass": 53,
+            "stale": 17,
+            "unknown": 46
+          },
+          "enforcement": {
+            "fail": 0,
+            "not_applicable": 0,
+            "pass": 0,
+            "stale": 0,
+            "unknown": 283
+          },
+          "exceptions": {
+            "fail": 0,
+            "not_applicable": 0,
+            "pass": 182,
+            "stale": 0,
+            "unknown": 101
+          },
+          "protection": {
+            "fail": 202,
+            "not_applicable": 0,
+            "pass": 52,
+            "stale": 0,
+            "unknown": 29
+          },
+          "schedule_history": {
+            "fail": 147,
+            "not_applicable": 32,
+            "pass": 21,
+            "stale": 1,
+            "unknown": 82
+          }
+        },
+        "counts": {
+          "active_including_forks": 254,
+          "archived": 29,
+          "disabled": 0,
+          "empty_observed": 0,
+          "forks": 61,
+          "legacy_eligible": 193,
+          "observed_owned": 283,
+          "private": 116
+        },
+        "discovery_source": "installation_accessible_owned",
+        "drift_key": "03aeecbacc9557e320e5e135702ee6ef8c63021a80717976a079c2616a95fd04",
+        "evidence_sha256": "fd530564394c15ff786f94da5972df2126814e8e913e1654ae4f20bac5f809ae",
+        "expires_at": "2026-12-17T00:41:00+00:00",
+        "generated_at": "2026-12-17T00:33:49.157012+00:00",
+        "input_hashes": {
+          "collector": "46ff156ec1b4ca6ab5f728b3c58fec929f3d443ae2aea524c5d80ddea2e9a1dd",
+          "private_schema": "0ed1d113d9f83b3941122886f000324325c0becbce9495a228804148451e910b",
+          "public_schema": "58c4ea553f619e85458034c9ff45902e1f072f7650b109a3bae8e4e288fceaf5",
+          "registry": "c50c12633dde208cb6c68bf9ac363edf963a8d4b3923e9bf4cb5db15108bee98"
+        },
+        "inventory_complete_for_declared_scope": true,
+        "python_version": "3.15.3",
+        "reconciliation": {
+          "duplicate_registry_entries": 0,
+          "known_unavailable": 1,
+          "matched": 182,
+          "new_since_privacy_baseline": 21,
+          "renamed": 0,
+          "unregistered": 101
+        },
+        "schema_version": 1,
+        "scope": "credential_accessible_owned_including_forks_archived_disabled",
+        "source_repository": "edithatogo/repository-standards",
+        "source_run_id": 49895769882,
+        "source_sha": "6464bcf72b2af6f1dd012899fea166ada92e4079",
+        "unobservable_owned_total": null,
+        "visibility": "aggregate_only"
+      },
+      "receipt_freshness": "Expired at its own2026-12-17T00:41:00Z deadline; reading the artifact does not extend it.",
+      "producer_attestation": {
+        "status": "created_by_workflow",
+        "subject_digest": "sha256:6b48f68c62f2bb3ef6e57425fe886d404f57314028fd75342432c78a96c39a1a",
+        "url": "https://github.com/edithatogo/repository-standards/attestations/82571320",
+        "job": 153910305716,
+        "independently_verified": false,
+        "scope": "Producer log records public Sigstore signing. Separate independent verifier has not accepted the attestation."
+      }
+    },
+    "gfjd": {
+      "repository": "edithatogo/global-family-justice-data",
+      "pull_request": 271,
+      "unsigned_head": "dfd7b83e398de964bec1767f8aa592f3c00fb9f5",
+      "repaired_tree": "05076672df30250b0a988e82ac59ca7a7fbd9c49",
+      "scope": "Exact repaired three-file tree and normal signed-successor script independently reviewed and saved privately in Library; existing signed checkout required. Unsigned Contents/Git routes do not satisfy actual verified-signature ruleset; no gate weakened.",
+      "packet_sha256": "adeba5ea89ebccd1e210e6a5955a6d79dd87c5dc280c9b7d98db9124a696b1df",
+      "status": "User capability handoff requested; no signed successor or fresh receiving CI observed."
+    },
+    "canonical_hold": {
+      "repository": "edithatogo/process-mappings",
+      "pull_request": 6,
+      "scope": "Current standalone and parent RAC records explicitly defer independent hosted cutover and retain RAC as sole writable canonical source. No later approval found; no mutation made."
+    },
+    "remaining": [
+      "193 eligible repositories remain the dated denominator. This19-change cohort is not193 migrations; private identities remain out of public records.",
+      "VOP's successful first hosted run still omits relevant immutable Action pins; unversioned requirements and mypy additional dependencies require actual coverage, then individual update/Dependabot PR dispositions.",
+      "Riopa816 and other published onboarding candidates require their own exact-head local/native receiving conditions; queued jobs are not pass.",
+      "Notion4 has concrete Ruff/Black/MyPy and missing Node source/lock baseline failures; linear-history6 has TypeScript/ESLint baseline failures. No broad suppressions or fabricated scientific behavior.",
+      "NZ and microcosting historical Dependabot-removal chronology remains unproven; absence is not accepted retirement.",
+      "Template manual central privacy/paired-observer pin ownership and unverified separate GitHub security-update settings remain explicit.",
+      "F01 attempt2 collection and aggregate artifact are verified, but its own00:41Z expiry has elapsed; queued aggregate publication, independent attestation and lifecycle acceptance remain separate."
+    ]
+  },
+  "continuation_checkpoint_history": []
 }

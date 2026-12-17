@@ -146,3 +146,17 @@ three jobs (`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
 authenticated credential is live. Full-estate scope, independent attestation
 verification, `lifecycle_lineage_native_canary_verified` (`false`), and track
 archival remain open.
+
+## Renovate receiving continuation — 17 December 2026
+
+The earlier prerequisite-state bullets are preserved as dated history; this continuation records the subsequent acceptance.
+
+- [x] Verify and receive all five template retirements after actual update, manager, native and applicable visual qualification; record identical receiving trees and empty recorded PR lists.
+- [x] Receive Riopa Cargo update 815, NZ runner 198, NSW onboarding 1, Ecosystem prerequisite 11 and Homebrew onboarding 3 with exact receiving evidence.
+- [x] Publish reviewed Riopa #816 reproducibility/formatter repair and bounded EE_TRD/Unisa onboarding repairs; keep their receiving checks open.
+- [x] Preserve all 183 registry rows and non-Renovate fields while reconciling eight public Renovate objects against continuation receipts.
+- [ ] Qualify the new central source through the documented validation target and protected hosted gates.
+- [ ] Complete VOP coverage/PR dispositions and all remaining repository-specific execution, manager, chronology and retirement acceptance.
+- [ ] Obtain the exact GFJD signed successor through an existing authorized signing capability; retain the actual signature and native gates.
+- [ ] Complete the live F01 refresh, independent attestation and lifecycle acceptance without extending the expired receipt.
+- [ ] Close issue #2 only after eligible-estate acceptance, preserving unknown/private/canonical boundaries.

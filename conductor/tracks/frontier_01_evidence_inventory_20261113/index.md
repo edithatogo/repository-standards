@@ -104,3 +104,7 @@ This supersedes the earlier `estate_credential_unavailable` blocker (runs
 authenticated credential is live. Full-estate owned-repository scope, independent
 artifact attestation verification, `lifecycle_lineage_native_canary_verified`
 (`false`), and track completion/archival remain open.
+
+## Renovate continuation — 17 December 2026
+
+The [current rollout receipt](renovate-rollout-20261217.md) records 19 receiving changes and six ordered configuration retirements. Five templates now join Citeweft as individually verified replacements. The dated 193-eligible denominator, other migrations, private boundary and F01 acceptance remain open; onboarding and source prerequisites are not retirements.

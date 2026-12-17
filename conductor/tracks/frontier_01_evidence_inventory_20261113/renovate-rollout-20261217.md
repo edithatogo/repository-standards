@@ -1,5 +1,59 @@
 # Renovate scope and ordered retirement — 17 December 2026
 
+**Issue #2 remains open.** This continuation records **19 verified receiving changes** and **six ordered Dependabot retirements** in this task. The five templates now join Citeweft as repository-specific replacements. Onboarding and prerequisite receipts are counted separately from retirement; separately received work such as RAC #194 is excluded from this 19-change count.
+
+## Current continuation checkpoint
+
+| Repository / PR | Receiving commit | Bounded result |
+| --- | --- | --- |
+| [citeweft #43](https://github.com/edithatogo/citeweft/pull/43) | `2270a23f20c1674d33f8f51e2c611186f41ebab0` | ordered retirement |
+| [riopa-infrastructure #813](https://github.com/edithatogo/riopa-infrastructure/pull/813) | `94341ffb505d78151026ba8ae6c693d294d14971` | native ci prerequisite |
+| [riopa-infrastructure #814](https://github.com/edithatogo/riopa-infrastructure/pull/814) | `b3f119074450a6fc20031331c7eb66051cec9f52` | coverage prerequisite |
+| [template-solo-typst #15](https://github.com/edithatogo/template-solo-typst/pull/15) | `48a77d3406ce3ec52977e41ecac7fb2b367f73e3` | coverage prerequisite |
+| [template-solo-rust #17](https://github.com/edithatogo/template-solo-rust/pull/17) | `69ed858ef7f9be08fdf8940b170f24e212978167` | coverage prerequisite |
+| [arxiv-latex-template #13](https://github.com/edithatogo/arxiv-latex-template/pull/13) | `ab28475289e6da87bbb11e59e1e80fa57c47893b` | coverage prerequisite |
+| [template-solo-latex #12](https://github.com/edithatogo/template-solo-latex/pull/12) | `f1f9e9d0ddac0b01251cb23abd97f09b5889284c` | coverage prerequisite |
+| [template-solo-node #17](https://github.com/edithatogo/template-solo-node/pull/17) | `c0aff02c4df62abd9589d336e87859abe6032417` | coverage prerequisite |
+| [nztaxmicrosim #198](https://github.com/edithatogo/nztaxmicrosim/pull/198) | `360c903f90b0dc5e37ac4fa6914be4433bb58541` | native ci prerequisite |
+| [vop_poc_nz #77](https://github.com/edithatogo/vop_poc_nz/pull/77) | `6e9247f59ab486a9c499ea40f123bcee0a53f8b6` | onboarding |
+| [nsw-organ-donation-sources #1](https://github.com/edithatogo/nsw-organ-donation-sources/pull/1) | `831ac798b79afed84e1b6e41e3b0da02375b3da2` | onboarding |
+| [riopa-infrastructure #815](https://github.com/edithatogo/riopa-infrastructure/pull/815) | `bd7225d14c64d041e8f18d6499738f7d5aa87aea` | qualified dependency update |
+| [arxiv-latex-template #14](https://github.com/edithatogo/arxiv-latex-template/pull/14) | `f28b34801ed017cc8e2cc22fc05975a27fdd60ce` | ordered retirement |
+| [template-solo-latex #13](https://github.com/edithatogo/template-solo-latex/pull/13) | `a40d669375f93f486ac0ad31d7032b9192a846df` | ordered retirement |
+| [template-solo-rust #18](https://github.com/edithatogo/template-solo-rust/pull/18) | `6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed` | ordered retirement |
+| [template-solo-typst #16](https://github.com/edithatogo/template-solo-typst/pull/16) | `f976fd815d4b85ec08f2ba7018f606c41446125f` | ordered retirement |
+| [template-solo-node #18](https://github.com/edithatogo/template-solo-node/pull/18) | `d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad` | ordered retirement |
+| [ecosystem-docs #11](https://github.com/edithatogo/ecosystem-docs/pull/11) | `b6810f44b7a1cf17c1f00d0841b4843f35079ef5` | native ci prerequisite |
+| [homebrew-osf #3](https://github.com/edithatogo/homebrew-osf/pull/3) | `0dcde574b8f14091323c2cad3d2270fd582a577c` | onboarding |
+
+The [complete JSON receipt](renovate-rollout-20261217.json) retains the original eight-change source, all subsequent receiving evidence, candidate identities, native checks and explicit unknowns. The dated 283-owned/193-eligible census is unchanged. Private repository identities remain outside public artifacts.
+
+### Five template retirements
+
+Arxiv #14, LaTeX #13, Rust #18, Typst #16 and Node #18 each follow a real qualified Renovate update. Their 21 exact-head native checks passed; the three document artifacts were visually inspected with file digests recorded. Receiving trees match tested candidates, canonical configuration blobs remain unchanged, Dependabot files are absent and the recorded post-receiving PR lists are empty. The immutable [combined receipt](https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72) binds those observations.
+
+The supported automatic references and external hooks are covered in hosted extraction. Central privacy and paired-observer pins retain their existing explicit manual qualification route. This does not claim every pin updates automatically or that separate GitHub security-update settings were disabled. Arxiv/LaTeX observer startup failures remain operationally unaccepted; actual source-defined receiving gates passed without a settings exception.
+
+### Dependency and onboarding work still in progress
+
+Riopa #815 received the routine Cargo update after all six native checks. The first #816 UV candidate passed 2,014 tests but failed its subsequent WP007 byte-reproduction gate; Ruff also changed Python-fence formatting. The repair preserves the qualified PyArrow 23.0.1 and PyProj 3.7.2 serialization profile, keeps their exact prior lock entries, and leaves other proposed resolutions unchanged. Focused byte/semantic reproduction and 13 spatial tests now pass, together with Ruff, type and offline lock checks. The repair is at `26f68aaca9e1efc839826d04f30138aaec500805`; fresh hosted qualification remains pending. Dependabot stays configured.
+
+VOP #77 has a successful first hosted dashboard and six actual update proposals. A normal rerun cleared the psutil warning. Source-to-extraction review nevertheless found missing version hints on immutable Actions, unversioned requirements and hook additional-dependency coverage. Those repairs and individual dispositions of 13 Dependabot PRs remain required before retirement.
+
+NZ tax #198 fixes the native runner prerequisite; successor onboarding #211 remains subject to its own checks. NSW organ-donation #1 and Homebrew OSF #3 are received configuration onboards, without claims that unobserved hosted processing is accepted. Ecosystem #11 provides the verified source prerequisite for refreshed onboarding #5. EE_TRD #4 and Unisa-TBI #4 contain reviewed bounded configuration repairs; Unisa also fixes one invalid requirement terminator. Native candidate checks remain pending.
+
+Notion and Linear History have actual existing application lint/type/build failures. NHRA's broader prescribed lint failures, GFJD's verified-signature requirement and Process Mappings' explicit deferred independent cutover remain concrete holds. No scientific behavior, security gate or canonical-source decision was invented to clear them. A reviewed exact GFJD signed-successor packet is saved in Library for use with the owner's existing signed checkout.
+
+### Registry and central qualification
+
+This continuation changes eight Renovate objects relative to `c29416d94222fcd015daf31e82dacc59c5fbe072`: five verified template promotions, Citeweft's superseded account hold, and dated Riopa/VOP progress. The complete work package differs in 17 observed-public Renovate objects from its original registry base. All 183 rows, other fields, original generation time, excluded rows and captured totals remain intact. No repository enrollment or private identifier is added.
+
+All eight registry tests and the changed-file preflight pass, and independent review verifies all 19 receiving commits and the preservation invariants. The complete local suite initially hit shared disk exhaustion (31 failures, 258 errors); one scoped retry cleared those failures and retained only two failures and one error from the existing AF_UNIX permission limitation, with 3,284 tests and 70 skips. Both logs are retained. This is not a full local pass; the central candidate still requires its exact-head protected hosted checks. Its earlier successful policy gate is evidence for the earlier tree only. F01 attempt 2 of run 49895769882 completed collection and produced aggregate artifact 17065903075. Its archive and member checksums match; the aggregate records 283 observed repositories and 193 eligible originals. Its own expiry, `2026-12-17T00:41:00Z`, has now elapsed. The aggregate-publication job remains queued at the recorded read; independent provenance verification and lifecycle acceptance remain open. The earlier receipt is retained as expired history.
+
+## Earlier eight-change source checkpoint
+
+The following sections preserve the prior `c29416d94222fcd015daf31e82dacc59c5fbe072` record. Its pending-state wording is historical where the continuation above supplies newer evidence.
+
 **Keep [issue #2](https://github.com/edithatogo/repository-standards/issues/2) open.**
 This work package reconciles the authenticated connector-visible population,
 records public migration holds and receiving advances. Citeweft's replacement is
