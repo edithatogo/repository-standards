@@ -33,6 +33,15 @@ def verify_image_backports(image: str) -> dict:
     if json.loads(contents) != sorted(catalog["findings"]):
         raise ValueError("CPython backport verification is incomplete")
     glibc = json.loads(GLIBC.read_bytes())
+    required = {
+        "/usr/lib/libc.so.6", "/usr/lib/ld-linux-x86-64.so.2",
+        "/usr/share/doc/glibc-local.sha256",
+        f"/var/lib/db/sbom/{glibc['package']}-{glibc['package_version']}.spdx.json",
+    }
+    if set(glibc["files"]) != required or not all(
+        re.fullmatch("[a-f0-9]{64}", digest) for digest in glibc["files"].values()
+    ):
+        raise ValueError("The glibc backport evidence is incomplete")
     checksums = subprocess.check_output(
         runner + ["--entrypoint", "sha256sum", image, "--", *glibc["files"]],
         timeout=45,
@@ -41,7 +50,7 @@ def verify_image_backports(image: str) -> dict:
     )
     expected = "".join(f"{digest}  {name}\n" for name, digest in glibc["files"].items())
     if checksums != expected:
-        raise ValueError("The glibc library or package SBOM differs from the reviewed bytes")
+        raise ValueError("The glibc runtime or provenance differs from the reviewed bytes")
     return {"python-3.15": catalog, glibc["package"]: glibc}
 
 
@@ -88,6 +97,8 @@ def review_image(image: str, evidence: Path, *, backports: dict | None = None) -
         disposition = "unreviewed"
         if expected and all(expected[key] == identity[key] for key in ("package", "version", "severity")):
             disposition = expected["disposition"]
+            if disposition not in {"replacement_pending", "vendor_backport_unverified"}:
+                raise ValueError("An advisory requires runtime evidence")
         proof = (backports or {}).get(identity["package"])
         if (
             proof is not None

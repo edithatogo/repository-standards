@@ -1206,3 +1206,16 @@ same corrected file. The new build verifies both inputs and runs offline.
 The loader and library must reproduce independently before receipt review.
 The previous catalogue continues to reject the candidate during rehearsal.
 Roll back to the preceding producer pin if the outputs differ.
+
+### 18 December 2026 · Runtime evidence for CVE-2026-146837
+
+[Run 50251067760](https://github.com/edithatogo/repository-standards/actions/runs/50251067760)
+built producer `dc1c84da445460645025cd213017808cc64cba12`. Artifact
+`17206014824` had SHA-256
+`67659ce17de01b4ee0f9a808b360ccbe371efe6e91a62d2d0af0ff698e4e8d82`.
+The hosted library and loader matched a separate offline Linux amd64 build.
+The local manifest was independently reconstructed. The vendor SBOM and all
+50 runtime package versions matched. The scanner still reports four glibc
+and three CPython findings, with zero ignored. The catalogue requires the
+four installed glibc evidence files and the original CPython checks in
+the actual scanner image. A central run must verify them before adoption.

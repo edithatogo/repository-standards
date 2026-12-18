@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = spec_from_file_location("wolfi_review", ROOT / "security/offline-ai/provision/review_wolfi_image.py")
@@ -96,13 +97,61 @@ class WolfiReviewTests(unittest.TestCase):
                                      ("146838", "High"), ("146837", "High"))
         ]
         self.write_scan(matched)
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "passed")
+        catalog["findings"].pop("CVE-2026-146837")
         review = REVIEW.review_image(IMAGE, self.evidence, backports=proof)
         self.assertEqual(review["status"], "blocked")
         self.assertEqual([item["disposition"] for item in review["findings"]],
-                         ["verified_backport"] * 3 + ["unreviewed"])
+                         ["verified_backport"] * 3 + ["replacement_pending"])
         self.write_scan(matched[:3])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "passed")
+
+    def test_glibc_checks_both_binaries_manifest_and_original_sbom(self):
+        catalog = json.loads(REVIEW.GLIBC.read_bytes())
+        files = catalog["files"]
+        self.assertEqual(set(files), {
+            "/usr/lib/libc.so.6", "/usr/lib/ld-linux-x86-64.so.2",
+            "/usr/share/doc/glibc-local.sha256", "/var/lib/db/sbom/glibc-2.44-2.44-r37.spdx.json",
+        })
+        self.assertNotEqual(files["/usr/lib/libc.so.6"], catalog["original_files"]["/usr/lib/libc.so.6"])
+        python = json.dumps(sorted(json.loads(REVIEW.CPYTHON.read_bytes())["findings"]))
+        checksums = "".join(f"{digest}  {name}\n" for name, digest in files.items())
+        with patch.object(REVIEW.subprocess, "check_output", side_effect=[python, checksums]) as command:
+            self.assertEqual(REVIEW.verify_image_backports(IMAGE)["glibc-2.44"], catalog)
+            self.assertEqual(command.call_args.args[0][-6:], [IMAGE, "--", *files])
+        for name, digest in files.items():
+            wrong = catalog["original_files"].get(name, "0" * 64)
+            with self.subTest(name=name), patch.object(
+                REVIEW.subprocess, "check_output", side_effect=[python, checksums.replace(digest, wrong)]
+            ), self.assertRaises(ValueError):
+                REVIEW.verify_image_backports(IMAGE)
+
+    def test_libc_catalogue_cannot_drop_a_required_runtime_file(self):
+        catalog = json.loads(REVIEW.GLIBC.read_bytes())
+        del catalog["files"]["/usr/lib/libc.so.6"]
+        incomplete = self.evidence / "incomplete.json"
+        incomplete.write_text(json.dumps(catalog))
+        python = json.dumps(sorted(json.loads(REVIEW.CPYTHON.read_bytes())["findings"]))
+        with patch.object(REVIEW, "GLIBC", incomplete), patch.object(
+            REVIEW.subprocess, "check_output", side_effect=[python]
+        ), self.assertRaisesRegex(ValueError, "incomplete"):
+            REVIEW.verify_image_backports(IMAGE)
+
+    def test_catalogue_cannot_preapprove_a_finding(self):
+        key = "CVE-2026-136270"
+        catalogue = json.loads(REVIEW.CATALOG.read_bytes())
+        finding = catalogue["findings"][key]
+        finding["disposition"] = "verified_backport"
+        changed = self.evidence / "preapproved.json"
+        changed.write_text(json.dumps(catalogue))
+        self.write_scan([{
+            "vulnerability": {"id": key, "severity": finding["severity"]},
+            "artifact": {"name": finding["package"], "version": finding["version"]},
+        }])
+        with patch.object(REVIEW, "CATALOG", changed), self.assertRaisesRegex(ValueError, "runtime evidence"):
+            REVIEW.review_image(IMAGE, self.evidence)
 
     def test_changed_report_or_image_is_rejected(self):
         self.write_scan([])

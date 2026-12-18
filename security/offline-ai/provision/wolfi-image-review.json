@@ -71,6 +71,14 @@
       "source": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0034;hb=HEAD",
       "version": "2.44-r37"
     },
+    "CVE-2026-146837": {
+      "assessment": "Wolfi 2.44-r37 lacks the catgets correction. Require the rebuilt library, matching loader, local provenance and original package SBOM from this image.",
+      "disposition": "replacement_pending",
+      "package": "glibc-2.44",
+      "severity": "High",
+      "source": "https://gitlab.com/gnutools/glibc/-/commit/11c1c2a94c5b5c22a028cfc98f4e8974f5305add",
+      "version": "2.44-r37"
+    },
     "CVE-2026-146838": {
       "assessment": "The release branch includes 72f64a83d56c1cf5108b6d991d5750e00570944b. Require the reviewed libc and package SBOM digests from the running image.",
       "disposition": "vendor_backport_unverified",
