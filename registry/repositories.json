@@ -1400,18 +1400,61 @@
         "removal_gate": "Renovate first successful run"
       },
       "codecov": {
-        "current": "public_unverified",
+        "current": "active_tokenless_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage",
+        "target": "active_tokenless_upload_with_real_coverage",
         "applicability_revision": "a08efa5be74f86c5808feb39fdc601bb28330e7c",
-        "observed_on": "2026-12-17",
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "observed_on": "2026-12-18",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
         "applicability_reason": "Python/Polars service assignment applies eligibility and scenario-specific selection rules.",
-        "receiving_main_qualified": false,
-        "evidence_revision": "a08efa5be74f86c5808feb39fdc601bb28330e7c",
-        "qualification_result": "source_applicability_only_provider_not_qualified",
-        "pull_request_qualification": "not_reassessed_in_this_observation",
-        "previous_registry_current": "listed_inactive"
+        "receiving_main_qualified": true,
+        "evidence_revision": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+        "qualification_result": "qualified_recorded_default_branch_scope",
+        "pull_request_qualification": "Actual native/source/security checks and processed tested-merge report qualified; recorded PR-head and tested-merge status snapshots were empty. Genuine receiving-main patch success is separately verified.",
+        "previous_registry_current": "listed_inactive",
+        "receiving_main": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+        "hosted_run": 50324837978,
+        "provider_status": {
+          "kind": "classic_commit_status",
+          "id": 61997192104,
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected",
+          "target_url": "https://app.codecov.io/gh/edithatogo/closer-to-whom/commit/15d4f30869be545f03ebd76ca686ac42f3872d0e",
+          "genuine_codecov_issuer_verified": true,
+          "creator": {
+            "login": "codecov[bot]",
+            "id": 22429695,
+            "type": "Bot"
+          }
+        },
+        "authentication": "Existing permitted public tokenless route; no token, id-token permission or account setting added.",
+        "measurement_scope": "43 configured Python package modules from44 tracked modules;41 nonempty provider files. Existing dashboard/app.py omission and two zero-executable modules remain explicit. No whole-repository, data, scientific/model or release acceptance.",
+        "native_combined_percent": 89.57990115321252,
+        "native_combined_floor_percent": 89,
+        "provider_full_line_percent": 87.66,
+        "all_repository_receiving_checks_green": true,
+        "operator_receipt_sha256": "1644620c87aae0d0b9431021633f9823f63c0f0db2e92216d5774ddd59ff29f9",
+        "independent_review_sha256": "218904f5057c611c79e91c675c6bca56c702de6abab9fc1cd1a405ac715c2874",
+        "previous_source_observations": [
+          {
+            "base": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+            "record_as_previously_published": {
+              "current": "public_unverified",
+              "warranted": true,
+              "target": "active_oidc_upload_with_real_coverage",
+              "applicability_revision": "a08efa5be74f86c5808feb39fdc601bb28330e7c",
+              "observed_on": "2026-12-17",
+              "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+              "applicability_reason": "Python/Polars service assignment applies eligibility and scenario-specific selection rules.",
+              "receiving_main_qualified": false,
+              "evidence_revision": "a08efa5be74f86c5808feb39fdc601bb28330e7c",
+              "qualification_result": "source_applicability_only_provider_not_qualified",
+              "pull_request_qualification": "not_reassessed_in_this_observation",
+              "previous_registry_current": "listed_inactive"
+            }
+          }
+        ]
       },
       "quality_issue": "https://github.com/edithatogo/closer-to-whom/issues/187",
       "policy_version": 1,

@@ -96,7 +96,7 @@
   },
   "closure": {
     "eligible": false,
-    "reason": "123 executable repositories (58 public and 65 private) lack accepted measured-scope default-branch evidence in this audit. The 34 accepted recorded scopes comprise 33 public and one privately evidenced scope. RIOPA native ingestion is accepted while its 86.75% provider full-line result does not meet the unchanged 90% project target. Remaining PR-path, consumer and F01 conditions stay open; applicability is resolved only at recorded source snapshots."
+    "reason": "122 executable repositories (57 public and 65 private) lack accepted measured-scope default-branch evidence in this audit. The 35 accepted recorded scopes comprise 34 public and one privately evidenced scope. Closer contributes only its declared native Python package ingestion. RIOPA native ingestion remains accepted while its 86.75% provider full-line result does not meet the unchanged 90% project target. Remaining PR-path, consumer, data and F01 conditions stay open; applicability is resolved only at recorded source snapshots."
   },
   "changes_to_billing_credentials_or_permissions": false,
   "public_applicability_review": {
@@ -403,7 +403,7 @@
       "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
     }
   },
-  "candidate_base_commit": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+  "candidate_base_commit": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
   "private_applicability_review": {
     "reviewed": 87,
     "executable": 66,
@@ -557,10 +557,10 @@
     "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
     "prior_observed_on": "2026-12-17",
     "prior_qualified_recorded_default_branch_scopes": 19,
-    "additional_qualified_recorded_default_branch_scopes": 14,
-    "qualified_recorded_default_branch_scopes": 33,
+    "additional_qualified_recorded_default_branch_scopes": 15,
+    "qualified_recorded_default_branch_scopes": 34,
     "executable_repositories_in_recorded_estate_scope": 157,
-    "executable_repositories_without_accepted_recorded_scope": 123,
+    "executable_repositories_without_accepted_recorded_scope": 122,
     "new_private_identifiers_published": false,
     "qualified_scopes": [
       {
@@ -647,15 +647,22 @@
         "receiving_main": "998247a044e1ffee6a18972106f93ae5fe9dbc4e",
         "provider_status_context": "codecov/patch",
         "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/closer-to-whom",
+        "receiving_main": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success",
+        "authentication": "existing permitted public tokenless route"
       }
     ],
     "count_scope": "Qualified-scope totals and list are public-only. The remaining-executable count is the combined public/private estate total in recorded_scope_qualification."
   },
   "current_evidence_reconciliation": {
-    "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
-    "branch": "fix/codecov-receiving-cohort-20261218-r2",
-    "state": "scoped_preflight_passed_pending_independent_review_and_fresh_hosted_qualification",
-    "scope": "One seven-path evidence update adds accepted RIOPA and Atlas native-ingestion scopes and two zero-count receiving follow-ups. Preserve every earlier receipt, all non-Codecov registry fields and all private rows.",
+    "base": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+    "branch": "fix/codecov-closer-receiving-20261218",
+    "state": "scoped_preflight_and_staged_secret_scan_passed_pending_independent_review_and_fresh_hosted_qualification",
+    "scope": "One final seven-path evidence update adds the accepted Closer native Python ingestion scope once and central578 as a zero-count receiving follow-up. Preserve all14 earlier primary objects, both older follow-ups, every unrelated registry field and all70 private rows.",
     "new_private_identifiers": 0,
     "pull_request": null,
     "current_open_candidate_count": 2,
@@ -749,21 +756,23 @@
         "owned_path_overlap": []
       }
     ],
+    "ownership_observation": "Fresh main9c04 and unchanged open575/576 heads verified at15:44UTC. Complete saved path lists for those exact heads have no overlap with the seven owned paths.",
     "incoming_source_preservation": {
       "base_contains_received_PRs": [
         572,
+        573,
         574,
-        573
+        578
       ],
-      "PR574_instructions_and_schema_acceptance_path_preserved": true,
       "all_184_registry_identities_and_order_preserved": true,
       "all_non_Codecov_fields_preserved": true,
-      "all_private_rows_preserved": true,
-      "earlier_public_receipt_objects_preserved": 12,
+      "all_70_private_rows_preserved": true,
+      "earlier_public_receipt_objects_preserved": 14,
+      "earlier_zero_count_followup_objects_preserved": 2,
       "workflow_or_validation_code_changed": false
     },
     "full_native_target": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
-    "native_gate_note": "Actual supported hosted full-suite and required-check evidence on this candidate is required before ordinary merge. Earlier deterministic local socket failures and prior successful hosted runs are dated; neither is relabeled as qualification of changed bytes.",
+    "native_gate_note": "The accepted central578 run qualifies9c04 only. Actual fresh supported full native/protected/security qualification is required before ordinary merge of changed source. Previous local socket failures and hosted successes remain dated.",
     "local_preflight": {
       "observed_on": "2026-12-18",
       "mode": "changed-only",
@@ -775,51 +784,39 @@
       "compile_and_diff_checks": 4,
       "newly_touched_test_modules": "not_applicable",
       "workflow_hygiene": "not_applicable_no_workflow_changes",
-      "initial_failure": null,
-      "Conductor_runtime": "Prescribed unchanged-pin initialization completed in the separate replacement worktree before preflight.",
-      "final_status_bytes": "The final status-recorded replacement source is rechecked separately before handoff.",
+      "initial_source_tree": "5099c763797f906389e5620f798a3e6eae470838",
+      "Conductor_runtime": "Prescribed initialization completed with unchanged7a5c560a4fdf5297be58594cc37527eb12790272 pin before the current preflight.",
+      "final_status_bytes": "Require a separate recheck before handoff; the exact final receipt is retained outside source.",
       "full_native_or_hosted_pass_claimed": false
     },
+    "local_staged_secret_scan": {
+      "result": "passed",
+      "mode": "unchanged_native_wrapper_staged",
+      "scanner_version": "8.30.1",
+      "candidate_source_paths": 7,
+      "detected_findings": 0,
+      "blocking_findings": 0,
+      "reviewed_history_exemptions": 0,
+      "initial_source_tree": "5099c763797f906389e5620f798a3e6eae470838",
+      "policy_or_scanner_changed": false,
+      "hosted_privacy_replaced": false,
+      "final_status_bytes": "Require a separate staged recheck before handoff; the exact final receipt is retained outside source."
+    },
     "pending_candidate_acceptance": [
-      "Normal source hooks at commit",
-      "Independent seven-path source/privacy/preservation review",
-      "Actual supported hosted full native suite and required checks",
-      "Ordinary central reception and its separate receiving qualification"
+      "Independent exact-source privacy/preservation review and normal commit hooks",
+      "Actual fresh supported hosted full native suite and required checks",
+      "Ordinary central reception and separate owner-side receiving qualification"
     ],
     "private_registry_projection": {
       "existing_rows_changed": 0,
       "all_previous_coarse_states_and_opaque_digests_preserved": true,
       "private_source_details_published": false
     },
-    "current_open_candidate_scope": "Other independently owned candidates; the same-work-package predecessor PR577 is retained separately below.",
-    "predecessor_source_candidate": {
-      "pull_request": 577,
-      "head": "cfdefdad807935adb723a40a3271e8f2645f59d0",
-      "tree": "c98b43e1d63e06beb4ddafa47fcbe2749af82571",
-      "preserved_history": true,
-      "privacy_run": 50316809501,
-      "privacy_job": 155208919154,
-      "privacy_result": "failed_commit_range_generic_api_key_findings_at_two_public_receipt_digest_fields",
-      "reported_findings": 4,
-      "unique_locations": 2,
-      "observation_contents": "379-byte public provider repository metadata response; independently rehashed, contains no credential.",
-      "change_scope": "Rename the two digest metadata keys only; preserve their values, referenced bytes and every accepted source receipt. No scanner, policy, allowlist or disposition changes.",
-      "prior_local_preflight": {
-        "observed_on": "2026-12-18",
-        "mode": "changed-only",
-        "python": "3.15.3",
-        "candidate_source_paths": 7,
-        "result": "passed",
-        "blob_pin_integrity_checks": 17,
-        "Conductor_coherence_checks": 4,
-        "compile_and_diff_checks": 4,
-        "newly_touched_test_modules": "not_applicable",
-        "workflow_hygiene": "not_applicable_no_workflow_changes",
-        "initial_failure": "One Conductor runtime audit failed because this new worktree lacked the official pinned submodule. The documented git submodule update --init .repo-tools/conductor command restored the unchanged pin; the subsequent exact seven-path preflight passed.",
-        "final_status_bytes": "The final status-recorded seven-path source is rechecked separately before handoff.",
-        "full_native_or_hosted_pass_claimed": false
-      },
-      "qualification_reused_for_replacement": false
+    "final_source_reconciliation_boundary": "This final increment records accepted central578 and Closer once. Its future receiving result belongs only in owner receipts and issue status; no recursive source follow-up is required.",
+    "accepted_Closer_receiving": {
+      "canonical_sha256": "1644620c87aae0d0b9431021633f9823f63c0f0db2e92216d5774ddd59ff29f9",
+      "root_review_sha256": "218904f5057c611c79e91c675c6bca56c702de6abab9fc1cd1a405ac715c2874",
+      "scope_increment": 1
     }
   },
   "provider_status_recheck_20261218": {
@@ -1157,19 +1154,56 @@
       "sha256": "f720489c70e2d61aef1ce30bc080f45884f4f82590f29f8f5a5e232c0f720f34",
       "independent_review": "atlas-health-policy-anz/receiving-main-20261218/root-independent-review.json",
       "independent_review_sha256": "ed73e2cb165ffc59853f5697f743f307d30a38208436439116a147b5840e9662"
+    },
+    "closer_to_whom": {
+      "receiving_main": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+      "implementation_pr": 259,
+      "tracked_application_modules": 44,
+      "configured_modules": 43,
+      "reported_files": 41,
+      "zero_executable_modules": 2,
+      "existing_omitted_module": "src/closer_to_whom/dashboard/app.py",
+      "provider_lines": 1954,
+      "provider_full_hits": 1713,
+      "provider_partials": 103,
+      "provider_misses": 138,
+      "provider_percent": 87.66,
+      "native_positive_lines": 1816,
+      "native_covered_branch_edges": 359,
+      "native_branch_edges": 474,
+      "provider_branch_positions": 237,
+      "native_combined_percent": 89.57990115321252,
+      "native_combined_floor_percent": 89,
+      "native_full_tests_passed": 266,
+      "matrix_tests_passed": 249,
+      "matrix_tests_skipped": 1,
+      "matrix_is_not_an_additive_unique_test_count": true,
+      "authentication": "existing permitted public tokenless route",
+      "OIDC_used": false,
+      "all_observed_receiving_checks_success": true,
+      "receiving_checks": 8,
+      "receiving_workflows": 5,
+      "prior_PR_provider_status_absence_preserved": true,
+      "earlier_Bandit_failure_and_hardened_parser_repair_preserved": true,
+      "local_handover_missing_data_failure_preserved": true,
+      "hosted_database_or_native_JSON_independently_replayed": false,
+      "receipt": "closer-to-whom/receiving-main-qualification.json",
+      "sha256": "1644620c87aae0d0b9431021633f9823f63c0f0db2e92216d5774ddd59ff29f9",
+      "independent_review": "closer-to-whom/receiving-main-20261218/root-receiving-review.json",
+      "independent_review_sha256": "218904f5057c611c79e91c675c6bca56c702de6abab9fc1cd1a405ac715c2874"
     }
   },
   "recorded_scope_qualification": {
     "observed_on": "2026-12-18",
     "qualified": {
-      "public": 33,
+      "public": 34,
       "private": 1,
-      "total": 34
+      "total": 35
     },
     "remaining_executable": {
-      "public": 58,
+      "public": 57,
       "private": 65,
-      "total": 123
+      "total": 122
     },
     "executable": {
       "public": 91,
@@ -1361,6 +1395,41 @@
         "API_observation": "rcagent/default-branch-alignment/provider-repository-after-receiving-upload.json",
         "provider_repository_observation_sha256": "fc7567b93ca9db60f7f94725af28ac2b65478377c48ba3e7a4b3ea5d1439e096"
       }
+    },
+    "central_PR578": {
+      "receiving_main": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+      "receiving_tree": "c0612ec0a722dca632f9aa8d8c290c5c721e231f",
+      "run_id": 50321206374,
+      "tests_run": 3426,
+      "modules": 270,
+      "skipped": 79,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "provider_status": "genuine codecov/patch success",
+      "provider_status_id": 61995599560,
+      "reported_source_files": 173,
+      "provider_line_states": 34518,
+      "provider_full_hits": 26899,
+      "provider_partials": 2012,
+      "provider_misses": 5607,
+      "provider_full_line_percent": 77.92,
+      "native_positive_lines": 28911,
+      "native_covered_branch_edges": 10340,
+      "native_branch_edges": 13400,
+      "provider_branch_positions": 6700,
+      "privacy_result": "Gitleaks0 findings; Presidio7 files,0 blocking and9 advisory findings.",
+      "observed_receiving_checks": "37 terminal entries:28 successes and9 applicable skips; skipped entries are not passes.",
+      "operator_receipt": "central/receiving-cohort-20261218-replacement/receiving-main-qualification.json",
+      "operator_receipt_sha256": "5863e9a242a823d2c6838c56a6dbb55e09db17a072d95dace4ac1ab4ba98cab0",
+      "independent_review": "central/receiving-cohort-20261218-replacement/root-receiving-review.json",
+      "independent_review_sha256": "ea26b717bf7edf290c9b6f11318c0fcb645e3a83997197657537f414e9b94ec2",
+      "scope_increment": 0,
+      "historical_PR577_failed_privacy_preserved": true,
+      "PR_provider_status_gap_preserved": true,
+      "raw_database_independently_replayed": false,
+      "new_source_candidate_qualified_by_this_receipt": false
     }
   },
   "historical_pending_consumer_observations_20261218": {
@@ -1374,6 +1443,177 @@
       "receiving_progress": "Native and provider observations exist; exact retained-artifact/source/provider-state comparison and independent receiving acceptance remain pending.",
       "qualified_scope_increment": 0,
       "receiving_accepted": false
+    }
+  },
+  "historical_PR578_evidence_reconciliation": {
+    "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+    "branch": "fix/codecov-receiving-cohort-20261218-r2",
+    "state": "scoped_preflight_passed_pending_independent_review_and_fresh_hosted_qualification",
+    "scope": "One seven-path evidence update adds accepted RIOPA and Atlas native-ingestion scopes and two zero-count receiving follow-ups. Preserve every earlier receipt, all non-Codecov registry fields and all private rows.",
+    "new_private_identifiers": 0,
+    "pull_request": null,
+    "current_open_candidate_count": 2,
+    "current_open_candidates": [
+      {
+        "pull_request": 576,
+        "head": "bf8aca3ef4af2739196ad6e612eb6f1312489eb3",
+        "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+        "branch": "feat/modular-hosted-maintenance",
+        "draft": true,
+        "changed_paths": [
+          ".github/workflows/estate-conformance.yml",
+          ".github/workflows/estate-merge-conflicts.yml",
+          ".github/workflows/maintenance-hosted.yml",
+          ".github/workflows/managed-remediation.yml",
+          ".github/workflows/python-test.yml",
+          "conductor/tracks/conductor_cycle_20261216/plan.md",
+          "conductor/tracks/frontier_03_managed_remediation_20261113/plan.md",
+          "docs/conductor-cycle.md",
+          "docs/cumulative-maintenance.md",
+          "docs/estate-maintenance-streams.md",
+          "docs/issue-lifecycle.md",
+          "examples/maintenance/docs.json",
+          "examples/maintenance/research.json",
+          "managed-files/maintenance/maintenance-ci.yml.in",
+          "managed-files/manifest.json",
+          "profiles/maintenance-capabilities.json",
+          "profiles/maintenance-rollout.json",
+          "schemas/conductor-cycle-config-v1.schema.json",
+          "schemas/maintenance-capabilities-v1.schema.json",
+          "schemas/maintenance-consumer-v1.schema.json",
+          "schemas/maintenance-plan-v1.schema.json",
+          "schemas/maintenance-rollout-v1.schema.json",
+          "scripts/audit_estate_conformance.py",
+          "scripts/conductor_cycle.py",
+          "scripts/conductor_cycle_runtime.py",
+          "scripts/conductor_hosted.py",
+          "scripts/issue_lifecycle.py",
+          "scripts/issue_lifecycle_coordinator.py",
+          "scripts/issue_lifecycle_cycle.py",
+          "scripts/issue_lifecycle_github.py",
+          "scripts/issue_lifecycle_workflow.py",
+          "scripts/maintenance_adoption.py",
+          "scripts/maintenance_benchmark.py",
+          "scripts/maintenance_candidate.py",
+          "scripts/maintenance_capabilities.py",
+          "scripts/maintenance_completion.py",
+          "scripts/maintenance_credential.py",
+          "scripts/maintenance_delivery.py",
+          "scripts/maintenance_hosted.py",
+          "scripts/maintenance_inventory.py",
+          "scripts/maintenance_metrics.py",
+          "scripts/maintenance_profile.py",
+          "scripts/maintenance_rollout.py",
+          "scripts/maintenance_state.py",
+          "scripts/maintenance_upgrade.py",
+          "scripts/pr_automerge_guard.py",
+          "scripts/remediation_ledger.py",
+          "tests/fixtures/maintenance-charged-v1.json",
+          "tests/test_conductor_hosted.py",
+          "tests/test_issue_lifecycle_hosted.py",
+          "tests/test_issue_lifecycle_receiving.py",
+          "tests/test_maintenance_adoption.py",
+          "tests/test_maintenance_benchmark.py",
+          "tests/test_maintenance_credential.py",
+          "tests/test_maintenance_delivery.py",
+          "tests/test_maintenance_end_to_end.py",
+          "tests/test_maintenance_inventory.py",
+          "tests/test_maintenance_metrics.py",
+          "tests/test_maintenance_profile.py",
+          "tests/test_maintenance_recovery.py",
+          "tests/test_maintenance_rollout.py",
+          "tests/test_maintenance_state.py",
+          "tests/test_maintenance_upgrade.py",
+          "tests/test_pr_automerge_guard.py"
+        ],
+        "owned_path_overlap": []
+      },
+      {
+        "pull_request": 575,
+        "head": "82b92eb2ac653b8cbf70c865623046e218500b3c",
+        "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+        "branch": "codex/local-ci-diagnosis",
+        "draft": true,
+        "changed_paths": [
+          "conductor/tracks/frontier_06_agent_assurance_20261113/plan.md",
+          "docs/language-maintenance-assurance.md",
+          "scripts/local_ci_diagnosis.py",
+          "tests/test_local_ci_diagnosis.py"
+        ],
+        "owned_path_overlap": []
+      }
+    ],
+    "incoming_source_preservation": {
+      "base_contains_received_PRs": [
+        572,
+        574,
+        573
+      ],
+      "PR574_instructions_and_schema_acceptance_path_preserved": true,
+      "all_184_registry_identities_and_order_preserved": true,
+      "all_non_Codecov_fields_preserved": true,
+      "all_private_rows_preserved": true,
+      "earlier_public_receipt_objects_preserved": 12,
+      "workflow_or_validation_code_changed": false
+    },
+    "full_native_target": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+    "native_gate_note": "Actual supported hosted full-suite and required-check evidence on this candidate is required before ordinary merge. Earlier deterministic local socket failures and prior successful hosted runs are dated; neither is relabeled as qualification of changed bytes.",
+    "local_preflight": {
+      "observed_on": "2026-12-18",
+      "mode": "changed-only",
+      "python": "3.15.3",
+      "candidate_source_paths": 7,
+      "result": "passed",
+      "blob_pin_integrity_checks": 17,
+      "Conductor_coherence_checks": 4,
+      "compile_and_diff_checks": 4,
+      "newly_touched_test_modules": "not_applicable",
+      "workflow_hygiene": "not_applicable_no_workflow_changes",
+      "initial_failure": null,
+      "Conductor_runtime": "Prescribed unchanged-pin initialization completed in the separate replacement worktree before preflight.",
+      "final_status_bytes": "The final status-recorded replacement source is rechecked separately before handoff.",
+      "full_native_or_hosted_pass_claimed": false
+    },
+    "pending_candidate_acceptance": [
+      "Normal source hooks at commit",
+      "Independent seven-path source/privacy/preservation review",
+      "Actual supported hosted full native suite and required checks",
+      "Ordinary central reception and its separate receiving qualification"
+    ],
+    "private_registry_projection": {
+      "existing_rows_changed": 0,
+      "all_previous_coarse_states_and_opaque_digests_preserved": true,
+      "private_source_details_published": false
+    },
+    "current_open_candidate_scope": "Other independently owned candidates; the same-work-package predecessor PR577 is retained separately below.",
+    "predecessor_source_candidate": {
+      "pull_request": 577,
+      "head": "cfdefdad807935adb723a40a3271e8f2645f59d0",
+      "tree": "c98b43e1d63e06beb4ddafa47fcbe2749af82571",
+      "preserved_history": true,
+      "privacy_run": 50316809501,
+      "privacy_job": 155208919154,
+      "privacy_result": "failed_commit_range_generic_api_key_findings_at_two_public_receipt_digest_fields",
+      "reported_findings": 4,
+      "unique_locations": 2,
+      "observation_contents": "379-byte public provider repository metadata response; independently rehashed, contains no credential.",
+      "change_scope": "Rename the two digest metadata keys only; preserve their values, referenced bytes and every accepted source receipt. No scanner, policy, allowlist or disposition changes.",
+      "prior_local_preflight": {
+        "observed_on": "2026-12-18",
+        "mode": "changed-only",
+        "python": "3.15.3",
+        "candidate_source_paths": 7,
+        "result": "passed",
+        "blob_pin_integrity_checks": 17,
+        "Conductor_coherence_checks": 4,
+        "compile_and_diff_checks": 4,
+        "newly_touched_test_modules": "not_applicable",
+        "workflow_hygiene": "not_applicable_no_workflow_changes",
+        "initial_failure": "One Conductor runtime audit failed because this new worktree lacked the official pinned submodule. The documented git submodule update --init .repo-tools/conductor command restored the unchanged pin; the subsequent exact seven-path preflight passed.",
+        "final_status_bytes": "The final status-recorded seven-path source is rechecked separately before handoff.",
+        "full_native_or_hosted_pass_claimed": false
+      },
+      "qualification_reused_for_replacement": false
     }
   }
 }

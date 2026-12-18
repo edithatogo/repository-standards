@@ -7,14 +7,14 @@
     "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
     "prior_observed_on": "2026-12-17",
     "prior_qualified_recorded_default_branch_scopes": 19,
-    "additional_qualified_recorded_default_branch_scopes": 14,
-    "qualified_recorded_default_branch_scopes": 33,
+    "additional_qualified_recorded_default_branch_scopes": 15,
+    "qualified_recorded_default_branch_scopes": 34,
     "executable_repositories_in_recorded_estate_scope": 157,
-    "executable_repositories_without_accepted_recorded_scope": 123,
+    "executable_repositories_without_accepted_recorded_scope": 122,
     "new_private_identifiers_published": false,
-    "qualified_scope_count_visibility": "Public only: the dated 19-scope cohort plus these 14 public receiving records.",
+    "qualified_scope_count_visibility": "Public only: the dated 19-scope cohort plus these 15 public receiving records.",
     "private_qualified_scopes_in_estate_aggregate": 1,
-    "total_qualified_scopes_in_estate_aggregate": 34,
+    "total_qualified_scopes_in_estate_aggregate": 35,
     "remaining_count_scope": "All recorded public/private executable repositories; authoritative split is in codecov-rollout-readiness.json. No private receipt is embedded in this public array."
   },
   "receipts": [
@@ -5313,6 +5313,420 @@
         "independently_rehashed_references": 45,
         "projection": "Selected public facts copied from the exact canonical receipt and accepted root review. No raw logs or private evidence embedded."
       }
+    },
+    {
+      "schema_version": 1,
+      "observed_at": "2026-12-18T15:42:29.566855+00:00",
+      "repository": "edithatogo/closer-to-whom",
+      "pull_request": 259,
+      "pull_request_url": "https://github.com/edithatogo/closer-to-whom/pull/259",
+      "head": "982c200e097a244c44ee13b98c9726c012446509",
+      "merged": true,
+      "default_branch": "main",
+      "current_default_head_verified": true,
+      "current_default_head_observation_at": "2026-12-18 15:18:13 UTC",
+      "current_default_head_observation": "Root retained the post-merge commits/main response; this is an exact-source snapshot, not a promise that main will never advance.",
+      "receiving_main": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+      "receiving_tree": "3b663f884e69955c2d8c103c31f9ff7397660aae",
+      "source_tree_equal_reviewed_pr_tree": true,
+      "run_id": 50324837978,
+      "scope": {
+        "configured_package": "closer_to_whom",
+        "tracked_application_modules": 44,
+        "configured_measured_modules": 43,
+        "nonempty_provider_modules": 41,
+        "zero_executable_modules": [
+          {
+            "path": "src/closer_to_whom/accel/__init__.py",
+            "git_blob_sha": "84f64312215f90c9a9db67f9af58ee3f54b5c825",
+            "tracked_bytes": 48,
+            "physically_empty": false,
+            "executable_lines": 0
+          },
+          {
+            "path": "src/closer_to_whom/dashboard/__init__.py",
+            "git_blob_sha": "2dea2651f486c4e499a9230978031c95cae25bd1",
+            "tracked_bytes": 40,
+            "physically_empty": false,
+            "executable_lines": 0
+          }
+        ],
+        "explicit_existing_omissions": [
+          "src/closer_to_whom/dashboard/app.py"
+        ],
+        "additional_repository_scripts_tests_or_other_languages_claimed": false,
+        "all_configured_source_files_bound_to_exact_git_blobs": true,
+        "all_native_normalized_provider_line_states_match": true,
+        "source_tree_leaves_verified": 563
+      },
+      "checks": {
+        "all_receiving_checks_green": true,
+        "all_receiving_workflows_green": true,
+        "receiving_check_count": 8,
+        "receiving_workflow_count": 5,
+        "check_runs": [
+          {
+            "id": 155237706052,
+            "name": "Publish validated Python coverage",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236890531,
+            "name": "codeql",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236889651,
+            "name": "python-audit",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236889424,
+            "name": "full",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236888971,
+            "name": "privacy-and-secrets",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236888968,
+            "name": "test-matrix (3.14)",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236888441,
+            "name": "analysis",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          },
+          {
+            "id": 155236888255,
+            "name": "model-fuzz",
+            "status": "completed",
+            "conclusion": "success",
+            "app_id": 15368,
+            "app_slug": "github-actions"
+          }
+        ],
+        "workflow_runs": [
+          {
+            "id": 50324837770,
+            "name": "Fuzz targets",
+            "status": "completed",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "15d4f30869be545f03ebd76ca686ac42f3872d0e"
+          },
+          {
+            "id": 50324838091,
+            "name": "Privacy and secrets",
+            "status": "completed",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "15d4f30869be545f03ebd76ca686ac42f3872d0e"
+          },
+          {
+            "id": 50324837978,
+            "name": "CI",
+            "status": "completed",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "15d4f30869be545f03ebd76ca686ac42f3872d0e"
+          },
+          {
+            "id": 50324837768,
+            "name": "OpenSSF Scorecard",
+            "status": "completed",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "15d4f30869be545f03ebd76ca686ac42f3872d0e"
+          },
+          {
+            "id": 50324837803,
+            "name": "Security and supply chain",
+            "status": "completed",
+            "conclusion": "success",
+            "event": "push",
+            "head_sha": "15d4f30869be545f03ebd76ca686ac42f3872d0e"
+          }
+        ],
+        "pr_required_contexts": [
+          "full",
+          "test-matrix (3.14)",
+          "contracts",
+          "review",
+          "python-audit",
+          "codeql",
+          "CodeQL"
+        ],
+        "pr_required_contexts_passed_before_merge": true,
+        "pr_checks_all_success": 10,
+        "code_scanning_requirement": {
+          "code_scanning_tools": [
+            {
+              "tool": "CodeQL",
+              "security_alerts_threshold": "all",
+              "alerts_threshold": "all"
+            }
+          ]
+        },
+        "pr_codeql_result": "No new alerts in code changed by this pull request; annotations_count0.",
+        "ordinary_protected_merge": true,
+        "administrative_bypass": false,
+        "pr_only_contexts_not_claimed_as_push_runs": true
+      },
+      "reviews": {
+        "formal_reviews": 0,
+        "inline_comments": 0,
+        "automated_code_review_comment_id": 7844650743,
+        "automated_code_review_head": "982c200e097a244c44ee13b98c9726c012446509",
+        "automated_code_review_status": "completed",
+        "automated_code_review_has_findings": false,
+        "automated_security_review_not_claimed": true
+      },
+      "source_branch_cleanup": {
+        "absent": true,
+        "status": 404,
+        "automatic_delete_enabled": true,
+        "evidence": "Root post-merge ref GET returned404; collector performed no delete."
+      },
+      "limitations": [
+        "The hosted raw coverage database and native JSON have producer receipt digests but no separately retained bytes. Original native XML, normalized XML, source blobs and all provider line states were checked; no independent hosted DB/JSON replay is claimed.",
+        "The configured measurement includes43 of44 tracked application modules, with the existing dashboard/app.py omission and two zero-executable modules retained. Additional repository scripts/tests are outside this declared native package scope.",
+        "Local make check was actually attempted and stopped after266 passing tests at the unchanged missing national-demand-cells.parquet prerequisite. Fresh hosted native success does not turn that local attempt into a full handover or release-gate pass.",
+        "The earlier PR head failed Bandit B405/B314, then the reviewed hardened-parser successor passed. Both checkpoint histories and initial test/collector corrections remain retained.",
+        "The PR tested-merge report processed, but the recorded PR-head and tested-merge classic-status snapshots were empty. The genuine receiving-main status is distinct and is not attributed retrospectively to the PR.",
+        "Public Codecov repository metadata reports active/activated=true and branchmain, but totals=null. No rendered dashboard or account-setting change is claimed."
+      ],
+      "qualification_result": "qualified_recorded_default_branch_scope",
+      "qualified": true,
+      "measured_scope_qualified": true,
+      "native_execution": {
+        "status": "success",
+        "event": "push",
+        "run_id": 50324837978,
+        "run_attempt": 1,
+        "full_job_id": 155236889424,
+        "full_tests_passed": 266,
+        "full_duration_seconds": 25.44,
+        "matrix_job_id": 155236888968,
+        "matrix_tests_passed": 249,
+        "matrix_tests_skipped": 1,
+        "matrix_duration_seconds": 26.27,
+        "python": "3.14.11",
+        "coverage": "7.15.1",
+        "defusedxml": "0.7.1",
+        "native_command": "uv run pytest -q --cov=closer_to_whom --cov-report=xml --cov-report=term-missing --cov-fail-under=89",
+        "unchanged_combined_floor_percent": 89,
+        "native_combined_percent": 89.58,
+        "native_combined_exact_percent": 89.57990115321252,
+        "positive_statement_lines": 1816,
+        "statement_lines": 1954,
+        "branch_edges": 474,
+        "covered_branch_edges": 359,
+        "audit_job_id": 155236889651,
+        "audit_conclusion": "success",
+        "pip_audit_limit": "No known vulnerabilities; the project itself is skipped in the retained audit output.",
+        "bandit": "Exact hosted command passed after the hardened-parser repair.",
+        "hosted_database_retained": false,
+        "hosted_native_json_retained": false,
+        "hosted_native_xml_retained": true,
+        "database_sha256_from_bound_producer_receipt": "289a9b06a1caf6a918c5472c5d4de6ffa7084a10ee9d4d1e0c9dcaabbc5173c2",
+        "native_json_sha256_from_bound_producer_receipt": "828e39e1182a343bacd7f51d479e2d12b73d8021ab3edf3dd8e84f0e7bed2601",
+        "native_xml_sha256": "04139eaf1f3a6627db8aecc55538e7863e3cb64ce345626c9d6fe07925ec6475",
+        "database_or_native_json_independently_replayed": false,
+        "run_url": "https://github.com/edithatogo/closer-to-whom/actions/runs/50324837978",
+        "full_job_url": "https://github.com/edithatogo/closer-to-whom/actions/runs/50324837978/job/155236889424",
+        "matrix_job_url": "https://github.com/edithatogo/closer-to-whom/actions/runs/50324837978/job/155236888968",
+        "matrix_is_a_separate_execution_not_an_additive_unique_test_count": true
+      },
+      "provider": {
+        "commit": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+        "state": "complete",
+        "ci_passed": true,
+        "upload_state": "merged",
+        "upload_state_name": "MERGED",
+        "upload_count": 1,
+        "upload_total_pages": 1,
+        "upload_build_url": "https://github.com/edithatogo/closer-to-whom/actions/runs/50324837978",
+        "totals": {
+          "files": 41,
+          "lines": 1954,
+          "hits": 1713,
+          "misses": 138,
+          "partials": 103,
+          "coverage": 87.66,
+          "branches": 237,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "status": {
+          "kind": "classic_commit_status",
+          "id": 61997192104,
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected",
+          "target_url": "https://app.codecov.io/gh/edithatogo/closer-to-whom/commit/15d4f30869be545f03ebd76ca686ac42f3872d0e",
+          "genuine_codecov_issuer_verified": true,
+          "creator": {
+            "login": "codecov[bot]",
+            "id": 22429695,
+            "type": "Bot"
+          }
+        },
+        "codecov_check_run_count": 0,
+        "status_description_is_patch_percentage": false,
+        "report_artifact_sha256": "7d07bf89094a103e6a0bd88733d336852a1bef78e53d28193a68f06091cff871",
+        "retained_upload_report_byte_identical": true,
+        "line_state_semantics": {
+          "full": 1713,
+          "partial": 103,
+          "missed": 138,
+          "total": 1954,
+          "native_positive_lines": 1816,
+          "provider_full_line_percent": 87.66,
+          "provider_branch_positions": 237,
+          "native_branch_edges": 474,
+          "note": "Codecov full-line hits exclude the103 partially covered lines; native combined coverage counts covered statements plus covered branch edges. These denominators and percentages are distinct."
+        },
+        "repository_metadata_observation": {
+          "public_api_url": "https://api.codecov.io/api/v2/github/edithatogo/repos/closer-to-whom/",
+          "branch": "main",
+          "active": true,
+          "activated": true,
+          "totals": null,
+          "metadata_sha256": "1da4c55ad692d333157bb0b5516c14d8c34c5c1033bb5808d53dfe4330b679ee",
+          "rendered_dashboard_verified": false,
+          "settings_changed": false,
+          "interpretation": "The saved default branch matches GitHub main and activation is true. Repository-level totals are null in this response; actual processed commit totals and the genuine main status above establish the measured result, not a rendered dashboard claim."
+        },
+        "retained_upload": {
+          "public_download_endpoint": "https://api.codecov.io/upload/gh/edithatogo/closer-to-whom/download?path=shelter%2Fgithub%2Fedithatogo%3A%3A%3A%3Acloser-to-whom%2F15d4f30869be545f03ebd76ca686ac42f3872d0e%2Fc03be422-4899-45ea-8548-a1fdf9f4620c.txt",
+          "http_status": 200,
+          "observed_at": "2026-12-18T15:35:49.076485+00:00",
+          "compressed_sha256": "512876b604f5cf782e221d3278a0a216bd3a5c8927cb949d25510a3f204d7385",
+          "compressed_bytes": 5824,
+          "decompressed_sha256": "0782f308cf4d52ff7b6af32e17bc3881a72ff742b2e3c2d793d0e301978ece66",
+          "decompressed_bytes": 73881,
+          "compression": "zstd",
+          "exactly_one_report_section": true,
+          "empty_network_inventory": true,
+          "collateral_sections": 0,
+          "exact_report_sha256": "7d07bf89094a103e6a0bd88733d336852a1bef78e53d28193a68f06091cff871"
+        }
+      },
+      "publication": {
+        "job_id": 155237706052,
+        "conclusion": "success",
+        "authentication": "existing public tokenless upload",
+        "oidc": false,
+        "credential_or_setting_change": false,
+        "publisher_source_checkout": false,
+        "publisher_permissions": {
+          "contents": "read"
+        },
+        "artifact_id": 17238338709,
+        "artifact_name": "codecov-publication-50324837978-1",
+        "artifact_sha256": "d3931e181f4f30dafb1e4063bd26754d9dccb78faef782c99cf88b91a6e9c746",
+        "artifact_files": [
+          "coverage.xml",
+          "receipt.json"
+        ],
+        "native_artifact_id": 17240085621,
+        "native_artifact_sha256": "06ec5ebeecef17a245ef9869485e8d6021f13cb91ef31f8e7d07b11f390c4d8e",
+        "provider_reports_selected": 1,
+        "empty_network_inventory": true,
+        "collateral_payload_sections": 0,
+        "source_or_receipt_uploaded": false,
+        "explicit_commit": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+        "explicit_branch": "main",
+        "report_discovery": false,
+        "file_fixes": false,
+        "plugins": "noop",
+        "fail_on_error": true,
+        "job_url": "https://github.com/edithatogo/closer-to-whom/actions/runs/50324837978/job/155237706052"
+      },
+      "uploader": {
+        "job_id": 155237706052,
+        "conclusion": "success",
+        "authentication": "existing public tokenless upload",
+        "oidc": false,
+        "credential_or_setting_change": false,
+        "publisher_source_checkout": false,
+        "publisher_permissions": {
+          "contents": "read"
+        },
+        "artifact_id": 17238338709,
+        "artifact_name": "codecov-publication-50324837978-1",
+        "artifact_sha256": "d3931e181f4f30dafb1e4063bd26754d9dccb78faef782c99cf88b91a6e9c746",
+        "artifact_files": [
+          "coverage.xml",
+          "receipt.json"
+        ],
+        "native_artifact_id": 17240085621,
+        "native_artifact_sha256": "06ec5ebeecef17a245ef9869485e8d6021f13cb91ef31f8e7d07b11f390c4d8e",
+        "provider_reports_selected": 1,
+        "empty_network_inventory": true,
+        "collateral_payload_sections": 0,
+        "source_or_receipt_uploaded": false,
+        "explicit_commit": "15d4f30869be545f03ebd76ca686ac42f3872d0e",
+        "explicit_branch": "main",
+        "report_discovery": false,
+        "file_fixes": false,
+        "plugins": "noop",
+        "fail_on_error": true,
+        "job_url": "https://github.com/edithatogo/closer-to-whom/actions/runs/50324837978/job/155237706052"
+      },
+      "collector_acceptance_gate_as_recorded": {
+        "root_final_acceptance": "pending",
+        "estate_count_increment_applied_by_collector": 0,
+        "interpretation": "The immutable collector receipt preceded the separate root acceptance below."
+      },
+      "root_acceptance": {
+        "reviewed_at": "2026-12-18T15:43:47.479897+00:00",
+        "result": "PASS",
+        "accepted_scope_increment": 1,
+        "scope": "Recorded native Python package ingestion only; broader handover, release, data and scientific/model conditions remain separate.",
+        "verified_tree_leaves": 563,
+        "verified_line_states": 1954,
+        "future_default_heads_automatically_qualified": false
+      },
+      "evidence_binding": {
+        "operator_receipt": "closer-to-whom/receiving-main-qualification.json",
+        "operator_receipt_sha256": "1644620c87aae0d0b9431021633f9823f63c0f0db2e92216d5774ddd59ff29f9",
+        "independent_review": "closer-to-whom/receiving-main-20261218/root-receiving-review.json",
+        "independent_review_sha256": "218904f5057c611c79e91c675c6bca56c702de6abab9fc1cd1a405ac715c2874",
+        "independently_rehashed_references": 54,
+        "source_and_report_review_sha256": "c37dc8da35939710208b44640d0a6165e27cc2d4bd1cf4813e4ea5b058eb136d",
+        "retained_upload_review_sha256": "770dbc7d50cee683b082200e0e341302352db6b7dead5ae539e8554acd8b06ba",
+        "projection": "Selected public facts from the exact canonical and accepted root review; omit raw logs, owner-local paths and the detailed evidence array. No private evidence is embedded."
+      }
     }
   ],
   "operator_receipt_sha256": "9c290a2969d9b3afce888d896f8b08e368e38a06eafc31bde119f983818841a9",
@@ -5387,6 +5801,16 @@
       "operator_receipt_sha256": "f720489c70e2d61aef1ce30bc080f45884f4f82590f29f8f5a5e232c0f720f34",
       "independent_review": "atlas-health-policy-anz/receiving-main-20261218/root-independent-review.json",
       "independent_review_sha256": "ed73e2cb165ffc59853f5697f743f307d30a38208436439116a147b5840e9662"
+    },
+    "edithatogo/closer-to-whom": {
+      "operator_receipt": "closer-to-whom/receiving-main-qualification.json",
+      "operator_receipt_sha256": "1644620c87aae0d0b9431021633f9823f63c0f0db2e92216d5774ddd59ff29f9",
+      "independent_review": "closer-to-whom/receiving-main-20261218/root-receiving-review.json",
+      "independent_review_sha256": "218904f5057c611c79e91c675c6bca56c702de6abab9fc1cd1a405ac715c2874",
+      "independently_rehashed_references": 54,
+      "source_and_report_review_sha256": "c37dc8da35939710208b44640d0a6165e27cc2d4bd1cf4813e4ea5b058eb136d",
+      "retained_upload_review_sha256": "770dbc7d50cee683b082200e0e341302352db6b7dead5ae539e8554acd8b06ba",
+      "projection": "Selected public facts from the exact canonical and accepted root review; omit raw logs, owner-local paths and the detailed evidence array. No private evidence is embedded."
     }
   },
   "operator_receipt_scope": "The original single operator_receipt_sha256 binds the paper-template receipt; subsequent receipts are listed in operator_receipts.",
@@ -5830,7 +6254,328 @@
         "independent_review_sha256": "fa9aeef09c90a3687aa02f44d033082f9412e83263f0c31c95f61002c6b358bc",
         "independently_rehashed_references": 47
       }
+    },
+    {
+      "schema_version": 1,
+      "observed_at": "2026-12-18T15:07:50Z",
+      "repository": "edithatogo/repository-standards",
+      "pull_request": 578,
+      "pull_request_url": "https://github.com/edithatogo/repository-standards/pull/578",
+      "head": "cde39dd1074175c7412ca7a4de79c65dc743d64f",
+      "receiving_main": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+      "receiving_tree": "c0612ec0a722dca632f9aa8d8c290c5c721e231f",
+      "merged": true,
+      "current_default_head_verified": true,
+      "run_id": 50321206374,
+      "native_execution": {
+        "run_id": 50321206374,
+        "run_attempt": 1,
+        "event": "push",
+        "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/50321206374",
+        "producer_job_id": 155224287716,
+        "producer_job_url": "https://github.com/edithatogo/repository-standards/actions/runs/50321206374/job/155224287716",
+        "publisher_job_id": 155226082312,
+        "publisher_job_url": "https://github.com/edithatogo/repository-standards/actions/runs/50321206374/job/155226082312",
+        "source_sha": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+        "python_version": "3.15.3",
+        "mode": "full",
+        "workers": 4,
+        "test_summary": {
+          "cpu_sum_duration_s": 535.1916,
+          "crashes": 0,
+          "errors": 0,
+          "failures": 0,
+          "modules_failed": 0,
+          "modules_passed": 270,
+          "modules_total": 270,
+          "skipped": 79,
+          "tests_run": 3426,
+          "timeouts": 0,
+          "wall_duration_s": 135.1466
+        },
+        "static_checks_passed": 11,
+        "result": "success",
+        "new_receiving_run_not_inferred_from_PR": true
+      },
+      "receiving_checks": {
+        "observed_at": "2026-12-18T15:07:50Z",
+        "check_run_count": 37,
+        "check_conclusions": {
+          "success": 28,
+          "skipped": 9
+        },
+        "workflow_run_count": 15,
+        "workflow_conclusions": {
+          "success": 14,
+          "skipped": 1
+        },
+        "all_observed_terminal_without_failure": true,
+        "skipped_checks_are_not_counted_as_passed": true,
+        "privacy": {
+          "run_id": 50321206307,
+          "job_id": 155224287487,
+          "conclusion": "success",
+          "gitleaks": {
+            "counts_by_rule": {},
+            "detected_finding_count": 0,
+            "finding_count": 0,
+            "findings": [],
+            "mode": "commit_range",
+            "reviewed_nonsecret_count": 0,
+            "scanner": "gitleaks",
+            "status": "clean",
+            "summary_truncated": false
+          },
+          "presidio": {
+            "advisory_findings": 9,
+            "blocking_findings": 0,
+            "coverage_complete": true,
+            "engine": "presidio",
+            "files_scanned": 7,
+            "files_selected": 7,
+            "findings": [
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 1579,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 1635,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 1639,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 1643,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 3095,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 3214,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 3218,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 3600,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              },
+              {
+                "count": 1,
+                "entity": "PHONE_NUMBER",
+                "line": 4449,
+                "path": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+                "severity": "advisory"
+              }
+            ],
+            "findings_omitted": 0,
+            "limitations": [
+              "Names, addresses, clinical narratives and re-identification risk are not covered by this baseline.",
+              "Only selected Git text blobs are scanned; images, binary documents, LFS payloads and submodule contents are not scanned.",
+              "Repository checks do not inspect application runtime data or prevent upload before CI executes.",
+              "Detection is probabilistic; no findings is not a declaration that data is anonymous or safe to publish."
+            ],
+            "profile": "repository",
+            "reviewed_nonidentifier_count": 0,
+            "schema_version": 1,
+            "scope": "changed",
+            "skipped": [],
+            "skipped_count": 0,
+            "skipped_counts_by_reason": {},
+            "skipped_omitted": 0,
+            "status": "advisory_findings"
+          }
+        },
+        "temporal_limit": "A dated snapshot; later workflow_run or issue-triggered jobs can append checks and require separate observation."
+      },
+      "report": {
+        "normalized_xml_sha256": "d47cbbd20cc4c4b6e3396d23ec404b0a732e81ddf880782a3d6fbea3bf3f91ea",
+        "normalized_xml_bytes": 1822818,
+        "raw_producer_report_sha256": "2427d3612be9bdf925ae2ae51354695edc4fb2371334ee30d35682170de93453",
+        "validation_receipt_sha256": "aa2138232965d9a265b12ee0ff97d8e789180d8414a5893e50abb5191fca8748",
+        "source_sha": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+        "file_count": 173,
+        "native_lines": 34518,
+        "native_positive_lines": 28911,
+        "native_branch_edges": 13400,
+        "native_covered_branch_edges": 10340
+      },
+      "upload": {
+        "publisher_job_id": 155226082312,
+        "conclusion": "success",
+        "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "v11.3.2",
+        "authentication": "actual OIDC token obtained; no long-lived upload token",
+        "artifact_id": 17237821299,
+        "artifact_digest_verified": true,
+        "explicit_tested_sha": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+        "branch": "main",
+        "flags": [
+          "python-policy"
+        ],
+        "reports": 1,
+        "no_checkout": true,
+        "disable_discovery": true,
+        "disable_file_fixes": true,
+        "plugins": "noop",
+        "empty_network_inventory": true,
+        "collateral_report_sections": 0
+      },
+      "provider": {
+        "state": "complete",
+        "upload_state": "merged",
+        "commit": "9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+        "totals": {
+          "files": 173,
+          "lines": 34518,
+          "hits": 26899,
+          "misses": 5607,
+          "partials": 2012,
+          "coverage": 77.92,
+          "branches": 6700,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "single_upload_native_run_binding_verified": true,
+        "retained_upload": {
+          "observed_at": "2026-12-18T15:06:51.430896+00:00",
+          "http_status": 200,
+          "public_download_url": "https://api.codecov.io/upload/gh/edithatogo/repository-standards/download?path=shelter%2Fgithub%2Fedithatogo%3A%3A%3A%3Arepository-standards%2F9c04cbb81428f90d49acc4c71df48fd2ac7a46f4%2F1dbf74ad-b70f-49aa-b523-1796e0b59c5b.txt",
+          "storage_path": "shelter/github/edithatogo::::repository-standards/9c04cbb81428f90d49acc4c71df48fd2ac7a46f4/1dbf74ad-b70f-49aa-b523-1796e0b59c5b.txt",
+          "compressed_bytes": 110240,
+          "compressed_sha256": "7737df62f7762360010cb87e9a8e949212d2142b685ba326dd59acb1ceea4620",
+          "decoded_bytes": 1822907,
+          "decoded_sha256": "5971e101ead01f06cbccb6fca07cc6312d8c7a66500f9e8040ad66a9c35600c3",
+          "exact_xml_sha256": "d47cbbd20cc4c4b6e3396d23ec404b0a732e81ddf880782a3d6fbea3bf3f91ea",
+          "empty_network_inventory": true,
+          "report_sections": 1,
+          "collateral_sections": 0,
+          "identical_to_actual_GitHub_artifact": true,
+          "framing_suffix_hex": "0a3c3c3c3c3c3c20454f460a0a",
+          "authentication": "anonymous public read; no token/cookie",
+          "consumer_execution": false
+        },
+        "every_source_and_line_state_matches": true,
+        "status": {
+          "id": 61995599560,
+          "context": "codecov/patch",
+          "state": "success",
+          "target_url": "https://app.codecov.io/gh/edithatogo/repository-standards/commit/9c04cbb81428f90d49acc4c71df48fd2ac7a46f4",
+          "created_at": "2026-12-18T15:03:09Z",
+          "updated_at": "2026-12-18T15:03:09Z",
+          "creator": "codecov[bot]",
+          "creator_id": 22429695,
+          "creator_type": "Bot"
+        },
+        "ci_passed": true,
+        "branch": "main",
+        "upload_count": 1
+      },
+      "measurement_semantics": {
+        "native_positive_lines": "Full plus partial provider lines:26899+2012=28911.",
+        "provider_full_line_coverage_percent": 77.92,
+        "provider_lines": {
+          "full": 26899,
+          "partial": 2012,
+          "miss": 5607,
+          "total": 34518
+        },
+        "branches": "Native report13400 edges/10340 covered; provider6700 branch positions. These are distinct counts and are not relabeled.",
+        "no_percentage_target_changed": true
+      },
+      "branch_pruning": {
+        "source_branch": "fix/codecov-receiving-cohort-20261218-r2",
+        "post_merge_ref_http_status": 404,
+        "source_branch_absent_after_merge": true,
+        "deletion_by_collector": false
+      },
+      "review_followup": {
+        "formal_reviews": 0,
+        "inline_comments": 0,
+        "automated_comment_id": 7844161783,
+        "automated_comment_author": "chatgpt-codex-connector[bot]",
+        "updated_at": "2026-12-18T14:59:55Z",
+        "code_review": {
+          "commit_sha": "cde39dd1074175c7412ca7a4de79c65dc743d64f",
+          "has_any_findings": false,
+          "has_unresolved_findings": false,
+          "status": "completed"
+        },
+        "automated_review_is_not_formal_approval": true,
+        "new_unresolved_findings_observed": false
+      },
+      "historical_limits": [
+        "PR577 remains closed unmerged with its actual checksum-name Gitleaks failure, original head/branch and complete frozen evidence.",
+        "The predecessor local full run's AF_UNIX failures remain preserved; no new local full pass is inferred.",
+        "PR578 had no observed Codecov status on either PR head or tested merge; receiving genuine status is a separate actual result.",
+        "Initial receiving provider GET attempt failed with proxy-tunnel timeout; one bounded anonymous retry succeeded. No provider failure was inferred from transport error."
+      ],
+      "limitations": [
+        "Actual instrumented coverage database was not retained in the published artifact; collector does not claim independent raw-database replay.",
+        "Native execution/source/report/provider correspondence applies to Python policy scripts only, not all estate repositories or scientific/product readiness.",
+        "No source, threshold, exclusion, scanner, permission or setting change was made during qualification.",
+        "All check and default-head observations are dated; future main revisions and delayed workflows require their own evidence.",
+        "The root accepted this exact receiving revision as an update of the existing central scope. Its success does not qualify this new evidence-only source candidate.",
+        "All193 recorded repository identities, the private publication boundary and the remaining123 executable scopes remain unchanged by this zero-count observation."
+      ],
+      "scope_increment": 0,
+      "prior_counted_receiving_main": "61cf882e19787507a5350e15228b15fe96f42808",
+      "prior_zero_count_receiving_main": "e9ad51c017113df4cb75ad1f58b3768c99338177",
+      "central_recorded_cohort_at_this_receipt": {
+        "accepted_public": 33,
+        "accepted_private": 1,
+        "accepted_total": 34,
+        "remaining_public": 58,
+        "remaining_private": 65,
+        "remaining_total": 123
+      },
+      "root_acceptance": "accepted_exact_receiving_Python_policy_scope_zero_increment",
+      "root_review_limits": [
+        "Raw native database was not retained for independent replay. Historical local AF_UNIX failures, failed PR577, absent PR578 provider status and recovered read timeout remain historical evidence. No new scope or whole-estate completion is claimed."
+      ],
+      "current_base_is_a_later_unqualified_revision": false,
+      "evidence_binding": {
+        "operator_receipt": "central/receiving-cohort-20261218-replacement/receiving-main-qualification.json",
+        "operator_receipt_sha256": "5863e9a242a823d2c6838c56a6dbb55e09db17a072d95dace4ac1ab4ba98cab0",
+        "independent_review": "central/receiving-cohort-20261218-replacement/root-receiving-review.json",
+        "independent_review_sha256": "ea26b717bf7edf290c9b6f11318c0fcb645e3a83997197657537f414e9b94ec2",
+        "independently_rehashed_references": 243
+      }
     }
   ],
-  "followup_receiving_observation_counting": "The central #572 and RCagent #287 receipts update already-counted scopes and add zero repositories. Their original receiving objects and all dated negative evidence remain unchanged."
+  "followup_receiving_observation_counting": "Central #572 and #578 and RCagent #287 update already-counted scopes and add zero repositories. Original primary scopes, older follow-ups and all dated negative evidence remain unchanged."
 }
