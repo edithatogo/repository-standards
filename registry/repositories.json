@@ -431,13 +431,14 @@
       "policy_version": 1,
       "profile": "latex",
       "support_status": "active",
-      "maintenance_tier": "review_required",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/arxiv-paper-template",
@@ -486,13 +487,14 @@
       "policy_version": 1,
       "profile": "research-paper",
       "support_status": "active",
-      "maintenance_tier": "review_required",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
       "supply_chain_profile": "baseline",
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/asreview",
@@ -7507,13 +7509,14 @@
       "policy_version": 1,
       "profile": "latex",
       "support_status": "active",
-      "maintenance_tier": "maintained",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/template-solo-node",
@@ -7924,13 +7927,14 @@
       "policy_version": 1,
       "profile": "typst",
       "support_status": "active",
-      "maintenance_tier": "maintained",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/tobac",
@@ -8474,13 +8478,14 @@
       "policy_version": 1,
       "profile": "latex",
       "support_status": "active",
-      "maintenance_tier": "review_required",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "historical",
+      "release_maturity": "experimental",
+      "canonical_status": "superseded",
       "supply_chain_profile": "published",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/unimelb-thesis-template-quarto",
@@ -8513,13 +8518,14 @@
       "policy_version": 1,
       "profile": "quarto",
       "support_status": "active",
-      "maintenance_tier": "review_required",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
       "supply_chain_profile": "none",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/unimelb-thesis-template-typst",
@@ -8554,13 +8560,14 @@
       "policy_version": 1,
       "profile": "typst",
       "support_status": "active",
-      "maintenance_tier": "review_required",
-      "release_maturity": "review_required",
-      "canonical_status": "review_required",
+      "maintenance_tier": "maintained",
+      "release_maturity": "experimental",
+      "canonical_status": "canonical",
       "supply_chain_profile": "published",
       "managed_files": "detect_and_issue",
       "verification_receipt": "profile_specific",
-      "exceptions": []
+      "exceptions": [],
+      "classification_assessment": "docs/typesetting-acceptance.md"
     },
     {
       "repository": "edithatogo/UniMelb-Thesis-v2",

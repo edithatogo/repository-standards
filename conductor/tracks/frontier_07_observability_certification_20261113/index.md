@@ -7,6 +7,7 @@ Status: **Native signed coverage retention and local recovery verified; durable 
 - [Issue lifecycle outcome accounting (16 December)](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md) — distinguish actual execution, candidate reception, attempted close and independently verified completion.
 - [Track metadata](metadata.json)
 - [Metric definitions and qualification](metric-dictionary.md)
+- [Current typesetting evidence scopes](../../../docs/typesetting-acceptance.md) — preserve helper, provider, native receipt and full-programme denominators.
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
 Dependencies: `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`, `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`, `frontier_05_release_supplychain_20261113`, `frontier_06_agent_assurance_20261113`.

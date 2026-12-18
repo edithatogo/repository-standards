@@ -1,5 +1,8 @@
 # UniMelb Typst: executable components and release applicability
 
+Current ownership and acceptance: [17 December reconciliation](typesetting-acceptance.md).
+The dated measurements below retain their original scope and source revisions.
+
 Assessment date: 15 November 2026 (Australia/Brisbane).
 Central baseline: `10e59936e132f28597cb7d2f10efa27629dc4837`.
 Consumer: [edithatogo/unimelb-thesis-template-typst][consumer].

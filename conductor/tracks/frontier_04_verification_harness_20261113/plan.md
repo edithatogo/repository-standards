@@ -1,5 +1,36 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 17 December — typesetting component and receipt acceptance
+
+Continue central #5 within F04; use the [current readiness record](../../../docs/typesetting-acceptance.md)
+for scope, source identities, validation and remaining F05/F07 gates. The central
+package owns `scripts/audit_estate_conformance.py`,
+`scripts/verify_typesetting_receipt.py`, their focused tests, the affected registry
+entries and linked assessments. One integrator receives the two nonoverlapping
+writers; fresh independent reviewers remain read-only. Consumer replay retention
+has its own receiving boundary in the existing thesis consolidation track.
+
+- [~] Require existing executable controls for mixed document/Python components
+  and reject incomplete source inventory without changing document profiles.
+- [~] Consume the actual central-v1 Typst wrapper, bound artifact bytes and native
+  sidecars; retain partial status and all 51 unmet requirement dispositions.
+- [~] Correct stale arXiv coverage applicability, preserve historical provider
+  revisions, and reconcile current maintained receiver ownership.
+- [~] Resolve the seven maintained/superseded typesetting classifications from
+  actual receiving and release evidence without retiring repositories.
+- [~] Export and consume a schema-v1 LaTeX wrapper with its bounded native
+  sidecar, exact available artifacts, retained replay products and uncollected
+  specimen/acceptance gates. Leave full consumer requirements with UMTHESIS.
+- [ ] Pass focused adverse cases, the qualified Python 3.15.3 full policy command,
+  changed-path preflight, independent review and exact-head hosted reception.
+
+Central #5 closure requires all six governance checklist items, including actual
+consumption of both native receipt paths and exact final hosted reception.
+F04 and the consumer programme remain open for their broader acceptance gates.
+Actual settings readback is complete. Institutional/accessibility decisions,
+cross-environment replay and artifact-bound published-release assurance remain
+with their consumer owners.
+
 ## 17 December — macOS policy verification
 
 Reproduce the 21 failing modules on a clean commit with a private temporary
