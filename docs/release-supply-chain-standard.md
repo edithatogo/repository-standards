@@ -30,8 +30,10 @@ existing policy modules rather than duplicating validation logic:
 
 [Policy tests](../tests/test_workflow_pin_coherence.py) check external
 `uses:` in workflow jobs and steps and in local composite steps
-(`action.yml` or `action.yaml` under `.github/actions/`). Workflow-wide SHA convergence is separate: published actions
-may have independent compatibility pins. This checks syntax, not provenance
+(`action.yml` or `action.yaml` under `.github/actions/`). The local action
+tree must be link-free. Preflight checks the whole tree on any change there.
+Workflow-wide SHA convergence is separate: published actions may have
+independent compatibility pins. This checks syntax, not provenance
 or dependencies hidden in external actions. Run locally with
 `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_workflow_pin_coherence.py`.
 
@@ -53,6 +55,13 @@ a disposable checkout before adoption. Start with
   refreshes an existing lock on a real update. Review its diff and run online
   `--verify` plus a missing-pin negative test. `--verify-local` checks coverage,
   not upstream identity. No lockfile or enforcement setting is enabled here.
+
+In a disposable checkout on 18 December 2026, the verified v0.5.1 CLI
+kept the three distinct SHAs in the lock but rewrote four inline references
+in `source-quality.yml` to tags. Online verification passed; removing the
+lock failed local verification for all three. Four other workflows reported
+local-action errors. Keep the inline pins; the experiment did not establish
+runner enforcement or automatic refresh.
 
 ## Publication contract (`schemas/release-supply-chain-v1.schema.json`)
 

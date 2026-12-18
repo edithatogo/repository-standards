@@ -10,6 +10,8 @@ import unittest
 
 import yaml
 
+from agent_preflight import action_pin_targets
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
@@ -185,15 +187,13 @@ class WorkflowPinCoherenceTests(unittest.TestCase):
 
     def test_repository_composite_steps_use_immutable_pins(self) -> None:
         # Published composites have independent release histories, not one workflow SHA.
-        paths = sorted(
-            path for path in (ROOT / ".github/actions").rglob("action.y*ml")
-            if path.name in {"action.yml", "action.yaml"}
-        )
+        paths = action_pin_targets(ROOT)
         self.assertTrue(paths)
         for path in paths:
             name = path.relative_to(ROOT).as_posix()
             with self.subTest(action=name):
-                self.assertTrue(path.resolve() == path, "Linked action manifest")
+                self.assertFalse(path.is_symlink(), "Link in local action tree")
+                self.assertTrue(path.is_file(), "Expected regular action manifest")
                 action = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
                 refs = extract_uses_references(name, action)
                 invalid, _ = evaluate_pin_coherence(refs, legacy_allowlist={})

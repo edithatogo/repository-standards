@@ -43,7 +43,7 @@ Canary verifier rejects mismatched provenance/artifacts; publication stays separ
 Extend the existing workflow checks to composite action steps and route
 manifest edits through preflight (`tests/test_workflow_pin_coherence.py`,
 `scripts/agent_preflight.py` and `tests/test_agent_preflight.py`). Include
-mutable and linked manifests as negative controls. [Lockfile adoption](../../../docs/release-supply-chain-standard.md#workflow-and-composite-action-pins)
+mutable references, linked manifests and directory links as negative controls. [Lockfile adoption](../../../docs/release-supply-chain-standard.md#workflow-and-composite-action-pins)
 remains a separate experiment, not a change in updater or release authority.
 
 ## Blockers and recovery

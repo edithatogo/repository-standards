@@ -578,8 +578,10 @@ and [scientific/native policy](scientific-native.md).
 - Keep [Renovate](../renovate.json) and the [pin checks](release-supply-chain-standard.md#workflow-and-composite-action-pins).
   The [shared preset](https://github.com/edithatogo/renovate-config/blob/c16e72dbc29f0df4a06b2ea7094ebb5e3b539970/default.json)
   rebases behind-base branches; conflict-only rebasing would miss clean but
-  stale branches under strict checks. Prefer the native manager over shell
-  hooks. [Hosted postUpgradeTasks](https://docs.renovatebot.com/mend-hosted/faq/)
+  stale branches under strict checks. Use `pinDigests` for supported unpinned
+  inputs, not as proof of coverage: the local rule is scoped to APM. Actions
+  already carry full SHAs; the TeX image has a separate digest matcher.
+  Prefer the native manager over shell hooks. [Hosted postUpgradeTasks](https://docs.renovatebot.com/mend-hosted/faq/)
   are restricted by plan and allowlist, not enabled by repository JSON alone.
 - Keep [native branch updates](automatic-pr-branch-updates.md) and the
   [merge guard](../scripts/pr_automerge_guard.py). Don't add Kodiak or

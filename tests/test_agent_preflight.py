@@ -141,6 +141,30 @@ class FileClassificationRoutingTests(unittest.TestCase):
         manifest.symlink_to(self.root / "README.md")
         result, = preflight.verify_workflow_action_pins(self.root, [path])
         self.assertEqual(result["status"], "fail")
+        for supplied in (path, str(self.root.resolve() / path)):
+            with self.subTest(supplied=supplied):
+                self.assertEqual(preflight.normalize_explicit_files(self.root, [supplied]), [path])
+
+    def test_action_directory_links_cannot_hide_manifests(self) -> None:
+        _write_file(self.root, "tools/example/action.yml", "runs:\n  steps:\n    - uses: actions/checkout@main\n")
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        for path in (".github/actions", ".github/actions/example", ".github/actions/nested/example"):
+            link = self.root / path
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(self.root / "tools/example", target_is_directory=True)
+            changed, _ = preflight.discover_changed_files(self.root, base_ref="HEAD")
+            self.assertIn(path, changed)
+            for mode in ("changed-only", "full"):
+                with self.subTest(path=path, mode=mode):
+                    routing = preflight.classify_changed_files(
+                        changed, root=self.root, mode=mode, pinned_paths=set()
+                    )
+                    self.assertTrue(routing["workflow_hygiene"])
+                    self.assertIn(path, routing["touched_workflows"])
+                    self.assertNotIn(f"{path}/action.yml", routing["touched_workflows"])
+                    self.assertEqual(preflight.check_workflow_hygiene(self.root, routing).status, "fail")
+            link.unlink()
 
     def test_conductor_change_routes_to_conductor_coherence(self) -> None:
         routing = preflight.classify_changed_files(

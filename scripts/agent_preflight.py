@@ -278,23 +278,22 @@ def normalize_explicit_files(root: Path, files: Sequence[str]) -> list[str]:
             raise PreflightError("Empty file path provided via --files")
         candidate_raw = raw.strip()
         candidate_path = Path(candidate_raw)
-        if candidate_path.is_absolute():
-            resolved = candidate_path.resolve()
-            try:
-                rel = resolved.relative_to(root_resolved).as_posix()
-            except ValueError as exc:
-                raise PreflightError(f"Path escapes repository root: {raw}") from exc
-        else:
+        if not candidate_path.is_absolute():
             cleaned = _normalize_rel_path(candidate_raw)
             parts = Path(cleaned).parts
             if not parts or ".." in parts:
                 raise PreflightError(f"Unsafe relative path: {raw}")
-            resolved = (root_resolved / cleaned).resolve()
-            try:
-                rel = resolved.relative_to(root_resolved).as_posix()
-            except ValueError as exc:
-                raise PreflightError(f"Path escapes repository root: {raw}") from exc
-        normalized.add(rel)
+            candidate_path = root_resolved / cleaned
+        try:
+            rel = candidate_path.resolve().relative_to(root_resolved)
+        except ValueError as exc:
+            raise PreflightError(f"Path escapes repository root: {raw}") from exc
+        # Resolve for containment, but don't route a linked action as its target.
+        if candidate_path.is_relative_to(root_resolved):
+            lexical = candidate_path.relative_to(root_resolved)
+            if ".." not in lexical.parts and _is_action_path(lexical.as_posix()):
+                rel = lexical
+        normalized.add(rel.as_posix())
     return sorted(normalized)
 
 
@@ -514,8 +513,27 @@ def detect_approved_policy_deps(root: Path, test_rel_path: str) -> list[str]:
     return sorted(approved_needed)
 
 
-def _is_action_manifest(path: str) -> bool:
-    return path.startswith(".github/actions/") and Path(path).name in {"action.yml", "action.yaml"}
+def _is_action_path(path: str) -> bool:
+    return path in {".github", ".github/actions"} or path.startswith(".github/actions/")
+
+
+def action_pin_targets(root: Path) -> list[Path]:
+    """Include links as violations, never descend into them or read their targets."""
+    github = root / ".github"
+    if github.is_symlink():
+        return [github]
+    actions = github / "actions"
+    if actions.is_symlink():
+        return [actions]
+    pending = [actions] if actions.is_dir() else []
+    targets = []
+    while pending:
+        for path in pending.pop().iterdir():
+            if path.is_symlink() or path.name in {"action.yml", "action.yaml"}:
+                targets.append(path)
+            elif path.is_dir():
+                pending.append(path)
+    return sorted(targets)
 
 
 def classify_changed_files(
@@ -535,14 +553,16 @@ def classify_changed_files(
     pins = pinned_paths if pinned_paths is not None else set(collect_all_producer_pins(root))
     modified_pinned_files = sorted(p for p in normalized if p in pins)
 
+    check_actions = mode == "full" or any(map(_is_action_path, normalized))
+    actions = [p.relative_to(root).as_posix() for p in action_pin_targets(root)] if check_actions else []
+
     if mode == "full":
         touched_tests = [p for p in CORE_STDLIB_TESTS if (root / p).is_file()]
-        touched_workflows = sorted(
+        touched_workflows = sorted(actions + [
             p.relative_to(root).as_posix()
-            for pattern in (".github/workflows/*", ".github/actions/**/action.yml", ".github/actions/**/action.yaml")
-            for p in root.glob(pattern)
+            for p in root.glob(".github/workflows/*")
             if p.is_file() and p.suffix in {".yml", ".yaml"}
-        )
+        ])
         compileall_targets = [d for d in ("scripts", "tests") if (root / d).exists()]
         return {
             "clean_stdlib_tests": bool(touched_tests),
@@ -559,13 +579,13 @@ def classify_changed_files(
     touched_tests = sorted(
         p for p in normalized if _TEST_FILE_RE.fullmatch(p) and (root / p).is_file()
     )
-    touched_workflows = sorted(
+    touched_workflows = sorted(actions + [
         p
         for p in normalized
-        if (p.startswith(".github/workflows/") or _is_action_manifest(p))
+        if p.startswith(".github/workflows/")
         and Path(p).suffix in {".yml", ".yaml"}
         and (root / p).is_file()
-    )
+    ])
     compileall_targets = sorted(
         p for p in normalized if p.endswith(".py") and (root / p).is_file()
     )
@@ -576,8 +596,8 @@ def classify_changed_files(
         or p in PIN_PRODUCER_SCRIPTS
         for p in normalized
     )
-    workflow_triggered = any(
-        p.startswith(".github/workflows/") or _is_action_manifest(p) or p in WORKFLOW_HYGIENE_TESTS
+    workflow_triggered = check_actions or any(
+        p.startswith(".github/workflows/") or p in WORKFLOW_HYGIENE_TESTS
         for p in normalized
     )
     conductor_triggered = any(
@@ -990,7 +1010,7 @@ def verify_workflow_action_pins(
     root = root.resolve()
     for rel_path in workflow_paths:
         path = root / rel_path
-        if not path.is_relative_to(root) or path.resolve() != path or not path.is_file():
+        if not path.is_relative_to(root) or path.is_symlink() or path.resolve() != path or not path.is_file():
             items.append(
                 {
                     "kind": "action_sha_syntax",
