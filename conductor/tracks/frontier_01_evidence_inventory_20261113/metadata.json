@@ -113,7 +113,7 @@
     "account_entitlement_observed": true,
     "eligible_repository_visibility_verified": true,
     "installation_selection_inspected": true,
-    "public_receiving_main_qualified_scopes": 31,
+    "public_receiving_main_qualified_scopes": 33,
     "estate_rollout_verified": false,
     "installation_all_repositories_verified": true,
     "applicability_reviewed": 193,
@@ -127,9 +127,21 @@
     "central_receiving_main": "61cf882e19787507a5350e15228b15fe96f42808",
     "applicability_reassessed_on": "2026-12-18",
     "private_recorded_default_branch_qualified_scopes": 1,
-    "total_recorded_default_branch_qualified_scopes": 32,
-    "remaining_public_executable_scopes": 60,
+    "total_recorded_default_branch_qualified_scopes": 34,
+    "remaining_public_executable_scopes": 58,
     "remaining_private_executable_scopes": 65,
-    "remaining_total_executable_scopes": 125
+    "remaining_total_executable_scopes": 123,
+    "latest_receiving_evidence_work_package": {
+      "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+      "public_scopes_added": 2,
+      "private_scopes_added": 0,
+      "same_scope_followups": 2,
+      "riopa_provider_project_target_met": false,
+      "Atlas_receiving_accepted": true,
+      "source_preflight": "passed_7_paths_17_pin_4_Conductor_4_compile_diff_checks",
+      "independent_source_review": "pending",
+      "hosted_source_qualification": "pending",
+      "issue_or_track_closed": false
+    }
   }
 }

@@ -346,7 +346,7 @@ remain a dated preparation checkpoint, not a separate publication.
 Issue #3 and F01 remain in progress. These records qualify only the stated
 revision/language/source measurements, not whole projects or scientific fitness.
 
-## 18 December 2026 — Final coherent receiving evidence successor
+## 18 December 2026 — Historical PR572 preparation
 
 The existing issue #3 integrator owns the same seven source paths from actual
 central main `b1fbd86cbc62b0181ce3f5edd4b79a47009d1660`. PR #555 is now
@@ -386,3 +386,53 @@ preparation; they are not additional accepted scopes.
 No new private execution, billing or permission change occurred. The existing
 local socket-denial failures are retained; no unsupported duplicate local full
 suite is counted as successful. Issue #3 and F01 remain in progress.
+
+## 18 December 2026 — RIOPA, Atlas and same-scope receiving evidence
+
+The existing issue #3 integrator owns only the same seven evidence paths on
+`fix/codecov-receiving-cohort-20261218-r2`, from main
+`49d8a47ce68ba703d32e8e31fb812985a84432d2`. Preserve the received #572 evidence,
+#574 instructions/validation changes, #573 source, all other registry/provider
+fields and both disjoint open writers (#575 and #576). The previous PR572
+preparation markers above remain historical; its subsequent source and receiving
+acceptance do not qualify this new candidate.
+
+This replaces the source candidate in [PR #577](https://github.com/edithatogo/repository-standards/pull/577),
+whose original head, reviewed tree and failed privacy commit-range check remain
+preserved. Two RCagent follow-up field labels described a rehashed public
+provider-response digest ambiguously. Rename those keys without changing their
+values or any scanner, rule, allowlist, receipt, classification or accepted count.
+The earlier source and hosted results do not qualify the replacement bytes.
+
+- [x] Verify RIOPA's canonical receiving and independent acceptance receipt
+  hashes; append its exact native/Git/artifact/provider scope once.
+- [x] Retain RIOPA's 2,059 Python tests, six Rust tests, seven-case Node parity,
+  62 measured files, 11,016 states and permitted public tokenless authentication.
+  The native 90.70% combined floor passes; provider 86.75% full-line coverage
+  leaves the unchanged 90% project target unresolved. Genuine patch success
+  does not imply a project-status pass, release or parent-track completion.
+- [x] Verify Atlas's canonical receiving and independent root acceptance, all
+  47 configured files and 3,354 full/partial/missed states. Retain 624 native
+  tests, unchanged 95% floor, 97.80% native combined and 97.34% provider full-line
+  measures, exact isolated OIDC report, historical PR gap and replay limits.
+- [x] Add central #572 and RCagent #287 as zero-count receiving follow-ups,
+  preserving original primary scopes, PR gaps and negative observations.
+  Keep RCagent's native XML representation limit, queued Offline AI scan and
+  provider-default/UI mismatch explicit; no settings are changed.
+- [x] Derive 33 public plus one private accepted scope: 34 total, with 123
+  executable scopes remaining (58 public and 65 private). Preserve every
+  private row and opaque evidence digest without adding private source details.
+- [x] Pass the replacement seven-path Python 3.15.3 preflight: 17 pin/integrity,
+  four Conductor and four compile/diff checks; recheck the final status-recorded
+  bytes. Preserve PR577's initial unavailable
+  Conductor submodule failure and its prescribed, unchanged-pin initialization
+  as predecessor evidence; no earlier preflight qualifies this replacement.
+- [ ] Obtain independent exact-source privacy, preservation and count review.
+- [ ] Observe actual supported hosted full-suite and required-check success on
+  the final candidate before ordinary merge, then qualify receiving main.
+- [ ] Resolve the remaining estate, private execution/enrollment and separately
+  owned F01 attestation, lifecycle, conformance and operational conditions.
+
+This data-only package changes no workflow, validation rule, source measurement,
+permission or threshold. No earlier successful suite is reused as a pass for
+these new bytes. Issue #3 and F01 remain in progress.

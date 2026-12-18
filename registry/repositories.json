@@ -6662,18 +6662,73 @@
         }
       },
       "codecov": {
-        "current": "public_unverified",
+        "current": "active_tokenless_upload_verified",
         "warranted": true,
-        "target": "active_oidc_upload_with_real_coverage",
+        "target": "active_tokenless_upload_with_real_coverage",
         "applicability_revision": "94341ffb505d78151026ba8ae6c693d294d14971",
-        "observed_on": "2026-12-17",
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "observed_on": "2026-12-18",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
         "applicability_reason": "Python provenance/accessibility models validate travel observations and opening intervals.",
-        "receiving_main_qualified": false,
-        "evidence_revision": "94341ffb505d78151026ba8ae6c693d294d14971",
-        "qualification_result": "source_applicability_only_provider_not_qualified",
-        "pull_request_qualification": "not_reassessed_in_this_observation",
-        "previous_registry_current": "listed_inactive"
+        "receiving_main_qualified": true,
+        "evidence_revision": "57a395157a93ba453b950a441be821141273b4c7",
+        "qualification_result": "qualified_recorded_default_branch_scope",
+        "pull_request_qualification": "Native/source and processed report qualified; no provider result observed on the PR head or tested merge. Exact receiving-main genuine patch success is separately verified.",
+        "previous_registry_current": "listed_inactive",
+        "receiving_main": "57a395157a93ba453b950a441be821141273b4c7",
+        "hosted_run": 50302631155,
+        "provider_status": {
+          "id": 61986803582,
+          "context": "codecov/patch",
+          "state": "success",
+          "target_url": "https://app.codecov.io/gh/edithatogo/riopa-infrastructure/commit/57a395157a93ba453b950a441be821141273b4c7",
+          "created_at": "2026-12-18T13:15:52Z",
+          "creator": {
+            "login": "codecov[bot]",
+            "id": 22429695,
+            "type": "Bot"
+          }
+        },
+        "authentication": "Existing permitted public tokenless route; no token, id-token permission or account setting added.",
+        "measurement_scope": "62 native Python package files; exact Git/native/normalized/provider full, partial and missed line states. No whole-repository or scientific acceptance.",
+        "native_combined_percent": 90.70339089877726,
+        "provider_full_line_percent": 86.75,
+        "provider_project_target_unresolved": {
+          "project_target": "90%",
+          "project_threshold": "1%",
+          "patch_target": "90%",
+          "patch_threshold": "1%",
+          "configuration_unchanged": true,
+          "configuration_git_blob_sha": "3f9850ed4fed8f55707a47136a0419d9ec403e11",
+          "configuration_sha256": "7c191fbd5352171214b88267e98a4013e5263a5ab274c2c3adbe3924d6b1382b",
+          "native_combined_percent": 90.70339089877726,
+          "provider_full_line_percent": 86.75,
+          "numeric_project_target_met": false,
+          "actual_project_status_observed": false,
+          "actual_patch_status": "success",
+          "interpretation": "The unchanged native90% floor measures statements plus branch edges and passed at90.70%. Provider86.75% measures fully covered source lines and does not meet the declared project90% target (also below89% if the documented1percentage-point tolerance applies). Genuine patch success is a distinct changed-line decision and does not establish project-target satisfaction. No project-status decision was observed; deployed effective-YAML behavior is not inferred. No configuration, branch omission, counters or thresholds were changed."
+        },
+        "all_repository_receiving_checks_green": false,
+        "operator_receipt_sha256": "ceeec2192033a37fa5a6fc080db0882e4bd08430a154a1f2306b73927832a0d6",
+        "independent_review_sha256": "b3c3574c6c7da1580baccbecedb241c3aa1490f2c2a7b86da7d1424a390e1d90",
+        "previous_source_observations": [
+          {
+            "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+            "record_as_previously_published": {
+              "current": "public_unverified",
+              "warranted": true,
+              "target": "active_oidc_upload_with_real_coverage",
+              "applicability_revision": "94341ffb505d78151026ba8ae6c693d294d14971",
+              "observed_on": "2026-12-17",
+              "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+              "applicability_reason": "Python provenance/accessibility models validate travel observations and opening intervals.",
+              "receiving_main_qualified": false,
+              "evidence_revision": "94341ffb505d78151026ba8ae6c693d294d14971",
+              "qualification_result": "source_applicability_only_provider_not_qualified",
+              "pull_request_qualification": "not_reassessed_in_this_observation",
+              "previous_registry_current": "listed_inactive"
+            }
+          }
+        ]
       },
       "quality_issue": "https://github.com/edithatogo/riopa-infrastructure/issues/146",
       "policy_version": 1,
@@ -9366,17 +9421,59 @@
         }
       },
       "codecov": {
-        "current": "public_unverified",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
         "applicability_revision": "208125ad8f704713f816640339390739612a023c",
-        "observed_on": "2026-12-17",
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "observed_on": "2026-12-18",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
         "applicability_reason": "Python authority loading validates paths and reads bundled or selected source bytes.",
-        "receiving_main_qualified": false,
-        "evidence_revision": "208125ad8f704713f816640339390739612a023c",
-        "qualification_result": "source_applicability_only_provider_not_qualified",
-        "pull_request_qualification": "not_reassessed_in_this_observation"
+        "receiving_main_qualified": true,
+        "evidence_revision": "998247a044e1ffee6a18972106f93ae5fe9dbc4e",
+        "qualification_result": "qualified_recorded_default_branch_scope",
+        "pull_request_qualification": "Exact native/source and processed report qualified; no provider-issued result observed on the PR head or tested merge. Separate receiving main has genuine codecov/patch success.",
+        "receiving_main": "998247a044e1ffee6a18972106f93ae5fe9dbc4e",
+        "hosted_run": 50308189208,
+        "provider_status": {
+          "kind": "classic_commit_status",
+          "id": 61989471071,
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected",
+          "target_url": "https://app.codecov.io/gh/edithatogo/atlas-health-policy-anz/commit/998247a044e1ffee6a18972106f93ae5fe9dbc4e",
+          "created_at": "2026-12-18T13:51:15Z",
+          "creator": "codecov[bot]",
+          "creator_id": 22429695,
+          "creator_type": "Bot",
+          "creator_url": "https://github.com/apps/codecov"
+        },
+        "measurement_scope": "47 configured Python package files, 46 nonempty provider files; native/database/Git/report/provider full, partial and missed states bound at recorded main. Other tools, corpora, models and whole T07 remain unqualified.",
+        "native_combined_percent": 97.79874213836477,
+        "native_combined_floor_percent": 95,
+        "provider_full_line_percent": 97.34,
+        "all_current_receiving_check_entries_success": true,
+        "all_run_records_green_claimed": false,
+        "raw_database_independently_replayed": false,
+        "operator_receipt_sha256": "f720489c70e2d61aef1ce30bc080f45884f4f82590f29f8f5a5e232c0f720f34",
+        "independent_review_sha256": "ed73e2cb165ffc59853f5697f743f307d30a38208436439116a147b5840e9662",
+        "previous_source_observations": [
+          {
+            "base": "49d8a47ce68ba703d32e8e31fb812985a84432d2",
+            "record_as_previously_published": {
+              "current": "public_unverified",
+              "warranted": true,
+              "target": "active_oidc_upload_with_real_coverage",
+              "applicability_revision": "208125ad8f704713f816640339390739612a023c",
+              "observed_on": "2026-12-17",
+              "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+              "applicability_reason": "Python authority loading validates paths and reads bundled or selected source bytes.",
+              "receiving_main_qualified": false,
+              "evidence_revision": "208125ad8f704713f816640339390739612a023c",
+              "qualification_result": "source_applicability_only_provider_not_qualified",
+              "pull_request_qualification": "not_reassessed_in_this_observation"
+            }
+          }
+        ]
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/24",
       "policy_version": 1,

@@ -14,12 +14,12 @@ earlier cohort or changing private execution and enrollment boundaries.
 ## Verified receiving continuation — 18 December 2026
 
 The [public receiving receipts](codecov-public-receiving-20261218.json) now record
-**31 qualified public default-branch scopes**: the dated nineteen-scope
-cohort plus 12 separately verified receiving commits below. One additional
-owner-private default-branch scope is qualified from existing evidence: **32
-accepted scopes in total (31 public, one private)**. The recorded
-estate still has **125 executable repositories without accepted default-branch
-scope evidence** (60 public and 65 private), with **36 justified N/A cases and zero unresolved applicability
+**33 qualified public default-branch scopes**: the dated nineteen-scope
+cohort plus 14 separately verified receiving commits below. One additional
+owner-private default-branch scope is qualified from existing evidence: **34
+accepted scopes in total (33 public, one private)**. The recorded
+estate still has **123 executable repositories without accepted default-branch
+scope evidence** (58 public and 65 private), with **36 justified N/A cases and zero unresolved applicability
 cases** at the recorded source snapshots.
 These are exact-revision, language-specific receipts; they do not qualify later
 heads or whole repositories automatically.
@@ -57,6 +57,8 @@ and two N/A. Enrollment and actual coverage acceptance remain separate.
 | [rac-conformance #197](https://github.com/edithatogo/rac-conformance/pull/197) | [`8dba1c39`](https://github.com/edithatogo/rac-conformance/commit/8dba1c39e10cb725100e802dc74588c304a095be) | Two native Python packages | 1,043 | 82.55% |
 | [rcagent #285](https://github.com/edithatogo/rcagent/pull/285) | [`cdf61824`](https://github.com/edithatogo/rcagent/commit/cdf61824ffb6476a45c622a66e485c857fc134ac) | Six configured Python roots, four-lane database union | 25,585 | 93.75% |
 | [mars #263](https://github.com/edithatogo/mars/pull/263) | [`0fd311ff`](https://github.com/edithatogo/mars/commit/0fd311ff16d7f8a90eb9a5a09abcf850efd17e36) | Native pymars Python line scope | 2,898 | 90.57% |
+| [riopa-infrastructure #818](https://github.com/edithatogo/riopa-infrastructure/pull/818) | [`57a39515`](https://github.com/edithatogo/riopa-infrastructure/commit/57a395157a93ba453b950a441be821141273b4c7) | Native Python package, full/partial line states | 11,016 | 86.75% |
+| [atlas-health-policy-anz #37](https://github.com/edithatogo/atlas-health-policy-anz/pull/37) | [`998247a0`](https://github.com/edithatogo/atlas-health-policy-anz/commit/998247a044e1ffee6a18972106f93ae5fe9dbc4e) | Native Python package and branch states | 3,354 | 97.34% |
 
 Each receipt binds actual native test execution, the measured source and retained
 report, a nonempty processed merged upload, and a provider-issued result on the
@@ -246,6 +248,84 @@ keeps the public/private/total counts explicit; detailed private identities,
 revisions, source paths, run URLs, raw inputs and legacy uploader limits remain
 owner-private. This bounded acceptance does not qualify the other 65 executable
 private scopes or remove their source/data, execution and allowance gates.
+
+### Current evidence package and unresolved provider targets
+
+RIOPA #818 adds one independently accepted native-ingestion scope at recorded
+main `57a39515`. Its receiving run
+[50302631155](https://github.com/edithatogo/riopa-infrastructure/actions/runs/50302631155)
+passed 2,059 Python tests, six Rust tests, the existing seven-case Node parity
+corpus, deterministic reproduction and the required source checks. All 62
+measured Python files and 11,016 line states agree across the retained native
+JSON, original XML, normalized XML and processed provider report.
+
+**RIOPA's provider project target remains unmet:** the unchanged native 90%
+combined statement-and-branch floor passed at **90.70%**, while Codecov reports
+**86.75% fully covered lines**, below its unchanged 90% project target. The
+provider retains 9,557 full hits, 693 partial lines and 766 misses. Genuine
+`codecov/patch` success is a distinct changed-line decision; no
+`codecov/project` decision or project-target satisfaction was observed. No
+threshold, source, exclusion or branch data was changed to improve the figure.
+Measured-ingestion acceptance does not complete all repository, parent-track
+or release gates.
+
+RIOPA uses the repository's existing permitted **public tokenless** route.
+Its data-only publisher consumes one exact validated artifact, with no source
+checkout, consumer execution or new permission. OIDC is not claimed for this
+publisher. The retained provider payload contains the exact XML and no network
+inventory or collateral sections. Earlier local failures, PR-status absence,
+unreplayed raw database and broader historical privacy findings remain explicit.
+
+Atlas #37 adds the recorded Python package at receiving main `998247a0`.
+Its [receiving run 50308189208](https://github.com/edithatogo/atlas-health-policy-anz/actions/runs/50308189208)
+passed 624 native tests and a separate 624-test parallel run; repeated runs do
+not multiply the unique test count. Native statement-and-edge coverage is
+97.80%, above its unchanged 95% floor. All 47 configured Git-bound files and
+3,354 native/normalized/provider line states were independently compared.
+The provider omits one zero-executable module and reports 46 nonempty files:
+3,265 full hits, 40 partial lines and 49 misses, or 97.34% full-line coverage.
+Its 390 branch positions remain distinct from 738 of 780 native branch edges.
+Actual isolated OIDC publication retained one exact XML and an empty network
+inventory. All 25 current receiving check entries passed, including the actual
+hosted full-history scan; four superseded conflict observers remain cancelled.
+The earlier PR-status gap, local scanner timeout and raw-database replay limit
+are retained. No policy corpus, model, clinical/legal, release or complete T07
+acceptance is inferred.
+
+Two later receiving receipts refresh already-counted scopes without increasing
+the estate count. Central #572 at `e9ad51c0` passed 3,402 tests across 269 modules
+with 79 skips and no failures, errors, crashes or timeouts, and has a genuine
+processed-report patch result. Its dated 32-scope cohort stays historical; the
+later central base is not qualified by that test run. RCagent #287 at `ede7a60b`
+passed all ten Quality jobs and its genuine receiving patch result. The
+dedicated Offline AI job remains unexecuted in the recorded observation.
+Its original Cobertura aliases produce 142 class nodes and 24,638 line nodes;
+the Git/database-bound publication preserves all 150 configured modules and
+25,585 statements. Root counters agree, but original-XML per-file equality is
+not claimed. Provider API activation remains true while the dashboard default
+still points to `main` instead of Git's `master`; no setting change or resolved
+display claim is made.
+
+The current seven-path replacement starts from central main `49d8a47c`, preserving
+received #572, #574's instructions and schema-test path, and #573. Open #575 and
+#576 have no overlap with these seven paths and retain their own writers. All
+184 registry identities, non-Codecov fields, private rows and twelve earlier
+public receiving objects remain unchanged. [PR #577](https://github.com/edithatogo/repository-standards/pull/577)
+and its failed privacy commit-range check remain preserved. This replacement
+renames two public provider-observation digest keys; values, receipts, scanner
+policy and accepted counts do not change. The replacement seven-path Python
+3.15.3 preflight passed 17 pin/integrity, four Conductor and four compile/diff
+checks. Final status-recorded bytes are checked again. PR577's earlier
+missing-submodule failure and unchanged-pin recovery
+remain historical evidence. Independent source review, fresh supported hosted
+native checks and ordinary receiving qualification remain pending. Earlier tests
+do not qualify changed source bytes.
+
+### Historical PR572 preparation
+
+The following paragraph preserves the earlier package's preparation state. Its
+subsequent ordinary reception and independent evidence are recorded above;
+its old pending statements are not the current package's status.
 
 The previous central evidence increment #563 was received at `1fea75ce` and its
 [actual supported run](https://github.com/edithatogo/repository-standards/actions/runs/50263164504)
@@ -640,8 +720,8 @@ credential or permission setting was changed.
 
 - Reassess source applicability when executable implementations change; the
   formerly unknown recorded snapshot now has a positive, bounded N/A review.
-- Complete actual generation, OIDC/provider processing and exact-commit status
-  evidence for the 125 executable repositories without accepted measured-scope
+- Complete actual generation, repository-permitted upload authentication,
+  provider processing and exact-commit status evidence for the 123 executable repositories without accepted measured-scope
   default-branch evidence in this audit. Preserve narrower language/flag limits.
 - Qualify outstanding PR paths separately and continue actual native/provider
   acceptance for the remaining consumers. Preserve the completed receiving
