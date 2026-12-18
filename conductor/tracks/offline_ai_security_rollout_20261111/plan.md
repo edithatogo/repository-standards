@@ -60,3 +60,14 @@ tasks 03 and 08.
   Wrong source, rules or targets, missing, duplicate or extra results and
   scanner errors all blocked. This change grants no release authority.
   Revert the binding and consumer pin together if the consumer is rolled back.
+
+### Dapane image update for the Workbench policy handoff
+
+The [first rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50249435733)
+removed the Node matches. One of the four glibc findings still lacked a fix.
+The [second rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50251067760)
+rebuilt the library and loader. Their digests matched an independent offline
+build. Both hosted Dapane callers now select producer `1b5017e9f1659f77e1fb1d679908b1f2cc27b353`.
+Keep the consumer policy identities, all eight controls, and byte-bound
+all-layer review. Verify the result in the central workflow before merging.
+Revert both pins and host runtimes together if the producer is withdrawn.
