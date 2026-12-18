@@ -97,8 +97,18 @@ def iter_workflow_files(workflows_dir: Path = WORKFLOWS_DIR) -> list[Path]:
 
 
 def extract_uses_references(workflow_name: str, document: dict) -> list[tuple[str, str, object]]:
-    """Return (workflow_name, location, raw_uses_value) tuples for all jobs and steps."""
+    """Read only executable uses slots in workflows and composite actions."""
     references: list[tuple[str, str, object]] = []
+
+    def add_steps(prefix: str, steps: object) -> None:
+        if isinstance(steps, list):
+            for idx, step in enumerate(steps):
+                if isinstance(step, dict) and "uses" in step:
+                    references.append((workflow_name, f"{prefix}.steps[{idx}]", step["uses"]))
+
+    runs = document.get("runs")
+    if isinstance(runs, dict):
+        add_steps("runs", runs.get("steps"))
     jobs = document.get("jobs")
     if not isinstance(jobs, dict):
         return references
@@ -107,13 +117,7 @@ def extract_uses_references(workflow_name: str, document: dict) -> list[tuple[st
             continue
         if "uses" in job:
             references.append((workflow_name, f"jobs.{job_id}", job["uses"]))
-        steps = job.get("steps")
-        if isinstance(steps, list):
-            for idx, step in enumerate(steps):
-                if isinstance(step, dict) and "uses" in step:
-                    references.append(
-                        (workflow_name, f"jobs.{job_id}.steps[{idx}]", step["uses"])
-                    )
+        add_steps(f"jobs.{job_id}", job.get("steps"))
     return references
 
 
@@ -178,6 +182,39 @@ class WorkflowPinCoherenceTests(unittest.TestCase):
             "Found non-local workflow uses not pinned to a 40-char lowercase hex SHA:\n"
             + "\n".join(invalid_pins),
         )
+
+    def test_repository_composite_steps_use_immutable_pins(self) -> None:
+        # Published composites have independent release histories, not one workflow SHA.
+        paths = sorted(
+            path for path in (ROOT / ".github/actions").rglob("action.y*ml")
+            if path.name in {"action.yml", "action.yaml"}
+        )
+        self.assertTrue(paths)
+        for path in paths:
+            name = path.relative_to(ROOT).as_posix()
+            with self.subTest(action=name):
+                self.assertTrue(path.resolve() == path, "Linked action manifest")
+                action = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+                refs = extract_uses_references(name, action)
+                invalid, _ = evaluate_pin_coherence(refs, legacy_allowlist={})
+                self.assertEqual(invalid, [])
+
+    def test_composite_pin_check_reads_steps_not_inputs_or_shell_text(self) -> None:
+        name = ".github/actions/nested/example/action.yaml"
+        document = {
+            "runs": {"using": "composite", "steps": [
+                {"uses": "actions/checkout@main"},
+                {"uses": "./local", "with": {"uses": "ignored@main"}},
+                {"run": "echo 'uses: ignored@main'"},
+                {"uses": "actions/setup-python@" + "a" * 40},
+            ]}
+        }
+        refs = extract_uses_references(name, document)
+        self.assertEqual(len(refs), 3)
+        invalid, _ = evaluate_pin_coherence(refs, legacy_allowlist={})
+        self.assertEqual(len(invalid), 1)
+        self.assertIn(f"{name} (runs.steps[0])", invalid[0])
+        self.assertIn("actions/checkout@main", invalid[0])
 
     def test_all_unified_actions_converge_to_single_canonical_sha(self) -> None:
         references = self._collect_repo_references()

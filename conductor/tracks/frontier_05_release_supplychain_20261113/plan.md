@@ -38,5 +38,13 @@ Canary verifier rejects mismatched provenance/artifacts; publication stays separ
 - [ ] Execute hosted Grype release-SBOM rescan (`grype-release-rescan.yml`) on a published immutable release SBOM asset.
 - [ ] Verify downstream consumer canary consumption, record full acceptance evidence, and archive track only after all preceding gates pass.
 
+## 18 December — action pin coverage (increment 5)
+
+Extend the existing workflow checks to composite action steps and route
+manifest edits through preflight (`tests/test_workflow_pin_coherence.py`,
+`scripts/agent_preflight.py` and `tests/test_agent_preflight.py`). Include
+mutable and linked manifests as negative controls. [Lockfile adoption](../../../docs/release-supply-chain-standard.md#workflow-and-composite-action-pins)
+remains a separate experiment, not a change in updater or release authority.
+
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment or SLSA certification when only local contract checks pass.

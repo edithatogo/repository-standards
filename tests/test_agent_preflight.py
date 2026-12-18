@@ -119,6 +119,29 @@ class FileClassificationRoutingTests(unittest.TestCase):
         self.assertFalse(routing["conductor_coherence"])
         self.assertFalse(routing["clean_stdlib_tests"])
 
+    def test_composite_action_change_routes_to_pin_checks(self) -> None:
+        for filename in ("action.yml", "action.yaml"):
+            path = f".github/actions/nested/example/{filename}"
+            _write_file(self.root, path, "runs:\n  using: composite\n  steps:\n    - uses: actions/checkout@main\n")
+            for mode in ("changed-only", "full"):
+                with self.subTest(filename=filename, mode=mode):
+                    routing = preflight.classify_changed_files(
+                        [path], root=self.root, mode=mode, pinned_paths=set()
+                    )
+                    self.assertTrue(routing["workflow_hygiene"])
+                    self.assertIn(path, routing["touched_workflows"])
+                    check = preflight.check_workflow_hygiene(self.root, routing)
+                    self.assertEqual(check.status, "fail")
+                    self.assertIn("tests/test_workflow_pin_coherence.py", preflight.WORKFLOW_HYGIENE_TESTS)
+
+    def test_pin_check_does_not_read_linked_action_manifests(self) -> None:
+        path = ".github/actions/example/action.yml"
+        manifest = self.root / path
+        manifest.parent.mkdir(parents=True)
+        manifest.symlink_to(self.root / "README.md")
+        result, = preflight.verify_workflow_action_pins(self.root, [path])
+        self.assertEqual(result["status"], "fail")
+
     def test_conductor_change_routes_to_conductor_coherence(self) -> None:
         routing = preflight.classify_changed_files(
             ["conductor/index.md"],

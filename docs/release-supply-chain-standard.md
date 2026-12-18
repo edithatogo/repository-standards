@@ -26,6 +26,34 @@ existing policy modules rather than duplicating validation logic:
 - `scripts/action_dependency_update.py` (`PIN`) for 40-character commit SHA
   pinning checks on external GitHub Actions references.
 
+## Workflow and composite action pins
+
+[Policy tests](../tests/test_workflow_pin_coherence.py) check external
+`uses:` in workflow jobs and steps and in local composite steps
+(`action.yml` or `action.yaml` under `.github/actions/`). Workflow-wide SHA convergence is separate: published actions
+may have independent compatibility pins. This checks syntax, not provenance
+or dependencies hidden in external actions. Run locally with
+`PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_workflow_pin_coherence.py`.
+
+[GitHub lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)
+can add source identity and transitive action pins. Pilot on one workflow in
+a disposable checkout before adoption. Start with
+`gh actions-lock --no-fix .github/workflows/source-quality.yml` using a verified
+[CLI release](https://github.com/github/gh-actions-lock). Check these boundaries:
+
+- A caller's lock does not cover reusable workflow calls. Inspect
+  `python-quality.yml` separately. Pin remote workflow calls by full SHA and
+  review the callee's lock. Container images still need digests.
+- The local community, Grype, privacy and universal health actions use remote
+  steps. The CLI does not follow `./` actions. Review checkout versus workflow
+  revision semantics before switching to `$/`; never silently ignore them.
+- Keep the inline SHA gates. Reject an onboarding diff that converts pins to
+  tags without an independently reviewed equivalent gate. Confirm the deployed
+  [Renovate manager](https://docs.renovatebot.com/modules/manager/github-actions/)
+  refreshes an existing lock on a real update. Review its diff and run online
+  `--verify` plus a missing-pin negative test. `--verify-local` checks coverage,
+  not upstream identity. No lockfile or enforcement setting is enabled here.
+
 ## Publication contract (`schemas/release-supply-chain-v1.schema.json`)
 
 Every release evidence contract binds:
@@ -76,10 +104,9 @@ and `verify`) prove only structural, digest, and policy consistency:
   `provenance.signing_status == "verified_hosted"`, `hosted_gates_open` is
   empty, the dependency audit is non-blocking, and all workflow actions are
   SHA-pinned.
-- Workflow wiring follow-up (calling `scripts/release_supply_chain.py` from
-  `.github/workflows/supply-chain-evidence.yml` and reconciling
-  `managed-files/templates/slsa-verification.yml`) is intentionally deferred to
-  the workflow-owning workstream so workflow files stay single-writer.
+- [The reusable workflow](../.github/workflows/supply-chain-evidence.yml)
+  invokes the pinned offline verifier when a contract path is supplied.
+  Omitting the path skips the contract check; neither case authorizes release.
 - Live release tagging, hosted Sigstore/OIDC attestation verification, hosted
   Grype release-SBOM rescan, and downstream consumer canary runs remain open
   external gates until observed on hosted runners.

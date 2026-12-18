@@ -514,6 +514,10 @@ def detect_approved_policy_deps(root: Path, test_rel_path: str) -> list[str]:
     return sorted(approved_needed)
 
 
+def _is_action_manifest(path: str) -> bool:
+    return path.startswith(".github/actions/") and Path(path).name in {"action.yml", "action.yaml"}
+
+
 def classify_changed_files(
     changed_files: Sequence[str],
     *,
@@ -533,15 +537,11 @@ def classify_changed_files(
 
     if mode == "full":
         touched_tests = [p for p in CORE_STDLIB_TESTS if (root / p).is_file()]
-        workflows_dir = root / ".github" / "workflows"
-        touched_workflows = (
-            sorted(
-                p.relative_to(root).as_posix()
-                for p in workflows_dir.glob("*")
-                if p.is_file() and p.suffix in {".yml", ".yaml"}
-            )
-            if workflows_dir.is_dir()
-            else []
+        touched_workflows = sorted(
+            p.relative_to(root).as_posix()
+            for pattern in (".github/workflows/*", ".github/actions/**/action.yml", ".github/actions/**/action.yaml")
+            for p in root.glob(pattern)
+            if p.is_file() and p.suffix in {".yml", ".yaml"}
         )
         compileall_targets = [d for d in ("scripts", "tests") if (root / d).exists()]
         return {
@@ -562,7 +562,7 @@ def classify_changed_files(
     touched_workflows = sorted(
         p
         for p in normalized
-        if p.startswith(".github/workflows/")
+        if (p.startswith(".github/workflows/") or _is_action_manifest(p))
         and Path(p).suffix in {".yml", ".yaml"}
         and (root / p).is_file()
     )
@@ -577,7 +577,7 @@ def classify_changed_files(
         for p in normalized
     )
     workflow_triggered = any(
-        p.startswith(".github/workflows/") or p in WORKFLOW_HYGIENE_TESTS
+        p.startswith(".github/workflows/") or _is_action_manifest(p) or p in WORKFLOW_HYGIENE_TESTS
         for p in normalized
     )
     conductor_triggered = any(
@@ -985,17 +985,18 @@ def verify_workflow_action_pins(
     root: Path,
     workflow_paths: Sequence[str],
 ) -> list[dict[str, object]]:
-    """Verify every external `uses:` reference in targeted workflows uses a 40-hex SHA."""
+    """Check literal action pins before the structured workflow and composite tests."""
     items: list[dict[str, object]] = []
+    root = root.resolve()
     for rel_path in workflow_paths:
         path = root / rel_path
-        if not path.is_file():
+        if not path.is_relative_to(root) or path.resolve() != path or not path.is_file():
             items.append(
                 {
                     "kind": "action_sha_syntax",
                     "target": rel_path,
                     "status": "fail",
-                    "detail": "Workflow file does not exist",
+                    "detail": "Missing or linked workflow or action manifest",
                 }
             )
             continue
@@ -1049,7 +1050,7 @@ def check_workflow_hygiene(
             status="not_applicable",
             applicable=False,
             duration_s=round(time.perf_counter() - t0, 4),
-            detail="No .github/workflows/** files touched",
+            detail="No workflows or action manifests touched",
         )
 
     items = verify_workflow_action_pins(root, list(routing["touched_workflows"]))

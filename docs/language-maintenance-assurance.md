@@ -563,6 +563,69 @@ Source links for priority candidates: [ast-grep](https://ast-grep.github.io/),
 Reconcile with the existing [tooling exclusions](tooling-exclusions.md)
 and [scientific/native policy](scientific-native.md).
 
+### Deterministic maintenance: what to run here
+
+- Keep [Ruff](../.github/workflows/python-quality.yml) and
+  [zizmor](../.github/workflows/zizmor.yml) as checks. Review a safe-fix diff
+  locally before proposing it. Neither [unsafe Ruff fixes](https://docs.astral.sh/ruff/linter/#fix-safety)
+  nor [unsafe workflow fixes](https://docs.zizmor.sh/usage/) preserve behavior
+  by contract. A repeatable edit is not a proof of equivalence.
+- Use ast-grep for a recurring structural edit with positive and negative
+  examples; reserve OpenRewrite for a migration that needs type resolution.
+  Trial [Biome](https://biomejs.dev/linter/) only against a specific JS/TS
+  project's existing checks. Require a clean second run, a bounded diff and
+  the receiving project's tests. Do not add a standing rewrite job.
+- Keep [Renovate](../renovate.json) and the [pin checks](release-supply-chain-standard.md#workflow-and-composite-action-pins).
+  The [shared preset](https://github.com/edithatogo/renovate-config/blob/c16e72dbc29f0df4a06b2ea7094ebb5e3b539970/default.json)
+  rebases behind-base branches; conflict-only rebasing would miss clean but
+  stale branches under strict checks. Prefer the native manager over shell
+  hooks. [Hosted postUpgradeTasks](https://docs.renovatebot.com/mend-hosted/faq/)
+  are restricted by plan and allowlist, not enabled by repository JSON alone.
+- Keep [native branch updates](automatic-pr-branch-updates.md) and the
+  [merge guard](../scripts/pr_automerge_guard.py). Don't add Kodiak or
+  [comment-driven rebases](https://github.com/cirrus-actions/rebase).
+  Evaluate [Mergify](https://docs.mergify.com/merge-queue/) **instead** of
+  overlapping automation only if measured queue contention justifies batching.
+  [autofix.ci](https://autofix.ci/) separates its token from fork code but
+  still grants a branch update. Neither it nor
+  [create-pull-request](https://github.com/peter-evans/create-pull-request)
+  is needed as another writer.
+- [Release Please](https://github.com/googleapis/release-please) needs reliable
+  Conventional Commit input. A release PR does not authorize a tag or prove
+  artifact provenance. No central OpenAPI client needs generation here:
+  choose [Orval](https://github.com/orval-labs/orval) for a TS client or
+  [OpenAPI Generator](https://openapi-generator.tech/docs/usage/) for other
+  targets only when a consumer owns that contract. JSON Schema is not an
+  OpenAPI service; Protobuf needs its [own compiler](https://protobuf.dev/getting-started/pythontutorial/).
+  Pin generator and inputs, regenerate twice and compare with tracked output.
+
+### CI failure diagnosis: keep the existing recovery path
+
+GitHub's [agentic workflow tutorial](https://docs.github.com/en/actions/tutorials/develop-agentic-workflows-in-github-actions)
+compiles Markdown to a committed `.lock.yml` and uses a coding agent to
+review test adequacy. This repository does not run that workflow. Keep the
+[local review proposal](local-ai-pr-review-standard.md) in shadow mode:
+no cloud inference or new review credentials. A model's opinion cannot
+replace independent schema tests, mutation controls or the full policy suite.
+
+[Pascoal's self-healing CI example](https://pascoal.net/2026/03/12/self-healing-ci-using-gh-aw/)
+separates transient failures from code defects and verifies a build before
+opening a fix PR. Keep the distinction, not its all-role trigger or permission
+to edit protected files. Our [central recovery job](../.github/workflows/maintenance-ci-recovery.yml)
+already supports one opt-in retry for a fresh first-attempt `startup_failure`
+with zero jobs on two pinned main workflows. That is not a retry for a failed
+test. [Public failure intake](../scripts/public_ci_failure_intake.py) classifies
+job and step metadata without consuming logs, artifacts or PR code.
+
+Only consider a diagnostic pilot if unresolved failures still cost maintainer
+time. Replay labelled, sanitized cases against that classifier and an admitted
+local model, including stale heads, incomplete jobs and misleading text.
+Require a diagnosis with evidence or an abstention. Compare correct new
+diagnoses, false transient calls, latency and cost. Discard the pilot if it
+adds no useful diagnoses or mislabels a real regression as retryable.
+No model-triggered reruns, comments, commits or PRs. The existing controller
+owns any proposed repair; independent checks on the exact revision still decide.
+
 ## Delivery and acceptance ledger
 
 Reuse existing F04 receipt and F07 research-evidence contracts; no separate

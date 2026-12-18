@@ -55,8 +55,9 @@ API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerge
 
 Handoff: this branch owns the F02 renderer, profiles, public check replay and
 source-quality job; F01/F04 own schema discovery and the estate PR lane.
-The same candidate carries the receipt example, test-only mode fixes and
-onboarding docs. See [consumer hold](../../../docs/enforcement-policy-standard.md#from-logical-checks-to-exact-github-job-names)
+The same candidate carries the receipt example, test-only mode fixes,
+[F05 composite pin checks](../frontier_05_release_supplychain_20261113/plan.md#18-december--action-pin-coverage-increment-5)
+and onboarding docs. See [consumer hold](../../../docs/enforcement-policy-standard.md#from-logical-checks-to-exact-github-job-names)
 and [PR suite evidence](../../../docs/advisory-validation-scope.md#18-december-2026--overlapping-f01-prs).
 Revert the candidate to restore the prior offline names and duplicate PR suite.
 No external settings need restoring.

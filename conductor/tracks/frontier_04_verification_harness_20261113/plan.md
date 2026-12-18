@@ -157,6 +157,9 @@ negative control](../../../docs/advisory-validation-scope.md#18-december-2026--o
 resolve the readback gap above. Retain independent PR schema execution and
 full discovery before live collection. Review and hosted verification still
 gate promotion; no general selective acceptance.
+[CI diagnosis assessment](../../../docs/language-maintenance-assurance.md#ci-failure-diagnosis-keep-the-existing-recovery-path):
+retain native recovery and compare any future diagnosis-only pilot against
+existing failure intake. No agent installation, scheduler or write access.
 
 ## 4 December — actual native recovery boundary
 
