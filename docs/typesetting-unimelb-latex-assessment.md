@@ -1,5 +1,8 @@
 # UniMelb LaTeX: executable components and release applicability
 
+Current ownership and acceptance: [17 December reconciliation](typesetting-acceptance.md).
+The dated measurements below retain their original scope and source revisions.
+
 Assessment date: 15 November 2026 (Australia/Brisbane).
 Central base: `e195af3b0f46db74e797c5bf2e177b7882085186`.
 Consumer evidence revision: `dbfe80897a0616babeaa41341b54ffcbea79c867`.
