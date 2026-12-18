@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -170,6 +171,40 @@ class FileClassificationRoutingTests(unittest.TestCase):
                     changed, root=self.root, mode="changed-only", pinned_paths=set()
                 )
                 self.assertEqual(preflight.check_workflow_hygiene(self.root, routing).status, "fail")
+
+    @unittest.skipUnless(os.name == "posix", "raw POSIX Git pathnames")
+    def test_git_names_keep_carriage_returns_and_undecodable_bytes(self) -> None:
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        blob = _git(self.root, "rev-parse", "HEAD:README.md")
+        # Use the index: the local filesystem may not represent every Git pathname.
+        names = [b".github/actions/a\rb/action.yml", b".github/actions/\xff/action.yaml"]
+        for name in names:
+            _git(self.root, "update-index", "--add", "--cacheinfo", "100644", blob, os.fsdecode(name))
+            with self.subTest(name=name):
+                changed, _ = preflight.discover_changed_files(self.root, base_ref="HEAD")
+                self.assertIn(name, [os.fsencode(path) for path in changed])
+
+    def test_action_only_preflight_keeps_workflow_test_caches_private(self) -> None:
+        action = ".github/actions/example/action.yml"
+        _write_file(self.root, action, f"runs:\n  steps:\n    - uses: actions/checkout@{VALID_SHA}\n")
+        shutil.copyfile(REPO_ROOT / "scripts/agent_preflight.py", self.root / "scripts/agent_preflight.py")
+        _write_file(self.root, "tests/test_workflow_pin_coherence.py", (
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "from agent_preflight import action_pin_targets\n"
+            "class PinTests(unittest.TestCase):\n"
+            "    def test_inventory(self):\n"
+            f"        self.assertEqual(action_pin_targets(Path.cwd()), [Path.cwd() / {action!r}])\n"
+        ))
+        with tempfile.TemporaryDirectory() as outside:
+            for folder in ("scripts", "tests"):
+                (self.root / folder / "__pycache__").symlink_to(outside, target_is_directory=True)
+            receipt = preflight.run_preflight(self.root, files=[action])
+            hygiene = next(c for c in receipt["checks"] if c["name"] == "workflow_hygiene")
+            self.assertEqual(hygiene["status"], "pass", hygiene)
+            self.assertEqual([i["tests_run"] for i in hygiene["items"] if i["kind"] == "workflow_test"], [1])
+            self.assertEqual(list(Path(outside).iterdir()), [])
 
     def test_changed_action_links_never_reach_compileall(self) -> None:
         _init_git_repo(self.root)

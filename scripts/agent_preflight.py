@@ -295,12 +295,11 @@ def _run_git(
     args: Sequence[str],
     *,
     timeout_s: float = 30.0,
-) -> subprocess.CompletedProcess[str]:
+) -> subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(
             ["git", "-C", str(root), *args],
             capture_output=True,
-            text=True,
             timeout=timeout_s,
             check=False,
         )
@@ -310,7 +309,7 @@ def _run_git(
 
 def _is_git_worktree(root: Path, *, timeout_s: float = 15.0) -> bool:
     proc = _run_git(root, ["rev-parse", "--is-inside-work-tree"], timeout_s=timeout_s)
-    return proc.returncode == 0 and proc.stdout.strip() == "true"
+    return proc.returncode == 0 and proc.stdout.strip() == b"true"
 
 
 def _ref_exists(root: Path, ref: str, *, timeout_s: float = 15.0) -> bool:
@@ -361,9 +360,9 @@ def discover_changed_files(
         proc = _run_git(root, args, timeout_s=timeout_s)
         if proc.returncode != 0:
             raise PreflightError(
-                f"git {' '.join(args)} exited {proc.returncode}: {proc.stderr.strip()}"
+                f"git {' '.join(args)} exited {proc.returncode}: {os.fsdecode(proc.stderr).strip()}"
             )
-        changed.update(filter(None, proc.stdout.split("\0")))
+        changed.update(os.fsdecode(path) for path in proc.stdout.split(b"\0") if path)
 
     return sorted(changed), effective_ref
 
@@ -659,6 +658,22 @@ def _parse_tests_run(stderr: str) -> int | None:
     return int(matches[-1])
 
 
+def _run_test_process(
+    root: Path, cmd: list[str], *, isolated: bool, timeout_s: float
+) -> subprocess.CompletedProcess[str]:
+    # Both runners import checkout modules. Ignore even pre-existing cache links.
+    with tempfile.TemporaryDirectory(prefix="preflight-pyc-") as cache:
+        return subprocess.run(
+            [cmd[0], "-X", f"pycache_prefix={cache}", *cmd[1:]],
+            cwd=str(root),
+            env=_clean_env(root, isolated=isolated),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+
+
 def run_isolated_stdlib_test(
     root: Path,
     test_rel_path: str,
@@ -711,15 +726,7 @@ def run_isolated_stdlib_test(
 
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(root),
-            env=_clean_env(root, isolated=True),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            check=False,
-        )
+        proc = _run_test_process(root, cmd, isolated=True, timeout_s=timeout_s)
     except subprocess.TimeoutExpired:
         return {
             "target": test_rel_path,
@@ -795,15 +802,7 @@ def run_unittest_module(
     cmd = [python_executable, "-W", "error", "-m", "unittest", module_name]
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(root),
-            env=_clean_env(root, isolated=False),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            check=False,
-        )
+        proc = _run_test_process(root, cmd, isolated=False, timeout_s=timeout_s)
     except subprocess.TimeoutExpired:
         return {
             "target": test_rel_path,
@@ -1477,7 +1476,7 @@ def check_compileall_and_diff(
                     "detail": (
                         "Clean whitespace check"
                         if ok
-                        else _summarize_failure_output(proc.stdout, proc.stderr)
+                        else _summarize_failure_output(os.fsdecode(proc.stdout), os.fsdecode(proc.stderr))
                     ),
                 }
             )
