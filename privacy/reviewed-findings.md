@@ -259,3 +259,26 @@ within the unchanged 224 KiB bound. Temporary merge occurrences, current staged
 content and additional findings receive no admission. Protected central
 publication and the consumer's separately reviewed pin and receiving scan remain
 required.
+
+## Rare Venomics catalogue receiving checksum — 18 December 2026
+
+One additional exact historical identity covers the source checksum in
+`research/qualification/searchright-catalogue-2026-12-18/shared-history-review-receiving.json:61`,
+introduced by consumer commit `cb37131b1daad796d1e028c5967430b6e26d327e`.
+Independent review reproduced the immutable receipt and source Git blob identities
+and recomputed the checksum from the original 9,074 source bytes. The checksum
+records source integrity and has no authentication role.
+
+All 298 preceding entries remain semantically identical and in order. Only the
+last existing entry is compacted as whitespace; the sole new entry uses the same
+compact representation. The resulting 299-entry registry uses 229,267 bytes,
+within its unchanged 229,376-byte bound. No matcher, rule, identity, staged
+behavior or size limit is weakened. The consumer's current receipt uses explicit
+content identifiers; the original historical occurrence remains reviewed exactly.
+
+[Qualification](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/rare-venomics-catalogue-checksum-20261218.json)
+retains immutable source proof, the actual failed receiving attempt and scanner
+controls. The existing native job now selects the `test_secrets_*.py` family so
+these dedicated exact-review regressions execute with its verified binary.
+Central protection, explicit consumer pin adoption, receiving-main verification
+and immutable Hub publication remain separate gates.
