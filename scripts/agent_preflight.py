@@ -276,24 +276,17 @@ def normalize_explicit_files(root: Path, files: Sequence[str]) -> list[str]:
     for raw in files:
         if not raw or not raw.strip():
             raise PreflightError("Empty file path provided via --files")
-        candidate_raw = raw.strip()
-        candidate_path = Path(candidate_raw)
-        if not candidate_path.is_absolute():
-            cleaned = _normalize_rel_path(candidate_raw)
-            parts = Path(cleaned).parts
-            if not parts or ".." in parts:
-                raise PreflightError(f"Unsafe relative path: {raw}")
-            candidate_path = root_resolved / cleaned
+        candidate = Path(raw.strip().replace("\\", "/"))
+        if not candidate.parts or ".." in candidate.parts:
+            raise PreflightError(f"Unsafe file path: {raw}")
+        path = root_resolved / candidate
         try:
-            rel = candidate_path.resolve().relative_to(root_resolved)
+            lexical = path.relative_to(root_resolved).as_posix()
+            resolved = path.resolve().relative_to(root_resolved).as_posix()
         except ValueError as exc:
             raise PreflightError(f"Path escapes repository root: {raw}") from exc
         # Resolve for containment, but don't route a linked action as its target.
-        if candidate_path.is_relative_to(root_resolved):
-            lexical = candidate_path.relative_to(root_resolved)
-            if ".." not in lexical.parts and _is_action_path(lexical.as_posix()):
-                rel = lexical
-        normalized.add(rel.as_posix())
+        normalized.add(lexical if _is_action_path(lexical) else resolved)
     return sorted(normalized)
 
 
@@ -354,13 +347,15 @@ def discover_changed_files(
             raise PreflightError(f"Cannot resolve base ref {base_ref!r} or HEAD in {root}")
 
     changed: set[str] = set()
-    commands: list[list[str]] = [
-        ["diff", "--name-only"],
-        ["diff", "--cached", "--name-only"],
-        ["ls-files", "--others", "--exclude-standard"],
+    # Keep raw paths (including non-ASCII names) and both sides of renames.
+    diff = ["diff", "--name-only", "--no-renames", "-z"]
+    commands = [
+        diff,
+        [*diff, "--cached"],
+        ["ls-files", "--others", "--exclude-standard", "-z"],
     ]
     if effective_ref != "HEAD":
-        commands.insert(0, ["diff", "--name-only", f"{effective_ref}...HEAD"])
+        commands.insert(0, [*diff, f"{effective_ref}...HEAD"])
 
     for args in commands:
         proc = _run_git(root, args, timeout_s=timeout_s)
@@ -368,10 +363,7 @@ def discover_changed_files(
             raise PreflightError(
                 f"git {' '.join(args)} exited {proc.returncode}: {proc.stderr.strip()}"
             )
-        for line in proc.stdout.splitlines():
-            path = _normalize_rel_path(line)
-            if path:
-                changed.add(path)
+        changed.update(filter(None, proc.stdout.split("\0")))
 
     return sorted(changed), effective_ref
 
@@ -547,9 +539,8 @@ def classify_changed_files(
     if mode not in {"changed-only", "full"}:
         raise PreflightError(f"Unsupported mode: {mode!r}")
 
-    normalized = sorted(
-        {_normalize_rel_path(p) for p in changed_files if _normalize_rel_path(p)}
-    )
+    # Callers supply Git paths or the output of normalize_explicit_files.
+    normalized = sorted(set(changed_files))
     pins = pinned_paths if pinned_paths is not None else set(collect_all_producer_pins(root))
     modified_pinned_files = sorted(p for p in normalized if p in pins)
 

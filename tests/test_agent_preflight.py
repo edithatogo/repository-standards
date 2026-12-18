@@ -145,6 +145,32 @@ class FileClassificationRoutingTests(unittest.TestCase):
             with self.subTest(supplied=supplied):
                 self.assertEqual(preflight.normalize_explicit_files(self.root, [supplied]), [path])
 
+        traversal = self.root.resolve() / ".github/actions/../actions/example/action.yml"
+        with self.assertRaises(preflight.PreflightError):
+            preflight.normalize_explicit_files(self.root, [str(traversal)])
+
+    def test_git_quoted_action_names_reach_preflight_in_all_diff_modes(self) -> None:
+        _init_git_repo(self.root)
+        _git(self.root, "config", "core.quotePath", "true")
+        base = _commit_all(self.root)
+        path = ".github/actions/π/action.yml"
+        manifest = _write_file(self.root, path, "runs:\n  steps:\n    - uses: actions/checkout@main\n")
+        for mode in ("untracked", "staged", "branch", "worktree"):
+            if mode == "staged":
+                _git(self.root, "add", ".")
+            elif mode == "branch":
+                _commit_all(self.root, "add action")
+            elif mode == "worktree":
+                base = "HEAD"
+                manifest.write_text("runs:\n  steps:\n    - uses: actions/checkout@v7\n")
+            with self.subTest(mode=mode):
+                changed, _ = preflight.discover_changed_files(self.root, base_ref=base)
+                self.assertEqual(changed, [path])
+                routing = preflight.classify_changed_files(
+                    changed, root=self.root, mode="changed-only", pinned_paths=set()
+                )
+                self.assertEqual(preflight.check_workflow_hygiene(self.root, routing).status, "fail")
+
     def test_action_directory_links_cannot_hide_manifests(self) -> None:
         _write_file(self.root, "tools/example/action.yml", "runs:\n  steps:\n    - uses: actions/checkout@main\n")
         _init_git_repo(self.root)
