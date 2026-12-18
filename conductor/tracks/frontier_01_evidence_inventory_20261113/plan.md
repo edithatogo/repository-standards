@@ -436,3 +436,35 @@ The earlier source and hosted results do not qualify the replacement bytes.
 This data-only package changes no workflow, validation rule, source measurement,
 permission or threshold. No earlier successful suite is reused as a pass for
 these new bytes. Issue #3 and F01 remain in progress.
+
+## 18 December 2026 — Final Closer and central578 receiving follow-up
+
+The same root integrator owns only the existing seven evidence paths on
+`fix/codecov-closer-receiving-20261218`, based on accepted central main
+`9c04cbb81428f90d49acc4c71df48fd2ac7a46f4`. The complete PR578 preparation above,
+the failed PR577 checkpoint and every older receiving object remain historical.
+Open PR575 and PR576 retain disjoint writers and paths.
+
+- [x] Verify the accepted central578 canonical/root review and prepare its
+  zero-count follow-up: 3,426 tests/270 modules/79 skips, 173 exact source files,
+  34,518 provider states, one retained OIDC XML and genuine patch success.
+- [x] Verify Closer's frozen canonical and explicit root acceptance, all 54
+  evidence references and the recorded 43-module/1,954-state Python scope.
+  Append it once, retaining its existing omission, two zero-executable modules,
+  actual tokenless route, PR-status gap and local missing-data handover stop.
+- [x] Derive 34 public plus one private accepted scope: 35 total, with 122
+  executable scopes remaining (57 public and 65 private). Preserve all 184
+  registry identities, 70 private rows, 14 older primary objects and their limits.
+- [x] Pass Python 3.15.3 changed-path preflight: 17 pin/integrity, four
+  Conductor and four compile/diff checks. The unchanged native Gitleaks 8.30.1
+  staged wrapper reported zero findings and no historical exemptions. Recheck
+  final status-recorded bytes before handoff; these checks do not substitute
+  for fresh supported hosted validation.
+- [ ] Complete independent preservation/privacy/source review and normal
+  commit hooks, then actual protected source and receiving qualification.
+
+This is the final source reconciliation boundary for the increment. Its own
+future receiving result belongs only in owner receipts and issue status, without
+another source-only follow-up. No consumer tests, workflow changes, permissions,
+thresholds or private source publication are part of this data-only update.
+Issue #3 and F01 remain in progress.
