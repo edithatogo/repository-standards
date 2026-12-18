@@ -91,9 +91,11 @@ the separate F01 estate-evidence pipeline.
 The `arxiv-paper-template` registry's previous
 `not_applicable_no_executable_coverage` assertion is withdrawn. Observed source
 [`7a657c3a861c5f5e1dad69e322b665be05f8bf59`](https://github.com/edithatogo/arxiv-paper-template/tree/7a657c3a861c5f5e1dad69e322b665be05f8bf59)
-contains seven Python helpers and `tests/test_readiness.py`. Coverage is warranted;
-current provider processing is unverified. The receiving package preserves seven
-helper roles. This does not revive donor development or rewrite import pins.
+contains seven Python helpers and `tests/test_readiness.py`. Coverage is warranted.
+The [18 December Codecov evidence](../conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json)
+qualifies the recorded donor default-branch scope; PR report processing was
+observed without a provider status. The receiving package preserves seven helper
+roles. This does not revive donor development or rewrite import pins.
 
 | Current native component | Actual measured scope | Observation and limit |
 | --- | --- | --- |
