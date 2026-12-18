@@ -147,6 +147,51 @@ authenticated credential is live. Full-estate scope, independent attestation
 verification, `lifecycle_lineage_native_canary_verified` (`false`), and track
 archival remain open.
 
+## 17 December 2026 — Codecov issue #3 work package
+
+Owner: issue #3 integrator for registry and F01 evidence; central coverage
+contributor for policy instrumentation; OncoReg-NLP contributor for synthetic
+Rust coverage under its existing T03/T17 ownership. Each source increment needs
+independent review, required local gates, protected PR checks and a separate
+receiving-main provider receipt.
+
+- [x] Observe actual free, trial-free Developer entitlement, public/private
+  limits and all 193 eligible repositories in the authenticated provider account.
+- [x] Review 31 public source trees, repair twelve stale N/A and six missing
+  classifications, and retain thirteen justified source-bound N/A records.
+- [x] Reconcile two bootstrap-only starters and twenty exact observed
+  default-branch coverage candidates; fourteen measured scopes qualify.
+- [x] Record visibility-only evidence for already-registered eligible private
+  repositories without adding private identities or asserting ingestion.
+- [x] Admit the sole unmatched eligible public repository, digitalequity, after
+  direct identity and Rust source review; leave private enrollment and provider
+  acceptance open.
+- [x] Implement central source coverage over the existing canonical policy suite,
+  normalize a nonempty report and upload it through an isolated OIDC job.
+- [ ] Review and validate central changes, then record actual protected PR and
+  receiving-main ingestion and provider-status receipts separately.
+- [x] Complete the installed OncoReg-NLP pre-transfer privacy guard and independent
+  review for the exact prepared source; publish the red checkpoint in consumer #26.
+- [x] Observe the exact expected hosted red result and retain its real job log,
+  tested merge, head/tree binding and single missing-module error.
+- [x] Publish the independently reviewed, guarded implementation as OncoReg-NLP
+  PR #26 head `d46864ad89a5b8fad26b743367c7430a62a57846`.
+- [ ] Qualify protected green PR and receiving-main coverage/provider receipts.
+- [x] Inspect the GitHub App installation: existing all-current-and-future
+  repository selection and status/check permissions are verified without changes.
+- [x] Review all 106 eligible public and 87 eligible private source scopes; record
+  157 executable, 35 justified N/A and one unresolved applicability case.
+- [x] Reconcile 28 public coverage candidates, including five additional qualified
+  scopes, without treating historic or missing reports as current evidence.
+- [ ] Resolve the single native-source applicability uncertainty, complete public
+  coverage repairs and private execution/allowance/ingestion qualification.
+- [ ] Resolve unmatched/unavailable enrollment through existing F01 ownership;
+  close issue #3 only after full eligible-scope acceptance.
+
+Evidence: [readiness](codecov-rollout-readiness.md),
+[machine scope](codecov-rollout-readiness.json),
+[public receipts](codecov-public-evidence-20261217.json).
+
 ## Renovate receiving continuation — 17 December 2026
 
 The earlier prerequisite-state bullets are preserved as dated history; this continuation records the subsequent acceptance.
@@ -160,3 +205,37 @@ The earlier prerequisite-state bullets are preserved as dated history; this cont
 - [ ] Obtain the exact GFJD signed successor through an existing authorized signing capability; retain the actual signature and native gates.
 - [ ] Complete the live F01 refresh, independent attestation and lifecycle acceptance without extending the expired receipt.
 - [ ] Close issue #2 only after eligible-estate acceptance, preserving unknown/private/canonical boundaries.
+
+## 18 December 2026 — Codecov source reconciliation and first report
+
+The issue #3 integrator owns this continuation in the existing PR #558. The
+registry merge preserves every current-main Renovate object, all earlier
+Codecov classifications and unrelated fields; both providers' F01 sections are
+retained. No unpublished provider handoff is inferred from narrative receipts.
+
+- [x] Inspect the current PR, main, protected checks and review state. The recorded
+  head `53af7de0b58c4a5236253123fdcefde186d61a4f` passed all eight workflows;
+  main subsequently advanced to `eb9b548fa1f286c3c68d1962dfcd64d78dfedb75`.
+- [x] Verify actual policy execution: 3,307 tests in 261 modules, 70 skips and no
+  failures, errors, crashes or timeouts; normalize and upload the measured merge
+  `cf23cb6c2630c4b18f2e15a7e79674de4f51d9ca` without relabeling it as the PR head.
+- [x] Verify the retained artifact digests and Codecov's processed report: 167
+  Python policy files and 33,690 lines; retain the separate producer and provider
+  treatment of partially covered branch lines.
+- [x] Observe the missing initial base report in Codecov. Neither queried SHA has
+  a provider-issued GitHub status/check; this does not invalidate the processed
+  report or authorize manufacturing a comparison, changing notification guards
+  or counting PR/receiving-main acceptance.
+- [x] Execute the documented local suite: 3,328 tests, 70 skips, two failures and
+  one error caused by the executor denying Unix-socket creation. Preserve the
+  failure log and isolated runtime reproduction; do not suppress tests.
+- [x] Qualify the paper template's recorded receiving main from its six successful
+  native/coverage jobs, real Python report, merged OIDC upload and exact-SHA
+  provider status; retain the 19-scope historical cohort and add this one to 20.
+- [ ] Validate and independently review the reconciled source; require fresh
+  protected checks for the exact published revision before the normal merge.
+- [ ] Collect the first actual receiving-main report and provider-issued status;
+  retain any unavailable PR comparison as pending until observed separately.
+
+The absent initial comparison is an integration dependency. Applicable native
+and protected source checks still govern reception; issue #3 and F01 remain open.

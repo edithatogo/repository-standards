@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-18",
   "dependencies": [],
   "implementation_complete": false,
   "hosted_canary_verified": false,
@@ -103,5 +103,26 @@
   "lifecycle_lineage_record": "lifecycle-lineage-20261206.md",
   "lifecycle_lineage_native_canary_verified": false,
   "live_inventory_verification_scope": "credential_accessible_owned_including_forks_archived_disabled",
-  "current_readiness_record": "scope-readiness-20261217.md"
+  "current_readiness_record": "scope-readiness-20261217.md",
+  "codecov_rollout": {
+    "issue": 3,
+    "status": "in_progress",
+    "readiness_record": "codecov-rollout-readiness.md",
+    "machine_record": "codecov-rollout-readiness.json",
+    "public_evidence_record": "codecov-public-evidence-20261217.json",
+    "account_entitlement_observed": true,
+    "eligible_repository_visibility_verified": true,
+    "installation_selection_inspected": true,
+    "public_receiving_main_qualified_scopes": 20,
+    "estate_rollout_verified": false,
+    "installation_all_repositories_verified": true,
+    "applicability_reviewed": 193,
+    "executable_repositories": 157,
+    "not_applicable_repositories": 35,
+    "applicability_unknown": 1,
+    "central_pull_request": 558,
+    "oncoreg_pull_request": 26,
+    "public_receiving_main_continuation_record": "codecov-public-receiving-20261218.json",
+    "public_receiving_main_count_observed_on": "2026-12-18"
+  }
 }

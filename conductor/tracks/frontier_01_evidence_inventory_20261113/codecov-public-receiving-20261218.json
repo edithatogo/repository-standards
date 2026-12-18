@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "issue": 3,
+  "observed_on": "2026-12-18",
+  "scope": "One additional public receiving-main qualification; all earlier receipts retain their original source and observation dates.",
+  "lineage": {
+    "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+    "prior_observed_on": "2026-12-17",
+    "prior_qualified_recorded_default_branch_scopes": 19,
+    "additional_qualified_recorded_default_branch_scopes": 1,
+    "qualified_recorded_default_branch_scopes": 20,
+    "executable_repositories_in_recorded_estate_scope": 157,
+    "executable_repositories_without_accepted_recorded_scope": 137,
+    "new_private_identifiers_published": false
+  },
+  "receipts": [
+    {
+      "schema_version": 1,
+      "observed_at": "2026-12-18 06:40:26 UTC",
+      "repository": "edithatogo/arxiv-paper-template",
+      "pull_request": 41,
+      "merged": true,
+      "receiving_main": "439f92abe38c031d992a37acc48fe23908e7f941",
+      "receiving_tree": "60b36c79b3f8641b440fd7d0bcacde73272a74f8",
+      "current_default_head_verified": true,
+      "qualification": "qualified_exact_receiving_main",
+      "run_id": 50241016538,
+      "run_url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/50241016538",
+      "native_and_coverage_jobs": [
+        {
+          "id": 154953362968,
+          "name": "Source package and PDF assurance",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363256,
+          "name": "Python tool coverage",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363328,
+          "name": "TeX Live 2024",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363436,
+          "name": "Semantic HTML assurance",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363516,
+          "name": "TeX Live 2026",
+          "conclusion": "success"
+        },
+        {
+          "id": 154954350095,
+          "name": "Publish Python tool coverage",
+          "conclusion": "success"
+        }
+      ],
+      "producer": {
+        "job_id": 154953363256,
+        "tests_passed": 37,
+        "source_sha": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "files": 7,
+        "executable_lines": 338,
+        "covered_lines": 143,
+        "branches_valid": 130,
+        "branches_covered": 33,
+        "report_sha256": "d5d92e43b53cec32eec5377873cda54ea2000493e15408c0af04773899483811"
+      },
+      "uploader": {
+        "job_id": 154954350095,
+        "authentication": "OIDC",
+        "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "v11.3.2",
+        "exact_source_sha": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "result": "success"
+      },
+      "provider": {
+        "state": "complete",
+        "commit": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "branch": "main",
+        "totals": {
+          "files": 7,
+          "lines": 338,
+          "hits": 116,
+          "misses": 195,
+          "partials": 27,
+          "coverage": 34.31,
+          "branches": 65,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "upload_state": "merged",
+        "upload_count": 1,
+        "upload_build_url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/50241016538",
+        "statuses": [
+          {
+            "context": "codecov/patch",
+            "state": "success",
+            "description": "Coverage not affected",
+            "target_url": "https://app.codecov.io/gh/edithatogo/arxiv-paper-template/commit/439f92abe38c031d992a37acc48fe23908e7f941",
+            "created_at": "2026-12-18T06:37:05Z"
+          }
+        ]
+      },
+      "measurement_semantics": "143 producer positive-execution lines split into 116 provider full hits plus 27 partials. Provider coverage34.31 uses116/338; do not substitute the producer42.31% line rate. Source scope remains seven authored Python preparation scripts, including zero-hit files.",
+      "historical_pr_state": "PR measured merge report completed, but provider status was absent until a main baseline existed. This is retained as historical; receiving main now has codecov/patch success.",
+      "source_changes_this_continuation": false,
+      "local_consumer_tests_this_continuation": false,
+      "raw_evidence": {
+        "paper-main-codecov-commit.json": {
+          "sha256": "3581679d951469c1763bd03ce388f013d461b5e61319b11bd06a53a4ebb2e689",
+          "bytes": 9112
+        },
+        "paper-main-codecov-uploads.json": {
+          "sha256": "488209b86d1bb3ddd1bfe5afbb3ddfe3cbd2b08ded5cd33f3ae6921a9e964106",
+          "bytes": 805
+        },
+        "paper-main-github-snapshot.json": {
+          "sha256": "320e1a43544126c81264d046b2a0d550f849578af452e791dcc0c15c446120e5",
+          "bytes": 160967
+        },
+        "paper-main-producer.log": {
+          "sha256": "98ffb929a745e834a0365542822fa7b72a048fa36118e1ac2e04d89df13c2f78",
+          "bytes": 60813
+        },
+        "paper-main-uploader.log": {
+          "sha256": "618977344fc6d9c94c58a3eb93330cfcce33e0eef9c0f43ffa51d5f24b96f5bd",
+          "bytes": 51063
+        }
+      },
+      "limitations": [
+        "This qualifies Python helper coverage at the recorded exact main, not manuscript scientific claims, the TeX engine or external arXiv submission.",
+        "Legacy branch-protection details were inaccessible to this GitHub integration; root used the ordinary expected-head merge route."
+      ]
+    }
+  ],
+  "operator_receipt_sha256": "9c290a2969d9b3afce888d896f8b08e368e38a06eafc31bde119f983818841a9",
+  "limitations": [
+    "This continuation does not refresh the 19 historical accepted revisions or qualify their later heads.",
+    "The seven measured Python helpers do not represent manuscript science, the TeX engine or the complete repository.",
+    "PR-path qualification and remaining repository-specific native, source/data and provider gates remain separate."
+  ]
+}
