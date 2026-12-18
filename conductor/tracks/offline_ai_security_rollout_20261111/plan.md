@@ -25,3 +25,49 @@ tasks 03 and 08.
   and consumer qualifications in the rollout record.
 
 - [x] Bind the [Workbench signed release selection](workbench-signed-release-20261216.md) to 135 targets and the same 20 reviewed identities.
+
+- [x] Verify Workbench console recovery and narrow-screen changes against
+  the same 135 targets. The review covers source 7b13421c46a402ded1570d31690ffd999af7b99d
+  with normalized digest `e40640af8cde9c18ab57675a1e3aec44d69446a9f7198a49c3e8e1553924f2a3`.
+  The browser test's fixed status output moved from lines 219–222 to 243–246.
+  Its bytes and the other 19 reviewed locations are unchanged. The portal
+  reset removes the previous destination while checking the workspace.
+  The fictional error and reflow checks add no external destination.
+  Strict OpenGrep 2.0.0 reported zero blockers after the review.
+  Mismatches in source, targets and rules, incomplete, duplicate or new
+  results and scanner errors still block. Receiving and the consumer pin
+  are separate. Revert the binding with its consumer change if needed.
+
+- [x] Verify the Workbench release documentation in
+  `8d7c0cf7cbe112f59e812128b4b8499115915d41`. The instructions now
+  protect an existing Archive source and checksum inventory. The only
+  consumer edits are in three guides. Strict OpenGrep 2.0.0 scanned the
+  same 135 targets and matched all 20 reviewed locations at the same
+  lines. The normalized source digest is
+  `dba73ab32294d613c982c9fc2d738b65ed0b891fa0a086d93df30957d5e5c685`.
+  The old digest blocked. The current review passed. Changed digests,
+  incomplete or duplicate results, new findings and scanner errors still
+  block. Revert this binding with the consumer documentation and pin if
+  needed. Release approval remains separate.
+
+- [x] Review Workbench functional follow-up `d5de9eb4c691b561b3c0a0b03c99f7390d6ce8c8`.
+  Strict OpenGrep 2.0.0 retained the same rules and 135 targets. Eighteen
+  output sites match the earlier snippets. Two Motion terminal responses
+  include optional reviewed activity suggestions. The SciFact passage command
+  prints a report digest and two counts. The prior binding blocked all 21.
+  The reviewed source digest is
+  `3855985fd66c5042c5f7212ae7a77ee83a28e77ab7f229ddc3aaff67dadf2b07`.
+  Wrong source, rules or targets, missing, duplicate or extra results and
+  scanner errors all blocked. This change grants no release authority.
+  Revert the binding and consumer pin together if the consumer is rolled back.
+
+### Dapane image update for the Workbench policy handoff
+
+The [first rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50249435733)
+removed the Node matches. One of the four glibc findings still lacked a fix.
+The [second rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50251067760)
+rebuilt the library and loader. Their digests matched an independent offline
+build. Both hosted Dapane callers now select producer `1b5017e9f1659f77e1fb1d679908b1f2cc27b353`.
+Keep the consumer policy identities, all eight controls, and byte-bound
+all-layer review. Verify the result in the central workflow before merging.
+Revert both pins and host runtimes together if the producer is withdrawn.

@@ -1,0 +1,2039 @@
+{
+  "schema_version": 1,
+  "issue": 3,
+  "observed_on": "2026-12-18",
+  "scope": "Public receiving-main qualifications at recorded revisions; earlier receipts retain their original source and observation dates.",
+  "lineage": {
+    "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+    "prior_observed_on": "2026-12-17",
+    "prior_qualified_recorded_default_branch_scopes": 19,
+    "additional_qualified_recorded_default_branch_scopes": 7,
+    "qualified_recorded_default_branch_scopes": 26,
+    "executable_repositories_in_recorded_estate_scope": 157,
+    "executable_repositories_without_accepted_recorded_scope": 131,
+    "new_private_identifiers_published": false
+  },
+  "receipts": [
+    {
+      "schema_version": 1,
+      "observed_at": "2026-12-18 06:40:26 UTC",
+      "repository": "edithatogo/arxiv-paper-template",
+      "pull_request": 41,
+      "merged": true,
+      "receiving_main": "439f92abe38c031d992a37acc48fe23908e7f941",
+      "receiving_tree": "60b36c79b3f8641b440fd7d0bcacde73272a74f8",
+      "current_default_head_verified": true,
+      "qualification": "qualified_exact_receiving_main",
+      "run_id": 50241016538,
+      "run_url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/50241016538",
+      "native_and_coverage_jobs": [
+        {
+          "id": 154953362968,
+          "name": "Source package and PDF assurance",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363256,
+          "name": "Python tool coverage",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363328,
+          "name": "TeX Live 2024",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363436,
+          "name": "Semantic HTML assurance",
+          "conclusion": "success"
+        },
+        {
+          "id": 154953363516,
+          "name": "TeX Live 2026",
+          "conclusion": "success"
+        },
+        {
+          "id": 154954350095,
+          "name": "Publish Python tool coverage",
+          "conclusion": "success"
+        }
+      ],
+      "producer": {
+        "job_id": 154953363256,
+        "tests_passed": 37,
+        "source_sha": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "files": 7,
+        "executable_lines": 338,
+        "covered_lines": 143,
+        "branches_valid": 130,
+        "branches_covered": 33,
+        "report_sha256": "d5d92e43b53cec32eec5377873cda54ea2000493e15408c0af04773899483811"
+      },
+      "uploader": {
+        "job_id": 154954350095,
+        "authentication": "OIDC",
+        "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "v11.3.2",
+        "exact_source_sha": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "result": "success"
+      },
+      "provider": {
+        "state": "complete",
+        "commit": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "branch": "main",
+        "totals": {
+          "files": 7,
+          "lines": 338,
+          "hits": 116,
+          "misses": 195,
+          "partials": 27,
+          "coverage": 34.31,
+          "branches": 65,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "upload_state": "merged",
+        "upload_count": 1,
+        "upload_build_url": "https://github.com/edithatogo/arxiv-paper-template/actions/runs/50241016538",
+        "statuses": [
+          {
+            "context": "codecov/patch",
+            "state": "success",
+            "description": "Coverage not affected",
+            "target_url": "https://app.codecov.io/gh/edithatogo/arxiv-paper-template/commit/439f92abe38c031d992a37acc48fe23908e7f941",
+            "created_at": "2026-12-18T06:37:05Z"
+          }
+        ]
+      },
+      "measurement_semantics": "143 producer positive-execution lines split into 116 provider full hits plus 27 partials. Provider coverage34.31 uses116/338; do not substitute the producer42.31% line rate. Source scope remains seven authored Python preparation scripts, including zero-hit files.",
+      "historical_pr_state": "PR measured merge report completed, but provider status was absent until a main baseline existed. This is retained as historical; receiving main now has codecov/patch success.",
+      "source_changes_this_continuation": false,
+      "local_consumer_tests_this_continuation": false,
+      "raw_evidence": {
+        "paper-main-codecov-commit.json": {
+          "sha256": "3581679d951469c1763bd03ce388f013d461b5e61319b11bd06a53a4ebb2e689",
+          "bytes": 9112
+        },
+        "paper-main-codecov-uploads.json": {
+          "sha256": "488209b86d1bb3ddd1bfe5afbb3ddfe3cbd2b08ded5cd33f3ae6921a9e964106",
+          "bytes": 805
+        },
+        "paper-main-github-snapshot.json": {
+          "sha256": "320e1a43544126c81264d046b2a0d550f849578af452e791dcc0c15c446120e5",
+          "bytes": 160967
+        },
+        "paper-main-producer.log": {
+          "sha256": "98ffb929a745e834a0365542822fa7b72a048fa36118e1ac2e04d89df13c2f78",
+          "bytes": 60813
+        },
+        "paper-main-uploader.log": {
+          "sha256": "618977344fc6d9c94c58a3eb93330cfcce33e0eef9c0f43ffa51d5f24b96f5bd",
+          "bytes": 51063
+        }
+      },
+      "limitations": [
+        "This qualifies Python helper coverage at the recorded exact main, not manuscript scientific claims, the TeX engine or external arXiv submission.",
+        "Legacy branch-protection details were inaccessible to this GitHub integration; root used the ordinary expected-head merge route."
+      ]
+    },
+    {
+      "schema_version": 1,
+      "observed_at_utc": "2026-12-18T06:57:21.007699+00:00",
+      "repository": "edithatogo/ginsim",
+      "pull_request": 79,
+      "merged": true,
+      "receiving_main": "cf880146df98303701e1c3334645da425ed580c4",
+      "receiving_tree": "eba9929dc093497de9cc936abc8b48f01ee506d8",
+      "current_default_head_verified": true,
+      "qualification": "qualified_exact_receiving_main_measured_scope",
+      "scope": "src/**/*.py line coverage produced by the unchanged native Python 3.12 pytest invocation; dashboard, other helpers, scientific or policy-model validity remain separate.",
+      "native_execution": {
+        "run_id": 50242983272,
+        "run_url": "https://github.com/edithatogo/ginsim/actions/runs/50242983272",
+        "event": "push",
+        "branch": "main",
+        "all_six_jobs": "success",
+        "python_matrix": [
+          "3.11",
+          "3.12",
+          "3.13",
+          "3.14",
+          "3.15"
+        ],
+        "producer_job": 154959773737,
+        "producer_test_command": "uv run --locked --no-sync pytest -v --cov=src --cov-report=xml --ignore=tests/e2e/test_remote_app.py",
+        "producer_tests_passed": 217,
+        "producer_tests_skipped": 3,
+        "producer_test_seconds": 53.44,
+        "quality_gate": "success",
+        "uploader_job": 154960383948,
+        "all_21_current_commit_check_runs": "completed_success",
+        "other_observed_native_gates": [
+          "container-build",
+          "apptest",
+          "apptest (Python 3.15)",
+          "local-browser-smoke",
+          "local-browser-smoke (Python 3.15)",
+          "privacy-and-secrets",
+          "community-standards",
+          "FAIR software advisory assessment"
+        ],
+        "no_local_consumer_execution": true
+      },
+      "artifact": {
+        "artifact_id": 17202078537,
+        "run_id": 50242983272,
+        "source_sha": "cf880146df98303701e1c3334645da425ed580c4",
+        "zip_bytes": 5959,
+        "zip_sha256": "b62817e575f358985c1715718bf5e15915e17e543f06df70e7cd5d490cedcbca",
+        "members": [
+          "coverage.xml",
+          "validation.json"
+        ],
+        "report_sha256": "d999b65650387ebc21061511a691cd7be21fef3b5149ceffd3d530269ead756d",
+        "report_bytes": 74017,
+        "validation": {
+          "source_sha": "cf880146df98303701e1c3334645da425ed580c4",
+          "scope": "src/**/*.py",
+          "python": "3.12",
+          "files": 46,
+          "lines": 2270,
+          "covered": 1566,
+          "report_sha256": "d999b65650387ebc21061511a691cd7be21fef3b5149ceffd3d530269ead756d"
+        },
+        "source_files_in_artifact": 46,
+        "source_files_in_provider": 43,
+        "omitted_zero_line_files": [
+          "src/inference/__init__.py",
+          "src/model/__init__.py",
+          "src/utils/__init__.py"
+        ],
+        "provider_extra_files": [],
+        "per_file_line_positions_and_hit_miss_totals_match": true,
+        "lines": 2270,
+        "covered": 1566,
+        "misses": 704,
+        "branches": 0,
+        "provider_coverage": 68.98,
+        "empty_files_do_not_change_denominator": true
+      },
+      "uploader": {
+        "authentication": "OIDC",
+        "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "v11.3.2",
+        "exact_source_override": "cf880146df98303701e1c3334645da425ed580c4",
+        "exact_downloaded_artifact": 17202078537,
+        "empty_network_root_separate_from_report": true,
+        "source_checkout_or_execution_in_upload_job": false,
+        "result": "success"
+      },
+      "provider": {
+        "url": "https://api.codecov.io/api/v2/github/edithatogo/repos/ginsim/commits/cf880146df98303701e1c3334645da425ed580c4/",
+        "state": "complete",
+        "ci_passed": true,
+        "commit": "cf880146df98303701e1c3334645da425ed580c4",
+        "branch": "main",
+        "totals": {
+          "files": 43,
+          "lines": 2270,
+          "hits": 1566,
+          "misses": 704,
+          "partials": 0,
+          "coverage": 68.98,
+          "branches": 0,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "upload_count": 1,
+        "upload_state": "merged",
+        "flags": [
+          "python-src"
+        ],
+        "upload_build_url": "https://github.com/edithatogo/ginsim/actions/runs/50242983272",
+        "provider_raw_body_sha256_as_recorded": "76392bbb14ad7f10c1b790bca7cbc97b79062e202637d0082fe03371547c7f3d",
+        "uploads_raw_body_sha256_as_recorded": "70fc4c205e681d1dc5933e77d3b18213705b84a3d7851ad26bc734cedefa180f",
+        "status": {
+          "id": 61961454481,
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected",
+          "target_url": "https://app.codecov.io/gh/edithatogo/ginsim/commit/cf880146df98303701e1c3334645da425ed580c4",
+          "created_at": "2026-12-18T06:50:29Z",
+          "updated_at": "2026-12-18T06:50:29Z"
+        },
+        "status_creator": "codecov[bot]"
+      },
+      "measured_file_reconciliation": "46 producer file records become 43 provider files because three __init__.py records contain zero executable lines. Every nonempty file line-position set and hit/miss total matches; there are no lost executable lines or extra provider files.",
+      "source_branch_after_merge": {
+        "ref": "fix/codecov-source-upload-20261217",
+        "GET_result": 404,
+        "interpretation": "Absent after merge; consistent with the recorded automatic branch deletion."
+      },
+      "registry_edits_by_reviewer": false,
+      "remote_mutations_by_reviewer": false,
+      "raw_evidence": {
+        "coverage.xml": {
+          "sha256": "d999b65650387ebc21061511a691cd7be21fef3b5149ceffd3d530269ead756d",
+          "bytes": 74017
+        },
+        "main-provider-commit.json": {
+          "sha256": "4f14888a8978d6cb2923ab13ff875bb6306e7ab37743cc0c09cf08f3d991c1a4",
+          "bytes": 171015
+        },
+        "main-provider-uploads.json": {
+          "sha256": "063eecb8a1893fc602690d0aeab7c05f8e54236de57ef726d3ff194ee43758dc",
+          "bytes": 1407
+        },
+        "receiving-main-agents.txt": {
+          "sha256": "20678d0be7e1b133177aef6f90cfab19065544b54e21d77690f7a24dcbc99b16",
+          "bytes": 1599
+        },
+        "receiving-main-artifact-binding.json": {
+          "sha256": "1ee2dbf7f5870d8eb547298580ec352eed0fccd49aa3e21e124f8c2fa9d5786e",
+          "bytes": 1111
+        },
+        "receiving-main-artifacts.json": {
+          "sha256": "946e49e8d2cee5199ad064ccb25f0da8f50b42e634f3efa5b283680d04b0e52a",
+          "bytes": 824
+        },
+        "receiving-main-branch-after-merge.json": {
+          "sha256": "a927643e3e89a0fb76c9a19ee9b864384843df71a92e7ca9e89ed69c2d62ea2b",
+          "bytes": 233
+        },
+        "receiving-main-checks.json": {
+          "sha256": "a49e64bd5b23f83ce5a3b72cc46dd45317ab73183d5afe07e714729094438c0c",
+          "bytes": 64361
+        },
+        "receiving-main-commit.json": {
+          "sha256": "abf151afc8e5a1b5e005905e1ff1b708687e37ea331e033262fd9e6f57676df1",
+          "bytes": 7635
+        },
+        "receiving-main-coverage-artifact.zip": {
+          "sha256": "b62817e575f358985c1715718bf5e15915e17e543f06df70e7cd5d490cedcbca",
+          "bytes": 5959
+        },
+        "receiving-main-jobs.json": {
+          "sha256": "ee474b00f0e42fbbf68c55bc430e5a8e19f5e6f3533464b264c691d21c48aad8",
+          "bytes": 17073
+        },
+        "receiving-main-main.json": {
+          "sha256": "90e815d26fc36f07dc4ecb8c166ffdba2a48c2cead944c2460bfc2e8585f5d51",
+          "bytes": 333
+        },
+        "receiving-main-pr.json": {
+          "sha256": "2254c622b23b1bdc709139100dd4b962aa7f262e53c7bd27197ed83dd65b9575",
+          "bytes": 19605
+        },
+        "receiving-main-producer_log.log": {
+          "sha256": "43743a3beee7084e4d37ec40c3997ed201e11b2c036d9dd2ba74f6259222b71a",
+          "bytes": 77141
+        },
+        "receiving-main-run.json": {
+          "sha256": "7f948b9abf8937862e7c0a937385638b23e4acaa5ad264503cd58b2183e65402",
+          "bytes": 14770
+        },
+        "receiving-main-statuses.json": {
+          "sha256": "6b73949de609709ded8a3e844c8bc3ba70b6a45ee855f7af65c3d7a4253cf881",
+          "bytes": 1516
+        },
+        "receiving-main-uploader_log.log": {
+          "sha256": "7e0460dc5418eb73cab176f04baa6a5a977bd0716ba505167e3118c6f5d7b8e0",
+          "bytes": 24833
+        },
+        "receiving-main-workflow.txt": {
+          "sha256": "db0811be1817e2646600b9bcd782b57d6e05814702b5b2196ab1103de2727a7a",
+          "bytes": 10978
+        },
+        "validation.json": {
+          "sha256": "e6ba3233db92b8e48b357230103439cc65c0face47b9428ea03a5adc94832b13",
+          "bytes": 247
+        }
+      },
+      "limitations": [
+        "Qualification binds this recorded receiving-main revision and Python source scope; later revisions require fresh receipts.",
+        "This line-only report has no branch-coverage claim.",
+        "Successful native gates and source coverage do not qualify scientific or policy conclusions."
+      ]
+    },
+    {
+      "schema_version": 1,
+      "observed_at": "2026-12-18 06:59:04 UTC",
+      "repository": "edithatogo/arxiv-latex-template",
+      "pull_request": 15,
+      "merged": true,
+      "receiving_main": "2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d",
+      "receiving_tree": "c6c30213729c9596950ad5d4725a0f69b3607379",
+      "current_default_head_verified": true,
+      "qualification": "qualified_exact_receiving_main",
+      "run_id": 50243663655,
+      "run_url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/50243663655",
+      "native_and_coverage_jobs": [
+        {
+          "id": 154961998310,
+          "name": "required-gate",
+          "conclusion": "success",
+          "completed_at": "2026-12-18T06:54:36Z"
+        },
+        {
+          "id": 154962310654,
+          "name": "Python source coverage",
+          "conclusion": "success",
+          "completed_at": "2026-12-18T06:55:08Z"
+        },
+        {
+          "id": 154962542765,
+          "name": "Codecov upload",
+          "conclusion": "success",
+          "completed_at": "2026-12-18T06:55:29Z"
+        }
+      ],
+      "all_current_head_checks": {
+        "total_count": 13,
+        "all_successful": true
+      },
+      "native_gate": {
+        "job_id": 154961998310,
+        "command": "make required-gate",
+        "manuscript_and_submission_score": "1000/1000",
+        "privacy_audit": "pass",
+        "tests_passed": 3,
+        "result": "success"
+      },
+      "producer": {
+        "job_id": 154962310654,
+        "boundary_tests_passed": 20,
+        "measured_real_tests_passed": 3,
+        "schema_version": 1,
+        "source_sha": "2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d",
+        "workflow_run_id": 50243663655,
+        "workflow_run_attempt": 1,
+        "report_sha256": "f8a1e16afaa82e2f4ac70e942c03d9439e2ee5126abdb82ac99b614b853b902a",
+        "report_bytes": 9999,
+        "source_files": 8,
+        "executable_lines": 287,
+        "covered_lines": 179
+      },
+      "uploader": {
+        "job_id": 154962542765,
+        "authentication": "OIDC",
+        "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "v11.3.2",
+        "exact_source_sha": "2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d",
+        "branch": "main",
+        "report_path": "/home/runner/work/_temp/arxiv-codecov-upload/coverage.xml",
+        "network_root": "/home/runner/work/_temp/arxiv-codecov-network",
+        "source_checkout": false,
+        "result": "success"
+      },
+      "provider": {
+        "state": "complete",
+        "commit": "2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d",
+        "branch": "main",
+        "totals": {
+          "files": 8,
+          "lines": 287,
+          "hits": 179,
+          "misses": 108,
+          "partials": 0,
+          "coverage": 62.36,
+          "branches": 0,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "upload_state": "merged",
+        "upload_count": 1,
+        "upload_build_url": "https://github.com/edithatogo/arxiv-latex-template/actions/runs/50243663655",
+        "statuses": [
+          {
+            "context": "codecov/patch",
+            "state": "success",
+            "description": "Coverage not affected",
+            "target_url": "https://app.codecov.io/gh/edithatogo/arxiv-latex-template/commit/2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d",
+            "created_at": "2026-12-18T06:56:03Z"
+          }
+        ]
+      },
+      "source_branch": {
+        "name": "feat/codecov-source-20261217",
+        "ref_url": "https://api.github.com/repos/edithatogo/arxiv-latex-template/git/ref/heads/feat/codecov-source-20261217",
+        "result": "404_not_found",
+        "auto_prune_verified": true
+      },
+      "historical_processing_failure": "Before the reviewed repair, the nonempty artifact-file network inventory excluded all eight measured source paths and the provider returned REPORT_EMPTY. The repaired PR and receiving main both now have complete nonempty reports, merged uploads and provider-issued success.",
+      "raw_evidence": {
+        "latex-main-codecov-commit.json": {
+          "sha256": "829ebe9fc21cd2d6930c5175877312173b0d79ec25b5aa1312e0be4f5c0d43cd",
+          "bytes": 5302
+        },
+        "latex-main-codecov-uploads.json": {
+          "sha256": "bce3da2342a854663297ba17c6e91c0383475b45988ff35485ce04f1152ac2e3",
+          "bytes": 767
+        },
+        "latex-main-codecov-commit.headers": {
+          "sha256": "1e314327e8c5aedc123f48f28527270af7c390ada60e95a64cde09f65fa4dc0e",
+          "bytes": 1319
+        },
+        "latex-main-codecov-uploads.headers": {
+          "sha256": "41da5f0e0e43f4b8defe167ac6cf103ac6acacfd1d24a0523789071e33422465",
+          "bytes": 1318
+        },
+        "latex-main-github-snapshot.json": {
+          "sha256": "2f59fc67a14e21dea6f4bc0f3b96c92bf316f08a86d9263aba8ac57074f18024",
+          "bytes": 129821
+        },
+        "latex-main-producer.log": {
+          "sha256": "a5c62f8e77927b2a61ae0fad37b893d650f2920cd809258854d9ae3016a91a51",
+          "bytes": 60414
+        },
+        "latex-main-uploader.log": {
+          "sha256": "64656500ec07e5dd2accb6ea416fbc7733651a6d53a4b8bc48674afb76eb25b9",
+          "bytes": 72048
+        },
+        "latex-main-native.log": {
+          "sha256": "efd8ecbac235f5a9c8b838e648b7f43ab25a92f832e6b074b03b117a25f2b334",
+          "bytes": 71234
+        }
+      },
+      "limitations": [
+        "This qualifies the eight authored Python helper files at the recorded exact main. It does not measure the TeX engine or validate manuscript scientific claims, and no external arXiv publication was performed.",
+        "Legacy branch-protection details were inaccessible to the GitHub integration; root used the ordinary expected-head merge route without bypass."
+      ]
+    },
+    {
+      "schema_version": 1,
+      "observed_at_utc": "2026-12-18T07:03:32.656623+00:00",
+      "repository": "edithatogo/repository-standards",
+      "pull_request": 558,
+      "merged": true,
+      "receiving_main": "61cf882e19787507a5350e15228b15fe96f42808",
+      "receiving_tree": "2856015ccba4ebeb7539151f524c7f3795257c82",
+      "current_default_head_verified": true,
+      "qualification": "qualified_exact_receiving_main_measured_scope",
+      "scope": "Python policy source under scripts/ only; Rust, other executable scopes and full-estate rollout remain separate.",
+      "native_execution": {
+        "policy_run": 50243865515,
+        "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/50243865515",
+        "event": "push",
+        "branch": "main",
+        "producer_job": 154962657566,
+        "uploader_job": 154963744012,
+        "all_three_policy_jobs": "success",
+        "mode": "full",
+        "python": "3.15.3",
+        "workers": 4,
+        "test_summary": {
+          "cpu_sum_duration_s": 456.0732,
+          "crashes": 0,
+          "errors": 0,
+          "failures": 0,
+          "modules_failed": 0,
+          "modules_passed": 262,
+          "modules_total": 262,
+          "skipped": 70,
+          "tests_run": 3328,
+          "timeouts": 0,
+          "wall_duration_s": 117.1224
+        },
+        "total_duration_seconds": 118.7883,
+        "required_checks": {
+          "policy-gate": "success",
+          "Analyze (actions)": "success",
+          "Analyze (python)": "success"
+        },
+        "observed_checks": {
+          "total": 39,
+          "success": 30,
+          "skipped": 9,
+          "failures": 0,
+          "in_progress": 0
+        }
+      },
+      "artifact_download_verification": [
+        {
+          "key": "coverage",
+          "id": 17203785840,
+          "bytes": 113925,
+          "sha256": "1f5cfa3713d999a8e69bf4d5a2f4fb3d0dac8912d39e35b2aadcc1c4ac90c1ef",
+          "members": [
+            "coverage.xml",
+            "coverage-validation.json"
+          ]
+        },
+        {
+          "key": "tests",
+          "id": 17203261118,
+          "bytes": 5176,
+          "sha256": "de9166ed61e378f7940b410cc6407f84820d69cbcf27d9c00641f942fad4da9c",
+          "members": [
+            "policy-gate.json"
+          ]
+        }
+      ],
+      "source_report_provider_binding": {
+        "source_sha": "61cf882e19787507a5350e15228b15fe96f42808",
+        "tree": "2856015ccba4ebeb7539151f524c7f3795257c82",
+        "source_files": 167,
+        "all_source_Git_blob_SHA1_and_SHA256_verified": true,
+        "provider_file_set_equal": true,
+        "all_file_line_positions_and_full_partial_missed_totals_equal": true,
+        "report_bytes": 1784581,
+        "report_sha256": "cf862ad29a9260985aff23b6724e693cff07da698d2acbd36bc4c19280464bca",
+        "producer_lines_covered": 28252,
+        "producer_lines_valid": 33758,
+        "producer_branches_covered": 10185,
+        "producer_branches_valid": 13202,
+        "provider_hits": 26255,
+        "provider_partials": 1997,
+        "provider_misses": 5506,
+        "provider_coverage": 77.77,
+        "provider_branch_measure": 6601,
+        "provider_branch_measure_not_substituted_for_Cobertura_outcomes": true
+      },
+      "uploader": {
+        "authentication": "OIDC",
+        "action_commit": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "v11.3.2",
+        "exact_source_override": "61cf882e19787507a5350e15228b15fe96f42808",
+        "exact_downloaded_artifact": 17203785840,
+        "source_checkout_or_execution_in_upload_job": false,
+        "result": "success"
+      },
+      "provider": {
+        "url": "https://api.codecov.io/api/v2/github/edithatogo/repos/repository-standards/commits/61cf882e19787507a5350e15228b15fe96f42808/",
+        "commit": "61cf882e19787507a5350e15228b15fe96f42808",
+        "branch": "main",
+        "state": "complete",
+        "ci_passed": true,
+        "totals": {
+          "files": 167,
+          "lines": 33758,
+          "hits": 26255,
+          "misses": 5506,
+          "partials": 1997,
+          "coverage": 77.77,
+          "branches": 6601,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "upload_count": 1,
+        "upload_state": "merged",
+        "upload_build_url": "https://github.com/edithatogo/repository-standards/actions/runs/50243865515",
+        "flags": [
+          "python-policy"
+        ],
+        "status": {
+          "id": 61961876585,
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected",
+          "target_url": "https://app.codecov.io/gh/edithatogo/repository-standards/commit/61cf882e19787507a5350e15228b15fe96f42808",
+          "created_at": "2026-12-18T06:58:34Z",
+          "updated_at": "2026-12-18T06:58:34Z"
+        },
+        "status_creator": "codecov[bot]",
+        "raw_body_sha256": "6771372c34f203180189b4594d8e3b8fb7ed5cf37ae6ad4e8cdd594092a941fb",
+        "uploads_raw_body_sha256": "79b9a05980b5b145d3d2a9967fb7b2c4a0953dadb02d4c1366ea0b70862c2b34"
+      },
+      "measurement_semantics": "The producer records 28,252 positive-hit lines; the provider partitions them into 26,255 full hits and 1,997 partials. Provider coverage 77.77% uses full hits / 33,758 lines and is not the producer positive-hit ratio. Cobertura branch outcomes and provider branch measures are retained separately.",
+      "historical_PR_qualification": "The earlier PR report completed but no provider status was observed on its tested merge or PR head. The receiving-main status does not retroactively qualify that historical PR comparison.",
+      "prior_local_environment_failure": "The documented local suite failed on three AF_UNIX boundary cases because this executor denied socket creation. Those failures remain retained; this independent hosted run passed the complete suite without suppression.",
+      "new_registry_or_source_edits": false,
+      "remote_mutations_by_reviewer": false,
+      "issue3_and_F01_complete": false,
+      "raw_evidence": {
+        "receiving-main-artifacts.json": {
+          "sha256": "af9294d12fd0f4488913d937bca1a456c699a885f238893d194048dc434ef61d",
+          "bytes": 2503
+        },
+        "receiving-main-commit.json": {
+          "sha256": "4007175af75a7daba01eb56c86dc16083e941a754bd546c15dfbaa9b283256c8",
+          "bytes": 3367
+        },
+        "receiving-main-coverage-validation.json": {
+          "sha256": "48e0c666ac9255183dda259a152392fa621834d1a36a1c8f496c8d982e0a4f83",
+          "bytes": 54838
+        },
+        "receiving-main-coverage.xml": {
+          "sha256": "cf862ad29a9260985aff23b6724e693cff07da698d2acbd36bc4c19280464bca",
+          "bytes": 1784581
+        },
+        "receiving-main-coverage.zip": {
+          "sha256": "1f5cfa3713d999a8e69bf4d5a2f4fb3d0dac8912d39e35b2aadcc1c4ac90c1ef",
+          "bytes": 113925
+        },
+        "receiving-main-download-verification.json": {
+          "sha256": "91160d57c6a7ab694d9fbf9f265206f84b30b3c81ab14fa529b3320df87c66fa",
+          "bytes": 440
+        },
+        "receiving-main-final_checks.json": {
+          "sha256": "181b7cc566ebcdd9d7e35f0fe3814a4e551a10a3bb95ebb25fc850379dccf603",
+          "bytes": 121377
+        },
+        "receiving-main-final_statuses.json": {
+          "sha256": "33d27ed5267dc64849ba7d9f2ca0388b743204b6a89cef64c4a13b2091e75f54",
+          "bytes": 1544
+        },
+        "receiving-main-main.json": {
+          "sha256": "f39c715e4d248e4cb0a16e0f0d421c7e44bd24a9da24f2e9bb3ad364437e367e",
+          "bytes": 361
+        },
+        "receiving-main-policy-gate.json": {
+          "sha256": "341a637c5e23dc297e77a352d538a6fc71d31c50ad2d224cb51eeb0f100a3e46",
+          "bytes": 60700
+        },
+        "receiving-main-policy_jobs.json": {
+          "sha256": "928a5fad2bdc4d48b0943c41ac197b99b4b487bb7e1f692aa0a2e8bd1809a306",
+          "bytes": 8010
+        },
+        "receiving-main-policy_run.json": {
+          "sha256": "2f438b6fd82e6686bec84e30642af456b5984f9147c1a549bf2a263a35142fc1",
+          "bytes": 13875
+        },
+        "receiving-main-pr.json": {
+          "sha256": "80f964af13511bf861bf042ebdd25db2defd8eeae57436e8baaa36f8d5b54ca7",
+          "bytes": 24278
+        },
+        "receiving-main-producer_log.log": {
+          "sha256": "d18b036e569520eee45cb60d37b1544b574ea13d17d0aa6ca94153b065f022d3",
+          "bytes": 86524
+        },
+        "receiving-main-provider-commit-final.json": {
+          "sha256": "f40cbe82aba732f41a4914e11d9e376ef284f8968b6a3ba3880da728b09d8b68",
+          "bytes": 2246835
+        },
+        "receiving-main-provider-commit.json": {
+          "sha256": "7d5c082bc0846553e5eb6e82dc8373e3cd867e2141c28bf8a611c7e73ea70f4d",
+          "bytes": 2246837
+        },
+        "receiving-main-provider-uploads-final.json": {
+          "sha256": "c1b0ba85f3a8dc6e398fcc10091f0bdb2a98999ef83dea9d37c623232be53d87",
+          "bytes": 1500
+        },
+        "receiving-main-provider-uploads.json": {
+          "sha256": "8b6bfb6a90e7f5d5f9940fe88ad6e5fb3b322199849c8d0edd040617f691f51b",
+          "bytes": 1500
+        },
+        "receiving-main-runs.json": {
+          "sha256": "0ab9da134647df36dda3ef3c8f2666b3b0c9395b9f1f4d1929fc4328820aa5f9",
+          "bytes": 223225
+        },
+        "receiving-main-source-provider-binding.json": {
+          "sha256": "6d3d8b96691fcb26a6ec47d5733a6b9539e4092926b9c830763aaac7c1392a07",
+          "bytes": 780
+        },
+        "receiving-main-tests.zip": {
+          "sha256": "de9166ed61e378f7940b410cc6407f84820d69cbcf27d9c00641f942fad4da9c",
+          "bytes": 5176
+        },
+        "receiving-main-uploader_log.log": {
+          "sha256": "961e7ec5c05f97b834692e43c61a4f9139e3e803858b2eef3b774bcf7e39e9cf",
+          "bytes": 24367
+        }
+      },
+      "limitations": [
+        "Qualification is restricted to this recorded exact receiving-main revision and measured Python policy source.",
+        "The full estate, private applicability/execution boundaries, PR-path acceptance and independently owned F01 lifecycle/attestation gates remain open."
+      ]
+    },
+    {
+      "artifact": {
+        "attempt": 1,
+        "digest": "sha256:b9ecc1bf45963430affea8fe3584114416498b00f1f42644e95cea5c43fe1566",
+        "digest_mismatch_policy": "error",
+        "download_by_exact_artifact_id": true,
+        "head_sha": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+        "id": 17204946002,
+        "name": "synthetic-rust-coverage-50247259833-1",
+        "producer_and_downloader_and_api_digest_match": true,
+        "provider_received_report_sha256_matches": true,
+        "report_sha256": "2722d86dc1cea97c6eeabb949df22a8d5f85ba91025889d61e7ec1bc9abd9a00",
+        "report_size_bytes": 6380,
+        "run_id": 50247259833,
+        "size_in_bytes": 1893,
+        "url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833/artifacts/17204946002"
+      },
+      "collection_method": "Read-only GitHub connector and public Codecov API/report download; static parsing of retained evidence only. No workflow rerun, remote mutation or local consumer development execution.",
+      "current_default_head_verified": true,
+      "current_default_head_verified_at_utc": "2026-12-18T07:20:41Z",
+      "github_checks": {
+        "all_reported_checks_success": true,
+        "checks": [
+          {
+            "completed_at": "2026-12-18T07:21:27Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247405786/job/154974250375",
+            "id": 154974250375,
+            "name": "reconcile / reconcile",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:21:14Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247347224/job/154974143351",
+            "id": 154974143351,
+            "name": "reconcile / reconcile",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:21:10Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833/job/154974088412",
+            "id": 154974088412,
+            "name": "coverage-upload",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:21:00Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247333973/job/154974044467",
+            "id": 154974044467,
+            "name": "reconcile / reconcile",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:47Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247313682/job/154973946535",
+            "id": 154973946535,
+            "name": "reconcile / reconcile",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:53Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833/job/154973909062",
+            "id": 154973909062,
+            "name": "coverage",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:34Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247260421/job/154973780802",
+            "id": 154973780802,
+            "name": "reconcile / reconcile",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:40Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247260139/job/154973779682",
+            "id": 154973779682,
+            "name": "community",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:36Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259886/job/154973779605",
+            "id": 154973779605,
+            "name": "alint",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:24Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259886/job/154973779341",
+            "id": 154973779341,
+            "name": "repohealth",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:34Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259920/job/154973779139",
+            "id": 154973779139,
+            "name": "report",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:45Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259959/job/154973779046",
+            "id": 154973779046,
+            "name": "privacy",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:29Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833/job/154973778966",
+            "id": 154973778966,
+            "name": "synthetic",
+            "status": "completed"
+          },
+          {
+            "completed_at": "2026-12-18T07:20:31Z",
+            "conclusion": "success",
+            "details_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259912/job/154973778730",
+            "id": 154973778730,
+            "name": "source-check",
+            "status": "completed"
+          }
+        ],
+        "total_count": 14
+      },
+      "limitations": [
+        "Coverage qualification is limited to the authored synthetic Rust research source. It does not assert clinical efficacy, scientific acceptance or completion of all Conductor tracks.",
+        "The bootstrap explicitly reports overall project qualification as partial while its scoped checks pass.",
+        "The unchanged admitted Conductor gitlink remains an explicit local privacy-scanner coverage boundary; no whole-project privacy guarantee is inferred."
+      ],
+      "measurement_semantics": {
+        "executable_lines": 536,
+        "explanation": "470 positive lines comprise 464 fully covered and 6 partially covered lines. Codecov reports full hits separately from partials. The API branches=536 is derived from the custom region representation and is not an independent Rust branch-coverage measurement.",
+        "fully_covered_lines": 464,
+        "missed_lines": 66,
+        "partially_covered_lines": 6,
+        "positive_lines": 470,
+        "reported_provider_percentage": 86.56
+      },
+      "merged": true,
+      "merged_at": "2026-12-18T07:20:09Z",
+      "native_execution": {
+        "attempt": 1,
+        "bootstrap_scoped_checks": "pass",
+        "branch": "main",
+        "clippy": "success",
+        "conclusion": "success",
+        "conductor_track_reconciliation": "pass",
+        "coverage_tests_passed": 28,
+        "event": "push",
+        "format": "success",
+        "locked_offline_native_suite": "success",
+        "native_job": 154973778966,
+        "native_test_groups": [
+          3,
+          5,
+          5,
+          15
+        ],
+        "native_tests_failed": 0,
+        "native_tests_ignored": 0,
+        "native_tests_passed": 28,
+        "new_harness_regressions_passed": 3,
+        "no_local_consumer_execution": true,
+        "overall_project_qualification": "partial",
+        "producer_job": 154973909062,
+        "run_id": 50247259833,
+        "run_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833",
+        "rust_version": "1.99.1",
+        "source_inventory": "pass",
+        "source_job": 154973778730,
+        "source_run": 50247259912,
+        "source_tests_passed": 73,
+        "synthetic_comparison_and_replay_twice": "success",
+        "unadmitted_source_register": "pass",
+        "uploader_job": 154974088412
+      },
+      "observed_at_utc": "2026-12-18T07:25:22Z",
+      "prior_failure_retained": {
+        "harness_repair": "native-stdin-repair/handoff.json",
+        "job_id": 154967323312,
+        "log": "native-broken-pipe-job.log",
+        "pr_head_qualification": "native-stdin-repair/hosted/merge-ready-qualification.json",
+        "reason": "BrokenPipe in synthetic CLI test harness after expected early child exit",
+        "run_id": 50245289031
+      },
+      "producer": {
+        "cargo_llvm_cov_version": "0.8.7",
+        "strict_validation_receipt": {
+          "commit": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+          "format": "codecov-regions-v1",
+          "lines_found": 536,
+          "lines_full": 464,
+          "lines_hit": 470,
+          "lines_partial": 6,
+          "schema_version": 2,
+          "scope": "authored-synthetic-rust-source",
+          "sha256": "2722d86dc1cea97c6eeabb949df22a8d5f85ba91025889d61e7ec1bc9abd9a00",
+          "size_bytes": 6380,
+          "source_files": 4,
+          "status": "validated"
+        },
+        "supplier_archive_sha256": "9a75fe29538d3800b3da57f6f6efb64cba5c720a257bf0cb8b51f39d495a9168"
+      },
+      "provider": {
+        "api_commit_url": "https://api.codecov.io/api/v2/github/edithatogo/repos/oncoreg-nlp/commits/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b/",
+        "api_uploads_url": "https://api.codecov.io/api/v2/github/edithatogo/repos/oncoreg-nlp/commits/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b/uploads/",
+        "branch": "main",
+        "check_status_distinction": "Receiving main has a provider-issued classic codecov/patch success. Its PR-head predecessor used a Codecov check; no Codecov check is present on this main snapshot.",
+        "checks": [],
+        "ci_passed": true,
+        "commit": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+        "initial_baseline_gap": false,
+        "received_payload": {
+          "decoded_payload_sha256": "449a61b4098b07a17c9d4fa457960a798fc1f7b8bfe1e18dd0316540780850ba",
+          "decoded_payload_size_bytes": 6471,
+          "download_url": "https://api.codecov.io/upload/gh/edithatogo/oncoreg-nlp/download?path=shelter%2Fgithub%2Fedithatogo%3A%3A%3A%3Aoncoreg-nlp%2Fbcd57059396a9f2dfc9e6378591b5bb38fcdc73b%2F5c824ce9-7b0a-4d2e-9b63-768632af334b.txt",
+          "network_inventory_empty": true,
+          "per_file": [
+            {
+              "full": 101,
+              "lines": 107,
+              "misses": 2,
+              "partial": 4,
+              "positive": 105,
+              "source": "src/bin/synoptic.rs"
+            },
+            {
+              "full": 0,
+              "lines": 35,
+              "misses": 35,
+              "partial": 0,
+              "positive": 0,
+              "source": "src/bin/synthetic_benchmark.rs"
+            },
+            {
+              "full": 132,
+              "lines": 134,
+              "misses": 1,
+              "partial": 1,
+              "positive": 133,
+              "source": "src/lib.rs"
+            },
+            {
+              "full": 231,
+              "lines": 260,
+              "misses": 28,
+              "partial": 1,
+              "positive": 232,
+              "source": "src/medallion.rs"
+            }
+          ],
+          "producer_report_sha256_match": true,
+          "provider_commit": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+          "provider_storage_path": "shelter/github/edithatogo::::oncoreg-nlp/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b/5c824ce9-7b0a-4d2e-9b63-768632af334b.txt",
+          "raw_payload_sha256": "f06425d53e642851ab9407907c499667604491d334c7a686dfed8e6db263531b",
+          "report_format": "codecov-regions-v1",
+          "report_sha256": "2722d86dc1cea97c6eeabb949df22a8d5f85ba91025889d61e7ec1bc9abd9a00",
+          "report_size_bytes": 6380,
+          "source_files": 4,
+          "totals": {
+            "full": 464,
+            "lines": 536,
+            "misses": 66,
+            "partial": 6,
+            "positive": 470
+          },
+          "upload_build_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833",
+          "upload_state": "merged"
+        },
+        "report_file_count": 4,
+        "state": "complete",
+        "status": {
+          "context": "codecov/patch",
+          "created_at": "2026-12-18T07:21:16Z",
+          "description": "Coverage not affected",
+          "id": 61963095964,
+          "state": "success",
+          "target_url": "https://app.codecov.io/gh/edithatogo/oncoreg-nlp/commit/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+          "updated_at": "2026-12-18T07:21:16Z"
+        },
+        "status_kind": "classic_commit_status",
+        "totals": {
+          "branches": 536,
+          "complexity": 0.0,
+          "complexity_ratio": 0,
+          "complexity_total": 0.0,
+          "coverage": 86.56,
+          "diff": 0,
+          "files": 4,
+          "hits": 464,
+          "lines": 536,
+          "methods": 0,
+          "misses": 66,
+          "partials": 6,
+          "sessions": 1
+        },
+        "upload_build_url": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/50247259833",
+        "upload_count": 1,
+        "upload_state": "merged",
+        "upload_state_name": "MERGED",
+        "upload_updated_at": "2026-12-18 07:21:14.730370+00:00",
+        "url": "https://app.codecov.io/gh/edithatogo/oncoreg-nlp/commit/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b"
+      },
+      "pull_request": 26,
+      "pull_request_url": "https://github.com/edithatogo/oncoreg-nlp/pull/26",
+      "qualification": "qualified_exact_receiving_main",
+      "raw_evidence": {
+        "receiving-main/codecov-commit.headers": {
+          "bytes": 1320,
+          "sha256": "890e1dfe91d2d7b7296ee3202dbe116b30a240ce8c37c839f0fe0cfe82252d52"
+        },
+        "receiving-main/codecov-commit.json": {
+          "bytes": 6389,
+          "sha256": "4d2a9b287909e9f526a3aa5c4ad77dbb10b78a240780789c9a9886b311ca52b3"
+        },
+        "receiving-main/codecov-uploads.headers": {
+          "bytes": 1318,
+          "sha256": "7615e0f4123a162804ddb1106207412baa511cafcecf490cc7b4736fe55807ab"
+        },
+        "receiving-main/codecov-uploads.json": {
+          "bytes": 755,
+          "sha256": "bd75809e35dc5bc92de1b21492fece7893060e25b48f0a279531ac44f4d29f07"
+        },
+        "receiving-main/final-github-snapshot.json": {
+          "bytes": 128005,
+          "sha256": "8762ed9d16e0f6f623c181c687cbda0f7d5e0577813f093a6e47de9b413c7e5f"
+        },
+        "receiving-main/initial-github-snapshot.json": {
+          "bytes": 247845,
+          "sha256": "c9ebaa62747c1ef859e735d7fe0aa5b72daece2060422d04c7366b5d64867e6f"
+        },
+        "receiving-main/native.log": {
+          "bytes": 40975,
+          "sha256": "be2bb336de3a93736e10b217968bf8e7876fe8deaadc171eeede4cd70a632eb6"
+        },
+        "receiving-main/producer.log": {
+          "bytes": 45338,
+          "sha256": "602b29483d518ad8ec8b90872c3bd5aa1d88d8b22a8bbe12e88667f91ef37276"
+        },
+        "receiving-main/provider-received-coverage.json": {
+          "bytes": 6380,
+          "sha256": "2722d86dc1cea97c6eeabb949df22a8d5f85ba91025889d61e7ec1bc9abd9a00"
+        },
+        "receiving-main/provider-received-report-analysis.json": {
+          "bytes": 1784,
+          "sha256": "d646a818f81abf8378a18f6aa934bbced2f89610db34540249bdddf727da4465"
+        },
+        "receiving-main/provider-received.bin": {
+          "bytes": 1468,
+          "sha256": "f06425d53e642851ab9407907c499667604491d334c7a686dfed8e6db263531b"
+        },
+        "receiving-main/provider-received.headers": {
+          "bytes": 2644,
+          "sha256": "4468f44ecf49b39f07ee3a2f8e19d9edb8b7a58d6292d974aaab2095a4d0cbb0"
+        },
+        "receiving-main/provider-received.txt": {
+          "bytes": 6471,
+          "sha256": "449a61b4098b07a17c9d4fa457960a798fc1f7b8bfe1e18dd0316540780850ba"
+        },
+        "receiving-main/source.log": {
+          "bytes": 33379,
+          "sha256": "361b61934085beada1f9dee1cb11dc21f9239f3b1bd02fcfe14d581679a99c7c"
+        },
+        "receiving-main/uploader.log": {
+          "bytes": 30603,
+          "sha256": "0ebdde4ad37afab6dc7958e042bbfd3aa2b32edde83b52a82dfcfdef1a39d1d8"
+        }
+      },
+      "receiving_main": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+      "receiving_tree": "9db58f80e5ac8e1e8b3ac578934fc2bdee1eae9f",
+      "repository": "edithatogo/oncoreg-nlp",
+      "repository_id": 1483159958,
+      "run_id": 50247259833,
+      "schema_version": 1,
+      "scope": "authored synthetic Rust research source only",
+      "source_binding": {
+        "native_and_source_checkout": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+        "producer_checkout": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+        "provider_commit": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+        "published_pr_head": "6f710447ec8d5e7ed8027462cac012550dd4a98c",
+        "receiving_tree_matches_reviewed_tree": true,
+        "reviewed_tree": "9db58f80e5ac8e1e8b3ac578934fc2bdee1eae9f",
+        "source_files_verified_against_git_by_hosted_validator": true,
+        "validated_report_commit": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b"
+      },
+      "source_branch_after_merge": {
+        "auto_pruned": true,
+        "http_status": 404,
+        "no_branch_deletion_action_performed_by_reviewer": true,
+        "ref": "refs/heads/feat/codecov-synthetic-20261217",
+        "verification_url": "https://api.github.com/repos/edithatogo/oncoreg-nlp/git/ref/heads/feat/codecov-synthetic-20261217"
+      },
+      "uploader": {
+        "action_pin": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "action_version": "7.1.1",
+        "authentication": "GitHub Actions OIDC",
+        "checkout": false,
+        "cli_version": "11.3.2",
+        "conclusion": "success",
+        "fail_ci_if_error": true,
+        "file_discovery_disabled": true,
+        "file_fixes_disabled": true,
+        "job_id": 154974088412,
+        "network_inventory_empty": true,
+        "plugins": "noop",
+        "report_selection": "one explicit validated numeric JSON report",
+        "same_run_receipt_validation": "passed",
+        "source_execution_in_uploader": false
+      }
+    },
+    {
+      "schema_version": 1,
+      "observed_at": "2026-12-18T08:09:49.310023+00:00",
+      "observed_on": "2026-12-18",
+      "repository": "edithatogo/nztaxmicrosim",
+      "repository_id": 1012114147,
+      "pull_request": 211,
+      "head": "e1374767b0f2a1c2c52899f3ad1363b97676dfc6",
+      "merged": true,
+      "merged_at": "2026-12-17T00:41:10Z",
+      "current_default_head_verified": true,
+      "default_branch": "main",
+      "receiving_main": "57dc996365bbef938151f1e09a230853c81fb31a",
+      "receiving_tree": "1375d91c0b74ee6e39d01589ad3768eea848763d",
+      "run_id": 49943646137,
+      "run_url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49943646137",
+      "run_event": "push",
+      "run_attempt": 1,
+      "run_conclusion": "success",
+      "qualification_result": "receiving_main_python_src_scope_qualified",
+      "work_lineage": {
+        "previous_worklist_head": "1ed80deae27456a11298d1623cfa3368868a0d22",
+        "runner_prerequisite": {
+          "url": "https://api.github.com/repos/edithatogo/nztaxmicrosim/pulls/198",
+          "number": 198,
+          "state": "closed",
+          "merged": true,
+          "merged_at": "2026-12-16T23:33:55Z",
+          "merge_commit_sha": "360c903f90b0dc5e37ac4fa6914be4433bb58541",
+          "head": "81665758566ecfa137bc226e6bdb9cfd6da43d04",
+          "base": "1ed80deae27456a11298d1623cfa3368868a0d22"
+        },
+        "receiving_pr": {
+          "url": "https://api.github.com/repos/edithatogo/nztaxmicrosim/pulls/211",
+          "number": 211,
+          "state": "closed",
+          "merged": true,
+          "merged_at": "2026-12-17T00:41:10Z",
+          "merge_commit_sha": "57dc996365bbef938151f1e09a230853c81fb31a",
+          "head": "e1374767b0f2a1c2c52899f3ad1363b97676dfc6",
+          "head_ref": "ci/shared-renovate-preset-20261217",
+          "base": "360c903f90b0dc5e37ac4fa6914be4433bb58541"
+        },
+        "already_completed_by_existing_work": true,
+        "implemented_or_merged_by_this_read_only_continuation": false
+      },
+      "scope": {
+        "measured": "Python source under src/ only",
+        "tracked_python_files": 35,
+        "nonempty_provider_files": 34,
+        "zero_line_file": "src/api/__init__.py",
+        "excludes": "Tests, scripts and any scientific/model correctness claim beyond actual test execution.",
+        "branches_instrumented": false,
+        "matrix_aggregation": "Three successful uploads of the same 1,935-line / 1,849-covered source map; counted as one repository scope and not summed."
+      },
+      "native_execution": {
+        "producer": "tox",
+        "jobs": [
+          {
+            "job_id": 153937752961,
+            "job_url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49943646137/job/153937752961",
+            "python_version": "3.9.25",
+            "coverage_version": "7.10.7",
+            "conclusion": "success",
+            "coverage_tests": {
+              "passed": 177,
+              "warnings": 14,
+              "command": "pytest --cov=src --cov-report=xml --cov-report=term-missing"
+            },
+            "profiling_tests": {
+              "passed": 177,
+              "warnings": 14,
+              "command": "pytest --profile",
+              "same_test_suite_reexecuted": true
+            },
+            "bandit": "completed_no_issues_identified_with_existing_configuration",
+            "oidc_token_step": "success",
+            "checkout_sha_verified": "57dc996365bbef938151f1e09a230853c81fb31a",
+            "log": "native-job-153937752961.log",
+            "log_sha256": "2e34322524466d2dd83824493d719fa099c3b52219d855db3e9ec137751fe623"
+          },
+          {
+            "job_id": 153937752990,
+            "job_url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49943646137/job/153937752990",
+            "python_version": "3.10.22",
+            "coverage_version": "7.16.2",
+            "conclusion": "success",
+            "coverage_tests": {
+              "passed": 177,
+              "warnings": 2,
+              "command": "pytest --cov=src --cov-report=xml --cov-report=term-missing"
+            },
+            "profiling_tests": {
+              "passed": 177,
+              "warnings": 2,
+              "command": "pytest --profile",
+              "same_test_suite_reexecuted": true
+            },
+            "bandit": "completed_no_issues_identified_with_existing_configuration",
+            "oidc_token_step": "success",
+            "checkout_sha_verified": "57dc996365bbef938151f1e09a230853c81fb31a",
+            "log": "native-job-153937752990.log",
+            "log_sha256": "a6c1ba538d4f3a40b3aec2072e34918977d161b7280e716bd5e408c88bc66a8e"
+          },
+          {
+            "job_id": 153937753086,
+            "job_url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49943646137/job/153937753086",
+            "python_version": "3.11.18",
+            "coverage_version": "7.18.0",
+            "conclusion": "success",
+            "coverage_tests": {
+              "passed": 177,
+              "warnings": 2,
+              "command": "pytest --cov=src --cov-report=xml --cov-report=term-missing"
+            },
+            "profiling_tests": {
+              "passed": 177,
+              "warnings": 2,
+              "command": "pytest --profile",
+              "same_test_suite_reexecuted": true
+            },
+            "bandit": "completed_no_issues_identified_with_existing_configuration",
+            "oidc_token_step": "success",
+            "checkout_sha_verified": "57dc996365bbef938151f1e09a230853c81fb31a",
+            "log": "native-job-153937753086.log",
+            "log_sha256": "d085859b4f70f8233f8832a10a974c8995788d5b731f68d626d613f1d6c5299c"
+          }
+        ],
+        "lint_job": {
+          "job_id": 153937752477,
+          "conclusion": "success",
+          "evidence": "Run jobs metadata records successful Ruff/Mypy step."
+        },
+        "privacy_run": {
+          "run_id": 49943646141,
+          "conclusion": "success"
+        },
+        "renovate_validation_run": {
+          "run_id": 49943646752,
+          "conclusion": "success"
+        },
+        "documentation_run": {
+          "run_id": 49943646168,
+          "conclusion": "success"
+        },
+        "local_consumer_execution_performed": false
+      },
+      "provider": {
+        "state": "complete",
+        "upload_state": "merged",
+        "upload_count": 3,
+        "upload_states": [
+          "MERGED",
+          "MERGED",
+          "MERGED"
+        ],
+        "upload_build_urls": [
+          "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49943646137"
+        ],
+        "totals": {
+          "files": 34,
+          "lines": 1935,
+          "hits": 1849,
+          "misses": 86,
+          "partials": 0,
+          "coverage": 95.55,
+          "branches": 0,
+          "methods": 0,
+          "sessions": 3,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "status": {
+          "kind": "classic_commit_status",
+          "id": 61830335530,
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected when comparing 360c903...57dc996",
+          "target_url": "https://app.codecov.io/gh/edithatogo/nztaxmicrosim/commit/57dc996365bbef938151f1e09a230853c81fb31a",
+          "created_at": "2026-12-17T01:21:23Z",
+          "creator": "codecov[bot]",
+          "creator_type": "Bot"
+        },
+        "provider_check_runs": [],
+        "partial_semantics": {
+          "fully_covered_lines": 1849,
+          "partially_covered_lines": 0,
+          "positive_lines": 1849,
+          "missed_lines": 86,
+          "provider_percentage": 95.55,
+          "xml_line_rate": 0.9556,
+          "terminal_rounded_percentage": 96,
+          "branches": 0,
+          "branch_measurement_claimed": false
+        },
+        "reports": [
+          {
+            "index": 0,
+            "storage_path": "shelter/github/edithatogo::::nztaxmicrosim/57dc996365bbef938151f1e09a230853c81fb31a/26b5dafb-f528-4de2-9696-7aa3a4e29d9e.txt",
+            "compressed_bytes": 7746,
+            "compressed_sha256": "5fd253804ec482e46e54df108ef46adbb2de4c0a6f24d664231d6fc33005bfea",
+            "decoded_bytes": 82464,
+            "decoded_sha256": "ecb77a5b89e5b734f22cb98f8a4fa3407a08c955277450924fc7173e7550404d",
+            "xml_bytes": 75173,
+            "xml_sha256": "a0f666f5e6a9e4203cdc99f363a2a3e0f85269d3e3ba2386fc9a201e503d1d53",
+            "xml_extraction": "Exact byte substring from XML declaration through closing coverage element; trailing framing newline excluded.",
+            "root_attributes": {
+              "version": "7.16.2",
+              "timestamp": "1797470471385",
+              "lines-valid": "1935",
+              "lines-covered": "1849",
+              "line-rate": "0.9556",
+              "branches-covered": "0",
+              "branches-valid": "0",
+              "branch-rate": "0",
+              "complexity": "0"
+            },
+            "sources": [
+              "/home/runner/work/nztaxmicrosim/nztaxmicrosim/src"
+            ],
+            "class_count": 35,
+            "reported_lines": 1935,
+            "positive_lines": 1849,
+            "network_header_contains_tracked_source": true,
+            "report_path_header": "n.py\ntests/test_wff_rules.py\ntox.ini\n\n<<<<<< network\n\n# path=/home/runner/work/nztaxmicrosim/nztaxmicrosim/coverage.xml\n"
+          },
+          {
+            "index": 1,
+            "storage_path": "shelter/github/edithatogo::::nztaxmicrosim/57dc996365bbef938151f1e09a230853c81fb31a/f49851b9-843c-4a3c-90d2-e78b50372f26.txt",
+            "compressed_bytes": 7747,
+            "compressed_sha256": "7ea5637bbd8a63a2043963c03e36392778913cb972b248125e409f672f26f302",
+            "decoded_bytes": 82464,
+            "decoded_sha256": "32a1e3d9ebfb165190bcdb6be3daca075379c56cb48a5ee19a230969b484b973",
+            "xml_bytes": 75173,
+            "xml_sha256": "51a77daf5cc249cc3c0b952e157cc881ec604b20e018058e1df8253676f6365b",
+            "xml_extraction": "Exact byte substring from XML declaration through closing coverage element; trailing framing newline excluded.",
+            "root_attributes": {
+              "version": "7.10.7",
+              "timestamp": "1797470472957",
+              "lines-valid": "1935",
+              "lines-covered": "1849",
+              "line-rate": "0.9556",
+              "branches-covered": "0",
+              "branches-valid": "0",
+              "branch-rate": "0",
+              "complexity": "0"
+            },
+            "sources": [
+              "/home/runner/work/nztaxmicrosim/nztaxmicrosim/src"
+            ],
+            "class_count": 35,
+            "reported_lines": 1935,
+            "positive_lines": 1849,
+            "network_header_contains_tracked_source": true,
+            "report_path_header": "n.py\ntests/test_wff_rules.py\ntox.ini\n\n<<<<<< network\n\n# path=/home/runner/work/nztaxmicrosim/nztaxmicrosim/coverage.xml\n"
+          },
+          {
+            "index": 2,
+            "storage_path": "shelter/github/edithatogo::::nztaxmicrosim/57dc996365bbef938151f1e09a230853c81fb31a/9e37d9be-07ab-4069-aa16-977159f48735.txt",
+            "compressed_bytes": 7746,
+            "compressed_sha256": "bc9dfefe6712a5a14c1c740f44579d497494101029a44b4aaaa96ff4620c570f",
+            "decoded_bytes": 82464,
+            "decoded_sha256": "c6dec88c96a1467f03c611cdf6bc079cfa725aca3a756a79e16c20465c9686e6",
+            "xml_bytes": 75173,
+            "xml_sha256": "1ae6685df486654b7c4e471d4b0de11c341031569ac2ccbb61aa8fc7927f98fb",
+            "xml_extraction": "Exact byte substring from XML declaration through closing coverage element; trailing framing newline excluded.",
+            "root_attributes": {
+              "version": "7.18.0",
+              "timestamp": "1797470478728",
+              "lines-valid": "1935",
+              "lines-covered": "1849",
+              "line-rate": "0.9556",
+              "branches-covered": "0",
+              "branches-valid": "0",
+              "branch-rate": "0",
+              "complexity": "0"
+            },
+            "sources": [
+              "/home/runner/work/nztaxmicrosim/nztaxmicrosim/src"
+            ],
+            "class_count": 35,
+            "reported_lines": 1935,
+            "positive_lines": 1849,
+            "network_header_contains_tracked_source": true,
+            "report_path_header": "n.py\ntests/test_wff_rules.py\ntox.ini\n\n<<<<<< network\n\n# path=/home/runner/work/nztaxmicrosim/nztaxmicrosim/coverage.xml\n"
+          }
+        ]
+      },
+      "source_artifact_binding": {
+        "complete_recursive_tree": true,
+        "all35_source_blobs_verified_by_git_object_hash_and_size": true,
+        "all1935_reported_lines_bound_to_exact_tracked_sources": true,
+        "source_report_binding_file": "source-report-binding.json",
+        "source_report_binding_sha256": "d62e3c930649faf1a8c9af9bce0afd24b1e0dfd8d3e6b44ef45247330e428789",
+        "all3_received_reports_match_provider_file_and_line_states": true,
+        "github_actions_report_artifacts": 0,
+        "actual_retained_report_location": "Provider-stored upload payloads downloaded through the public Codecov upload endpoint, bound to exact SHA and native run.",
+        "producer_report_digest_published": false,
+        "binding_limit": "The legacy workflow publishes no producer-side report digest or GitHub report artifact. Native checkout/producer/upload logs, exact provider stored reports, file/line/source binding and provider-issued status establish this observed ingestion chain; no producer digest is invented."
+      },
+      "uploader": {
+        "oidc_observed": true,
+        "actual_action_ref": "codecov/codecov-action@v5",
+        "actual_resolved_action_commit": "0fb7174895f61a3b6b78fc075e0cd60383518dac",
+        "actual_cli_version": "11.3.2",
+        "explicit_file": "./coverage.xml",
+        "flag": "unittests",
+        "fail_ci_if_error": true,
+        "same_job_as_tests": true,
+        "legacy_search_plugins_and_file_fixes_not_disabled": true,
+        "observed_python_plugin_report_generation": true,
+        "new_isolated_uploader_pattern_claimed": false
+      },
+      "other_live_checks": {
+        "all_repository_checks_green": false,
+        "scheduled_triage_failures": [
+          {
+            "name": "📋 Gemini Scheduled Issue Triage",
+            "run_id": 50224186893,
+            "conclusion": "failure",
+            "event": "schedule",
+            "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/50224186893"
+          },
+          {
+            "name": "📋 Gemini Scheduled Issue Triage",
+            "run_id": 50182580677,
+            "conclusion": "failure",
+            "event": "schedule",
+            "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/50182580677"
+          },
+          {
+            "name": "📋 Gemini Scheduled Issue Triage",
+            "run_id": 50139483443,
+            "conclusion": "failure",
+            "event": "schedule",
+            "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/50139483443"
+          },
+          {
+            "name": "📋 Gemini Scheduled Issue Triage",
+            "run_id": 50070404896,
+            "conclusion": "failure",
+            "event": "schedule",
+            "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/50070404896"
+          },
+          {
+            "name": "📋 Gemini Scheduled Issue Triage",
+            "run_id": 49996115160,
+            "conclusion": "failure",
+            "event": "schedule",
+            "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49996115160"
+          },
+          {
+            "name": "📋 Gemini Scheduled Issue Triage",
+            "run_id": 49944320778,
+            "conclusion": "failure",
+            "event": "schedule",
+            "url": "https://github.com/edithatogo/nztaxmicrosim/actions/runs/49944320778"
+          }
+        ],
+        "failure_cause_not_inspected_in_this_coverage_qualification": true,
+        "no_review_or_policy_failure_waived": true
+      },
+      "open_work_preserved": {
+        "open_pull_requests": [
+          212,
+          202,
+          186,
+          185
+        ],
+        "no_new_writer_or_source_candidate_created": true,
+        "existing_integrator_work_not_duplicated": true
+      },
+      "limitations": [
+        "Qualification is for the observed Python source measurement at the recorded receiving revision, not future heads, all repository workflows or whole-project scientific validity.",
+        "Floating action tags and unpinned dependency installation remain characteristics of the pre-existing workflow; actual resolved versions are observed for these successful jobs only.",
+        "The scheduled Gemini triage failures remain live, separate operational failures. No overall green-check or review-success claim is made."
+      ],
+      "controls": {
+        "source_or_registry_edits": false,
+        "tests_or_actions_triggered": false,
+        "deployment_or_account_access": false,
+        "remote_mutation": false,
+        "cloned_or_installed_consumer": false,
+        "report_only_disk_scope": true
+      },
+      "raw_evidence": {
+        "completed-work-lineage.json": {
+          "bytes": 1007,
+          "sha256": "fede70cdfcb75488beba4f90760d488a5f2f8f6b02cb7d998f852ef2a691f9a1"
+        },
+        "github-source-evidence.json": {
+          "bytes": 1037518,
+          "sha256": "e2f7b050598e9aac00b398c8bbfeabd24a3850f986f1f16a3c41237653c1ce73"
+        },
+        "native-job-153937752961.log": {
+          "bytes": 131976,
+          "sha256": "2e34322524466d2dd83824493d719fa099c3b52219d855db3e9ec137751fe623"
+        },
+        "native-job-153937752990.log": {
+          "bytes": 127975,
+          "sha256": "a6c1ba538d4f3a40b3aec2072e34918977d161b7280e716bd5e408c88bc66a8e"
+        },
+        "native-job-153937753086.log": {
+          "bytes": 125939,
+          "sha256": "d085859b4f70f8233f8832a10a974c8995788d5b731f68d626d613f1d6c5299c"
+        },
+        "provider-commit.json": {
+          "bytes": 28104,
+          "sha256": "6e534b60010637060fd2ee95cf9419c3830827a0bb55045ba9cfa4ccc6e82af2"
+        },
+        "provider-coverage-0.xml": {
+          "bytes": 75173,
+          "sha256": "a0f666f5e6a9e4203cdc99f363a2a3e0f85269d3e3ba2386fc9a201e503d1d53"
+        },
+        "provider-coverage-1.xml": {
+          "bytes": 75173,
+          "sha256": "51a77daf5cc249cc3c0b952e157cc881ec604b20e018058e1df8253676f6365b"
+        },
+        "provider-coverage-2.xml": {
+          "bytes": 75173,
+          "sha256": "1ae6685df486654b7c4e471d4b0de11c341031569ac2ccbb61aa8fc7927f98fb"
+        },
+        "provider-issued-github-status.json": {
+          "bytes": 4108,
+          "sha256": "77bca11a9e81c3c1c3de1226229b568c64c94fdfa2baba668f4e6afd3f4e7057"
+        },
+        "provider-received-0.bin": {
+          "bytes": 7746,
+          "sha256": "5fd253804ec482e46e54df108ef46adbb2de4c0a6f24d664231d6fc33005bfea"
+        },
+        "provider-received-0.txt": {
+          "bytes": 82464,
+          "sha256": "ecb77a5b89e5b734f22cb98f8a4fa3407a08c955277450924fc7173e7550404d"
+        },
+        "provider-received-1.bin": {
+          "bytes": 7747,
+          "sha256": "7ea5637bbd8a63a2043963c03e36392778913cb972b248125e409f672f26f302"
+        },
+        "provider-received-1.txt": {
+          "bytes": 82464,
+          "sha256": "32a1e3d9ebfb165190bcdb6be3daca075379c56cb48a5ee19a230969b484b973"
+        },
+        "provider-received-2.bin": {
+          "bytes": 7746,
+          "sha256": "bc9dfefe6712a5a14c1c740f44579d497494101029a44b4aaaa96ff4620c570f"
+        },
+        "provider-received-2.txt": {
+          "bytes": 82464,
+          "sha256": "c6dec88c96a1467f03c611cdf6bc079cfa725aca3a756a79e16c20465c9686e6"
+        },
+        "provider-report-analysis-0.json": {
+          "bytes": 133103,
+          "sha256": "e2ed31c9ab49f161b5d37ba3929259c55df72ae1d1e29f64e39682364baf2bbc"
+        },
+        "provider-report-analysis-1.json": {
+          "bytes": 133103,
+          "sha256": "bb733ca6b443d2bdfb555d32f6eaee9b56c72a86517f9854a7b4ca916f45d758"
+        },
+        "provider-report-analysis-2.json": {
+          "bytes": 133103,
+          "sha256": "d3d5a416807cae2497ea2dd9d0b4d9da2f2435c3f42d6fccb94ac566d33ba4e9"
+        },
+        "provider-report-summary.json": {
+          "bytes": 3972,
+          "sha256": "a8b6692a930344ed6609bd583c33cfd99296014cedaff1ab50cdb0f28499d8f0"
+        },
+        "provider-uploads.json": {
+          "bytes": 2086,
+          "sha256": "7834128cede6c41f1c8952735eead0300b262c7161e3deca0523acc8a6def579"
+        },
+        "source-report-binding.json": {
+          "bytes": 15673,
+          "sha256": "d62e3c930649faf1a8c9af9bce0afd24b1e0dfd8d3e6b44ef45247330e428789"
+        }
+      }
+    },
+    {
+      "recorded_at": "2026-12-18T08:29:53.981015+00:00",
+      "repository": "edithatogo/legislation",
+      "pull_request": 151,
+      "url": "https://github.com/edithatogo/legislation/pull/151",
+      "head": "ff4bb708fb5d4c0b778d1b84cdeb051381c61d41",
+      "merged": true,
+      "merged_at": "2026-12-18T08:24:46Z",
+      "receiving_main": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+      "current_default_head_verified": true,
+      "current_default_head_verified_at": "2026-12-18T08:28:57.005Z",
+      "tree": "0b64734be7d320a7f3167f854397950713d7bfd8",
+      "reviewed_pr_tree": "0b64734be7d320a7f3167f854397950713d7bfd8",
+      "receiving_tree_identical_to_reviewed_pr_tree": true,
+      "receiving_parent": "bb8995e378186c1a02dec48434af4afbc9eb83ef",
+      "qualification": "qualified_for_measured_typescript_source_scope",
+      "scope": "Actual existing pnpm/Vitest V8 TypeScript src coverage, source-bound LCOV, isolated OIDC upload and processed Codecov report on the receiving default branch",
+      "all_repository_checks_green": false,
+      "receiving_checks_green": false,
+      "measured_scope_native_coverage_provider_chain_passed": true,
+      "run_id": 50256543570,
+      "run_url": "https://github.com/edithatogo/legislation/actions/runs/50256543570",
+      "check_runs": {
+        "counts": {
+          "success": 33,
+          "failure": 1
+        },
+        "pending": 0,
+        "separate_legacy_provider_status_success": 1,
+        "failure_names": [
+          "load-test"
+        ]
+      },
+      "workflows": [
+        {
+          "run_id": 50256587712,
+          "name": "npm_and_yarn in /., /docs-site for @hono/node-server, @hono/node-server, @hono/node-server, @modelcontextprotocol/sdk, @vitest/mocker, @vitest/mocker, body-parser, brace-expansion, cross-spawn, cross-spawn, cross-spawn, css-what, css-what, css-what, fast-uri, fast-uri, fast-uri, fast-uri, fast-uri, fast-uri, fast-uri, fast-uri, fast-uri, glob, hono, hono, hono, hono, hono, hono, hono, hono, hono, hono, ip-address, ip-address, ip-address, ip-address, ip-address, minimatch, minimatch, moment, qs, qs, qs, s...",
+          "event": "dynamic",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256587712"
+        },
+        {
+          "run_id": 50256543515,
+          "name": "Mirror Sync",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543515"
+        },
+        {
+          "run_id": 50256543540,
+          "name": "Harness Engineering Gate",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543540"
+        },
+        {
+          "run_id": 50256543593,
+          "name": "Performance Check",
+          "event": "push",
+          "conclusion": "failure",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543593"
+        },
+        {
+          "run_id": 50256543565,
+          "name": "CodeQL Security Analysis",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543565"
+        },
+        {
+          "run_id": 50256543534,
+          "name": "Bundle Size Analysis",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543534"
+        },
+        {
+          "run_id": 50256543526,
+          "name": "Docs",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543526"
+        },
+        {
+          "run_id": 50256543529,
+          "name": "Release Stable",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543529"
+        },
+        {
+          "run_id": 50256543570,
+          "name": "Bundle Size & Performance Monitor",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543570"
+        },
+        {
+          "run_id": 50256543660,
+          "name": "CI",
+          "event": "push",
+          "conclusion": "success",
+          "url": "https://github.com/edithatogo/legislation/actions/runs/50256543660"
+        }
+      ],
+      "required_contexts": {
+        "exposed_count": 16,
+        "applicable_push_contexts_present_and_successful": 15,
+        "PR_only_context_not_triggered_on_push": [
+          "Require changeset for user-facing changes"
+        ],
+        "PR_only_context_qualified_before_merge": true,
+        "all_unseen_protections_inferred": false
+      },
+      "native_execution": {
+        "run_id": 50256543660,
+        "url": "https://github.com/edithatogo/legislation/actions/runs/50256543660",
+        "conclusion": "success",
+        "checkout_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+        "matrix": [
+          {
+            "node": 18,
+            "job_id": 155004424129,
+            "checkout_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+            "passed": 173,
+            "failed": 0,
+            "skipped": 10,
+            "log_sha256": "ac0ed6423e5683a2bc21cacfb7f0a5ed7ccc40b70085d28573e8d4753e8d2c7d"
+          },
+          {
+            "node": 20,
+            "job_id": 155004424258,
+            "checkout_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+            "passed": 173,
+            "failed": 0,
+            "skipped": 10,
+            "log_sha256": "7cdfcb31d050324b9b2985c5baf0f9911724d336832813d7534b12269f7b3b70"
+          },
+          {
+            "node": 22,
+            "job_id": 155004424211,
+            "checkout_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+            "passed": 173,
+            "failed": 0,
+            "skipped": 10,
+            "log_sha256": "5c9fb5faba8535e82ec742d58dfab2d1b6aa08f2859ab6835d3938a30d6bd6fc"
+          }
+        ],
+        "all_native_ci_jobs_successful": true
+      },
+      "strict_harness": {
+        "run_id": 50256543540,
+        "job_id": 155004422645,
+        "conclusion": "success",
+        "checkout_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+        "native_tests": {
+          "passed": 173,
+          "failed": 0,
+          "skipped": 10
+        },
+        "coverage_ratchet": {
+          "lines": 60.28,
+          "statements": 60.28,
+          "functions": 68.56,
+          "branches": 51.81,
+          "unchanged_minimum_lines_and_statements": 50,
+          "unchanged_minimum_functions": 50,
+          "unchanged_minimum_branches": 45
+        },
+        "audit_high": {
+          "passed": true,
+          "critical": 0,
+          "high": 0,
+          "moderate": 32,
+          "low": 1
+        },
+        "provider_capability_tests": {
+          "passed": 16,
+          "failed": 0
+        },
+        "provider_aware_tests": {
+          "passed": 16,
+          "failed": 0,
+          "skipped": 9
+        },
+        "log_sha256": "544d6957bfceb672e406ca5b6a6eb59e94e98d63a83d77d9250c73c8dbb91f31"
+      },
+      "producer": {
+        "run_id": 50256543570,
+        "run_attempt": 1,
+        "job_id": 155004646493,
+        "checkout_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+        "boundary_tests": {
+          "passed": 22,
+          "failed": 0
+        },
+        "native_tests": {
+          "passed": 173,
+          "failed": 0,
+          "skipped": 10
+        },
+        "receipt": {
+          "schema_version": 1,
+          "source_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+          "report_sha256": "0f5e7f3a84a3099bdcc6de88fe0bf642b61d8daaecd41db08d211ace90a83210",
+          "report_bytes": 20662,
+          "workflow_run_id": 50256543570,
+          "workflow_run_attempt": 1,
+          "source_files": 19,
+          "executable_lines": 983,
+          "covered_lines": 587
+        },
+        "log_sha256": "32fdbc7c570f26e6d6dbeaf832cbf438f58c9faf6a4bb613e51ef6b33de919f0"
+      },
+      "artifact": {
+        "artifact_id": 17208832289,
+        "artifact_zip_sha256": "b36364b1fabbfe392dfac05813c2fe5e1682f41fc685bd54f90e91c54efe2a18",
+        "artifact_bytes": 6014,
+        "da_line_count": 983,
+        "covered_da_line_count": 587,
+        "da_and_branch_line_union": 1081,
+        "exact_artifact_digest_verified": true,
+        "per_file_da_and_branch_line_union_matches_provider_line_coverage": true
+      },
+      "uploader": {
+        "run_id": 50256543570,
+        "job_id": 155005010641,
+        "conclusion": "success",
+        "checkout_performed": false,
+        "artifact_id": 17208832289,
+        "same_run_attempt_receipt_verified": true,
+        "checksum_and_numeric_counters_verified": true,
+        "oidc": true,
+        "action_sha": "303a32d7a59b442fa8d48b6a1cc6825c09c847a5",
+        "cli_version": "11.3.2",
+        "measured_source_sha": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+        "fail_ci_if_error": true,
+        "working_and_report_root": "separate empty legislation-codecov-network directory",
+        "explicit_report": "artifact-only absolute coverage.lcov path",
+        "log_sha256": "eea757eeef6d43745ced550cc2cc9f0207c13280869858e88d70b0b3afc7959e"
+      },
+      "provider": {
+        "state": "complete",
+        "upload_state": "merged",
+        "upload_count": 1,
+        "totals": {
+          "files": 19,
+          "lines": 1081,
+          "hits": 541,
+          "misses": 430,
+          "partials": 110,
+          "coverage": 50.04,
+          "branches": 299,
+          "methods": 0,
+          "sessions": 1,
+          "complexity": 0.0,
+          "complexity_total": 0.0,
+          "complexity_ratio": 0,
+          "diff": 0
+        },
+        "flags": [
+          "unittests"
+        ],
+        "build_url": "https://github.com/edithatogo/legislation/actions/runs/50256543570",
+        "ci_passed_as_reported_by_provider": true,
+        "provider_ci_field_is_not_all_repository_check_success": true,
+        "statuses": [
+          {
+            "context": "codecov/patch",
+            "state": "success",
+            "id": 61966764524,
+            "target_url": "https://app.codecov.io/gh/edithatogo/legislation/commit/5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+            "created_at": "2026-12-18T08:26:42Z",
+            "head": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769"
+          }
+        ],
+        "source_paths_match": true,
+        "per_file_line_union_matches": true,
+        "commit_response_sha256": "8d492e6c6a7aeaf13ea5cc9ba21150248ab08a06f2ac8884aa0000dc7df7bc96",
+        "upload_response_sha256": "4751b25e806436da90c2c6ac58fd9fa6dbc806c228e5b8838de2dbc72807195c"
+      },
+      "counter_semantics": {
+        "producer_da_lines": 983,
+        "producer_covered_da_lines": 587,
+        "provider_da_or_branch_lines": 1081,
+        "provider_hits": 541,
+        "provider_partials": 110,
+        "union_verified_per_source_file": true,
+        "note": "DA and provider branch-inclusive totals remain separate; exact receiving report bytes differ from PR despite the same aggregate counts."
+      },
+      "owner_review_exception": {
+        "authorization": "explicit one-off owner exception and ordinary merge",
+        "authorized_head": "ff4bb708fb5d4c0b778d1b84cdeb051381c61d41",
+        "reviewed_tree": "0b64734be7d320a7f3167f854397950713d7bfd8",
+        "authorization_file": "hosted-pr151/brace-expansion-repair/owner-merge-authorization.json",
+        "authorization_sha256": "dd9205f6fbe0edebd01770725e19b54087d7e6c3db9fba3bf24f3a054225297c",
+        "formal_github_approved_reviews_observed": 0,
+        "formal_review_pass_fabricated": false,
+        "normal_protected_merge_observed": true,
+        "settings_or_force_changes": false
+      },
+      "branch_cleanup": {
+        "branch": "fix/codecov-qualification-20261218",
+        "ref_absent": true,
+        "http_status": 404,
+        "observed_at": "2026-12-18T08:28:57.005Z",
+        "interpretation": "Branch absent after merge, consistent with repository auto-pruning",
+        "collector_deleted_branch": false
+      },
+      "separate_operational_failure": {
+        "name": "load-test",
+        "run_id": 50256543593,
+        "job_id": 155004422692,
+        "conclusion": "failure",
+        "run_url": "https://github.com/edithatogo/legislation/actions/runs/50256543593",
+        "job_url": "https://github.com/edithatogo/legislation/actions/runs/50256543593/job/155004422692",
+        "phase": "Install k6; actual load command did not run",
+        "failure": "apt rejected unsupported imported keyring format and missing signing key C780D0BDB1A69C86, exit100",
+        "workflow_path": ".github/workflows/performance.yml",
+        "workflow_blob_before": "2d369b7671368116eddcfc6a5961ef6d123b458a",
+        "workflow_blob_receiving": "2d369b7671368116eddcfc6a5961ef6d123b458a",
+        "workflow_sha256": "a5c5c956c0d54018a3f1fd58cd2065eff54523d6b55746e41c9e627cdbd789f9",
+        "byte_identical_to_pre_PR_main": true,
+        "pre_PR_base": "bb8995e378186c1a02dec48434af4afbc9eb83ef",
+        "actual_pre_PR_failure_claimed": false,
+        "log": "receiving-main/load-test-job155004422692.log",
+        "log_sha256": "6e83db16ab6fc880e73c7acaedd5a2ce82e7d8de5fdcc996f42b9f071438d33e",
+        "scope_disposition": "Separate failure in unchanged push-only external-API load workflow; retained explicitly, not repaired or rerun in the Codecov work package",
+        "gate_weakened": false,
+        "actual_external_load_execution_claimed": false
+      },
+      "earlier_PR_qualification": {
+        "path": "hosted-pr151/brace-expansion-repair/published-head-qualification.json",
+        "sha256": "989763fbfb7a7ceab1c04bc44958c5326d8e6b61b4e513fb4f4731a6e355dfb6",
+        "head": "ff4bb708fb5d4c0b778d1b84cdeb051381c61d41"
+      },
+      "evidence": {
+        "receiving-main/initial-snapshot.json": "120a53c35caf336044d9b7c9b15d0f0aecc8addb650a9de9af62b5366523c668",
+        "receiving-main/final-snapshot.json": "4304832766bc2a43aefa21ccc2dd75d40f2e6edd99aebfee7bc8b50d62a74023",
+        "receiving-main/final-identity.json": "e5b8d341da18baff01ee1439385729ef02631717594087db0191118e2cb3c7b7",
+        "receiving-main/artifacts.json": "3dd36469e760d3c0258a987a8131ba86f4c206b22eb435821dcc7d95f3594f18",
+        "receiving-main/artifact-analysis.json": "769b06a23e4c276be2cbef01faf7c3d3b2b3efd31a5df7b4b3382e47927bcaa1",
+        "receiving-main/artifact-receipt.json": "e6761995270a545fc6468cf8bf6b9ae35844c59c27f80fa724d696bc0f171e76",
+        "receiving-main/provider-response-manifest.json": "739cf8041db9aeac843d7dc053ce790c302605d6d7b5d61fe464b2baf87256c8",
+        "receiving-main/logs-manifest.json": "7cb8800f06cd39d0134102052250a68a0c404d7233fb737df21858f61462d4fd",
+        "receiving-main/inherited-load-test-failure.json": "acfec42917b79884dd6db9d74db361cbfdbba847b0ce2cdd43d3285216fe6959"
+      },
+      "collector_actions": "Read-only source/status/log/artifact/provider verification; no reruns, remote mutations or external API load tests"
+    }
+  ],
+  "operator_receipt_sha256": "9c290a2969d9b3afce888d896f8b08e368e38a06eafc31bde119f983818841a9",
+  "limitations": [
+    "This continuation does not refresh the 19 historical accepted revisions or qualify their later heads.",
+    "The paper-template receipt's seven measured Python helpers do not represent manuscript science, the TeX engine or the complete repository.",
+    "PR-path qualification and remaining repository-specific native, source/data and provider gates remain separate."
+  ],
+  "operator_receipts": {
+    "edithatogo/ginsim": {
+      "receipt": "ginsim/receiving-main-qualification.json",
+      "sha256": "a25cc1a72a91795a3aa5c590b34144f0a5d67babd8f50d83e5f7104788af89f2"
+    },
+    "edithatogo/arxiv-latex-template": {
+      "receipt": "templates/latex-receiving-main-qualification.json",
+      "sha256": "e8e1964cb2a9443a294fa9ece1b7b7b9558495b463a23b10c65b7c65eb91727b"
+    },
+    "edithatogo/repository-standards": {
+      "receipt": "central/receiving-main-qualification.json",
+      "sha256": "13330691934461dab615b9c8f4ba853614a96331952ab4a45282c4a7686e2047"
+    },
+    "edithatogo/oncoreg-nlp": {
+      "receipt": "onco/receiving-main-qualification.json",
+      "sha256": "6dfd8f65fdfb8b30a15f3ebecaffa804cfbcc0b6e65ad4aa3951fd2bbd3a226b"
+    },
+    "edithatogo/nztaxmicrosim": {
+      "receipt": "nztax/receiving-main-qualification.json",
+      "sha256": "fc0b4fe4c8e53d5980584a0c18402b17b9f3ea139148958c92bf3b5f9e621b2f"
+    },
+    "edithatogo/legislation": {
+      "receipt": "legislation/receiving-main-qualification.json",
+      "sha256": "a2b6bd98083d1c80248c8932c2c319384eee10c41e8b8c55604bd274ba22ce8b"
+    }
+  },
+  "operator_receipt_scope": "The original single operator_receipt_sha256 binds the paper-template receipt; subsequent receipts are listed in operator_receipts."
+}

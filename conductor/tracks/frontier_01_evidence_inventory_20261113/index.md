@@ -2,7 +2,7 @@
 
 Status: **283-repository credential-visible inventory verified; conformance,
 independent attestation verification and lifecycle acceptance remain open**.
-Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
+Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-18.
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -14,6 +14,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
 - [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
 - [Current scope and commissioning follow-through — 17 December 2026](scope-readiness-20261217.md)
+- [Renovate scope, ordered-retirement holds and consumer candidates — 17 December 2026](renovate-rollout-20261217.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -103,3 +104,39 @@ This supersedes the earlier `estate_credential_unavailable` blocker (runs
 authenticated credential is live. Full-estate owned-repository scope, independent
 artifact attestation verification, `lifecycle_lineage_native_canary_verified`
 (`false`), and track completion/archival remain open.
+
+## Codecov account, source applicability and bounded ingestion — 17 December 2026
+
+[Current Codecov rollout readiness](codecov-rollout-readiness.md),
+[machine record](codecov-rollout-readiness.json), and
+[public exact-revision evidence](codecov-public-evidence-20261217.json) supersede
+older unresolved account-entitlement and repository-visibility observations for
+issue #3. All 193 eligible repositories are visible in the authenticated account;
+the GitHub App already selects all current and future repositories. Complete
+executable-scope rollout, private execution and full acceptance remain open. At that dated observation, nineteen measured default-branch scopes have qualified ingestion receipts.
+The 193-repository source review records 157 executable repositories, 35 justified
+N/A cases and one unresolved native-source applicability case. Existing private
+registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
+
+The [18 December public receiving record](codecov-public-receiving-20261218.json)
+adds 7 exact default-branch qualifications to the dated nineteen-scope
+cohort: **26 recorded public scopes**, with **131 executable repositories**
+still lacking accepted default-branch scope evidence. The receiving commits,
+native runs, retained report/source bindings and provider-issued results are
+listed in the [current readiness view](codecov-rollout-readiness.md).
+
+Positive review of one existing private design/configuration snapshot resolves
+the earlier applicability unknown. The current recorded partition is 157
+executable, 36 N/A and zero unknown; the dated 17 December partition remains in
+history. This adds no private source, identifier or coverage-pass claim.
+
+Central #558 was normally merged and its receiving-main suite passed 3,328 tests
+in 262 modules, with 70 skips. The processed Python policy report has 167 files,
+33,758 lines and 77.77% provider coverage; partially covered lines retain their
+separate meaning. Initial PR comparison gaps remain historical unqualified
+paths. No private identity, private execution, broader language scope or whole
+estate acceptance is inferred. F01 and issue #3 remain open.
+
+## Renovate continuation — 17 December 2026
+
+The [current rollout receipt](renovate-rollout-20261217.md) records 19 receiving changes and six ordered configuration retirements. Five templates now join Citeweft as individually verified replacements. The dated 193-eligible denominator, other migrations, private boundary and F01 acceptance remain open; onboarding and source prerequisites are not retirements.

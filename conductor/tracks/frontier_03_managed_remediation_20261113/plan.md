@@ -1,5 +1,21 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Cumulative maintenance profile, 18 December 2026
+
+- [x] Implement the owner's cumulative maintenance request in this F03 work
+  package. Assemble the existing controllers, actions and estate patterns in
+  one centrally tested Rust profile. Verify generated caller drift and report
+  each job separately. Keep writer, private runner and publication gates.
+- [~] Qualify the central producer, then the pinned Track 15 consumer.
+  Check the actual receiving jobs and record outstanding evidence separately.
+
+The [profile guide](../../../docs/cumulative-maintenance.md) maps source
+ownership, generation, trigger scopes, evidence and rollback. Local tests
+exercise exact managed bytes, trigger isolation, incomplete receipts, jobless
+retry refusal, ambiguous readback and public metadata limits. The initial
+consumer killed all three reviewed mutations. Hosted policy, receiving
+checks and the separate writer qualification remain independent gates.
+
 ## Security and community automation — 16 December 2026
 
 The owner's instruction to proceed with the security/community recommendations

@@ -2,6 +2,8 @@ name: Policy gate
 
 on:
   pull_request:
+  push:
+    branches: [main]
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
@@ -15,6 +17,9 @@ concurrency:
 
 jobs:
   policy-gate:
+    outputs:
+      coverage-artifact-id: ${{ steps.coverage-report.outputs.artifact-id }}
+      coverage-source-sha: ${{ steps.validated-coverage.outputs.source-sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -53,9 +58,108 @@ jobs:
             --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
           python -m pip check
       - name: Validate policy control plane
+        env:
+          POLICY_COVERAGE_SOURCE: ${{ github.workspace }}/scripts
+          POLICY_COVERAGE_DATA: ${{ runner.temp }}/policy-coverage/.coverage
         run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/coverage-requirements.txt
+          mkdir -m 700 "$RUNNER_TEMP/policy-coverage"
+          # Install the startup hook only in this job's private copied interpreter.
+          # fork and _exit support preserve measurements from isolated test workers.
+          python -I -B - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+          import sysconfig
+          expected = Path(os.environ["RUNNER_TEMP"]) / "standards-test-python"
+          if Path(sys.prefix).resolve() != expected.resolve():
+              raise SystemExit("coverage requires the private test interpreter")
+          hook = Path(sysconfig.get_path("purelib")) / "policy_coverage_startup.pth"
+          with hook.open("x", encoding="utf-8") as stream:
+              stream.write("import os; os.getenv('COVERAGE_PROCESS_START') and __import__('coverage').process_startup()\n")
+          PY
+          python -m coverage erase
           # Canonical runner executes JSON/policy/compileall checks and parallel python -m unittest workers.
-          python scripts/run_policy_gate.py --full --workers 4
+          COVERAGE_PROCESS_START="$GITHUB_WORKSPACE/.coveragerc" \
+            python scripts/run_policy_gate.py --full --workers 4 \
+              --json-out "$RUNNER_TEMP/policy-coverage/policy-gate.json"
+
+      - name: Normalize and validate measured policy coverage
+        id: validated-coverage
+        env:
+          POLICY_COVERAGE_SOURCE: ${{ github.workspace }}/scripts
+          POLICY_COVERAGE_DATA: ${{ runner.temp }}/policy-coverage/.coverage
+        run: |
+          tested_sha="$(git rev-parse HEAD)"
+          test "$tested_sha" = "$GITHUB_SHA"
+          git diff --no-ext-diff --no-textconv --quiet HEAD -- scripts
+          python -m coverage combine
+          python -m coverage xml -o "$RUNNER_TEMP/policy-coverage/raw-coverage.xml"
+          python scripts/coverage_report.py \
+            --input "$RUNNER_TEMP/policy-coverage/raw-coverage.xml" \
+            --root "$GITHUB_WORKSPACE" \
+            --output "$RUNNER_TEMP/policy-coverage/coverage.xml" \
+            --receipt "$RUNNER_TEMP/policy-coverage/coverage-validation.json" \
+            --source-sha "$tested_sha" \
+            --required-covered-file scripts/coverage_report.py \
+            --required-covered-file scripts/estate_evidence.py
+          printf 'source-sha=%s\n' "$tested_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Retain full policy test result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: policy-test-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/policy-coverage/policy-gate.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload validated policy coverage data
+        id: coverage-report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: policy-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/policy-coverage/coverage.xml
+            ${{ runner.temp }}/policy-coverage/coverage-validation.json
+          if-no-files-found: error
+          retention-days: 7
+
+  policy-coverage:
+    needs: policy-gate
+    # Fork PRs still run the full suite and retain validated measurements.
+    if: >-
+      ${{ github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.policy-gate.outputs.coverage-artifact-id || '0' }}
+          path: ${{ runner.temp }}/policy-coverage
+          digest-mismatch: error
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          version: v11.3.2
+          disable_safe_directory: true
+          disable_telem: true
+          cleanup: true
+          files: ${{ runner.temp }}/policy-coverage/coverage.xml
+          disable_search: true
+          disable_file_fixes: true
+          plugins: noop
+          fail_ci_if_error: true
+          # A PR run measures its merge ref; never relabel it as the PR head.
+          override_commit: ${{ needs.policy-gate.outputs.coverage-source-sha }}
+          override_branch: ${{ github.head_ref || github.ref_name }}
+          override_pr: ${{ github.event.pull_request.number || '' }}
+          slug: ${{ github.repository }}
+          flags: python-policy
 
   community-standards:
     runs-on: ubuntu-24.04

@@ -1,0 +1,376 @@
+# Generated from repository-standards. Update with scripts/maintenance_profile.py.
+name: Standards automation
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '47 19 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: standards-automation-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: project
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edithatogo/repository-standards
+          ref: __PIN__
+          path: standards
+          persist-credentials: false
+      - name: Verify the generated callers, dependency pin and instructions
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "__REPO__"
+          python3 -I standards/scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --check project
+          git -C project ls-files --stage | awk '$1 == 160000 {print $4 "@" $2}' | diff -u <(echo '__GITLINK__') -
+          test -s project/AGENTS.md
+          test -s project/conductor/index.md
+          test -s project/conductor/workflow.md
+          test -s project/.github/copilot-instructions.md
+
+  lock-inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: edithatogo/repository-standards/.github/actions/cargo-lock-sbom@__PIN__
+        with:
+          lockfile: Cargo.lock
+          name: ${{ github.repository }}
+          output: ${{ runner.temp }}/resolved.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cargo-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resolved.cdx.json
+          retention-days: 14
+          if-no-files-found: error
+      - uses: edithatogo/repository-standards/.github/actions/grype-scan@__PIN__
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        with:
+          sbom: ${{ runner.temp }}/resolved.cdx.json
+          output-directory: ${{ runner.temp }}/grype
+          mode: enforce
+          severity-cutoff: critical
+          artifact-name: grype-${{ github.run_id }}-${{ github.run_attempt }}
+
+  privacy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          submodules: false
+      - uses: edithatogo/repository-standards/.github/actions/privacy-secrets@__PIN__
+        with:
+          profile: repository
+          mode: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'full' || 'auto' }}
+
+  coverage:
+    outputs:
+      artifact-id: ${{ steps.measured.outputs.artifact-id }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_TEST_DEBUG: '1'
+      CARGO_BUILD_JOBS: '2'
+      RUSTUP_TOOLCHAIN: '__RUST__'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Measure locked Rust targets
+        run: |
+          set -euo pipefail
+          rustup toolchain install __RUST__ --profile minimal --component llvm-tools-preview
+          cargo install cargo-llvm-cov --version 0.8.7 --locked
+          cargo llvm-cov --workspace --all-features --locked --lcov --output-path "$RUNNER_TEMP/lcov.info"
+          grep -Eq '^DA:[0-9]+,[1-9][0-9]*' "$RUNNER_TEMP/lcov.info"
+          git diff --exit-code HEAD -- Cargo.lock Cargo.toml src
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: measured
+        with:
+          name: rust-lcov-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lcov.info
+          retention-days: 14
+          if-no-files-found: error
+
+  codecov:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == '__REPO__'
+    needs: coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.coverage.outputs.artifact-id || '0' }}
+          digest-mismatch: error
+          path: ${{ runner.temp }}/measured
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+        with:
+          files: ${{ runner.temp }}/measured/lcov.info
+          disable_search: true
+          use_oidc: true
+          version: v11.3.2
+          disable_safe_directory: true
+          disable_telem: true
+          cleanup: true
+          plugins: noop
+          slug: ${{ github.repository }}
+          disable_file_fixes: true
+          override_commit: ${{ github.sha }}
+          override_branch: main
+          flags: rust
+          fail_ci_if_error: true
+
+  intake:
+    if: github.repository == '__REPO__' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      checks: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edithatogo/repository-standards
+          ref: __PIN__
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.3'
+      - name: Inspect PRs without running PR code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/reports"
+          timeout 90s gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 101 \
+            --json number,isDraft,isCrossRepository,baseRefName,baseRefOid,headRefOid,labels,reviewDecision,mergeable,mergeStateStatus,statusCheckRollup \
+            | head -c 4194305 > "$RUNNER_TEMP/prs.json"
+          python scripts/pr_integration_plan.py --input "$RUNNER_TEMP/prs.json" --output "$RUNNER_TEMP/reports/pr.json" \
+            --repository "$GITHUB_REPOSITORY" --default-branch main --revision __PIN__ --summary "$GITHUB_STEP_SUMMARY"
+      - name: Assess open issues
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -B scripts/issue_label_triage.py --repo "$GITHUB_REPOSITORY" \
+            --json-out "$RUNNER_TEMP/issues.json" --markdown-out "$RUNNER_TEMP/issues.md"
+          jq '{counts, issues: [.issues[] | {number, action, matched_labels, missing_labels}]}' \
+            "$RUNNER_TEMP/issues.json" > "$RUNNER_TEMP/reports/issues.json"
+      - name: Audit inactive branches without pruning
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -B scripts/stale_branch_audit.py --repo "$GITHUB_REPOSITORY" --max-age-days 30 \
+            --json-out "$RUNNER_TEMP/reports/branches.json" --markdown-out "$RUNNER_TEMP/branches.md"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: intake-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/reports/
+          retention-days: 14
+          if-no-files-found: error
+
+  conflicts:
+    if: github.repository == '__REPO__' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@__PIN__
+    with:
+      standards_revision: __PIN__
+
+  conductor:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    uses: edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml@__PIN__
+    with:
+      standards-ref: __PIN__
+      mode: ${{ vars.CONDUCTOR_CYCLE_ENABLED == 'true' && 'run' || 'plan' }}
+
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: project
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edithatogo/repository-standards
+          ref: __PIN__
+          path: standards
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Run reviewed mutation cases in disposable directories
+        run: |
+          python -m pip install -r project/requirements-contracts.txt
+          python -I standards/scripts/maintenance_mutation.py project > "$RUNNER_TEMP/mutations.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: mutation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mutations.json
+          retention-days: 14
+          if-no-files-found: error
+
+  universal-health:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: edithatogo/repository-standards/.github/actions/universal-health@__PIN__
+        with:
+          reviewed-gitlink: '__GITLINK__'
+          reviewed-gitlink-alias: '__ALIAS__'
+
+  community:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: edithatogo/repository-standards/.github/actions/community-standards@__PIN__
+
+  alint:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+        with:
+          cosign-release: v3.1.4
+      - id: date
+        run: echo "as-of=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - uses: zeropier/alint@1fad28781688a54ab2c158e8fe31577298437383
+        with:
+          version: v0.24.0
+          format: sarif
+          args: --untrusted --as-of ${{ steps.date.outputs.as-of }}
+        env:
+          ALINT_REQUIRE_VERIFY: '1'
+
+  opengrep:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    uses: edithatogo/repository-standards/.github/workflows/reusable-opengrep-sast.yml@__PIN__
+    with:
+      source_path: tools
+
+  dependency-policy:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    uses: edithatogo/repository-standards/.github/workflows/rust-dependency-policy.yml@__PIN__
+    with:
+      rust-version: '__RUST__'
+
+  zizmor:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: zizmorcore/zizmor-action@dc57e305f08a25141d9b9f7c4ce7e4d72208d732
+        with:
+          advanced-security: false
+
+  scorecard:
+    if: >-
+      github.repository == '__REPO__' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scorecard-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results.sarif
+          retention-days: 14
+          if-no-files-found: error
+
+  evidence:
+    if: always()
+    needs: [policy, lock-inventory, privacy, coverage, codecov, intake, conflicts, conductor, mutation, universal-health, community, alint, opengrep, dependency-policy, zizmor, scorecard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: edithatogo/repository-standards
+          ref: __PIN__
+          persist-credentials: false
+      - name: Preserve each reported result including skipped jobs
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 -I scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --receipt > "$RUNNER_TEMP/profile.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: maintenance-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/profile.json
+          retention-days: 14
+          if-no-files-found: error

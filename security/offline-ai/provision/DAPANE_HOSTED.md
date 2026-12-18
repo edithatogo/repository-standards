@@ -20,7 +20,7 @@ still required. This source increment does not claim a receiving rcagent scan.
 
 | Component | Immutable source | Purpose |
 | --- | --- | --- |
-| Image producer | `bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
+| Image producer | `1b5017e9f1659f77e1fb1d679908b1f2cc27b353` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
 | Consumer policy | Exact profile pin above | Preserve full-history Gitleaks, tracked-source SAST, positive/negative fixtures, Python/Node policy suites, mandatory real-model qualification and mock red-team checks. |
 | Consumer source | Exact event head SHA | Scan the PR head, push commit or manually selected commit with the full Git history and immutable base identity. |
 
@@ -191,3 +191,13 @@ PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_dapane
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 actionlint .github/workflows/reusable-ai-sec-dapane.yml .github/workflows/offline-image-qualification.yml
 ```
+
+## December 2026 runtime refresh
+
+Both Dapane image callers use Python 3.15.3 and Node 24.24.0. The producer
+builds libc and its matching loader offline using the Wolfi 2.44-r37 source
+and the upstream catgets correction. The vendor SBOM describes the original
+package. The installed manifest identifies the replacements. The final image
+review checks all four files, the CPython fixes and every Grype finding.
+Ignored, changed or unresolved findings block adoption. A producer rehearsal
+alone cannot establish consumer acceptance.
