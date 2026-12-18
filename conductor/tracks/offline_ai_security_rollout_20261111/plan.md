@@ -82,3 +82,16 @@ Revert both pins and host runtimes together if the producer is withdrawn.
   The verifier checks a retained Windows pair without running either
   application. Device acceptance and publication remain separate.
   Roll back this binding with the consumer pin and verifier if needed.
+
+### Workbench passage evaluation
+
+- [x] Review Workbench `965be145a01af09f169c9b6179ce670439c54d13`.
+  The new offline SQuAD reader adds one scan target. It emits aggregate
+  counts and provenance for a pinned public input. Four SciFact statements
+  moved without changing their output or destination. The other 17 reviewed
+  locations and all rules and reasons are unchanged. Strict OpenGrep found
+  21 reviewed locations across 136 files. The previous binding rejected
+  this tree. The new normalized source digest is
+  `9bb3cf276902f1a41b01ae678b7dde9f492eb85e47805d0eeaad4a05d53b18af`.
+  Revert the binding with the consumer pin and evaluation changes if needed.
+  The review grants no model promotion or release authority.
