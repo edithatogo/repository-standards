@@ -1,4 +1,4 @@
-"""Executed explicitly in the hash-locked F01 schema qualification lane."""
+"""F01 schema checks for full discovery and standalone PR qualification."""
 import unittest
 from pathlib import Path
 import estate_evidence as e

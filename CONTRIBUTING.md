@@ -2,7 +2,7 @@
 
 ## Setup and development
 
-Clone this repository and follow the Python 3.15.2 virtual-environment and
+Clone this repository and follow the Python 3.15.3 virtual-environment and
 hash-verified dependency installation commands in [README.md](README.md#installation-and-development).
 Use a focused branch with a short descriptive name such as
 `feat/community-bootstrap` or `fix/issue-form-validation`. Read
@@ -23,14 +23,15 @@ Run the repository's one-command policy suite from its root:
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 ```
 
-For changes to evidence schemas, also run:
+Full discovery includes evidence schema acceptance. To rerun it independently:
 
 ```sh
-PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
+PYTHONPATH=scripts:tests .venv/bin/python tests/test_evidence_schema_acceptance.py -v
 ```
 
 The hosted policy jobs validate JSON, compile Python and run these checks on
-Python 3.15.2. Optional scanner capability skips must remain visible and cannot
+Python 3.15.3. The isolated privacy scanner retains its own Python 3.15.2 pin.
+Optional scanner capability skips must remain visible and cannot
 stand in for privacy or secret-scanner execution. Follow
 [privacy/local-hooks.md](privacy/local-hooks.md) when those components change.
 Never include credentials, patient data, private repository identities or

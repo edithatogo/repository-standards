@@ -32,6 +32,28 @@ class EstateWorkflowTests(unittest.TestCase):
         self.assertLess(steps.index(install), steps.index(validation))
         self.assertIn('scripts/install_verified_local_package.py', workflow['on']['push']['paths'])
 
+    def test_pr_runs_focused_schema_checks_and_collection_still_requires_full_validation(self):
+        workflows = Path(__file__).resolve().parents[1] / '.github/workflows'
+        estate = yaml.load((workflows / 'estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        policy = yaml.load((workflows / 'policy-gate.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertFalse(policy['on']['pull_request'])  # no path or branch filters
+        required = policy['jobs']['policy-gate']
+        self.assertNotIn('if', required)
+        checkouts = []
+        for job in (estate['jobs']['validate-policy'], required):
+            checkout = next(s for s in job['steps'] if s.get('uses', '').startswith('actions/checkout@'))
+            self.assertNotIn('ref', checkout['with'])  # both use the event merge ref
+            checkouts.append(checkout)
+        self.assertEqual(*checkouts)
+        steps = estate['jobs']['validate-policy']['steps']
+        full = next(s for s in steps if 'unittest discover' in s.get('run', ''))
+        focused = next(s for s in steps if 'tests/test_evidence_schema_acceptance.py' in s.get('run', ''))
+        self.assertEqual(full['if'], "github.event_name != 'pull_request'")
+        self.assertEqual(focused['if'], "github.event_name == 'pull_request'")
+        for step in (full, focused):
+            self.assertNotIn('continue-on-error', step)
+        self.assertEqual(estate['jobs']['reconcile-estate']['needs'], 'validate-policy')
+
     def test_live_schedule_collection_installs_the_existing_hash_locked_yaml_parser(self):
         workflow = yaml.load((Path(__file__).resolve().parents[1] /
                               '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)

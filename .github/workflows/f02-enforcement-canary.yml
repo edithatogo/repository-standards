@@ -6,6 +6,8 @@ on:
       - 'schemas/enforcement-policy.schema.json'
       - 'scripts/f02_enforcement_policy.py'
       - 'tests/test_f02_enforcement_policy.py'
+      - 'tests/fixtures/f02-github-checks.json'
+      - 'registry/repositories.json'
       - '.github/workflows/f02-enforcement-canary.yml'
       - 'profiles/**'
   workflow_dispatch:

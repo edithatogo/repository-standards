@@ -77,7 +77,7 @@ dd619e88dd7a39cff78033347210b92f03c7c1c8 adapts only the import to this
 repository's existing PYTHONPATH=scripts convention. Seven native
 unittest tests passed with Python 3.13.5 and Git 2.47.3, including real
 Git diff and static-resource fallback. The source prototype was tested
-with pytest; neither result is the full pinned Python 3.15.2 policy
+with pytest; neither result is the full pinned Python 3.15.3 policy
 suite, an independent review, a consumer canary or an estate deployment.
 
 Before promotion require exact-head hosted checks, independent agent
@@ -96,3 +96,23 @@ tests/test_validation_scope.py. Roll back by reverting these new files.
 ## 4 December 2026 — first bounded deduplication
 
 The [F06 free-router extension](../conductor/tracks/frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md) retires its temporary PR qualification workflow after successful live metadata canaries, consolidating into the existing main-only surveillance workflow. This removes duplicate focused tests and external probes from the PR lane without weakening the unconditional policy gate. Exact source pins and independent receiving-main checks remain. General F01/PR full-suite deduplication and affected-test acceptance remain unqualified; see F04 plan and #19. Branch protection was inaccessible (403), so no protected check name or required full-suite execution is changed.
+
+## 18 December 2026 — overlapping F01 PRs
+
+Main ruleset 29688322 returned strict required checks `policy-gate`,
+`Analyze (actions)` and `Analyze (python)` (GitHub Actions, app 15368).
+`validate-policy` was not a fourth required context. On #563 both
+[policy](https://github.com/edithatogo/repository-standards/actions/runs/50261668626/job/155021617097)
+and [estate](https://github.com/edithatogo/repository-standards/actions/runs/50261668717/job/155021616981)
+tested merge `a48b23b38c1ae8ab9774596cef42a75c533eec11` on Python 3.15.3
+with the same native contract. Their validation steps took 159 and 185 seconds;
+estate repeated 3,338 tests (181.610 seconds) before five schema tests
+(1.036 seconds). This measures duplicate work, not wall-clock savings.
+
+The [estate lane](estate-evidence-standard.md) keeps independent schema checks
+on matching PRs. All five tests now also run in required full discovery,
+including when estate path filters do not match. In a disposable copy, changing
+the public schema's `additionalProperties` to true failed the same two tests via
+standalone execution, discovery and the policy runner. No affected-test
+selection or cross-run result reuse. If the required gate or common checkout
+changes, restore unconditional estate discovery before relying on it again.

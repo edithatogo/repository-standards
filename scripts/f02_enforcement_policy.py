@@ -179,9 +179,9 @@ def _normalize_check_list(values: Any) -> list[str]:
         raise EnforcementPolicyError("invalid_required_checks")
     cleaned: set[str] = set()
     for item in values:
-        if not _valid_nonempty_str(item, 120):
+        if not _valid_nonempty_str(item) or item != item.strip() or not item.isprintable():
             raise EnforcementPolicyError("invalid_required_check_name")
-        cleaned.add(item.strip())
+        cleaned.add(item)
     return sorted(cleaned)
 
 
@@ -621,8 +621,21 @@ def render_ruleset_policy(
             if mapped:
                 baseline_checks.add(mapped)
 
-    for ctx in _normalize_check_list(extra_required_checks):
-        baseline_checks.add(ctx)
+    # Resolve only central logical requirements. Never rename observed local
+    # checks or explicit additions, and never alias two controls to one job.
+    bindings = profiles_doc.get("required_check_contexts", {})
+    if not isinstance(bindings, dict) or any(
+        not _valid_repo_name(slug) or slug != slug.lower() for slug in bindings
+    ):
+        raise EnforcementPolicyError("invalid_required_check_contexts")
+    names = bindings.get(repo.lower(), {})
+    if not isinstance(names, dict) or not names.keys() <= baseline_checks:
+        raise EnforcementPolicyError("invalid_required_check_contexts")
+    contexts = set(_normalize_check_list([names.get(check, check) for check in baseline_checks]))
+    if len(contexts) != len(baseline_checks):
+        raise EnforcementPolicyError("colliding_required_check_contexts")
+    baseline_checks = contexts
+    baseline_checks.update(_normalize_check_list(extra_required_checks))
 
     protect_release_tags = risk_tier in ("published", "high_risk")
     require_signed_tags = risk_tier == "high_risk"
@@ -825,7 +838,10 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
     except PolicyValidationError:
         return False
     req_checks = controls.get("required_status_checks")
-    if not isinstance(req_checks, list) or any(not _valid_nonempty_str(item, 120) for item in req_checks):
+    try:
+        if req_checks != _normalize_check_list(req_checks):
+            return False
+    except EnforcementPolicyError:
         return False
 
     # Verify embedded GitHub ruleset payload matches solo-maintainer and fail-closed invariants.
@@ -861,6 +877,9 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
             if not isinstance(params, dict):
                 return False
             try:
+                # Rendered controls and the embedded request must name the same checks.
+                if params.get("required_status_checks") != [{"context": ctx} for ctx in req_checks]:
+                    return False
                 if require_bool(params.get("strict_required_status_checks_policy"), "required_status_checks.strict") is not True:
                     return False
             except PolicyValidationError:
@@ -1023,7 +1042,7 @@ def _evaluate_effective_controls_gate(
             for item in checks:
                 if not isinstance(item, dict) or not _valid_nonempty_str(item.get("context"), 120):
                     return invalid_verdict
-                checks_by_context.setdefault(item["context"].strip(), []).append(item)
+                checks_by_context.setdefault(item["context"], []).append(item)
 
             for ctx in required_contexts:
                 checked_contexts.append(ctx)
@@ -1035,8 +1054,11 @@ def _evaluate_effective_controls_gate(
                 if not exact_head:
                     reasons.append(f"stale_check_sha:{ctx}")
                     continue
-                # Evaluate the latest exact-head observation; fail closed on any non-success state.
-                obs = exact_head[-1]
+                # Array order is not recency or proof of a superseding run.
+                if len(exact_head) != 1:
+                    reasons.append(f"ambiguous_required_check:{ctx}")
+                    continue
+                obs = exact_head[0]
                 status = obs.get("status")
                 conclusion = obs.get("conclusion")
                 if status != "completed":
@@ -2648,7 +2670,7 @@ def evaluate_candidate_rulesets_against_policy(
                 if isinstance(raw_checks, list):
                     for item in raw_checks:
                         if isinstance(item, dict) and _valid_nonempty_str(item.get("context"), 120):
-                            candidate_checks.add(item["context"].strip())
+                            candidate_checks.add(item["context"])
 
         bypass_actors = rs.get("bypass_actors", [])
         if isinstance(bypass_actors, list) and bypass_actors:

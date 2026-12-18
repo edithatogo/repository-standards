@@ -25,6 +25,66 @@ Risk tiers follow the canonical repository supply-chain vocabulary in `profiles/
 | `published` | Yes | Profile workflow, `privacy-secrets`, `dependency-review` | Yes | No |
 | `high_risk` | Yes | Profile workflow, `privacy-secrets`, `dependency-review`, `codeql` | Yes | Yes |
 
+### From logical checks to exact GitHub job names
+
+The table lists logical requirements. In [the profiles](../profiles/archetype-profiles.json),
+`required_check_contexts` maps a lowercase repository slug to its reviewed job
+names. A mapping only translates that repository's baseline. Unmapped controls
+keep their names; observed and extra local checks are added literally. Unknown
+controls and collisions are errors. A required context needs exactly one
+completed, successful observation on the requested head. Do not pick a rerun
+by array order or trim check names to turn a mismatch into a pass.
+
+This repository binds configuration validation to `policy-gate`, privacy to
+`privacy-and-secrets`, and [dependency review](../.github/workflows/source-quality.yml)
+compares PR or merge-group base and head with read-only permissions. A skipped
+dependency audit is not a substitute. The example below replays captured
+checks, rather than deriving successful jobs from the policy under test:
+
+```sh
+PYTHONPATH=scripts .venv/bin/python -m unittest -v \
+  tests.test_f02_enforcement_policy.MergeGateCanarySimulationTests.test_public_pr_check_inventories_against_current_registry
+```
+
+The [public fixture](../tests/fixtures/f02-github-checks.json) records completed
+GitHub Actions check names by conclusion, plus protection inputs for rendering.
+Refresh from `GET /repos/{owner}/{repo}/rules/branches/main` and the paginated
+`commits/{head_sha}/check-runs?filter=all&per_page=100` response. Check the
+total and unique check-run IDs before filtering to app ID 15368. Verify the
+head SHA and completion before grouping. Preserve duplicate names, including
+reruns; the default `latest` filter can hide them. Review the producing workflow,
+not just its label. These are historical checks against a later protection
+snapshot, not live merge decisions. Other event fields are synthetic. The
+offline model does not authenticate app identity or authorize applying its
+payload; keep GitHub's app restrictions and re-read current protections.
+
+- [Central #563](https://github.com/edithatogo/repository-standards/pull/563):
+  with the three protected checks retained, only `dependency-review` was absent.
+- [Typst #50](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/50)
+  passes all 13 protected names plus `Dependency review`;
+  [#45](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/45)
+  fails `Verify template and properties` and `Python validation coverage`.
+
+**Source rollback rehearsal.** At `303df9f`, #45 changed only the Conductor
+gitlink to `6e8f9a8`, while [the lock](https://github.com/edithatogo/unimelb-thesis-template-typst/blob/303df9f166c947702b16cb7bdc889c5e8025a540/tooling/conductor-lock.json)
+still selected `7a5c560`. [The pinned-context step failed](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177684670/job/154742031408).
+Using only public Git tree metadata in an empty local repository, rebuilding
+`.repo-tools` and the root with `git mktree --missing` reproduced the head
+tree. Restoring the locked gitlink reproduced [the parent's tree](https://github.com/edithatogo/unimelb-thesis-template-typst/commit/aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3)
+`d2bd187d5fe36b8042410be8e079a75acf36c87e`. This undoes the update;
+a forward fix needs a qualified lock and gitlink together and fresh checks.
+No consumer code ran or changed. This is not a live ruleset rollback.
+
+**Consumer hold (18 December 2026).** The public Typst repository is classified
+`published`. The proposed branch policy overlaps active ruleset 27266891 and
+conflicts with its bypass actors. Do not stack them. The offline rollback plan
+selects restoration of the prior snapshot; restoration has not been exercised.
+Before expansion, reconcile the existing rule in place under separate authority,
+check tag protection, demonstrate rejection, remediation and rollback with
+readback, then verify immutable release provenance and a downstream build.
+[Release v0.2.1](https://github.com/edithatogo/unimelb-thesis-template-typst/releases/tag/v0.2.1)
+was mutable with no uploaded assets. A passing PR does not close those gates.
+
 ## Admins-only blockers, entitlement gaps, exceptions, and rollback audit
 
 - **Manual external blockers**: HTTP 401/403 administration read/write denials, missing protection observations, blocked privacy installations, and plan/account entitlement gaps (including GitHub User-owned repository Merge Queue or org-only features) must be recorded as dated, owned `manual_external_blocker_record` artifacts with `status: "blocked_external"`, `applied: false`, and `write_authorized: false`. Claiming `applied`, `success`, `enforced`, or `verified` when authority or entitlement is absent fails closed.

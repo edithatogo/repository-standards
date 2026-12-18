@@ -64,7 +64,7 @@ qualification limits; the reference does not make them production-ready.
 ## Construction and reproduction
 
 The core Python policy commands run directly from source. Follow the
-[Python 3.15.2 installation](../README.md#installation-and-development), including
+[Python 3.15.3 installation](../README.md#installation-and-development), including
 hash-verified dependency installation and the separately pinned PyYAML build
 tools. The one-command policy suite is:
 
