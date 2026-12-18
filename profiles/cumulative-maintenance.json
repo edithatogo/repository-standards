@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "consumers": {
+    "edithatogo/digitalequity": {
+      "repository_id": 1497110892,
+      "rust": "1.100.1",
+      "gitlink": "skills/conductor@6e8f9a860bcdd6a2c423473c12e745200688c633",
+      "reviewed_alias": ".agents/plugins/conductor",
+      "workflows": [
+        {
+          "name": "Foundation and gap analysis contracts",
+          "workflow_id": 454472051,
+          "workflow_path": ".github/workflows/contracts.yml",
+          "workflow_sha": "bdb53e80bea16f1f47125b88ce3815478f5e9ce7"
+        },
+        {
+          "name": "Outcome estimator numerical qualification",
+          "workflow_id": 455072326,
+          "workflow_path": ".github/workflows/outcomes-estimator.yml",
+          "workflow_sha": "bb104385a2053cac856efa8c4ed1db07e4d85b6f"
+        }
+      ],
+      "startup_retry_qualified": false
+    }
+  },
+  "external_gates": {
+    "autonomous_changes": "F03 single writer, native receiving checks and verified rollback",
+    "issue_resolution": "reviewed enrollment and independent whole-issue acceptance",
+    "conductor_execution": "commissioned isolated runner, durable state and selected unit",
+    "branch_pruning": "explicit pruning authority and live branch revalidation",
+    "release": "owner release authority and verified artifact provenance",
+    "licence": "repository owner's choice",
+    "scientific_acceptance": "local validation and data rights"
+  }
+}
