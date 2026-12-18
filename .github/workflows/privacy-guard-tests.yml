@@ -11,7 +11,7 @@ on:
       - scripts/install_gitleaks.py
       - scripts/build_privacy_wheels.py
       - tests/test_privacy*.py
-      - tests/test_secrets_scan.py
+      - tests/test_secrets_*.py
   push:
     branches: [main]
     paths:
@@ -24,7 +24,7 @@ on:
       - scripts/install_gitleaks.py
       - scripts/build_privacy_wheels.py
       - tests/test_privacy*.py
-      - tests/test_secrets_scan.py
+      - tests/test_secrets_*.py
   workflow_dispatch:
 permissions:
   contents: read
@@ -60,7 +60,7 @@ jobs:
           GITLEAKS_BINARY: ${{ runner.temp }}/privacy-guard/bin/gitleaks
         run: |
           "$RUNNER_TEMP/privacy-guard/venv/bin/python" -m unittest discover -s tests -p 'test_privacy*.py' -v
-          "$RUNNER_TEMP/privacy-guard/venv/bin/python" -m unittest discover -s tests -p 'test_secrets_scan.py' -v
+          "$RUNNER_TEMP/privacy-guard/venv/bin/python" -m unittest discover -s tests -p 'test_secrets_*.py' -v
   canary-scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

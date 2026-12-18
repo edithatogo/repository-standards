@@ -393,3 +393,125 @@ remain in the preceding qualification record; they are not relabelled. The
 repair requires the normal protected current-head hosted Policy/full suite,
 actual scanner canary and receiving-main scanner checks before consumer
 adoption. Existing independent offline-image qualification remains open.
+
+## SearchRight fixture and toolchain reviews — 17 December 2026
+
+The isolated candidate `fix/searchright-exact-privacy-20261217` starts from
+central main `f5ddb9438ee5fcd2583fb256549cc3a477a1d3af`. Main was rechecked
+before edits. The only open central candidate found during reconciliation,
+PR #554, owns unrelated offline-security paths. The SearchRight integrator
+owns publication and consumer adoption; this slice has one writer for the
+two registries, their review documentation, the focused regression module
+and this owning-track handoff.
+
+The [source-role review](../../../privacy/searchright-reviewed-findings.md)
+records exactly four historical nonsecret identities and 31 numeric spans.
+Native reconstruction supplied every coordinate and actual matched-value
+digest. A separate read-only review found no blockers and checked all 500
+synthetic benchmark rows. Its retained receipt SHA-256 is
+`d2551872867a044aa07d458393e490857a755f0bdb631cd3c626d6ddd4a428a0`.
+The proposal and safe reconstruction were saved to the author's Library;
+their respective SHA-256s are
+`a0ba125bb0cadd5de248d59d19db9b84bbf3cebb931150bce6eccc65e00bd068`
+and
+`44162530da547b5cffa9421ac3712b2c1393688f77998d46355a9ebb39a95aa6`.
+
+All 293 prior secret entries and 225 prior privacy entries are preserved,
+including their existing byte prefix. The four additions leave the secret
+registry at 227,908 bytes within its existing 224 KiB limit. The 31 numeric
+additions leave the privacy registry at 227,825 bytes within 256 KiB.
+There is no scanner, policy, recognizer, threshold, workflow, lock or
+consumer-pin change.
+
+### Local execution evidence
+
+- The two exact-registry tests first failed against unchanged central main
+  because the 35 records were absent. The synthetic generator already
+  reproduced the source blob in that run.
+- After adding the records, all seven focused methods passed in 11.615 seconds
+  on Python 3.12.16, with actual Presidio 2.2.366, phonenumbers 9.0.43 and
+  checksum-verified Gitleaks 8.30.1. There were no skips. The methods include
+  all identity-coordinate negative subcases, sensitive/staged rejection,
+  changed-blob invalidation and new unreviewed neighbors.
+- The initial native test draft used an all-zero commit/blob as a mismatch
+  control. Both registry loaders correctly rejected that malformed metadata.
+  The controls were changed to valid, nonmatching IDs; no production behavior
+  changed. The earlier five subcase errors remain in a separate retained log.
+- The complete existing privacy suite passed all 82 methods in 19.854 seconds;
+  the complete secret suite passed all 47 methods in 21.171 seconds. Both used
+  the real scanners above and had no skips. An earlier privacy run failed one
+  isolated-subprocess check because PYTHONPATH-only dependencies disappear
+  under Python isolation. Installing the already hash-locked package target
+  into an isolated Python 3.12 environment's import path resolved that execution
+  issue without changing code. Its failure and an earlier interrupted run
+  remain in separate retained logs.
+- Checksum-verified Ruff 0.14.10 lint passed. The new module was subsequently
+  formatted; AST comparison proved the formatting unchanged in behavior.
+  A repeat focused run on the formatted file was launched. Its outcome is
+  pending collection in this checkpoint.
+- The exact prebuilt Python 3.15.3 runtime was restored, and the documented
+  hash-locked policy dependencies and immutable models_lang decision package
+  installed successfully. The documented complete policy command was launched;
+  its outcome is pending collection and is not claimed as a pass.
+- Initial agent preflight passed the isolated test module and Conductor view
+  audit but found the shallow checkout's missing Conductor installation and
+  two new-file EOF blanks. The EOF blanks were removed and the pinned official
+  Conductor submodule initialization was attempted. Fresh preflight remains
+  a qualification gate. No tracked submodule pin changed.
+
+The focused command was
+`PYTHONPATH=<isolated-scanner-site-packages>:scripts:tests GITLEAKS_BINARY=<verified-binary> python3 -B -m unittest test_privacy_searchright_reviews -v`.
+The module is already selected by the existing hosted
+`test_privacy*.py` behavioral command. Skipped optional capabilities in any
+policy-runtime run must remain separate from actual scanner execution.
+
+A fresh independent review accepted orphan tree
+`7be04893f2cef3f94c2ef796c0a50e2aa21ca72e` with no blockers and verified
+that all 35 additions match the preserved native proposal. The subsequent
+candidate changes only formatting and this execution record. The complete
+current-candidate policy suite, normal required hosted producer checks and
+receiving-main verification must precede consumer adoption. The SearchRight integrator then owns the
+separate immutable action-pin update, its repository-local exact Gitleaks
+fingerprints and a complete full-history/current-text receiving replay.
+Advisory instances and the existing binary coverage gap remain visible.
+
+## Rare-venomics native-receipt provenance — 18 December 2026
+
+The bounded `fix/rare-venomics-native-review-20261218` candidate follows receipt
+of the independently reviewed SearchRight exact-finding increment in PR #557.
+The integrator owns the one new secret-registry identity, its registry note,
+`privacy/rare-venomics-native-review.md`, the dedicated regression module, and
+this coordinating note. Other pending work retains its existing ownership.
+
+The [source review](../../../privacy/rare-venomics-native-review.md) identifies
+one public commit-provenance field in the immutable rare-venomics native receipt.
+Actual scans establish the stable introducing occurrence and a separate
+temporary merge occurrence; only the stable occurrence is admitted. Independent
+signed-object reconstruction establishes the value's provenance role.
+
+The test-first run fails solely on the absent production identity after an
+invalid all-zero mismatch fixture was corrected to a valid different identifier.
+The original failed attempt is retained outside source. Native behavioral
+controls cover every identity coordinate, staged scans, a different merge,
+retained historical detection, and an additional unreviewed neighboring pattern.
+
+All 297 prior entries and the 224 KiB bound remain unchanged. Full policy and
+actual scanner qualification, protected central publication, then the consumer's
+explicit pin adoption and receiving scan remain required. The wider rollout and
+the consumer's scientific milestones remain open.
+
+
+## 18 December — catalogue receipt source checksum
+
+Root owns the bounded receiving increment on
+`fix/rare-venomics-catalogue-receipt-digest-20261218`, starting from the received
+PR566 revision. Its scope is one exact source-checksum identity, whitespace-only
+compaction of the preceding entry, dedicated native tests and their existing-job
+selection, plus review/qualification notes. Prior scanner semantics and all
+accepted entries remain intact. No second consumer workflow or publisher is added.
+
+See [the source-bound qualification](evidence/rare-venomics-catalogue-checksum-20261218.json).
+This repairs a receiving record introduced by the catalogue integration; it does
+not promote scientific candidates, rewrite historical evidence or close estate
+rollout. The existing Rare Venomics PR393 receives the qualified producer pin
+only through its native and protected gates.

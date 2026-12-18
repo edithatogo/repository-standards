@@ -56,3 +56,6 @@ and [issue #192](https://github.com/edithatogo/repository-standards/issues/192)
 retain operational readiness. The separate
 [writer qualification issue](https://github.com/edithatogo/repository-standards/issues/24)
 and consumer acceptance gates remain independent.
+
+The [cumulative maintenance profile](cumulative-maintenance.md) combines these
+streams with Rust verification, drift detection and public workflow inventory.
