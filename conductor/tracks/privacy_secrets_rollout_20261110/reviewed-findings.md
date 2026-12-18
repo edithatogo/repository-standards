@@ -499,3 +499,19 @@ All 297 prior entries and the 224 KiB bound remain unchanged. Full policy and
 actual scanner qualification, protected central publication, then the consumer's
 explicit pin adoption and receiving scan remain required. The wider rollout and
 the consumer's scientific milestones remain open.
+
+
+## 18 December — catalogue receipt source checksum
+
+Root owns the bounded receiving increment on
+`fix/rare-venomics-catalogue-receipt-digest-20261218`, starting from the received
+PR566 revision. Its scope is one exact source-checksum identity, whitespace-only
+compaction of the preceding entry, dedicated native tests and their existing-job
+selection, plus review/qualification notes. Prior scanner semantics and all
+accepted entries remain intact. No second consumer workflow or publisher is added.
+
+See [the source-bound qualification](evidence/rare-venomics-catalogue-checksum-20261218.json).
+This repairs a receiving record introduced by the catalogue integration; it does
+not promote scientific candidates, rewrite historical evidence or close estate
+rollout. The existing Rare Venomics PR393 receives the qualified producer pin
+only through its native and protected gates.
