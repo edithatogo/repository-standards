@@ -15,7 +15,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/reusable-ai-sec-dapane.yml"
-PRODUCER = "bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d"
+PRODUCER = "1b5017e9f1659f77e1fb1d679908b1f2cc27b353"
 CONSUMER_POLICY = "d71c7e8614a6e570b4970600a8a65307958d4d9b"
 RCAGENT_POLICY = "b5a12d0e53467b553d813e224a0b14ef080d9327"
 IMAGE = "localhost/offline-ai-security@sha256:" + "a" * 64
@@ -137,11 +137,17 @@ class DapaneHostedWorkflowTests(unittest.TestCase):
         checkout = job["steps"][0]["with"]
         self.assertEqual(checkout["ref"], PRODUCER)
         self.assertEqual(checkout["persist-credentials"], "false")
-        # Both receiving jobs use the immutable producer's reviewed npm runtime.
+        # Both receiving jobs use the immutable producer's reviewed runtimes.
         for receiving_job in (job, self.job):
             versions = [step["with"]["node-version"] for step in receiving_job["steps"]
                         if step.get("uses", "").startswith("actions/setup-node@")]
-            self.assertEqual(versions, ["24.22.3"])
+            self.assertEqual(versions, ["24.24.0"])
+            pythons = [step["with"]["python-version"] for step in receiving_job["steps"]
+                       if step.get("uses", "").startswith("actions/setup-python@")]
+            self.assertEqual(pythons, ["3.15.3"])
+        setup = self.named["Verify the hosted source and runtime"]["run"]
+        self.assertIn('--python 3.15.3', setup)
+        self.assertIn('sys.version_info[:3] == (3, 15, 3)', setup)
         commands = [step["run"] for step in job["steps"] if "run" in step]
         self.assertIn("--gitleaks-reviewed-build", commands[0])
         self.assertTrue(any("review_wolfi_image.py" in command for command in commands))
