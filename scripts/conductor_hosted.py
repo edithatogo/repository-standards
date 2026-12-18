@@ -6,7 +6,6 @@ a fixed stdin protocol; each call starts in a fresh disposable container.
 """
 from copy import deepcopy
 import os
-from pathlib import Path
 import secrets
 import stat
 import subprocess

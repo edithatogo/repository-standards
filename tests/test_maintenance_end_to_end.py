@@ -111,10 +111,13 @@ class EndToEndTests(unittest.TestCase):
             repo = Consumer(root, example)
             caller = mc.managed_path("managed_caller")
             decl = mc.managed_path("received_declaration")
+            expected_jobs = {"docs-ci", "community"}
+            if example == "research":
+                expected_jobs.update({"python-test", "typst-build"})
             for i, revision in enumerate(["a"*40, "d"*40, "a"*40]):
                 repo.config["producer"] = revision
                 if i == 1:
-                    pins = {name: "a"*40 for name in jobs}
+                    pins = {name: "a"*40 for name in expected_jobs}
                     repo.config["revisions"][0]["pins"] = pins
                     repo.config["revisions"].append({"commit": revision, "pins": {**pins, "docs-ci": revision}})
                 current = repo.observe()
@@ -126,17 +129,14 @@ class EndToEndTests(unittest.TestCase):
                 self.assertEqual(set(flow["on"]), {"pull_request", "push", "merge_group", "workflow_dispatch"})
                 self.assertEqual(flow["on"]["push"]["branches"], ["main"])
                 self.assertEqual(flow["jobs"]["docs-ci"]["uses"].split("@")[1], revision)
+                self.assertEqual(flow["jobs"].keys(), expected_jobs)
                 if not i:
-                    jobs = flow["jobs"].keys()
                     first = proposal.files
-                    self.assertEqual(jobs, {"docs-ci", "community"} | (
-                        {"python-test", "typst-build"} if example == "research" else set()))
                     if example == "research":
                         self.assertEqual(proposal.plan["verification"]["controls"],
                                          ["deterministic_seed", "harness", "verification_receipt"])
                 else:
                     self.assertEqual(proposal.files.keys(), {decl, caller})
-                    self.assertEqual(jobs, flow["jobs"].keys())
                 for job in flow["jobs"].values():
                     self.assertNotIn("permissions", job)
                     for step in [job, *job.get("steps", [])]:
