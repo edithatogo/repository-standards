@@ -32,6 +32,8 @@ AUTHORITATIVE_JSON_FILES: tuple[str, ...] = (
     "managed-files/manifest.json",
     "schemas/repository-entry.schema.json",
     "schemas/verification-receipt.schema.json",
+    "schemas/estate-evidence.schema.json",
+    "schemas/estate-evidence-public.schema.json",
     "registry/assurance-controls.json",
 )
 

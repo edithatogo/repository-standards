@@ -16,6 +16,12 @@ import conductor_cycle as cycle
 import conductor_cycle_runtime as runtime
 
 
+def write_regular(path, text):
+    """Create a Git-representable fixture inside the private temporary repository."""
+    path.write_text(text)
+    path.chmod(0o644)
+
+
 class ScriptedAdapter:
     """Synthetic transport with actual file edits and test/commit observations."""
 
@@ -104,7 +110,7 @@ class CycleTests(unittest.TestCase):
                               '- [ ] Document the capability\n')
         (self.track / 'plan.md').write_text(self.original_plan)
         (self.track / 'metadata.json').write_text(json.dumps({'track_id': 'demo', 'status': 'in_progress'}))
-        (self.root / 'value.txt').write_text('bad\n')
+        write_regular(self.root / 'value.txt', 'bad\n')
         (self.root / 'check.py').write_text("from pathlib import Path\nassert Path('value.txt').read_text().strip() == 'good'\n")
         self.package = {'id': 'WP-1', 'objective': 'Implement the approved fixture',
                         'status': 'active', 'milestones': ['demo'], 'integrator': 'root',
@@ -339,7 +345,7 @@ class CycleTests(unittest.TestCase):
 
     def test_writer_cannot_edit_outside_declared_scope(self):
         adapter = ScriptedAdapter()
-        adapter.mutate = lambda role, root, packet: (root / 'unowned.txt').write_text('Unrelated')
+        adapter.mutate = lambda role, root, packet: write_regular(root / 'unowned.txt', 'Unrelated')
         result = self.run_cycle(adapter)
         self.assertEqual(result['status'], 'held')
         self.assertEqual(result['reason'], 'unowned_changed_path')
@@ -499,7 +505,7 @@ class CycleTests(unittest.TestCase):
         def helper(role, root, packet):
             if role == 'implement':
                 (root / '.cache').mkdir()
-                (root / '.cache/accepted').write_text('Uncommitted check dependency\n')
+                write_regular(root / '.cache/accepted', 'Uncommitted check dependency\n')
         adapter.mutate = helper
         result = self.run_cycle(adapter)
         self.assertEqual(result['status'], 'held')
@@ -512,7 +518,7 @@ class CycleTests(unittest.TestCase):
         self.ignore_cache()
         def cache_check(argv, root, output, timeout):
             (root / '.cache').mkdir()
-            (root / '.cache/result').write_text('A check wrote this\n')
+            write_regular(root / '.cache/result', 'A check wrote this\n')
             return {'status': 'passed', 'returncode': 0, 'timed_out': False, 'output_limited': False}
         result = self.run_cycle(check_runner=cache_check)
         self.assertEqual(result['reason'], 'verification_mutated_candidate')
@@ -524,7 +530,7 @@ class CycleTests(unittest.TestCase):
         def review_write(role, root, packet):
             if role == 'review':
                 (root / '.cache').mkdir()
-                (root / '.cache/reviewer-write').write_text('The review wrote this\n')
+                write_regular(root / '.cache/reviewer-write', 'The review wrote this\n')
         adapter.mutate = review_write
         result = self.run_cycle(adapter)
         self.assertEqual(result['reason'], 'review_mutated_candidate')
@@ -719,7 +725,7 @@ class CycleTests(unittest.TestCase):
         def document(role, root, packet):
             if role == 'implement':
                 (root / 'docs').mkdir()
-                (root / 'docs/new.md').write_text('The reviewed addition.\n')
+                write_regular(root / 'docs/new.md', 'The reviewed addition.\n')
         adapter.mutate = document
         result = self.run_cycle(adapter)
         self.assertEqual(result['status'], 'candidate_ready')

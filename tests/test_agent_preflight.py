@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -118,6 +119,147 @@ class FileClassificationRoutingTests(unittest.TestCase):
         self.assertFalse(routing["blob_pin_integrity"])
         self.assertFalse(routing["conductor_coherence"])
         self.assertFalse(routing["clean_stdlib_tests"])
+
+    def test_composite_action_change_routes_to_pin_checks(self) -> None:
+        for filename in ("action.yml", "action.yaml"):
+            path = f".github/actions/nested/example/{filename}"
+            _write_file(self.root, path, "runs:\n  using: composite\n  steps:\n    - uses: actions/checkout@main\n")
+            for mode in ("changed-only", "full"):
+                with self.subTest(filename=filename, mode=mode):
+                    routing = preflight.classify_changed_files(
+                        [path], root=self.root, mode=mode, pinned_paths=set()
+                    )
+                    self.assertTrue(routing["workflow_hygiene"])
+                    self.assertIn(path, routing["touched_workflows"])
+                    check = preflight.check_workflow_hygiene(self.root, routing)
+                    self.assertEqual(check.status, "fail")
+                    self.assertIn("tests/test_workflow_pin_coherence.py", preflight.WORKFLOW_HYGIENE_TESTS)
+
+    def test_pin_check_does_not_read_linked_action_manifests(self) -> None:
+        path = ".github/actions/example/action.yml"
+        manifest = self.root / path
+        manifest.parent.mkdir(parents=True)
+        manifest.symlink_to(self.root / "README.md")
+        result, = preflight.verify_workflow_action_pins(self.root, [path])
+        self.assertEqual(result["status"], "fail")
+        for supplied in (path, str(self.root.resolve() / path)):
+            with self.subTest(supplied=supplied):
+                self.assertEqual(preflight.normalize_explicit_files(self.root, [supplied]), [path])
+
+        traversal = self.root.resolve() / ".github/actions/../actions/example/action.yml"
+        with self.assertRaises(preflight.PreflightError):
+            preflight.normalize_explicit_files(self.root, [str(traversal)])
+
+    def test_git_quoted_action_names_reach_preflight_in_all_diff_modes(self) -> None:
+        _init_git_repo(self.root)
+        _git(self.root, "config", "core.quotePath", "true")
+        base = _commit_all(self.root)
+        path = ".github/actions/π/action.yml"
+        manifest = _write_file(self.root, path, "runs:\n  steps:\n    - uses: actions/checkout@main\n")
+        for mode in ("untracked", "staged", "branch", "worktree"):
+            if mode == "staged":
+                _git(self.root, "add", ".")
+            elif mode == "branch":
+                _commit_all(self.root, "add action")
+            elif mode == "worktree":
+                base = "HEAD"
+                manifest.write_text("runs:\n  steps:\n    - uses: actions/checkout@v7\n")
+            with self.subTest(mode=mode):
+                changed, _ = preflight.discover_changed_files(self.root, base_ref=base)
+                self.assertEqual(changed, [path])
+                routing = preflight.classify_changed_files(
+                    changed, root=self.root, mode="changed-only", pinned_paths=set()
+                )
+                self.assertEqual(preflight.check_workflow_hygiene(self.root, routing).status, "fail")
+
+    @unittest.skipUnless(os.name == "posix", "raw POSIX Git pathnames")
+    def test_git_names_keep_carriage_returns_and_undecodable_bytes(self) -> None:
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        blob = _git(self.root, "rev-parse", "HEAD:README.md")
+        # Use the index: the local filesystem may not represent every Git pathname.
+        names = [b".github/actions/a\rb/action.yml", b".github/actions/\xff/action.yaml"]
+        for name in names:
+            _git(self.root, "update-index", "--add", "--cacheinfo", "100644", blob, os.fsdecode(name))
+            with self.subTest(name=name):
+                changed, _ = preflight.discover_changed_files(self.root, base_ref="HEAD")
+                self.assertIn(name, [os.fsencode(path) for path in changed])
+
+    def test_action_only_preflight_keeps_workflow_test_caches_private(self) -> None:
+        action = ".github/actions/example/action.yml"
+        _write_file(self.root, action, f"runs:\n  steps:\n    - uses: actions/checkout@{VALID_SHA}\n")
+        shutil.copyfile(REPO_ROOT / "scripts/agent_preflight.py", self.root / "scripts/agent_preflight.py")
+        _write_file(self.root, "tests/test_workflow_pin_coherence.py", (
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "from agent_preflight import action_pin_targets\n"
+            "class PinTests(unittest.TestCase):\n"
+            "    def test_inventory(self):\n"
+            f"        self.assertEqual(action_pin_targets(Path.cwd()), [Path.cwd() / {action!r}])\n"
+        ))
+        with tempfile.TemporaryDirectory() as outside:
+            for folder in ("scripts", "tests"):
+                (self.root / folder / "__pycache__").symlink_to(outside, target_is_directory=True)
+            receipt = preflight.run_preflight(self.root, files=[action])
+            hygiene = next(c for c in receipt["checks"] if c["name"] == "workflow_hygiene")
+            self.assertEqual(hygiene["status"], "pass", hygiene)
+            self.assertEqual([i["tests_run"] for i in hygiene["items"] if i["kind"] == "workflow_test"], [1])
+            self.assertEqual(list(Path(outside).iterdir()), [])
+
+    def test_changed_action_links_never_reach_compileall(self) -> None:
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        with tempfile.TemporaryDirectory() as outside:
+            target = _write_file(Path(outside), "helper.py", "EXTERNAL_FIXTURE = !\n")
+            rel = ".github/actions/π"
+            folder = self.root / rel
+            folder.mkdir(parents=True)
+            (folder / "helper.py").symlink_to(target)
+            (folder / "linked").symlink_to(target.parent, target_is_directory=True)
+            changed, _ = preflight.discover_changed_files(self.root, base_ref="HEAD")
+            routing = preflight.classify_changed_files(
+                [*changed, f"{rel}/linked/helper.py"], root=self.root, mode="changed-only", pinned_paths=set()
+            )
+            self.assertEqual(routing["compileall_targets"], [])
+            receipt = preflight.run_preflight(self.root, mode="changed-only", base_ref="HEAD")
+            self.assertFalse(receipt["passed"])
+            self.assertNotIn("EXTERNAL_FIXTURE", json.dumps(receipt))
+            self.assertFalse((target.parent / "__pycache__").exists())
+
+    def test_compileall_does_not_write_through_linked_caches(self) -> None:
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        with tempfile.TemporaryDirectory() as outside:
+            for folder in (".github/actions/π/action.yml", "tools/π"):
+                source = _write_file(self.root, f"{folder}/helper.py", "VALUE = 1\n")
+                (source.parent / "__pycache__").symlink_to(outside, target_is_directory=True)
+            receipt = preflight.run_preflight(self.root, mode="changed-only", base_ref="HEAD")
+            self.assertFalse(receipt["passed"])
+            self.assertEqual(list(Path(outside).iterdir()), [])
+            compiled = next(c for c in receipt["checks"] if c["name"] == "compileall_and_diff")
+            self.assertEqual(compiled["items"][0]["targets"], ["tools/π/helper.py"])
+            self.assertEqual(compiled["status"], "pass")
+
+    def test_action_directory_links_cannot_hide_manifests(self) -> None:
+        _write_file(self.root, "tools/example/action.yml", "runs:\n  steps:\n    - uses: actions/checkout@main\n")
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        for path in (".github/actions", ".github/actions/example", ".github/actions/nested/example"):
+            link = self.root / path
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(self.root / "tools/example", target_is_directory=True)
+            changed, _ = preflight.discover_changed_files(self.root, base_ref="HEAD")
+            self.assertIn(path, changed)
+            for mode in ("changed-only", "full"):
+                with self.subTest(path=path, mode=mode):
+                    routing = preflight.classify_changed_files(
+                        changed, root=self.root, mode=mode, pinned_paths=set()
+                    )
+                    self.assertTrue(routing["workflow_hygiene"])
+                    self.assertIn(path, routing["touched_workflows"])
+                    self.assertNotIn(f"{path}/action.yml", routing["touched_workflows"])
+                    self.assertEqual(preflight.check_workflow_hygiene(self.root, routing).status, "fail")
+            link.unlink()
 
     def test_conductor_change_routes_to_conductor_coherence(self) -> None:
         routing = preflight.classify_changed_files(

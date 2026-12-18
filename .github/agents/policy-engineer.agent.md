@@ -30,5 +30,5 @@ contract.
 ## Validation
 
 Run `python3 scripts/agent_preflight.py --changed-only` before pushing, and run
-`scripts/run_policy_gate.py` (plus `tests/evidence_schema_acceptance.py` for
-evidence schema changes) as required by `AGENTS.md`.
+the full policy gate (`scripts/run_policy_gate.py --full`). It includes
+`tests/test_evidence_schema_acceptance.py`. See `AGENTS.md` for local commands.

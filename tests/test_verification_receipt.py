@@ -39,6 +39,15 @@ class ReceiptTests(unittest.TestCase):
         self.assertFalse(result['write_authorized'])
         self.assertFalse(result['provenance_verified'])
 
+    def test_published_example_passes_the_strict_verifier(self):
+        raw = (Path(__file__).resolve().parents[1] / 'examples/verification-receipt.json').read_bytes()
+        result = self.inspect(raw=raw, repository='edithatogo/example',
+                              revision='0123456789abcdef0123456789abcdef01234567',
+                              required_checks=['validate'], not_before=datetime(2026, 7, 31, tzinfo=UTC))
+        self.assertEqual(result['result'], 'pass')
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(result['provenance_verified'])
+
     def test_byte_substitution_cannot_use_original_digest(self):
         digest = hashlib.sha256(json.dumps(receipt()).encode()).hexdigest()
         with self.assertRaisesRegex(verifier.ReceiptError, 'digest_mismatch'):

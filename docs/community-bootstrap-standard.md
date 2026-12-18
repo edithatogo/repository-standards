@@ -132,7 +132,7 @@ Creating a new repository under a different owner also breaks reliance on
 
 ## Snapshot audit and evidence
 
-Use Python 3.15.2 and the hash-verified parser/schema tooling described in
+Use Python 3.15.3 and the hash-verified parser/schema tooling described in
 [README.md](../README.md#installation-and-development). The auditor executes no
 repository code and makes no network or write calls to GitHub.
 
@@ -272,7 +272,7 @@ origins and clean state. Unavailable or inconsistent observations fail closed.
 Local overrides retain precedence, including the whole issue-group override.
 
 Only central scripts from the SHA-pinned action's `github.action_path` execute.
-The isolated Python 3.15.2 environment uses the existing hash-pinned PyYAML
+The isolated Python 3.15.3 environment uses the existing hash-pinned PyYAML
 source/build dependencies. Neither consumer nor defaults code is imported or
 executed, checkout credentials are not persisted, and the workflow needs only
 `contents: read`; it does not use `pull_request_target`. Bounded metadata and

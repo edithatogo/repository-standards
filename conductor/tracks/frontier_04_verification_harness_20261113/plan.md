@@ -152,6 +152,15 @@ Refs [#19](https://github.com/edithatogo/repository-standards/issues/19), #192 a
 
 The F01 estate workflow currently repeats full policy unittest discovery on overlapping PRs. Do not delete that validation yet: branch-protection settings could not be read (403), and required-check enforcement and same-revision reuse have not been qualified. Measure exact job timings and required-check inventory; next qualify deduplication by proving the complete policy gate remains required for the same tested revision and the F01-specific schema acceptance remains independently required. Use the received advisory classifier for focused development and shadow comparisons, not to silently skip protected checks. Unknown, shared-resource, added/deleted, dependency, security, workflow or scope-ambiguous changes default to full validation. Compare selected/full outcomes on frozen negative controls, record coverage and actual savings, and require a reviewed promotion before changing mandatory acceptance.
 
+**18 December candidate:** [required contexts, matching merge ref, timings and
+negative control](../../../docs/advisory-validation-scope.md#18-december-2026--overlapping-f01-prs)
+resolve the readback gap above. Retain independent PR schema execution and
+full discovery before live collection. Review and hosted verification still
+gate promotion; no general selective acceptance.
+[CI diagnosis assessment](../../../docs/language-maintenance-assurance.md#ci-failure-diagnosis-keep-the-existing-recovery-path):
+retain native recovery and compare any future diagnosis-only pilot against
+existing failure intake. No agent installation, scheduler or write access.
+
 ## 4 December — actual native recovery boundary
 
 See [F03 A02 native recovery](../frontier_03_managed_remediation_20261113/native-ci-recovery-20261204.md), #19/#192. #285 received; retain all mandatory gates. Restart a reviewed central startup failure only when independent provider metadata confirms no jobs were created. Actual failed tests and transaction/cleanup failures are not retried. One native request and fresh readback; distinguish a retry request, observed attempt and verified durable repair. No full-suite deduplication claimed.

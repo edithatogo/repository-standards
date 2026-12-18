@@ -276,25 +276,17 @@ def normalize_explicit_files(root: Path, files: Sequence[str]) -> list[str]:
     for raw in files:
         if not raw or not raw.strip():
             raise PreflightError("Empty file path provided via --files")
-        candidate_raw = raw.strip()
-        candidate_path = Path(candidate_raw)
-        if candidate_path.is_absolute():
-            resolved = candidate_path.resolve()
-            try:
-                rel = resolved.relative_to(root_resolved).as_posix()
-            except ValueError as exc:
-                raise PreflightError(f"Path escapes repository root: {raw}") from exc
-        else:
-            cleaned = _normalize_rel_path(candidate_raw)
-            parts = Path(cleaned).parts
-            if not parts or ".." in parts:
-                raise PreflightError(f"Unsafe relative path: {raw}")
-            resolved = (root_resolved / cleaned).resolve()
-            try:
-                rel = resolved.relative_to(root_resolved).as_posix()
-            except ValueError as exc:
-                raise PreflightError(f"Path escapes repository root: {raw}") from exc
-        normalized.add(rel)
+        candidate = Path(raw.strip().replace("\\", "/"))
+        if not candidate.parts or ".." in candidate.parts:
+            raise PreflightError(f"Unsafe file path: {raw}")
+        path = root_resolved / candidate
+        try:
+            lexical = path.relative_to(root_resolved).as_posix()
+            resolved = path.resolve().relative_to(root_resolved).as_posix()
+        except ValueError as exc:
+            raise PreflightError(f"Path escapes repository root: {raw}") from exc
+        # Resolve for containment, but don't route a linked action as its target.
+        normalized.add(lexical if _is_action_path(lexical) else resolved)
     return sorted(normalized)
 
 
@@ -303,12 +295,11 @@ def _run_git(
     args: Sequence[str],
     *,
     timeout_s: float = 30.0,
-) -> subprocess.CompletedProcess[str]:
+) -> subprocess.CompletedProcess[bytes]:
     try:
         return subprocess.run(
             ["git", "-C", str(root), *args],
             capture_output=True,
-            text=True,
             timeout=timeout_s,
             check=False,
         )
@@ -318,7 +309,7 @@ def _run_git(
 
 def _is_git_worktree(root: Path, *, timeout_s: float = 15.0) -> bool:
     proc = _run_git(root, ["rev-parse", "--is-inside-work-tree"], timeout_s=timeout_s)
-    return proc.returncode == 0 and proc.stdout.strip() == "true"
+    return proc.returncode == 0 and proc.stdout.strip() == b"true"
 
 
 def _ref_exists(root: Path, ref: str, *, timeout_s: float = 15.0) -> bool:
@@ -355,24 +346,23 @@ def discover_changed_files(
             raise PreflightError(f"Cannot resolve base ref {base_ref!r} or HEAD in {root}")
 
     changed: set[str] = set()
-    commands: list[list[str]] = [
-        ["diff", "--name-only"],
-        ["diff", "--cached", "--name-only"],
-        ["ls-files", "--others", "--exclude-standard"],
+    # Keep raw paths (including non-ASCII names) and both sides of renames.
+    diff = ["diff", "--name-only", "--no-renames", "-z"]
+    commands = [
+        diff,
+        [*diff, "--cached"],
+        ["ls-files", "--others", "--exclude-standard", "-z"],
     ]
     if effective_ref != "HEAD":
-        commands.insert(0, ["diff", "--name-only", f"{effective_ref}...HEAD"])
+        commands.insert(0, [*diff, f"{effective_ref}...HEAD"])
 
     for args in commands:
         proc = _run_git(root, args, timeout_s=timeout_s)
         if proc.returncode != 0:
             raise PreflightError(
-                f"git {' '.join(args)} exited {proc.returncode}: {proc.stderr.strip()}"
+                f"git {' '.join(args)} exited {proc.returncode}: {os.fsdecode(proc.stderr).strip()}"
             )
-        for line in proc.stdout.splitlines():
-            path = _normalize_rel_path(line)
-            if path:
-                changed.add(path)
+        changed.update(os.fsdecode(path) for path in proc.stdout.split(b"\0") if path)
 
     return sorted(changed), effective_ref
 
@@ -514,6 +504,32 @@ def detect_approved_policy_deps(root: Path, test_rel_path: str) -> list[str]:
     return sorted(approved_needed)
 
 
+def _is_action_path(path: str) -> bool:
+    return path in {".github", ".github/actions"} or path.startswith(".github/actions/")
+
+
+def action_pin_targets(root: Path) -> list[Path]:
+    """Include links as violations, never descend into them or read their targets."""
+    github = root / ".github"
+    if github.is_symlink():
+        return [github]
+    actions = github / "actions"
+    if actions.is_symlink():
+        return [actions]
+    pending = [actions] if actions.is_dir() else []
+    targets = []
+    while pending:
+        for path in pending.pop().iterdir():
+            if path.is_symlink():
+                targets.append(path)
+                continue
+            if path.name in {"action.yml", "action.yaml"}:
+                targets.append(path)
+            if path.is_dir():
+                pending.append(path)
+    return sorted(targets)
+
+
 def classify_changed_files(
     changed_files: Sequence[str],
     *,
@@ -525,24 +541,23 @@ def classify_changed_files(
     if mode not in {"changed-only", "full"}:
         raise PreflightError(f"Unsupported mode: {mode!r}")
 
-    normalized = sorted(
-        {_normalize_rel_path(p) for p in changed_files if _normalize_rel_path(p)}
-    )
+    root = root.resolve()
+    # Callers supply Git paths or the output of normalize_explicit_files.
+    normalized = sorted(set(changed_files))
     pins = pinned_paths if pinned_paths is not None else set(collect_all_producer_pins(root))
     modified_pinned_files = sorted(p for p in normalized if p in pins)
 
+    check_actions = mode == "full" or any(map(_is_action_path, normalized))
+    action_paths = action_pin_targets(root) if check_actions else []
+    actions = [p.relative_to(root).as_posix() for p in action_paths]
+
     if mode == "full":
         touched_tests = [p for p in CORE_STDLIB_TESTS if (root / p).is_file()]
-        workflows_dir = root / ".github" / "workflows"
-        touched_workflows = (
-            sorted(
-                p.relative_to(root).as_posix()
-                for p in workflows_dir.glob("*")
-                if p.is_file() and p.suffix in {".yml", ".yaml"}
-            )
-            if workflows_dir.is_dir()
-            else []
-        )
+        touched_workflows = sorted(actions + [
+            p.relative_to(root).as_posix()
+            for p in root.glob(".github/workflows/*")
+            if p.is_file() and p.suffix in {".yml", ".yaml"}
+        ])
         compileall_targets = [d for d in ("scripts", "tests") if (root / d).exists()]
         return {
             "clean_stdlib_tests": bool(touched_tests),
@@ -556,19 +571,26 @@ def classify_changed_files(
             "modified_pinned_files": modified_pinned_files,
         }
 
-    touched_tests = sorted(
-        p for p in normalized if _TEST_FILE_RE.fullmatch(p) and (root / p).is_file()
-    )
-    touched_workflows = sorted(
+    # Hygiene reports links as failures. Don't let a later check read through
+    # them (including a linked parent or bytecode cache) even on that failure.
+    linked_actions = any(path.is_symlink() for path in action_paths)
+    compileall_targets = []
+    for rel in normalized:
+        if not rel.endswith(".py") or (linked_actions and _is_action_path(rel)):
+            continue
+        path = root / rel
+        if path.is_symlink() or path.resolve() != path:
+            raise PreflightError(f"Linked Python path: {rel}")
+        if path.is_file():
+            compileall_targets.append(rel)
+    touched_tests = [p for p in compileall_targets if _TEST_FILE_RE.fullmatch(p)]
+    touched_workflows = sorted(actions + [
         p
         for p in normalized
         if p.startswith(".github/workflows/")
         and Path(p).suffix in {".yml", ".yaml"}
         and (root / p).is_file()
-    )
-    compileall_targets = sorted(
-        p for p in normalized if p.endswith(".py") and (root / p).is_file()
-    )
+    ])
 
     blob_pin_triggered = bool(modified_pinned_files) or any(
         p.startswith(BLOB_PIN_TRIGGER_PREFIXES)
@@ -576,7 +598,7 @@ def classify_changed_files(
         or p in PIN_PRODUCER_SCRIPTS
         for p in normalized
     )
-    workflow_triggered = any(
+    workflow_triggered = check_actions or any(
         p.startswith(".github/workflows/") or p in WORKFLOW_HYGIENE_TESTS
         for p in normalized
     )
@@ -636,6 +658,22 @@ def _parse_tests_run(stderr: str) -> int | None:
     return int(matches[-1])
 
 
+def _run_test_process(
+    root: Path, cmd: list[str], *, isolated: bool, timeout_s: float
+) -> subprocess.CompletedProcess[str]:
+    # Both runners import checkout modules. Ignore even pre-existing cache links.
+    with tempfile.TemporaryDirectory(prefix="preflight-pyc-") as cache:
+        return subprocess.run(
+            [cmd[0], "-X", f"pycache_prefix={cache}", *cmd[1:]],
+            cwd=str(root),
+            env=_clean_env(root, isolated=isolated),
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+
+
 def run_isolated_stdlib_test(
     root: Path,
     test_rel_path: str,
@@ -688,15 +726,7 @@ def run_isolated_stdlib_test(
 
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(root),
-            env=_clean_env(root, isolated=True),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            check=False,
-        )
+        proc = _run_test_process(root, cmd, isolated=True, timeout_s=timeout_s)
     except subprocess.TimeoutExpired:
         return {
             "target": test_rel_path,
@@ -772,15 +802,7 @@ def run_unittest_module(
     cmd = [python_executable, "-W", "error", "-m", "unittest", module_name]
     t0 = time.perf_counter()
     try:
-        proc = subprocess.run(
-            cmd,
-            cwd=str(root),
-            env=_clean_env(root, isolated=False),
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            check=False,
-        )
+        proc = _run_test_process(root, cmd, isolated=False, timeout_s=timeout_s)
     except subprocess.TimeoutExpired:
         return {
             "target": test_rel_path,
@@ -985,17 +1007,18 @@ def verify_workflow_action_pins(
     root: Path,
     workflow_paths: Sequence[str],
 ) -> list[dict[str, object]]:
-    """Verify every external `uses:` reference in targeted workflows uses a 40-hex SHA."""
+    """Check literal action pins before the structured workflow and composite tests."""
     items: list[dict[str, object]] = []
+    root = root.resolve()
     for rel_path in workflow_paths:
         path = root / rel_path
-        if not path.is_file():
+        if not path.is_relative_to(root) or path.is_symlink() or path.resolve() != path or not path.is_file():
             items.append(
                 {
                     "kind": "action_sha_syntax",
                     "target": rel_path,
                     "status": "fail",
-                    "detail": "Workflow file does not exist",
+                    "detail": "Missing or linked workflow or action manifest",
                 }
             )
             continue
@@ -1049,7 +1072,7 @@ def check_workflow_hygiene(
             status="not_applicable",
             applicable=False,
             duration_s=round(time.perf_counter() - t0, 4),
-            detail="No .github/workflows/** files touched",
+            detail="No workflows or action manifests touched",
         )
 
     items = verify_workflow_action_pins(root, list(routing["touched_workflows"]))
@@ -1375,24 +1398,20 @@ def check_compileall_and_diff(
     compileall_targets = list(routing["compileall_targets"])
     if compileall_targets:
         c0 = time.perf_counter()
-        cmd = [
-            python_executable,
-            "-W",
-            "error",
-            "-m",
-            "compileall",
-            "-q",
-            *compileall_targets,
-        ]
         try:
-            proc = subprocess.run(
-                cmd,
-                cwd=str(root),
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-                check=False,
-            )
+            # Don't read stale bytecode or write through checkout-controlled caches.
+            with tempfile.TemporaryDirectory(prefix="preflight-pyc-") as cache:
+                proc = subprocess.run(
+                    [
+                        python_executable, "-I", "-S", "-X", f"pycache_prefix={cache}",
+                        "-W", "error", "-m", "compileall", "-q", "--", *compileall_targets,
+                    ],
+                    cwd=str(root),
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_s,
+                    check=False,
+                )
             ok = proc.returncode == 0
             items.append(
                 {
@@ -1457,7 +1476,7 @@ def check_compileall_and_diff(
                     "detail": (
                         "Clean whitespace check"
                         if ok
-                        else _summarize_failure_output(proc.stdout, proc.stderr)
+                        else _summarize_failure_output(os.fsdecode(proc.stdout), os.fsdecode(proc.stderr))
                     ),
                 }
             )
