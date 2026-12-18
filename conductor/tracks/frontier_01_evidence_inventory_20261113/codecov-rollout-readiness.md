@@ -14,10 +14,12 @@ earlier cohort or changing private execution and enrollment boundaries.
 ## Verified receiving continuation — 18 December 2026
 
 The [public receiving receipts](codecov-public-receiving-20261218.json) now record
-**26 qualified public default-branch scopes**: the dated nineteen-scope
-cohort plus 7 separately verified receiving commits below. The recorded
-estate still has **131 executable repositories without accepted default-branch
-scope evidence**, with **36 justified N/A cases and zero unresolved applicability
+**31 qualified public default-branch scopes**: the dated nineteen-scope
+cohort plus 12 separately verified receiving commits below. One additional
+owner-private default-branch scope is qualified from existing evidence: **32
+accepted scopes in total (31 public, one private)**. The recorded
+estate still has **125 executable repositories without accepted default-branch
+scope evidence** (60 public and 65 private), with **36 justified N/A cases and zero unresolved applicability
 cases** at the recorded source snapshots.
 These are exact-revision, language-specific receipts; they do not qualify later
 heads or whole repositories automatically.
@@ -50,6 +52,11 @@ and two N/A. Enrollment and actual coverage acceptance remain separate.
 | [oncoreg-nlp #26](https://github.com/edithatogo/oncoreg-nlp/pull/26) | [`bcd57059`](https://github.com/edithatogo/oncoreg-nlp/commit/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b) | Authored synthetic Rust source | 536 | 86.56% |
 | [nztaxmicrosim #211](https://github.com/edithatogo/nztaxmicrosim/pull/211) | [`57dc9963`](https://github.com/edithatogo/nztaxmicrosim/commit/57dc996365bbef938151f1e09a230853c81fb31a) | Authored Python source | 1,935 | 95.55% |
 | [legislation #151](https://github.com/edithatogo/legislation/pull/151) | [`5b02bbab`](https://github.com/edithatogo/legislation/commit/5b02bbab5d20dcfb9b705f698ffeef5c5cae4769) | Authored TypeScript source | 1,081 | 50.04% |
+| [searchright #852](https://github.com/edithatogo/searchright/pull/852), already merged | [`283113b5`](https://github.com/edithatogo/searchright/commit/283113b5cef8a50d51ea027528e5e4eb9c5c2ee1) | Existing Linux Rust LCOV line scope | 31,023 | 89.62% |
+| [digitalequity #47](https://github.com/edithatogo/digitalequity/pull/47) | [`3989e7e0`](https://github.com/edithatogo/digitalequity/commit/3989e7e07441adf4c98ae8e098d28bcf691a7389) | Native Rust files, including in-source tests | 28,227 | 32.10% |
+| [rac-conformance #197](https://github.com/edithatogo/rac-conformance/pull/197) | [`8dba1c39`](https://github.com/edithatogo/rac-conformance/commit/8dba1c39e10cb725100e802dc74588c304a095be) | Two native Python packages | 1,043 | 82.55% |
+| [rcagent #285](https://github.com/edithatogo/rcagent/pull/285) | [`cdf61824`](https://github.com/edithatogo/rcagent/commit/cdf61824ffb6476a45c622a66e485c857fc134ac) | Six configured Python roots, four-lane database union | 25,585 | 93.75% |
+| [mars #263](https://github.com/edithatogo/mars/pull/263) | [`0fd311ff`](https://github.com/edithatogo/mars/commit/0fd311ff16d7f8a90eb9a5a09abcf850efd17e36) | Native pymars Python line scope | 2,898 | 90.57% |
 
 Each receipt binds actual native test execution, the measured source and retained
 report, a nonempty processed merged upload, and a provider-issued result on the
@@ -121,6 +128,143 @@ or producer-side digest. Qualification binds the actual provider-stored reports
 to native producer/upload logs, source Git blobs and the provider-issued result;
 it does not claim the new isolated-uploader pattern. Separate scheduled Gemini
 triage failures remain open, so this is not an all-workflows-green claim.
+
+Searchright's additional qualification is a read-only verification of its existing
+default branch after #852; this work package did not implement, publish or merge
+that source. The actual [Coverage run 50263819728](https://github.com/edithatogo/searchright/actions/runs/50263819728)
+passed with Rust 1.97.1 and cargo-llvm-cov 0.8.7. Its log contains 89 successful
+result blocks and 969 reported passes, with zero failures and one ignored test;
+these aggregates are not asserted to be a deduplicated test count. All 80
+reported Rust files and 31,023 DA line positions match their exact Git source
+and the processed provider states. Six of the 86 tracked `crates/*/src` Rust
+files are outside this report, and no branch/method or whole-repository coverage
+claim is made. The genuine `codecov/patch` result is successful on this exact SHA.
+
+The native LF/LH summary is **28,617/32,434 (88.23%)** and still uses the existing
+61% admission floor. The provider's unique DA file-line scope is
+**27,803/31,023 (89.62%)**. The configured 83% patch target and open greater-than-90%
+maturity target remain separate. Pinned LLVM derives these two representations
+from different aggregations. An actual pinned compiler fixture and independent
+supplier-source review disprove the earlier blanket LF/LH-equals-DA assumption;
+the original hold and failed validator hypothesis are retained and explicitly
+withdrawn. No report counters were rewritten, and the precise internal cause of
+each application's summary difference is not claimed.
+
+The retained post-upload GitHub artifact exactly matches the provider-received
+LCOV. An original pre-upload digest is unavailable. The existing same-job OIDC
+uploader retains automatic search, file fixes and plugins; its payload also
+contains 52 byte-verified public source sections. No additional provider file or
+line-state contribution is observed, but isolated or minimal upload is not
+claimed. A separate [OmicsDI live-qualification job](https://github.com/edithatogo/searchright/actions/runs/50263819772/job/155029711546)
+failed on a malformed live pagination response. Overall receiving checks are
+therefore not all green, and external-provider, research, clinical and maturity
+acceptance remain open. No new workflow run or optional hardening publication
+was needed to qualify this observed line scope.
+
+Digital Equity's [receiving run 50278175585](https://github.com/edithatogo/digitalequity/actions/runs/50278175585)
+passed 254 native Rust tests with Rust 1.100.1 and cargo-llvm-cov 0.8.7. The
+provider-path configuration repair preserves native source, workflow commands
+and thresholds. Its sole retained LCOV matches the exact artifact and all 38
+reported source blobs: 37 `src/` files plus `build.rs`. In-source tests remain
+included, so **9,062/28,227 (32.10%)** is not a production-only percentage.
+Native LF/LH **9,176/28,759** uses the distinct LLVM summary contract.
+`src/lib.rs` contains unreported module declarations. No branch coverage is
+claimed. The earlier path mismatch remains a retained failed observation; the
+receiving provider paths now match without analysis-side remapping. Its 33
+terminal checks comprise 21 successes and 12 applicable-workflow skips; skipped
+jobs are not test passes. Native source, scientific and clinical acceptance
+remain separate from this exact line-scope receipt.
+
+RAC's [receiving Quality run 50280076501](https://github.com/edithatogo/rac-conformance/actions/runs/50280076501)
+passed the unchanged `make check` with 331 tests. Four separate Linux/macOS,
+Python 3.12/3.13 lanes each repeated those same 331 tests; they are not summed
+as distinct tests. Each Python 3.13 lane retained 28 warnings. The existing
+80% package gates passed at 84.94% and 94.13% native combined coverage.
+Only the Quality producer's databases feed the publication artifact; matrix
+reports are not merged. All four receiving workflows and ten checks succeeded.
+
+The report covers exactly 18 tracked modules in `contracts/tools/src/pic_contracts`
+and `converters/fixtures/src/pic_fixture_converters`. Provider totals preserve
+**861 full hits, 67 partials and 115 misses out of 1,043 lines (82.55%)**.
+The native 928 positive lines include partials. Its **383/458 branch edges**
+are distinct from 229 provider branch positions. The producer validated and
+recorded native database digests; the two-file publication artifact retains
+only the report and receipt. The provider-stored XML matches those artifact
+bytes. A genuine receiving-main `codecov/patch` success does not explain or
+erase the earlier PR head/tested-merge status absence. Other packages,
+policy correctness, releases and scientific acceptance remain outside this scope.
+
+Both additions have independently reviewed exact source/artifact/provider and
+issuer bindings. Their observed isolated OIDC publishers receive one exact
+artifact and use empty network inventories. These observations do not upgrade
+the explicitly retained legacy uploader limits of other receipts.
+
+RCagent's [receiving Quality run 50282909968](https://github.com/edithatogo/rcagent/actions/runs/50282909968)
+passed all four required native lanes. Python 3.11 and 3.15.2 each passed 6,936
+tests; macOS passed 6,915 with 21 platform skips, and Windows passed 6,599 with
+337 skips. These are repeated executions, not summed unique tests. The required
+four-database union passed the unchanged 90% combined gate at 95.35745857929108%.
+All 150 configured source modules are Git-bound; three contain no executable
+lines, so the provider reports 147 nonempty modules. Its 25,585 lines comprise
+23,987 full hits, 707 partials and 891 misses (93.75%). Native positive lines
+are 24,694, and 8,745/9,482 branch edges remain distinct from 4,741 provider
+branch positions. The sole provider-retained XML matches the isolated OIDC
+artifact exactly. Genuine receiving status succeeds; the earlier mixed-report
+failure and unexplained PR status absence remain historical. A dedicated
+Offline AI job remains queued and supplies no scan, so all-repository checks
+remain explicitly non-green. Other languages, clinical/model fitness and
+release acceptance remain outside this measurement.
+
+A separate current activation observation preserves a UI/API discrepancy: the
+owner repository table displays `Deactivated`, while the public repository API
+reports `active=true` and `activated=true`. Its configured branch is `main` with
+no default aggregate totals; GitHub's actual default is `master`. The exact
+receiving-master report/status remains qualified. Neither a disabled toggle nor
+the cause of this display/default mismatch is inferred. Provider default/display
+alignment remains a separate follow-up; no settings were changed.
+
+MARS's [receiving CI run 50286551897](https://github.com/edithatogo/mars/actions/runs/50286551897)
+passed the unchanged Python 3.14 matrix and 90% line floor. Ubuntu and Windows
+each passed 445 tests with three skips and seven xfails; macOS passed 444 with
+four skips and seven xfails. The published Ubuntu report covers all 27 tracked
+`pymars` files: 2,625 hits and 273 misses among 2,898 lines, with no branch
+measurement. Native 90.58% and provider 90.57% display the same exact fraction;
+the macOS native lane separately reported 90.30%. All 37 observed receiving
+checks and 11 workflows succeeded. One exact report, an empty network inventory,
+OIDC and genuine `codecov/patch` success are verified. That status says coverage
+is not affected relative to prior main; it does not supply a new numeric patch
+percentage. The PR's missing provider status, unchanged zero-job Welcome startup
+failure and earlier local AF_UNIX failure remain dated observations. Binding,
+model/scientific and other-language acceptance remain separate.
+
+The first qualified private scope comes entirely from existing completed native
+execution and actual source/report/OIDC/provider evidence. No new private job,
+source publication, account change or paid capacity was needed. Only its
+already-listed registry Codecov object receives coarse state and opaque owner
+receipt/review digests. The [machine readiness record](codecov-rollout-readiness.json)
+keeps the public/private/total counts explicit; detailed private identities,
+revisions, source paths, run URLs, raw inputs and legacy uploader limits remain
+owner-private. This bounded acceptance does not qualify the other 65 executable
+private scopes or remove their source/data, execution and allowance gates.
+
+The previous central evidence increment #563 was received at `1fea75ce` and its
+[actual supported run](https://github.com/edithatogo/repository-standards/actions/runs/50263164504)
+passed 3,338 tests across 263 modules, with 70 skips and no failures, errors,
+crashes or timeouts. That result remains bound to its own tree. This new
+seven-path successor combines Searchright, Digital Equity, RAC, RCagent, MARS
+and the coarse owner-private observation from current main `b1fbd86c`. The prior
+Searchright-only tree `6b9e52b8`, 29-scope tree `17e07b14` and reviewed 32-scope
+tree `77d7b7c6`, their payloads and scoped preflights remain unchanged historical
+preparation. A normal conflict-free merge incorporates received PR #555: all
+thirteen other incoming paths and its seven rows of non-Codecov registry
+fields are preserved. Every reviewed Codecov object remains exact. Open PR #571
+owns two separate offline-security paths and does not overlap this work.
+Only the one existing private row's Codecov object changes, without new private
+identifiers or detailed evidence. This successor passed Python 3.15.3
+changed-path preflight: 17 pin/integrity, four Conductor and four compile/diff
+checks. The seven final status-recorded paths are checked again. Independent
+source review and the actual supported hosted full native suite/required checks
+remain necessary before ordinary central reception.
 
 The following dated implementation checkpoints retain their original observations.
 The receiving record above supersedes their pending source/merge states only for
@@ -497,7 +641,7 @@ credential or permission setting was changed.
 - Reassess source applicability when executable implementations change; the
   formerly unknown recorded snapshot now has a positive, bounded N/A review.
 - Complete actual generation, OIDC/provider processing and exact-commit status
-  evidence for the 131 executable repositories without accepted measured-scope
+  evidence for the 125 executable repositories without accepted measured-scope
   default-branch evidence in this audit. Preserve narrower language/flag limits.
 - Qualify outstanding PR paths separately and continue actual native/provider
   acceptance for the remaining consumers. Preserve the completed receiving

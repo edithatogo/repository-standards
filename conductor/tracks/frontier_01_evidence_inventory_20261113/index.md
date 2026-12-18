@@ -119,16 +119,35 @@ N/A cases and one unresolved native-source applicability case. Existing private
 registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
 
 The [18 December public receiving record](codecov-public-receiving-20261218.json)
-adds 7 exact default-branch qualifications to the dated nineteen-scope
-cohort: **26 recorded public scopes**, with **131 executable repositories**
+adds 12 exact public default-branch qualifications to the dated nineteen-scope
+cohort: **31 recorded public scopes**. One existing owner-private scope is also
+qualified, for **32 total accepted scopes**, with **125 executable repositories**
 still lacking accepted default-branch scope evidence. The receiving commits,
 native runs, retained report/source bindings and provider-issued results are
-listed in the [current readiness view](codecov-rollout-readiness.md).
+listed in the [current readiness view](codecov-rollout-readiness.md). The new
+Searchright receipt verifies existing main `283113b5` without claiming a new
+implementation or merge. Its native LF/LH summaries and provider DA line states
+have distinct denominators; the invalid earlier equality assumption is withdrawn
+with its failed hypothesis retained. Legacy upload limits and the separate OmicsDI
+failure remain explicit. Digital Equity adds a source-bound Rust report after
+its provider-path repair, retaining in-source tests and distinct native summary
+versus DA semantics. RAC adds exactly two Python packages with full/partial/branch
+counts preserved and its prior PR-status absence still unexplained. RCagent adds
+the actual four-database union over six Python roots, retaining full/partial and
+branch semantics plus its queued Offline AI limitation. MARS adds all 27 native
+Python files after actual three-OS receiving tests and isolated OIDC publication;
+its earlier PR and local failures remain historical. The remaining executable
+scope is 60 public and 65 private repositories. The first private acceptance is
+represented only by aggregate counts, opaque owner evidence digests and coarse
+Codecov state in its already-listed row; no private source, revision or run
+details are added to the public receiving collection.
 
 Positive review of one existing private design/configuration snapshot resolves
 the earlier applicability unknown. The current recorded partition is 157
 executable, 36 N/A and zero unknown; the dated 17 December partition remains in
-history. This adds no private source, identifier or coverage-pass claim.
+history. That applicability-only reassessment adds no private source, identifier
+or coverage-pass claim; the separately reviewed private ingestion observation
+above has its own owner-held evidence.
 
 Central #558 was normally merged and its receiving-main suite passed 3,328 tests
 in 262 modules, with 70 skips. The processed Python policy report has 167 files,

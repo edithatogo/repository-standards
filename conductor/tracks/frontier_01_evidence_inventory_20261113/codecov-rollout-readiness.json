@@ -96,7 +96,7 @@
   },
   "closure": {
     "eligible": false,
-    "reason": "131 executable repositories lack accepted measured-scope default-branch evidence in this audit; PR-path and remaining consumer qualifications remain open. Applicability is resolved for the recorded source snapshots only."
+    "reason": "125 executable repositories (60 public and 65 private) lack accepted measured-scope default-branch evidence in this audit. The 32 accepted recorded scopes comprise 31 public and one privately evidenced scope; PR-path, remaining consumer and F01 conditions stay open. Applicability is resolved only for recorded source snapshots."
   },
   "changes_to_billing_credentials_or_permissions": false,
   "public_applicability_review": {
@@ -403,7 +403,7 @@
       "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
     }
   },
-  "candidate_base_commit": "61cf882e19787507a5350e15228b15fe96f42808",
+  "candidate_base_commit": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660",
   "private_applicability_review": {
     "reviewed": 87,
     "executable": 66,
@@ -557,10 +557,10 @@
     "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
     "prior_observed_on": "2026-12-17",
     "prior_qualified_recorded_default_branch_scopes": 19,
-    "additional_qualified_recorded_default_branch_scopes": 7,
-    "qualified_recorded_default_branch_scopes": 26,
+    "additional_qualified_recorded_default_branch_scopes": 12,
+    "qualified_recorded_default_branch_scopes": 31,
     "executable_repositories_in_recorded_estate_scope": 157,
-    "executable_repositories_without_accepted_recorded_scope": 131,
+    "executable_repositories_without_accepted_recorded_scope": 125,
     "new_private_identifiers_published": false,
     "qualified_scopes": [
       {
@@ -604,32 +604,134 @@
         "receiving_main": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
         "provider_status_context": "codecov/patch",
         "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/searchright",
+        "receiving_main": "283113b5cef8a50d51ea027528e5e4eb9c5c2ee1",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/digitalequity",
+        "receiving_main": "3989e7e07441adf4c98ae8e098d28bcf691a7389",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/rac-conformance",
+        "receiving_main": "8dba1c39e10cb725100e802dc74588c304a095be",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/rcagent",
+        "receiving_main": "cdf61824ffb6476a45c622a66e485c857fc134ac",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/mars",
+        "receiving_main": "0fd311ff16d7f8a90eb9a5a09abcf850efd17e36",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
       }
-    ]
+    ],
+    "count_scope": "Qualified-scope totals and list are public-only. The remaining-executable count is the combined public/private estate total in recorded_scope_qualification."
   },
   "current_evidence_reconciliation": {
-    "base": "61cf882e19787507a5350e15228b15fe96f42808",
-    "state": "source_prepared_pending_independent_review_and_own_protected_reception",
-    "scope": "Receiving evidence, one existing private applicability classification and derived views only; previously accepted producer/source scopes remain dated.",
+    "base": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660",
+    "branch": "fix/codecov-receiving-followup-20261218",
+    "state": "local_preflight_passed_pending_independent_review_and_hosted_qualification",
+    "scope": "One coherent seven-path follow-up containing five additional public receiving observations since the prior published central increment, plus one existing owner-private scope represented only by coarse state and digests. Preserve every earlier receipt and unrelated registry/provider/private field.",
     "new_private_identifiers": 0,
-    "pull_request": 563,
-    "earlier_head_qualification": {
-      "head": "e3320472b78ebb84b3471435c490a80366aeb5fd",
-      "tree": "fedd33a94f3e2f2880acaece5f07eba0270bc19e",
-      "tested_merge": "4ae3b0cc85df1b1195e778de7558ec01b8867fe8",
-      "hosted_native_and_protected_checks": "passed",
-      "tests_run": 3328,
-      "modules_passed": 262,
-      "skipped": 70,
-      "failures": 0,
-      "errors": 0,
-      "crashes": 0,
-      "timeouts": 0,
-      "provider_report": "complete_processed_merged_upload",
-      "provider_result": "not_observed_on_head_or_tested_merge",
-      "missing_base": false,
-      "provider_status_absence_reason": "unknown",
-      "scope": "Historical qualification of the earlier evidence-only tree; changed source requires fresh protected checks."
+    "pull_request": null,
+    "path_overlap": {
+      "pull_request": 555,
+      "head": "cc616cea81e20aa0dc364826b1aa6040d43c3ee3",
+      "path": "registry/repositories.json",
+      "disposition": "PR555 is received into the current base. All seven incoming typesetting rows and their maintenance_tier, release_maturity, canonical_status and classification_assessment fields are preserved exactly; this work changes only its independently qualified Codecov objects.",
+      "state": "merged",
+      "received_commit": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660"
+    },
+    "current_open_candidate_count": 1,
+    "main_drift": {
+      "previous_base": "de852e35e0edb04183fb840259d960e0d10e7591",
+      "new_base": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660",
+      "commits": 1,
+      "received_pull_request": 555,
+      "changed_paths": [
+        "conductor/tracks/frontier_04_verification_harness_20261113/index.md",
+        "conductor/tracks/frontier_04_verification_harness_20261113/plan.md",
+        "conductor/tracks/frontier_05_release_supplychain_20261113/index.md",
+        "conductor/tracks/frontier_07_observability_certification_20261113/index.md",
+        "docs/typesetting-acceptance.md",
+        "docs/typesetting-unimelb-latex-assessment.md",
+        "docs/typesetting-unimelb-typst-assessment.md",
+        "registry/repositories.json",
+        "scripts/audit_estate_conformance.py",
+        "scripts/verify_latex_receipt.py",
+        "scripts/verify_typesetting_receipt.py",
+        "tests/test_latex_receipt.py",
+        "tests/test_typesetting_applicability.py",
+        "tests/test_typesetting_receipt.py"
+      ],
+      "owned_path_overlap": [
+        "registry/repositories.json"
+      ],
+      "merge": "Normal conflict-free local merge; all received non-Codecov registry bytes and thirteen other incoming paths preserved.",
+      "all_received_changes_preserved": true,
+      "all_reviewed_Codecov_objects_preserved": true,
+      "prior_local_commit": "8a0ad611450656abc79cd5b04e197be3590cef43",
+      "prior_reviewed_tree": "77d7b7c6ef64a1dff14ca331471b207d519169ae"
+    },
+    "private_registry_projection": {
+      "existing_rows_with_coarse_Codecov_update": 1,
+      "other_private_rows_and_all_non_Codecov_fields_preserved": true,
+      "private_source_revision_path_run_details_published": false
+    },
+    "pending_candidate_acceptance": [
+      "Independent exact-tree seven-path review",
+      "Actual supported hosted full native suite and required checks",
+      "Ordinary central reception and its receiving qualification"
+    ],
+    "full_native_target": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+    "native_gate_note": "Earlier deterministic local socket failures remain retained; no unsupported duplicate full-suite attempt is presented as a pass. The supported hosted full suite must actually pass on this candidate before ordinary merge.",
+    "local_preflight": {
+      "observed_on": "2026-12-18",
+      "python": "3.15.3",
+      "mode": "changed-only",
+      "candidate_source_paths": 7,
+      "result": "passed",
+      "blob_pin_integrity_checks": 17,
+      "Conductor_coherence_checks": 4,
+      "compile_and_diff_checks": 4,
+      "newly_touched_test_modules": "not_applicable",
+      "workflow_hygiene": "not_applicable_no_workflow_changes",
+      "scope": "Exact final status-recorded source bytes receive the same explicit seven-path check again; no full native or hosted result is claimed."
+    },
+    "current_open_candidates": [
+      {
+        "pull_request": 571,
+        "head": "95559d6976ec4a3105e4ed8e9326b2fa3311fb2e",
+        "base": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660",
+        "changed_paths": [
+          "conductor/tracks/offline_ai_security_rollout_20261111/plan.md",
+          "security/offline-ai/.opengrep/archive-local-flows.json"
+        ],
+        "owned_path_overlap": [],
+        "disposition": "Separate open work with no owned-path overlap; its unpublished bytes are not integrated here."
+      }
+    ],
+    "earlier_main_drift": {
+      "previous_base": "33255dc1b4838c110271d2a2def59fd198e0b8e7",
+      "new_base": "de852e35e0edb04183fb840259d960e0d10e7591",
+      "commits": 1,
+      "changed_paths": [
+        "conductor/tracks/offline_ai_security_rollout_20261111/plan.md",
+        "security/offline-ai/.opengrep/archive-local-flows.json"
+      ],
+      "owned_path_overlap": [],
+      "all_new_main_bytes_preserved": true
     }
   },
   "provider_status_recheck_20261218": {
@@ -687,5 +789,266 @@
       "not_applicable": 35,
       "unknown": 1
     }
+  },
+  "prior_evidence_reconciliation_20261218": {
+    "record_as_previously_published": {
+      "base": "61cf882e19787507a5350e15228b15fe96f42808",
+      "state": "source_prepared_pending_independent_review_and_own_protected_reception",
+      "scope": "Receiving evidence, one existing private applicability classification and derived views only; previously accepted producer/source scopes remain dated.",
+      "new_private_identifiers": 0,
+      "pull_request": 563,
+      "earlier_head_qualification": {
+        "head": "e3320472b78ebb84b3471435c490a80366aeb5fd",
+        "tree": "fedd33a94f3e2f2880acaece5f07eba0270bc19e",
+        "tested_merge": "4ae3b0cc85df1b1195e778de7558ec01b8867fe8",
+        "hosted_native_and_protected_checks": "passed",
+        "tests_run": 3328,
+        "modules_passed": 262,
+        "skipped": 70,
+        "failures": 0,
+        "errors": 0,
+        "crashes": 0,
+        "timeouts": 0,
+        "provider_report": "complete_processed_merged_upload",
+        "provider_result": "not_observed_on_head_or_tested_merge",
+        "missing_base": false,
+        "provider_status_absence_reason": "unknown",
+        "scope": "Historical qualification of the earlier evidence-only tree; changed source requires fresh protected checks."
+      }
+    },
+    "subsequent_receiving_qualification": {
+      "pull_request": 563,
+      "head": "7e4460a2607d6970f9bb2bd582297efe6a2f0adb",
+      "receiving_main": "1fea75cea56f0a71a789c62422e32418aff5bcdb",
+      "tree": "24d012743c416ddee62b998f7860aa416d8fc1b6",
+      "run_id": 50263164504,
+      "tests_run": 3338,
+      "modules_passed": 263,
+      "skipped": 70,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "provider_result": "complete_merged_upload_and_genuine_codecov_patch_success",
+      "receipt": "central/receiving-rollup-integrated-hosted/receiving-main/qualification.json",
+      "sha256": "505c6d37341bf058dc21dcdd5c77c3a0fd3c9e0fa5a350fb99c3adbd1c70aa78",
+      "scope": "Previously received evidence tree only; no extra repository count and no qualification of this new source candidate."
+    }
+  },
+  "searchright_read_only_qualification": {
+    "observed_on": "2026-12-18",
+    "receiving_main": "283113b5cef8a50d51ea027528e5e4eb9c5c2ee1",
+    "source_pr_observed_already_merged": 852,
+    "implemented_or_merged_by_this_work_package": false,
+    "native_summary_lines": 32434,
+    "native_summary_hit_lines": 28617,
+    "native_admission_floor_percent": 61,
+    "provider_unique_lines": 31023,
+    "provider_hit_lines": 27803,
+    "provider_percent": 89.62,
+    "reported_files": 80,
+    "tracked_crates_src_rust_files": 86,
+    "counter_contract": "LF/LH are function-summary counts; DA/provider states are the unique file-line union. Equality is not a producer requirement. No counters were rewritten.",
+    "earlier_strict_equality_hypothesis": "Withdrawn after exact pinned compiler/LLVM fixture and independent primary-source review; original hold and failed hypothesis are retained as history.",
+    "application_internal_cause_of_each_difference_established": false,
+    "legacy_upload_limits": [
+      "Same-job publisher",
+      "No original pre-upload digest",
+      "Automatic discovery/file fixes/plugins remain enabled",
+      "52 exact public source collateral sections; no additional provider file/line contribution observed"
+    ],
+    "all_repository_checks_green": false,
+    "separate_failed_check": "OmicsDI live-qualification; live external-provider acceptance remains withheld.",
+    "operator_receipt_sha256": "dcf79c798c29e62b1591f39d9f6a29909e8b21cb66ebdeaf2b3f5b068f757e96",
+    "independent_review_sha256": "34f582cf94f29f8730ccb674f75332378325360568d953dc7a790787e0b57834"
+  },
+  "historical_searchright_only_preparation_20261218": {
+    "base": "1fea75cea56f0a71a789c62422e32418aff5bcdb",
+    "tree": "6b9e52b8bcaf8de11e7612490909872ce12fe8a7",
+    "payload_sha256": "385ad46066aed23a9f23421462bab3fcaa94aef9975a2b98e8db2bd920f5b4d0",
+    "independent_review_sha256": "1af51475321bde06ea4a4706d510ec3179c6699c3f52411c1e10a0da1cb21693",
+    "record_as_prepared": {
+      "base": "1fea75cea56f0a71a789c62422e32418aff5bcdb",
+      "branch": "fix/codecov-next-receiving-20261218",
+      "state": "local_preflight_passed_pending_independent_review_and_fresh_hosted_qualification",
+      "scope": "Add the independently reviewed Searchright current default-branch receipt and derived public views. Preserve all prior receipts, every other registry row and all private applicability/provider state.",
+      "new_private_identifiers": 0,
+      "pull_request": null,
+      "path_overlap": {
+        "pull_request": 555,
+        "head": "98a92f3331e226525a9dda8a6cddccc54c1b5c05",
+        "path": "registry/repositories.json",
+        "disposition": "Existing typesetting work owns distinct rows/fields; those exact current-base bytes are preserved. Refresh main and ownership before publication."
+      },
+      "pending_candidate_acceptance": [
+        "Independent exact-tree source review",
+        "Actual supported hosted full native suite and protected checks",
+        "Ordinary reception and separate receiving-main qualification"
+      ],
+      "local_preflight": {
+        "observed_on": "2026-12-18",
+        "python": "3.15.3",
+        "mode": "changed-only",
+        "candidate_paths": 7,
+        "result": "passed",
+        "scope": "17 pin/integrity, four Conductor and four compile/diff checks. This is not a full native-suite or hosted result."
+      },
+      "rcagent_acceptance": "Pending; no additional scope or count is claimed before its actual receiving proof."
+    },
+    "published": false,
+    "scope": "Preserved local prepared source and its preflight/review only; never an extra estate scope or hosted source qualification."
+  },
+  "additional_receiving_qualification_20261218": {
+    "digitalequity": {
+      "receiving_main": "3989e7e07441adf4c98ae8e098d28bcf691a7389",
+      "implementation_pr": 47,
+      "reported_files": 38,
+      "native_LF": 28759,
+      "native_LH": 9176,
+      "provider_unique_DA_lines": 28227,
+      "provider_hit_lines": 9062,
+      "provider_percent": 32.1,
+      "in_source_tests_included": true,
+      "branch_measurement_claimed": false,
+      "unreported_module_declarations": "src/lib.rs",
+      "receipt": "digitalequity/receiving-main-qualification.json",
+      "sha256": "7a28d3afd8b05676157a1a8f2f9578df342f0feba1d00e188021f46aad54d62b",
+      "independent_review": "digitalequity/receiving-main-independent-review.json",
+      "independent_review_sha256": "ddfe6f8fbe2ff7d8d26516b80861fb54c4c1ac29a7cc9e05ebad45e7791b3b32"
+    },
+    "rac_conformance": {
+      "receiving_main": "8dba1c39e10cb725100e802dc74588c304a095be",
+      "implementation_pr": 197,
+      "reported_files": 18,
+      "provider_lines": 1043,
+      "provider_full_hits": 861,
+      "provider_partials": 67,
+      "provider_misses": 115,
+      "native_positive_lines": 928,
+      "native_covered_branch_edges": 383,
+      "native_branch_edges": 458,
+      "provider_branch_positions": 229,
+      "provider_percent": 82.55,
+      "native_test_count": 331,
+      "matrix_repeats_are_not_distinct_tests": true,
+      "prior_PR_provider_status_absence_preserved": true,
+      "raw_databases_retained_in_publication_artifact": false,
+      "receipt": "rac-conformance/receiving-main-qualification.json",
+      "sha256": "a24ccce8598f6ef841a6f7ffb22e634fd9fab6eabfa372c2b220df32d2cf2a82",
+      "independent_review": "rac-conformance/receiving-main-independent-review.json",
+      "independent_review_sha256": "9e853ab2d991841ddfe57c8d654c9869d017eb28575686be6e5c422f7e5b0bd6"
+    },
+    "whole_repository_or_scientific_acceptance": false,
+    "rcagent": {
+      "receiving_main": "cdf61824ffb6476a45c622a66e485c857fc134ac",
+      "implementation_pr": 285,
+      "reported_files": 147,
+      "provider_lines": 25585,
+      "provider_full_hits": 23987,
+      "provider_partials": 707,
+      "provider_misses": 891,
+      "provider_percent": 93.75,
+      "all_observed_receiving_checks_green": false,
+      "prior_PR_provider_status_absence_preserved": true,
+      "raw_databases_retained_in_publication_artifact": false,
+      "receipt": "rcagent/receiving-master-qualification-20261218.json",
+      "sha256": "58f01e0913cc69078686faf4756ae230e3cee38cef0d897d6e1bf10293d83f24",
+      "independent_review": "rcagent/receiving-master-peer-review-20261218.json",
+      "independent_review_sha256": "32316123a2eea8ba9e565b24331bbf856528963aa99b15ad22284425f1ce8b8f",
+      "tracked_modules": 150,
+      "zero_executable_modules": 3,
+      "native_positive_lines": 24694,
+      "native_covered_branch_edges": 8745,
+      "native_branch_edges": 9482,
+      "provider_branch_positions": 4741,
+      "native_combined_percent": 95.35745857929108,
+      "native_combined_floor_percent": 90,
+      "queued_offline_scan_not_executed": true,
+      "current_provider_activation_observation": {
+        "observed_at": "2026-12-18T11:57:48.351093+00:00",
+        "provider_API_active": true,
+        "provider_API_activated": true,
+        "provider_default_branch": "main",
+        "provider_default_aggregate_totals": null,
+        "GitHub_default_branch": "master",
+        "account_repository_table_display": "Deactivated",
+        "cause": "unverified; display and metadata observation are retained separately",
+        "effect_on_recorded_master_qualification": "None: exact receiving-master native/source/report/OIDC/provider status remains qualified once. API metadata supports active status; the table label is not treated as proof of a disabled toggle.",
+        "follow_up": "Resolve provider default/display alignment separately without changing settings or inferring cause from this snapshot.",
+        "observation": "rcagent/current-provider-activation-observation.json",
+        "observation_sha256": "73a06ed8b54cdf67a184b47d7150cf17dab9c270cc7e38171c4dc0b01e06384f",
+        "settings_changed": false
+      }
+    },
+    "mars": {
+      "receiving_main": "0fd311ff16d7f8a90eb9a5a09abcf850efd17e36",
+      "implementation_pr": 263,
+      "reported_files": 27,
+      "provider_lines": 2898,
+      "provider_full_hits": 2625,
+      "provider_partials": 0,
+      "provider_misses": 273,
+      "provider_percent": 90.57,
+      "all_observed_receiving_checks_green": true,
+      "prior_PR_provider_status_absence_preserved": true,
+      "raw_databases_retained_in_publication_artifact": false,
+      "receipt": "mars/receiving-main-qualification.json",
+      "sha256": "a2eac593934430519fcf0a7f97a2975f52bc0f76c43a0752a99f3db18067a96b",
+      "independent_review": "mars/receiving-main-independent-review.json",
+      "independent_review_sha256": "9dc2d1dd22e2ab36a4b2268835f0ca6a083dc20528e33e120a490c76bcfc20c7",
+      "native_line_floor_percent": 90,
+      "branch_measurement_claimed": false,
+      "prior_PR_Welcome_startup_failure_preserved": true,
+      "native_AF_UNIX_failure_preserved": true,
+      "genuine_patch_result": "Coverage not affected relative to prior main; no invented patch percentage."
+    }
+  },
+  "recorded_scope_qualification": {
+    "observed_on": "2026-12-18",
+    "qualified": {
+      "public": 31,
+      "private": 1,
+      "total": 32
+    },
+    "remaining_executable": {
+      "public": 60,
+      "private": 65,
+      "total": 125
+    },
+    "executable": {
+      "public": 91,
+      "private": 66,
+      "total": 157
+    },
+    "not_applicable": {
+      "public": 15,
+      "private": 21,
+      "total": 36
+    },
+    "unknown": 0,
+    "scope": "Recorded source snapshots and exact accepted revisions; no new full-estate census, automatic later-head acceptance or whole-project fitness claim.",
+    "public_receipts": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+    "private_receipts": "Owner-private evidence; public projection is aggregate/digest-only."
+  },
+  "private_recorded_scope_qualification": {
+    "observed_on": "2026-12-18",
+    "qualified_recorded_default_branch_scopes": 1,
+    "evidence_visibility": "owner_private",
+    "qualification_method": "Read-only existing native, source, retained report, OIDC, provider processing and genuine status evidence.",
+    "owner_receipt_sha256": "3e97c96aa44018082681b3c49d9c5afb33c59d1f283485cb4c297c8e08ea8dbb",
+    "owner_peer_review_sha256": "e0f43976bb0d94a5b65befab5933f74a3a4967be834a9a5b7579b678da4a07f5",
+    "new_execution_started": false,
+    "new_private_identifiers_published": false,
+    "public_projection": "Aggregate qualification and opaque evidence digests only; the already-listed registry row receives coarse Codecov state. Detailed source/revision/run/upload records and legacy uploader limits remain owner-private.",
+    "scope_limit": "Only the privately recorded source/language/default revision is qualified. No later-head, whole-repository, scientific, clinical, release or remaining-private-estate acceptance."
+  },
+  "historical_twenty_nine_scope_preparation_20261218": {
+    "base": "33255dc1b4838c110271d2a2def59fd198e0b8e7",
+    "tree": "17e07b14bf65963d818cc09750306b0d27648458",
+    "payload_sha256": "196c147f94397f9717a7eedb36c61ce8cdab88031bec3dfcdfbea4f99b96727c",
+    "manifest_sha256": "1867a9184e2fb5974026a43391e2826e98d40ebd7f222f191f6550fc3b6175b5",
+    "preflight_log_sha256": "36c076a4d43f97c863281a9549e5f19c196845e34f3a025b7b7df4f015b54492",
+    "published": false,
+    "scope": "Immutable earlier local 29-public-scope preparation and its scoped preflight, preserved outside source; it does not qualify this successor."
   }
 }
