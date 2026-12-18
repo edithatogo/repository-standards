@@ -232,10 +232,35 @@ retained. No unpublished provider handoff is inferred from narrative receipts.
 - [x] Qualify the paper template's recorded receiving main from its six successful
   native/coverage jobs, real Python report, merged OIDC upload and exact-SHA
   provider status; retain the 19-scope historical cohort and add this one to 20.
-- [ ] Validate and independently review the reconciled source; require fresh
-  protected checks for the exact published revision before the normal merge.
-- [ ] Collect the first actual receiving-main report and provider-issued status;
-  retain any unavailable PR comparison as pending until observed separately.
+- [x] Validate and independently review the reconciled source; fresh protected
+  checks passed for head `242ad315a507857502d84b198e61d27af94c01a8` before
+  the ordinary protected squash merge of #558.
+- [x] Collect the actual receiving-main report and provider-issued status for
+  `61cf882e19787507a5350e15228b15fe96f42808`; retain the unavailable initial
+  PR comparison as pending until observed separately.
 
 The absent initial comparison is an integration dependency. Applicable native
 and protected source checks still govern reception; issue #3 and F01 remain open.
+
+## 18 December 2026 — verified receiving evidence reconciliation
+
+The existing issue #3 integrator owns this evidence work package after the
+producer/consumer receiving boundary. The source producer is already received;
+this continuation updates only the recorded public qualifications and derived
+views, preserving all other provider and private registry fields.
+
+- [x] Bind 5 receiving-main receipts to actual native runs, source/artifact
+  checks and processed reports with provider-issued exact-commit results.
+- [x] Preserve the dated nineteen-scope cohort; record 24 qualified public
+  default-branch scopes and 133 executable repositories without accepted
+  recorded default-branch evidence. Preserve each measured language/scope limit.
+- [x] Observe automatic cleanup of the merged consumer/source branches; retain
+  historical PR comparison gaps separately from receiving-main qualification.
+- [ ] Independently review and validate this receiving-evidence reconciliation,
+  then require current protected checks before its normal reception.
+- [ ] Complete remaining eligible-estate native/provider qualification, private
+  execution/enrollment controls and the unresolved applicability classification.
+
+The [public receiving record](codecov-public-receiving-20261218.json) is the
+source for these counts. No later-head, broader-language or F01 completion claim
+is made.

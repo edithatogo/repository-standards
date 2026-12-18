@@ -96,7 +96,7 @@
   },
   "closure": {
     "eligible": false,
-    "reason": "137 executable repositories lack accepted measured-scope default-branch evidence in this audit, one source applicability case is unknown, PR-path qualification and remaining consumer/central receiving-main gates remain open."
+    "reason": "133 executable repositories lack accepted measured-scope default-branch evidence in this audit, one source applicability case is unknown, and PR-path plus remaining consumer qualifications remain open."
   },
   "changes_to_billing_credentials_or_permissions": false,
   "public_applicability_review": {
@@ -146,26 +146,11 @@
     "local_python": "3.15.3",
     "focused_tests_passed": 23,
     "independent_review": "passed_source_blob_binding_and_multiline_statement_corrections",
-    "full_suite": {
-      "status": "failed",
-      "tests_run": 3303,
-      "modules_total": 261,
-      "modules_passed": 257,
-      "modules_failed": 4,
-      "failures": 7,
-      "errors": 1,
-      "skipped": 70,
-      "crashes": 0,
-      "timeouts": 0,
-      "workers": 1,
-      "runtime_seconds": 194.5903,
-      "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
-    },
     "changed_only_preflight": "passed_22_selected_paths_under_Python3.15.3_against_eb9b548fa1f286c3c68d1962dfcd64d78dfedb75",
     "schema_acceptance_tests_passed": 5,
     "conductor_context_check": "passed",
-    "protected_hosted_checks": "passed_recorded_head_53af7de_reconciled_candidate_requires_fresh_checks",
-    "provider_receipt": "processed_exact_tested_merge_no_provider_status_observed",
+    "protected_hosted_checks": "passed_recorded_receiving_main_61cf882e19787507a5350e15228b15fe96f42808",
+    "provider_receipt": "qualified_recorded_receiving_main_python_policy_scope",
     "focused_regression_tests_passed": 48,
     "startup_fork_crash_probe": "passed_with_failure_exit_code_preserved",
     "real_cobertura_probe": "passed_on_temporary_fixture_not_central_coverage",
@@ -349,7 +334,7 @@
     "base_reconciliation_20261218": {
       "prior_head": "53af7de0b58c4a5236253123fdcefde186d61a4f",
       "incoming_main": "eb9b548fa1f286c3c68d1962dfcd64d78dfedb75",
-      "state": "local_merge_prepared_pending_validation_review_and_fresh_hosted_checks",
+      "state": "merged_after_independent_review_and_fresh_protected_checks",
       "registry_rows": 184,
       "current_main_renovate_objects_preserved": true,
       "prior_candidate_codecov_objects_preserved": "all_preserved_except_one_explicit_arxiv_paper_receiving_main_update",
@@ -377,12 +362,48 @@
         "duration_seconds": 272.515,
         "log_sha256": "58b6638ffb1e19857d9ea5e921c962a53a569321f1b1ba29d1f21d0ea734465e",
         "cause": "All three failures arise when this executor denies AF_UNIX socket creation before the expected bind/chmod boundary. An isolated -I standard-library socket creation probe reproduces EPERM without repository code. No tests suppressed or gates relaxed.",
-        "fresh_hosted_full_suite": "required_for_reconciled_candidate"
+        "fresh_hosted_full_suite": "passed_receiving_run_50243865515_without_suppression"
       },
-      "public_receiving_main_update": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json"
+      "public_receiving_main_update": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+      "receiving_main": "61cf882e19787507a5350e15228b15fe96f42808",
+      "published_head": "242ad315a507857502d84b198e61d27af94c01a8"
+    },
+    "receiving_main_qualification_20261218": {
+      "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+      "source_sha": "61cf882e19787507a5350e15228b15fe96f42808",
+      "pull_request": 558,
+      "run_id": 50243865515,
+      "tests_run": 3328,
+      "modules_passed": 262,
+      "skipped": 70,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "provider_status": "codecov/patch success",
+      "provider_files": 167,
+      "provider_lines": 33758,
+      "provider_coverage": 77.77,
+      "source_scope": "Python policy source under scripts/ only",
+      "historical_local_and_PR_gaps": "retained_without_relabeling"
+    },
+    "historical_local_full_suite_20261217": {
+      "status": "failed",
+      "tests_run": 3303,
+      "modules_total": 261,
+      "modules_passed": 257,
+      "modules_failed": 4,
+      "failures": 7,
+      "errors": 1,
+      "skipped": 70,
+      "crashes": 0,
+      "timeouts": 0,
+      "workers": 1,
+      "runtime_seconds": 194.5903,
+      "reason": "Registry added-line CRLF validation was subsequently fixed. Remaining failures reproduce without coverage: Unix socket restrictions and relocated uv Python compiled-prefix lookup in this workspace."
     }
   },
-  "candidate_base_commit": "eb9b548fa1f286c3c68d1962dfcd64d78dfedb75",
+  "candidate_base_commit": "61cf882e19787507a5350e15228b15fe96f42808",
   "private_applicability_review": {
     "reviewed": 87,
     "executable": 66,
@@ -416,65 +437,104 @@
   },
   "oncoreg_implementation": {
     "pull_request": 26,
-    "head": "b6174f1f38fd6b25e8c50984ca51dc29f77b55b5",
-    "tree": "08ad53296ba3b3ecb2833430251f66b4f84064d5",
-    "state": "tool_probe_repaired_pending_hosted",
-    "red_checkpoint": {
-      "head": "3d04a2c137061c06c5b1bb97339b768c302d4e3e",
-      "tree": "aa5deb74f8f04685e203f78b1f311f8961f21c9d",
-      "tested_merge_sha": "cb880880e7b5219d0e4b90e86208a806fe88611e",
-      "source_check_run": 49919951841,
-      "source_check_job": 153855584060,
-      "conclusion": "failure",
-      "expected_red_verified": true,
-      "tests_run": 43,
-      "test_errors": 1,
-      "expected_failure": "ModuleNotFoundError: No module named 'scripts.coverage_report'"
-    },
-    "local_green_candidate": "2e27edea1a1871977e5b4d2c632647c9902e620b",
-    "green_published": true,
-    "pre_transfer_guard": "Installed staged and actual pre-push hooks passed for the exact reviewed candidate; unchanged previously admitted gitlink remains the explicit sole coverage gap.",
-    "post_red_publication_review": "passed_content_history_payload_tree_and_destination",
+    "head": "6f710447ec8d5e7ed8027462cac012550dd4a98c",
+    "tree": "9db58f80e5ac8e1e8b3ac578934fc2bdee1eae9f",
+    "state": "merged_exact_PR_and_receiving_main_scopes_qualified",
     "development_tests": "hosted_only_per_consumer_T25",
-    "pr_provider_receipt": "pending",
-    "receiving_main_provider_receipt": "pending",
-    "initial_green_hosted_failure": {
-      "head": "d46864ad89a5b8fad26b743367c7430a62a57846",
-      "run": 49930207614,
-      "synthetic_job": 153891477769,
-      "synthetic_job_conclusion": "success",
-      "coverage_job": 153903366433,
-      "coverage_job_conclusion": "failure",
-      "failure": "Direct cargo-llvm-cov --version invocation omitted its required llvm-cov subcommand; coverage did not run.",
-      "upload_job_conclusion": "skipped"
+    "pr_provider_receipt": "qualified_exact_head_codecov_app_check_154971668879",
+    "receiving_main_provider_receipt": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+    "historical_checkpoint_20261217": {
+      "pull_request": 26,
+      "head": "b6174f1f38fd6b25e8c50984ca51dc29f77b55b5",
+      "tree": "08ad53296ba3b3ecb2833430251f66b4f84064d5",
+      "state": "tool_probe_repaired_pending_hosted",
+      "red_checkpoint": {
+        "head": "3d04a2c137061c06c5b1bb97339b768c302d4e3e",
+        "tree": "aa5deb74f8f04685e203f78b1f311f8961f21c9d",
+        "tested_merge_sha": "cb880880e7b5219d0e4b90e86208a806fe88611e",
+        "source_check_run": 49919951841,
+        "source_check_job": 153855584060,
+        "conclusion": "failure",
+        "expected_red_verified": true,
+        "tests_run": 43,
+        "test_errors": 1,
+        "expected_failure": "ModuleNotFoundError: No module named 'scripts.coverage_report'"
+      },
+      "local_green_candidate": "2e27edea1a1871977e5b4d2c632647c9902e620b",
+      "green_published": true,
+      "pre_transfer_guard": "Installed staged and actual pre-push hooks passed for the exact reviewed candidate; unchanged previously admitted gitlink remains the explicit sole coverage gap.",
+      "post_red_publication_review": "passed_content_history_payload_tree_and_destination",
+      "development_tests": "hosted_only_per_consumer_T25",
+      "pr_provider_receipt": "pending",
+      "receiving_main_provider_receipt": "pending",
+      "initial_green_hosted_failure": {
+        "head": "d46864ad89a5b8fad26b743367c7430a62a57846",
+        "run": 49930207614,
+        "synthetic_job": 153891477769,
+        "synthetic_job_conclusion": "success",
+        "coverage_job": 153903366433,
+        "coverage_job_conclusion": "failure",
+        "failure": "Direct cargo-llvm-cov --version invocation omitted its required llvm-cov subcommand; coverage did not run.",
+        "upload_job_conclusion": "skipped"
+      },
+      "tool_probe_repair": {
+        "argv": "cargo-llvm-cov llvm-cov --version",
+        "tool_version_and_checksum": "unchanged",
+        "independent_review": "passed_exact_payload_tree_history_destination",
+        "actual_installed_pre_push_hook": "passed_immediately_before_transfer",
+        "native_run": 49937016029,
+        "source_checks_run": 49937016458,
+        "hosted_status": "queued_at_last_observation"
+      }
     },
-    "tool_probe_repair": {
-      "argv": "cargo-llvm-cov llvm-cov --version",
-      "tool_version_and_checksum": "unchanged",
-      "independent_review": "passed_exact_payload_tree_history_destination",
-      "actual_installed_pre_push_hook": "passed_immediately_before_transfer",
-      "native_run": 49937016029,
-      "source_checks_run": 49937016458,
-      "hosted_status": "queued_at_last_observation"
-    }
+    "receiving_main": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+    "receiving_native_run": 50247259833,
+    "source_tests_passed": 73,
+    "native_tests_passed": 28,
+    "scope": "Four authored synthetic Rust source files only",
+    "format": "codecov-regions-v1",
+    "line_semantics": "536 lines:464 fully covered,6 partial,66 missed;470 positive hits. Provider86.56% and representation-derived branches retained without conflation.",
+    "guard_scope": "Installed staged/full/history guards and independent review passed. Unchanged previously admitted Conductor gitlink remains the explicit text-scanner scope gap.",
+    "whole_track_or_scientific_acceptance": false
   },
   "ginsim_implementation": {
     "pull_request": 79,
-    "head": "9e941f183074ddced8989cf552c0a2ab155cffd9",
-    "tree": "766dc8c71299d8a97bbc36ce57641aa150a09487",
-    "base": "5daf18a8e4e99451e67d73b2c8dd2357d1c999ff",
-    "state": "draft_pending_hosted",
-    "files_changed": 2,
-    "scope": "Existing src/**/*.py report from the unchanged full Python 3.12 matrix suite; Python 3.11 remains a native gate.",
+    "head": "f6861c6037177679bc89ce1cc50ca924f6a5b00b",
+    "tree": "eba9929dc093497de9cc936abc8b48f01ee506d8",
+    "base": "6e14688be83a3959a7ce5cb815a8db99c44303c5",
+    "state": "merged_exact_receiving_main_scope_qualified",
+    "files_changed": 3,
+    "scope": "Authored Python src/**/*.py coverage from Python 3.12; full native Python 3.11 through 3.15 matrix preserved.",
     "independent_review": "passed_including_reconciled_base",
     "boundary_probes_passed": 15,
     "quality_gate": "passed",
     "ruff": "passed",
     "local_native_suite": "219 collected; terminated with exit 137 after 19 observed passes; incomplete, not passed",
-    "hosted_ci_run": 49936185788,
-    "hosted_ci": "queued_at_last_observation",
-    "pr_provider_receipt": "pending",
-    "receiving_main_provider_receipt": "pending"
+    "hosted_ci_run": 50242983272,
+    "hosted_ci": "all_six_receiving_jobs_passed",
+    "pr_provider_receipt": "processed_report_observed_initial_provider_status_not_observed",
+    "receiving_main_provider_receipt": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
+    "historical_checkpoint_20261217": {
+      "pull_request": 79,
+      "head": "9e941f183074ddced8989cf552c0a2ab155cffd9",
+      "tree": "766dc8c71299d8a97bbc36ce57641aa150a09487",
+      "base": "5daf18a8e4e99451e67d73b2c8dd2357d1c999ff",
+      "state": "draft_pending_hosted",
+      "files_changed": 2,
+      "scope": "Existing src/**/*.py report from the unchanged full Python 3.12 matrix suite; Python 3.11 remains a native gate.",
+      "independent_review": "passed_including_reconciled_base",
+      "boundary_probes_passed": 15,
+      "quality_gate": "passed",
+      "ruff": "passed",
+      "local_native_suite": "219 collected; terminated with exit 137 after 19 observed passes; incomplete, not passed",
+      "hosted_ci_run": 49936185788,
+      "hosted_ci": "queued_at_last_observation",
+      "pr_provider_receipt": "pending",
+      "receiving_main_provider_receipt": "pending"
+    },
+    "receiving_main": "cf880146df98303701e1c3334645da425ed580c4",
+    "producer_tests_passed": 217,
+    "producer_tests_skipped": 3
   },
   "private_execution_constraint": {
     "source": "Authenticated GitHub billing overview Actions included-usage panel",
@@ -491,14 +551,70 @@
     "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
     "prior_observed_on": "2026-12-17",
     "prior_qualified_recorded_default_branch_scopes": 19,
-    "additional_qualified_recorded_default_branch_scopes": 1,
-    "qualified_recorded_default_branch_scopes": 20,
+    "additional_qualified_recorded_default_branch_scopes": 5,
+    "qualified_recorded_default_branch_scopes": 24,
     "executable_repositories_in_recorded_estate_scope": 157,
-    "executable_repositories_without_accepted_recorded_scope": 137,
+    "executable_repositories_without_accepted_recorded_scope": 133,
     "new_private_identifiers_published": false,
-    "newly_qualified_repository": "edithatogo/arxiv-paper-template",
-    "receiving_main": "439f92abe38c031d992a37acc48fe23908e7f941",
-    "provider_status_context": "codecov/patch",
-    "provider_status_state": "success"
+    "qualified_scopes": [
+      {
+        "repository": "edithatogo/arxiv-paper-template",
+        "receiving_main": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/ginsim",
+        "receiving_main": "cf880146df98303701e1c3334645da425ed580c4",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/arxiv-latex-template",
+        "receiving_main": "2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/repository-standards",
+        "receiving_main": "61cf882e19787507a5350e15228b15fe96f42808",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/oncoreg-nlp",
+        "receiving_main": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      }
+    ]
+  },
+  "current_evidence_reconciliation": {
+    "base": "61cf882e19787507a5350e15228b15fe96f42808",
+    "state": "source_prepared_pending_independent_review_and_own_protected_reception",
+    "scope": "Receiving evidence and derived views only; previously accepted producer/source scopes remain dated.",
+    "new_private_identifiers": 0
+  },
+  "provider_status_recheck_20261218": {
+    "aegisworkbench": {
+      "source_sha": "82e9a69fb82b0ef13c47a9b876f2a2184ae39af2",
+      "provider_report": "complete_merged_upload",
+      "provider_lines": 4043,
+      "provider_coverage": 77.29,
+      "producer_testcases": 405,
+      "producer_skipped": 15,
+      "exact_provider_status_or_check": "not_observed",
+      "qualification": "held_missing_provider_result"
+    },
+    "global-family-justice-data": {
+      "source_sha": "b661af849381e6922f479b290959d305d3832b2a",
+      "provider_report": "complete_merged_upload",
+      "provider_lines": 14406,
+      "provider_coverage": 87.32,
+      "producer_log": "unavailable_HTTP_410",
+      "exact_provider_status_or_check": "not_observed",
+      "qualification": "held_missing_producer_log_and_provider_result"
+    },
+    "acceptance_count_change": 0
   }
 }
