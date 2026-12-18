@@ -113,16 +113,18 @@
     "account_entitlement_observed": true,
     "eligible_repository_visibility_verified": true,
     "installation_selection_inspected": true,
-    "public_receiving_main_qualified_scopes": 20,
+    "public_receiving_main_qualified_scopes": 26,
     "estate_rollout_verified": false,
     "installation_all_repositories_verified": true,
     "applicability_reviewed": 193,
     "executable_repositories": 157,
-    "not_applicable_repositories": 35,
-    "applicability_unknown": 1,
+    "not_applicable_repositories": 36,
+    "applicability_unknown": 0,
     "central_pull_request": 558,
     "oncoreg_pull_request": 26,
     "public_receiving_main_continuation_record": "codecov-public-receiving-20261218.json",
-    "public_receiving_main_count_observed_on": "2026-12-18"
+    "public_receiving_main_count_observed_on": "2026-12-18",
+    "central_receiving_main": "61cf882e19787507a5350e15228b15fe96f42808",
+    "applicability_reassessed_on": "2026-12-18"
   }
 }

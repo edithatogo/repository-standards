@@ -4,13 +4,127 @@ Current work package for [issue #3](https://github.com/edithatogo/repository-sta
 The [machine record](codecov-rollout-readiness.json) is the current scoped
 readiness record; [public evidence](codecov-public-evidence-20261217.json) binds
 source and provider observations to exact revisions. Issue #3 and F01 remain
-in progress. The central candidate is [PR #558](https://github.com/edithatogo/repository-standards/pull/558);
-the synthetic Rust consumer candidate is [OncoReg-NLP #26](https://github.com/edithatogo/oncoreg-nlp/pull/26).
+in progress. Central PR #558 and the source increments shown below have been merged;
+acceptance is limited to the separately verified receiving records below.
 
-The estate, account and consumer observations below retain their 17 December
-capture dates. The 18 December continuation updates central execution, provider
-processing, reconciliation with the newer receiving branch and one newly
-qualified public receiving-main scope.
+The estate and account observations retain their 17 December capture dates.
+This continuation adds exact receiving-main evidence without replacing the
+earlier cohort or changing private execution and enrollment boundaries.
+
+## Verified receiving continuation — 18 December 2026
+
+The [public receiving receipts](codecov-public-receiving-20261218.json) now record
+**26 qualified public default-branch scopes**: the dated nineteen-scope
+cohort plus 7 separately verified receiving commits below. The recorded
+estate still has **131 executable repositories without accepted default-branch
+scope evidence**, with **36 justified N/A cases and zero unresolved applicability
+cases** at the recorded source snapshots.
+These are exact-revision, language-specific receipts; they do not qualify later
+heads or whole repositories automatically.
+
+The earlier private applicability unknown is resolved by positive source review
+of the unchanged snapshot: it contains design specifications and declarative
+configuration without an authored executable implementation. This N/A is limited
+to executable line coverage of that snapshot. It does not establish deployment
+or exempt an external implementation. Native executable source would reopen the
+classification. The 17 December 35-N/A/one-unknown review remains dated below;
+the original tree/file counts are not represented as a fresh estate census.
+No private source, paths or new private identities are published.
+
+| Current source applicability | Executable | N/A | Unknown |
+| --- | ---: | ---: | ---: |
+| Public | 91 | 15 | 0 |
+| Private | 66 | 21 | 0 |
+| Total eligible | 157 | 36 | 0 |
+
+The 60 already-registered eligible private repositories now partition into 41
+executable and 19 N/A; the 27 unenrolled private repositories remain 25 executable
+and two N/A. Enrollment and actual coverage acceptance remain separate.
+
+| Repository / merged PR | Recorded receiving main | Measured scope | Provider lines | Provider coverage |
+| --- | --- | --- | ---: | ---: |
+| [arxiv-paper-template #41](https://github.com/edithatogo/arxiv-paper-template/pull/41) | [`439f92ab`](https://github.com/edithatogo/arxiv-paper-template/commit/439f92abe38c031d992a37acc48fe23908e7f941) | Python preparation tools | 338 | 34.31% |
+| [ginsim #79](https://github.com/edithatogo/ginsim/pull/79) | [`cf880146`](https://github.com/edithatogo/ginsim/commit/cf880146df98303701e1c3334645da425ed580c4) | Python source | 2,270 | 68.98% |
+| [arxiv-latex-template #15](https://github.com/edithatogo/arxiv-latex-template/pull/15) | [`2958b0a9`](https://github.com/edithatogo/arxiv-latex-template/commit/2958b0a9a448b5c511ccbeb79b04a7845ec1ee8d) | Python manuscript and package helpers | 287 | 62.36% |
+| [repository-standards #558](https://github.com/edithatogo/repository-standards/pull/558) | [`61cf882e`](https://github.com/edithatogo/repository-standards/commit/61cf882e19787507a5350e15228b15fe96f42808) | Python policy source | 33,758 | 77.77% |
+| [oncoreg-nlp #26](https://github.com/edithatogo/oncoreg-nlp/pull/26) | [`bcd57059`](https://github.com/edithatogo/oncoreg-nlp/commit/bcd57059396a9f2dfc9e6378591b5bb38fcdc73b) | Authored synthetic Rust source | 536 | 86.56% |
+| [nztaxmicrosim #211](https://github.com/edithatogo/nztaxmicrosim/pull/211) | [`57dc9963`](https://github.com/edithatogo/nztaxmicrosim/commit/57dc996365bbef938151f1e09a230853c81fb31a) | Authored Python source | 1,935 | 95.55% |
+| [legislation #151](https://github.com/edithatogo/legislation/pull/151) | [`5b02bbab`](https://github.com/edithatogo/legislation/commit/5b02bbab5d20dcfb9b705f698ffeef5c5cae4769) | Authored TypeScript source | 1,081 | 50.04% |
+
+Each receipt binds actual native test execution, the measured source and retained
+report, a nonempty processed merged upload, and a provider-issued result on the
+receiving commit. Completed branch cleanup is recorded per receipt; a read-only
+qualification does not claim a new implementation or merge. PR-path qualification
+remains separate: the paper template,
+GINSIM and central first-report PRs retain their observed initial comparison/status
+gaps; the LaTeX template and OncoReg-NLP have exact-head successful provider checks.
+
+Central PR #558 passed its protected source gates and was received through the
+ordinary merge route. Its actual receiving run
+[50243865515](https://github.com/edithatogo/repository-standards/actions/runs/50243865515)
+passed **3,328 tests across 262 modules**, with 70 skips and no failures, errors,
+crashes or timeouts. All 167 Python source files and the provider's file/line
+positions match the retained report. The provider counts **26,255 full hits,
+1,997 partial lines and 5,506 misses** out of 33,758 lines, reporting 77.77%.
+The producer's 28,252 positive-hit lines include the partials; the two measures
+are preserved separately.
+
+The GINSIM and LaTeX uploader repairs separate the empty network-inventory
+directory from the validated artifact directory. This fixes actual provider path
+discarding without changing the coverage report, source validation or native gates.
+GINSIM preserves the newer Python 3.11–3.15 matrix; its measured Python 3.12 run
+passed 217 tests with three skips. Three empty Python package files account for
+the producer/provider file-count difference and contain no executable lines.
+
+The paper template's provider result similarly preserves its 116 fully covered
+and 27 partial lines: 143 positive-hit lines do not mean 143 fully covered lines.
+Its 34.31% figure is a truthful measured scope, not a threshold or completeness
+claim. The LaTeX template's manuscript, privacy and native tests also passed on
+its recorded receiving main.
+
+OncoReg-NLP's actual hosted qualification includes 73 Python checks and 28
+Rust tests, fmt, Clippy and synthetic replay. Strict validation rejected the
+observed inconsistent LCOV totals; the pinned producer's supported region-fraction
+format preserves **464 full hits, six partial lines and 66 misses** across 536
+lines. Its 86.56% provider result does not turn the representation-derived
+"branches" field into independent Rust branch coverage. The reviewed stdin
+harness repair handles only early BrokenPipe and preserves all existing CLI
+assertions. No consumer tests, compiler or formatter ran locally under T25.
+Broader scientific and track acceptance remain separate.
+
+Legislation #151 passed its unchanged native and strict hosted gates, including
+Dependency Review, before ordinary merge and separate receiving-main qualification.
+The report measures 19 TypeScript files. Its provider total of 1,081
+lines is the union of producer DA and branch-line positions; producer DA counters
+and provider full/partial counts remain separate in the receipt. Dependency
+repairs preserve supported parent APIs and the existing audit/review thresholds.
+The owner's draft-publication exception addressed the local IPC restriction;
+it did not waive any receiving check. Rust, deployment, release and legal-data
+qualification remain outside this measured scope.
+
+The receiving native, strict-harness and coverage jobs passed. A separate,
+unchanged push-only performance job failed during k6 installation because its
+apt keyring was rejected; no load test ran. The receipt retains that operational
+failure and explicitly records that the complete receiving check set is not
+green. The owner separately authorized the one-off written PR-approval exception
+for the exact reviewed candidate; no formal GitHub approval is fabricated.
+
+NZTaxMicrosim's additional qualification is a read-only verification of its
+existing receiving main after #211 and the runner prerequisite #198. Actual
+Python 3.9–3.11 jobs, their reports, source bindings, merged OIDC uploads and the
+exact-commit provider result are retained. This continuation neither creates a
+second implementation nor triggers a new run; PR-path and scientific/model
+acceptance remain separate.
+
+The legacy uploader shares its test job and publishes no GitHub report artifact
+or producer-side digest. Qualification binds the actual provider-stored reports
+to native producer/upload logs, source Git blobs and the provider-issued result;
+it does not claim the new isolated-uploader pattern. Separate scheduled Gemini
+triage failures remain open, so this is not an all-workflows-green claim.
+
+The following dated implementation checkpoints retain their original observations.
+The receiving record above supersedes their pending source/merge states only for
+the exact qualified scopes. Issue #3 and F01 remain open.
 
 ## Account, authorization and observed scope
 
@@ -40,7 +154,7 @@ This is complete for the observed credential-visible scope. It does not establis
 that unobservable owned scope is empty or complete the independent F01 attestation,
 conformance or native lifecycle conditions.
 
-## Source applicability reconciliation
+## Historical source applicability reconciliation — 17 December 2026
 
 | Source classification | Public | Private | Total |
 | --- | ---: | ---: | ---: |
@@ -252,7 +366,7 @@ checks remain required; no terminal cancellation of the old run is claimed. See
 [GitHub cancellation troubleshooting](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows)
 and [status functions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions).
 
-## 18 December — verified first report and current-base reconciliation
+## Earlier 18 December checkpoint — first report and current-base reconciliation
 
 All eight workflows for recorded head
 `53af7de0b58c4a5236253123fdcefde186d61a4f` completed successfully, including
@@ -380,12 +494,14 @@ credential or permission setting was changed.
 
 ## Remaining acceptance
 
-- Resolve the one native-source applicability uncertainty.
+- Reassess source applicability when executable implementations change; the
+  formerly unknown recorded snapshot now has a positive, bounded N/A review.
 - Complete actual generation, OIDC/provider processing and exact-commit status
-  evidence for the 137 executable repositories without accepted measured-scope
+  evidence for the 131 executable repositories without accepted measured-scope
   default-branch evidence in this audit. Preserve narrower language/flag limits.
-- Qualify PR paths separately, receive the central and consumer changes through
-  protected merge, then verify their actual receiving-main reports.
+- Qualify outstanding PR paths separately and continue actual native/provider
+  acceptance for the remaining consumers. Preserve the completed receiving
+  records above and do not infer later-head qualification.
 - Apply each private repository's source/data and execution controls and the
   bounded free upload allowance before execution or transfer.
 - Resolve 27 private enrollment gaps and the unavailable historical registry

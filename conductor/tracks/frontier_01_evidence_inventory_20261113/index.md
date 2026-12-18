@@ -118,14 +118,24 @@ The 193-repository source review records 157 executable repositories, 35 justifi
 N/A cases and one unresolved native-source applicability case. Existing private
 registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
 
-The 18 December central continuation records 3,307 passing hosted tests and a
-processed Python policy report for the actual tested merge. The initial base
-report and provider-issued status remain separate integration gates. Reconcile
-the newer main without overwriting either provider's evidence, then require fresh
-protected source checks and verify the receiving-main report.
 The [18 December public receiving record](codecov-public-receiving-20261218.json)
-adds the paper template's exact Python-helper main receipt, bringing the recorded
-qualified scope count to 20 while preserving the dated nineteen-scope cohort.
+adds 7 exact default-branch qualifications to the dated nineteen-scope
+cohort: **26 recorded public scopes**, with **131 executable repositories**
+still lacking accepted default-branch scope evidence. The receiving commits,
+native runs, retained report/source bindings and provider-issued results are
+listed in the [current readiness view](codecov-rollout-readiness.md).
+
+Positive review of one existing private design/configuration snapshot resolves
+the earlier applicability unknown. The current recorded partition is 157
+executable, 36 N/A and zero unknown; the dated 17 December partition remains in
+history. This adds no private source, identifier or coverage-pass claim.
+
+Central #558 was normally merged and its receiving-main suite passed 3,328 tests
+in 262 modules, with 70 skips. The processed Python policy report has 167 files,
+33,758 lines and 77.77% provider coverage; partially covered lines retain their
+separate meaning. Initial PR comparison gaps remain historical unqualified
+paths. No private identity, private execution, broader language scope or whole
+estate acceptance is inferred. F01 and issue #3 remain open.
 
 ## Renovate continuation — 17 December 2026
 
