@@ -539,13 +539,15 @@ def classify_changed_files(
     if mode not in {"changed-only", "full"}:
         raise PreflightError(f"Unsupported mode: {mode!r}")
 
+    root = root.resolve()
     # Callers supply Git paths or the output of normalize_explicit_files.
     normalized = sorted(set(changed_files))
     pins = pinned_paths if pinned_paths is not None else set(collect_all_producer_pins(root))
     modified_pinned_files = sorted(p for p in normalized if p in pins)
 
     check_actions = mode == "full" or any(map(_is_action_path, normalized))
-    actions = [p.relative_to(root).as_posix() for p in action_pin_targets(root)] if check_actions else []
+    action_paths = action_pin_targets(root) if check_actions else []
+    actions = [p.relative_to(root).as_posix() for p in action_paths]
 
     if mode == "full":
         touched_tests = [p for p in CORE_STDLIB_TESTS if (root / p).is_file()]
@@ -567,9 +569,19 @@ def classify_changed_files(
             "modified_pinned_files": modified_pinned_files,
         }
 
-    touched_tests = sorted(
-        p for p in normalized if _TEST_FILE_RE.fullmatch(p) and (root / p).is_file()
-    )
+    # Hygiene reports links as failures. Don't let a later check read through
+    # them (including a linked parent or bytecode cache) even on that failure.
+    linked_actions = any(path.is_symlink() for path in action_paths)
+    compileall_targets = []
+    for rel in normalized:
+        if not rel.endswith(".py") or (linked_actions and _is_action_path(rel)):
+            continue
+        path = root / rel
+        if path.is_symlink() or path.resolve() != path:
+            raise PreflightError(f"Linked Python path: {rel}")
+        if path.is_file():
+            compileall_targets.append(rel)
+    touched_tests = [p for p in compileall_targets if _TEST_FILE_RE.fullmatch(p)]
     touched_workflows = sorted(actions + [
         p
         for p in normalized
@@ -577,9 +589,6 @@ def classify_changed_files(
         and Path(p).suffix in {".yml", ".yaml"}
         and (root / p).is_file()
     ])
-    compileall_targets = sorted(
-        p for p in normalized if p.endswith(".py") and (root / p).is_file()
-    )
 
     blob_pin_triggered = bool(modified_pinned_files) or any(
         p.startswith(BLOB_PIN_TRIGGER_PREFIXES)
@@ -1394,6 +1403,7 @@ def check_compileall_and_diff(
             "-m",
             "compileall",
             "-q",
+            "--",
             *compileall_targets,
         ]
         try:

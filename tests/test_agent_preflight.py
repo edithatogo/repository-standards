@@ -171,6 +171,26 @@ class FileClassificationRoutingTests(unittest.TestCase):
                 )
                 self.assertEqual(preflight.check_workflow_hygiene(self.root, routing).status, "fail")
 
+    def test_changed_action_links_never_reach_compileall(self) -> None:
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        with tempfile.TemporaryDirectory() as outside:
+            target = _write_file(Path(outside), "helper.py", "EXTERNAL_FIXTURE = !\n")
+            rel = ".github/actions/π"
+            folder = self.root / rel
+            folder.mkdir(parents=True)
+            (folder / "helper.py").symlink_to(target)
+            (folder / "linked").symlink_to(target.parent, target_is_directory=True)
+            changed, _ = preflight.discover_changed_files(self.root, base_ref="HEAD")
+            routing = preflight.classify_changed_files(
+                [*changed, f"{rel}/linked/helper.py"], root=self.root, mode="changed-only", pinned_paths=set()
+            )
+            self.assertEqual(routing["compileall_targets"], [])
+            receipt = preflight.run_preflight(self.root, mode="changed-only", base_ref="HEAD")
+            self.assertFalse(receipt["passed"])
+            self.assertNotIn("EXTERNAL_FIXTURE", json.dumps(receipt))
+            self.assertFalse((target.parent / "__pycache__").exists())
+
     def test_action_directory_links_cannot_hide_manifests(self) -> None:
         _write_file(self.root, "tools/example/action.yml", "runs:\n  steps:\n    - uses: actions/checkout@main\n")
         _init_git_repo(self.root)

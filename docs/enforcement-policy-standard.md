@@ -65,6 +65,16 @@ payload; keep GitHub's app restrictions and re-read current protections.
   [#45](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/45)
   fails `Verify template and properties` and `Python validation coverage`.
 
+**Source rollback rehearsal.** At `303df9f`, #45 changed only the Conductor
+gitlink to `6e8f9a8`, while [the lock](https://github.com/edithatogo/unimelb-thesis-template-typst/blob/303df9f166c947702b16cb7bdc889c5e8025a540/tooling/conductor-lock.json)
+still selected `7a5c560`. [The pinned-context step failed](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177684670/job/154742031408).
+Using only public Git tree metadata in an empty local repository, rebuilding
+`.repo-tools` and the root with `git mktree --missing` reproduced the head
+tree. Restoring the locked gitlink reproduced [the parent's tree](https://github.com/edithatogo/unimelb-thesis-template-typst/commit/aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3)
+`d2bd187d5fe36b8042410be8e079a75acf36c87e`. This undoes the update;
+a forward fix needs a qualified lock and gitlink together and fresh checks.
+No consumer code ran or changed. This is not a live ruleset rollback.
+
 **Consumer hold (18 December 2026).** The public Typst repository is classified
 `published`. The proposed branch policy overlaps active ruleset 27266891 and
 conflicts with its bypass actors. Do not stack them. The offline rollback plan
