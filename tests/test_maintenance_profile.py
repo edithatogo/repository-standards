@@ -44,6 +44,31 @@ class ProfileTests(unittest.TestCase):
             path.symlink_to(root / "missing")
             self.assertEqual(mp.drift(root, self.files), [name])
 
+    def test_all_python_jobs_use_the_consumer_runtime_before_any_script(self):
+        import re
+        import yaml
+        checked = set()
+        for name, content in self.files.items():
+            for job, body in yaml.load(content, Loader=yaml.BaseLoader)["jobs"].items():
+                versions = []
+                verified = False
+                for step in body.get("steps", []):
+                    if step.get("uses", "").startswith("actions/setup-python@"):
+                        versions.append(step["with"]["python-version"])
+                        verified = False
+                    script = step.get("run", "")
+                    if not re.search(r"\bpython(?:3)?\b", script):
+                        continue
+                    self.assertEqual(versions, ["3.15.1"], (name, job))
+                    if "sys.version_info[:3] != (3, 15, 1)" in script:
+                        self.assertIn("sys.exit", script)
+                        verified = True
+                    else:
+                        self.assertTrue(verified, (name, job))
+                        checked.add(job)
+        self.assertEqual(checked, {"policy", "intake", "mutation", "evidence",
+                                   "label", "observe-startup", "startup"})
+
     def test_independent_jobs_and_failure_preservation(self):
         import yaml
         class Unique(yaml.BaseLoader):

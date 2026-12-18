@@ -31,11 +31,16 @@ jobs:
           ref: __PIN__
           path: standards
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Verify the generated callers, dependency pin and instructions
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "__REPO__"
-          python3 -I standards/scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --check project
+          python -I standards/scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --check project
           git -C project ls-files --stage | awk '$1 == 160000 {print $4 "@" $2}' | diff -u <(echo '__GITLINK__') -
           test -s project/AGENTS.md
           test -s project/conductor/index.md
@@ -161,7 +166,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Inspect PRs without running PR code
         env:
           GH_TOKEN: ${{ github.token }}
@@ -232,7 +239,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.12.16'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Run reviewed mutation cases in disposable directories
         run: |
           python -m pip install -r project/requirements-contracts.txt
@@ -362,11 +371,16 @@ jobs:
           repository: edithatogo/repository-standards
           ref: __PIN__
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Preserve each reported result including skipped jobs
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}
         run: |
-          python3 -I scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --receipt > "$RUNNER_TEMP/profile.json"
+          python -I scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --receipt > "$RUNNER_TEMP/profile.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

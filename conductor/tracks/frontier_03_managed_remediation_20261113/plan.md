@@ -9,6 +9,12 @@
 - [~] Qualify the central producer, then the pinned Track 15 consumer.
   Check the actual receiving jobs and record outstanding evidence separately.
 
+- [x] Pin the seven direct Python jobs in the two Digital Equity callers to
+  CPython 3.15.1, including the mutation job, and verify the interpreter before
+  the first script. Eleven producer tests and three mutation checks passed locally.
+  Trigger conditions, action references, permissions and writer state are unchanged.
+  Receiving CI and the external reusable workflows retain their separate scopes.
+
 The [profile guide](../../../docs/cumulative-maintenance.md) maps source
 ownership, generation, trigger scopes, evidence and rollback. Local tests
 exercise exact managed bytes, trigger isolation, incomplete receipts, jobless

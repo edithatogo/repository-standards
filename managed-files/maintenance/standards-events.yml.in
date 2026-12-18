@@ -32,6 +32,11 @@ jobs:
           repository: edithatogo/repository-standards
           ref: __PIN__
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Add missing taxonomy labels to the triggering issue only
         env:
           GH_TOKEN: ${{ github.token }}
@@ -39,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$ISSUE" =~ ^[1-9][0-9]*$ ]]
-          python3 -B scripts/issue_label_triage.py --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" --apply \
+          python -B scripts/issue_label_triage.py --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" --apply \
             --json-out "$RUNNER_TEMP/labels.json" --markdown-out "$RUNNER_TEMP/labels.md"
 
   observe-startup:
@@ -61,12 +66,17 @@ jobs:
           repository: edithatogo/repository-standards
           ref: __PIN__
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Observe the exact reviewed workflow and native attempt
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_RUN_ID: ${{ github.event.workflow_run.id }}
           TARGET_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
-        run: python3 -B scripts/maintenance_startup.py
+        run: python -B scripts/maintenance_startup.py
 
   startup:
     if: >-
@@ -88,10 +98,15 @@ jobs:
           repository: edithatogo/repository-standards
           ref: __PIN__
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Revalidate the current workflow and enforce one startup retry
         env:
           GH_TOKEN: ${{ github.token }}
           RETRY_ENABLED: ${{ vars.MAINTENANCE_CI_RETRY_ENABLED }}
           TARGET_RUN_ID: ${{ github.event.workflow_run.id }}
           TARGET_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
-        run: python3 -B scripts/maintenance_startup.py
+        run: python -B scripts/maintenance_startup.py
