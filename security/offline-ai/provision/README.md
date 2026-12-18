@@ -122,6 +122,16 @@ The [glibc catalog](glibc-backports.json) traces the release-branch fixes to the
 source revision named by the APK build recipe and embedded SBOM. The review
 checks the installed library and SBOM bytes on every hosted run.
 
+Wolfi 2.44-r37 lacks the upstream catgets correction for CVE-2026-146837.
+[The isolated build](build-glibc.sh) verifies the source archive from the
+package SBOM, the original file and its [upstream replacement](https://gitlab.com/gnutools/glibc/-/commit/11c1c2a94c5b5c22a028cfc98f4e8974f5305add).
+It builds libc and the matching loader together. Only those two files and
+their provenance manifest cross into the runtime. The original SBOM identifies
+the vendor inputs. The manifest records the local replacements. Compare
+`glibc-inputs.txt` and `glibc-runtime.txt` with an independent rebuild before
+updating the review catalogue. Keep the image private. When adopting a fixed
+vendor package, remove this build and requalify the vendor files together.
+
 The registry listens on loopback only and is removed after the run. To provision
 the eventual runner, execute the preparation/build/qualification command above
 on the approved Linux x64 host using the exact reviewed policy checkout and

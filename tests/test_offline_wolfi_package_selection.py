@@ -29,6 +29,30 @@ class WolfiPackageSelectionTests(unittest.TestCase):
         self.assertIn("cmp /tmp/wolfi-inventory /opt/offline-os/inventory.txt", recipe)
         self.assertIn('sha256sum --check "$provision/wolfi-packages.sha256"', preparation)
 
+    def test_libc_tools_are_pinned_and_excluded_from_the_runtime(self):
+        inventory = (ROOT / "glibc-build-inventory.txt").read_text().splitlines()
+        pins = (ROOT / "glibc-build-packages.sha256").read_text().splitlines()
+        self.assertEqual(len(inventory), 23)
+        self.assertEqual(len(set(inventory)), len(inventory))
+        self.assertEqual(len(pins), len(inventory))
+        for line, package in zip(pins, inventory, strict=True):
+            digest, filename = line.split()
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+            self.assertEqual(filename, f"./{package}.apk")
+        self.assertTrue(set(inventory).isdisjoint((ROOT / "wolfi-inventory.txt").read_text().splitlines()))
+        recipe = (ROOT / "Base.Dockerfile").read_text()
+        self.assertIn("FROM wolfi-os AS runtime-files", recipe)
+        files = [line.split()[2] for line in recipe.splitlines() if line.startswith("COPY --from=glibc-build ")]
+        self.assertEqual(files, ["/work/fixed/libc.so.6", "/work/fixed/ld-linux-x86-64.so.2",
+                                 "/work/glibc-local.sha256"])
+        build = (ROOT / "build-glibc.sh").read_text()
+        self.assertIn("apk --no-network --no-cache --repositories-file /dev/null", build)
+        self.assertIn("cmp actual expected", build)
+        self.assertNotIn("--allow-untrusted", build)
+        self.assertIn("cmp /in/catgets.c source/catgets/catgets.c", build)
+        self.assertIn('sha256sum --check "$provision/glibc-build-packages.sha256"',
+                      (ROOT / "qualify_hosted.sh").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()

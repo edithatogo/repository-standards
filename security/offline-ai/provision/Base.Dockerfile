@@ -24,10 +24,7 @@ RUN --network=none --mount=type=bind,source=git,target=/opt/git-source,readonly 
     && test "$(/git-runtime/usr/local/bin/git --version)" = "git version $GIT_VERSION" \
     && install -D -m 0644 /tmp/git-source/COPYING /git-runtime/usr/local/share/doc/git/COPYING
 
-FROM ${WOLFI_IMAGE} AS runtime-files
-COPY --from=node /usr/local/bin/node /usr/local/bin/node
-COPY --from=node /usr/local/LICENSE /usr/local/share/doc/node/LICENSE
-COPY --from=git-build /git-runtime/usr/local/ /usr/local/
+FROM ${WOLFI_IMAGE} AS wolfi-os
 # apk authenticates the original vendor index and validates each package
 # against it. Pin the complete expected inventory so a newer index cannot
 # silently select an unavailable or unreviewed transitive package.
@@ -43,6 +40,24 @@ RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     && apk --repositories-file /dev/null info -v | LC_ALL=C sort > /tmp/wolfi-inventory \
     && cmp /tmp/wolfi-inventory /opt/offline-os/inventory.txt \
     && rm /tmp/wolfi-inventory \
+    && printf '%s  %s\n' \
+      74bc3e664abbdddea62be0fa64c28ec86c06301336e80622cb729b28da11e87f /usr/lib/libc.so.6 \
+      a71d7f690d14f4e09c246f834b9806e32b8f18b45b1f439135dee7abf7362a2c /usr/lib/ld-linux-x86-64.so.2 | sha256sum -c -
+
+FROM wolfi-os AS glibc-build
+RUN --network=none --mount=type=bind,source=os,target=/in,readonly \
+    /bin/sh /in/build-glibc.sh
+
+FROM wolfi-os AS runtime-files
+COPY --from=glibc-build /work/fixed/libc.so.6 /usr/lib/libc.so.6
+COPY --from=glibc-build /work/fixed/ld-linux-x86-64.so.2 /usr/lib/ld-linux-x86-64.so.2
+COPY --from=glibc-build /work/glibc-local.sha256 /usr/share/doc/glibc-local.sha256
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/LICENSE /usr/local/share/doc/node/LICENSE
+COPY --from=git-build /git-runtime/usr/local/ /usr/local/
+RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
+    test ! -e /usr/bin/gcc && test ! -e /usr/bin/make && test ! -e /work \
+    && /usr/lib/libc.so.6 | grep -F '2.44-r37+35137' \
     && python3.15 -I -B /opt/offline-os/cpython/cpython_backports.py \
       /opt/offline-os/cpython/cpython-backports.json --patches /opt/offline-os/cpython \
     && python3.15 -I -m venv /opt/offline-venv \

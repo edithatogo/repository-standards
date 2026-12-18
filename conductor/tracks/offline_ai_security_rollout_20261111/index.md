@@ -1197,3 +1197,12 @@ wheel checks. The image requires a verified fixed package, an updated
 catalogue and a fresh all-layer review before adoption. Keep the current
 consumer pin until a producer is qualified. Revert the producer and pin
 commits together if this candidate is withdrawn.
+
+### 18 December 2026 · Isolated glibc rebuild
+
+The vendor index still stops at 2.44-r37. The original catgets file matched
+the upstream parent. GNU Sourceware and the GNU GitLab mirror supplied the
+same corrected file. The new build verifies both inputs and runs offline.
+The loader and library must reproduce independently before receipt review.
+The previous catalogue continues to reject the candidate during rehearsal.
+Roll back to the preceding producer pin if the outputs differ.
