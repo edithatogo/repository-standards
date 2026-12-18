@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "source_sha256": "f34c8feee9d57003a93428342d2d52674853e5aa6dc5436ff8e83bd8dc5ada66",
+  "source_sha256": "9bb3cf276902f1a41b01ae678b7dde9f492eb85e47805d0eeaad4a05d53b18af",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "afc88efe67830836517843cf0f140b1809fda271e112b6441a75f1a824621c46",
+  "targets_sha256": "f3f24e3f74355a2f7f26e41f4c745700caf8c374b5bc839a9099ed1632cbe1bc",
   "reviewed": [
     {
       "path": "modules/aegis-forge/forge.py",
@@ -106,36 +106,36 @@
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 164,
+      "start_line": 165,
       "start_col": 9,
-      "end_line": 165,
+      "end_line": 166,
       "end_col": 93,
       "reason": "The explicit local passage benchmark prints only the saved report digest and two aggregate counts for pinned public citations. Per-case IDs, measurements and scores stay in the selected local file."
     },
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 219,
+      "start_line": 220,
       "start_col": 40,
-      "end_line": 219,
+      "end_line": 220,
       "end_col": 115,
       "reason": "Only completed and total query counts go to the local benchmark progress stream."
     },
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 221,
+      "start_line": 222,
       "start_col": 25,
-      "end_line": 222,
+      "end_line": 223,
       "end_col": 113,
       "reason": "An operator-requested pause returns the completed count, local journal path and digest."
     },
     {
       "path": "scripts/benchmark_scifact.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 277,
+      "start_line": 279,
       "start_col": 5,
-      "end_line": 277,
+      "end_line": 279,
       "end_col": 110,
       "reason": "The CLI prints aggregate benchmark scores and timings with the selected local report path and digest. Per-case data stays in the report."
     },
