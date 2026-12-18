@@ -207,3 +207,31 @@ jobs:
           python -I scripts/publish_estate_evidence.py \
             --report "$RUNNER_TEMP/f01-public/estate-evidence.json" \
             --issue-number "$ISSUE_NUMBER"
+
+  maintenance-inventory:
+    if: github.event_name != 'pull_request' && github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Compare public workflow metadata with the canonical source inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -B scripts/maintenance_inventory.py > "$RUNNER_TEMP/maintenance-inventory.json"
+          jq -r '"Public maintenance inventory — \(.review_changes) reference changes, \(.unknown) unknown observations"' \
+            "$RUNNER_TEMP/maintenance-inventory.json" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-inventory.json
+          retention-days: 30
+          if-no-files-found: error

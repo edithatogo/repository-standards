@@ -1,0 +1,218 @@
+"""Public, synthetic cases for cumulative caller generation and evidence."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import maintenance_profile as mp
+
+
+class ProfileTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = "edithatogo/digitalequity"
+        self.pin = "b" * 40
+        self.files = mp.render(self.repo, self.pin)
+
+    def test_unenrolled_target_and_mutable_revision_refused(self):
+        for repo, pin in [("owner/other", self.pin), (self.repo, "main"), (self.repo, self.pin + "\n")]:
+            with self.assertRaises(ValueError):
+                mp.render(repo, pin)
+
+    def test_profile_is_bound_to_public_rust_consumers(self):
+        registry = json.loads((mp.ROOT / "registry/repositories.json").read_bytes())["repositories"]
+        entries = {record["repository"]: record for record in registry}
+        for name, profile in mp.PROFILE["consumers"].items():
+            self.assertEqual(entries[name]["repository_id"], profile["repository_id"])
+            self.assertEqual(entries[name]["visibility"], "public")
+            self.assertEqual(entries[name]["profile"], "rust")
+            self.assertIs(profile["startup_retry_qualified"], False)
+            for workflow in profile["workflows"]:
+                self.assertRegex(workflow["workflow_sha"], r"^[a-f0-9]{40}$")
+
+    def test_exact_managed_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, data in self.files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+            self.assertFalse(mp.drift(root, self.files))
+            path.write_bytes(data + b"\n")
+            self.assertEqual(mp.drift(root, self.files), [name])
+            path.unlink()
+            path.symlink_to(root / "missing")
+            self.assertEqual(mp.drift(root, self.files), [name])
+
+    def test_independent_jobs_and_failure_preservation(self):
+        import yaml
+        class Unique(yaml.BaseLoader):
+            def construct_mapping(self, node, deep=False):
+                result = super().construct_mapping(node, deep)
+                if len(result) != len(node.value):
+                    raise ValueError("duplicate mapping key")
+                return result
+        workflows = [yaml.load(b, Loader=Unique) for b in self.files.values()]
+        for workflow in workflows:
+            self.assertEqual(workflow["permissions"], {"contents": "read"})
+            for job in workflow["jobs"].values():
+                self.assertNotIn("continue-on-error", job)
+                for step in job.get("steps", []):
+                    if "uses" in step:
+                        self.assertRegex(step["uses"], r"@[0-9a-f]{40}$")
+                    if "actions/checkout@" in step.get("uses", ""):
+                        self.assertEqual(step["with"]["persist-credentials"], "false")
+        jobs = workflows[0]["jobs"]
+        self.assertEqual(set(jobs["evidence"]["needs"]), set(jobs) - {"evidence"})
+        self.assertTrue({"coverage", "lock-inventory", "conflicts", "intake", "conductor",
+                         "universal-health", "alint", "mutation", "privacy", "scorecard",
+                         "policy", "codecov", "opengrep", "zizmor", "community"} <= set(jobs))
+        self.assertNotIn("permissions", jobs["coverage"])
+        self.assertEqual(jobs["codecov"]["permissions"]["id-token"], "write")
+        self.assertNotIn("actions/checkout", str(jobs["codecov"]))
+        for output in self.files.values():
+            self.assertNotIn(b"secrets: inherit", output)
+            for line in output.decode().splitlines():
+                if "uses: edithatogo/" in line:
+                    self.assertTrue(line.endswith("@" + self.pin))
+
+    def test_event_jobs_never_run_candidate_source(self):
+        import yaml
+        jobs = yaml.load(self.files[mp.EVENTS], Loader=yaml.BaseLoader)["jobs"]
+        for job in jobs.values():
+            checkouts = [step["with"] for step in job["steps"] if "actions/checkout@" in step.get("uses", "")]
+            self.assertEqual(len(checkouts), 1)
+            self.assertEqual(checkouts[0]["repository"], "edithatogo/repository-standards")
+            self.assertEqual(checkouts[0]["ref"], self.pin)
+            self.assertNotIn("download-artifact", str(job))
+            self.assertIn("refs/heads/main", job["if"])
+            self.assertIn(self.repo, job["if"])
+
+    def test_failed_or_skipped_job_is_never_green_evidence(self):
+        import yaml
+        names = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)["jobs"]["evidence"]["needs"]
+        needs = {name: {"result": "success"} for name in names}
+        needs["intake"]["result"] = "failure"
+        needs["privacy"]["result"] = "skipped"
+        needs["codecov"]["result"] = "skipped"
+        report = mp.receipt(self.repo, self.pin, "a"*40, needs, "schedule", "1", "2")
+        self.assertEqual(report["unexpected_skips"], ["privacy"])
+        self.assertEqual(report["expected_skips"], ["codecov"])
+        self.assertEqual(report["jobs"]["intake"], "failure")
+        self.assertFalse(report["all_passed"])
+        self.assertIn("release", report["external_gates"])
+        for needs in ({}, {"a":{}}, {"a":{"result":"unknown"}}):
+            with self.assertRaises(ValueError):
+                mp.receipt(self.repo, self.pin, "a"*40, needs, "push", "1", "2")
+
+
+class StartupTests(unittest.TestCase):
+    def setUp(self):
+        from datetime import UTC, datetime
+        self.now = datetime(2026, 12, 18, 7, tzinfo=UTC)
+        repo = "edithatogo/digitalequity"
+        profile = mp.PROFILE["consumers"][repo]
+        self.target = profile["workflows"][0]
+        self.head = "c" * 40
+        self.env = {"GITHUB_REPOSITORY": repo, "GITHUB_REPOSITORY_ID": str(profile["repository_id"]),
+                    "GITHUB_EVENT_NAME": "workflow_run", "GITHUB_RUN_ATTEMPT": "1",
+                    "GITHUB_SHA": self.head, "GITHUB_REF": "refs/heads/main",
+                    "TARGET_WORKFLOW_ID": str(self.target["workflow_id"]), "TARGET_RUN_ID": "59"}
+        self.repo = {"id": profile["repository_id"], "full_name": repo, "private": False, "default_branch": "main"}
+        self.run_data = {"id": 59, "head_repository": self.repo, "repository": self.repo,
+                         "head_branch": "main", "head_sha": self.head, "workflow_id": self.target["workflow_id"],
+                         "path": self.target["workflow_path"], "run_attempt": 1, "event": "push",
+                         "updated_at": "2026-12-18T06:59:00Z", "status": "completed", "conclusion": "startup_failure"}
+        self.blob = self.target["workflow_sha"]
+        self.posts = []
+        self.jobs = {"total_count": 0, "jobs": []}
+
+    def get(self, path):
+        from copy import deepcopy
+        prefix = "/repos/" + self.repo["full_name"]
+        self.assertTrue(path.startswith(prefix))
+        return deepcopy({
+            "": self.repo, "/actions/runs/59": self.run_data,
+            "/git/ref/heads/main": {"ref": "refs/heads/main", "object": {"type": "commit", "sha": self.head}},
+            "/contents/" + self.target["workflow_path"] + "?ref=" + self.env["GITHUB_SHA"]:
+                {"type": "file", "sha": self.blob, "path": self.target["workflow_path"]},
+            "/actions/runs/59/attempts/1/jobs?per_page=1": self.jobs,
+        }[path[len(prefix):]])
+
+    def evaluate(self):
+        from maintenance_startup import retry
+
+        def post(path):
+            self.posts.append(path)
+            self.run_data.update(run_attempt=2, status="queued", conclusion=None)
+            raise TimeoutError("lost acknowledgement")
+
+        return retry(self.env, self.get, post, self.now)
+
+    def test_single_request_read_back_after_ambiguous_post(self):
+        self.assertEqual(self.evaluate(), "eligible_observe_only")
+        self.env["RETRY_ENABLED"] = "true"
+        profile = mp.PROFILE["consumers"][self.env["GITHUB_REPOSITORY"]]
+        with patch.dict(profile, {"startup_retry_qualified": False}):
+            self.assertEqual(self.evaluate(), "eligible_observe_only")
+        with patch.dict(profile, {"startup_retry_qualified": True}):
+            self.env["RETRY_ENABLED"] = "false"
+            self.assertEqual(self.evaluate(), "eligible_observe_only")
+            self.assertFalse(self.posts)
+            self.env["RETRY_ENABLED"] = "true"
+            self.assertEqual(self.evaluate(), "retry_observed")
+        self.assertEqual(self.evaluate(), "waiting")
+        self.assertEqual(self.posts, ["/repos/edithatogo/digitalequity/actions/runs/59/rerun"])
+
+    def test_failed_test_pr_other_workflow_stale_attempt_or_private_never_retry(self):
+        self.env["RETRY_ENABLED"] = "true"
+        enrollment = patch.dict(mp.PROFILE["consumers"][self.env["GITHUB_REPOSITORY"]], {"startup_retry_qualified": True})
+        enrollment.start()
+        self.addCleanup(enrollment.stop)
+        for row, field, value in [
+                (self.run_data, "conclusion", "failure"), (self.run_data, "event", "pull_request"),
+                (self.run_data, "event", "schedule"), (self.run_data, "run_attempt", 2),
+                (self.run_data, "head_repository", {"id": 9}), (self.repo, "private", True),
+                (self.env, "TARGET_WORKFLOW_ID", "0"), (self.env, "GITHUB_RUN_ATTEMPT", "2"),
+                (self.env, "GITHUB_REF", "refs/heads/other"), (self.jobs, "total_count", 1)]:
+            with self.subTest(field=field, value=value):
+                saved, row[field] = row[field], value
+                self.assertTrue(self.evaluate().startswith("held"))
+                row[field] = saved
+        self.blob = "e" * 40
+        self.assertEqual(self.evaluate(), "held_unreviewed_workflow")
+        self.head = "a" * 40
+        self.assertEqual(self.evaluate(), "held_stale_main")
+        self.assertFalse(self.posts)
+
+
+class InventoryTests(unittest.TestCase):
+    def test_rotation_covers_public_registry_only(self):
+        from maintenance_inventory import select, SOURCES
+        rows = [{"repository": "edithatogo/r" + str(i), "visibility": "public"} for i in range(47)]
+        rows.append({"repository": "edithatogo/other", "visibility": "private"})
+        selected = set().union(*(select(rows, i) for i in range(1, 4)))
+        self.assertEqual(selected, {entry["repository"] for entry in rows[:-1]})
+        self.assertEqual(select([{"repository": repo, "visibility": "private"} for repo in SOURCES], 1), [])
+
+    def test_incomplete_and_changed_inputs_are_not_clean(self):
+        from maintenance_inventory import observe, SOURCES
+        repo = next(iter(SOURCES))
+        meta = {"private": False, "full_name": repo, "fork": False, "archived": False,
+                "disabled": False, "default_branch": "main"}
+        rows = [{"name": name, "path": ".github/workflows/" + name, "type": "file", "sha": blob}
+                for name, blob in SOURCES[repo].items()]
+
+        def read():
+            values = iter((meta, {"commit": {"sha": "a"*40}}, rows))
+            return observe(lambda path: next(values), repo)
+
+        self.assertEqual(read()["baseline_changes"], [])
+        rows.pop()
+        self.assertEqual(len(read()["baseline_changes"]), 1)
+        rows.extend(rows)
+        self.assertEqual(read()["state"], "unknown")
+        self.assertEqual(len(read()["target_sha256"]), 64)
+        meta["private"] = True
+        self.assertEqual(read()["state"], "out_of_scope")
+        self.assertEqual(observe(lambda path: None, repo)["state"], "unknown")
