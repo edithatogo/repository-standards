@@ -95,3 +95,17 @@ Revert both pins and host runtimes together if the producer is withdrawn.
   `9bb3cf276902f1a41b01ae678b7dde9f492eb85e47805d0eeaad4a05d53b18af`.
   Revert the binding with the consumer pin and evaluation changes if needed.
   The review grants no model promotion or release authority.
+
+### Workbench abstention trial
+
+- [x] Review Workbench `1ba5c614dfa7de9a48a3ff01780f2f7c00f24011`.
+  The optional coverage threshold filters summaries and keeps source
+  references available. The offline benchmark emits aggregate counts.
+  Two Workbench output statements moved three lines, with identical
+  contents and destinations. The other 19 reviewed locations, all rules
+  and reasons and the set of 136 scan targets are unchanged. The previous
+  binding rejected the changed source. Strict OpenGrep matched all 21
+  reviewed locations at normalized source digest
+  `af32d9d7dd076172fa15be5d477d4ec2d7f55e37a88d4f6f8a021193d3ea6d7d`.
+  Revert the binding with the matching consumer pin and changes if needed.
+  The default stays unchanged. No trial promotion or release is approved.
