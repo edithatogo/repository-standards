@@ -521,9 +521,12 @@ def action_pin_targets(root: Path) -> list[Path]:
     targets = []
     while pending:
         for path in pending.pop().iterdir():
-            if path.is_symlink() or path.name in {"action.yml", "action.yaml"}:
+            if path.is_symlink():
                 targets.append(path)
-            elif path.is_dir():
+                continue
+            if path.name in {"action.yml", "action.yaml"}:
+                targets.append(path)
+            if path.is_dir():
                 pending.append(path)
     return sorted(targets)
 
@@ -1396,25 +1399,20 @@ def check_compileall_and_diff(
     compileall_targets = list(routing["compileall_targets"])
     if compileall_targets:
         c0 = time.perf_counter()
-        cmd = [
-            python_executable,
-            "-W",
-            "error",
-            "-m",
-            "compileall",
-            "-q",
-            "--",
-            *compileall_targets,
-        ]
         try:
-            proc = subprocess.run(
-                cmd,
-                cwd=str(root),
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-                check=False,
-            )
+            # Don't read stale bytecode or write through checkout-controlled caches.
+            with tempfile.TemporaryDirectory(prefix="preflight-pyc-") as cache:
+                proc = subprocess.run(
+                    [
+                        python_executable, "-I", "-S", "-X", f"pycache_prefix={cache}",
+                        "-W", "error", "-m", "compileall", "-q", "--", *compileall_targets,
+                    ],
+                    cwd=str(root),
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout_s,
+                    check=False,
+                )
             ok = proc.returncode == 0
             items.append(
                 {

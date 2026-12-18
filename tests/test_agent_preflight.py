@@ -191,6 +191,20 @@ class FileClassificationRoutingTests(unittest.TestCase):
             self.assertNotIn("EXTERNAL_FIXTURE", json.dumps(receipt))
             self.assertFalse((target.parent / "__pycache__").exists())
 
+    def test_compileall_does_not_write_through_linked_caches(self) -> None:
+        _init_git_repo(self.root)
+        _commit_all(self.root)
+        with tempfile.TemporaryDirectory() as outside:
+            for folder in (".github/actions/π/action.yml", "tools/π"):
+                source = _write_file(self.root, f"{folder}/helper.py", "VALUE = 1\n")
+                (source.parent / "__pycache__").symlink_to(outside, target_is_directory=True)
+            receipt = preflight.run_preflight(self.root, mode="changed-only", base_ref="HEAD")
+            self.assertFalse(receipt["passed"])
+            self.assertEqual(list(Path(outside).iterdir()), [])
+            compiled = next(c for c in receipt["checks"] if c["name"] == "compileall_and_diff")
+            self.assertEqual(compiled["items"][0]["targets"], ["tools/π/helper.py"])
+            self.assertEqual(compiled["status"], "pass")
+
     def test_action_directory_links_cannot_hide_manifests(self) -> None:
         _write_file(self.root, "tools/example/action.yml", "runs:\n  steps:\n    - uses: actions/checkout@main\n")
         _init_git_repo(self.root)
