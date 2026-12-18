@@ -19,6 +19,17 @@ class ProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mp.render(repo, pin)
 
+    def test_profile_is_bound_to_public_rust_consumers(self):
+        registry = json.loads((mp.ROOT / "registry/repositories.json").read_bytes())["repositories"]
+        entries = {record["repository"]: record for record in registry}
+        for name, profile in mp.PROFILE["consumers"].items():
+            self.assertEqual(entries[name]["repository_id"], profile["repository_id"])
+            self.assertEqual(entries[name]["visibility"], "public")
+            self.assertEqual(entries[name]["profile"], "rust")
+            self.assertIs(profile["startup_retry_qualified"], False)
+            for workflow in profile["workflows"]:
+                self.assertRegex(workflow["workflow_sha"], r"^[a-f0-9]{40}$")
+
     def test_exact_managed_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
