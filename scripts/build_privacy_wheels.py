@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from zipfile import ZipFile
 
-PYTHON_VERSION = (3, 15, 2)
+PYTHON_VERSION = (3, 15, 3)
 # Presidio 2.2.366 release date; keep generated archive timestamps stable.
 SOURCE_DATE_EPOCH = 1793059200
 PRESIDIO_NOTICE = (
@@ -38,8 +38,8 @@ SOURCES = {
     ),
 }
 PRESIDIO_CHANGES = (
-    ('version = "2.2.366"', 'version = "2.2.366+python315.2"'),
-    ('requires-python = ">=3.11,<3.15"', 'requires-python = "==3.15.2"'),
+    ('version = "2.2.366"', 'version = "2.2.366+python315.3"'),
+    ('requires-python = ">=3.11,<3.15"', 'requires-python = "==3.15.3"'),
 )
 ANALYZER_CHANGES = (
     ('"numpy (>=1.19.0,<2.5.0)"', '"numpy (==2.5.4)"'),
@@ -114,7 +114,7 @@ def build_environment() -> dict[str, str]:
 def build(destination: Path) -> None:
     """Build in a temporary directory using the verified interpreter and toolset."""
     if sys.version_info[:3] != PYTHON_VERSION:
-        raise RuntimeError("The privacy wheel build requires Python 3.15.2")
+        raise RuntimeError("The privacy wheel build requires Python 3.15.3")
     uv = shutil.which("uv")
     if uv is None:
         raise RuntimeError("The privacy wheel build requires uv")
@@ -144,7 +144,7 @@ def build(destination: Path) -> None:
             )
             if name.startswith("presidio_"):
                 prefix = name.removesuffix("-2.2.366")
-                matches = list(destination.glob(f"{prefix}-2.2.366+python315.2-*.whl"))
+                matches = list(destination.glob(f"{prefix}-2.2.366+python315.3-*.whl"))
                 if len(matches) != 1:
                     raise ValueError(f"Unexpected Presidio wheel inventory: {name}")
                 verify_presidio_notice(matches[0])

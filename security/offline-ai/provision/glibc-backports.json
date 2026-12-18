@@ -1,17 +1,20 @@
 {
-  "apk_sha256": "5e7baf27670f73151b621c203a3e2ff1c0839d41dc3df4d70fec7565c412be70",
+  "apk_sha256": "0e2388943470250db66ca96a03200dbc913203d82a8e35e04b699732d6924e9b",
   "files": {
-    "/usr/lib/libc.so.6": "5ff3601b3c2290715c09b6eb51515b2ef5de686282260e7a1de57de5ea3383af",
-    "/var/lib/db/sbom/glibc-2.44-2.44-r32.spdx.json": "d14fbc6b41596c630f7131f06228e00881d2fef69dc4e50483619dc505c0d9cf"
+    "/usr/lib/libc.so.6": "74bc3e664abbdddea62be0fa64c28ec86c06301336e80622cb729b28da11e87f",
+    "/var/lib/db/sbom/glibc-2.44-2.44-r37.spdx.json": "ff763242572714403573daf2f701f849ef115dfc989d1d9637ec334b05888add"
   },
   "findings": {
     "CVE-2026-100290": "fcfb867c58ab5dc402a072fe23534fa3b8ff2616",
-    "CVE-2026-115819": "063fdd4c7e034dfc1a0f14dbf3a9718a502033cf"
+    "CVE-2026-115819": "063fdd4c7e034dfc1a0f14dbf3a9718a502033cf",
+    "CVE-2026-136270": "dbfe61f146a2360cae7c1a02f1b2df7cdb053269",
+    "CVE-2026-145112": "7a7432bf063144d8b581fb62b64bbb13daa12ddd",
+    "CVE-2026-146838": "72f64a83d56c1cf5108b6d991d5750e00570944b"
   },
   "package": "glibc-2.44",
-  "package_version": "2.44-r32",
-  "recipe_sha256": "72f0eecb93383a6f27e4730be24ed840e4918a547f0a00fae8379180d173a8ab",
+  "package_version": "2.44-r37",
+  "recipe_sha256": "405a4783afd853b37d6ef069946ededf1cfea1bd80d4b2cb09318eebda141d8e",
   "source": "https://gitlab.com/gnutools/glibc.git",
-  "source_archive_sha256": "9e704cd0c01e9a6406d7b0e49c95fe17ba8ff267f7d3747710968f63c5c7039b",
-  "source_commit": "a19add984c222ca8da3a788990126a05e358b97f"
+  "source_archive_sha256": "2fa8d90d1faf9b9f27907a076e4fc60190b93a9e001a59be520b131fc16010f7",
+  "source_commit": "130a7a71ac164a3f1027acd4f0448eb77f903423"
 }

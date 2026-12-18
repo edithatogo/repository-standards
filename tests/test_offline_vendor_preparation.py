@@ -37,7 +37,7 @@ class VendorPreparationTests(unittest.TestCase):
     def test_committed_catalog_matches_actual_policy_input_bytes(self):
         catalog = PREP.load_catalog()
         self.assertEqual(catalog["lock_status"], "reviewed")
-        self.assertEqual(catalog["target"]["python"], "3.15.2")
+        self.assertEqual(catalog["target"]["python"], "3.15.3")
         for relative, expected in catalog["policy_inputs"].items():
             with self.subTest(relative=relative):
                 self.assertEqual(PREP.digest(ROOT / relative), expected)
@@ -58,13 +58,13 @@ class VendorPreparationTests(unittest.TestCase):
 
     def test_image_workflows_use_the_reviewed_node_runtime(self):
         review = PREP.read_json(HERE / "dependency-review.json")
-        expected = 'node-version: "' + review["npm"]["node"] + '"'
+        expected = 'node-version: "' + review["npm"]["producer_runtime"]["node"] + '"'
         for name in ("offline-image-qualification.yml", "reusable-ai-sec-pipeline.yml"):
             with self.subTest(workflow=name):
                 self.assertIn(expected, (ROOT / ".github/workflows" / name).read_text())
 
     def test_unqualified_python_patch_is_rejected_before_acquisition(self):
-        for version in ((3, 15, 1), (3, 15, 3)):
+        for version in ((3, 15, 1), (3, 15, 2), (3, 15, 4)):
             with self.subTest(version=version), mock.patch.object(
                     PREP.sys, "version_info", version), mock.patch.object(PREP, "load_catalog") as load:
                 with self.assertRaisesRegex(PREP.PreparationError, "runtime"):
@@ -112,7 +112,7 @@ class VendorPreparationTests(unittest.TestCase):
     def test_unreviewed_catalog_fails_before_using_candidate_files(self):
         (self.root / "sources.json").write_text(json.dumps({
             "schema_version": 1, "lock_status": "candidate_required",
-            "target": {"os": "linux", "architecture": "x86_64", "python": "3.15.2"}}))
+            "target": {"os": "linux", "architecture": "x86_64", "python": "3.15.3"}}))
         with mock.patch.object(PREP, "HERE", self.root):
             with self.assertRaisesRegex(PREP.PreparationError, "lock-readiness"):
                 PREP.load_catalog()
@@ -137,8 +137,8 @@ class VendorPreparationTests(unittest.TestCase):
     def built_wheels_fixture(self):
         directory = self.root / "built-wheels"
         directory.mkdir()
-        names = ("presidio_analyzer-2.2.366+python315.2-py3-none-any.whl",
-                 "presidio_anonymizer-2.2.366+python315.2-py3-none-any.whl",
+        names = ("presidio_analyzer-2.2.366+python315.3-py3-none-any.whl",
+                 "presidio_anonymizer-2.2.366+python315.3-py3-none-any.whl",
                  "pyyaml-6.0.3-py3-none-any.whl")
         for name in names:
             (directory / name).write_bytes(b"synthetic built wheel")
@@ -172,7 +172,7 @@ class VendorPreparationTests(unittest.TestCase):
                 elif kind == "extra-wheel":
                     (built / "unexpected-1-py3-none-any.whl").write_text("synthetic")
                 elif kind == "old-python-patch":
-                    (built / names[0]).rename(built / names[0].replace("python315.2", "python315.1"))
+                    (built / names[0]).rename(built / names[0].replace("python315.3", "python315.1"))
                 elif kind in ("symlink", "hardlink"):
                     target = built.parent / "outside"
                     target.write_bytes(b"synthetic outside bytes")
@@ -263,7 +263,7 @@ class VendorPreparationTests(unittest.TestCase):
         receipt_path = self.root / "preparation.json"
         catalog = {"policy_inputs": {}, "downloads": {}}
         with mock.patch.object(PREP, "HERE", self.root), \
-                mock.patch.object(PREP.sys, "version_info", (3, 15, 2)), \
+                mock.patch.object(PREP.sys, "version_info", (3, 15, 3)), \
                 mock.patch.object(PREP.platform, "system", return_value="Linux"), \
                 mock.patch.object(PREP.platform, "machine", return_value="x86_64"), \
                 mock.patch.object(PREP, "load_catalog", return_value=catalog), \

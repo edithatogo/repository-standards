@@ -113,7 +113,7 @@ def merge_locks(*paths):
 
 
 def write_lock(path, pins):
-    lines = ["# Exact Linux x64 Python 3.15.2 dependency hashes.\n"]
+    lines = ["# Exact Linux x64 Python 3.15.3 dependency hashes.\n"]
     for name, (version, hashes) in sorted(pins.items()):
         lines.append(f"{name}=={version} " + " ".join(
             "--hash=sha256:" + value for value in sorted(hashes)) + "\n")
@@ -155,7 +155,7 @@ def validate_npm_lock(package_path, lock_path, expected_integrity):
 def load_catalog():
     catalog = read_json(HERE / "sources.json")
     if (catalog.get("schema_version") != 1 or catalog.get("target") != {
-            "os": "linux", "architecture": "x86_64", "python": "3.15.2"}):
+            "os": "linux", "architecture": "x86_64", "python": "3.15.3"}):
         raise PreparationError("source-catalog")
     # Only a separate reviewed commit may promote generated candidate locks.
     if catalog.get("lock_status") != "reviewed":
@@ -358,8 +358,8 @@ def stage_privacy_wheels(built_directory, wheels):
     """Copy only the exact built wheels; uv output metadata stays in scratch."""
     if not stat.S_ISDIR(built_directory.lstat().st_mode):
         raise PreparationError("built-wheel-inventory")
-    expected = {"presidio_analyzer": "2.2.366+python315.2",
-                "presidio_anonymizer": "2.2.366+python315.2", "pyyaml": "6.0.3"}
+    expected = {"presidio_analyzer": "2.2.366+python315.3",
+                "presidio_anonymizer": "2.2.366+python315.3", "pyyaml": "6.0.3"}
     built = []
     for path in sorted(built_directory.iterdir()):
         info = path.lstat()
@@ -479,7 +479,7 @@ def finalize(vendor, receipt, catalog):
 
 
 def prepare(destination, receipt_path, *, gitleaks_candidate_evidence_only=False, gitleaks_reviewed_build=False):
-    if (sys.version_info[:3] != (3, 15, 2) or platform.system() != "Linux"
+    if (sys.version_info[:3] != (3, 15, 3) or platform.system() != "Linux"
             or platform.machine() != "x86_64"):
         raise PreparationError("runtime")
     for path in (destination, receipt_path):

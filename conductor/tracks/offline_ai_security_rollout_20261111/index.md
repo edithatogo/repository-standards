@@ -1168,3 +1168,32 @@ The complete offline policy then passed on CallTrack PR #242's synthetic merge
 `a944d368e19a26e2e69b48d738265b685deaef891b59e25000e18acd90d21a90`.
 The local consumer proof is not a GitHub job receipt. Runner registration and
 exact-run GitHub checks remain to be qualified separately.
+
+## Dapane producer candidate, 18 December 2026
+
+[Image run 50239326232](https://github.com/edithatogo/repository-standards/actions/runs/50239326232)
+failed the advisory review at producer `bd1f5ef`. Its retained report has
+16 unreviewed Node matches, four unreviewed glibc matches and three verified
+Python fixes. Preserve that failure. This candidate is blocked.
+
+- The proposed Node 24.24.0 digest targets the fixed release in the report.
+  The native macOS offline npm dry run with scripts disabled selected 595
+  packages. It does not qualify the hosted runtime.
+- Seven package hashes matched both Wolfi and the configured Chainguard
+  repository. The 3.15.3 package matches eight reviewed library files and
+  the original input to the existing SSL patch. The installed runtime and
+  patch results still require the hosted check.
+- The glibc 2.44-r37 SBOM names upstream commit `130a7a71`. The 2.44
+  fixes for CVE-2026-136270, CVE-2026-145112 and CVE-2026-146838 are
+  ancestors. The [upstream correction for CVE-2026-146837](https://gitlab.com/gnutools/glibc/-/commit/11c1c2a94c5b5c22a028cfc98f4e8974f5305add)
+  is absent. The source archive still has the earlier file. The new
+  regression requires rejection even if the other three proofs pass.
+  No advisory was ignored or waived.
+
+Two read-only reviewers checked the package evidence and runtime integration.
+Their findings led to matching installer, wheel, setup and host pins.
+Local Python 3.15.3 ran 184 offline checks and 13 backport and privacy
+wheel checks. The image requires a verified fixed package, an updated
+catalogue and a fresh all-layer review before adoption. Keep the current
+consumer pin until a producer is qualified. Revert the producer and pin
+commits together if this candidate is withdrawn.

@@ -44,7 +44,7 @@ class ModelPreparationTests(unittest.TestCase):
             self.assertEqual(record["scope"], expected)
 
     def test_other_runtime_patches_fail_before_model_acquisition(self):
-        for version in ((3, 15, 1), (3, 15, 3)):
+        for version in ((3, 15, 1), (3, 15, 2), (3, 15, 4)):
             with self.subTest(version=version), patch.object(
                     preparation.sys, "version_info", version), patch.object(preparation, "load_catalog") as load:
                 with self.assertRaisesRegex(ValueError, "Offline model preparation failed"):
@@ -110,7 +110,7 @@ class ModelPreparationTests(unittest.TestCase):
         destination.mkdir()
         marker = destination / "existing"
         marker.write_text("preserved")
-        with patch.object(preparation.sys, "version_info", (3, 15, 2)), \
+        with patch.object(preparation.sys, "version_info", (3, 15, 3)), \
                 patch.object(preparation, "download") as download:
             with self.assertRaises(ValueError):
                 preparation.prepare(destination, receipt)
@@ -139,7 +139,7 @@ class ModelPreparationTests(unittest.TestCase):
             preparation.validate_model_bundle(destination)
 
         destination, receipt = self.root / "model", self.root / "receipt.json"
-        with patch.object(preparation.sys, "version_info", (3, 15, 2)), \
+        with patch.object(preparation.sys, "version_info", (3, 15, 3)), \
                 patch.object(preparation, "download", side_effect=download), \
                 patch.object(preparation, "export_model", side_effect=export), \
                 patch.object(preparation, "version", return_value="synthetic"):
@@ -178,7 +178,7 @@ class ModelPreparationTests(unittest.TestCase):
                     with preparation.preparation_stage(stage):
                         raise ValueError("synthetic-private-export-marker")
 
-                with patch.object(preparation.sys, "version_info", (3, 15, 2)), \
+                with patch.object(preparation.sys, "version_info", (3, 15, 3)), \
                         patch.object(preparation, "download", side_effect=download), \
                         patch.object(preparation, "export_model", side_effect=export):
                     with self.assertRaises(preparation.PreparationFailure) as caught:

@@ -15,7 +15,7 @@ authenticates the vendor's signed index and verifies packages from the mounted
 local repository. The complete installed package inventory must match
 `wolfi-inventory.txt`; every package in that inventory is also requested at its
 exact version, so a newer signed index cannot select different transitive
-packages. A separate virtual environment uses Python 3.15.2 and the verified
+packages. A separate virtual environment uses Python 3.15.3 and the verified
 wheel inventory.
 
 The build verifies the pinned Git release archive and compiles it offline
@@ -37,7 +37,7 @@ the committed approved locks and rejects missing or changed input bytes.
 ## Execute
 
 Use a clean checkout of the exact policy commit on an isolated Linux x64 host
-with Docker, Python 3.15.2, Node 24.22.3, uv 0.13.8 and sufficient
+with Docker, Python 3.15.3, Node 24.24.0, uv 0.13.8 and sufficient
 disk space.
 The local Docker daemon must enforce cgroup v2 memory, process and CPU limits.
 Port 80 on host loopback must be available for the temporary local registry.
@@ -110,11 +110,11 @@ container networking disabled. The job inventories the actual scanner image
 and records its dispositions in `wolfi-image-disposition.json`. The gate fails
 on unresolved, unreviewed or ignored findings. The complete Grype report
 remains in the evidence artifact. The [review catalog](wolfi-image-review.json)
-records the eight findings in the qualification run and scopes the conclusions
+records individual findings from qualification runs and scopes the conclusions
 to the observed package versions.
 
-The [CPython catalog](cpython-backports.json) pins two fixes already present in
-Wolfi's 3.15.2 build and four official standard-library patches. The offline
+The [CPython catalog](cpython-backports.json) pins five fixes already present in
+Wolfi's 3.15.3 build and one upstream SSL patch. The offline
 image build verifies each patch, original file and resulting file by hash.
 The image review checks the packaged executable and fixed files again in the
 exact scanner image. Verified findings remain visible in the Grype evidence.
@@ -158,25 +158,24 @@ The committed locks have `lock_status: reviewed`. Their exact byte hashes and au
 
 Four exact npm overrides address the advisories reported for `@hono/node-server`, `basic-ftp`, `glob` and `minimatch`, while retaining Promptfoo 0.125.1. The committed review records each advisory and fixed version. The final `npm audit --omit=dev` reports zero known advisories; `npm ci --dry-run --ignore-scripts --omit=dev` passes. PyPI reports no advisories for the 18 added Python releases. These observations are time-bound source checks; the real dependency installation and offline scanner qualification still have to pass. In particular, the major glob/minimatch overrides remain subject to the real Promptfoo evaluation gate.
 
-For future updates, the separate candidate workflow uses Python 3.15.2, Node 24.22.1 and uv 0.13.8 to resolve public metadata from fixed Python version inputs and the exact Promptfoo package. Torch and PyYAML are deliberately excluded from candidate resolution: the CPU Torch wheel has a separately verified upstream digest, and PyYAML is built using the existing source-pinned privacy builder. Set `lock_status` to `candidate_required` while updating inputs; `prepare_vendor.py` fails before downloads in that state.
+For future updates, the separate candidate workflow uses Python 3.15.3, Node 24.24.0 and uv 0.13.8 to resolve public metadata from fixed Python version inputs and the exact Promptfoo package. Torch and PyYAML are deliberately excluded from candidate resolution: the CPU Torch wheel has a separately verified upstream digest, and PyYAML is built using the existing source-pinned privacy builder. Set `lock_status` to `candidate_required` while updating inputs; `prepare_vendor.py` fails before downloads in that state.
 
 Each candidate consists of `requirements.extra.lock`, `promptfoo/package.json`, `promptfoo/package-lock.json` and a receipt. It is explicitly unreviewed and cannot qualify an image. Review exact versions, registry origins, hashes, advisories and retained privacy constraints. Commit the reviewed locks and review evidence, update their SHA256 entries in `sources.json.policy_inputs`, and restore `lock_status: reviewed` in that separate reviewed commit. Automated source review is supported; no second-maintainer approval is introduced.
 
 The workflow uploads the candidate as an ordinary artifact. It also emits only the three fixed public lock paths in ordered `OFFLINE_LOCK_CHUNK` JSON records, followed by `OFFLINE_LOCK_RECEIPT`. Reconstruct each path by index, require exactly the reported number of chunks, and verify both SHA256 and Git blob SHA before creating a Git object. These public metadata records permit recovery if the development workspace is unavailable. Do not promote a partial or hash-mismatched candidate.
 
-## Python 3.15.2 patch review
+## Python 3.15.3 producer candidate
 
-The offline preparation and runtime now require exactly Python 3.15.2. The
-committed Python and npm lock bytes, original resolver inputs and
-`dependency-review.json` retain their original Python 3.15.1 observations.
-Those observations are historical evidence; this patch does not relabel them as
-3.15.2 execution results or resolve new dependency versions.
+The Wolfi runtime and its preparation helpers require Python 3.15.3. Earlier
+dependency reviews retain the versions on which they ran. The additional
+Node check covers an offline lockfile dry run on macOS. Hosted execution
+and full image review remain required before adoption.
 
-The shared privacy wheel builder requires Python 3.15.2 and verifies the actual
+The shared privacy wheel builder requires Python 3.15.3 and verifies the actual
 interpreter before rebuilding the same checksum-pinned sources. Offline
 preparation invokes it with an isolated environment created from that interpreter.
-Both Presidio wheels use the distinct local version `2.2.366+python315.2` and
-`Requires-Python: ==3.15.2`; their scanner code and pinned dependency adjustments
+Both Presidio wheels use the distinct local version `2.2.366+python315.3` and
+`Requires-Python: ==3.15.3`; their scanner code and pinned dependency adjustments
 are unchanged. The upstream MIT notice is verified in each built wheel. PyYAML
 is rebuilt under the selected interpreter. The source catalog binds the builder,
 notice and lock bytes, and the new vendor lock and manifest record the resulting

@@ -29,7 +29,7 @@
       "package": "python-3.15",
       "severity": "Medium",
       "source": "https://mail.python.org/archives/list/security-announce@python.org/thread/LVAGFOFG26QVXEM6VXXPRMMOZBHM4CVB/",
-      "version": "3.15.2_git20261204-r0"
+      "version": "3.15.3_git20261211-r0"
     },
     "CVE-2026-115791": {
       "assessment": "The scanner invokes no CPython archive extraction CLI on repository content. The fix appears in the next 3.15 changelog and is not verified in this package.",
@@ -55,13 +55,37 @@
       "source": "https://mail.python.org/archives/list/security-announce@python.org/thread/Y6IKNZ2VZUS2L6CLQICSFUEMCLT7OLTY/",
       "version": "3.15.2_git20261113-r0"
     },
+    "CVE-2026-136270": {
+      "assessment": "The release branch includes dbfe61f146a2360cae7c1a02f1b2df7cdb053269. Require the reviewed libc and package SBOM digests from the running image.",
+      "disposition": "vendor_backport_unverified",
+      "package": "glibc-2.44",
+      "severity": "High",
+      "source": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0033;hb=HEAD",
+      "version": "2.44-r37"
+    },
+    "CVE-2026-145112": {
+      "assessment": "The release branch includes 7a7432bf063144d8b581fb62b64bbb13daa12ddd. Require the reviewed libc and package SBOM digests from the running image.",
+      "disposition": "vendor_backport_unverified",
+      "package": "glibc-2.44",
+      "severity": "Low",
+      "source": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0034;hb=HEAD",
+      "version": "2.44-r37"
+    },
+    "CVE-2026-146838": {
+      "assessment": "The release branch includes 72f64a83d56c1cf5108b6d991d5750e00570944b. Require the reviewed libc and package SBOM digests from the running image.",
+      "disposition": "vendor_backport_unverified",
+      "package": "glibc-2.44",
+      "severity": "High",
+      "source": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD",
+      "version": "2.44-r37"
+    },
     "CVE-2026-16052": {
       "assessment": "Requires verification of the exact installed bytes against the pinned CPython backport catalog.",
       "disposition": "replacement_pending",
       "package": "python-3.15",
       "severity": "Low",
       "source": "https://mail.python.org/archives/list/security-announce@python.org/thread/IZL4QUFV7PKGT2JYSU2DCBMLTWYJDGKZ/",
-      "version": "3.15.2_git20261204-r0"
+      "version": "3.15.3_git20261211-r0"
     },
     "CVE-2026-19552": {
       "assessment": "Requires verification of the exact installed bytes against the pinned CPython backport catalog.",
@@ -69,7 +93,7 @@
       "package": "python-3.15",
       "severity": "Negligible",
       "source": "https://mail.python.org/archives/list/security-announce@python.org/thread/SXBD6BGHDBTGM4KSUMQEWYIQ5RO4BQ76/",
-      "version": "3.15.2_git20261204-r0"
+      "version": "3.15.3_git20261211-r0"
     }
   },
   "kind": "offline-wolfi-advisory-review",

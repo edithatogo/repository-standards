@@ -5,7 +5,7 @@
   "target": {
     "os": "linux",
     "architecture": "x86_64",
-    "python": "3.15.2"
+    "python": "3.15.3"
   },
   "downloads": {
     "gitleaks": {
@@ -54,14 +54,14 @@
     }
   },
   "policy_inputs": {
-    "privacy/requirements.lock": "ef97c7145cabfe4fc1c9b170e885fd4aab58adc6648e0ca5b40ca5e6523f8cd1",
-    "privacy/build-requirements.lock": "ce050323fbcce580de7c1bf25e4ac88833aaec79789cbeeb8460ee037d523cef",
-    "scripts/build_privacy_wheels.py": "150e7a72bbcd00215a0b26e5a5fa5020f467e72e98b0819fa836b4401426987c",
+    "privacy/requirements.lock": "407fd0066d4f132e902c6cb5a5c8934011691f7d52c967fa0ead1c1f5ed8f3a6",
+    "privacy/build-requirements.lock": "68f0aeebaaa0d5c87a673a43147d3836b675ba38f066cd58bcff3a4c2aa57805",
+    "scripts/build_privacy_wheels.py": "2b3e9963dd6af98097ea055960b7a2fe3530492d5f55d3243f3d92f47a45027f",
     "scripts/install_gitleaks.py": "5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711",
     "security/offline-ai/provision/promptfoo/package.json": "5aab7ef381f9eea9a1fefe6c19def0f7ea4a09da58778170c633297099626b71",
     "security/offline-ai/provision/requirements.extra.lock": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
     "security/offline-ai/provision/promptfoo/package-lock.json": "68d0c295e4acadf86eb197a306267767d43266498ff1142d38be7b8d02c5aad6",
-    "security/offline-ai/provision/dependency-review.json": "fe5eca1d3a51ee3e91c4e0dcbdbc4ffe2ec74f7655bbf060a77ca3cb8063b4a1",
+    "security/offline-ai/provision/dependency-review.json": "13616dffb62308b6c040de39d31eb2247efc9bc570505cf6928c2a78298ca9e8",
     "privacy/licenses/presidio-MIT.txt": "f3e86ee59a49bcfb0d9a9547484d55224ea7b2d04f95b1947b4d18d17f6de535"
   },
   "qualification": {

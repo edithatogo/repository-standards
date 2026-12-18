@@ -10,11 +10,11 @@ class WolfiPackageSelectionTests(unittest.TestCase):
     def test_inventory_uses_the_reviewed_fixed_wolfi_packages(self):
         inventory = set((ROOT / "wolfi-inventory.txt").read_text().splitlines())
         self.assertTrue({
-            "glibc-2.44-2.44-r32",
+            "glibc-2.44-2.44-r37",
             "libexpat1-2.11.0-r0",
             "openssl-4.0-libcrypto-4.0.4-r0",
             "openssl-4.0-libssl-4.0.4-r0",
-            "python-3.15-3.15.2_git20261204-r0",
+            "python-3.15-3.15.3_git20261211-r0",
         } <= inventory)
 
     def test_install_pins_every_package_and_authenticates_vendor_index(self):

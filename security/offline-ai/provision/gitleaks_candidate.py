@@ -377,7 +377,7 @@ def candidate(destination, *, local_binary=None):
         (destination / "candidate-receipt.json").write_bytes(json_bytes(receipt))
     save()
     try:
-        require(sys.version_info[:3] == (3, 15, 2), "preflight")
+        require(sys.version_info[:3] == (3, 15, 3), "preflight")
         receipt["last_stage"] = "inputs"
         catalog, catalog_hash = load_catalog()
         receipt["catalog_sha256"] = catalog_hash

@@ -50,7 +50,7 @@ def apply_backports(catalog: dict, assets: Path, stdlib: Path) -> None:
 
 
 def verify(catalog: dict, stdlib: Path) -> list[str]:
-    if sys.version_info[:3] != (3, 15, 2) or not sys._git[-1] or not catalog["source_commit"].startswith(sys._git[-1]):
+    if sys.version_info[:3] != (3, 15, 3) or not sys._git[-1] or not catalog["source_commit"].startswith(sys._git[-1]):
         raise ValueError("CPython executable differs from the reviewed build")
     # The archive CLI fix also changes the native interpreter. Confirm that
     # the packaged executable exposes the attribute introduced by that fix.

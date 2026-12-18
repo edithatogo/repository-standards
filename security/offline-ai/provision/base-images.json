@@ -8,8 +8,8 @@
     "expected_version": "3.15.2"
   },
   "node": {
-    "reference": "docker.io/library/node@sha256:0e2646ab57e77b7a384a0cb59b6815b182c77e1f9c3ba36bd8435bd9c4e6680e",
-    "source": "https://hub.docker.com/v2/repositories/library/node/tags/24-bookworm-slim",
+    "reference": "docker.io/library/node@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8",
+    "source": "https://hub.docker.com/v2/repositories/library/node/tags/24.24.0-bookworm-slim",
     "expected_major": 24
   },
   "registry": {
@@ -25,6 +25,6 @@
     "signed_index": "cgr.dev/chainguard/wolfi-base@sha256:71f52fd289650f1d021d60ba11235550b1b5ce124f3797bd254ca70c4cef39f9",
     "signer": "https://github.com/chainguard-images/images/.github/workflows/release.yaml@refs/heads/main",
     "source": "https://images.chainguard.dev/directory/image/wolfi-base/provenance",
-    "expected_version": "3.15.2"
+    "expected_version": "3.15.3"
   }
 }

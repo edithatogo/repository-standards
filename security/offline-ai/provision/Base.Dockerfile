@@ -46,9 +46,9 @@ RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     && python3.15 -I -B /opt/offline-os/cpython/cpython_backports.py \
       /opt/offline-os/cpython/cpython-backports.json --patches /opt/offline-os/cpython \
     && python3.15 -I -m venv /opt/offline-venv \
-    && /opt/offline-venv/bin/python -I -c 'import ssl, sys, zlib; assert sys.version_info[:3] == (3, 15, 2)' \
+    && /opt/offline-venv/bin/python -I -c 'import ssl, sys, zlib; assert sys.version_info[:3] == (3, 15, 3)' \
     && /opt/offline-venv/bin/python -I -m pip --version \
-    && node -e 'if (Number(process.versions.node.split(".")[0]) !== 24) process.exit(2)' \
+    && node -e 'if (process.versions.node !== "24.24.0") process.exit(2)' \
     && git --version \
     && test ! -e "$(git --exec-path)/git-remote-http" \
     && test ! -e "$(git --exec-path)/git-remote-https" \

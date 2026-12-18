@@ -176,6 +176,12 @@
   },
   "npm": {
     "node": "24.22.3",
+    "producer_runtime": {
+      "node": "24.24.0",
+      "npm": "11.21.3",
+      "checked": "2026-12-18",
+      "scope": "macOS arm64, unchanged lock, offline npm ci dry run with install scripts disabled and dev dependencies omitted. The earlier audit retains its original runtime."
+    },
     "npm": "11.19.1",
     "root_promptfoo": "0.125.1",
     "locked_package_entries": 662,

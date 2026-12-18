@@ -86,6 +86,24 @@ class WolfiReviewTests(unittest.TestCase):
         self.write_scan([match])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "blocked")
 
+    def test_glibc_requires_the_exact_backport_and_keeps_unresolved_matches(self):
+        catalog = json.loads(REVIEW.GLIBC.read_bytes())
+        proof = {"glibc-2.44": catalog}
+        matched = [
+            {"vulnerability": {"id": "CVE-2026-" + suffix, "severity": severity},
+             "artifact": {"name": "glibc-2.44", "version": "2.44-r37"}}
+            for suffix, severity in (("136270", "High"), ("145112", "Low"),
+                                     ("146838", "High"), ("146837", "High"))
+        ]
+        self.write_scan(matched)
+        review = REVIEW.review_image(IMAGE, self.evidence, backports=proof)
+        self.assertEqual(review["status"], "blocked")
+        self.assertEqual([item["disposition"] for item in review["findings"]],
+                         ["verified_backport"] * 3 + ["unreviewed"])
+        self.write_scan(matched[:3])
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "passed")
+
     def test_changed_report_or_image_is_rejected(self):
         self.write_scan([])
         with self.assertRaises(ValueError):
