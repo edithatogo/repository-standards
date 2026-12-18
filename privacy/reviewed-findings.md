@@ -245,3 +245,17 @@ The [source-role review](searchright-reviewed-findings.md) records the immutable
 occurrences, actual scanner reconstruction and receiving boundary. All 293
 prior records remain unchanged. Every identity coordinate remains required;
 staged matches and unreviewed neighbors continue to block.
+
+## Rare-venomics native verification receipt — 18 December 2026
+
+One exact historical occurrence records a public Git commit identifier in the
+native verification receipt. Independent reconstruction of the complete signed
+commit object reproduced its identifier; actual Gitleaks scans established the
+introducing commit, path, rule, line and matched-value digest. See
+[the source review and regression boundary](rare-venomics-native-review.md).
+
+All 297 prior entries remain exact. The 298-entry registry occupies 228,807 bytes
+within the unchanged 224 KiB bound. Temporary merge occurrences, current staged
+content and additional findings receive no admission. Protected central
+publication and the consumer's separately reviewed pin and receiving scan remain
+required.

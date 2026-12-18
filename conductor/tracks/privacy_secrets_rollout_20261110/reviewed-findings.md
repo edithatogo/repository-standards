@@ -474,3 +474,28 @@ receiving-main verification must precede consumer adoption. The SearchRight inte
 separate immutable action-pin update, its repository-local exact Gitleaks
 fingerprints and a complete full-history/current-text receiving replay.
 Advisory instances and the existing binary coverage gap remain visible.
+
+## Rare-venomics native-receipt provenance — 18 December 2026
+
+The bounded `fix/rare-venomics-native-review-20261218` candidate follows receipt
+of the independently reviewed SearchRight exact-finding increment in PR #557.
+The integrator owns the one new secret-registry identity, its registry note,
+`privacy/rare-venomics-native-review.md`, the dedicated regression module, and
+this coordinating note. Other pending work retains its existing ownership.
+
+The [source review](../../../privacy/rare-venomics-native-review.md) identifies
+one public commit-provenance field in the immutable rare-venomics native receipt.
+Actual scans establish the stable introducing occurrence and a separate
+temporary merge occurrence; only the stable occurrence is admitted. Independent
+signed-object reconstruction establishes the value's provenance role.
+
+The test-first run fails solely on the absent production identity after an
+invalid all-zero mismatch fixture was corrected to a valid different identifier.
+The original failed attempt is retained outside source. Native behavioral
+controls cover every identity coordinate, staged scans, a different merge,
+retained historical detection, and an additional unreviewed neighboring pattern.
+
+All 297 prior entries and the 224 KiB bound remain unchanged. Full policy and
+actual scanner qualification, protected central publication, then the consumer's
+explicit pin adoption and receiving scan remain required. The wider rollout and
+the consumer's scientific milestones remain open.
