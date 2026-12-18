@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-18",
   "dependencies": [],
   "implementation_complete": false,
   "hosted_canary_verified": false,
@@ -113,7 +113,7 @@
     "account_entitlement_observed": true,
     "eligible_repository_visibility_verified": true,
     "installation_selection_inspected": true,
-    "public_receiving_main_qualified_scopes": 19,
+    "public_receiving_main_qualified_scopes": 20,
     "estate_rollout_verified": false,
     "installation_all_repositories_verified": true,
     "applicability_reviewed": 193,
@@ -121,6 +121,8 @@
     "not_applicable_repositories": 35,
     "applicability_unknown": 1,
     "central_pull_request": 558,
-    "oncoreg_pull_request": 26
+    "oncoreg_pull_request": 26,
+    "public_receiving_main_continuation_record": "codecov-public-receiving-20261218.json",
+    "public_receiving_main_count_observed_on": "2026-12-18"
   }
 }

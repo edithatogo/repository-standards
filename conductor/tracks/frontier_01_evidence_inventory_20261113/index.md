@@ -2,7 +2,7 @@
 
 Status: **283-repository credential-visible inventory verified; conformance,
 independent attestation verification and lifecycle acceptance remain open**.
-Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
+Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-18.
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -14,6 +14,7 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-17.
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
 - [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
 - [Current scope and commissioning follow-through — 17 December 2026](scope-readiness-20261217.md)
+- [Renovate scope, ordered-retirement holds and consumer candidates — 17 December 2026](renovate-rollout-20261217.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
@@ -112,7 +113,20 @@ artifact attestation verification, `lifecycle_lineage_native_canary_verified`
 older unresolved account-entitlement and repository-visibility observations for
 issue #3. All 193 eligible repositories are visible in the authenticated account;
 the GitHub App already selects all current and future repositories. Complete
-executable-scope rollout, private execution and full acceptance remain open. Nineteen measured default-branch scopes have qualified ingestion receipts.
+executable-scope rollout, private execution and full acceptance remain open. At that dated observation, nineteen measured default-branch scopes have qualified ingestion receipts.
 The 193-repository source review records 157 executable repositories, 35 justified
 N/A cases and one unresolved native-source applicability case. Existing private
 registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
+
+The 18 December central continuation records 3,307 passing hosted tests and a
+processed Python policy report for the actual tested merge. The initial base
+report and provider-issued status remain separate integration gates. Reconcile
+the newer main without overwriting either provider's evidence, then require fresh
+protected source checks and verify the receiving-main report.
+The [18 December public receiving record](codecov-public-receiving-20261218.json)
+adds the paper template's exact Python-helper main receipt, bringing the recorded
+qualified scope count to 20 while preserving the dated nineteen-scope cohort.
+
+## Renovate continuation — 17 December 2026
+
+The [current rollout receipt](renovate-rollout-20261217.md) records 19 receiving changes and six ordered configuration retirements. Five templates now join Citeweft as individually verified replacements. The dated 193-eligible denominator, other migrations, private boundary and F01 acceptance remain open; onboarding and source prerequisites are not retirements.

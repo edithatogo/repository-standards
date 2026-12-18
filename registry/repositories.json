@@ -303,11 +303,105 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "repository_config_detected",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Prior registry declaration; not a fresh source/provider observation.",
+            "prior_renovate_object": {
+              "current": "repository_config_detected",
+              "target": "hosted_app_plus_inherited_config",
+              "canonical_preset": "github>edithatogo/renovate-config",
+              "dependabot_detected": false,
+              "removal_gate": "Renovate first successful run"
+            }
+          }
+        ],
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1292325273,
+          "default_branch": "main",
+          "source_commit": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+          "source_tree": "20c727b57f214c47bfc63b558a321ac38cfd24d3",
+          "source_commit_url": "https://github.com/edithatogo/arxiv-latex-template/commit/f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "source_receipt": {
+            "repository": "edithatogo/repository-standards",
+            "blob_sha": "5b4a64a495c91f675fc5b6a51ed2d9c907e60b72",
+            "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72"
+          },
+          "renovate_configs": [
+            {
+              "blob": "2044ae9399992814e5988850bedd8616e3c00e21",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/arxiv-latex-template/blob/f28b34801ed017cc8e2cc22fc05975a27fdd60ce/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/arxiv-latex-template/issues/4",
+            "updated_at": "2026-12-16T22:34:29Z",
+            "read_at": "2026-12-17 00:27:43 UTC",
+            "warning_sections_present": false
+          },
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_urls": [],
+          "dependabot_config_chronology": {
+            "sha": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+            "merged_at": "2026-12-17T00:12:23Z",
+            "prior_actual_renovate_update": {
+              "pr": 5,
+              "merged_at": "2026-11-12T20:34:32Z",
+              "receiving": "a1361d0f158cdf18681971c768e3b3ee826d2ec2",
+              "native_success_count": 4
+            }
+          },
+          "receiving_acceptance": {
+            "status": "repository_replacement_verified",
+            "pull_request": "https://github.com/edithatogo/arxiv-latex-template/pull/14",
+            "tested_head": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+            "receiving_commit": "f28b34801ed017cc8e2cc22fc05975a27fdd60ce",
+            "tested_and_receiving_trees_identical": true,
+            "native_checks_passed": 4,
+            "source_review": {
+              "status": "pass",
+              "kind": "independent read-only agent",
+              "scope": "Exact deletion candidate; no gate waiver"
+            },
+            "required_visual_review": {
+              "repo": "edithatogo/arxiv-latex-template",
+              "head": "ad7f5a5ff6e9442e66ac1b51b504cb75d66f8ff9",
+              "artifact_id": 17063706701,
+              "run_id": 49929613199,
+              "zip_sha256": "f541abbeb980dcc5c1f8e55cf6d2cda069a02ef9397468516197434a33d34c29",
+              "pdf_sha256": "57abbbdb252f94c4f35dc53fc3e74abf7837f83d2fa4a5faeefe4bb944286eda",
+              "archive_members": [
+                "paper.pdf"
+              ],
+              "page_count": 5,
+              "visual_inspection": "All rendered pages inspected: legible expected content; no clipping, overlap or missing glyphs observed."
+            }
+          },
+          "manager_coverage": {
+            "automatic_workflow_references": 17,
+            "manual_workflow_references": 2,
+            "missing_automatic": [],
+            "source": "Complete source/reference comparison and hosted extraction in immutable receipt."
+          },
+          "manual_maintenance_boundary": "Central privacy action and paired observer pins retain existing explicit qualified update ownership; not complete automatic coverage.",
+          "pending_gate": "Repository-specific ordered configuration retirement verified. Separate GitHub security-update settings were not inspected; estate-wide and F01 acceptance remain open.",
+          "scope": "One repository receiving/coverage record. Dated estate census, account settings and other repositories are unchanged."
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -356,17 +450,27 @@
         }
       },
       "codecov": {
-        "current": "public_unverified",
+        "current": "active_oidc_upload_verified",
         "warranted": true,
         "target": "active_oidc_upload_with_real_coverage",
-        "evidence_revision": "7a657c3a861c5f5e1dad69e322b665be05f8bf59",
-        "observed_on": "2026-12-17",
-        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
+        "evidence_revision": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "observed_on": "2026-12-18",
+        "assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-receiving-20261218.json",
         "applicability_reason": "Seven authored Python readiness/build/validation tools and a Python test suite make the repository executable despite its paper-template purpose.",
-        "receiving_main_qualified": false,
+        "receiving_main_qualified": true,
         "applicability_revision": "7a657c3a861c5f5e1dad69e322b665be05f8bf59",
-        "qualification_result": "source_applicability_only_provider_not_qualified",
-        "pull_request_qualification": "not_reassessed_in_this_observation"
+        "qualification_result": "qualified_recorded_default_branch_scope",
+        "pull_request_qualification": "processed_report_observed_provider_status_not_observed",
+        "qualification_scope": "Seven authored Python readiness/build/validation scripts, including zero-hit files; manuscript science and TeX engines are outside coverage scope.",
+        "receiving_main_revision": "439f92abe38c031d992a37acc48fe23908e7f941",
+        "hosted_run": 50241016538,
+        "provider_status": {
+          "context": "codecov/patch",
+          "state": "success",
+          "description": "Coverage not affected",
+          "target_url": "https://app.codecov.io/gh/edithatogo/arxiv-paper-template/commit/439f92abe38c031d992a37acc48fe23908e7f941",
+          "created_at": "2026-12-18T06:37:05Z"
+        }
       },
       "quality_issue": "https://github.com/edithatogo/repository-standards/issues/5",
       "policy_version": 1,
@@ -617,7 +721,64 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1424087901,
+          "default_branch": "main",
+          "source_commit": "8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a",
+          "source_tree": "67aa4e23d6755611534114722d3d68c55899f74b",
+          "source_commit_url": "https://github.com/edithatogo/careops/commit/8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a",
+          "metadata_source": "https://api.github.com/repos/edithatogo/careops",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "59df6e8ef98d81df6fd15808c3cc3e6cccea66cb",
+              "extends": [
+                "local>edithatogo/renovate-config",
+                "github>edithatogo/renovate-config:careops-dev#c11fa28421687fbdaccb92ae0f5006c484fc1ed2"
+              ],
+              "url": "https://github.com/edithatogo/careops/blob/8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/careops/issues/1",
+            "created_at": "2026-10-18T07:04:04Z",
+            "updated_at": "2026-12-16T21:06:22Z",
+            "warning_lines": [
+              "## Repository Problems",
+              " - ⚠️ WARN: Package lookup failures",
+              "> [!WARNING]",
+              "> Renovate failed to look up the following dependencies: `Failed to look up pypi package pyarrow: no-result`."
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              486,
+              485,
+              484,
+              483,
+              482,
+              481
+            ],
+            "renovate": [
+              489,
+              487,
+              479,
+              478
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Retain Dependabot until explicitly disabled Renovate github-actions and pip_requirements coverage is reconciled with repository policy, pyarrow lookup failure is resolved, and all six open Dependabot PRs have an evidence-backed disposition.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/careops/blob/8a4508413de1aa93f1a1ba5aa2b9b14daabeb66a/.github/dependabot.yml"
+          ]
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -996,11 +1157,151 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "migrate_from_dependabot_after_renovate_first_run",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
-        "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1298259584,
+          "default_branch": "main",
+          "source_commit": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+          "source_tree": "8e12b91da11892603dd2982d5bf4b74c98e336ea",
+          "source_commit_url": "https://github.com/edithatogo/citeweft/commit/2270a23f20c1674d33f8f51e2c611186f41ebab0",
+          "metadata_source": "https://api.github.com/repos/edithatogo/citeweft",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "ea77a74e785f3a1c71616f3407bb838804585a3d",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/citeweft/blob/2270a23f20c1674d33f8f51e2c611186f41ebab0/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/citeweft/issues/31",
+            "created_at": "2026-12-05T13:30:06Z",
+            "updated_at": "2026-12-16T22:19:38Z",
+            "warning_lines": [],
+            "detected_managers": [
+              "cargo",
+              "git-submodules",
+              "github-actions",
+              "pre-commit",
+              "rust-toolchain"
+            ],
+            "listed_manifest_files": 6
+          },
+          "onboarding_pr_ids": [
+            14
+          ],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_chronology": {
+            "sha": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+            "committer_date": "2026-12-16T22:15:28Z",
+            "files": [
+              {
+                "status": "removed",
+                "sha": "c6d4824001e5d3c67a52c4dd64c07b39205b8e4d",
+                "blob_url": "https://api.github.com/repos/edithatogo/citeweft/git/blobs/c6d4824001e5d3c67a52c4dd64c07b39205b8e4d"
+              }
+            ],
+            "url": "https://github.com/edithatogo/citeweft/commit/2270a23f20c1674d33f8f51e2c611186f41ebab0"
+          },
+          "pending_gate": "Repository replacement verified. All-repositories authorization and Community Free account entitlement subsequently verified in the linked account receipt. Separate GitHub automated-security-updates settings, complete estate coverage and F01 acceptance remain unverified.",
+          "scope": "One repository's ordered configuration retirement and hosted replacement are verified; complete automatic coverage and estate acceptance are not claimed.",
+          "dependabot_config_urls": [],
+          "source_receipt": {
+            "repository": "edithatogo/citeweft",
+            "blob_sha": "a46d2a4c8f173a3d08cee6024fd62be8f93dd59a",
+            "url": "https://api.github.com/repos/edithatogo/citeweft/git/blobs/a46d2a4c8f173a3d08cee6024fd62be8f93dd59a"
+          },
+          "receiving_acceptance": {
+            "status": "repository_replacement_verified",
+            "pull_request": "https://github.com/edithatogo/citeweft/pull/43",
+            "tested_head": "b94f38b8918d0af56d27b777c5e20a38575d22a6",
+            "receiving_commit": "2270a23f20c1674d33f8f51e2c611186f41ebab0",
+            "tested_and_receiving_trees_identical": true,
+            "native_checks_passed": 5,
+            "preceding_renovate_update_prs": [
+              35,
+              36,
+              37
+            ],
+            "resolved_dependency_prs": [
+              13,
+              39,
+              40,
+              41
+            ],
+            "lock_blob": "5ea0a2844f287d57668279b987a58bdfa1189e9c"
+          },
+          "manual_maintenance_boundary": {
+            "source_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+            "policy_url": "https://github.com/edithatogo/repository-standards/blob/f5ddb9438ee5fcd2583fb256549cc3a477a1d3af/docs/privacy-secrets-standard.md",
+            "scope": "Shared privacy action requires explicit qualified consumer-pin updates."
+          }
+        },
+        "rollout_observation_history": [
+          {
+            "recorded_status": "migrate_from_dependabot_after_renovate_first_run",
+            "dependabot_detected": true,
+            "observation": {
+              "observed_on": "2026-12-17",
+              "observation_timezone": "Australia/Brisbane",
+              "repository_id": 1298259584,
+              "default_branch": "main",
+              "source_commit": "9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+              "source_tree": "777a8d5478c9e1f1c034cd444772e56a95b2df99",
+              "source_commit_url": "https://github.com/edithatogo/citeweft/commit/9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+              "metadata_source": "https://api.github.com/repos/edithatogo/citeweft",
+              "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+              "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+              "renovate_configs": [
+                {
+                  "blob": "1c5b3ba6a04034c0ab4d4e0becdcd9c370177780",
+                  "extends": [
+                    "local>edithatogo/renovate-config"
+                  ],
+                  "url": "https://github.com/edithatogo/citeweft/blob/9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f/renovate.json"
+                }
+              ],
+              "dashboard": {
+                "url": "https://github.com/edithatogo/citeweft/issues/31",
+                "created_at": "2026-12-05T13:30:06Z",
+                "updated_at": "2026-12-13T21:52:59Z",
+                "warning_lines": []
+              },
+              "onboarding_pr_ids": [
+                14
+              ],
+              "open_pr_ids": {
+                "dependabot": [
+                  39,
+                  13
+                ],
+                "renovate": [
+                  41,
+                  40
+                ]
+              },
+              "dependabot_config_chronology": null,
+              "pending_gate": "Qualify candidate PR 43 at b94f38b8918d0af56d27b777c5e20a38575d22a6 through native gates, observe optional pre-commit extraction, and validate each disposition of Dependabot 13/39 against the exact replacement changes. Default-branch migration remains held.",
+              "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+              "dependabot_config_urls": [
+                "https://github.com/edithatogo/citeweft/blob/9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f/.github/dependabot.yml"
+              ]
+            },
+            "scope": "Pre-migration capture; retained as dated history."
+          }
+        ]
       },
       "codecov": {
         "current": "public_unverified",
@@ -1726,7 +2027,86 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1286665787,
+          "default_branch": "main",
+          "source_commit": "7fc93ec6eece0241eeb30fefcb829aefece3bcb7",
+          "source_tree": "d7d894a37a1b324cd64f982d018a006e76ae0494",
+          "source_commit_url": "https://github.com/edithatogo/foi-o/commit/7fc93ec6eece0241eeb30fefcb829aefece3bcb7",
+          "metadata_source": "https://api.github.com/repos/edithatogo/foi-o",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "f69fa9c65343e53f303654582b20ee8a18b784ce",
+              "extends": [
+                "config:recommended"
+              ],
+              "url": "https://github.com/edithatogo/foi-o/blob/7fc93ec6eece0241eeb30fefcb829aefece3bcb7/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/foi-o/issues/170",
+            "created_at": "2026-10-04T19:52:51Z",
+            "updated_at": "2026-12-14T15:09:37Z",
+            "warning_lines": [
+              "## Repository Problems",
+              " - ⚠️ WARN: Package lookup failures",
+              "> [!WARNING]",
+              "> Renovate failed to look up the following dependencies: `Failed to look up conda package mojo: no-result`, `Failed to look up conda package modular: no-result`."
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              223,
+              222,
+              221,
+              220,
+              219,
+              217,
+              216,
+              197,
+              194,
+              192,
+              191,
+              190,
+              188,
+              186,
+              185,
+              182,
+              179,
+              178,
+              176,
+              165,
+              164,
+              160
+            ],
+            "renovate": [
+              214,
+              207,
+              199,
+              196,
+              180,
+              174,
+              173,
+              172,
+              171,
+              169,
+              168
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Adopt the canonical preset through existing repository policy, resolve mojo/modular conda lookups, qualify git-submodule and optional-manager coverage, then disposition 22 Dependabot PRs before retirement.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/foi-o/blob/7fc93ec6eece0241eeb30fefcb829aefece3bcb7/.github/dependabot.yml"
+          ]
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -1978,7 +2358,59 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1313678863,
+          "default_branch": "main",
+          "source_commit": "b661af849381e6922f479b290959d305d3832b2a",
+          "source_tree": "230e19a556274dde69b469c8444d94eb4ef5a025",
+          "source_commit_url": "https://github.com/edithatogo/global-family-justice-data/commit/b661af849381e6922f479b290959d305d3832b2a",
+          "metadata_source": "https://api.github.com/repos/edithatogo/global-family-justice-data",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "90cdfc641a8f6e5cdce8c852d462ae33b1b5e9c2",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/global-family-justice-data/blob/b661af849381e6922f479b290959d305d3832b2a/.github/renovate.json5"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/global-family-justice-data/issues/129",
+            "created_at": "2026-08-30T08:00:18Z",
+            "updated_at": "2026-12-12T11:52:34Z",
+            "warning_lines": [
+              "## Config Migration Needed"
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              273,
+              258,
+              256
+            ],
+            "renovate": [
+              271,
+              264,
+              263,
+              261,
+              254,
+              251
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Qualify config migration 271, current supported-manager coverage and actual update behavior, then disposition Dependabot 273/258/256 before retirement.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/global-family-justice-data/blob/b661af849381e6922f479b290959d305d3832b2a/.github/dependabot.yml"
+          ]
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -3198,8 +3630,61 @@
         "current": "migrate_from_dependabot_after_renovate_first_run",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
-        "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1030289654,
+          "default_branch": "main",
+          "source_commit": "cbd28689eb4b2bb74c124879b9d5e9e1901e4977",
+          "source_tree": "cbd28689eb4b2bb74c124879b9d5e9e1901e4977",
+          "source_commit_url": "https://github.com/edithatogo/microcosting_healthworkforce/commit/cbd28689eb4b2bb74c124879b9d5e9e1901e4977",
+          "metadata_source": "https://api.github.com/repos/edithatogo/microcosting_healthworkforce",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "496f0c50c430961aeecd26ae66c47804e30ef269",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/microcosting_healthworkforce/blob/cbd28689eb4b2bb74c124879b9d5e9e1901e4977/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/microcosting_healthworkforce/issues/44",
+            "created_at": "2026-11-05T12:40:37Z",
+            "updated_at": "2026-12-14T22:00:39Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [
+            34
+          ],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": [
+              548,
+              547
+            ]
+          },
+          "dependabot_config_chronology": {
+            "sha": "fa4eda59704cdaa038882772b3f2dea66373f632",
+            "committer_date": "2026-11-05T21:03:04Z",
+            "files": [
+              {
+                "status": "removed",
+                "sha": "82c3b8ab388f5c00b2fcf442d8df0c79dfc1381b",
+                "blob_url": "https://api.github.com/repos/edithatogo/microcosting_healthworkforce/git/blobs/82c3b8ab388f5c00b2fcf442d8df0c79dfc1381b"
+              }
+            ],
+            "url": "https://github.com/edithatogo/microcosting_healthworkforce/commit/fa4eda59704cdaa038882772b3f2dea66373f632"
+          },
+          "pending_gate": "Keep migration held: dashboard creation predates deletion, but no actual update before deletion or historical warning-free dashboard body was observed. Qualify lockfile-only maintenance for unversioned requirements before full coverage acceptance.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": []
+        }
       },
       "codecov": {
         "current": "active_oidc_upload_verified",
@@ -3376,7 +3861,75 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1313656953,
+          "default_branch": "main",
+          "source_commit": "05b08cd0b73e57304591bbdfc5d14527879ec356",
+          "source_tree": "05b08cd0b73e57304591bbdfc5d14527879ec356",
+          "source_commit_url": "https://github.com/edithatogo/new-drug-reimbursement-game/commit/05b08cd0b73e57304591bbdfc5d14527879ec356",
+          "metadata_source": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "5d3b1ff48e36f16f383607936f0c3c662cb72ec6",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/new-drug-reimbursement-game/blob/05b08cd0b73e57304591bbdfc5d14527879ec356/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/new-drug-reimbursement-game/issues/90",
+            "created_at": "2026-09-05T04:10:13Z",
+            "updated_at": "2026-12-16T21:45:50Z",
+            "warning_lines": [
+              "## Config Migration Needed",
+              "## Repository Problems",
+              " - ⚠️ WARN: Could not determine new digest for update. Check the tag in the `newValue` - did you maybe mean the `suggestedValue`, with a `v` prefix?",
+              " - ⚠️ WARN: Package lookup failures",
+              "> [!WARNING]",
+              "> Renovate failed to look up the following dependencies: `Could not determine new digest for update (git-refs package https://github.com/edithatogo/paignia)`."
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [
+              133,
+              132,
+              131,
+              130,
+              129
+            ],
+            "renovate": [
+              127,
+              110,
+              108,
+              91
+            ]
+          },
+          "dependabot_config_chronology": {
+            "sha": "4cc227fd3889682ea02d3dc1bab993478194d98e",
+            "committer_date": "2026-12-12T01:23:59Z",
+            "files": [
+              {
+                "status": "added",
+                "sha": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132",
+                "blob_url": "https://api.github.com/repos/edithatogo/new-drug-reimbursement-game/git/blobs/ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+              }
+            ],
+            "url": "https://github.com/edithatogo/new-drug-reimbursement-game/commit/4cc227fd3889682ea02d3dc1bab993478194d98e"
+          },
+          "pending_gate": "Retain reintroduced Dependabot config until config migration 110, paignia git-ref lookup failure, disabled Renovate vulnerability alerts and five open Dependabot PRs are reconciled. Renovate 95 merged, but current lookup/config warnings remain.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/new-drug-reimbursement-game/blob/05b08cd0b73e57304591bbdfc5d14527879ec356/.github/dependabot.yml"
+          ]
+        }
       },
       "codecov": {
         "current": "active_oidc_upload_verified",
@@ -3417,7 +3970,48 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1120533800,
+          "default_branch": "main",
+          "source_commit": "466d73e70bda83e8bdf25855c34d612a976303fc",
+          "source_tree": "a742f05ac3c46db8135203740782e7c7bd1a128a",
+          "source_commit_url": "https://github.com/edithatogo/nhra_game/commit/466d73e70bda83e8bdf25855c34d612a976303fc",
+          "metadata_source": "https://api.github.com/repos/edithatogo/nhra_game",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [],
+          "dashboard": null,
+          "onboarding_pr_ids": [
+            31
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              52,
+              51,
+              50,
+              49,
+              48,
+              29,
+              28,
+              27,
+              23,
+              17
+            ],
+            "renovate": [
+              31
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Merge and observe existing onboarding 31 only after native gates; retain Dependabot until first successful provider run, manifest/optional-manager coverage and disposition of ten open Dependabot PRs.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/nhra_game/blob/466d73e70bda83e8bdf25855c34d612a976303fc/.github/dependabot.yml"
+          ]
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -3657,8 +4251,66 @@
         "current": "migrate_from_dependabot_after_renovate_first_run",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
-        "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1012114147,
+          "default_branch": "main",
+          "source_commit": "1ed80deae27456a11298d1623cfa3368868a0d22",
+          "source_tree": "d7d77336a5ad0b06dcd1bc5ce0922b00a9dae6cd",
+          "source_commit_url": "https://github.com/edithatogo/nztaxmicrosim/commit/1ed80deae27456a11298d1623cfa3368868a0d22",
+          "metadata_source": "https://api.github.com/repos/edithatogo/nztaxmicrosim",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "b28748aad10312bdf3e2d0ab97dddad5597629be",
+              "extends": [
+                "config:recommended",
+                ":semanticCommits"
+              ],
+              "url": "https://github.com/edithatogo/nztaxmicrosim/blob/1ed80deae27456a11298d1623cfa3368868a0d22/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/nztaxmicrosim/issues/194",
+            "created_at": "2026-09-04T19:59:58Z",
+            "updated_at": "2026-12-16T19:30:55Z",
+            "warning_lines": [
+              "## Config Migration Needed"
+            ]
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": [
+              210,
+              207,
+              205,
+              203,
+              202,
+              199
+            ]
+          },
+          "dependabot_config_chronology": {
+            "sha": "49324cee0c3d0bb18a2a4f8b19bb775958774c71",
+            "committer_date": "2026-08-09T16:33:03Z",
+            "files": [
+              {
+                "status": "removed",
+                "sha": "018847cc422735ae77fb48c564c1d3c4b58052e4",
+                "blob_url": "https://api.github.com/repos/edithatogo/nztaxmicrosim/git/blobs/018847cc422735ae77fb48c564c1d3c4b58052e4"
+              }
+            ],
+            "url": "https://github.com/edithatogo/nztaxmicrosim/commit/49324cee0c3d0bb18a2a4f8b19bb775958774c71"
+          },
+          "pending_gate": "Keep migration held: Dependabot removal preceded observed dashboard. Qualify canonical-preset adoption candidate 208, schema migration, unversioned requirements/optional-manager maintenance and historical-order evidence; no open Dependabot PRs.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": []
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -4488,7 +5140,39 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1290905455,
+          "default_branch": "main",
+          "source_commit": "a0cefdb10a9d32c795a79ab155a8b17988703f23",
+          "source_tree": "2320a3e256ad53b5a4279da13043a46bd929a180",
+          "source_commit_url": "https://github.com/edithatogo/rac-conformance/commit/a0cefdb10a9d32c795a79ab155a8b17988703f23",
+          "metadata_source": "https://api.github.com/repos/edithatogo/rac-conformance",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [],
+          "dashboard": null,
+          "onboarding_pr_ids": [
+            190
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              187
+            ],
+            "renovate": [
+              190
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Qualify existing onboarding 190 and observe provider execution/complete relevant manager extraction before retiring Dependabot; disposition open PR 187.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/rac-conformance/blob/a0cefdb10a9d32c795a79ab155a8b17988703f23/.github/dependabot.yml"
+          ]
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -4908,7 +5592,929 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1313658257,
+          "default_branch": "main",
+          "source_commit": "94341ffb505d78151026ba8ae6c693d294d14971",
+          "source_tree": "94341ffb505d78151026ba8ae6c693d294d14971",
+          "source_commit_url": "https://github.com/edithatogo/riopa-infrastructure/commit/94341ffb505d78151026ba8ae6c693d294d14971",
+          "metadata_source": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "592f95ddf5b69d4af6cc1f5561a66a5b9ddcf392",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/riopa-infrastructure/blob/94341ffb505d78151026ba8ae6c693d294d14971/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/riopa-infrastructure/issues/751",
+            "created_at": "2026-08-30T07:58:42Z",
+            "updated_at": "2026-12-16T21:42:04Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": [
+              812,
+              778,
+              770
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Prerequisite814 and routine Cargo update815 are received. UV816 was repaired at26f68aaca9e1efc839826d04f30138aaec500805 after native formatter/reproducibility failures; fresh native checks, complete replacement coverage and per-PR disposition remain open. Dependabot retained.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/riopa-infrastructure/blob/94341ffb505d78151026ba8ae6c693d294d14971/.github/dependabot.yml"
+          ]
+        },
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Earlier dated source/provider capture, retained before continuation reconciliation.",
+            "recorded_status": "migrate_from_dependabot_after_renovate_first_run",
+            "dependabot_detected": true,
+            "observation": {
+              "observed_on": "2026-12-17",
+              "observation_timezone": "Australia/Brisbane",
+              "repository_id": 1313658257,
+              "default_branch": "main",
+              "source_commit": "94341ffb505d78151026ba8ae6c693d294d14971",
+              "source_tree": "94341ffb505d78151026ba8ae6c693d294d14971",
+              "source_commit_url": "https://github.com/edithatogo/riopa-infrastructure/commit/94341ffb505d78151026ba8ae6c693d294d14971",
+              "metadata_source": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+              "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+              "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+              "renovate_configs": [
+                {
+                  "blob": "592f95ddf5b69d4af6cc1f5561a66a5b9ddcf392",
+                  "extends": [
+                    "github>edithatogo/renovate-config"
+                  ],
+                  "url": "https://github.com/edithatogo/riopa-infrastructure/blob/94341ffb505d78151026ba8ae6c693d294d14971/renovate.json"
+                }
+              ],
+              "dashboard": {
+                "url": "https://github.com/edithatogo/riopa-infrastructure/issues/751",
+                "created_at": "2026-08-30T07:58:42Z",
+                "updated_at": "2026-12-16T21:42:04Z",
+                "warning_lines": []
+              },
+              "onboarding_pr_ids": [],
+              "open_pr_ids": {
+                "dependabot": [],
+                "renovate": [
+                  812,
+                  778,
+                  770
+                ]
+              },
+              "dependabot_config_chronology": null,
+              "pending_gate": "PR 813 is received at 94341ffb505d78151026ba8ae6c693d294d14971; no open Dependabot PR remains in this refresh. Qualify prerequisite PR 814 at a8a76ad5091c0f7199e710abb7d7b9ed9280c8eb, observe hosted runtime/history guards and routine lock maintenance, then retire Dependabot only after replacement coverage and exact receiving gates.",
+              "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+              "dependabot_config_urls": [
+                "https://github.com/edithatogo/riopa-infrastructure/blob/94341ffb505d78151026ba8ae6c693d294d14971/.github/dependabot.yml"
+              ]
+            }
+          }
+        ],
+        "receiving_continuation": {
+          "received": {
+            "repository": "edithatogo/riopa-infrastructure",
+            "pull_request": 815,
+            "tested_head": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+            "receiving_commit": "bd7225d14c64d041e8f18d6499738f7d5aa87aea",
+            "receiving_tree": "2f2d91302e95943bb757e06d381bd7d9d0b8545b",
+            "trees_identical": true,
+            "checks": [
+              {
+                "id": 153916178702,
+                "name": "CodeQL",
+                "node_id": "CR_kwDOTkzVkc8AAAAj1h6BDg",
+                "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "external_id": "",
+                "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153916178702",
+                "html_url": "https://github.com/edithatogo/riopa-infrastructure/runs/153916178702",
+                "details_url": "https://github.com/edithatogo/riopa-infrastructure/runs/153916178702",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-17T00:02:08Z",
+                "completed_at": "2026-12-17T00:02:11Z",
+                "output": {
+                  "title": "No new alerts in code changed by this pull request",
+                  "summary": "[View all branch alerts](/edithatogo/riopa-infrastructure/security/code-scanning?query=pr%3A815+tool%3ACodeQL+is%3Aopen).",
+                  "text": null,
+                  "annotations_count": 0,
+                  "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153916178702/annotations"
+                },
+                "check_suite": {
+                  "id": 134979668257
+                },
+                "app": {
+                  "id": 57789,
+                  "client_id": "Iv1.4643383dd86f00de",
+                  "slug": "github-advanced-security",
+                  "node_id": "MDM6QXBwNTc3ODk=",
+                  "owner": {
+                    "login": "github",
+                    "id": 9919,
+                    "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+                    "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+                    "gravatar_id": "",
+                    "url": "https://api.github.com/users/github",
+                    "html_url": "https://github.com/github",
+                    "followers_url": "https://api.github.com/users/github/followers",
+                    "following_url": "https://api.github.com/users/github/following{/other_user}",
+                    "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+                    "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+                    "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+                    "organizations_url": "https://api.github.com/users/github/orgs",
+                    "repos_url": "https://api.github.com/users/github/repos",
+                    "events_url": "https://api.github.com/users/github/events{/privacy}",
+                    "received_events_url": "https://api.github.com/users/github/received_events",
+                    "type": "Organization",
+                    "user_view_type": "public",
+                    "site_admin": false
+                  },
+                  "name": "GitHub Advanced Security",
+                  "description": "",
+                  "external_url": "https://github.com/features/security",
+                  "html_url": "https://github.com/apps/github-advanced-security",
+                  "created_at": "2020-03-17T21:25:09Z",
+                  "updated_at": "2026-09-14T08:13:48Z",
+                  "permissions": {
+                    "actions": "read",
+                    "checks": "write",
+                    "contents": "read",
+                    "copilot_requests": "write",
+                    "metadata": "read",
+                    "pull_requests": "read"
+                  },
+                  "events": []
+                },
+                "pull_requests": [
+                  {
+                    "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+                    "id": 5875966359,
+                    "number": 815,
+                    "head": {
+                      "ref": "renovate/lock-file-maintenance",
+                      "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    },
+                    "base": {
+                      "ref": "main",
+                      "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 153884572197,
+                "name": "Dependency change review",
+                "node_id": "CR_kwDOTkzVkc8AAAAj1Dw6JQ",
+                "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "external_id": "7a479733-43a5-5a8c-a7b1-d5f97feddeb9",
+                "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572197",
+                "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572197",
+                "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572197",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-17T00:08:08Z",
+                "completed_at": "2026-12-17T00:08:14Z",
+                "output": {
+                  "title": null,
+                  "summary": null,
+                  "text": null,
+                  "annotations_count": 2,
+                  "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572197/annotations"
+                },
+                "check_suite": {
+                  "id": 134956120303
+                },
+                "app": {
+                  "id": 15368,
+                  "client_id": "Iv1.05c79e9ad1f6bdfa",
+                  "slug": "github-actions",
+                  "node_id": "MDM6QXBwMTUzNjg=",
+                  "owner": {
+                    "login": "github",
+                    "id": 9919,
+                    "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+                    "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+                    "gravatar_id": "",
+                    "url": "https://api.github.com/users/github",
+                    "html_url": "https://github.com/github",
+                    "followers_url": "https://api.github.com/users/github/followers",
+                    "following_url": "https://api.github.com/users/github/following{/other_user}",
+                    "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+                    "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+                    "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+                    "organizations_url": "https://api.github.com/users/github/orgs",
+                    "repos_url": "https://api.github.com/users/github/repos",
+                    "events_url": "https://api.github.com/users/github/events{/privacy}",
+                    "received_events_url": "https://api.github.com/users/github/received_events",
+                    "type": "Organization",
+                    "user_view_type": "public",
+                    "site_admin": false
+                  },
+                  "name": "GitHub Actions",
+                  "description": "Automate your workflow from idea to production",
+                  "external_url": "https://help.github.com/en/actions",
+                  "html_url": "https://github.com/apps/github-actions",
+                  "created_at": "2018-07-30T09:30:17Z",
+                  "updated_at": "2026-06-18T16:17:48Z",
+                  "permissions": {
+                    "actions": "write",
+                    "administration": "read",
+                    "artifact_metadata": "write",
+                    "attestations": "write",
+                    "checks": "write",
+                    "code_quality": "write",
+                    "contents": "write",
+                    "copilot_requests": "write",
+                    "deployments": "write",
+                    "discussions": "write",
+                    "drives": "write",
+                    "issues": "write",
+                    "merge_queues": "write",
+                    "metadata": "read",
+                    "models": "read",
+                    "packages": "write",
+                    "pages": "write",
+                    "pull_requests": "write",
+                    "repository_hooks": "write",
+                    "repository_projects": "write",
+                    "security_events": "write",
+                    "statuses": "write",
+                    "vulnerability_alerts": "read"
+                  },
+                  "events": [
+                    "branch_protection_rule",
+                    "check_run",
+                    "check_suite",
+                    "create",
+                    "delete",
+                    "deployment",
+                    "deployment_status",
+                    "discussion",
+                    "discussion_comment",
+                    "fork",
+                    "gollum",
+                    "issues",
+                    "issue_comment",
+                    "label",
+                    "merge_group",
+                    "milestone",
+                    "page_build",
+                    "public",
+                    "pull_request",
+                    "pull_request_review",
+                    "pull_request_review_comment",
+                    "push",
+                    "registry_package",
+                    "release",
+                    "repository",
+                    "repository_dispatch",
+                    "status",
+                    "watch",
+                    "workflow_dispatch",
+                    "workflow_run"
+                  ]
+                },
+                "pull_requests": [
+                  {
+                    "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+                    "id": 5875966359,
+                    "number": 815,
+                    "head": {
+                      "ref": "renovate/lock-file-maintenance",
+                      "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    },
+                    "base": {
+                      "ref": "main",
+                      "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 153884572174,
+                "name": "Tests on Python 3.14",
+                "node_id": "CR_kwDOTkzVkc8AAAAj1Dw6Dg",
+                "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "external_id": "eaf04c77-d104-5bd9-b14a-65b9acce4fb0",
+                "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572174",
+                "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572174",
+                "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884572174",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-17T00:06:16Z",
+                "completed_at": "2026-12-17T00:07:34Z",
+                "output": {
+                  "title": null,
+                  "summary": null,
+                  "text": null,
+                  "annotations_count": 0,
+                  "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884572174/annotations"
+                },
+                "check_suite": {
+                  "id": 134956120303
+                },
+                "app": {
+                  "id": 15368,
+                  "client_id": "Iv1.05c79e9ad1f6bdfa",
+                  "slug": "github-actions",
+                  "node_id": "MDM6QXBwMTUzNjg=",
+                  "owner": {
+                    "login": "github",
+                    "id": 9919,
+                    "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+                    "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+                    "gravatar_id": "",
+                    "url": "https://api.github.com/users/github",
+                    "html_url": "https://github.com/github",
+                    "followers_url": "https://api.github.com/users/github/followers",
+                    "following_url": "https://api.github.com/users/github/following{/other_user}",
+                    "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+                    "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+                    "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+                    "organizations_url": "https://api.github.com/users/github/orgs",
+                    "repos_url": "https://api.github.com/users/github/repos",
+                    "events_url": "https://api.github.com/users/github/events{/privacy}",
+                    "received_events_url": "https://api.github.com/users/github/received_events",
+                    "type": "Organization",
+                    "user_view_type": "public",
+                    "site_admin": false
+                  },
+                  "name": "GitHub Actions",
+                  "description": "Automate your workflow from idea to production",
+                  "external_url": "https://help.github.com/en/actions",
+                  "html_url": "https://github.com/apps/github-actions",
+                  "created_at": "2018-07-30T09:30:17Z",
+                  "updated_at": "2026-06-18T16:17:48Z",
+                  "permissions": {
+                    "actions": "write",
+                    "administration": "read",
+                    "artifact_metadata": "write",
+                    "attestations": "write",
+                    "checks": "write",
+                    "code_quality": "write",
+                    "contents": "write",
+                    "copilot_requests": "write",
+                    "deployments": "write",
+                    "discussions": "write",
+                    "drives": "write",
+                    "issues": "write",
+                    "merge_queues": "write",
+                    "metadata": "read",
+                    "models": "read",
+                    "packages": "write",
+                    "pages": "write",
+                    "pull_requests": "write",
+                    "repository_hooks": "write",
+                    "repository_projects": "write",
+                    "security_events": "write",
+                    "statuses": "write",
+                    "vulnerability_alerts": "read"
+                  },
+                  "events": [
+                    "branch_protection_rule",
+                    "check_run",
+                    "check_suite",
+                    "create",
+                    "delete",
+                    "deployment",
+                    "deployment_status",
+                    "discussion",
+                    "discussion_comment",
+                    "fork",
+                    "gollum",
+                    "issues",
+                    "issue_comment",
+                    "label",
+                    "merge_group",
+                    "milestone",
+                    "page_build",
+                    "public",
+                    "pull_request",
+                    "pull_request_review",
+                    "pull_request_review_comment",
+                    "push",
+                    "registry_package",
+                    "release",
+                    "repository",
+                    "repository_dispatch",
+                    "status",
+                    "watch",
+                    "workflow_dispatch",
+                    "workflow_run"
+                  ]
+                },
+                "pull_requests": [
+                  {
+                    "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+                    "id": 5875966359,
+                    "number": 815,
+                    "head": {
+                      "ref": "renovate/lock-file-maintenance",
+                      "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    },
+                    "base": {
+                      "ref": "main",
+                      "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 153884571912,
+                "name": "privacy-and-secrets",
+                "node_id": "CR_kwDOTkzVkc8AAAAj1Dw5CA",
+                "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "external_id": "21ca2a53-da5a-5d9d-bf54-e7228aabe349",
+                "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571912",
+                "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226300/job/153884571912",
+                "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226300/job/153884571912",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-16T23:28:11Z",
+                "completed_at": "2026-12-16T23:28:40Z",
+                "output": {
+                  "title": null,
+                  "summary": null,
+                  "text": null,
+                  "annotations_count": 0,
+                  "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571912/annotations"
+                },
+                "check_suite": {
+                  "id": 134956120354
+                },
+                "app": {
+                  "id": 15368,
+                  "client_id": "Iv1.05c79e9ad1f6bdfa",
+                  "slug": "github-actions",
+                  "node_id": "MDM6QXBwMTUzNjg=",
+                  "owner": {
+                    "login": "github",
+                    "id": 9919,
+                    "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+                    "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+                    "gravatar_id": "",
+                    "url": "https://api.github.com/users/github",
+                    "html_url": "https://github.com/github",
+                    "followers_url": "https://api.github.com/users/github/followers",
+                    "following_url": "https://api.github.com/users/github/following{/other_user}",
+                    "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+                    "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+                    "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+                    "organizations_url": "https://api.github.com/users/github/orgs",
+                    "repos_url": "https://api.github.com/users/github/repos",
+                    "events_url": "https://api.github.com/users/github/events{/privacy}",
+                    "received_events_url": "https://api.github.com/users/github/received_events",
+                    "type": "Organization",
+                    "user_view_type": "public",
+                    "site_admin": false
+                  },
+                  "name": "GitHub Actions",
+                  "description": "Automate your workflow from idea to production",
+                  "external_url": "https://help.github.com/en/actions",
+                  "html_url": "https://github.com/apps/github-actions",
+                  "created_at": "2018-07-30T09:30:17Z",
+                  "updated_at": "2026-06-18T16:17:48Z",
+                  "permissions": {
+                    "actions": "write",
+                    "administration": "read",
+                    "artifact_metadata": "write",
+                    "attestations": "write",
+                    "checks": "write",
+                    "code_quality": "write",
+                    "contents": "write",
+                    "copilot_requests": "write",
+                    "deployments": "write",
+                    "discussions": "write",
+                    "drives": "write",
+                    "issues": "write",
+                    "merge_queues": "write",
+                    "metadata": "read",
+                    "models": "read",
+                    "packages": "write",
+                    "pages": "write",
+                    "pull_requests": "write",
+                    "repository_hooks": "write",
+                    "repository_projects": "write",
+                    "security_events": "write",
+                    "statuses": "write",
+                    "vulnerability_alerts": "read"
+                  },
+                  "events": [
+                    "branch_protection_rule",
+                    "check_run",
+                    "check_suite",
+                    "create",
+                    "delete",
+                    "deployment",
+                    "deployment_status",
+                    "discussion",
+                    "discussion_comment",
+                    "fork",
+                    "gollum",
+                    "issues",
+                    "issue_comment",
+                    "label",
+                    "merge_group",
+                    "milestone",
+                    "page_build",
+                    "public",
+                    "pull_request",
+                    "pull_request_review",
+                    "pull_request_review_comment",
+                    "push",
+                    "registry_package",
+                    "release",
+                    "repository",
+                    "repository_dispatch",
+                    "status",
+                    "watch",
+                    "workflow_dispatch",
+                    "workflow_run"
+                  ]
+                },
+                "pull_requests": [
+                  {
+                    "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+                    "id": 5875966359,
+                    "number": 815,
+                    "head": {
+                      "ref": "renovate/lock-file-maintenance",
+                      "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    },
+                    "base": {
+                      "ref": "main",
+                      "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 153884571575,
+                "name": "Quality, contracts, and packaging",
+                "node_id": "CR_kwDOTkzVkc8AAAAj1Dw3tw",
+                "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "external_id": "636beade-80d4-52cc-9401-72d1bf13fef3",
+                "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571575",
+                "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884571575",
+                "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226247/job/153884571575",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-17T00:05:41Z",
+                "completed_at": "2026-12-17T00:06:08Z",
+                "output": {
+                  "title": null,
+                  "summary": null,
+                  "text": null,
+                  "annotations_count": 0,
+                  "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884571575/annotations"
+                },
+                "check_suite": {
+                  "id": 134956120303
+                },
+                "app": {
+                  "id": 15368,
+                  "client_id": "Iv1.05c79e9ad1f6bdfa",
+                  "slug": "github-actions",
+                  "node_id": "MDM6QXBwMTUzNjg=",
+                  "owner": {
+                    "login": "github",
+                    "id": 9919,
+                    "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+                    "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+                    "gravatar_id": "",
+                    "url": "https://api.github.com/users/github",
+                    "html_url": "https://github.com/github",
+                    "followers_url": "https://api.github.com/users/github/followers",
+                    "following_url": "https://api.github.com/users/github/following{/other_user}",
+                    "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+                    "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+                    "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+                    "organizations_url": "https://api.github.com/users/github/orgs",
+                    "repos_url": "https://api.github.com/users/github/repos",
+                    "events_url": "https://api.github.com/users/github/events{/privacy}",
+                    "received_events_url": "https://api.github.com/users/github/received_events",
+                    "type": "Organization",
+                    "user_view_type": "public",
+                    "site_admin": false
+                  },
+                  "name": "GitHub Actions",
+                  "description": "Automate your workflow from idea to production",
+                  "external_url": "https://help.github.com/en/actions",
+                  "html_url": "https://github.com/apps/github-actions",
+                  "created_at": "2018-07-30T09:30:17Z",
+                  "updated_at": "2026-06-18T16:17:48Z",
+                  "permissions": {
+                    "actions": "write",
+                    "administration": "read",
+                    "artifact_metadata": "write",
+                    "attestations": "write",
+                    "checks": "write",
+                    "code_quality": "write",
+                    "contents": "write",
+                    "copilot_requests": "write",
+                    "deployments": "write",
+                    "discussions": "write",
+                    "drives": "write",
+                    "issues": "write",
+                    "merge_queues": "write",
+                    "metadata": "read",
+                    "models": "read",
+                    "packages": "write",
+                    "pages": "write",
+                    "pull_requests": "write",
+                    "repository_hooks": "write",
+                    "repository_projects": "write",
+                    "security_events": "write",
+                    "statuses": "write",
+                    "vulnerability_alerts": "read"
+                  },
+                  "events": [
+                    "branch_protection_rule",
+                    "check_run",
+                    "check_suite",
+                    "create",
+                    "delete",
+                    "deployment",
+                    "deployment_status",
+                    "discussion",
+                    "discussion_comment",
+                    "fork",
+                    "gollum",
+                    "issues",
+                    "issue_comment",
+                    "label",
+                    "merge_group",
+                    "milestone",
+                    "page_build",
+                    "public",
+                    "pull_request",
+                    "pull_request_review",
+                    "pull_request_review_comment",
+                    "push",
+                    "registry_package",
+                    "release",
+                    "repository",
+                    "repository_dispatch",
+                    "status",
+                    "watch",
+                    "workflow_dispatch",
+                    "workflow_run"
+                  ]
+                },
+                "pull_requests": [
+                  {
+                    "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+                    "id": 5875966359,
+                    "number": 815,
+                    "head": {
+                      "ref": "renovate/lock-file-maintenance",
+                      "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    },
+                    "base": {
+                      "ref": "main",
+                      "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": 153884570535,
+                "name": "Analyze Python",
+                "node_id": "CR_kwDOTkzVkc8AAAAj1Dwzpw",
+                "head_sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                "external_id": "d0f91cc9-af86-52bb-aea3-89229cfe607f",
+                "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884570535",
+                "html_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226066/job/153884570535",
+                "details_url": "https://github.com/edithatogo/riopa-infrastructure/actions/runs/49928226066/job/153884570535",
+                "status": "completed",
+                "conclusion": "success",
+                "started_at": "2026-12-17T00:00:59Z",
+                "completed_at": "2026-12-17T00:02:17Z",
+                "output": {
+                  "title": null,
+                  "summary": null,
+                  "text": null,
+                  "annotations_count": 0,
+                  "annotations_url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/check-runs/153884570535/annotations"
+                },
+                "check_suite": {
+                  "id": 134956119913
+                },
+                "app": {
+                  "id": 15368,
+                  "client_id": "Iv1.05c79e9ad1f6bdfa",
+                  "slug": "github-actions",
+                  "node_id": "MDM6QXBwMTUzNjg=",
+                  "owner": {
+                    "login": "github",
+                    "id": 9919,
+                    "node_id": "MDEyOk9yZ2FuaXphdGlvbjk5MTk=",
+                    "avatar_url": "https://avatars.githubusercontent.com/u/9919?v=4",
+                    "gravatar_id": "",
+                    "url": "https://api.github.com/users/github",
+                    "html_url": "https://github.com/github",
+                    "followers_url": "https://api.github.com/users/github/followers",
+                    "following_url": "https://api.github.com/users/github/following{/other_user}",
+                    "gists_url": "https://api.github.com/users/github/gists{/gist_id}",
+                    "starred_url": "https://api.github.com/users/github/starred{/owner}{/repo}",
+                    "subscriptions_url": "https://api.github.com/users/github/subscriptions",
+                    "organizations_url": "https://api.github.com/users/github/orgs",
+                    "repos_url": "https://api.github.com/users/github/repos",
+                    "events_url": "https://api.github.com/users/github/events{/privacy}",
+                    "received_events_url": "https://api.github.com/users/github/received_events",
+                    "type": "Organization",
+                    "user_view_type": "public",
+                    "site_admin": false
+                  },
+                  "name": "GitHub Actions",
+                  "description": "Automate your workflow from idea to production",
+                  "external_url": "https://help.github.com/en/actions",
+                  "html_url": "https://github.com/apps/github-actions",
+                  "created_at": "2018-07-30T09:30:17Z",
+                  "updated_at": "2026-06-18T16:17:48Z",
+                  "permissions": {
+                    "actions": "write",
+                    "administration": "read",
+                    "artifact_metadata": "write",
+                    "attestations": "write",
+                    "checks": "write",
+                    "code_quality": "write",
+                    "contents": "write",
+                    "copilot_requests": "write",
+                    "deployments": "write",
+                    "discussions": "write",
+                    "drives": "write",
+                    "issues": "write",
+                    "merge_queues": "write",
+                    "metadata": "read",
+                    "models": "read",
+                    "packages": "write",
+                    "pages": "write",
+                    "pull_requests": "write",
+                    "repository_hooks": "write",
+                    "repository_projects": "write",
+                    "security_events": "write",
+                    "statuses": "write",
+                    "vulnerability_alerts": "read"
+                  },
+                  "events": [
+                    "branch_protection_rule",
+                    "check_run",
+                    "check_suite",
+                    "create",
+                    "delete",
+                    "deployment",
+                    "deployment_status",
+                    "discussion",
+                    "discussion_comment",
+                    "fork",
+                    "gollum",
+                    "issues",
+                    "issue_comment",
+                    "label",
+                    "merge_group",
+                    "milestone",
+                    "page_build",
+                    "public",
+                    "pull_request",
+                    "pull_request_review",
+                    "pull_request_review_comment",
+                    "push",
+                    "registry_package",
+                    "release",
+                    "repository",
+                    "repository_dispatch",
+                    "status",
+                    "watch",
+                    "workflow_dispatch",
+                    "workflow_run"
+                  ]
+                },
+                "pull_requests": [
+                  {
+                    "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure/pulls/815",
+                    "id": 5875966359,
+                    "number": 815,
+                    "head": {
+                      "ref": "renovate/lock-file-maintenance",
+                      "sha": "37c7bc096bfce379513bdee4b16aa644b4cf048e",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    },
+                    "base": {
+                      "ref": "main",
+                      "sha": "b3f119074450a6fc20031331c7eb66051cec9f52",
+                      "repo": {
+                        "id": 1313658257,
+                        "url": "https://api.github.com/repos/edithatogo/riopa-infrastructure",
+                        "name": "riopa-infrastructure"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "scope": "Cargo.lock routine maintenance received after all six exact-head native checks. Dependabot retained; UV update and remaining replacement/PR disposition acceptance separate."
+          },
+          "pending": {
+            "repository": "edithatogo/riopa-infrastructure",
+            "pull_request": 816,
+            "head": "26f68aaca9e1efc839826d04f30138aaec500805",
+            "tree": "4be15706ca4672f5ae7382384e2928a448644a97",
+            "parents": [
+              "e5fcad2b6a314588275315c3261eca8308cbbb72",
+              "6e456d389ce8bb1852f3282e7783a2c5daaab3d5"
+            ],
+            "failures_repaired": [
+              "Ruff 0.17.7 Python-fence formatting",
+              "WP007 reproducible Parquet bytes changed by PyArrow 26.0.1 and PyProj 3.8 metadata"
+            ],
+            "repair": "Preserve qualified PyArrow23.0.1 and PyProj3.7.2 explicitly; exact old lock entries and hashes retained. Other proposed new resolutions unchanged; documentation example AST unchanged.",
+            "local_validation": [
+              "uv0.11.16 lock --check --offline:127 packages pass",
+              "Focused WP007 byte and semantic reproduction passes with new DuckDB2.0.1/Numpy2.5.5/Shapely2.2 and qualified Arrow/PyProj",
+              "13 spatial/WCC tests pass",
+              "Ruff0.17.7 lint and776 format files pass",
+              "MyPy2.5:62 source files pass",
+              "Tracked-secret and diff checks pass",
+              "Independent exact-source review passes"
+            ],
+            "limitations": [
+              "Not a complete local new-lock environment; full fresh hosted suite still required",
+              "Initial unconstrained resolver exit137 retained",
+              "Pre-repair native2014 tests pass/1skip/90.70%coverage did not satisfy subsequent reproducibility gate"
+            ],
+            "receiving_status": "Fresh native checks pending at recorded observation; not received"
+          }
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -5716,11 +7322,105 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "repository_config_detected",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Prior registry declaration; not a fresh source/provider observation.",
+            "prior_renovate_object": {
+              "current": "repository_config_detected",
+              "target": "hosted_app_plus_inherited_config",
+              "canonical_preset": "github>edithatogo/renovate-config",
+              "dependabot_detected": false,
+              "removal_gate": "Renovate first successful run"
+            }
+          }
+        ],
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1318098270,
+          "default_branch": "main",
+          "source_commit": "a40d669375f93f486ac0ad31d7032b9192a846df",
+          "source_tree": "1acdf72a06f08a5a384a70dff592a237c06f6cb0",
+          "source_commit_url": "https://github.com/edithatogo/template-solo-latex/commit/a40d669375f93f486ac0ad31d7032b9192a846df",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "source_receipt": {
+            "repository": "edithatogo/repository-standards",
+            "blob_sha": "5b4a64a495c91f675fc5b6a51ed2d9c907e60b72",
+            "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72"
+          },
+          "renovate_configs": [
+            {
+              "blob": "2044ae9399992814e5988850bedd8616e3c00e21",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/template-solo-latex/blob/a40d669375f93f486ac0ad31d7032b9192a846df/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/template-solo-latex/issues/1",
+            "updated_at": "2026-12-16T22:34:33Z",
+            "read_at": "2026-12-17 00:27:43 UTC",
+            "warning_sections_present": false
+          },
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_urls": [],
+          "dependabot_config_chronology": {
+            "sha": "a40d669375f93f486ac0ad31d7032b9192a846df",
+            "merged_at": "2026-12-17T00:14:17Z",
+            "prior_actual_renovate_update": {
+              "pr": 3,
+              "merged_at": "2026-11-13T06:29:57Z",
+              "receiving": "7a22108e49827509e2c35e82f13fb32bb6cd203e",
+              "native_success_count": 3
+            }
+          },
+          "receiving_acceptance": {
+            "status": "repository_replacement_verified",
+            "pull_request": "https://github.com/edithatogo/template-solo-latex/pull/13",
+            "tested_head": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+            "receiving_commit": "a40d669375f93f486ac0ad31d7032b9192a846df",
+            "tested_and_receiving_trees_identical": true,
+            "native_checks_passed": 3,
+            "source_review": {
+              "status": "pass",
+              "kind": "independent read-only agent",
+              "scope": "Exact deletion candidate; no gate waiver"
+            },
+            "required_visual_review": {
+              "repo": "edithatogo/template-solo-latex",
+              "head": "814184f9d1068a2d1e93a7459fdde0a504d63ee5",
+              "artifact_id": 17060086408,
+              "run_id": 49929612604,
+              "zip_sha256": "1523022e4dae2e1795fadd74c659504a9eebcbd275879674cc9ba2daf266c7cf",
+              "pdf_sha256": "147313c7977974249a8264ee2532fdf4a6ac64c151963291db2560edeebef1de",
+              "archive_members": [
+                "main.pdf"
+              ],
+              "page_count": 1,
+              "visual_inspection": "All rendered pages inspected: legible expected content; no clipping, overlap or missing glyphs observed."
+            }
+          },
+          "manager_coverage": {
+            "automatic_workflow_references": 6,
+            "manual_workflow_references": 2,
+            "missing_automatic": [],
+            "source": "Complete source/reference comparison and hosted extraction in immutable receipt."
+          },
+          "manual_maintenance_boundary": "Central privacy action and paired observer pins retain existing explicit qualified update ownership; not complete automatic coverage.",
+          "pending_gate": "Repository-specific ordered configuration retirement verified. Separate GitHub security-update settings were not inspected; estate-wide and F01 acceptance remain open.",
+          "scope": "One repository receiving/coverage record. Dated estate census, account settings and other repositories are unchanged."
+        }
       },
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
@@ -5755,11 +7455,93 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "repository_config_detected",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Prior registry declaration; not a fresh source/provider observation.",
+            "prior_renovate_object": {
+              "current": "repository_config_detected",
+              "target": "hosted_app_plus_inherited_config",
+              "canonical_preset": "github>edithatogo/renovate-config",
+              "dependabot_detected": false,
+              "removal_gate": "Renovate first successful run"
+            }
+          }
+        ],
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1318047025,
+          "default_branch": "main",
+          "source_commit": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+          "source_tree": "51f5e18375d8a16cf8a537224e448bf4c25c932c",
+          "source_commit_url": "https://github.com/edithatogo/template-solo-node/commit/d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "source_receipt": {
+            "repository": "edithatogo/repository-standards",
+            "blob_sha": "5b4a64a495c91f675fc5b6a51ed2d9c907e60b72",
+            "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72"
+          },
+          "renovate_configs": [
+            {
+              "blob": "ef87df9dc540e6fe9ea26cbc277b14029340b545",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/template-solo-node/blob/d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/template-solo-node/issues/1",
+            "updated_at": "2026-12-16T23:05:39Z",
+            "read_at": "2026-12-17 00:27:43 UTC",
+            "warning_sections_present": false
+          },
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_urls": [],
+          "dependabot_config_chronology": {
+            "sha": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+            "merged_at": "2026-12-17T00:27:18Z",
+            "prior_actual_renovate_update": {
+              "pr": 16,
+              "merged_at": "2026-12-14T00:56:34Z",
+              "receiving": "15aa8c1093f8c825de0c1481ffa73569f49f64d2",
+              "native_success_count": 5
+            }
+          },
+          "receiving_acceptance": {
+            "status": "repository_replacement_verified",
+            "pull_request": "https://github.com/edithatogo/template-solo-node/pull/18",
+            "tested_head": "d6ffb9dac9a18fc8013df3b0cb84f2a8a32a0ae5",
+            "receiving_commit": "d77fea1c3d5ac2319a50bd05c8c0a874f869f2ad",
+            "tested_and_receiving_trees_identical": true,
+            "native_checks_passed": 5,
+            "source_review": {
+              "status": "pass",
+              "kind": "independent read-only agent",
+              "scope": "Exact deletion candidate; no gate waiver"
+            },
+            "required_visual_review": null
+          },
+          "manager_coverage": {
+            "automatic_workflow_references": 3,
+            "manual_workflow_references": 1,
+            "missing_automatic": [],
+            "source": "Complete source/reference comparison and hosted extraction in immutable receipt."
+          },
+          "manual_maintenance_boundary": "Central privacy action and paired observer pins retain existing explicit qualified update ownership; not complete automatic coverage.",
+          "pending_gate": "Repository-specific ordered configuration retirement verified. Separate GitHub security-update settings were not inspected; estate-wide and F01 acceptance remain open.",
+          "scope": "One repository receiving/coverage record. Dated estate census, account settings and other repositories are unchanged."
+        }
       },
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
@@ -5835,11 +7617,93 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "repository_config_detected",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Prior registry declaration; not a fresh source/provider observation.",
+            "prior_renovate_object": {
+              "current": "repository_config_detected",
+              "target": "hosted_app_plus_inherited_config",
+              "canonical_preset": "github>edithatogo/renovate-config",
+              "dependabot_detected": false,
+              "removal_gate": "Renovate first successful run"
+            }
+          }
+        ],
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1318046850,
+          "default_branch": "main",
+          "source_commit": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+          "source_tree": "e62e5d1527debc623f8585d61b006246fd48c69d",
+          "source_commit_url": "https://github.com/edithatogo/template-solo-rust/commit/6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "source_receipt": {
+            "repository": "edithatogo/repository-standards",
+            "blob_sha": "5b4a64a495c91f675fc5b6a51ed2d9c907e60b72",
+            "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72"
+          },
+          "renovate_configs": [
+            {
+              "blob": "5d50cc85d5a19aff9c00f87c4c099c404699d9ea",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/template-solo-rust/blob/6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/template-solo-rust/issues/1",
+            "updated_at": "2026-12-17T00:16:47Z",
+            "read_at": "2026-12-17 00:27:43 UTC",
+            "warning_sections_present": false
+          },
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_urls": [],
+          "dependabot_config_chronology": {
+            "sha": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+            "merged_at": "2026-12-17T00:14:23Z",
+            "prior_actual_renovate_update": {
+              "pr": 16,
+              "merged_at": "2026-12-13T17:15:03Z",
+              "receiving": "25cee71067a183adb3513ea44ddc7add2419cd1d",
+              "native_success_count": 6
+            }
+          },
+          "receiving_acceptance": {
+            "status": "repository_replacement_verified",
+            "pull_request": "https://github.com/edithatogo/template-solo-rust/pull/18",
+            "tested_head": "24942b8388689b008244817d037550b6071a85fb",
+            "receiving_commit": "6b3d3c4fd5d3bbf93faab8c64accb01a03a650ed",
+            "tested_and_receiving_trees_identical": true,
+            "native_checks_passed": 6,
+            "source_review": {
+              "status": "pass",
+              "kind": "independent read-only agent",
+              "scope": "Exact deletion candidate; no gate waiver"
+            },
+            "required_visual_review": null
+          },
+          "manager_coverage": {
+            "automatic_workflow_references": 4,
+            "manual_workflow_references": 1,
+            "missing_automatic": [],
+            "source": "Complete source/reference comparison and hosted extraction in immutable receipt."
+          },
+          "manual_maintenance_boundary": "Central privacy action and paired observer pins retain existing explicit qualified update ownership; not complete automatic coverage.",
+          "pending_gate": "Repository-specific ordered configuration retirement verified. Separate GitHub security-update settings were not inspected; estate-wide and F01 acceptance remain open.",
+          "scope": "One repository receiving/coverage record. Dated estate census, account settings and other repositories are unchanged."
+        }
       },
       "codecov": {
         "current": "active_oidc_upload_verified",
@@ -5875,11 +7739,105 @@
       "sole_developer": true,
       "mandatory_human_approvals": 0,
       "renovate": {
-        "current": "repository_config_detected",
+        "current": "hosted_app_verified",
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": false,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Prior registry declaration; not a fresh source/provider observation.",
+            "prior_renovate_object": {
+              "current": "repository_config_detected",
+              "target": "hosted_app_plus_inherited_config",
+              "canonical_preset": "github>edithatogo/renovate-config",
+              "dependabot_detected": false,
+              "removal_gate": "Renovate first successful run"
+            }
+          }
+        ],
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1318098470,
+          "default_branch": "main",
+          "source_commit": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+          "source_tree": "eb99607b10d48139a2119f4e7aeddc4a68fb10b7",
+          "source_commit_url": "https://github.com/edithatogo/template-solo-typst/commit/f976fd815d4b85ec08f2ba7018f606c41446125f",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "source_receipt": {
+            "repository": "edithatogo/repository-standards",
+            "blob_sha": "5b4a64a495c91f675fc5b6a51ed2d9c907e60b72",
+            "url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/5b4a64a495c91f675fc5b6a51ed2d9c907e60b72"
+          },
+          "renovate_configs": [
+            {
+              "blob": "2044ae9399992814e5988850bedd8616e3c00e21",
+              "extends": [
+                "github>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/template-solo-typst/blob/f976fd815d4b85ec08f2ba7018f606c41446125f/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/template-solo-typst/issues/1",
+            "updated_at": "2026-12-17T00:10:58Z",
+            "read_at": "2026-12-17 00:27:43 UTC",
+            "warning_sections_present": false
+          },
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_urls": [],
+          "dependabot_config_chronology": {
+            "sha": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+            "merged_at": "2026-12-17T00:09:50Z",
+            "prior_actual_renovate_update": {
+              "pr": 14,
+              "merged_at": "2026-12-14T05:42:41Z",
+              "receiving": "d428971697a23223b33d6ca93dc1b0114e58a7dd",
+              "native_success_count": 3
+            }
+          },
+          "receiving_acceptance": {
+            "status": "repository_replacement_verified",
+            "pull_request": "https://github.com/edithatogo/template-solo-typst/pull/16",
+            "tested_head": "fd424544e1440a845017b8a56c1452e0fe4786db",
+            "receiving_commit": "f976fd815d4b85ec08f2ba7018f606c41446125f",
+            "tested_and_receiving_trees_identical": true,
+            "native_checks_passed": 3,
+            "source_review": {
+              "status": "pass",
+              "kind": "independent read-only agent",
+              "scope": "Exact deletion candidate; no gate waiver"
+            },
+            "required_visual_review": {
+              "repo": "edithatogo/template-solo-typst",
+              "head": "fd424544e1440a845017b8a56c1452e0fe4786db",
+              "artifact_id": 17060734800,
+              "run_id": 49929629070,
+              "zip_sha256": "b41eec60b4037eb9dcdda1237d058a616c6a2197b2f37834dbbe64ce946e890a",
+              "pdf_sha256": "f987497b145d403fa74de881a14ee55ef61b12bac6620d29bdab31419c1ae060",
+              "archive_members": [
+                "main.pdf"
+              ],
+              "page_count": 1,
+              "visual_inspection": "All rendered pages inspected: legible expected content; no clipping, overlap or missing glyphs observed."
+            }
+          },
+          "manager_coverage": {
+            "automatic_workflow_references": 3,
+            "manual_workflow_references": 1,
+            "missing_automatic": [],
+            "source": "Complete source/reference comparison and hosted extraction in immutable receipt."
+          },
+          "manual_maintenance_boundary": "Central privacy action and paired observer pins retain existing explicit qualified update ownership; not complete automatic coverage.",
+          "pending_gate": "Repository-specific ordered configuration retirement verified. Separate GitHub security-update settings were not inspected; estate-wide and F01 acceptance remain open.",
+          "scope": "One repository receiving/coverage record. Dated estate census, account settings and other repositories are unchanged."
+        }
       },
       "codecov": {
         "current": "not_applicable_no_executable_coverage",
@@ -6944,7 +8902,109 @@
         "target": "hosted_app_plus_inherited_config",
         "canonical_preset": "github>edithatogo/renovate-config",
         "dependabot_detected": true,
-        "removal_gate": "Renovate first successful run"
+        "removal_gate": "Renovate first successful run",
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1105132655,
+          "default_branch": "main",
+          "source_commit": "ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+          "source_tree": "647ad33cef3e7e3cf10406923ea6c64030a29ad4",
+          "source_commit_url": "https://github.com/edithatogo/vop_poc_nz/commit/ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+          "metadata_source": "https://api.github.com/repos/edithatogo/vop_poc_nz",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [],
+          "dashboard": null,
+          "onboarding_pr_ids": [
+            77
+          ],
+          "open_pr_ids": {
+            "dependabot": [
+              97,
+              96,
+              95,
+              87,
+              85,
+              83,
+              82,
+              81,
+              79,
+              78,
+              73,
+              11,
+              10
+            ],
+            "renovate": [
+              77
+            ]
+          },
+          "dependabot_config_chronology": null,
+          "pending_gate": "Onboarding77 is received and first hosted dashboard104 with six update proposals is observed; psutil warning cleared after a normal rerun. Missing immutable Action version hints, unversioned requirements, hook additional dependencies and13 existing Dependabot PR dispositions still prevent retirement.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/vop_poc_nz/blob/ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3/.github/dependabot.yml"
+          ]
+        },
+        "rollout_observation_history": [
+          {
+            "source_checkpoint": "c29416d94222fcd015daf31e82dacc59c5fbe072",
+            "scope": "Earlier dated source/provider capture, retained before continuation reconciliation.",
+            "recorded_status": "migrate_from_dependabot_after_renovate_first_run",
+            "dependabot_detected": true,
+            "observation": {
+              "observed_on": "2026-12-17",
+              "observation_timezone": "Australia/Brisbane",
+              "repository_id": 1105132655,
+              "default_branch": "main",
+              "source_commit": "ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+              "source_tree": "647ad33cef3e7e3cf10406923ea6c64030a29ad4",
+              "source_commit_url": "https://github.com/edithatogo/vop_poc_nz/commit/ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3",
+              "metadata_source": "https://api.github.com/repos/edithatogo/vop_poc_nz",
+              "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+              "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+              "renovate_configs": [],
+              "dashboard": null,
+              "onboarding_pr_ids": [
+                77
+              ],
+              "open_pr_ids": {
+                "dependabot": [
+                  97,
+                  96,
+                  95,
+                  87,
+                  85,
+                  83,
+                  82,
+                  81,
+                  79,
+                  78,
+                  73,
+                  11,
+                  10
+                ],
+                "renovate": [
+                  77
+                ]
+              },
+              "dependabot_config_chronology": null,
+              "pending_gate": "Qualify existing onboarding 77, successful provider execution, current manifest/optional-manager coverage and individual disposition of thirteen Dependabot PRs before retirement.",
+              "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+              "dependabot_config_urls": [
+                "https://github.com/edithatogo/vop_poc_nz/blob/ef0c6e8edbd85d9600cb75f237bfeac0dd3e95f3/.github/dependabot.yml"
+              ]
+            }
+          }
+        ],
+        "receiving_continuation": {
+          "pull_request": 77,
+          "receiving_commit": "6e9247f59ab486a9c499ea40f123bcee0a53f8b6",
+          "tree": "f27150f6b016244bf8db715002c2ab7136afc5a5",
+          "provider_coverage_accepted": false,
+          "source_receipt_url": "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/9abd79a9552ef223a0e96dff81fd4b49a0bf107f"
+        }
       },
       "codecov": {
         "current": "public_unverified",
@@ -7046,6 +9106,49 @@
           "dashboard": "https://github.com/edithatogo/aegisworkbench/issues/2",
           "dashboard_updated_at": "2026-12-06T18:31:59Z",
           "scope": "Positive dashboard with competing config; migration held"
+        },
+        "observed_visibility": "public",
+        "rollout_observation": {
+          "observed_on": "2026-12-17",
+          "observation_timezone": "Australia/Brisbane",
+          "repository_id": 1357780061,
+          "default_branch": "main",
+          "source_commit": "a36637890c2af36031c5a86f3dfdcee68c853216",
+          "source_tree": "bf8af94f7ade888918ca649164fc018d79010505",
+          "source_commit_url": "https://github.com/edithatogo/aegisworkbench/commit/a36637890c2af36031c5a86f3dfdcee68c853216",
+          "metadata_source": "https://api.github.com/repos/edithatogo/aegisworkbench",
+          "source_inventory_blob": "b59ac238b688f0bb0e37d986fc3c3837fa05f408",
+          "evidence_record": "conductor/tracks/frontier_01_evidence_inventory_20261113/renovate-rollout-20261217.md",
+          "renovate_configs": [
+            {
+              "blob": "7c1140bca5475a3eda67c89cbde5f827ca4c1bd9",
+              "extends": [
+                "local>edithatogo/renovate-config"
+              ],
+              "url": "https://github.com/edithatogo/aegisworkbench/blob/a36637890c2af36031c5a86f3dfdcee68c853216/renovate.json"
+            }
+          ],
+          "dashboard": {
+            "url": "https://github.com/edithatogo/aegisworkbench/issues/2",
+            "created_at": "2026-09-05T05:23:22Z",
+            "updated_at": "2026-12-16T13:12:57Z",
+            "warning_lines": []
+          },
+          "onboarding_pr_ids": [
+            119,
+            1
+          ],
+          "open_pr_ids": {
+            "dependabot": [],
+            "renovate": []
+          },
+          "dependabot_config_chronology": null,
+          "dependabot_mode": "security_updates_retained_version_pr_limit_zero",
+          "pending_gate": "Keep existing security-only Dependabot config while coverage of five hash-locked requirements, external pre-commit and other optional inputs is unqualified. Do not describe open-pull-requests-limit 0 as a competing version writer. Shared manual control pins require their separate qualification.",
+          "scope": "Dated source/provider observations; migration status, account eligibility and complete manager coverage remain unaccepted.",
+          "dependabot_config_urls": [
+            "https://github.com/edithatogo/aegisworkbench/blob/a36637890c2af36031c5a86f3dfdcee68c853216/.github/dependabot.yml"
+          ]
         }
       },
       "codecov": {

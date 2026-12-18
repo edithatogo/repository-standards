@@ -1,4 +1,4 @@
-# Codecov rollout readiness — 17 December 2026
+# Codecov rollout readiness — 18 December 2026
 
 Current work package for [issue #3](https://github.com/edithatogo/repository-standards/issues/3).
 The [machine record](codecov-rollout-readiness.json) is the current scoped
@@ -6,6 +6,11 @@ readiness record; [public evidence](codecov-public-evidence-20261217.json) binds
 source and provider observations to exact revisions. Issue #3 and F01 remain
 in progress. The central candidate is [PR #558](https://github.com/edithatogo/repository-standards/pull/558);
 the synthetic Rust consumer candidate is [OncoReg-NLP #26](https://github.com/edithatogo/oncoreg-nlp/pull/26).
+
+The estate, account and consumer observations below retain their 17 December
+capture dates. The 18 December continuation updates central execution, provider
+processing, reconciliation with the newer receiving branch and one newly
+qualified public receiving-main scope.
 
 ## Account, authorization and observed scope
 
@@ -84,8 +89,8 @@ to the exact tested revision, and a provider-issued GitHub status or check.
 PR and receiving-main receipts remain separate. A GitHub job merely named
 Codecov does not establish a provider-issued result.
 
-Of 28 reviewed public coverage candidates, 23 have complete nonempty provider
-reports. Nineteen also satisfy the measured-scope qualification chain. One has an
+At the 17 December observation, 23 of 28 reviewed public coverage candidates
+had complete nonempty provider reports. Nineteen also satisfy the measured-scope qualification chain. One has an
 errored report and four have no report for the recorded head. The remaining
 processed cases retain their specific holds. These observations concern the
 recorded default-branch revisions and measured flags/languages; later heads and
@@ -152,6 +157,34 @@ samples, exact head/tree/status bindings and original totals/uploads were checke
 The separate FYI Archive capture-tool checkout is independently resolved. Raw
 receipts and full logs remain in operator evidence storage.
 
+## Additional public receiving-main qualification — 18 December
+
+[arxiv-paper-template PR #41](https://github.com/edithatogo/arxiv-paper-template/pull/41)
+is merged at `439f92abe38c031d992a37acc48fe23908e7f941`, tree
+`60b36c79b3f8641b440fd7d0bcacde73272a74f8`.
+[Receiving-main run 50241016538](https://github.com/edithatogo/arxiv-paper-template/actions/runs/50241016538)
+passed all six native and coverage jobs, including 37 Python tests. The exact
+source report retains all seven authored Python helpers, including zero-hit
+files: 338 executable lines, 143 positive-hit lines and 33 of 130 branch outcomes.
+The isolated uploader used the pinned Codecov action and CLI through OIDC.
+
+[Codecov's exact-main report](https://app.codecov.io/gh/edithatogo/arxiv-paper-template/commit/439f92abe38c031d992a37acc48fe23908e7f941)
+is complete with one merged upload tied to that run. It records 116 full hits,
+27 partials and 195 misses across 338 lines, giving 34.31% by provider semantics.
+The 143 producer positive-hit lines equal full hits plus partials; they are not
+interchangeable with the provider percentage. GitHub records provider-issued
+`codecov/patch: success` with description `Coverage not affected` on this exact
+main SHA. This qualifies the recorded Python-helper scope, not manuscript
+science, TeX engines or external submission.
+
+The [dated receiving record](codecov-public-receiving-20261218.json) adds one to
+the 19 previously accepted recorded default-branch scopes: the current recorded
+count is **20**, leaving **137** executable repositories without an accepted
+scope in this audit. The 17 December cohort and its source revisions are unchanged;
+this continuation does not refresh their later heads. The earlier paper PR report
+was processed without an observed provider-issued status, so its PR path is not
+retroactively qualified by this main receipt.
+
 ## Central implementation and actual validation
 
 The central workflow measures the existing canonical Python policy suite,
@@ -187,27 +220,25 @@ validated 9/9 lines and 4/4 branches with exact Git source binding. Comparison
 against coverage.py's statement parser across 167 scripts found zero false
 rejections, down from 43 across 13 scripts. Independent review passed, including
 all 23 tests and byte-identical reproduction of the real normalized fixture. Fresh
-hosted qualification remains required; no central coverage percentage is inferred
-from that temporary fixture.
+hosted qualification was pending at that checkpoint; the later outcome is recorded
+below. No central coverage percentage is inferred from that temporary fixture.
 
-Main advanced to `e5afb46ee5ec3b7b43b48c125b8861d134a794be` through #554.
-Its two changed paths do not overlap the Codecov work package. This candidate
-incorporates that base and the complete source reconciliation. Its coverage implementation includes the independently reviewed correction for
-the hosted multiline statement mismatch; the updated source, metadata and base
-require fresh hosted qualification. Earlier queued PR runs and
-old local checks do not qualify this new commit. The workspace has reconnected, and the preceding 12-file delta, including restored
-original provider receipts and the normalization correction, passed changed-only
-preflight against the updated base. The subsequent cancellation repair expands
-the delta to 14 files; its Python 3.15.3 changed-only preflight also passed. Required hosted checks and Codecov processing remain pending. No merge is
-proposed.
+The 17 December candidate incorporated main
+`e5afb46ee5ec3b7b43b48c125b8861d134a794be` through #554, whose two changed paths
+did not overlap this package. Its 12-file delta, including recovered original
+provider receipts and the normalization correction, passed changed-only
+preflight. The cancellation repair expanded that delta to 14 files and also
+passed Python 3.15.3 preflight. Hosted checks and processing were pending at that
+capture; their subsequently observed outcomes are recorded below.
 
 ## Required CodeQL cancellation repair
 
-The obsolete [CodeQL run 49920570994](https://github.com/edithatogo/repository-standards/actions/runs/49920570994)
-still has two queued required analysis jobs after its scope job was cancelled and
-a manual cancellation was acknowledged. The later
+At the 17 December observation, the obsolete
+[CodeQL run 49920570994](https://github.com/edithatogo/repository-standards/actions/runs/49920570994)
+had two queued required analysis jobs after its scope job was cancelled and a
+manual cancellation was acknowledged. The later
 [run 49930555770](https://github.com/edithatogo/repository-standards/actions/runs/49930555770)
-remains pending. The analysis job uses `always()`. GitHub documents that this
+was pending. The analysis job used `always()`. GitHub documents that this
 condition remains true during cancellation and recommends `!cancelled()` when
 failure handling must continue but cancellation must stop execution.
 
@@ -221,7 +252,68 @@ checks remain required; no terminal cancellation of the old run is claimed. See
 [GitHub cancellation troubleshooting](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows)
 and [status functions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions).
 
-## OncoReg-NLP consumer checkpoint
+## 18 December — verified first report and current-base reconciliation
+
+All eight workflows for recorded head
+`53af7de0b58c4a5236253123fdcefde186d61a4f` completed successfully, including
+[Policy gate](https://github.com/edithatogo/repository-standards/actions/runs/49939161273),
+[CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/49939161625),
+source quality, privacy and estate policy validation. The canonical hosted suite
+ran **3,307 tests in 261 modules**, with **70 skips** and no failures, errors,
+crashes or timeouts. Its actual tested merge was
+`cf23cb6c2630c4b18f2e15a7e79674de4f51d9ca`, tree
+`75d9d4bbc68143e52b4d3f31bbe94a1c1b28b328`. This qualifies that recorded source;
+it does not qualify a later reconciliation with newer main.
+
+Normalization and isolated OIDC publication both succeeded. Downloaded artifacts
+`17067581579` and `17067262413` match their GitHub SHA-256 digests. The normalized
+XML is `514151687215a973ba2acf7e3d2dfbd52923a3bc868ec37a376b171b1335233e`;
+all 167 source-file hashes and Git blobs independently match the tested tree.
+The producer reports **28,187 of 33,690 lines** and **10,142 of 13,156 branch
+outcomes**. This measures Python policy source under `scripts/`; Rust and other
+unmeasured scopes remain separate.
+
+Codecov's [exact tested-commit report](https://app.codecov.io/github/edithatogo/repository-standards/commit/cf23cb6c2630c4b18f2e15a7e79674de4f51d9ca)
+is complete and contains one merged `python-policy` upload from that workflow.
+Its file set and line denominator match the retained artifact. The provider
+reports **77.74%**, comprising 26,193 fully covered, 1,994 partially covered and
+5,503 missed lines. This differs from the producer's binary line-hit ratio
+because Codecov counts partial branch lines separately; the original measurements
+are retained without changing parser settings.
+
+Neither the PR head nor its tested merge has an observed provider-issued GitHub
+status/check. Codecov's commit page reports a missing base commit, and its PR
+page explains that this first report has no comparison until a default-branch
+report exists. Effective notification settings still require CI to pass and wait
+for CI; project and patch statuses remain enabled. Draft suppression has not been
+established as the cause. No provider setting, threshold or required check is
+changed, and this processed PR report is not added to the 19 qualified recorded
+default-branch scopes.
+
+Receiving main advanced through #556, #559, #560 and #561 to
+`eb9b548fa1f286c3c68d1962dfcd64d78dfedb75`. The local reconciliation retains both
+providers' F01 sections, all 17 incoming Renovate object updates, every prior
+Codecov classification and all unrelated registry fields. It retains 184 rows
+and introduces no private identities. An unpublished provider handoff mentioned
+in historical narrative is not inferred or applied.
+
+The reconciled source passed changed-only preflight across 22 selected paths:
+three isolated test modules, 17 pin-integrity checks, four workflow checks, four
+Conductor checks and four compile/diff checks. The documented local full suite
+then ran 3,328 tests with 70 skips and failed with two failures and one error.
+All three arise from this executor denying Unix-socket creation before the
+expected bind/chmod boundaries; an isolated standard-library probe reproduces
+`EPERM` without repository code. The full log and failure counts are retained.
+No tests are suppressed and no gate is relaxed. A final scoped preflight covers
+the additional public receipt; independent review and fresh protected checks,
+including the full hosted suite, remain required. Those source gates govern the
+first integration;
+the initial missing comparison is an integration dependency. After a normal
+protected merge, collect the actual receiving-main report and provider-issued
+status, keeping any unavailable PR comparison explicitly pending. Issue #3 and
+F01 remain open.
+
+## OncoReg-NLP consumer checkpoint — 17 December
 
 Consumer main `c481de8e6b400d9723c0bb1e48b98c8e4134e3e5` has a successful
 [native job](https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848870/job/152049914421)
@@ -259,7 +351,7 @@ and Source checks were queued at the latest observation. Hosted green and
 separate receiving-main provider receipts remain pending. No scientific or
 production-data acceptance is inferred.
 
-## GINSIM consumer checkpoint
+## GINSIM consumer checkpoint — 17 December
 
 [GINSIM PR #79](https://github.com/edithatogo/ginsim/pull/79) preserves the existing
 Python 3.11/3.12 test matrix and quality gate, and publishes the real Python 3.12
@@ -290,7 +382,7 @@ credential or permission setting was changed.
 
 - Resolve the one native-source applicability uncertainty.
 - Complete actual generation, OIDC/provider processing and exact-commit status
-  evidence for the 138 executable repositories without accepted measured-scope
+  evidence for the 137 executable repositories without accepted measured-scope
   default-branch evidence in this audit. Preserve narrower language/flag limits.
 - Qualify PR paths separately, receive the central and consumer changes through
   protected merge, then verify their actual receiving-main reports.
