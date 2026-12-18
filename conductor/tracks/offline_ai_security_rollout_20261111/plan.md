@@ -49,3 +49,25 @@ tasks 03 and 08.
   incomplete or duplicate results, new findings and scanner errors still
   block. Revert this binding with the consumer documentation and pin if
   needed. Release approval remains separate.
+
+- [x] Review Workbench functional follow-up `d5de9eb4c691b561b3c0a0b03c99f7390d6ce8c8`.
+  Strict OpenGrep 2.0.0 retained the same rules and 135 targets. Eighteen
+  output sites match the earlier snippets. Two Motion terminal responses
+  include optional reviewed activity suggestions. The SciFact passage command
+  prints a report digest and two counts. The prior binding blocked all 21.
+  The reviewed source digest is
+  `3855985fd66c5042c5f7212ae7a77ee83a28e77ab7f229ddc3aaff67dadf2b07`.
+  Wrong source, rules or targets, missing, duplicate or extra results and
+  scanner errors all blocked. This change grants no release authority.
+  Revert the binding and consumer pin together if the consumer is rolled back.
+
+### Dapane image update for the Workbench policy handoff
+
+The [first rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50249435733)
+removed the Node matches. One of the four glibc findings still lacked a fix.
+The [second rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50251067760)
+rebuilt the library and loader. Their digests matched an independent offline
+build. Both hosted Dapane callers now select producer `1b5017e9f1659f77e1fb1d679908b1f2cc27b353`.
+Keep the consumer policy identities, all eight controls, and byte-bound
+all-layer review. Verify the result in the central workflow before merging.
+Revert both pins and host runtimes together if the producer is withdrawn.

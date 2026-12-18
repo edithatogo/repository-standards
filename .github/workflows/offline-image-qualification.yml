@@ -103,16 +103,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d
+          ref: 1b5017e9f1659f77e1fb1d679908b1f2cc27b353
           persist-credentials: false
           submodules: false
           path: image-policy
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: "24.22.3"
+          node-version: "24.24.0"
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.13.8"
@@ -124,7 +124,7 @@ jobs:
           POLICY_ROOT: ${{ github.workspace }}/image-policy
         run: |
           set -euo pipefail
-          test "$(git --no-replace-objects -C "$POLICY_ROOT" rev-parse HEAD)" = bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d
+          test "$(git --no-replace-objects -C "$POLICY_ROOT" rev-parse HEAD)" = 1b5017e9f1659f77e1fb1d679908b1f2cc27b353
           bash -n "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh"
           bash "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh" \
             "$POLICY_ROOT" "$RUNNER_TEMP/dapane-offline-runtime" --gitleaks-reviewed-build
