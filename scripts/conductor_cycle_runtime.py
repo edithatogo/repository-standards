@@ -263,7 +263,7 @@ def _interrupt(signum, frame):
     raise _Interrupted()
 
 
-def _process(argv, root, output, timeout, stdin=None):
+def _process(argv, root, output, timeout, stdin=None, *, environment=None):
     """Run explicit argv with in-flight output/deadline bounds and group cleanup."""
     _budget(timeout)
     argv = _argv(argv)
@@ -280,7 +280,8 @@ def _process(argv, root, output, timeout, stdin=None):
         descriptor = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         with os.fdopen(descriptor, 'wb') as log:
             process = subprocess.Popen(
-                argv, cwd=root, env=_environment(), stdin=stdin if stdin is not None else subprocess.DEVNULL,
+                argv, cwd=root, env=_environment() if environment is None else environment,
+                stdin=stdin if stdin is not None else subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True,
             )
             with selectors.DefaultSelector() as ready:

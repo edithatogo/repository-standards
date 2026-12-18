@@ -228,6 +228,144 @@ def run(env=None, tooling_root=ROOT, *, coordinator=None):
         return _held('coordinator_unavailable')
 
 
+def received_policy(observation, contract, now, *, stage="repair"):
+    """Only the central, reviewed target contract plus live receiving proof can enroll."""
+    import issue_lifecycle as lifecycle
+    import maintenance_adoption as adoption
+    import maintenance_capabilities as mc
+    import maintenance_rollout as rollout
+
+    target, config = observation["target"], rollout.policy(observation["config"])
+    rule = rollout.target_rule(config, target)
+    policy = lifecycle.validate_policy(contract["policy"])
+    raw = target.files[mc.managed_path("received_declaration")]
+    lifecycle.require(rule and policy["repository"] == target.repository
+                      and policy["repository_id"] == target.repository_id != REPOSITORY_ID
+                      and target.repository != REPOSITORY and target.branch == contract["branch"]
+                      and mc.digest(raw) == contract["declaration_sha256"], "target_policy_mismatch")
+    binding = adoption.bind(observation["entry"], target.items, target.files, raw,
+                            approved={r["commit"] for r in config["revisions"]},
+                            required=rule["required"], disabled=rule["disabled"], local=rule["local"])
+    rollout.pin_modules(config, binding)
+    import maintenance_completion as completion
+    oracle = completion.receiving_target(target, contract)
+    checks = adoption.check_names(binding)
+    for name, spec in binding.modules.items():
+        if name in checks:
+            path, jobs = mc.managed_path("managed_caller"), checks[name]
+        elif "local" in spec:
+            path, jobs = spec["local"]["path"], spec["local"]["jobs"]
+        else:
+            continue
+        lifecycle.require(any(w["path"] == path and ("local" not in spec or w["id"] == spec["local"]["id"])
+                              and all(set(jobs) <= set(w["jobs"].get(event, ()))
+                              for event in set(spec["events"]) & {"pull_request", "push"})
+                              for w in oracle.workflows.values()), "missing_target_check")
+    stages = rollout.stages(config, target, binding, eligible=observation["state"] == "eligible",
+                            now=now, observation=observation["observation"])
+    name = "verified-closure" if stage == "close" else "conductor-repair"
+    lifecycle.require(stage in ("maintain", "repair", "close") and name in stages
+                      and rollout.STAGES.index(stages[name]) >= rollout.STAGES.index(stage)
+                      and all(rollout.STAGES.index(s) >= rollout.STAGES.index("maintain") for s in stages.values())
+                      and (stage != "close" or policy["closure_enabled"]), "issue_stage_not_received")
+    return policy
+
+
+def prepare_enrollment(root, snapshot, policy, unit):
+    """Re-resolve the audited package from Git. A missing unit is not an empty scope."""
+    import conductor_cycle as cycle
+    import issue_lifecycle as lifecycle
+    import issue_lifecycle_cycle as bridge
+
+    item = lifecycle.enroll(snapshot, policy, unit)
+    selection = unit["execution"]
+    config = cycle.load_config(root, selection["config_path"])
+    lifecycle.require(config["enabled"] and config["runtime"] == cycle.HOSTED_RUNTIME and config["checks"]
+                      and config["limits"]["max_seconds"] <= MAX_CYCLE_SECONDS
+                      and config["limits"]["max_repair_rounds"] < policy["max_attempts"]
+                      and config["skills"]["mode"] == "repository", "unapproved_hosted_config")
+    prepared = bridge.prepare_cycle(root, item, policy, selection["config_path"])
+    lifecycle.require(prepared["execution"] == selection
+                      and set(selection["owned_paths"]) == set(item["owned_paths"]) | {selection["plan_path"]}
+                      and all((root / path).is_file() and (root / path).stat().st_mode & 0o111 == 0
+                              for path in selection["owned_paths"]), "unapproved_unit")
+    return prepared
+
+
+def enroll_received(session, current, contract, root):
+    """One audited selection per target. No issue text, runner file or label grants eligibility."""
+    import issue_lifecycle as lifecycle
+    import issue_lifecycle_github as github
+    import work_packages
+
+    policy = received_policy(current, contract, session.now())
+    unit = contract["unit"]
+    target = current["target"]
+    lifecycle.require(target.revision == unit["source_sha"] and not contract.get("bootstrap"),
+                      "unreceived_package")
+    snapshot = github.observe_issue(session.get, policy, unit["issue_number"], branch=target.branch)
+    item = prepare_enrollment(root, snapshot, policy, unit)
+    package, = (p for p in current["packages"] if p["id"] == item["package_id"])
+    import conductor_cycle
+    config = conductor_cycle.load_config(root, item["execution"]["config_path"])
+    manifest = work_packages.load_manifest(root, config["package_manifest"])
+    lifecycle.require(package in manifest["packages"] and package["pull_request"] is None
+                      and not github.conflicting_candidates(session.get, policy, item), "package_conflict")
+    return item
+
+
+def scheduled_repair(session):
+    """At most one isolated unit per agent job. State App only, no publisher."""
+    import tempfile
+    import conductor_cycle
+    import conductor_hosted
+    import issue_lifecycle as lifecycle
+    import issue_lifecycle_github as github
+    import maintenance_candidate as candidate
+    import maintenance_delivery as delivery
+
+    for rule in session.targets:
+        contract = session.record.get("issues", {}).get(str(rule["repository_id"]))
+        if not rule["enabled"] or not contract or contract.get("bootstrap"):
+            continue
+        current = delivery.observe(session, rule)
+        policy = received_policy(current, contract, session.now())
+        target, unit = current["target"], contract["unit"]
+        if target.revision != unit["source_sha"]:
+            continue
+        # A published repair intentionally links this issue and overlaps its
+        # package. Consult the exact fenced claim before checking NEW work.
+        item = candidate.resume(session.get, contract)
+        with session.ledger(target.repository_id, work_item=item) as database:
+            from remediation_ledger import get_issue
+            status = get_issue(database, repository_id=target.repository_id, issue_id=item["issue_id"])
+            if status["outcome"] == "found":
+                record = status["record"]
+                lifecycle.require(record["work_item"] == item, "claim_changed")
+                if record["state"] != "ready" or record["receipt"] is not None or record["retired_at"] is not None:
+                    continue
+            else:
+                lifecycle.require(status["outcome"] == "not_found", "unavailable_claim")
+            with tempfile.TemporaryDirectory() as work:
+                base = Path(work).resolve()
+                root = base / "target"
+                candidate.checkout(root, target, unit["execution"])
+                lifecycle.require(enroll_received(session, current, contract, root) == item, "claim_changed")
+                config = conductor_cycle.load_config(root, unit["execution"]["config_path"])
+                adapter = conductor_hosted.qualified(session, root, config, contract["runtime"])
+
+                def observe():
+                    fresh = delivery.observe(session, rule)
+                    lifecycle.require(fresh["target"].revision == item["source_sha"]
+                                      and received_policy(fresh, contract, session.now()) == policy, "stale_source")
+                    return github.observe_issue(session.get, policy, item["issue_number"], branch=target.branch)
+
+                candidate.execute(root, base / "state", database, item, policy, adapter,
+                                  observe=observe, conflicts=lambda it: github.conflicting_candidates(
+                                      session.get, policy, it), now=lambda: candidate.timestamp(session.now()))
+                return
+
+
 def main():
     result = (_held('qualified_python_required') if sys.version_info[:3] != QUALIFIED_PYTHON
               else run())

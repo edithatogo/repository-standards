@@ -3,6 +3,18 @@ name: Managed remediation plan
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: Read-only modular preview or legacy additive audit
+        type: choice
+        options: [plan, render, check, receipt, additive]
+        default: plan
+      target:
+        description: Registered public owner/repo or public rotation (plan only)
+        type: string
+        default: public
+      run_id:
+        description: Receiving workflow run (receipt only)
+        type: string
       candidate_limit:
         description: Maximum repositories in the bounded plan (1-100)
         required: true
@@ -21,6 +33,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preview:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' && !inputs.apply && inputs.mode != 'additive'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Install hash-verified preview dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Inspect public Git objects as data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          TARGET: ${{ inputs.target }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/preview"
+          args=()
+          if [[ "$MODE" == render ]]; then args+=(--output "$RUNNER_TEMP/preview/generated"); fi
+          python -B scripts/maintenance_adoption.py "$MODE" --target="$TARGET" --run-id="$RUN_ID" "${args[@]}" > "$RUNNER_TEMP/preview/report.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-preview-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/preview
+          include-hidden-files: true
+          retention-days: 1
+          if-no-files-found: error
+
   plan:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -43,6 +91,7 @@ jobs:
         with:
           python-version: "3.15.2"
       - name: Audit current estate
+        if: inputs.mode == 'additive'
         env:
           # Reuse F01's explicitly provisioned read credential. Plan-only work
           # must not mint a token with every installation permission/repository.
@@ -54,6 +103,7 @@ jobs:
             --managed-files managed-files/manifest.json \
             --output-dir remediation-output
       - name: Simulate and plan
+        if: inputs.mode == 'additive'
         env:
           CANDIDATE_LIMIT: ${{ inputs.candidate_limit }}
         run: |
@@ -67,7 +117,7 @@ jobs:
             --limit "$CANDIDATE_LIMIT" \
             --summary-output "$RUNNER_TEMP/managed-remediation-summary.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && inputs.mode == 'additive' && !inputs.apply
         with:
           name: managed-remediation-plan-${{ github.run_id }}
           path: ${{ runner.temp }}/managed-remediation-summary.json
