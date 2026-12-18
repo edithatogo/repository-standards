@@ -119,9 +119,9 @@ N/A cases and one unresolved native-source applicability case. Existing private
 registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
 
 The [18 December public receiving record](codecov-public-receiving-20261218.json)
-adds 12 exact public default-branch qualifications to the dated nineteen-scope
-cohort: **31 recorded public scopes**. One existing owner-private scope is also
-qualified, for **32 total accepted scopes**, with **125 executable repositories**
+adds 14 exact public default-branch qualifications to the dated nineteen-scope
+cohort: **33 recorded public scopes**. One existing owner-private scope is also
+qualified, for **34 total accepted scopes**, with **123 executable repositories**
 still lacking accepted default-branch scope evidence. The receiving commits,
 native runs, retained report/source bindings and provider-issued results are
 listed in the [current readiness view](codecov-rollout-readiness.md). The new
@@ -136,8 +136,17 @@ counts preserved and its prior PR-status absence still unexplained. RCagent adds
 the actual four-database union over six Python roots, retaining full/partial and
 branch semantics plus its queued Offline AI limitation. MARS adds all 27 native
 Python files after actual three-OS receiving tests and isolated OIDC publication;
-its earlier PR and local failures remain historical. The remaining executable
-scope is 60 public and 65 private repositories. The first private acceptance is
+its earlier PR and local failures remain historical. RIOPA adds its independently
+accepted 62-file Python ingestion scope using the existing permitted tokenless
+route. Native 90.70% combined coverage passes its unchanged 90% floor; the
+provider's 86.75% full-line result leaves the separate 90% project target unmet.
+Its genuine patch success does not establish project-target or release acceptance.
+Atlas adds its 47-file native Python package after 624-test receiving execution,
+source/artifact/state comparison and actual isolated OIDC publication. Its
+97.34% full-line and 97.80% native combined measures remain distinct; the
+provider omits one zero-executable module. PR-status and local scanner limits
+stay historical. The remaining executable
+scope is 58 public and 65 private repositories. The first private acceptance is
 represented only by aggregate counts, opaque owner evidence digests and coarse
 Codecov state in its already-listed row; no private source, revision or run
 details are added to the public receiving collection.
@@ -154,7 +163,10 @@ in 262 modules, with 70 skips. The processed Python policy report has 167 files,
 33,758 lines and 77.77% provider coverage; partially covered lines retain their
 separate meaning. Initial PR comparison gaps remain historical unqualified
 paths. No private identity, private execution, broader language scope or whole
-estate acceptance is inferred. F01 and issue #3 remain open.
+estate acceptance is inferred. Later #572 and RCagent #287 receiving observations
+refresh existing scopes without adding counts; the RCagent dashboard default
+mismatch remains open. The new seven-path candidate retains fresh preflight,
+source-review, hosted and receiving gates. F01 and issue #3 remain open.
 
 ## Renovate continuation — 17 December 2026
 
