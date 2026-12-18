@@ -1,0 +1,32 @@
+{
+  "archive_digest_matches_provider": true,
+  "archive_sha256": "b8695b83d5a7c01fcfa9154d0a0103a4499a2061ba1f54b79ed142e5bb64b814",
+  "archive_size_bytes": 100454,
+  "artifact_id": 16969131335,
+  "binary_sha256": "27752f232cd8fd80f4108ac0999fcf90ebf0780656e98af728b5d798ebe38651",
+  "binary_size_bytes": 22863996,
+  "candidate_input_hashes_match_source": true,
+  "candidate_receipt_sha256": "5cf89297d6bf944adfa58ff59e19436a6487ebc9d1add8e5c8b650ed1dcc3f6f",
+  "catalog_sha256": "6d583b4d640eebccae6ae0d60a6e1c0150a756a1038bf07efd423390024c71e0",
+  "exact_members_verified": true,
+  "fixture_status": "passed",
+  "image_qualified": false,
+  "independent_native_resolution_files_match": [
+    "go.mod",
+    "go.sum",
+    "modules.json",
+    "module-closure.json"
+  ],
+  "job_id": 153200778651,
+  "kind": "independent-hosted-gitleaks-candidate-verification",
+  "log_chunk_reconstruction_matches_archive": true,
+  "member_sha256_size_git_blob_verified": true,
+  "native_resolution_receipt_sha256": "7b44847b475c573dfbb3452ff7bfbc1569bc54ad6bc11fd21a265b2c8ed9a340",
+  "release_qualified": false,
+  "run_id": 49732223473,
+  "run_url": "https://github.com/edithatogo/repository-standards/actions/runs/49732223473/job/153200778651",
+  "runner_registration_qualified": false,
+  "schema_version": 1,
+  "source_commit": "8e959396bf513338d953a350b7fc545bcb3afdff",
+  "zip_crc_verified": true
+}

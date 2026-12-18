@@ -1,0 +1,956 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/repository-standards",
+  "observed_date": "2026-12-16",
+  "source_commit": "7a7eb98f4990025a811124fead870a51d6d165db",
+  "observation_method": "Authenticated Dependabot UI, both open-alert pages; each title reconciled with the native npm audit for its manifest.",
+  "initial_open_alerts": 50,
+  "initial_native_audit_package_counts": {
+    "renovate": {
+      "info": 0,
+      "low": 0,
+      "moderate": 6,
+      "high": 1,
+      "critical": 0,
+      "total": 7
+    },
+    "npm-cli": {
+      "info": 0,
+      "low": 0,
+      "moderate": 11,
+      "high": 2,
+      "critical": 0,
+      "total": 13
+    }
+  },
+  "alerts": [
+    {
+      "alert": 13,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/13",
+      "title": "minimatch has potential denial of service via globparts amplification",
+      "package": "minimatch",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-g3hv-75wg-m249",
+      "severity": "moderate",
+      "affected_range": ">=7.0.0 <11.0.1",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Unbundle unchanged npm CLI source and use locked minimatch 11.0.13 in its actual dependency graph.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 14,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/14",
+      "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+      "package": "glob",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-3g3m-2fjr-6pw4",
+      "severity": "moderate",
+      "affected_range": ">=9.0.0 <13.0.7",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Unbundle unchanged npm CLI source and use locked glob 14.0.9 in its actual dependency graph.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 15,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/15",
+      "title": "Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`",
+      "package": "glob",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-qxr8-q827-836c",
+      "severity": "moderate",
+      "affected_range": ">=13.0.5 <=14.0.5",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Unbundle unchanged npm CLI source and use locked glob 14.0.9 in its actual dependency graph.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 16,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/16",
+      "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+      "package": "minimatch",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-c859-jr93-m5j4",
+      "severity": "moderate",
+      "affected_range": ">=7.4.0 <=11.0.7",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Unbundle unchanged npm CLI source and use locked minimatch 11.0.13 in its actual dependency graph.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 17,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/17",
+      "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-25mm-r35j-6hgm",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 18,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/18",
+      "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-98v3-7xjr-fg83",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 19,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/19",
+      "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-3wwj-8j6r-q339",
+      "severity": "high",
+      "affected_range": ">=7.5.5 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 20,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/20",
+      "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-4pf9-5fpx-xmr6",
+      "severity": "high",
+      "affected_range": ">=7.5.5 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 21,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/21",
+      "title": "node-tar: Nested symlink target can escape node-tar extraction root",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-6wwr-g865-f46r",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 22,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/22",
+      "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-gvrf-jx37-rjv5",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 23,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/23",
+      "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-hqgx-p3r3-2cfg",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 24,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/24",
+      "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-jmj2-9c5q-vw73",
+      "severity": "high",
+      "affected_range": ">=7.5.5 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 25,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/25",
+      "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-mhqm-9wj8-w7r4",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 26,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/26",
+      "title": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-ph3c-p786-j4rp",
+      "severity": "high",
+      "affected_range": ">=7.0.0 <7.5.24",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Advance the upstream tar base from 7.5.22 to 7.5.24, where this advisory is fixed by the upstream release.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 27,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/27",
+      "title": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-72fp-85cc-g945",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 28,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/28",
+      "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-7c32-79xj-j3jp",
+      "severity": "high",
+      "affected_range": "<8.0.2",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 29,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/29",
+      "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-ffhw-4r4q-5cwv",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 30,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/30",
+      "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite \u2192 npm postinstall RCE on Windows)",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-mpg7-vg3p-wc3m",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 31,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/31",
+      "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-p96f-8xj2-g85p",
+      "severity": "moderate",
+      "affected_range": ">=7.0.0 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 32,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/32",
+      "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-qv2w-fc3h-pm27",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 33,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/33",
+      "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-rgjp-p5j7-w36x",
+      "severity": "high",
+      "affected_range": ">=7.5.0 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 34,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/34",
+      "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-wpwg-r92p-fjjh",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 35,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/35",
+      "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-9hmx-4f52-v64x",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 36,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/36",
+      "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth \u2014 uncatchable OOM process kill",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-xm6h-2993-3ch9",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 37,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/37",
+      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+      "package": "glob",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-c6wh-w8c3-cv3g",
+      "severity": "moderate",
+      "affected_range": "<=14.0.5",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Unbundle unchanged npm CLI source and use locked glob 14.0.9 in its actual dependency graph.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 38,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/38",
+      "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-9239-v992-p74f",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 39,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/39",
+      "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-343g-5v7x-x325",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 40,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/40",
+      "title": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS",
+      "package": "tar",
+      "manifest": "tooling/npm-cli/package-lock.json",
+      "advisory": "GHSA-5qxq-cgm8-6j7r",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "npm_cli_bundle",
+      "remedy": "Qualify the maintained Debian tar 7 security backports plus the reviewed ordinary-stream compatibility correction; retain original upstream identity monitoring and per-advisory evidence.",
+      "evidence": [
+        "tooling/npm-cli/backport-manifest.json"
+      ]
+    },
+    {
+      "alert": 41,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/41",
+      "title": "minimatch has potential denial of service via globparts amplification",
+      "package": "minimatch",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-g3hv-75wg-m249",
+      "severity": "moderate",
+      "affected_range": ">=7.0.0 <11.0.1",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_dependency_graph",
+      "remedy": "Use cacache 21.0.2 and gaxios 7.3.1 only beneath metadata 8.1.4; replace the legacy mover's literal-only rimraf call with fs.rm. The resulting glob/minimatch graph audits clean.",
+      "evidence": [
+        "tooling/renovate-validation/package-lock.json",
+        "tests/test_renovate_dependency_security.mjs",
+        "tests/test_tooling_dependency_compat.mjs"
+      ]
+    },
+    {
+      "alert": 43,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/43",
+      "title": "Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern`",
+      "package": "glob",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-qxr8-q827-836c",
+      "severity": "moderate",
+      "affected_range": ">=13.0.5 <=14.0.5",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_dependency_graph",
+      "remedy": "Use cacache 21.0.2 and gaxios 7.3.1 only beneath metadata 8.1.4; replace the legacy mover's literal-only rimraf call with fs.rm. The resulting glob/minimatch graph audits clean.",
+      "evidence": [
+        "tooling/renovate-validation/package-lock.json",
+        "tests/test_renovate_dependency_security.mjs",
+        "tests/test_tooling_dependency_compat.mjs"
+      ]
+    },
+    {
+      "alert": 44,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/44",
+      "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
+      "package": "minimatch",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-c859-jr93-m5j4",
+      "severity": "moderate",
+      "affected_range": ">=7.4.0 <=11.0.7",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_dependency_graph",
+      "remedy": "Use cacache 21.0.2 and gaxios 7.3.1 only beneath metadata 8.1.4; replace the legacy mover's literal-only rimraf call with fs.rm. The resulting glob/minimatch graph audits clean.",
+      "evidence": [
+        "tooling/renovate-validation/package-lock.json",
+        "tests/test_renovate_dependency_security.mjs",
+        "tests/test_tooling_dependency_compat.mjs"
+      ]
+    },
+    {
+      "alert": 45,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/45",
+      "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-25mm-r35j-6hgm",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 46,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/46",
+      "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-98v3-7xjr-fg83",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 47,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/47",
+      "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-3wwj-8j6r-q339",
+      "severity": "high",
+      "affected_range": ">=7.5.5 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 48,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/48",
+      "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-4pf9-5fpx-xmr6",
+      "severity": "high",
+      "affected_range": ">=7.5.5 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 49,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/49",
+      "title": "node-tar: Nested symlink target can escape node-tar extraction root",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-6wwr-g865-f46r",
+      "severity": "high",
+      "affected_range": ">=7.5.22 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 50,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/50",
+      "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-gvrf-jx37-rjv5",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 51,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/51",
+      "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-hqgx-p3r3-2cfg",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 52,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/52",
+      "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-jmj2-9c5q-vw73",
+      "severity": "high",
+      "affected_range": ">=7.5.5 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 53,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/53",
+      "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-mhqm-9wj8-w7r4",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 55,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/55",
+      "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-7c32-79xj-j3jp",
+      "severity": "high",
+      "affected_range": "<8.0.2",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 56,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/56",
+      "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-ffhw-4r4q-5cwv",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 57,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/57",
+      "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite \u2192 npm postinstall RCE on Windows)",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-mpg7-vg3p-wc3m",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 58,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/58",
+      "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-p96f-8xj2-g85p",
+      "severity": "moderate",
+      "affected_range": ">=7.0.0 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 59,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/59",
+      "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-qv2w-fc3h-pm27",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 60,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/60",
+      "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-rgjp-p5j7-w36x",
+      "severity": "high",
+      "affected_range": ">=7.5.0 <8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 61,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/61",
+      "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-wpwg-r92p-fjjh",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 64,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/64",
+      "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
+      "package": "glob",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-c6wh-w8c3-cv3g",
+      "severity": "moderate",
+      "affected_range": "<=14.0.5",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_dependency_graph",
+      "remedy": "Use cacache 21.0.2 and gaxios 7.3.1 only beneath metadata 8.1.4; replace the legacy mover's literal-only rimraf call with fs.rm. The resulting glob/minimatch graph audits clean.",
+      "evidence": [
+        "tooling/renovate-validation/package-lock.json",
+        "tests/test_renovate_dependency_security.mjs",
+        "tests/test_tooling_dependency_compat.mjs"
+      ]
+    },
+    {
+      "alert": 66,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/66",
+      "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-343g-5v7x-x325",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    },
+    {
+      "alert": 67,
+      "url": "https://github.com/edithatogo/repository-standards/security/dependabot/67",
+      "title": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS",
+      "package": "tar",
+      "manifest": "tooling/renovate-validation/package-lock.json",
+      "advisory": "GHSA-5qxq-cgm8-6j7r",
+      "severity": "high",
+      "affected_range": "<8.0.0",
+      "initial_state": "open",
+      "disposition": "fixed_in_reviewed_source",
+      "resolution_group": "validator_yarn_parser",
+      "remedy": "Remove the full Yarn archive dependency from the three-function Renovate parser boundary; preserve BSD source, 125 captured original results and actual caller behavior.",
+      "evidence": [
+        "tooling/renovate-validation/compat/yarn-parser/UPSTREAM.json",
+        "tests/test_renovate_yarn_parser.mjs"
+      ]
+    }
+  ],
+  "reconciled_main": "ba326aafba144923a283f4e4238af1318a30082d",
+  "candidate_audit_package_counts": {
+    "renovate": 0,
+    "npm-cli": 0,
+    "npm-build-tools": 0
+  },
+  "source_qualification": "qualified",
+  "receiving_verification": {
+    "branch": "security/dependabot-remediation-20261216",
+    "record": "The receiving pull request will record its actual protected merge and post-merge authenticated Dependabot verification after those gates complete.",
+    "source_is_not_github_closure": true,
+    "pull_request": "https://github.com/edithatogo/repository-standards/pull/516"
+  },
+  "qualification": {
+    "renovate_native_tests_passed": 24,
+    "original_yarn_observations": 125,
+    "tar_upstream_assertions_passed": 21271,
+    "tar_published_regressions_passed": 85,
+    "ordinary_stream_cases_per_export": 18,
+    "exports": [
+      "CommonJS",
+      "ESM"
+    ],
+    "npm_cli_checks_passed": 13,
+    "backport_monitor_tests_passed": 13,
+    "current_tar_advisories_verified": 22,
+    "additional_upstream_release_fixed_advisories": 1,
+    "reproducible_archives": 2,
+    "generator_tests_passed": 15,
+    "local_policy": {
+      "runtime": "Python 3.15.2",
+      "tests": 2790,
+      "passed": 2719,
+      "skipped": 68,
+      "failures": 2,
+      "errors": 1,
+      "seconds": 233.633,
+      "limitation": "Three unchanged Unix-socket cases cannot create sockets in this executor; hosted policy gate remains required.",
+      "qualified_dependency_source": "e66aa55d04ab4360c00725b1214e424528e79e92",
+      "receiving_integration": "The receiving PR records the fresh full suite after nonoverlapping PR #515."
+    },
+    "distribution_inputs": 41,
+    "evidence_files": 38,
+    "metadata_representation_correction": {
+      "record": "tooling/npm-cli/vendor/metadata-representation-qualification.json",
+      "changed_tar_members": 1,
+      "unchanged_compiled_files": 246,
+      "npm_archive_unchanged": true,
+      "scanner_controls_unchanged": true,
+      "prior_suite_attribution": "The 21,271 tar assertions and 85 published regressions qualified identical executable/source/patch bytes before the provenance-only representation correction. Fresh distribution checks and reconstruction are recorded separately."
+    }
+  }
+}

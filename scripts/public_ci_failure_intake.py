@@ -8,11 +8,17 @@ from datetime import datetime
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import quote, urlencode
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, build_opener
 
+from _github_api import (
+    ALLOWED_API_HOSTS,
+    GitHubAPIClient,
+    GitHubAPIError,
+    resolve_github_token,
+)
 from maintenance_ci_recovery import valid_id, valid_sha
 from merge_conflict_controller import digest, validate_continuation
-from merge_conflict_github import CENTRAL, STATE_BRANCH, ControllerError, decode
+from merge_conflict_github import CENTRAL, STATE_BRANCH, ControllerError
 
 OWNER = 'edithatogo'
 REPO_NAME = re.compile(r'(?:[A-Za-z0-9_-]|\.[A-Za-z0-9_-])[A-Za-z0-9_.-]{0,98}')
@@ -56,7 +62,7 @@ def pages(get, path, *, key=None, identity='id', **query):
                 state = 'complete' if total is None or len(rows) == total else 'inconsistent'
                 next_page = None
                 break
-        except (URLError, TimeoutError, KeyError, TypeError, ValueError, ControllerError):
+        except (URLError, TimeoutError, KeyError, TypeError, ValueError, ControllerError, GitHubAPIError):
             state, next_page = 'unobservable', page_number
             break
     return rows, {'state': state, 'complete': state == 'complete', 'count': len(rows),
@@ -82,8 +88,8 @@ def checkpoint_identity():
         'collector_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         'policy_sha256': digest({
             'trusted_helpers': {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
-                                for name in ('merge_conflict_controller.py', 'merge_conflict_github.py',
-                                             'maintenance_ci_recovery.py')},
+                                for name in ('_github_api.py', 'merge_conflict_controller.py',
+                                             'merge_conflict_github.py', 'maintenance_ci_recovery.py')},
             'requests': MAX_REQUESTS, 'pages': MAX_PAGES, 'failed_details': MAX_FAILED_DETAILS,
             'branch_events': sorted(BRANCH_EVENTS), 'scope': 'owned_public_subject_attempts_v1'}),
     }
@@ -194,7 +200,7 @@ def check_refs(get, root, subject):
                 return 'ref_unobservable'
             if row['object']['sha'] != sha:
                 return kind + '_ref_changed'
-    except (URLError, TimeoutError, KeyError, TypeError, ValueError, ControllerError):
+    except (URLError, TimeoutError, KeyError, TypeError, ValueError, ControllerError, GitHubAPIError):
         return 'ref_unobservable'
     return None
 
@@ -403,7 +409,8 @@ def inspect(get, name, *, continuation=None, checkpoint_at=None):
             if exact_run(run, subject, rid):
                 key = run['workflow_id'], run['event']
                 previous = latest.get(key)
-                order = lambda r: (str(r.get('created_at', '')), r['id'], r['run_attempt'])
+                def order(r):
+                    return (str(r.get('created_at', '')), r['id'], r['run_attempt'])
                 if previous is None or order(run) > order(previous):
                     latest[key] = run
         subject['state'] = 'exact_runs_observed' if latest else 'no_exact_run_seen'
@@ -466,23 +473,34 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def get_public(path, *, token=None, **query):
-    request = Request('https://api.github.com' + path + ('?' + urlencode(query) if query else ''),
-                      headers={'Accept': 'application/vnd.github+json', 'User-Agent': 'public-ci-intake'})
+    if not isinstance(path, str) or not path.startswith('/') or path.startswith('//') or '..' in path:
+        raise ValueError('invalid_api_path')
     # An explicit empty token selects public anonymous reads without mutating
     # the process environment used by the separate central metadata writer.
     if token is None:
-        token = os.environ.get('GH_TOKEN')
-    if token:
-        request.add_header('Authorization', 'Bearer ' + token)
-    with build_opener(NoRedirect).open(request, timeout=6) as response:
-        raw = response.read(MAX_RESPONSE + 1)
-        if len(raw) > MAX_RESPONSE:
-            raise ValueError('response_budget')
-        return decode(raw)
+        resolved_token = resolve_github_token(env_vars=('GH_TOKEN',))
+    elif token:
+        resolved_token = resolve_github_token(token, env_vars=())
+    else:
+        resolved_token = None
+    client = GitHubAPIClient(
+        token=resolved_token,
+        timeout=6,
+        max_retries=0,
+        user_agent='public-ci-intake',
+        allowed_hosts=ALLOWED_API_HOSTS,
+        max_response_bytes=MAX_RESPONSE,
+        strict_json=True,
+        opener=build_opener(NoRedirect).open,
+    )
+    result = client.request_json('GET', path + ('?' + urlencode(query) if query else ''))
+    if result is None:
+        raise ValueError('empty_response')
+    return result
 
 
 if __name__ == '__main__':
     try:
         print(json.dumps(inspect(get_public, os.environ['PUBLIC_CI_REPOSITORY']), sort_keys=True))
-    except (KeyError, TypeError, ValueError, URLError, TimeoutError, ControllerError):
+    except (KeyError, TypeError, ValueError, URLError, TimeoutError, ControllerError, GitHubAPIError):
         raise SystemExit('public_ci_intake_unavailable') from None

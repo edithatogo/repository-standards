@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "dsc_url": "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_7.5.24+~4.0.1-2.dsc",
+  "dsc_sha256": "2201bba7ca3274cf53f14c4248a8cd39723f3ba137e0fe6ade30addf2a1b53f6",
+  "signature_verified": true,
+  "files": [
+    {
+      "name": "node-tar_7.5.24+~4.0.1.orig-isaacs-fs-minipass.tar.gz",
+      "url": "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_7.5.24+~4.0.1.orig-isaacs-fs-minipass.tar.gz",
+      "sha256": "c312189122ddb0c2f9aaeffbbcddb4015171539214ac589e56d7c72da261e4c7",
+      "size": 6347
+    },
+    {
+      "name": "node-tar_7.5.24+~4.0.1.orig.tar.gz",
+      "url": "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_7.5.24+~4.0.1.orig.tar.gz",
+      "sha256": "7e8358ee1f8fdaeaec5d7d37e77d1bd0dc4dd3a4fa3dd7c42b0c0413f6c57197",
+      "size": 206178
+    },
+    {
+      "name": "node-tar_7.5.24+~4.0.1-2.debian.tar.xz",
+      "url": "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_7.5.24+~4.0.1-2.debian.tar.xz",
+      "sha256": "5ea4bd9ad8288970d0a7a668511c3d9e9891ff2844f1380fe86d6d6e1936812f",
+      "size": 26152
+    }
+  ],
+  "applied_security_patches": [
+    {
+      "path": "debian/patches/security-parser-match-other-tar-programs.patch",
+      "sha256": "e704c42f92111b8802715d9de48193876b62907e956b331a986baca81f6c2c66",
+      "size": 6846
+    },
+    {
+      "path": "debian/patches/security-symlink-linkpath-containment.patch",
+      "sha256": "4c7794a96ba51f768c42398aeb80df24e28233902bc5353bafb99e11428c7a90",
+      "size": 3148
+    },
+    {
+      "path": "debian/patches/security-resource-limits.patch",
+      "sha256": "e553ed03564f5f99e4a5e11213d367fde05b9125cf7c8e073364d7132f050819",
+      "size": 5959
+    },
+    {
+      "path": "debian/patches/security-path-reservation-memory.patch",
+      "sha256": "25d24f50de4f542e170d58f3ca44d4307607bb6f4bdd9b1b74ec6bad6d11bf09",
+      "size": 8692
+    },
+    {
+      "path": "debian/patches/security-decompression-ratio-backpressure.patch",
+      "sha256": "577aeaaffb15e654a4c72c9d24363068b694796f2648c7ab3696411888bf8449",
+      "size": 14870
+    }
+  ],
+  "signature_verification": {
+    "signing_subkey_fingerprint": "openpgp-v4-fingerprint:00DFE58B8B555779D1005EC9F6D74CA7C999EEE9",
+    "primary_fingerprint": "openpgp-v4-fingerprint:54E1D219982E967558D575046ACEDAAE40DD2B46",
+    "key_source_url": "https://keyring.debian.org/pks/lookup?op=get&search=0x00DFE58B8B555779D1005EC9F6D74CA7C999EEE9",
+    "key_sha256": "sha256:a23899f09338d73b31478bcb478372a79ec1a7307a80827fb344633a1618d26f",
+    "trust_note": "Official Debian keyring HTTPS key retrieval plus cryptographic dsc signature and source checksum validation; no personal web-of-trust assertion."
+  }
+}

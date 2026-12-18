@@ -1,7 +1,8 @@
 # Fresh inventory and evidence-grade conformance
 
-Status: **F01 source accepted; live credential gate still blocked**.
-Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-07.
+Status: **283-repository credential-visible inventory verified; conformance,
+independent attestation verification and lifecycle acceptance remain open**.
+Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-18.
 
 - [Specification](spec.md)
 - [Execution plan](plan.md)
@@ -11,17 +12,22 @@ Priority: **P0**. Created: 2026-11-13. Updated: 2026-12-07.
 - [Execution ledger](execution-ledger-20261114.md)
 - [Bounded lifecycle lineage probe and 6 December receiving checkpoint](lifecycle-lineage-20261206.md)
 - [Evidence standard](../../../docs/estate-evidence-standard.md)
+- [Schedule classification and freshness source correction — 16 December 2026](schedule-evidence-20261216.md)
+- [Current scope and commissioning follow-through — 17 December 2026](scope-readiness-20261217.md)
+- [Renovate scope, ordered-retirement holds and consumer candidates — 17 December 2026](renovate-rollout-20261217.md)
 - [Explicit renewable audit App setup](../../../docs/estate-audit-app-setup.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 
 Dependencies: none.
 
-PR #138 merged the remaining source implementation and passed hosted validation.
-Its main-branch live run stopped with estate_credential_unavailable before
-collection; no fresh inventory, attestation or public publication is claimed.
-The track remains in progress and is not archived. Configure the credential
-securely in Actions, execute the workflow and verify its actual receipts before
-closing the full specification's acceptance gates.
+The approved read-only App now observes the 283 repositories in its explicit
+issued-token allowlist, including 116 private repositories. Successful live
+collection, aggregate publication and producer attestation supersede the earlier
+two-repository credential limit. The unknown unobservable-owned denominator,
+failed/unknown controls, independent attestation verification and native lifecycle
+lineage canary remain separate acceptance conditions. The track is in progress
+and is not archived. The linked current checkpoint records the immutable runs;
+their evidence expires at its original deadline.
 
 ## Renewable credential source increment — 11 December 2026
 
@@ -34,7 +40,7 @@ describe the private configuration boundary and 500-ID ceiling. No credential,
 App installation, live collection, attestation or publication is claimed from
 source tests; the existing F01 acceptance checklist remains open.
 
-## Current receiving checkpoint — 30 November 2026
+## Historical receiving checkpoint — 30 November 2026
 
 Run [46426817332](https://github.com/edithatogo/repository-standards/actions/runs/46426817332/job/141876221931) failed with estate_credential_unavailable; aggregate publication skipped. Secure read-only credential and verify actual scoped inventory/attestation.
 
@@ -81,3 +87,56 @@ Published [Mend Community Cloud](https://docs.renovatebot.com/mend-hosted/overvi
 - [9 December Rare Venomics assurance and classification reconciliation](rare-venomics-assurance-20261209.md)
 
 - [12 December Rare Venomics Renovate receiving](rare-venomics-renovate-20261212.md)
+
+## Live bounded-scope execution checkpoint — 15 December 2026
+
+Scheduled `estate-conformance.yml` run
+[49238933169](https://github.com/edithatogo/repository-standards/actions/runs/49238933169)
+(`2026-12-14T07:52:20Z`, source `6faa4ea62a`) passed all three jobs
+(`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
+`publish-aggregate` `151482590317`), produced artifact
+`estate-evidence-49238933169-1` (`16727834019`), and updated
+[#16](https://github.com/edithatogo/repository-standards/issues/16) to 2 observed
+owned repositories (`protection: 2 pass`; `current_ci: 0 pass / 1 fail / 1 unknown`).
+
+This supersedes the earlier `estate_credential_unavailable` blocker (runs
+`43551271365`, `46426817332`, `47585555759`, and `47720842859`): a 2-repository
+authenticated credential is live. Full-estate owned-repository scope, independent
+artifact attestation verification, `lifecycle_lineage_native_canary_verified`
+(`false`), and track completion/archival remain open.
+
+## Codecov account, source applicability and bounded ingestion — 17 December 2026
+
+[Current Codecov rollout readiness](codecov-rollout-readiness.md),
+[machine record](codecov-rollout-readiness.json), and
+[public exact-revision evidence](codecov-public-evidence-20261217.json) supersede
+older unresolved account-entitlement and repository-visibility observations for
+issue #3. All 193 eligible repositories are visible in the authenticated account;
+the GitHub App already selects all current and future repositories. Complete
+executable-scope rollout, private execution and full acceptance remain open. At that dated observation, nineteen measured default-branch scopes have qualified ingestion receipts.
+The 193-repository source review records 157 executable repositories, 35 justified
+N/A cases and one unresolved native-source applicability case. Existing private
+registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
+
+The [18 December public receiving record](codecov-public-receiving-20261218.json)
+adds 7 exact default-branch qualifications to the dated nineteen-scope
+cohort: **26 recorded public scopes**, with **131 executable repositories**
+still lacking accepted default-branch scope evidence. The receiving commits,
+native runs, retained report/source bindings and provider-issued results are
+listed in the [current readiness view](codecov-rollout-readiness.md).
+
+Positive review of one existing private design/configuration snapshot resolves
+the earlier applicability unknown. The current recorded partition is 157
+executable, 36 N/A and zero unknown; the dated 17 December partition remains in
+history. This adds no private source, identifier or coverage-pass claim.
+
+Central #558 was normally merged and its receiving-main suite passed 3,328 tests
+in 262 modules, with 70 skips. The processed Python policy report has 167 files,
+33,758 lines and 77.77% provider coverage; partially covered lines retain their
+separate meaning. Initial PR comparison gaps remain historical unqualified
+paths. No private identity, private execution, broader language scope or whole
+estate acceptance is inferred. F01 and issue #3 remain open.
+
+## Renovate continuation — 17 December 2026
+
+The [current rollout receipt](renovate-rollout-20261217.md) records 19 receiving changes and six ordered configuration retirements. Five templates now join Citeweft as individually verified replacements. The dated 193-eligible denominator, other migrations, private boundary and F01 acceptance remain open; onboarding and source prerequisites are not retirements.

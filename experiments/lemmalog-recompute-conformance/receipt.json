@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-15T01:33:27Z",
+  "status": "rejected_full_recompute_recursive_source_receipts",
+  "source_base_commit": "00af3a82ca4ccaf33e668fa2b1d88c96260f12f1",
+  "engine": {
+    "repository": "https://github.com/JordyZomer/lemmalog",
+    "revision": "9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d",
+    "package_version": "0.2.0",
+    "default_features": false,
+    "enabled_optional_features": [],
+    "compiled_dependency_count": 1
+  },
+  "runtime": {
+    "rust": "1.100.1",
+    "compiler_commit": "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+    "host": "x86_64-unknown-linux-gnu",
+    "llvm": "23.1.5",
+    "profile": "unoptimized + debuginfo"
+  },
+  "contract": {
+    "workload": "source attribution for positive-length graph reachability and its downstream consumer view",
+    "confidence": 1.0,
+    "profile": "new engine, complete base edge/source list, explicit invalidate_derived before run; repeated invalidate_derived after completed run",
+    "oracle": "independent breadth-first graph traversal; an edge contributes iff it lies on a directed walk between the query endpoints",
+    "external_input": false,
+    "maximum_vertices": 5,
+    "maximum_edges": 5,
+    "source_ids": "synthetic declared edge/revision labels; not authenticated source identities",
+    "entailment_or_truth_claim": false
+  },
+  "test_result": {
+    "command": "cargo test --locked --offline -- --test-threads=1",
+    "exit_code": 101,
+    "total": 4,
+    "passed": 2,
+    "failed": 2,
+    "ignored": 0,
+    "measured": 0,
+    "filtered_out": 0,
+    "boolean_pair_sets_match": true,
+    "fresh_and_repeat_full_invalidation_match": true,
+    "reported_test_seconds": 0.0,
+    "reported_build_seconds": 0.25
+  },
+  "cases": [
+    {
+      "name": "independent_oracle_has_explicit_chain_and_disconnected_expectations",
+      "status": "passed"
+    },
+    {
+      "name": "equivalent_topologically_named_graph_has_same_receipt_requirement",
+      "status": "passed"
+    },
+    {
+      "name": "fresh_recursive_rebuild_keeps_unequal_length_alternative_sources",
+      "status": "failed",
+      "query": [
+        "a",
+        "e"
+      ],
+      "expected_sources": [
+        "ad@1",
+        "az@1",
+        "de@1",
+        "yd@1",
+        "zy@1"
+      ],
+      "observed_sources": [
+        "ad@1",
+        "de@1"
+      ]
+    },
+    {
+      "name": "fresh_recursive_rebuild_keeps_cycle_source_receipts",
+      "status": "failed",
+      "query": [
+        "b",
+        "d"
+      ],
+      "expected_sources": [
+        "ab@1",
+        "bc@1",
+        "ca@1",
+        "cd@1"
+      ],
+      "observed_sources": [
+        "bc@1",
+        "cd@1"
+      ]
+    }
+  ],
+  "other_commands": [
+    {
+      "command": "cargo generate-lockfile --offline",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo fmt -- --check",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --locked --offline --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo tree --locked --offline -e features",
+      "exit_code": 0
+    },
+    {
+      "command": "rustc -Vv",
+      "exit_code": 0
+    }
+  ],
+  "original_experiment": {
+    "path": "experiments/lemmalog-conformance",
+    "received_commit": "ca6e2d9c33796e363bef0d0afba42fd74c972c4e",
+    "tree": "884d8155570018a17bbb2e38dc2927dfafbf6403",
+    "same_tree_at_source_base": true,
+    "working_tree_unmodified": true,
+    "historical_result": "12 tests;8 passed;4 source-freshness failures;not rerun or weakened"
+  },
+  "decision": {
+    "adopt_engine_into_consumer": false,
+    "add_provenance_workaround": false,
+    "broader_profile_or_performance_study": "not pursued after necessary correctness condition failed",
+    "scope": "rejects this pinned general recursive source-receipt profile; not a claim about all nonrecursive or Boolean uses"
+  },
+  "files": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "340bcba41648b45c1215d9ad6490f8b37a672964596fd94269954c62cc8ba00a",
+      "bytes": 317
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "a4a5f9934a434ee7665e3a91cb519f4381e05cb6f6b230f33ae40152079ed6df",
+      "bytes": 395
+    },
+    {
+      "path": "conformance.rs",
+      "sha256": "9335e7cf2b64e5ad997fc4d43788240cedbdfda08ccf710cc78d8953c9e3f461",
+      "bytes": 5906
+    },
+    {
+      "path": "README.md",
+      "sha256": "1e532374c2ffcaf90477a50a60fbab6528877b9cf498b5d127b264d063fab9f1",
+      "bytes": 7827
+    },
+    {
+      "path": "compiler.txt",
+      "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+      "bytes": 198
+    },
+    {
+      "path": "feature-tree.txt",
+      "sha256": "d3dc4a1b1852d151dbb5044333262d581b4899ad23ec7b0e4e63ef0ddf070298",
+      "bytes": 277
+    },
+    {
+      "path": "clippy-output.txt",
+      "sha256": "a8520ee8d2d284bccd550f1d895ee1304bfbd366e852d941111302ccc2b8839b",
+      "bytes": 365
+    },
+    {
+      "path": "conformance-output.txt",
+      "sha256": "84105c46a4e9185d5e7219bcf176d3870a798d45d8255f8fc3bc82ea1d7862cc",
+      "bytes": 3289
+    }
+  ]
+}

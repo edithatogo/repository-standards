@@ -94,7 +94,7 @@ def _assemble(*, repo, head, base, allowed_paths, candidate_bytes, candidate_sha
             oid = git.required('hash-object', '-w', '--stdin', data=content).strip().decode('ascii')
             actual = hashlib.sha1(b'blob ' + str(len(content)).encode() + b'\0' + content,
                                   usedforsecurity=False).hexdigest()
-            if oid != actual:
+            if oid != actual or candidate._blob(git, ('100644', 'blob', oid)) != content:
                 raise VerificationError('assembled_blob_mismatch')
             expected[path] = ('100644', 'blob', oid)
             updates.append(f'100644 {oid}\t{path}\0'.encode('utf-8'))

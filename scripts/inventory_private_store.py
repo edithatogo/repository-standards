@@ -1,4 +1,4 @@
-"""Bounded private lifecycle for the aggregate inventory ledger on Linux.
+"""Bounded private lifecycle for the aggregate inventory ledger on Linux and macOS.
 
 Callers provision absolute, existing, owner-only directories. This module never
 changes existing permissions, prunes rows, migrates unknown schemas or replaces
@@ -19,6 +19,7 @@ import re
 import secrets
 import sqlite3
 import stat
+import sys
 import time
 
 from inventory_snapshot_ledger import CREATE, MAX_HISTORY
@@ -78,11 +79,16 @@ class _StoreConnection(sqlite3.Connection):
     managed = False
 
 
+def supported():
+    if sys.platform == 'darwin':
+        return hasattr(fcntl, 'F_GETPATH')
+    return os.name == 'posix' and Path('/proc/self/fd').is_dir()
+
+
 @contextmanager
 def _directory(directory):
     path = Path(directory)
-    if (os.name != 'posix' or not Path('/proc/self/fd').is_dir()
-            or not path.is_absolute() or '..' in path.parts):
+    if not supported() or not path.is_absolute() or '..' in path.parts:
         raise StoreError('invalid_private_directory')
     fd = None
     try:
@@ -163,7 +169,17 @@ def _connect(directory_fd, name, *, readonly=False):
     mode = 'ro&immutable=1' if readonly else 'rw'
     # Validate via held descriptors without following input symlinks. SQLite
     # canonicalizes this URI, so the caller must trust the ancestor namespace.
-    uri = f'file:/proc/self/fd/{directory_fd}/{name}?mode={mode}'
+    if sys.platform == 'darwin':
+        # F_GETPATH returns the kernel path of the held descriptor. Verify the
+        # directory identity before giving SQLite an escaped file URI.
+        raw = fcntl.fcntl(directory_fd, fcntl.F_GETPATH, bytes(1024))
+        directory = Path(os.fsdecode(raw.partition(b'\0')[0]))
+        if (not directory.is_absolute() or directory.resolve(strict=True) != directory
+                or not os.path.samestat(os.fstat(directory_fd), directory.lstat())):
+            raise StoreError('store_identity_changed')
+    else:
+        directory = Path('/proc/self/fd') / str(directory_fd)
+    uri = f'{(directory / name).as_uri()}?mode={mode}'
     db = sqlite3.connect(uri, uri=True, autocommit=True, timeout=BUSY_TIMEOUT_MS / 1000,
                          factory=_StoreConnection)
     try:

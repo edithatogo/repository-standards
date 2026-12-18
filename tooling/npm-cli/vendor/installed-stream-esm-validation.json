@@ -1,0 +1,194 @@
+{
+  "node": "v26.15.0",
+  "module": "/workspace/scratch/d41c9fe162c2/npm-remediation-prototype/delivery/node_modules/tar",
+  "exportMode": "esm",
+  "passed": true,
+  "results": [
+    {
+      "codec": "gzip",
+      "reader": "flowing",
+      "mode": "write-end",
+      "bytes": 262144,
+      "compressedBytes": 262386,
+      "beforeEnd": 61281,
+      "afterEnd": 61281,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "gzip",
+      "reader": "flowing",
+      "mode": "prefix-end-data",
+      "bytes": 262144,
+      "compressedBytes": 262386,
+      "afterEnd": 61345,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "gzip",
+      "reader": "flowing",
+      "mode": "end-data",
+      "bytes": 262144,
+      "compressedBytes": 262386,
+      "afterEnd": 61281,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "gzip",
+      "reader": "readable-read",
+      "mode": "write-end",
+      "bytes": 262144,
+      "compressedBytes": 262386,
+      "beforeEnd": 61281,
+      "afterEnd": 61281,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "gzip",
+      "reader": "readable-read",
+      "mode": "prefix-end-data",
+      "bytes": 262144,
+      "compressedBytes": 262386,
+      "afterEnd": 61345,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "gzip",
+      "reader": "readable-read",
+      "mode": "end-data",
+      "bytes": 262144,
+      "compressedBytes": 262386,
+      "afterEnd": 61281,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "brotli",
+      "reader": "flowing",
+      "mode": "write-end",
+      "bytes": 262144,
+      "compressedBytes": 263685,
+      "beforeEnd": 564,
+      "afterEnd": 564,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "brotli",
+      "reader": "flowing",
+      "mode": "prefix-end-data",
+      "bytes": 262144,
+      "compressedBytes": 263685,
+      "afterEnd": 520,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "brotli",
+      "reader": "flowing",
+      "mode": "end-data",
+      "bytes": 262144,
+      "compressedBytes": 263685,
+      "afterEnd": 564,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "brotli",
+      "reader": "readable-read",
+      "mode": "write-end",
+      "bytes": 262144,
+      "compressedBytes": 263685,
+      "beforeEnd": 564,
+      "afterEnd": 564,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "brotli",
+      "reader": "readable-read",
+      "mode": "prefix-end-data",
+      "bytes": 262144,
+      "compressedBytes": 263685,
+      "afterEnd": 520,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "brotli",
+      "reader": "readable-read",
+      "mode": "end-data",
+      "bytes": 262144,
+      "compressedBytes": 263685,
+      "afterEnd": 564,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "zstd",
+      "reader": "flowing",
+      "mode": "write-end",
+      "bytes": 262144,
+      "compressedBytes": 262684,
+      "beforeEnd": 1524,
+      "afterEnd": 1524,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "zstd",
+      "reader": "flowing",
+      "mode": "prefix-end-data",
+      "bytes": 262144,
+      "compressedBytes": 262684,
+      "afterEnd": 1588,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "zstd",
+      "reader": "flowing",
+      "mode": "end-data",
+      "bytes": 262144,
+      "compressedBytes": 262684,
+      "afterEnd": 1524,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "zstd",
+      "reader": "readable-read",
+      "mode": "write-end",
+      "bytes": 262144,
+      "compressedBytes": 262684,
+      "beforeEnd": 1524,
+      "afterEnd": 1524,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "zstd",
+      "reader": "readable-read",
+      "mode": "prefix-end-data",
+      "bytes": 262144,
+      "compressedBytes": 262684,
+      "afterEnd": 1588,
+      "completed": true,
+      "outputMatches": true
+    },
+    {
+      "codec": "zstd",
+      "reader": "readable-read",
+      "mode": "end-data",
+      "bytes": 262144,
+      "compressedBytes": 262684,
+      "afterEnd": 1524,
+      "completed": true,
+      "outputMatches": true
+    }
+  ]
+}

@@ -30,6 +30,18 @@ make verify
 
 This checks lock freshness, installs the declared test extra, runs tests with coverage, and builds source and wheel distributions using the hashed build constraints. CI additionally uploads coverage through Codecov OIDC. Report upload/provider status separately from test success.
 
+For faster local iteration after `uv sync --locked --extra test`, use the opt-in
+fast selection target, which skips coverage/build steps and excludes tests
+marked `@pytest.mark.slow`:
+
+```sh
+make test-fast
+```
+
+`pyproject.toml` scopes default discovery to `tests/` (`testpaths = ["tests"]`)
+and enforces registered markers (`--strict-markers`). `make verify` and CI
+always run the complete test suite including `slow` tests.
+
 Record the command, tool versions and outcome in the pull request. Distinguish
 passed, failed, skipped and unavailable checks; include a hosted run link when
 available. Required automated checks must pass before integration.

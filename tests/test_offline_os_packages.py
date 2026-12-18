@@ -8,6 +8,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -119,7 +120,10 @@ class OSPackageTests(unittest.TestCase):
         if args == ["dpkg", "--print-architecture"]:
             return b"amd64\n"
         if args[:2] == ["dpkg", "--compare-versions"]:
-            return self.native_command(args, capture=capture)
+            # The production command intentionally resets PATH inside its image.
+            dpkg = shutil.which("dpkg")
+            self.assertIsNotNone(dpkg, "Install dpkg for Debian version comparisons")
+            return self.native_command([dpkg, *args[1:]], capture=capture)
         if args[:2] == ["dpkg", "--install"]:
             self.assertFalse(capture)
             self.assertEqual({Path(p).name for p in args[2:]},

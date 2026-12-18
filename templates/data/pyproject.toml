@@ -33,3 +33,10 @@ build-constraint-dependencies = [
   { requirement = "trove-classifiers==2026.9.21.13", hashes = ["sha256:0a9ebc8d4e2f3e8a22848c5258033035bec17a3012ac3fea16dbaa764489eb71", "sha256:8b1ff4f9c191b1040b71c37f1e445ab99732911e3cd91de52838453a854d7a17"] },
   { requirement = "vcs-versioning==2.6.0", hashes = ["sha256:22e9159288e2d8bca2fa6f6c31c34c9c66aec157f60e9e526f5d160d2516d60f", "sha256:f8bebd1302ebc12e67ceb30fc7dd698ec969414b6fa43b30c3f14ac9b1e72c41"] },
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+  "slow: marks slow or expensive tests excluded from opt-in local fast runs (-m 'not slow')",
+]

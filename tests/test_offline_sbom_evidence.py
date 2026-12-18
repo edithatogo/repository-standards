@@ -48,11 +48,11 @@ class SBOMEvidenceTests(unittest.TestCase):
         self.version = "1.57.1"
         self.endpoint = "unix:///var/run/docker.sock"
         self.repo_digests = [IMAGE]
-        self.fail = None
+        self.failed_stage = None
         self.attempt = 0
 
     def fake_tool(self, work):
-        if self.fail == "tool-download":
+        if self.failed_stage == "tool-download":
             raise OSError(PRIVATE)
         return work / "syft"
 
@@ -77,11 +77,11 @@ class SBOMEvidenceTests(unittest.TestCase):
             self.assertEqual(args[args.index("--output") + 1], "spdx-json")
             self.assertEqual(Path(args[args.index("--config") + 1]).read_bytes(), COLLECTOR.CONFIG)
             output.write(self.raw_report if self.raw_report is not None else json.dumps(self.report).encode())
-        if self.fail == stage:
+        if self.failed_stage == stage:
             raise subprocess.CalledProcessError(1, args, output=PRIVATE, stderr=PRIVATE)
         return value
 
-    def run_collection(self, image=IMAGE):
+    def run_collection(self, image=IMAGE, *, system="Linux", machine="x86_64"):
         self.attempt += 1
         evidence = self.root / str(self.attempt) / "evidence"
         work = self.root / str(self.attempt) / "work"
@@ -89,16 +89,27 @@ class SBOMEvidenceTests(unittest.TestCase):
         environment = {key: value for key, value in COLLECTOR.os.environ.items()
                        if key not in ("DOCKER_HOST", "DOCKER_CONTEXT")}
         environment.update({"SYFT_EXCLUDE": "/**", "SYFT_CONFIG": "untrusted.yaml"})
-        with (patch.object(COLLECTOR, "download_tool", side_effect=self.fake_tool),
+        with (patch.object(COLLECTOR, "platform") as host,
+              patch.object(COLLECTOR, "download_tool", side_effect=self.fake_tool),
               patch.object(COLLECTOR, "command", side_effect=self.fake_command),
               patch.dict(COLLECTOR.os.environ, environment, clear=True),
               contextlib.redirect_stdout(output), contextlib.redirect_stderr(error)):
+            host.system.return_value = system
+            host.machine.return_value = machine
             status = COLLECTOR.main([image, str(evidence), str(work)])
         self.assertEqual(output.getvalue(), "")
         self.assertEqual(error.getvalue(), "" if status == 0 else COLLECTOR.FAILURE + "\n")
         receipt = json.loads((evidence / "sbom/receipt.json").read_text())
         self.assertFalse(receipt["release_qualified"])
         return status, receipt, evidence / "sbom", work
+
+    def test_non_linux_host_rejected_before_collection(self):
+        status, receipt, *_ = self.run_collection(system="Darwin")
+        self.assertEqual((status, receipt["last_stage"]), (2, "preflight"))
+
+    def test_non_x86_host_rejected_before_collection(self):
+        status, receipt, *_ = self.run_collection(machine="aarch64")
+        self.assertEqual((status, receipt["last_stage"]), (2, "preflight"))
 
     def test_inventory_receipt_binds_image_tool_and_private_evidence(self):
         status, receipt, evidence, work = self.run_collection()
@@ -125,7 +136,7 @@ class SBOMEvidenceTests(unittest.TestCase):
     def test_nonzero_exit_and_download_errors_leave_fixed_failure_receipts(self):
         for stage in ("docker-context", "image-identity", "tool-download", "tool-version", "sbom-scan"):
             with self.subTest(stage=stage):
-                self.fail = stage
+                self.failed_stage = stage
                 status, receipt, _, _ = self.run_collection()
                 self.assertEqual((status, receipt["status"], receipt["last_stage"]), (2, "failed", stage))
 
@@ -160,7 +171,7 @@ class SBOMEvidenceTests(unittest.TestCase):
     def test_evidence_permissions_ignore_permissive_caller_mask(self):
         for failure in (None, "sbom-scan"):
             with self.subTest(failure=failure):
-                self.fail = failure
+                self.failed_stage = failure
                 previous = COLLECTOR.os.umask(0)
                 try:
                     status, receipt, evidence, work = self.run_collection()

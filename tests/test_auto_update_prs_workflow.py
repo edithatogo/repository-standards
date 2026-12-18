@@ -3,13 +3,20 @@ from __future__ import annotations
 
 from copy import deepcopy
 import hashlib
+import io
 import json
+import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+import traceback
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 import yaml
 
@@ -33,91 +40,144 @@ BASE_PR = {
 
 # Pagination is simulated at the CLI boundary. Omitting --paginate returns only
 # the first fixture page, so a one-page implementation cannot satisfy the tests.
-GH_STUB = r'''import json, os, sys
+GH_STUB = r"""import json, os, sys
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
-args = sys.argv[1:]
-scenario = json.loads(os.environ['FIXTURE_SCENARIO_JSON'])
-with Path(os.environ['FIXTURE_CALLS']).open('a') as log:
-    log.write(json.dumps(args) + '\n')
-if args[:1] == ['api']:
-    endpoint = next((arg.lstrip('/') for arg in args[1:]
-                     if arg.lstrip('/').startswith(('user/repos?', 'repos/', 'rate_limit'))), '')
-    parsed = urlsplit(endpoint)
-    query = parse_qs(parsed.query)
-    if parsed.path == 'rate_limit':
-        print(scenario.get('remaining', 5000))
-    elif parsed.path.endswith('/update-branch'):
-        url = 'https://github.com/' + parsed.path[len('repos/'):].replace('/pulls/', '/pull/').removesuffix('/update-branch')
-        assert args[args.index('-f') + 1] == 'expected_head_sha=' + scenario['prs'][url]['data']['headRefOid']
-        if scenario['prs'][url].get('head_at_update', scenario['prs'][url]['data']['headRefOid']) != scenario['prs'][url]['data']['headRefOid']:
-            print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=sys.stderr)
-            sys.exit(1)
-        if scenario['prs'][url].get('mutation_error'):
-            sys.exit(1)
-    elif '/compare/' in parsed.path:
-        print(scenario.get('compare_status', 'ahead'))
-    elif parsed.path == 'repos/edithatogo/repository-standards':
-        assert os.environ['GH_TOKEN'] == 'fixture-read-only'
-        if scenario.get('home_error'):
-            print('PRIVATE-DETAIL-SENTINEL', file=sys.stderr)
-            sys.exit(1)
-        print(json.dumps(scenario['home_record']))
-    elif parsed.path == 'user/repos':
-        assert '--jq' in args, args
-        assert query.get('affiliation') == ['owner'], args
-        assert query.get('visibility') == ['all'], args
-        assert query.get('per_page') == ['100'], args
-        pages = scenario['repo_pages']
-        if '--paginate' not in args:
-            pages = pages[:1]
-        for page in pages:
-            for repo in page:
-                print(json.dumps({'full_name': repo['full_name'],
-                                  'owner': repo['owner']['login'],
-                                  'private': repo.get('private')}), flush=True)
-            if scenario.get('discovery_error'):
-                print('PRIVATE-DETAIL-SENTINEL', file=sys.stderr)
-                sys.exit(1)
-    elif parsed.path.startswith('repos/') and parsed.path.endswith('/pulls'):
-        assert query.get('state') == ['open'], args
-        assert query.get('per_page') == ['100'], args
-        repo = parsed.path[len('repos/'):-len('/pulls')]
-        pages = scenario['pr_pages'].get(repo, [[]])
-        if '--paginate' not in args:
-            pages = pages[:1]
-        for page in pages:
-            for pr in page:
-                if pr['draft'] is False:
-                    print(pr['html_url'], flush=True)
-            if repo in scenario.get('listing_errors', []):
-                print('PRIVATE-DETAIL-SENTINEL ' + repo, file=sys.stderr)
-                sys.exit(1)
-    else:
-        raise AssertionError('Unexpected API endpoint: ' + endpoint)
-elif args[:2] == ['pr', 'view']:
-    entry = scenario['prs'][args[2]]
-    if args[args.index('--json') + 1] == 'headRefOid':
-        print(entry.get('verified_head', 'c' * 40))
-        sys.exit(0)
-    required = {'author', 'mergeable', 'mergeStateStatus', 'autoMergeRequest',
-                'statusCheckRollup', 'comments', 'state', 'isDraft', 'headRefOid', 'baseRefOid'}
-    assert required <= set(args[args.index('--json') + 1].split(',')), args
-    if entry.get('rate_limited'):
-        print('HTTP 429: PRIVATE-DETAIL-SENTINEL', file=sys.stderr)
-        sys.exit(1)
-    if entry.get('view_error'):
-        print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=sys.stderr)
-        sys.exit(1)
-    print(entry['raw'] if 'raw' in entry else json.dumps(entry['data']))
-elif args[:2] in (['pr', 'comment'], ['pr', 'update-branch']):
-    print('PRIVATE-DETAIL-SENTINEL ' + args[2])
-    print('PRIVATE-DETAIL-SENTINEL branch-name', file=sys.stderr)
-    if scenario['prs'][args[2]].get('mutation_error'):
-        sys.exit(1)
-else:
-    raise AssertionError('Unexpected gh command: ' + repr(args))
-'''
+sys.path.insert(0, os.environ['FIXTURE_TEST_DIR'])
+from test_auto_update_prs_workflow import _execute_gh_stub
+calls = []
+rc = _execute_gh_stub(
+    sys.argv[1:],
+    json.loads(os.environ['FIXTURE_SCENARIO_JSON']),
+    os.environ.get('GH_TOKEN', ''),
+    calls,
+    sys.stdout,
+    sys.stderr,
+)
+with Path(os.environ['FIXTURE_CALLS']).open('a', encoding='utf-8') as log:
+    for call in calls:
+        log.write(json.dumps(call) + '\n')
+sys.exit(rc)
+"""
+
+GH_FIFO_CLIENT_TEMPLATE = """#!/bin/sh
+set -eu
+LC_ALL=C
+dir={quoted_root}
+tok=${{GH_TOKEN-}}
+{{
+  printf '%d\\n' "${{#tok}}"
+  printf '%s' "$tok"
+  printf '%d\\n' "$#"
+  for arg in "$@"; do
+    printf '%d\\n' "${{#arg}}"
+    printf '%s' "$arg"
+  done
+}} > "$dir/gh.req.bin"
+printf 'go\\n' > "$dir/gh.req.fifo"
+IFS= read -r rc < "$dir/gh.resp.fifo"
+if [ -s "$dir/gh.out" ]; then cat "$dir/gh.out"; fi
+if [ -s "$dir/gh.err" ]; then cat "$dir/gh.err" >&2; fi
+exit "$rc"
+"""
+
+
+def _execute_gh_stub(args, scenario, gh_token, calls, out, err):
+    """In-process equivalent of GH_STUB for fast POSIX FIFO dispatch."""
+    calls.append(list(args))
+    try:
+        if args[:1] == ['api']:
+            endpoint = next((arg.lstrip('/') for arg in args[1:]
+                             if arg.lstrip('/').startswith(('user/repos?', 'repos/', 'rate_limit'))), '')
+            parsed = urlsplit(endpoint)
+            query = parse_qs(parsed.query)
+            if parsed.path == 'rate_limit':
+                print(scenario.get('remaining', 5000), file=out)
+            elif parsed.path.endswith('/update-branch'):
+                url = 'https://github.com/' + parsed.path[len('repos/'):].replace('/pulls/', '/pull/').removesuffix('/update-branch')
+                assert args[args.index('-f') + 1] == 'expected_head_sha=' + scenario['prs'][url]['data']['headRefOid']
+                if scenario['prs'][url].get('head_at_update', scenario['prs'][url]['data']['headRefOid']) != scenario['prs'][url]['data']['headRefOid']:
+                    print('HTTP 422: PRIVATE-DETAIL-SENTINEL stale head', file=err)
+                    return 1
+                if scenario['prs'][url].get('mutation_error'):
+                    return 1
+            elif '/compare/' in parsed.path:
+                print(scenario.get('compare_status', 'ahead'), file=out)
+            elif parsed.path == 'repos/edithatogo/repository-standards':
+                assert gh_token == 'fixture-read-only'
+                if scenario.get('home_error'):
+                    print('PRIVATE-DETAIL-SENTINEL', file=err)
+                    return 1
+                print(json.dumps(scenario['home_record']), file=out)
+            elif parsed.path == 'user/repos':
+                assert '--jq' in args, args
+                assert query.get('affiliation') == ['owner'], args
+                assert query.get('visibility') == ['all'], args
+                assert query.get('per_page') == ['100'], args
+                pages = scenario['repo_pages']
+                if '--paginate' not in args:
+                    pages = pages[:1]
+                for page in pages:
+                    for repo in page:
+                        print(json.dumps({'full_name': repo['full_name'],
+                                          'owner': repo['owner']['login'],
+                                          'private': repo.get('private')}), file=out)
+                    if scenario.get('discovery_error'):
+                        print('PRIVATE-DETAIL-SENTINEL', file=err)
+                        return 1
+            elif parsed.path.startswith('repos/') and parsed.path.endswith('/pulls'):
+                assert query.get('state') == ['open'], args
+                assert query.get('per_page') == ['100'], args
+                repo = parsed.path[len('repos/'):-len('/pulls')]
+                pages = scenario['pr_pages'].get(repo, [[]])
+                if '--paginate' not in args:
+                    pages = pages[:1]
+                for page in pages:
+                    for pr in page:
+                        if pr['draft'] is False:
+                            print(pr['html_url'], file=out)
+                    if repo in scenario.get('listing_errors', []):
+                        print('PRIVATE-DETAIL-SENTINEL ' + repo, file=err)
+                        return 1
+            else:
+                raise AssertionError('Unexpected API endpoint: ' + endpoint)
+        elif args[:2] == ['pr', 'view']:
+            entry = scenario['prs'][args[2]]
+            if args[args.index('--json') + 1] == 'headRefOid':
+                print(entry.get('verified_head', 'c' * 40), file=out)
+                return 0
+            required = {'author', 'mergeable', 'mergeStateStatus', 'autoMergeRequest',
+                        'statusCheckRollup', 'comments', 'state', 'isDraft', 'headRefOid', 'baseRefOid'}
+            assert required <= set(args[args.index('--json') + 1].split(',')), args
+            if entry.get('rate_limited'):
+                print('HTTP 429: PRIVATE-DETAIL-SENTINEL', file=err)
+                return 1
+            if entry.get('view_error'):
+                print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=err)
+                return 1
+            print(entry['raw'] if 'raw' in entry else json.dumps(entry['data']), file=out)
+        elif args[:2] in (['pr', 'comment'], ['pr', 'update-branch']):
+            print('PRIVATE-DETAIL-SENTINEL ' + args[2], file=out)
+            print('PRIVATE-DETAIL-SENTINEL branch-name', file=err)
+            if scenario['prs'][args[2]].get('mutation_error'):
+                return 1
+        else:
+            raise AssertionError('Unexpected gh command: ' + repr(args))
+    except Exception:
+        traceback.print_exc(file=err)
+        return 1
+    return 0
+
+
+def _read_fifo_request(path: Path) -> tuple[str, list[str]]:
+    with path.open('rb') as handle:
+        tok_len = int(handle.readline().strip())
+        gh_token = handle.read(tok_len).decode('utf-8')
+        argc = int(handle.readline().strip())
+        args = []
+        for _ in range(argc):
+            arg_len = int(handle.readline().strip())
+            args.append(handle.read(arg_len).decode('utf-8'))
+    return gh_token, args
 
 
 def repository(name=REPO, private=False):
@@ -162,7 +222,46 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='auto-update-prs-test-') as directory:
             root = Path(directory)
             stub = root / 'gh'
-            stub.write_text(f'#!{sys.executable}\n' + GH_STUB)
+            use_fifo = hasattr(os, 'mkfifo') and shutil.which('sh') is not None
+            calls = []
+            server = None
+            req_fifo = root / 'gh.req.fifo'
+            resp_fifo = root / 'gh.resp.fifo'
+            req_bin = root / 'gh.req.bin'
+            out_file = root / 'gh.out'
+            err_file = root / 'gh.err'
+
+            if use_fifo:
+                os.mkfifo(req_fifo, 0o600)
+                os.mkfifo(resp_fifo, 0o600)
+
+                def _serve_gh():
+                    while True:
+                        with req_fifo.open('r', encoding='utf-8') as rf:
+                            cmd = rf.readline().strip()
+                        if cmd != 'go':
+                            break
+                        out_buf = io.StringIO()
+                        err_buf = io.StringIO()
+                        try:
+                            gh_token, args = _read_fifo_request(req_bin)
+                            rc = _execute_gh_stub(args, scenario, gh_token, calls, out_buf, err_buf)
+                        except Exception:
+                            traceback.print_exc(file=err_buf)
+                            rc = 1
+                        out_file.write_text(out_buf.getvalue(), encoding='utf-8')
+                        err_file.write_text(err_buf.getvalue(), encoding='utf-8')
+                        with resp_fifo.open('w', encoding='utf-8') as wf:
+                            wf.write(f'{rc}\n')
+
+                server = threading.Thread(target=_serve_gh, daemon=True)
+                server.start()
+                stub.write_text(
+                    GH_FIFO_CLIENT_TEMPLATE.format(quoted_root=shlex.quote(str(root))),
+                    encoding='utf-8',
+                )
+            else:
+                stub.write_text(f'#!{sys.executable} -B\n' + GH_STUB, encoding='utf-8')
             stub.chmod(0o700)
             pause = root / 'sleep'
             pause.write_text('#!/bin/sh\nexit 0\n')
@@ -187,15 +286,38 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
                 'GITHUB_RUN_NUMBER': str(rotation),
                 'GITHUB_STEP_SUMMARY': str(root / 'summary.md'),
                 'RUNNER_TEMP': str(root),
-                'FIXTURE_SCENARIO_JSON': json.dumps(scenario),
+                'FIXTURE_SCENARIO_JSON': '' if use_fifo else json.dumps(scenario),
                 'FIXTURE_CALLS': str(root / 'calls.jsonl'),
+                'FIXTURE_TEST_DIR': str(Path(__file__).resolve().parent),
             }
-            result = subprocess.run(
-                [shutil.which('bash'), '--noprofile', '--norc', '-e', '-o', 'pipefail'],
-                input=self.script, text=True, capture_output=True,
-                env=env, cwd=root, timeout=timeout)
-            calls = ([json.loads(line) for line in (root / 'calls.jsonl').read_text().splitlines()]
-                     if (root / 'calls.jsonl').exists() else [])
+            try:
+                result = subprocess.run(
+                    [shutil.which('bash'), '--noprofile', '--norc', '-e', '-o', 'pipefail'],
+                    input=self.script, text=True, capture_output=True,
+                    env=env, cwd=root, timeout=timeout)
+            finally:
+                if server is not None and server.is_alive():
+                    try:
+                        fd = os.open(resp_fifo, os.O_RDONLY | os.O_NONBLOCK)
+                        os.close(fd)
+                    except OSError:
+                        pass
+                    deadline = time.monotonic() + 2.0
+                    while server.is_alive() and time.monotonic() < deadline:
+                        try:
+                            wfd = os.open(req_fifo, os.O_WRONLY | os.O_NONBLOCK)
+                        except OSError:
+                            time.sleep(0.01)
+                            continue
+                        try:
+                            os.write(wfd, b'stop\n')
+                        finally:
+                            os.close(wfd)
+                        break
+                    server.join(timeout=5)
+            if not use_fifo:
+                calls = ([json.loads(line) for line in (root / 'calls.jsonl').read_text().splitlines()]
+                         if (root / 'calls.jsonl').exists() else [])
             summary = ((root / 'summary.md').read_text()
                        if (root / 'summary.md').exists() else '')
             mutations = []

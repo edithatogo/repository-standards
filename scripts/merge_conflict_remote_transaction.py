@@ -242,7 +242,8 @@ class Session:
                 'fixture_inventory')
         entries, raw_tree = [], bytearray()
         for path, text in sorted(contents.items()):
-            raw = text.encode(); expected = object_id('blob', raw)
+            raw = text.encode()
+            expected = object_id('blob', raw)
             blob = self.request('POST', self.prefix + '/git/blobs',
                                 {'encoding': 'base64', 'content': base64.b64encode(raw).decode()})
             require(type(blob) is dict and blob.get('sha') == expected, 'blob_identity')
@@ -312,7 +313,7 @@ class Session:
         target.update({row['name']: None if row['afterOid'] == ZERO else row['afterOid'] for row in rows})
         identifier = hashlib.sha256(github.canonical(rows)).hexdigest()
         acknowledged, refusal, refusal_status = False, None, None
-        refusal_status_origin, observed_http_status = None, None
+        refusal_status_origin, observed_http_status, github_request_id = None, None, None
         diagnostic = None
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
@@ -332,18 +333,21 @@ class Session:
                        else 'transport_or_provider_refusal')
             status = error.status if isinstance(error, github.TransportError) else None
             refusal_status = status if type(status) is int and 100 <= status <= 599 else None
-            # The shared adapter assigns GraphQL 200/403 semantically; it does
-            # not retain successful HTTP response status. Preserve the legacy
-            # value for denial qualification, but never present it as observed.
+            if isinstance(error, github.TransportError):
+                observed_http_status = error.observed_http_status
+                github_request_id = error.github_request_id
+            # GraphQL FORBIDDEN keeps its semantic status for denial proof.
+            # Actual HTTP status and the bounded native request ID are separate
+            # observations; neither supplies a missing rejection predicate.
             refusal_status_origin = 'unavailable'
-            if (isinstance(error, github.MutationResponseError)
-                    or (isinstance(error, github.TransportError) and str(error) == 'graphql_forbidden')):
+            if isinstance(error, github.MutationResponseError) and observed_http_status is not None:
+                refusal_status_origin = 'transport_http_response'
+            elif isinstance(error, github.TransportError) and str(error) == 'graphql_forbidden':
                 refusal_status_origin = 'adapter_assigned'
             elif (isinstance(error, github.TransportError)
                   and str(error) in ('api_unavailable', 'api_rate_limited')
                   and refusal_status is not None and 400 <= refusal_status <= 599):
                 refusal_status_origin = 'transport_http_error'
-                observed_http_status = refusal_status
             if refusal == 'transport_or_provider_refusal':
                 diagnostic = rejection_diagnostic(error, rows, before)
         after, outcome, observations = observe_mutation(
@@ -354,6 +358,7 @@ class Session:
                                 'refusal': refusal, 'refusal_status': refusal_status,
                                 'refusal_status_origin': refusal_status_origin,
                                 'observed_http_status': observed_http_status,
+                                'github_request_id': github_request_id,
                                 'response_discarded_for_test': discard_response,
                                 'readback_observations': observations,
                                 'rejection_diagnostic': diagnostic,

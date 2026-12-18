@@ -4,7 +4,7 @@
   "priority": "P0",
   "status": "in_progress",
   "created_at": "2026-11-13",
-  "updated_at": "2026-12-06",
+  "updated_at": "2026-12-16",
   "dependencies": [
     "frontier_01_evidence_inventory_20261113",
     "privacy_secrets_rollout_20261110"
@@ -32,5 +32,41 @@
   },
   "lifecycle_preview_record": "lifecycle-preview-20261206.md",
   "live_lifecycle_admission_verified": false,
-  "write_activation_authorized": false
+  "write_activation_authorized": false,
+  "lifecycle_preview_receipt": {
+    "pull_request": 356,
+    "head_sha": "4872c06c8e3e00ca992d93c067632a3d4c87423a",
+    "merge_sha": "c7b12a8ffbbba167188d543daf16968656f4c4ed",
+    "source_tree_sha": "49db849612126990bd4bf1b31324fca8ffef72b7",
+    "policy_run_id": 47640756335,
+    "policy_job_id": 146054360980,
+    "tests_discovered": 1944,
+    "tests_passed": 1905,
+    "tests_skipped": 39,
+    "receiving_run_ids": [
+      47641160713,
+      47641160653,
+      47641160686,
+      47641160639,
+      47641160680
+    ],
+    "scope": "offline lifecycle preview only (Deliverable 6); Deliverables 1-5 remain unbuilt; not live enforcement canary or estate acceptance"
+  },
+  "central_deliverables": {
+    "deliverable_1_enforcement_contract": "complete_central_source",
+    "deliverable_2_live_canaries": "open",
+    "deliverable_3_consumer_privacy_reconciliation": "open",
+    "deliverable_4_external_blockers_and_audit": "complete_central_source",
+    "deliverable_5_offline_simulation_and_batch_planner": "complete_central_source",
+    "deliverable_5_live_ruleset_activation": "open",
+    "deliverable_6_offline_lifecycle_preview": "complete_offline_source",
+    "deliverable_6_live_lifecycle_admission": "open",
+    "artifacts": [
+      "scripts/f02_enforcement_policy.py",
+      "schemas/enforcement-policy.schema.json",
+      "registry/assurance-controls.json",
+      "tests/test_f02_enforcement_policy.py",
+      "docs/enforcement-policy-standard.md"
+    ]
+  }
 }

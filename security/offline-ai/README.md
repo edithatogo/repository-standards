@@ -1,6 +1,17 @@
 # Offline AI security profile (draft)
 
-This is an **opt-in, pre-provisioned self-hosted** runner profile. The GitHub Actions control plane and checkout require access to GitHub; all scanning occurs in a Docker `--network none` container. This is not an air-gapped CI system. The runner administrator must pin an immutable image, install `gitleaks`, `opengrep`, `promptfoo`, `pytest`, `presidio-analyzer`, `presidio-anonymizer`, `gliner`, and a vetted GLiNER model under `/opt/models/gliner-pii`. Configure `SECURITY_IMAGE_DIGEST=sha256:<64-hex>` in the self-hosted runner environment. Do not run a container from untrusted repository files or package install scripts.
+The original profile is **opt-in and uses a pre-provisioned self-hosted runner**.
+The [shared hosted route](provision/DAPANE_HOSTED.md) separately rebuilds and
+qualifies an immutable image on a disposable GitHub-hosted Linux runner; Dapane
+has an accepted receiving receipt, and the rcagent profile requires its own
+qualification. The GitHub Actions control plane and checkout require access to
+GitHub; scanning occurs in a Docker `--network none` container. This is not an
+air-gapped CI system. For the original self-hosted route, the administrator must
+pin an immutable image, install `gitleaks`, `opengrep`, `promptfoo`, `pytest`,
+`presidio-analyzer`, `presidio-anonymizer`, `gliner`, and a vetted GLiNER model
+under `/opt/models/gliner-pii`. Configure `SECURITY_IMAGE_DIGEST=sha256:<64-hex>`
+in that runner's environment. Do not run a container from untrusted repository
+files or package install scripts.
 
 The reusable workflow checks out an immutable policy commit. Consumers still
 require a qualified central release and a refreshed immutable caller pin before
@@ -39,9 +50,20 @@ This profile has no runtime network access. Model weights must be pre-provisione
 
 The runtime does not automatically protect a consumer application merely because the shared workflow runs. Production adoption must demonstrate real egress and ingress interception, including MCP, retrieval, logging and cloud-bound tool calls.
 
-### Qualification evidence still missing
+### Qualification evidence and remaining scope
 
-The locally run Python unit tests do not prove actual Opengrep finding coverage, Gitleaks CLI compatibility, Promptfoo CLI/provider compatibility, actual Presidio/GLiNER model behavior, a complete pinned container image, or runner network isolation. Every corresponding gate is expected to fail closed until its prerequisites are met. Do not merge 175 draft consumer callers in advance of a qualified central release.
+Unit tests alone do not prove actual scanner or model execution. The complete
+[central qualification run 48950784204](https://github.com/edithatogo/repository-standards/actions/runs/48950784204)
+passed all eight real image controls and live byte-bound vulnerability review
+for the immutable hosted producer. The actual
+[Dapane receiving run 48958128012](https://github.com/edithatogo/dapane/actions/runs/48958128012)
+then passed its source scan. The [route contract](provision/DAPANE_HOSTED.md)
+records the independently verified artifacts and exact source/image bindings.
+
+Each other consumer still needs its own complete qualification. These receipts
+do not establish application interception, clinical de-identification recall,
+runner registration, image redistribution or estate-wide release. Existing
+unqualified consumer callers remain gated; a queued job is not a successful scan.
 
 ## Cross-language local DLP broker
 

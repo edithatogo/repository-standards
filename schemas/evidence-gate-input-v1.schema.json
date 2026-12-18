@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/edithatogo/repository-standards/schemas/evidence-gate-input-v1.schema.json",
+  "title": "Checked broker inputs to evidence-gate.v1",
+  "description": "Structural validation only. A trusted consumer must establish the facts behind these fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hard_review",
+    "source_conflict",
+    "privacy_veto",
+    "authority_veto",
+    "all_required_valid",
+    "calibrated",
+    "uncertain",
+    "eligible_continue"
+  ],
+  "properties": {
+    "hard_review": {
+      "type": "boolean"
+    },
+    "source_conflict": {
+      "type": "boolean"
+    },
+    "privacy_veto": {
+      "type": "boolean"
+    },
+    "authority_veto": {
+      "type": "boolean"
+    },
+    "all_required_valid": {
+      "type": "boolean"
+    },
+    "calibrated": {
+      "type": "boolean"
+    },
+    "uncertain": {
+      "type": "boolean"
+    },
+    "eligible_continue": {
+      "type": "boolean"
+    }
+  }
+}

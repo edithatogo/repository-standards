@@ -1,5 +1,38 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Cumulative maintenance profile, 18 December 2026
+
+- [x] Implement the owner's cumulative maintenance request in this F03 work
+  package. Assemble the existing controllers, actions and estate patterns in
+  one centrally tested Rust profile. Verify generated caller drift and report
+  each job separately. Keep writer, private runner and publication gates.
+- [~] Qualify the central producer, then the pinned Track 15 consumer.
+  Check the actual receiving jobs and record outstanding evidence separately.
+
+The [profile guide](../../../docs/cumulative-maintenance.md) maps source
+ownership, generation, trigger scopes, evidence and rollback. Local tests
+exercise exact managed bytes, trigger isolation, incomplete receipts, jobless
+retry refusal, ambiguous readback and public metadata limits. The initial
+consumer killed all three reviewed mutations. Hosted policy, receiving
+checks and the separate writer qualification remain independent gates.
+
+## Security and community automation — 16 December 2026
+
+The owner's instruction to proceed with the security/community recommendations
+using Ponytail is implemented in the
+[security and community work package](security-community-20261216.md). Its
+checklist is authoritative for this increment. Reuse native GitHub evidence,
+the existing transport, Conductor handoff and estate workflow; preserve the
+existing issue-worker and remote-writer qualification boundaries.
+
+## Issue lifecycle — 16 December 2026
+
+Implement the owner's requested [issue lifecycle](issue-lifecycle-20261216.md)
+under F03/#192: assessment, existing Conductor package selection, durable claims,
+bounded implement/review/repair, receiving verification and whole-issue closure.
+The linked IL01–IL04 checklist is authoritative for this increment. Preserve the
+existing scheduler, writer, private persistence and runtime admission boundaries.
+
 ## Scoped updater observation — 13 December 2026
 
 [Scheduled run 49016360846](https://github.com/edithatogo/repository-standards/actions/runs/49016360846)

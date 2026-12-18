@@ -1,0 +1,86 @@
+   Compiling lemmalog-evidence-conformance v0.0.0 (/workspace/scratch/c57f80323139/implementation/lemmalog-conformance/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running tests/evidence_contract.rs (target/debug/build/lemmalog-evidence-conformance/a3e35490c696fb3a/out/evidence_contract-a3e35490c696fb3a)
+
+running 12 tests
+test boolean_retraction_preserves_second_support_and_removes_last ... ok
+test clock_advance_with_documented_invalidation_expires_a_view ... ok
+test conflicting_sources_preserve_both_claim_and_refutation ... ok
+test explicit_full_invalidation_refreshes_new_source_annotations ... ok
+test explicit_retract_then_replacement_updates_source_revision ... FAILED
+test full_invalidation_removes_stale_sources_after_retraction_and_revision ... ok
+test growing_negated_premise_invalidates_then_retraction_restores ... ok
+test independent_supports_survive_one_retraction_and_disappear_after_both ... FAILED
+test late_independent_support_must_propagate_to_descendant_receipt ... error: test failed, to rerun pass `--test evidence_contract`
+FAILED
+test missing_evidence_is_distinct_from_explicit_refutation ... ok
+test new_annotation_source_on_existing_fact_must_reach_claim_receipt ... FAILED
+test recursive_cycle_terminates_without_self_support_after_retraction ... ok
+
+failures:
+
+---- explicit_retract_then_replacement_updates_source_revision stdout ----
+consumer(c)  (conf 1.000, prov ["source-a@1", "source-a@2"])
+  ↳ via consumer_rule
+    claim(c)  (conf 1.000, prov ["source-a@2"])
+      ↳ via claim_rule
+        support(assertion-a, c)  (conf 1.000, prov ["source-a@2"])
+          ↳ asserted (base fact)
+
+
+thread 'explicit_retract_then_replacement_updates_source_revision' (53) panicked at tests/evidence_contract.rs:133:5:
+assertion `left == right` failed
+  left: {"source-a@1", "source-a@2"}
+ right: {"source-a@2"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- independent_supports_survive_one_retraction_and_disappear_after_both stdout ----
+consumer(c)  (conf 1.000, prov ["source-a@1", "source-b@1"])
+  ↳ via consumer_rule
+    claim(c)  (conf 1.000, prov ["source-b@1"])
+      ↳ via claim_rule
+        support(assertion-b, c)  (conf 1.000, prov ["source-b@1"])
+          ↳ asserted (base fact)
+
+
+thread 'independent_supports_survive_one_retraction_and_disappear_after_both' (56) panicked at tests/evidence_contract.rs:84:5:
+assertion `left == right` failed
+  left: {"source-a@1", "source-b@1"}
+ right: {"source-b@1"}
+
+---- late_independent_support_must_propagate_to_descendant_receipt stdout ----
+consumer(c)  (conf 1.000, prov ["source-a@1"])
+  ↳ via consumer_rule
+    claim(c)  (conf 1.000, prov ["source-a@1", "source-b@1"])
+      ↳ via claim_rule
+        support(assertion-a, c)  (conf 1.000, prov ["source-a@1"])
+          ↳ asserted (base fact)
+
+
+thread 'late_independent_support_must_propagate_to_descendant_receipt' (57) panicked at tests/evidence_contract.rs:152:5:
+assertion `left == right` failed
+  left: {"source-a@1"}
+ right: {"source-a@1", "source-b@1"}
+
+---- new_annotation_source_on_existing_fact_must_reach_claim_receipt stdout ----
+consumer(c)  (conf 1.000, prov ["source-a@1"])
+  ↳ via consumer_rule
+    claim(c)  (conf 1.000, prov ["source-a@1"])
+      ↳ via claim_rule
+        support(same-assertion, c)  (conf 1.000, prov ["source-a@1", "source-b@1"])
+          ↳ asserted (base fact)
+
+
+thread 'new_annotation_source_on_existing_fact_must_reach_claim_receipt' (59) panicked at tests/evidence_contract.rs:175:5:
+assertion `left == right` failed
+  left: {"source-a@1"}
+ right: {"source-a@1", "source-b@1"}
+
+
+failures:
+    explicit_retract_then_replacement_updates_source_revision
+    independent_supports_survive_one_retraction_and_disappear_after_both
+    late_independent_support_must_propagate_to_descendant_receipt
+    new_annotation_source_on_existing_fact_must_reach_claim_receipt
+
+test result: FAILED. 8 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

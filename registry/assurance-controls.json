@@ -11,7 +11,8 @@
     "slsa_verification": {
       "status": "implemented_as_reusable_workflow",
       "scope": "repositories_with_published_artifacts",
-      "evidence": ".github/workflows/slsa-verification.yml"
+      "evidence": "managed-files/templates/slsa-verification.yml",
+      "attestation_workflow": ".github/workflows/supply-chain-evidence.yml"
     },
     "best_practices_badge": {
       "status": "pilot_gated",
@@ -27,13 +28,80 @@
       "status": "shared_action_verified_rollout_in_progress",
       "scope": "all_owned_active_repositories_including_forks",
       "evidence": ".github/actions/privacy-secrets/action.yml",
-      "implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
-      "source_pull_request": 122,
+      "implementation_commit": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+      "source_pull_request": 437,
       "coverage": "Gitleaks submitted/all-reachable secret history; Presidio selected committed text and six identifier types",
       "exclusions": "archived or inaccessible repositories remain explicit; unsupported file formats are reported",
       "acceptance": "workflow deployment, required-branch gating and scan execution are distinct",
-      "managed_consumer_commit": "5fd6efc1953ad18ff01a29e3da7597387253f114",
+      "managed_consumer_commit": "c8ca38b069c7388303863fdc2d80080303dca2f9",
+      "initial_implementation_commit": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+      "qualification_evidence": "conductor/evidence/privacy-review-qualification-20261216.json",
       "rollout_evidence": "conductor/tracks/privacy_secrets_rollout_20261110/rollout-status.md"
+    },
+    "risk_tiered_enforcement": {
+      "status": "offline_contract_and_simulator_verified_live_activation_gated",
+      "scope": "all_owned_active_repositories_by_risk_tier_and_archetype",
+      "schema": "schemas/enforcement-policy.schema.json",
+      "evidence": "scripts/f02_enforcement_policy.py",
+      "standard": "docs/enforcement-policy-standard.md",
+      "workflow": ".github/workflows/f02-enforcement-canary.yml",
+      "human_approval_required": 0,
+      "require_code_owner_review": false,
+      "write_activation_authorized": false,
+      "live_enforcement_verified": false,
+      "hosted_canary_verified": false,
+      "estate_rollout_verified": false,
+      "risk_tiers": {
+        "unclassified": {
+          "eligible_for_activation": false,
+          "required_checks": [],
+          "protect_release_tags": false,
+          "require_signed_tags": false
+        },
+        "baseline": {
+          "eligible_for_activation": true,
+          "required_checks": [
+            "<profile-workflow>",
+            "privacy-secrets",
+            "dependency-review"
+          ],
+          "protect_release_tags": false,
+          "require_signed_tags": false
+        },
+        "published": {
+          "eligible_for_activation": true,
+          "required_checks": [
+            "<profile-workflow>",
+            "privacy-secrets",
+            "dependency-review"
+          ],
+          "protect_release_tags": true,
+          "require_signed_tags": false
+        },
+        "high_risk": {
+          "eligible_for_activation": true,
+          "required_checks": [
+            "<profile-workflow>",
+            "privacy-secrets",
+            "dependency-review",
+            "codeql"
+          ],
+          "protect_release_tags": true,
+          "require_signed_tags": true
+        }
+      },
+      "invariants": [
+        "approval_count_zero_no_codeowners",
+        "block_force_push_and_branch_deletion",
+        "strict_required_status_checks_and_stale_sha_rejection",
+        "non_bypass_of_skipped_cancelled_neutral_queued_not_started_checks",
+        "preserve_stronger_repository_local_controls",
+        "audited_repository_admin_owner_recovery_only",
+        "immutable_sha256_evidence_binding",
+        "admins_only_and_entitlement_gaps_recorded_as_dated_owned_manual_external_blockers",
+        "exceptions_require_owner_rationale_and_unexpired_review_after_date",
+        "conflict_free_risk_tiered_bounded_batch_planning"
+      ]
     }
   },
   "deferred_competing_policy_writers": [

@@ -43,6 +43,27 @@ The scheduled conformance scanner measures:
 The scanner updates a bounded central issue section. It does not mutate
 repositories, rulesets, releases, or lifecycle state.
 
+### CodeQL observation
+
+CodeQL configuration is observed through GitHub's default-setup API. A current
+CodeQL analysis is separate execution evidence. A workflow filename,
+comment or `github/codeql-action/upload-sarif` reference is not evidence of
+CodeQL analysis. SARIF uploaders also serve independent tools such as Scorecard.
+
+The `codeql_evidence` record separates native setup, the latest analysis result,
+its source commit, whether it matches the live default head and whether it
+ran within eight days. The default branch is read from repository metadata;
+registry drift is explicit. `codeql` requires observed native configuration or
+a recent successful analysis on that head; historical or failed results alone
+cannot satisfy it. `codeql_current_analysis` records only the latter evidence.
+Neither proves complete language coverage, absence of findings or required-check
+enforcement. Those remain explicitly unverified. Denied or malformed native
+reads stay unknown; they are not reported as proof that CodeQL is disabled.
+
+See the [native code-scanning API](https://docs.github.com/en/rest/code-scanning/code-scanning)
+and the [security alert observer](native-security-alerts.md) for finding-level
+evidence and receiving verification.
+
 ## Upgradeable scaffolding
 
 Templates are bootstrap snapshots. Existing repositories receive later

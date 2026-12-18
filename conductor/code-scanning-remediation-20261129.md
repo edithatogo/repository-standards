@@ -1,5 +1,8 @@
 # Code-scanning remediation — 29 November 2026
 
+Current follow-through is recorded in the [16 December ledger](code-scanning-remediation-20261216.md).
+The dated observations below remain historical evidence.
+
 Scope: the owner's request to address the open alerts in
 [repository-standards code scanning](https://github.com/edithatogo/repository-standards/security/code-scanning),
 one by one. The initial authenticated view showed 18 open alerts on main.

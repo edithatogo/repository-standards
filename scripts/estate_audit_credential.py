@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run F01 with an explicit audit token or an explicitly scoped read-only App.
+"""Run fixed audit collectors with an explicit token or scoped read-only App.
 
 The App private key signs a short-lived JWT in memory. Only the configured
 installation and repository IDs can be requested; permissions are never
@@ -27,9 +27,15 @@ READ_PERMISSIONS = {
     'actions': 'read', 'administration': 'read', 'checks': 'read',
     'contents': 'read', 'metadata': 'read', 'statuses': 'read',
 }
+SECURITY_PERMISSIONS = {
+    'contents': 'read', 'metadata': 'read', 'security_events': 'read',
+    'vulnerability_alerts': 'read', 'secret_scanning_alerts': 'read',
+}
+APP_PERMISSIONS = READ_PERMISSIONS | SECURITY_PERMISSIONS
 SENSITIVE_ENV = ('ESTATE_AUDIT_TOKEN', 'ESTATE_AUDIT_APP_PRIVATE_KEY',
                  'ESTATE_AUDIT_REPOSITORY_IDS', 'GH_TOKEN', 'GITHUB_TOKEN')
 MAX_RESPONSE = 8 * 1024 * 1024
+MIN_RSA_BITS = 2048
 
 
 class CredentialError(ValueError):
@@ -110,9 +116,36 @@ def owner_matches(value: Any, owner: str) -> bool:
             and value['login'].casefold() == owner.casefold())
 
 
-def read_permissions(value: Any) -> bool:
+def read_permissions(value: Any, expected: dict[str, str] = READ_PERMISSIONS) -> bool:
     # Metadata/read is implicit in App tokens and can be omitted in the response.
-    return isinstance(value, dict) and dict({'metadata': 'read'}, **value) == READ_PERMISSIONS
+    return isinstance(value, dict) and dict({'metadata': 'read'}, **value) == expected
+
+
+def repository_ids(value: str) -> tuple[int, ...]:
+    if len(value) > 16384:
+        raise CredentialError('audit_app_scope_invalid')
+    try:
+        repositories = json.loads(value)
+    except (ValueError, UnicodeError, RecursionError):
+        raise CredentialError('audit_app_scope_unconfigured') from None
+    if (not isinstance(repositories, list) or not 1 <= len(repositories) <= 500
+            or any(type(item) is not int or not 0 < item < 2**63 for item in repositories)
+            or len(set(repositories)) != len(repositories)):
+        raise CredentialError('audit_app_scope_invalid')
+    return tuple(sorted(repositories))
+
+
+def security_target(env: dict[str, str], owner: str, allowed: tuple[int, ...]) -> tuple[str, int]:
+    repository = env.get('GITHUB_REPOSITORY', '')
+    identifier = env.get('GITHUB_REPOSITORY_ID', '')
+    if (not re.fullmatch(r'[A-Za-z0-9-]{1,39}/[A-Za-z0-9_.-]{1,100}', repository)
+            or repository.split('/')[0].casefold() != owner.casefold()
+            or repository.split('/')[1] in {'.', '..'}
+            or not re.fullmatch(r'[1-9][0-9]{0,18}', identifier)):
+        raise CredentialError('audit_security_repository_invalid')
+    if int(identifier) not in allowed:
+        raise CredentialError('audit_security_repository_not_allowlisted')
+    return repository, int(identifier)
 
 
 @dataclass(frozen=True)
@@ -122,9 +155,10 @@ class AppScope:
     owner: str
     repository_ids: tuple[int, ...] = field(repr=False)
     private_key: str = field(repr=False)
+    installation_selection: str = 'selected'
 
     @classmethod
-    def parse(cls, env: dict[str, str], secrets: dict[str, str]) -> AppScope:
+    def parse(cls, env: dict[str, str], secrets: dict[str, str], *, security: bool = False) -> AppScope:
         ids = []
         for key in ('ESTATE_AUDIT_APP_ID', 'ESTATE_AUDIT_INSTALLATION_ID'):
             value = env.get(key, '')
@@ -134,25 +168,41 @@ class AppScope:
         owner = env.get('ESTATE_AUDIT_OWNER', '')
         if not re.fullmatch(r'[A-Za-z0-9-]{1,39}', owner):
             raise CredentialError('audit_app_owner_unconfigured')
-        try:
-            scope_json = secrets['ESTATE_AUDIT_REPOSITORY_IDS']
-            if len(scope_json) > 16384:
-                raise CredentialError('audit_app_scope_invalid')
-            repositories = json.loads(scope_json)
-        except (ValueError, UnicodeError):
-            raise CredentialError('audit_app_scope_unconfigured') from None
-        if (not isinstance(repositories, list) or not 1 <= len(repositories) <= 500
-                or any(type(item) is not int or not 0 < item < 2**63 for item in repositories)
-                or len(set(repositories)) != len(repositories)):
-            raise CredentialError('audit_app_scope_invalid')
+        selection = env.get('ESTATE_AUDIT_INSTALLATION_SELECTION', '')
+        if selection == '':
+            selection = 'selected'
+        if selection not in ('selected', 'all'):
+            raise CredentialError('audit_app_installation_selection_invalid')
+        repositories = repository_ids(secrets['ESTATE_AUDIT_REPOSITORY_IDS'])
+        if security:
+            _, identifier = security_target(env, owner, repositories)
+            repositories = (identifier,)
         private_key = secrets['ESTATE_AUDIT_APP_PRIVATE_KEY']
         if not private_key or len(private_key) > 16384:
             raise CredentialError('audit_app_key_unconfigured')
-        return cls(*ids, owner, tuple(sorted(repositories)), private_key)
+        return cls(*ids, owner, repositories, private_key, selection)
 
 
 def encode(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).rstrip(b'=').decode('ascii')
+
+
+def _validate_rsa_key(descriptor: int) -> None:
+    """Let OpenSSL check the private key; inspect only its public modulus."""
+    result = subprocess.run(
+        ['/usr/bin/openssl', 'rsa', '-in', f'/proc/self/fd/{descriptor}',
+         '-check', '-noout', '-modulus', '-passin', 'pass:'],
+        capture_output=True, timeout=10, pass_fds=(descriptor,),
+        env={'PATH': '/usr/bin:/bin', 'LANG': 'C'}, check=False)
+    # -check verifies RSA consistency; -noout prevents private-key output.
+    # Unexpected output fails closed and is never included in diagnostics.
+    lines = result.stdout.splitlines()
+    if result.returncode or len(lines) != 2 or lines.count(b'RSA key ok') != 1:
+        raise CredentialError('audit_app_signing_failed')
+    modulus_line = next(line for line in lines if line != b'RSA key ok')
+    modulus = re.fullmatch(rb'Modulus=([0-9A-Fa-f]{1,8192})', modulus_line)
+    if modulus is None or int(modulus[1], 16).bit_length() < MIN_RSA_BITS:
+        raise CredentialError('audit_app_signing_failed')
 
 
 def sign_jwt(scope: AppScope, now: datetime) -> str:
@@ -171,9 +221,12 @@ def sign_jwt(scope: AppScope, now: datetime) -> str:
         if os.write(descriptor, key) != len(key):
             raise CredentialError('audit_app_signing_failed')
         os.lseek(descriptor, 0, os.SEEK_SET)
+        _validate_rsa_key(descriptor)
+        os.lseek(descriptor, 0, os.SEEK_SET)
         result = subprocess.run(
             ['/usr/bin/openssl', 'dgst', '-sha256', '-sign', f'/proc/self/fd/{descriptor}',
-             '-passin', 'pass:'], input=unsigned, capture_output=True, timeout=10,
+             '-sigopt', 'rsa_padding_mode:pkcs1', '-passin', 'pass:'],
+            input=unsigned, capture_output=True, timeout=10,
             pass_fds=(descriptor,), env={'PATH': '/usr/bin:/bin', 'LANG': 'C'}, check=False)
         if result.returncode or not result.stdout:
             raise CredentialError('audit_app_signing_failed')
@@ -184,25 +237,32 @@ def sign_jwt(scope: AppScope, now: datetime) -> str:
         os.close(descriptor)
 
 
-def verify_identity(api: Any, jwt: str, scope: AppScope) -> None:
+def verify_identity(api: Any, jwt: str, scope: AppScope, *, security: bool = False) -> None:
     app = api.request('GET', '/app', jwt, 200)
     if (not isinstance(app, dict) or type(app.get('id')) is not int or app['id'] != scope.app_id
             or not owner_matches(app.get('owner'), scope.owner)
-            or not read_permissions(app.get('permissions'))):
+            or not (read_permissions(app.get('permissions'))
+                    or read_permissions(app.get('permissions'), APP_PERMISSIONS))):
         raise CredentialError('audit_app_identity_mismatch')
+    if security and not read_permissions(app.get('permissions'), APP_PERMISSIONS):
+        raise CredentialError('audit_app_security_permissions_missing')
     installation = api.request('GET', f'/app/installations/{scope.installation_id}', jwt, 200)
     if (not isinstance(installation, dict)
             or type(installation.get('id')) is not int or installation['id'] != scope.installation_id
             or type(installation.get('app_id')) is not int or installation['app_id'] != scope.app_id
             or not owner_matches(installation.get('account'), scope.owner)
             or installation.get('suspended_at', 'missing') is not None
-            or installation.get('repository_selection') != 'selected'
-            or not read_permissions(installation.get('permissions'))):
+            or installation.get('repository_selection') != scope.installation_selection
+            or not (read_permissions(installation.get('permissions'))
+                    or read_permissions(installation.get('permissions'), APP_PERMISSIONS))):
         raise CredentialError('audit_app_installation_mismatch')
+    if security and not read_permissions(installation.get('permissions'), APP_PERMISSIONS):
+        raise CredentialError('audit_installation_security_permissions_missing')
 
 
-def verify_token(reply: dict[str, Any], scope: AppScope, now: datetime) -> None:
-    if (not read_permissions(reply.get('permissions'))
+def verify_token(reply: dict[str, Any], scope: AppScope, now: datetime,
+                 permissions: dict[str, str] = READ_PERMISSIONS) -> None:
+    if (not read_permissions(reply.get('permissions'), permissions)
             or reply.get('repository_selection') != 'selected'):
         raise CredentialError('audit_app_token_permissions_mismatch')
     repositories = reply.get('repositories')
@@ -220,13 +280,11 @@ def verify_token(reply: dict[str, Any], scope: AppScope, now: datetime) -> None:
         raise CredentialError('audit_app_token_expiry_invalid')
 
 
-def collect(token: str, argv: list[str], owner: str) -> int:
+def _collect(token: str, command: list[str], token_name: str, timeout: int) -> int:
     child_env = {key: value for key, value in os.environ.items() if key not in SENSITIVE_ENV}
-    child_env['ESTATE_AUDIT_TOKEN'] = token
+    child_env[token_name] = token
     try:
-        result = subprocess.run(
-            [sys.executable, '-I', str(Path(__file__).with_name('estate_evidence.py')),
-             *argv, '--owner', owner], env=child_env, timeout=2400, check=False)
+        result = subprocess.run(command, env=child_env, timeout=timeout, check=False)
         return result.returncode
     except subprocess.TimeoutExpired:
         raise CredentialError('audit_collection_timeout') from None
@@ -234,15 +292,33 @@ def collect(token: str, argv: list[str], owner: str) -> int:
         raise CredentialError('audit_collection_unavailable') from None
 
 
+def collect(token: str, argv: list[str], owner: str) -> int:
+    return _collect(token, [sys.executable, '-I',
+                    str(Path(__file__).with_name('estate_evidence.py')), *argv, '--owner', owner],
+                    'ESTATE_AUDIT_TOKEN', 2400)
+
+
+def observe_security(token: str, repository: str) -> int:
+    # Trusted sibling imports are needed; ignore Python environment and user site.
+    return _collect(token, [sys.executable, '-E', '-s', '-B',
+                    str(Path(__file__).resolve().with_name('security_alerts.py')),
+                    'observe', '--repository', repository], 'GH_TOKEN', 480)
+
+
 def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
         collector=None, now: datetime | None = None) -> int:
     secrets = {key: env.pop(key, '') for key in SENSITIVE_ENV}
+    security = bool(argv and argv[0] == 'security-observe')
+    if security and argv != ['security-observe']:
+        raise CredentialError('audit_security_arguments_invalid')
+    if argv and not security and not argv[0].startswith('-'):
+        raise CredentialError('audit_credential_purpose_invalid')
     if (env.get('GITHUB_ACTIONS') == 'true' and
             (env.get('GITHUB_REF') != 'refs/heads/main' or
              env.get('GITHUB_EVENT_NAME') not in {'push', 'schedule', 'workflow_dispatch'})):
         raise CredentialError('audit_credential_untrusted_run')
     mode = env.get('ESTATE_AUDIT_AUTH_MODE') or 'token'
-    collector = collector or collect
+    collector = collector or (observe_security if security else collect)
     if mode == 'token':
         token = secrets['ESTATE_AUDIT_TOKEN']
         if not valid_token(token):
@@ -250,22 +326,29 @@ def run(argv: list[str], env: dict[str, str], *, api=None, signer=None,
         owner = env.get('ESTATE_AUDIT_OWNER') or 'edithatogo'
         if not re.fullmatch(r'[A-Za-z0-9-]{1,39}', owner):
             raise CredentialError('audit_app_owner_unconfigured')
+        if security:
+            repository, _ = security_target(env, owner,
+                repository_ids(secrets['ESTATE_AUDIT_REPOSITORY_IDS']))
+            return collector(token, repository)
         return collector(token, argv, owner)
     if mode != 'app':
         raise CredentialError('audit_credential_mode_invalid')
-    scope = AppScope.parse(env, secrets)
+    scope = AppScope.parse(env, secrets, security=security)
     now = now or datetime.now(UTC)
     api = api or AppAPI()
     jwt = (signer or sign_jwt)(scope, now)
-    verify_identity(api, jwt, scope)
+    verify_identity(api, jwt, scope, security=security)
+    permissions = SECURITY_PERMISSIONS if security else READ_PERMISSIONS
     reply = api.request('POST', f'/app/installations/{scope.installation_id}/access_tokens',
                         jwt, 201, payload={'repository_ids': list(scope.repository_ids),
-                                          'permissions': dict(READ_PERMISSIONS)})
+                                          'permissions': dict(permissions)})
     if not isinstance(reply, dict) or not valid_token(reply.get('token')):
         raise CredentialError('audit_app_token_invalid')
     token = reply['token']
     try:
-        verify_token(reply, scope, now)
+        verify_token(reply, scope, now, permissions)
+        if security:
+            return collector(token, env['GITHUB_REPOSITORY'])
         return collector(token, argv, scope.owner)
     finally:
         try:

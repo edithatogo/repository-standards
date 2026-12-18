@@ -1,0 +1,46 @@
+# Native GitHub automatically generated release notes configuration.
+# Docs: https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+      - invalid
+      - wontfix
+    authors:
+      - github-actions[bot]
+      - dependabot
+  categories:
+    - title: Security
+      labels:
+        - security
+        - scorecard
+    - title: CI & Workflows
+      labels:
+        - ci
+        - workflows
+    - title: Standards & Templates
+      labels:
+        - conformance
+        - standards
+        - templates
+    - title: Tooling & Governance
+      labels:
+        - tooling
+        - frontier
+        - governance
+    - title: Features & Bug Fixes
+      labels:
+        - enhancement
+        - bug
+    - title: Dependencies
+      labels:
+        - dependencies
+        - javascript
+    - title: Documentation
+      labels:
+        - documentation
+        - docs
+    - title: Other Changes
+      labels:
+        - "*"

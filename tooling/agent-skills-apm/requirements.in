@@ -1,0 +1,2 @@
+# Isolated pilot CLI; the repository's policy tooling remains separate.
+apm-cli==0.42.0

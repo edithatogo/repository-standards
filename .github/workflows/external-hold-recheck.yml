@@ -1,0 +1,70 @@
+name: External hold re-check
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      stale_days:
+        description: 'Staleness threshold in days for flagging external-hold issues for review'
+        type: string
+        default: '30'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: external-hold-recheck
+  cancel-in-progress: false
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Run read-only external-hold re-check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          STALE_DAYS: ${{ inputs.stale_days || '30' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ ! "$STALE_DAYS" =~ ^[0-9]+$ ]]; then
+            echo "Invalid stale_days input (expected non-negative integer): $STALE_DAYS" >&2
+            exit 2
+          fi
+          rc=0
+          python -B scripts/external_hold_recheck.py             --repo "$TARGET_REPO"             --stale-days "$STALE_DAYS"             --json-out "$RUNNER_TEMP/external-hold-recheck.json"             --markdown-out "$RUNNER_TEMP/external-hold-recheck.md" || rc=$?
+          if [ -s "$RUNNER_TEMP/external-hold-recheck.md" ]; then
+            cat "$RUNNER_TEMP/external-hold-recheck.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Upload external-hold re-check report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: external-hold-recheck-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/external-hold-recheck.json
+            ${{ runner.temp }}/external-hold-recheck.md
+          retention-days: 14
+          if-no-files-found: warn

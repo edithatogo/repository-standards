@@ -29,8 +29,8 @@ PRODUCER_PINS = {
     WORKFLOW: 'c6761a05c6c8cdabcf61d85eb7d1d36adc3b9f9d',
     'scripts/free_inference.py': 'd538884c57ce5a548b9320a1c726da876b5dabb5',
     'tests/test_free_inference.py': 'a3bcbe52ebe7d202b2cd49d0db64b883a376e52f',
-    'scripts/model_catalogue_watch.py': '497ef648ff70e822e85febd0e04f330449deab74',
-    'tests/test_model_catalogue_watch.py': 'ba93ea1bb8eabd600954469a90b52031e70c1af7',
+    'scripts/model_catalogue_watch.py': '14e9922a008ca5549ead8e0b63118028199e0348',
+    'tests/test_model_catalogue_watch.py': 'c7455f7825f286deb70ad6efd5acddf4240efd06',
     'scripts/bounded_process.py': '920ce8ee81d9bd5c15dbb5fa73e95926884c48eb',
     'scripts/model_candidate_review.py': 'dc2efee50d958fc2dc1ea76168bb9e6ac20fb114',
     'scripts/paired_maintenance_evaluation.py': '439044bfb1be025ecc52f6c8178a07388385ecfa',
@@ -113,7 +113,8 @@ def select_monthly_run(get, *, repository, repository_id, now):
         _require(start <= _time(row.get('created_at')) <= end, 'outside_selection_window')
     scheduled = [row for row in rows if row['event'] == 'schedule']
     _require(bool(scheduled), 'scheduled_catalogue_missing')
-    order = lambda row: (_time(row['created_at']), row['id'])
+    def order(row):
+        return (_time(row['created_at']), row['id'])
     latest, recent_schedule = max(rows, key=order), max(scheduled, key=order)
     if latest['id'] != recent_schedule['id']:
         _require(recent_schedule.get('status') == 'completed' and recent_schedule.get('conclusion') == 'success',

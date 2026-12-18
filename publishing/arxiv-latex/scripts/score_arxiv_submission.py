@@ -1,6 +1,5 @@
 import argparse
 import json
-from pathlib import Path
 
 from config import ARXIV_DIST_DIR, PAPER_DIR, PAPER_TEX
 

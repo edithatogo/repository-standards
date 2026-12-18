@@ -187,3 +187,75 @@ identifiers. It proves exact historical admission, rejection on each identity
 axis, continued staged rejection, a clean current representation, retained
 historical detection and blocking of an additional unreviewed credential pattern.
 No production matched value or raw scanner report enters the fixture or record.
+
+## PelicanBench harness source digests — 15 December 2026
+
+Two exact findings introduced by consumer commit
+`f646322ffa5336028079e8836720f1e0cc5caaf0` are SHA-256 digests of source files
+in the full-harness receipt. Independent recomputation of the immutable privacy
+workflow and provider-retention test blobs establishes their source-integrity
+role. They are not credentials. The registry binds only that introducing commit,
+receipt path, original lines 37 and 390, rule and matched-value digest.
+
+All 290 prior records, scanner rules, staged handling and the 224 KiB bound remain
+unchanged. The 292-entry candidate uses 224,084 bytes. No path, generic hash pattern
+or temporary PR merge is admitted. The consumer retains the original immutable
+receipt blob and uses explicit content identifiers in its current representation.
+Actual qualification and producer/consumer receiving evidence are recorded in
+[the bounded review record](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/pelican-harness-digests-20261215.json).
+
+## PelicanBench community workflow digest — 15 December 2026
+
+One exact historical admission covers the community-assessment receipt at
+`docs/evidence/community-bootstrap-2026-12-15-context.json:34`, introduced by
+PelicanBench commit `702ad2e9c91a49447d8c006592f1e4e278f43d98`. Independent
+review recomputed the SHA-256 identifier from the exact 1,170-byte public privacy
+workflow at that revision and verified equality with the scanner's matched value.
+The field records inspected source integrity; it has no authentication role.
+The registry stores the matched-value digest and immutable receipt/workflow/blob
+links. The raw matched value and scanner report are not copied into this review.
+
+The consumer represents current content identifiers with an explicit `sha256:`
+prefix while retaining the original immutable receipt. All 48 original inspected
+file identifiers were rechecked against their source bytes before this
+representation change. The historical match remains detectable and requires
+its exact admission. No temporary PR-merge occurrence is admitted.
+
+The separate real-Gitleaks regression uses invented workflow bytes and temporary
+Git commits. It verifies admission only at the original commit, path, rule, line
+and value; rejection on every identity mismatch; continued staged rejection;
+rejection of a repeated finding in a synthetic PR merge; a clean current
+identifier representation; and blocking of an additional unreviewed credential
+pattern. All 290 previous entries, scanner rules, registry bounds and staged
+semantics remain unchanged. The original qualification covered a 291-entry
+registry. Reconciliation preserves the two subsequently received PelicanBench
+harness-digest admissions, giving 293 entries within the unchanged 224 KiB bound.
+
+The [qualification record](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/pelican-community-workflow-digest-20261215.json)
+retains actual test and scan outcomes. Central publication through protected
+checks, independent review, the explicit consumer action-pin update and the
+receiving hosted privacy check remain separate gates. This admission grants no
+scientific, release or FAIR acceptance.
+
+## SearchRight synthetic fixtures and compiler selector — 17 December 2026
+
+Four exact historical identities cover two deterministic redaction fixtures,
+a disposable prohibited-bundle self-test and a dated Rust nightly selector.
+The [source-role review](searchright-reviewed-findings.md) records the immutable
+occurrences, actual scanner reconstruction and receiving boundary. All 293
+prior records remain unchanged. Every identity coordinate remains required;
+staged matches and unreviewed neighbors continue to block.
+
+## Rare-venomics native verification receipt — 18 December 2026
+
+One exact historical occurrence records a public Git commit identifier in the
+native verification receipt. Independent reconstruction of the complete signed
+commit object reproduced its identifier; actual Gitleaks scans established the
+introducing commit, path, rule, line and matched-value digest. See
+[the source review and regression boundary](rare-venomics-native-review.md).
+
+All 297 prior entries remain exact. The 298-entry registry occupies 228,807 bytes
+within the unchanged 224 KiB bound. Temporary merge occurrences, current staged
+content and additional findings receive no admission. Protected central
+publication and the consumer's separately reviewed pin and receiving scan remain
+required.

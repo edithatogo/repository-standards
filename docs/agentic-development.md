@@ -6,6 +6,17 @@ existing zero-human-approval archetype contract. Stable automated checks and
 independent agent review of material changes support the maintainer's decisions.
 No second person or CODEOWNERS approval is a prerequisite.
 
+For issue-driven maintenance, use the [issue lifecycle](issue-lifecycle.md) and
+its [F03 delivery package](../conductor/tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md).
+This preserves one package owner, the existing writer and native receiving
+evidence through assessment, bounded implementation/review and verified closure.
+
+The [Conductor execution cycle](conductor-cycle.md) implements bounded phase/track
+implementation, independent review and repair for configured isolated consumers.
+It reuses work-package ownership and hands a reviewed candidate to the receiving
+PR lane. Source, actual model execution and consumer enrollment are separately
+recorded in its [track](../conductor/tracks/conductor_cycle_20261216/index.md).
+
 ## Working loop
 
 1. Read `AGENTS.md`, the Conductor index and the relevant product context.
@@ -70,6 +81,11 @@ history authority. Native compiler, formatter, unit, property and contract check
 provide evidence appropriate to each language. Renovate is the single dependency
 update owner; retain locks and immutable CI references, and test changed versions
 in the receiving environment.
+
+Use the [agent skill dependency standard](agent-skill-dependencies.md) for
+Conductor release preparation, locally adapted skills and native APM packages.
+The [skill update track](../conductor/tracks/skill_dependency_updates_20261216/index.md)
+records actual implementation, consumer tests and reception.
 
 Use the latest stable version when it is compatible and passes the actual
 repository's checks. Preserve an older compatibility target when that target is

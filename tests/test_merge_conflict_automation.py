@@ -17,12 +17,15 @@ class AutomationTests(unittest.TestCase):
     def load(self, name):
         return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
-    def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40):
+    def assert_observer_caller(self, workflow, *, central=False, revision='a' * 40,
+                               workflow_names=('Quality', 'Pull request integration plan')):
         # Keep the existing observer routes without direct PR execution events.
         self.assertEqual(set(workflow['on']),
                          {'push', 'workflow_run', 'workflow_dispatch', 'schedule'})
+        expected_workflows = (['Policy gate', 'Pull request integration plan']
+                              if central else list(workflow_names))
         self.assertEqual(workflow['on']['workflow_run'],
-                         {'workflows': ['*'], 'types': ['completed']})
+                         {'workflows': expected_workflows, 'types': ['completed']})
         self.assertEqual(set(workflow), {'name', 'on', 'permissions', 'concurrency', 'jobs'})
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
@@ -66,14 +69,26 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(set(steps[2]), {'uses', 'with'})
         self.assertEqual(set(steps[2]['with']), {'python-version'})
         self.assertEqual(set(steps[4]), {'uses', 'if', 'with'})
+        self.assertEqual(set(steps[0]), {'name', 'shell', 'env', 'run'})
+        self.assertEqual(steps[0]['shell'], 'bash')
+        self.assertEqual(set(steps[3]), {'name', 'env', 'run'})
         for index in (0, 3):
-            self.assertEqual(set(steps[index]), {'name', 'env', 'run'})
             self.assertNotIn('${{', steps[index]['run'])
             self.assertNotIn('GITHUB_ENV', steps[index]['run'])
-        self.assertEqual(steps[0]['env'], {'STANDARDS_REVISION': '${{ inputs.standards_revision }}'})
-        self.assertEqual(steps[0]['run'].strip(),
-                         'python3 -I -S -c \'import os,re; assert re.fullmatch(r"[0-9a-f]{40}", '
-                         'os.environ["STANDARDS_REVISION"])\'')
+        self.assertEqual(steps[0]['env'], {
+            'STANDARDS_REVISION': '${{ inputs.standards_revision }}',
+            'WORKFLOW_REPOSITORY': '${{ job.workflow_repository }}',
+            'WORKFLOW_FILE_PATH': '${{ job.workflow_file_path }}',
+            'WORKFLOW_SHA': '${{ job.workflow_sha }}',
+            'WORKFLOW_REF': '${{ job.workflow_ref }}',
+            'CALLER_REPOSITORY': '${{ github.repository }}',
+            'CALLER_REF': '${{ github.ref }}',
+            'CALLER_SHA': '${{ github.sha }}',
+        })
+        self.assertNotIn('github.workflow_sha', steps[0]['run'])
+        self.assertIn('LC_ALL=C', steps[0]['run'])
+        self.assertIn('[[ "$STANDARDS_REVISION" = "$WORKFLOW_SHA" ]] || exit 2', steps[0]['run'])
+        self.assertEqual(steps[2]['with']['python-version'], '3.15.3')
         self.assertEqual(steps[3]['env'], {
             'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
             'EVENT_PR': "${{ github.event.pull_request.number || '' }}",
@@ -81,7 +96,9 @@ class AutomationTests(unittest.TestCase):
         # Keep event inputs out of shell programs and queue writes out of repository mode.
         self.assertEqual(steps[3]['run'].splitlines(), [
             'set -euo pipefail', 'umask 077',
-            'python standards/scripts/merge_conflict_github.py \\',
+            'python -I -m venv --without-pip standards/.venv',
+            "standards/.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'",
+            'standards/.venv/bin/python -B standards/scripts/merge_conflict_github.py \\',
             '  --repository "$TARGET_REPOSITORY" \\',
             '  --prepare-limit 2 \\',
             '  --run-number "$GITHUB_RUN_NUMBER" \\',
@@ -94,7 +111,7 @@ class AutomationTests(unittest.TestCase):
         self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)
 
     def test_consumer_pin_binds_workflow_and_source_without_secrets_or_pr_checkout(self):
-        content = render('a' * 40, 'main')
+        content = render('a' * 40, 'main', ['Quality', 'Pull request integration plan'])
         workflow = yaml.load(content, Loader=yaml.BaseLoader)
         self.assert_observer_caller(workflow)
         job = workflow['jobs']['reconcile']
@@ -109,7 +126,27 @@ class AutomationTests(unittest.TestCase):
     def test_consumer_rejects_mutable_pin_and_yaml_branch_injection(self):
         for revision, branch in (('main', 'main'), ('a' * 40, "main']\npermissions: write-all")):
             with self.assertRaises(ControllerError):
-                render(revision, branch)
+                render(revision, branch, ['Quality'])
+
+    def test_consumer_requires_bounded_explicit_upstream_workflow_names(self):
+        invalid = (None, [], 'Quality', ['*'], ['CI*'], ['CI?'], ['CI[12]'],
+                   ['Quality', 'Quality'], [''], [' Quality'], ['Quality '],
+                   ['CI\npermissions: write-all'], ['${{ github.workflow }}'],
+                   ['Merge conflict reconciliation'], ['Estate merge conflict reconciliation'],
+                   ['Reusable merge conflict reconciliation'], [None], ['x' * 101],
+                   ['CI ' + str(i) for i in range(9)])
+        for names in invalid:
+            with self.subTest(names=names), self.assertRaises(ControllerError):
+                render('a' * 40, 'main', names)
+
+    def test_workflow_names_are_yaml_data_and_do_not_replace_other_fields(self):
+        names = ['Checks: "unit"', 'DEFAULT_BRANCH', 'REVISION']
+        content = render('a' * 40, 'release/main', names)
+        workflow = yaml.load(content, Loader=yaml.BaseLoader)
+        self.assert_observer_caller(workflow, workflow_names=names)
+        self.assertEqual(workflow['on']['push']['branches'], ['release/main'])
+        self.assertEqual(workflow['concurrency'],
+                         {'group': 'merge-conflict-reconciliation', 'cancel-in-progress': 'false'})
 
     def test_reusable_source_checkout_is_central_and_token_is_read_only(self):
         workflow = self.load('reusable-merge-conflict-reconcile.yml')
@@ -130,10 +167,14 @@ class AutomationTests(unittest.TestCase):
 
     def test_caller_boundary_guard_rejects_privilege_or_source_mutations(self):
         for central, source in ((True, self.load('merge-conflict-reconcile.yml')),
-                                (False, yaml.load(render('a' * 40, 'main'), Loader=yaml.BaseLoader))):
+                                (False, yaml.load(render('a' * 40, 'main',
+                                    ['Quality', 'Pull request integration plan']), Loader=yaml.BaseLoader))):
             mutants = []
             workflow = deepcopy(source)
             workflow['on']['workflow_run']['types'] = ['requested', 'completed']
+            mutants.append(workflow)
+            workflow = deepcopy(source)
+            workflow['on']['workflow_run']['workflows'] = ['*']
             mutants.append(workflow)
             for event in ('pull_request', 'pull_request_target'):
                 workflow = deepcopy(source)
@@ -191,7 +232,13 @@ class AutomationTests(unittest.TestCase):
         self.assertNotIn('write', workflow['jobs']['completion']['permissions'].values())
         text = (ROOT / '.github/workflows/estate-merge-conflicts.yml').read_text()
         self.assertIn('--public-owner edithatogo', text)
-        self.assertNotIn('secrets.', text)
+        self.assertNotIn('secrets.', str({key: value for key, value in workflow.items() if key != 'jobs'}))
+        for name, job in workflow['jobs'].items():
+            if name != 'security-observe':
+                self.assertNotIn('secrets.', str(job), name)
+        security = workflow['jobs']['security-observe']
+        self.assertEqual(security['permissions'], {'contents': 'read'})
+        self.assertIn("inputs.mode != 'security_observe'", workflow['jobs']['public-estate']['if'])
         self.assertNotIn('head.ref', text)
         self.assertNotIn('pull_request_target', text)
 

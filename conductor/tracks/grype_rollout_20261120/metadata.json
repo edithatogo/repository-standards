@@ -1,0 +1,15 @@
+{
+  "track_id": "grype_rollout_20261120",
+  "type": "security",
+  "status": "in_progress",
+  "created_at": "2026-11-20",
+  "updated_at": "2026-12-16",
+  "implementation_complete": false,
+  "estate_rollout_verified": false,
+  "evidence_record": "index.md",
+  "open_external_gates": [
+    "Consumer release execution and receiving verification",
+    "Current vulnerability baselines and finding disposition",
+    "Private storage and existing publication qualification"
+  ]
+}

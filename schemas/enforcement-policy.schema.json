@@ -1,0 +1,1740 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "F02 dry-run risk-tiered enforcement plan and offline contract suite",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "write_authorized",
+    "live_enforcement_verified",
+    "human_approval_required",
+    "as_of",
+    "batch_limit",
+    "repository_count",
+    "deferred_update_count",
+    "counts",
+    "planned_dry_run_updates",
+    "aligned_repositories",
+    "manual_external_blockers",
+    "active_exceptions",
+    "held_repositories",
+    "not_applicable_repositories",
+    "plan_sha256"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "dry_run"
+    },
+    "write_authorized": {
+      "const": false
+    },
+    "live_enforcement_verified": {
+      "const": false
+    },
+    "human_approval_required": {
+      "const": 0
+    },
+    "as_of": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "batch_limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "repository_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "deferred_update_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aligned",
+        "drifted",
+        "manual_external_blocker",
+        "exception_active",
+        "held",
+        "not_applicable",
+        "by_risk_tier",
+        "by_privacy_gate"
+      ],
+      "properties": {
+        "aligned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "drifted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manual_external_blocker": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exception_active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "held": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_applicable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_risk_tier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "high_risk",
+            "published",
+            "baseline",
+            "unclassified"
+          ],
+          "properties": {
+            "high_risk": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "published": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "baseline": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unclassified": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "by_privacy_gate": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "planned_dry_run_updates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/planned_update"
+      }
+    },
+    "aligned_repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/repo_evaluation"
+      }
+    },
+    "manual_external_blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/repo_evaluation"
+      }
+    },
+    "active_exceptions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/repo_evaluation"
+      }
+    },
+    "held_repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/repo_evaluation"
+      }
+    },
+    "not_applicable_repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/repo_evaluation"
+      }
+    },
+    "manual_external_blocker_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/manual_external_blocker_record"
+      }
+    },
+    "exception_audit_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/exception_audit_record"
+      }
+    },
+    "rollback_plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/rollback_plan_record"
+      }
+    },
+    "action_audit_log": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/action_audit_record"
+      }
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "definitions": {
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_human_approvals",
+        "require_code_owner_review",
+        "block_force_push",
+        "block_branch_deletion",
+        "require_conversation_resolution",
+        "require_strict_status_checks",
+        "required_status_checks",
+        "protect_release_tags",
+        "require_signed_tags",
+        "require_signed_commits",
+        "require_linear_history"
+      ],
+      "properties": {
+        "required_human_approvals": {
+          "const": 0
+        },
+        "require_code_owner_review": {
+          "const": false
+        },
+        "block_force_push": {
+          "const": true
+        },
+        "block_branch_deletion": {
+          "const": true
+        },
+        "require_conversation_resolution": {
+          "const": true
+        },
+        "require_strict_status_checks": {
+          "const": true
+        },
+        "required_status_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "protect_release_tags": {
+          "type": "boolean"
+        },
+        "require_signed_tags": {
+          "type": "boolean"
+        },
+        "require_signed_commits": {
+          "type": "boolean"
+        },
+        "require_linear_history": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ruleset_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "repository",
+        "profile",
+        "default_branch",
+        "visibility",
+        "risk_tier",
+        "classification_required",
+        "controls",
+        "owner_recovery",
+        "preserved_stronger_controls",
+        "policy_conflicts",
+        "github_ruleset_payload",
+        "policy_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private",
+            "internal"
+          ]
+        },
+        "risk_tier": {
+          "enum": [
+            "unclassified",
+            "baseline",
+            "published",
+            "high_risk"
+          ]
+        },
+        "classification_required": {
+          "type": "boolean"
+        },
+        "controls": {
+          "$ref": "#/definitions/controls"
+        },
+        "owner_recovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "mode",
+            "allowed_actors",
+            "audit_required"
+          ],
+          "properties": {
+            "enabled": {
+              "const": true
+            },
+            "mode": {
+              "const": "repository_admin_audited_only"
+            },
+            "allowed_actors": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              }
+            },
+            "audit_required": {
+              "const": true
+            }
+          }
+        },
+        "preserved_stronger_controls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "policy_conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "github_ruleset_payload": {
+          "type": "object"
+        },
+        "policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "risk_tier_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_tier",
+        "required_human_approvals",
+        "require_code_owner_review",
+        "block_force_push",
+        "block_branch_deletion",
+        "require_conversation_resolution",
+        "require_strict_status_checks",
+        "reject_stale_head_sha",
+        "reject_non_success_checks",
+        "baseline_supply_chain_checks",
+        "protect_release_tags",
+        "require_signed_tags",
+        "owner_recovery_mode",
+        "eligible_for_activation"
+      ],
+      "properties": {
+        "risk_tier": {
+          "enum": [
+            "unclassified",
+            "baseline",
+            "published",
+            "high_risk"
+          ]
+        },
+        "required_human_approvals": {
+          "const": 0
+        },
+        "require_code_owner_review": {
+          "const": false
+        },
+        "block_force_push": {
+          "const": true
+        },
+        "block_branch_deletion": {
+          "const": true
+        },
+        "require_conversation_resolution": {
+          "const": true
+        },
+        "require_strict_status_checks": {
+          "const": true
+        },
+        "reject_stale_head_sha": {
+          "const": true
+        },
+        "reject_non_success_checks": {
+          "const": true
+        },
+        "baseline_supply_chain_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "protect_release_tags": {
+          "type": "boolean"
+        },
+        "require_signed_tags": {
+          "type": "boolean"
+        },
+        "owner_recovery_mode": {
+          "const": "repository_admin_audited_only"
+        },
+        "eligible_for_activation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "archetype_contract_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "default_risk_tier",
+        "classification_required",
+        "required_status_checks",
+        "protect_release_tags",
+        "require_signed_tags",
+        "required_human_approvals",
+        "require_code_owner_review"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "default_risk_tier": {
+          "enum": [
+            "unclassified",
+            "baseline",
+            "published",
+            "high_risk"
+          ]
+        },
+        "classification_required": {
+          "type": "boolean"
+        },
+        "required_status_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "protect_release_tags": {
+          "type": "boolean"
+        },
+        "require_signed_tags": {
+          "type": "boolean"
+        },
+        "required_human_approvals": {
+          "const": 0
+        },
+        "require_code_owner_review": {
+          "const": false
+        }
+      }
+    },
+    "enforcement_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "contract_id",
+        "solo_maintainer",
+        "human_approval_required",
+        "require_code_owner_review",
+        "write_activation_authorized",
+        "live_enforcement_verified",
+        "immutable_evidence_binding",
+        "non_bypassable_check_statuses",
+        "non_bypassable_check_conclusions",
+        "risk_tiers",
+        "archetypes",
+        "contract_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "contract_id": {
+          "const": "f02-fail-closed-enforcement-contract-v1"
+        },
+        "solo_maintainer": {
+          "const": true
+        },
+        "human_approval_required": {
+          "const": 0
+        },
+        "require_code_owner_review": {
+          "const": false
+        },
+        "write_activation_authorized": {
+          "const": false
+        },
+        "live_enforcement_verified": {
+          "const": false
+        },
+        "immutable_evidence_binding": {
+          "const": true
+        },
+        "non_bypassable_check_statuses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "non_bypassable_check_conclusions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "risk_tiers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "high_risk",
+            "published",
+            "baseline",
+            "unclassified"
+          ],
+          "properties": {
+            "high_risk": {
+              "$ref": "#/definitions/risk_tier_contract"
+            },
+            "published": {
+              "$ref": "#/definitions/risk_tier_contract"
+            },
+            "baseline": {
+              "$ref": "#/definitions/risk_tier_contract"
+            },
+            "unclassified": {
+              "$ref": "#/definitions/risk_tier_contract"
+            }
+          }
+        },
+        "archetypes": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/definitions/archetype_contract_entry"
+          }
+        },
+        "contract_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "manual_external_blocker_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "repository",
+        "blocker_kind",
+        "status",
+        "applied",
+        "write_authorized",
+        "owner",
+        "recorded_at",
+        "review_after",
+        "reason",
+        "authority_gap",
+        "http_status",
+        "owner_type",
+        "entitlement_feature",
+        "evidence_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "blocker_kind": {
+          "enum": [
+            "github_app_admin_permission_limited",
+            "admin_write_permission_required",
+            "plan_entitlement_unsupported",
+            "protection_observation_unavailable",
+            "privacy_installation_blocked"
+          ]
+        },
+        "status": {
+          "const": "blocked_external"
+        },
+        "applied": {
+          "const": false
+        },
+        "write_authorized": {
+          "const": false
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "recorded_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "review_after": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "authority_gap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            }
+          ]
+        },
+        "owner_type": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "User",
+                "Organization"
+              ]
+            }
+          ]
+        },
+        "entitlement_feature": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          ]
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "exception_audit_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "action_type",
+        "repository",
+        "control",
+        "status",
+        "owner",
+        "rationale",
+        "created_at",
+        "expires_on",
+        "as_of",
+        "rejection_reasons",
+        "drift_items",
+        "write_authorized",
+        "audit_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "action_type": {
+          "enum": [
+            "exception_grant",
+            "exception_reject"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "control": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "enum": [
+            "active",
+            "expired",
+            "rejected_invalid"
+          ]
+        },
+        "owner": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          ]
+        },
+        "rationale": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          ]
+        },
+        "expires_on": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          ]
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "rejection_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "drift_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "write_authorized": {
+          "const": false
+        },
+        "audit_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          ]
+        }
+      }
+    },
+    "rollback_plan_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "repository",
+        "default_branch",
+        "previous_state_present",
+        "previous_snapshot_sha256",
+        "rollback_action",
+        "recovery_owner",
+        "proposed_policy_sha256",
+        "verification_steps",
+        "write_authorized",
+        "rollback_plan_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "previous_state_present": {
+          "type": "boolean"
+        },
+        "previous_snapshot_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "rollback_action": {
+          "enum": [
+            "restore_previous_ruleset_snapshot",
+            "remove_introduced_f02_ruleset"
+          ]
+        },
+        "recovery_owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "proposed_policy_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "verification_steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "write_authorized": {
+          "const": false
+        },
+        "rollback_plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "action_audit_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "action_type",
+        "repository",
+        "actor",
+        "recorded_at",
+        "rationale",
+        "status",
+        "write_authorized",
+        "details",
+        "audit_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "action_type": {
+          "enum": [
+            "exception_grant",
+            "exception_reject",
+            "blocker_recorded",
+            "rollback_planned",
+            "owner_recovery_bypass"
+          ]
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "recorded_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "write_authorized": {
+          "const": false
+        },
+        "details": {
+          "type": "object"
+        },
+        "audit_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "ruleset_conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflict_kind",
+        "target",
+        "rulesets",
+        "overlapping_refs",
+        "severity",
+        "detail"
+      ],
+      "properties": {
+        "conflict_kind": {
+          "enum": [
+            "overlapping_target_rulesets",
+            "conflicting_approval_requirement",
+            "conflicting_codeowners_requirement",
+            "conflicting_bypass_actors",
+            "conflicting_required_checks_or_strictness",
+            "conflicting_enforcement_mode",
+            "conflicting_tag_signature_policy",
+            "invalid_ruleset_definition"
+          ]
+        },
+        "target": {
+          "enum": [
+            "branch",
+            "tag"
+          ]
+        },
+        "rulesets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "overlapping_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "severity": {
+          "const": "blocking"
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        }
+      }
+    },
+    "simulation_scenario_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "action",
+        "expected_decision",
+        "actual_decision",
+        "allowed",
+        "matched_expectation",
+        "reasons",
+        "recovery_bypass_used"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "action": {
+          "enum": [
+            "merge_pr",
+            "force_push",
+            "delete_branch",
+            "delete_tag",
+            "update_tag"
+          ]
+        },
+        "expected_decision": {
+          "enum": [
+            "allow",
+            "deny",
+            "allow_via_audited_recovery"
+          ]
+        },
+        "actual_decision": {
+          "enum": [
+            "allow",
+            "deny",
+            "allow_via_audited_recovery"
+          ]
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "matched_expectation": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "recovery_bypass_used": {
+          "type": "boolean"
+        }
+      }
+    },
+    "repo_simulation_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "profile",
+        "risk_tier",
+        "route",
+        "simulation_executed",
+        "simulation_passed",
+        "scenario_results",
+        "conflicts",
+        "policy_sha256"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "risk_tier": {
+          "enum": [
+            "unclassified",
+            "baseline",
+            "published",
+            "high_risk"
+          ]
+        },
+        "route": {
+          "enum": [
+            "eligible_batch",
+            "aligned",
+            "manual_external_blocker",
+            "exception_active",
+            "held_conflict",
+            "held_unclassified",
+            "held_simulation_failed",
+            "not_applicable"
+          ]
+        },
+        "simulation_executed": {
+          "type": "boolean"
+        },
+        "simulation_passed": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        },
+        "scenario_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/simulation_scenario_result"
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ruleset_conflict"
+          }
+        },
+        "policy_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      }
+    },
+    "rollout_batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batch_id",
+        "batch_index",
+        "risk_tier",
+        "repository_count",
+        "repositories",
+        "conflict_free",
+        "write_authorized",
+        "live_enforcement_verified",
+        "preconditions",
+        "rollback_plans",
+        "batch_sha256"
+      ],
+      "properties": {
+        "batch_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "batch_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "risk_tier": {
+          "enum": [
+            "high_risk",
+            "published",
+            "baseline"
+          ]
+        },
+        "repository_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "repositories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+          }
+        },
+        "conflict_free": {
+          "const": true
+        },
+        "write_authorized": {
+          "const": false
+        },
+        "live_enforcement_verified": {
+          "const": false
+        },
+        "preconditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "rollback_plans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/definitions/rollback_plan_record"
+          }
+        },
+        "batch_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "simulation_batch_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "mode",
+        "write_authorized",
+        "live_enforcement_verified",
+        "hosted_canary_verified",
+        "estate_rollout_verified",
+        "human_approval_required",
+        "require_code_owner_review",
+        "as_of",
+        "batch_size",
+        "repository_count",
+        "counts",
+        "batches",
+        "simulations",
+        "conflict_reports",
+        "manual_external_blockers",
+        "exception_audit_records",
+        "rollback_plans",
+        "action_audit_log",
+        "aligned_repositories",
+        "held_repositories",
+        "not_applicable_repositories",
+        "simulation_sha256"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "mode": {
+          "const": "offline_simulation"
+        },
+        "write_authorized": {
+          "const": false
+        },
+        "live_enforcement_verified": {
+          "const": false
+        },
+        "hosted_canary_verified": {
+          "const": false
+        },
+        "estate_rollout_verified": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": 0
+        },
+        "require_code_owner_review": {
+          "const": false
+        },
+        "as_of": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "batch_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "repository_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eligible_for_batch",
+            "batch_count",
+            "aligned",
+            "manual_external_blocker",
+            "exception_active",
+            "held_conflict",
+            "held_unclassified",
+            "held_simulation_failed",
+            "not_applicable",
+            "simulations_passed",
+            "simulations_failed",
+            "by_risk_tier"
+          ],
+          "properties": {
+            "eligible_for_batch": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "batch_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "aligned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "manual_external_blocker": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "exception_active": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "held_conflict": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "held_unclassified": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "held_simulation_failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "not_applicable": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "simulations_passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "simulations_failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "by_risk_tier": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "high_risk",
+                "published",
+                "baseline",
+                "unclassified"
+              ],
+              "properties": {
+                "high_risk": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "published": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "baseline": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unclassified": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rollout_batch"
+          }
+        },
+        "simulations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/repo_simulation_result"
+          }
+        },
+        "conflict_reports": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/ruleset_conflict"
+            }
+          }
+        },
+        "manual_external_blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/manual_external_blocker_record"
+          }
+        },
+        "exception_audit_records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/exception_audit_record"
+          }
+        },
+        "rollback_plans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rollback_plan_record"
+          }
+        },
+        "action_audit_log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/action_audit_record"
+          }
+        },
+        "aligned_repositories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/repo_evaluation"
+          }
+        },
+        "held_repositories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/repo_evaluation"
+          }
+        },
+        "not_applicable_repositories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/repo_evaluation"
+          }
+        },
+        "simulation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "repo_evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "profile",
+        "risk_tier",
+        "status",
+        "reason",
+        "blocker_kind",
+        "drift_items",
+        "expired_exceptions",
+        "upcoming_exceptions",
+        "preserved_stronger_controls",
+        "policy_conflicts",
+        "privacy_gate_status",
+        "configuration_only",
+        "live_enforcement_verified",
+        "write_authorized"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "risk_tier": {
+          "enum": [
+            "unclassified",
+            "baseline",
+            "published",
+            "high_risk"
+          ]
+        },
+        "status": {
+          "enum": [
+            "aligned",
+            "drifted",
+            "manual_external_blocker",
+            "exception_active",
+            "held",
+            "not_applicable"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "blocker_kind": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "github_app_admin_permission_limited",
+                "admin_write_permission_required",
+                "plan_entitlement_unsupported",
+                "protection_observation_unavailable",
+                "privacy_installation_blocked"
+              ]
+            }
+          ]
+        },
+        "drift_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "expired_exceptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "upcoming_exceptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "invalid_exceptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "preserved_stronger_controls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "policy_conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "privacy_gate_status": {
+          "enum": [
+            "verified_executed",
+            "executed_failed",
+            "configured_not_executed",
+            "pr_open_not_installed",
+            "installation_blocked",
+            "unverified_execution_evidence",
+            "absent",
+            "unknown"
+          ]
+        },
+        "blocker_record": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/manual_external_blocker_record"
+            }
+          ]
+        },
+        "exception_audit_record": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/definitions/exception_audit_record"
+            }
+          ]
+        },
+        "configuration_only": {
+          "const": true
+        },
+        "live_enforcement_verified": {
+          "const": false
+        },
+        "write_authorized": {
+          "const": false
+        }
+      }
+    },
+    "planned_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "profile",
+        "risk_tier",
+        "drift_items",
+        "preserved_stronger_controls",
+        "policy_conflicts",
+        "privacy_gate_status",
+        "desired_policy",
+        "rollback_snapshot_sha256",
+        "preconditions",
+        "write_authorized"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "risk_tier": {
+          "enum": [
+            "unclassified",
+            "baseline",
+            "published",
+            "high_risk"
+          ]
+        },
+        "drift_items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "preserved_stronger_controls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          }
+        },
+        "policy_conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "privacy_gate_status": {
+          "enum": [
+            "verified_executed",
+            "executed_failed",
+            "configured_not_executed",
+            "pr_open_not_installed",
+            "installation_blocked",
+            "unverified_execution_evidence",
+            "absent",
+            "unknown"
+          ]
+        },
+        "desired_policy": {
+          "$ref": "#/definitions/ruleset_policy"
+        },
+        "rollback_snapshot_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "rollback_plan": {
+          "$ref": "#/definitions/rollback_plan_record"
+        },
+        "preconditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "write_authorized": {
+          "const": false
+        }
+      }
+    }
+  }
+}

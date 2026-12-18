@@ -1,0 +1,334 @@
+{
+  "endpoint": "https://registry.npmjs.org/-/npm/v1/security/advisories/bulk",
+  "upstream": {
+    "name": "tar",
+    "version": "7.5.24"
+  },
+  "advisories": [
+    {
+      "id": 1251052,
+      "url": "https://github.com/advisories/GHSA-25mm-r35j-6hgm",
+      "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.22 <8.0.0",
+      "cwe": [
+        "CWE-667",
+        "CWE-696",
+        "CWE-911"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251110,
+      "url": "https://github.com/advisories/GHSA-wpwg-r92p-fjjh",
+      "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-158"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251111,
+      "url": "https://github.com/advisories/GHSA-rgjp-p5j7-w36x",
+      "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.0 <8.0.0",
+      "cwe": [
+        "CWE-20",
+        "CWE-436"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251112,
+      "url": "https://github.com/advisories/GHSA-qv2w-fc3h-pm27",
+      "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-436"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251113,
+      "url": "https://github.com/advisories/GHSA-p96f-8xj2-g85p",
+      "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling ",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <8.0.0",
+      "cwe": [
+        "CWE-436"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251114,
+      "url": "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m",
+      "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite \u2192 npm postinstall RCE on Windows)",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-22",
+        "CWE-93"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251100,
+      "url": "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4",
+      "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-22",
+        "CWE-59"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251101,
+      "url": "https://github.com/advisories/GHSA-jmj2-9c5q-vw73",
+      "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.5 <8.0.0",
+      "cwe": [
+        "CWE-22"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251102,
+      "url": "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg",
+      "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-22",
+        "CWE-59"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251103,
+      "url": "https://github.com/advisories/GHSA-gvrf-jx37-rjv5",
+      "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-22",
+        "CWE-59"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251104,
+      "url": "https://github.com/advisories/GHSA-6wwr-g865-f46r",
+      "title": "node-tar: Nested symlink target can escape node-tar extraction root",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.22 <8.0.0",
+      "cwe": [
+        "CWE-59"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251105,
+      "url": "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6",
+      "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.5 <8.0.0",
+      "cwe": [
+        "CWE-22",
+        "CWE-59"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251106,
+      "url": "https://github.com/advisories/GHSA-3wwj-8j6r-q339",
+      "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.5 <8.0.0",
+      "cwe": [
+        "CWE-22",
+        "CWE-59"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251107,
+      "url": "https://github.com/advisories/GHSA-98v3-7xjr-fg83",
+      "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.22 <8.0.0",
+      "cwe": [
+        "CWE-667",
+        "CWE-833"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251115,
+      "url": "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv",
+      "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-20",
+        "CWE-345"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251116,
+      "url": "https://github.com/advisories/GHSA-7c32-79xj-j3jp",
+      "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.2",
+      "cwe": [
+        "CWE-401",
+        "CWE-407",
+        "CWE-770"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251117,
+      "url": "https://github.com/advisories/GHSA-72fp-85cc-g945",
+      "title": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
+      "severity": "high",
+      "vulnerable_versions": ">=7.5.22 <8.0.0",
+      "cwe": [
+        "CWE-248",
+        "CWE-755"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251319,
+      "url": "https://github.com/advisories/GHSA-xm6h-2993-3ch9",
+      "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth \u2014 uncatchable OOM process kill",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-400"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251320,
+      "url": "https://github.com/advisories/GHSA-9hmx-4f52-v64x",
+      "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-409",
+        "CWE-770"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251643,
+      "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+      "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-770"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251785,
+      "url": "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r",
+      "title": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    },
+    {
+      "id": 1251786,
+      "url": "https://github.com/advisories/GHSA-343g-5v7x-x325",
+      "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
+      "severity": "high",
+      "vulnerable_versions": "<8.0.0",
+      "cwe": [
+        "CWE-400",
+        "CWE-407"
+      ],
+      "cvss": {
+        "score": 0,
+        "vectorString": null
+      }
+    }
+  ]
+}

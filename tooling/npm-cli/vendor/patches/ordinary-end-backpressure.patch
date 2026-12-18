@@ -1,0 +1,146 @@
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -74,6 +74,8 @@
+ const PUMPUNZIP = Symbol('pumpUnzip')
+ const MAYBEDRAIN = Symbol('maybeDrain')
+ const BLOCKED = Symbol('blocked')
++const AFTERREADDRAIN = Symbol('afterReadDrain')
++const READDRAINSCHEDULED = Symbol('readDrainScheduled')
+ 
+ // minizlib decompresses each write synchronously and returns its whole
+ // output, so input is fed in bounded pieces. The piece size keeps one
+@@ -127,7 +129,8 @@
+   [UNZIPENDED]: boolean = false;
+   [UNZIPENDFED]: boolean = false;
+   [UNZIPLIMIT]: number = 0;
+-  [UNZIPFEEDING]: boolean = false
++  [UNZIPFEEDING]: boolean = false;
++  [READDRAINSCHEDULED]: boolean = false
+ 
+   constructor(opt: TarOptions = {}) {
+     super()
+@@ -351,7 +354,7 @@
+       this[QUEUE].length > 0 ||
+       (entry !== undefined &&
+         !entry.flowing &&
+-        entry.size !== entry.remain)
++        entry.bufferLength > 0)
+     )
+   }
+ 
+@@ -394,12 +397,12 @@
+         u instanceof ZstdDecompress ? ZSTD_PIECE
+         : u instanceof BrotliDecompress ? BROTLI_PIECE
+         : UNZIP_PIECE
+-      // Once the input has ended, all of it is fed even if a reader is
+-      // slow: there is no more input to apply backpressure to.
++      // End of input does not end downstream backpressure. Keep queued
++      // compressed input until the current entry's consumer drains.
+       while (
+         this[UNZIPPENDING] &&
+         !this[ABORTED] &&
+-        (this[UNZIPENDED] || !this[BLOCKED]())
++        !this[BLOCKED]()
+       ) {
+         const pending = this[UNZIPPENDING]
+         const piece =
+@@ -417,7 +420,12 @@
+           this[UNZIPLIMIT] = 0
+         }
+       }
+-      if (!this[UNZIPPENDING] && this[UNZIPENDED] && !this[UNZIPENDFED]) {
++      if (
++        !this[UNZIPPENDING] &&
++        this[UNZIPENDED] &&
++        !this[UNZIPENDFED] &&
++        !this[BLOCKED]()
++      ) {
+         this[UNZIPENDFED] = true
+         try {
+           this[SETUNZIPLIMIT](u)
+@@ -437,21 +445,43 @@
+ 
+   // Tell the writer that the parser can take more input, unless there is
+   // still compressed input to feed or the parser is blocked.
++  // Minipass emits drain before read() returns. A paused reader must
++  // receive that chunk before decompression can emit another readable event.
++  [AFTERREADDRAIN]() {
++    const entry = this[READENTRY]
++    if (!entry || entry.flowing) {
++      this[MAYBEDRAIN]()
++      return
++    }
++    if (this[READDRAINSCHEDULED]) return
++    this[READDRAINSCHEDULED] = true
++    queueMicrotask(() => {
++      this[READDRAINSCHEDULED] = false
++      if (this[ABORTED]) return
++      this[MAYBEDRAIN]()
++      const current = this[READENTRY]
++      // A pull reader may have consumed the final bytes before end() marked
++      // the entry complete. A zero-length read emits EOF without taking data.
++      if (current && !current.flowing && current.bufferLength === 0 &&
++          current.remain === 0) current.read(0)
++    })
++  }
++
+   [MAYBEDRAIN]() {
+     if (this[WRITING]) {
+       return
+     }
+-    if (this[UNZIPPENDING]) {
++    if (this[UNZIPPENDING] || (this[UNZIPENDED] && !this[UNZIPENDFED])) {
+       this[PUMPUNZIP]()
+       // Stopped again: wait for the entry that blocks the parser.
+       const pending = this[READENTRY]
+       if (
+-        this[UNZIPPENDING] &&
++        (this[UNZIPPENDING] || (this[UNZIPENDED] && !this[UNZIPENDFED])) &&
+         pending &&
+         !pending.flowing &&
+-        pending.size !== pending.remain
++        pending.bufferLength > 0
+       ) {
+-        pending.once('drain', () => this[MAYBEDRAIN]())
++        pending.once('drain', () => this[AFTERREADDRAIN]())
+       }
+       return
+     }
+@@ -466,10 +496,10 @@
+     // The only other possibility is that it has returned false from a
+     // write() call, so we wait for the next drain to continue.
+     const re = this[READENTRY]
+-    if (!re || re.flowing || re.size === re.remain) {
++    if (!re || re.flowing || re.bufferLength === 0) {
+       this.emit('drain')
+     } else {
+-      re.once('drain', () => this[MAYBEDRAIN]())
++      re.once('drain', () => this[AFTERREADDRAIN]())
+     }
+   }
+ 
+@@ -751,13 +781,14 @@
+     // current entry isn't flowing
+     const ret =
+       this[UNZIPPENDING] || this[QUEUE].length > 0 ? false
+-      : this[READENTRY] ? this[READENTRY].flowing
++      : this[READENTRY] ?
++        this[READENTRY].flowing || this[READENTRY].bufferLength === 0
+       : true
+ 
+     // if we have no queue, then that means a clogged READENTRY, or
+     // compressed input waiting for the entry to drain
+     if (!ret && this[QUEUE].length === 0) {
+-      this[READENTRY]?.once('drain', () => this[MAYBEDRAIN]())
++      this[READENTRY]?.once('drain', () => this[AFTERREADDRAIN]())
+     }
+ 
+     /* c8 ignore next */
+@@ -910,6 +941,7 @@
+         } finally {
+           this[WRITING] = false
+         }
++        this[MAYBEDRAIN]()
+       } else {
+         this[ENDED] = true
+         if (this.brotli === undefined || this.zstd === undefined)

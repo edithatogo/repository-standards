@@ -1,0 +1,60 @@
+    Updating git repository `https://github.com/JordyZomer/lemmalog`
+     Locking 1 package to highest compatible version
+   Compiling lemmalog v0.2.0 (https://github.com/JordyZomer/lemmalog?rev=9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d#9cc2cf1b)
+   Compiling lemmalog-evidence-conformance v0.0.0 (/workspace/scratch/c57f80323139/implementation/lemmalog-conformance/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.87s
+     Running tests/evidence_contract.rs (target/debug/build/lemmalog-evidence-conformance/a3e35490c696fb3a/out/evidence_contract-a3e35490c696fb3a)
+
+running 10 tests
+test clock_advance_with_documented_invalidation_expires_a_view ... ok
+test conflicting_sources_preserve_both_claim_and_refutation ... ok
+test explicit_full_invalidation_refreshes_new_source_annotations ... ok
+test explicit_retract_then_replacement_updates_source_revision ... FAILED
+test growing_negated_premise_invalidates_then_retraction_restores ... ok
+test independent_supports_survive_one_retraction_and_disappear_after_both ... FAILED
+test late_independent_support_must_propagate_to_descendant_receipt ... FAILED
+test missing_evidence_is_distinct_from_explicit_refutation ... ok
+test new_annotation_source_on_existing_fact_must_reach_claim_receipt ... FAILED
+test recursive_cycle_terminates_without_self_support_after_retraction ... ok
+
+failures:
+
+---- explicit_retract_then_replacement_updates_source_revision stdout ----
+
+thread 'explicit_retract_then_replacement_updates_source_revision' (83) panicked at tests/evidence_contract.rs:110:5:
+assertion `left == right` failed
+  left: {"source-a@1", "source-a@2"}
+ right: {"source-a@2"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- independent_supports_survive_one_retraction_and_disappear_after_both stdout ----
+
+thread 'independent_supports_survive_one_retraction_and_disappear_after_both' (85) panicked at tests/evidence_contract.rs:62:5:
+assertion `left == right` failed
+  left: {"source-a@1", "source-b@1"}
+ right: {"source-b@1"}
+
+---- late_independent_support_must_propagate_to_descendant_receipt stdout ----
+
+thread 'late_independent_support_must_propagate_to_descendant_receipt' (86) panicked at tests/evidence_contract.rs:128:5:
+assertion `left == right` failed
+  left: {"source-a@1"}
+ right: {"source-a@1", "source-b@1"}
+
+---- new_annotation_source_on_existing_fact_must_reach_claim_receipt stdout ----
+
+thread 'new_annotation_source_on_existing_fact_must_reach_claim_receipt' (88) panicked at tests/evidence_contract.rs:150:5:
+assertion `left == right` failed
+  left: {"source-a@1"}
+ right: {"source-a@1", "source-b@1"}
+
+
+failures:
+    explicit_retract_then_replacement_updates_source_revision
+    independent_supports_survive_one_retraction_and_disappear_after_both
+    late_independent_support_must_propagate_to_descendant_receipt
+    new_annotation_source_on_existing_fact_must_reach_claim_receipt
+
+test result: FAILED. 6 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test evidence_contract`

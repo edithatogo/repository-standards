@@ -2,24 +2,26 @@ import hashlib
 import os
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import unittest
 from contextlib import closing
+from unittest.mock import patch
 
 from inventory_private_store import (
     APPLICATION_ID, BACKUP_NAME, DATABASE_NAME, MAX_BYTES, SCHEMA_VERSION,
-    StoreError, backup_store, open_store, restore_store,
+    StoreError, backup_store, open_store, restore_store, supported,
 )
 from inventory_snapshot_ledger import MAX_HISTORY, record_snapshot, snapshot_history
 from test_inventory_snapshot_ledger import context, fixture
 
 
-@unittest.skipUnless(os.name == 'posix' and Path('/proc/self/fd').is_dir(), 'Linux fd paths required')
+@unittest.skipUnless(supported(), 'Descriptor-backed private storage required')
 class InventoryPrivateStoreTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve(strict=True)
         # Exact replay must reuse bytes: ZIP's default timestamp changes when
         # the fsynced capacity fixture spans a wall-clock timestamp boundary.
         self.snapshot_fixture = fixture()
@@ -46,6 +48,25 @@ class InventoryPrivateStoreTests(unittest.TestCase):
         with open_store(directory) as db:
             self.assertFalse(self.populate(db)['inserted'])
             self.assertEqual(snapshot_history(db, repository_id=7)[0]['pr_count'], 2)
+
+    def test_private_directory_uri_characters_are_literal(self):
+        directory = self.directory('private #data ?mode=ro %20')
+        with open_store(directory) as db:
+            self.assertTrue(self.populate(db)['inserted'])
+        with open_store(directory) as db:
+            self.assertFalse(self.populate(db)['inserted'])
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'F_GETPATH is macOS-specific')
+    def test_descriptor_identity_mismatch_precedes_sqlite_open(self):
+        directory = self.directory('live')
+        other = self.directory('other')
+        with patch('fcntl.fcntl', return_value=os.fsencode(other)), \
+                patch('sqlite3.connect') as connect, self.assertRaisesRegex(StoreError, 'identity_changed'):
+            with open_store(directory):
+                self.fail('unexpected store access')
+        connect.assert_not_called()
+        self.assertFalse((directory / DATABASE_NAME).exists())
+        self.assertEqual(list(other.iterdir()), [])
 
     def test_requires_existing_absolute_private_directory(self):
         missing = self.root / 'absent'

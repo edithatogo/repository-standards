@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "status": "shared_components_received_domain_gates_retained",
+  "policy_date": "2026-12-15",
+  "standard": "docs/neurosymbolic-standard.md",
+  "language_preference": [
+    "rust",
+    "python_only_when_required"
+  ],
+  "selection_order": [
+    "existing_domain_oracle",
+    "standard_library",
+    "existing_qualified_dependency",
+    "shared_qualified_component",
+    "new_dependency_after_contract_comparison"
+  ],
+  "archived_repositories": "exclude_from_mutation",
+  "preserve_existing_independent_oracles": true,
+  "mandatory_shared_engine": false,
+  "default_automatic_model_admission": false,
+  "shared_gate": {
+    "crate": "crates/evidence-gate",
+    "contract": "evidence-gate.v1",
+    "runtime_dependencies": [],
+    "source_semantics": "rcagent DM02",
+    "primary_consumer": "rcagent",
+    "qualification": "provider_and_rcagent_consumer_native_checks_passed_merged",
+    "provider_received_commit": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+    "consumer_received_commit": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+    "explanation_contract": "evidence-gate-explanation.v1",
+    "explanation_scope": "ordered_conditions_in_decisive_precedence_tier",
+    "explanation_provider_pr": 452,
+    "explanation_consumer_pr": 275,
+    "explanation_consumer_status": "qualified_received_with_existing_automation_limits",
+    "native_target_qualification": {
+      "consumer_pr": 276,
+      "consumer_received_commit": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+      "status": "submitted_and_receiving_native_three_hosts_and_all_ordinary_checks_passed",
+      "targets": [
+        "Linux x86_64",
+        "Darwin arm64",
+        "Windows x86_64"
+      ],
+      "disposition_cases_per_target": 256,
+      "explanation_cases_per_target": 256,
+      "independent_reason_cases_per_target": 12,
+      "receipt": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/receipt.json",
+      "device_deployment_qualified": false,
+      "clinical_qualification": false
+    }
+  },
+  "preferred_existing_backends": {
+    "constraints": "existing Z3 adapter",
+    "rdf_validation": "existing RDFLib/pySHACL",
+    "graphs": "existing graphlib, NetworkX or petgraph",
+    "neural_training": "existing PyTorch experiments",
+    "cql": "existing translator/runtime plus independent oracle",
+    "citations": "shared CiteWeft parser with explicit dialect policy"
+  },
+  "candidate_registry": "profiles/neurosymbolic-backends.json",
+  "candidate_registry_status": "source_reviewed_incremental_and_recompute_source_rejections_recorded_no_backend_admission",
+  "required_evidence": [
+    "exact_revision",
+    "licence_and_distribution_terms",
+    "enabled_features_and_transitive_closure",
+    "semantic_scope_and_unsupported_cases",
+    "independent_oracle",
+    "unknown_conflict_and_retraction_behaviour",
+    "exact_host_tests",
+    "latency_and_peak_memory_if_performance_claimed",
+    "consumer_pin_and_rollback"
+  ],
+  "performance_claims_require_matched_observations": true,
+  "adoption_record": "profiles/neurosymbolic-adoption.json",
+  "capability_opportunities": "docs/neurosymbolic-capability-opportunities.md",
+  "capability_receipt": "conductor/tracks/frontier_06_agent_assurance_20261113/reasoning-capabilities-20261215.md",
+  "qualification_receipt": "conductor/tracks/frontier_06_agent_assurance_20261113/reasoning-qualification-20261215.md"
+}

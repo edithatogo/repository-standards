@@ -1,44 +1,80 @@
 {
   "schema_version": 1,
-  "source_sha256": "30f95ae301eef30fd671888de56e90b7cae72170f4aeb2582f2d702891bc3a43",
+  "source_sha256": "3855985fd66c5042c5f7212ae7a77ee83a28e77ab7f229ddc3aaff67dadf2b07",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
-  "targets_sha256": "5f18963d1c890825a77f486312110e482e9fb2bdefa75217b4b14a143f10d205",
+  "targets_sha256": "afc88efe67830836517843cf0f140b1809fda271e112b6441a75f1a824621c46",
   "reviewed": [
     {
-      "end_col": 44,
-      "end_line": 595,
       "path": "modules/aegis-forge/forge.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 980,
       "start_col": 9,
-      "start_line": 595,
-      "reason": "Explicit Forge CLI plan, review or receipt returned as JSON on the invoking terminal."
+      "end_line": 980,
+      "end_col": 44,
+      "reason": "Explicit Forge CLI plans, simulations, execution or recovery receipts go to the requesting terminal. Execution and compensation retain their separate review checks."
     },
     {
-      "end_col": 81,
-      "end_line": 1184,
       "path": "modules/aegis-knowledge/knowledge.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1389,
       "start_col": 9,
-      "start_line": 1184,
+      "end_line": 1389,
+      "end_col": 81,
       "reason": "Explicit Knowledge CLI operation returns the selected collection result as JSON on the invoking terminal."
     },
     {
-      "end_col": 97,
-      "end_line": 740,
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1035,
       "start_col": 13,
-      "start_line": 740,
+      "end_line": 1036,
+      "end_col": 120,
+      "reason": "A local operator selects one actor and recording revision. The terminal returns signal intervals, evidence IDs and optional activity labels from a selected hash-bound map. The proposal requires explicit decisions."
+    },
+    {
+      "path": "modules/aegis-motion/motion.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1041,
+      "start_col": 13,
+      "end_line": 1042,
+      "end_col": 120,
+      "reason": "The terminal receives the selected review decisions, reasons, evidence and optional suggested labels after recording, map and proposal checks. The reviewer supplies each accepted label. Completion is never inferred."
+    },
+    {
+      "path": "modules/aegis-motion/motion.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1048,
+      "start_col": 13,
+      "end_line": 1048,
+      "end_col": 97,
       "reason": "Explicit local Motion recording returns its session receipt after writing the selected local revision."
     },
     {
-      "end_col": 133,
-      "end_line": 779,
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1054,
+      "start_col": 13,
+      "end_line": 1056,
+      "end_col": 58,
+      "reason": "Explicit ActivityWatch observation returns local session, revision, counts and coverage metadata. The selected ledger stores normalized intervals, source IDs, states and provenance. Raw provider responses are discarded."
+    },
+    {
+      "path": "modules/aegis-motion/motion.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1112,
       "start_col": 9,
-      "start_line": 779,
+      "end_line": 1112,
+      "end_col": 133,
       "reason": "Explicit Motion analysis returns the local output directory and artifact digests."
+    },
+    {
+      "path": "modules/aegisarchive/portable/dictation_web/app.js",
+      "rule_id": "offline-ts-raw-to-egress",
+      "start_line": 43,
+      "start_col": 28,
+      "end_line": 45,
+      "end_col": 50,
+      "reason": "Explicit attended actions send the selected WAV and optional deterministic formatting text to fixed /transcribe and /format routes on the current loopback origin. The /status caller is also fixed. The server binds 127.0.0.1, requires exact Host, Origin and session bearer token, implements no redirects, and supplies CSP connect-src self. Browser credentials are omitted. Prepared-WAV and unreviewed raw-result exports, alongside reviewed exports, use explicit local Blob downloads. Raw export preserves transcription and source provenance, remains reviewed:false and excludes editor changes. Prepared/raw filenames use a normalized-audio hash prefix; the downloaded files remain under the operator's storage policy."
     },
     {
       "end_col": 30,
@@ -59,48 +95,102 @@
       "reason": "Validated station operation uses a fixed relative capture route on the HTTP loopback origin with same-origin enforcement and redirects rejected."
     },
     {
-      "end_col": 111,
-      "end_line": 72,
+      "end_col": 73,
+      "end_line": 74,
       "path": "modules/aegisarchive/web/replay/app.js",
       "rule_id": "offline-ts-raw-to-egress",
       "start_col": 12,
-      "start_line": 72,
-      "reason": "Replay restricts catalogue and document requests to its generated per-session HTTP .localhost origin with same-origin enforcement and redirects rejected."
+      "start_line": 73,
+      "reason": "Only catalogue, document and health are allowed on the session HTTP .localhost origin. Targets are query values. Fetch omits credentials, rejects redirects and enforces same-origin. The health check has a five-second timeout."
     },
     {
-      "end_col": 80,
-      "end_line": 182,
+      "path": "scripts/benchmark_scifact.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 164,
+      "start_col": 9,
+      "end_line": 165,
+      "end_col": 93,
+      "reason": "The explicit local passage benchmark prints only the saved report digest and two aggregate counts for pinned public citations. Per-case IDs, measurements and scores stay in the selected local file."
+    },
+    {
+      "path": "scripts/benchmark_scifact.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 219,
+      "start_col": 40,
+      "end_line": 219,
+      "end_col": 115,
+      "reason": "Only completed and total query counts go to the local benchmark progress stream."
+    },
+    {
+      "path": "scripts/benchmark_scifact.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 221,
+      "start_col": 25,
+      "end_line": 222,
+      "end_col": 113,
+      "reason": "An operator-requested pause returns the completed count, local journal path and digest."
+    },
+    {
+      "path": "scripts/benchmark_scifact.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 277,
+      "start_col": 5,
+      "end_line": 277,
+      "end_col": 110,
+      "reason": "The CLI prints aggregate benchmark scores and timings with the selected local report path and digest. Per-case data stays in the report."
+    },
+    {
+      "path": "scripts/fetch_portable_inputs.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 48,
+      "start_col": 5,
+      "end_line": 49,
+      "end_col": 89,
+      "reason": "After digest checks, the CLI prints local destinations, pinned target, byte counts, hashes and signature status. Downloaded content stays in the selected directory."
+    },
+    {
+      "path": "scripts/standard_user_preflight.py",
+      "rule_id": "offline-python-raw-to-egress",
+      "start_line": 78,
+      "start_col": 5,
+      "end_line": 78,
+      "end_col": 40,
+      "reason": "Explicit local readiness report. The fixed System32 whoami command is parsed into a validated SID and token booleans; raw command output, usernames, group names, SystemRoot and PATH values are not emitted. Dictate token-only mode imports no Workbench or document code and the hosted disposable-account harness captures this local JSON. Default Workbench mode additionally reports source/inventory verification metadata and tool-availability booleans. No transcription, authentication token or network submission occurs on this path."
+    },
+    {
+      "end_col": 111,
+      "end_line": 247,
       "path": "scripts/workbench_browser_acceptance.cjs",
       "rule_id": "offline-ts-raw-to-egress",
       "start_col": 9,
-      "start_line": 179,
-      "reason": "Synthetic browser acceptance emits only fixed status fields, platform/architecture/browser-version metadata and the verified workflow names to the CI terminal; fixture data and the private subprocess-pipe capability URL are not included. All external navigation is intercepted and aborted."
+      "start_line": 244,
+      "reason": "The synthetic browser check prints fixed workflow names, booleans and platform, architecture and browser version. It blocks off-origin requests and keeps the session URL and fixture data out of the log."
     },
     {
-      "end_col": 87,
-      "end_line": 438,
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 670,
       "start_col": 14,
-      "start_line": 438,
+      "end_line": 670,
+      "end_col": 87,
       "reason": "Explicit model generation passes the acknowledged non-sensitive prompt to a manifest-verified local runner invoked in offline mode."
     },
     {
-      "end_col": 78,
-      "end_line": 770,
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1191,
       "start_col": 9,
-      "start_line": 770,
+      "end_line": 1191,
+      "end_col": 78,
       "reason": "Explicit local Workbench command returns its console action, evaluation or report as JSON on the invoking terminal."
     },
     {
-      "end_col": 78,
-      "end_line": 788,
       "path": "workbench.py",
       "rule_id": "offline-python-raw-to-egress",
+      "start_line": 1212,
       "start_col": 9,
-      "start_line": 788,
+      "end_line": 1212,
+      "end_col": 78,
       "reason": "Explicit local Workbench model, search or indexing command returns its result as JSON on the invoking terminal after the workspace integrity check."
     }
   ]

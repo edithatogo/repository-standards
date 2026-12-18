@@ -108,7 +108,7 @@
       "profiles": [
         "*"
       ],
-      "upstream_commit": "61bb1a8d74bf58400111444bc1eb70162d83ee24",
+      "upstream_commit": "c8ca38b069c7388303863fdc2d80080303dca2f9",
       "runtime": "isolated scanner tooling; no product dependency change"
     }
   ],
@@ -119,11 +119,12 @@
     "auditor": "scripts/audit_community_bootstrap.py",
     "sources": {
       "community": "edithatogo/.github",
-      "starters": "template-solo-{python,rust,node,data,docs,latex,typst}"
+      "starters": "edithatogo/repository-standards/templates/{python,rust,node,data,docs,latex,typst}"
     },
     "inheritance": "Resolve supported GitHub defaults before remediation; local issue directories replace the default group.",
     "delivery": "Focused reviewed PRs; preserve local extensions. F03 apply mode remains gated.",
     "controls": [
+      "accessibility",
       "issue_templates",
       "issue_chooser",
       "pull_request_template",

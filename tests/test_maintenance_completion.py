@@ -84,7 +84,8 @@ class CompletionTests(unittest.TestCase):
                 return remote_tree
             return old(path)
         cache = {}
-        lookup = lambda rev, path: reviewed_tree_blob(get, cache, rev, path)
+        def lookup(rev, path):
+            return reviewed_tree_blob(get, cache, rev, path)
         report = reconcile(get, lambda a,b: True, lambda rev,path: p.blobs[rev],
                            MAIN, [TASK], p.track, reviewed_blob=lookup)
         self.assertEqual(report['criteria'][0]['outcome'], 'eligible_completion')
@@ -101,12 +102,18 @@ class CompletionTests(unittest.TestCase):
                 commit = {'sha': HEAD, 'tree': {'sha': 'e'*40}}
                 entry = {'path': 'scripts/fixture.py', 'mode': '100644', 'type': 'blob', 'sha': 'd'*40}
                 tree = {'sha': 'e'*40, 'truncated': False, 'tree': [entry]}
-                if scenario == 'wrong_commit': commit['sha'] = 'f'*40
-                elif scenario == 'wrong_tree': tree['sha'] = 'f'*40
-                elif scenario == 'truncated': tree['truncated'] = True
-                elif scenario == 'duplicate': tree['tree'].append(dict(entry))
-                elif scenario == 'symlink': entry['mode'] = '120000'
-                else: tree['tree'] = []
+                if scenario == 'wrong_commit':
+                    commit['sha'] = 'f'*40
+                elif scenario == 'wrong_tree':
+                    tree['sha'] = 'f'*40
+                elif scenario == 'truncated':
+                    tree['truncated'] = True
+                elif scenario == 'duplicate':
+                    tree['tree'].append(dict(entry))
+                elif scenario == 'symlink':
+                    entry['mode'] = '120000'
+                else:
+                    tree['tree'] = []
                 def get(path):
                     return commit if '/git/commits/' in path else tree
                 with self.assertRaisesRegex(Hold, 'historical_source_unavailable'):
@@ -125,10 +132,14 @@ class CompletionTests(unittest.TestCase):
         for change in ('open', 'wrong_head', 'not_ancestor', 'changed_source'):
             with self.subTest(change=change):
                 p = Provider()
-                if change == 'open': p.pr.update(merged=False, state='open')
-                elif change == 'wrong_head': p.pr['head']['sha'] = 'e'*40
-                elif change == 'not_ancestor': p.ancestor = False
-                else: p.blobs[MAIN] = 'e'*40
+                if change == 'open':
+                    p.pr.update(merged=False, state='open')
+                elif change == 'wrong_head':
+                    p.pr['head']['sha'] = 'e'*40
+                elif change == 'not_ancestor':
+                    p.ancestor = False
+                else:
+                    p.blobs[MAIN] = 'e'*40
                 row = p.decision()
                 self.assertTrue(row['outcome'].startswith('held'))
                 self.assertNotIn('issue_change', row)
@@ -138,14 +149,22 @@ class CompletionTests(unittest.TestCase):
             with self.subTest(change=change):
                 p = Provider()
                 listing = p.runs[('pull_request', HEAD)]
-                if change == 'missing_run': listing.update(total_count=0, workflow_runs=[])
-                elif change == 'failed_run': listing['workflow_runs'][0]['conclusion'] = 'failure'
-                elif change == 'skipped_job': p.jobs[11]['jobs'][0]['conclusion'] = 'skipped'
-                elif change == 'missing_job': p.jobs[11]['jobs'].pop()
-                elif change == 'wrong_repo': listing['workflow_runs'][0]['head_repository'] = {'id': 2}
-                elif change == 'wrong_job_run': p.jobs[11]['jobs'][0]['run_id'] = 12
-                elif change == 'wrong_job_head': p.jobs[11]['jobs'][0]['head_sha'] = 'f'*40
-                elif change == 'wrong_job_attempt': p.jobs[11]['jobs'][0]['run_attempt'] = 2
+                if change == 'missing_run':
+                    listing.update(total_count=0, workflow_runs=[])
+                elif change == 'failed_run':
+                    listing['workflow_runs'][0]['conclusion'] = 'failure'
+                elif change == 'skipped_job':
+                    p.jobs[11]['jobs'][0]['conclusion'] = 'skipped'
+                elif change == 'missing_job':
+                    p.jobs[11]['jobs'].pop()
+                elif change == 'wrong_repo':
+                    listing['workflow_runs'][0]['head_repository'] = {'id': 2}
+                elif change == 'wrong_job_run':
+                    p.jobs[11]['jobs'][0]['run_id'] = 12
+                elif change == 'wrong_job_head':
+                    p.jobs[11]['jobs'][0]['head_sha'] = 'f'*40
+                elif change == 'wrong_job_attempt':
+                    p.jobs[11]['jobs'][0]['run_attempt'] = 2
                 else:
                     listing['workflow_runs'].append(dict(listing['workflow_runs'][0], id=13, run_number=2, conclusion='failure'))
                     listing['total_count'] = 2
@@ -155,10 +174,14 @@ class CompletionTests(unittest.TestCase):
         for change in ('duplicate', 'missing', 'closed', 'track_duplicate'):
             with self.subTest(change=change):
                 p = Provider()
-                if change == 'duplicate': p.issue['body'] += p.issue['body']
-                elif change == 'missing': p.issue['body'] = 'arbitrary issue prose'
-                elif change == 'closed': p.issue['state'] = 'closed'
-                else: p.track += p.track
+                if change == 'duplicate':
+                    p.issue['body'] += p.issue['body']
+                elif change == 'missing':
+                    p.issue['body'] = 'arbitrary issue prose'
+                elif change == 'closed':
+                    p.issue['state'] = 'closed'
+                else:
+                    p.track += p.track
                 self.assertEqual(p.decision()['outcome'], 'held_checklist')
 
     def test_stale_main_invalidates_all_proposals(self):
@@ -169,7 +192,8 @@ class CompletionTests(unittest.TestCase):
             nonlocal count
             if path.endswith('/git/ref/heads/main'):
                 count += 1
-                if count == 2: p.main = 'f'*40
+                if count == 2:
+                    p.main = 'f'*40
             return original(path)
         p.get = get
         result = p.run()
@@ -180,7 +204,8 @@ class CompletionTests(unittest.TestCase):
         p = Provider()
         old = p.get
         def get(path):
-            if path.endswith('/pulls/284'): raise ValueError('private provider text')
+            if path.endswith('/pulls/284'):
+                raise ValueError('private provider text')
             return old(path)
         p.get = get
         row = p.decision()

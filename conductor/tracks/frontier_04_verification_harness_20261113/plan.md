@@ -1,5 +1,34 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 17 December — macOS policy verification
+
+Reproduce the 21 failing modules on a clean commit with a private temporary
+directory, a copied CPython 3.15.3 environment, Bash 5, GNU timeout and dpkg
+on PATH. Isolate host Git defaults for synthetic fixtures. The recovery canary
+compares installed source bytes with HEAD. Run the full gate from the repository
+root after committing the candidate.
+
+```sh
+GIT_CONFIG_GLOBAL=/dev/null .venv/bin/python -B scripts/run_policy_gate.py --full --workers 4 --timeout 1200
+```
+
+The local budget accommodates 114 Conductor tests that took 481 seconds on
+macOS. Keep the hosted timeout and full module selection unchanged. Verify
+backup and restore through an aliased temporary root, reject foreign directory
+identities and test both sides of the builder identifier length limit. Simulated
+Linux collector inputs must still reject unsupported hosts. These checks confer
+no native image qualification or release authority. Roll back the policy repair
+as a unit if installed source, runtime or recovery checks regress.
+
+## 16 December — F03 issue lifecycle verification
+
+The [F03 delivery package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+owns intake, worker and closure implementation. F04 verifies positive and
+negative state transitions, durable replay prevention, whole-issue acceptance,
+exact native receiving evidence and uncertain-write reconciliation. Retain the
+existing completion-oracle tests. Fixture subprocesses do not qualify live
+inference or unattended operation.
+
 ## Incremental deliverables
 1. Define one-command verifier interface plus receipt schema versioning, exact commit/toolchain/dependency locks, command exits, test inventory, seeds, timeout/resource budgets, retries/quarantine expiry and artifacts.
 2. Implement profile canaries: Python (ruff, basedpyright, pytest/hypothesis, bandit, pip-audit, vulture/scalene when justified); Rust (fmt, clippy, nextest, cargo-audit/deny, proptest, fuzz, sanitizer/Miri as applicable); Node, data, docs, LaTeX and Typst analogues.

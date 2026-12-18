@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "status": "qualified",
+  "purpose": "Represent public provenance identifiers with explicit algorithm prefixes while preserving every decoded value.",
+  "node": "v26.15.0",
+  "platform": "linux-x64",
+  "decoded_provenance_equivalence": {
+    "vendor/debian-source-provenance.json": {
+      "decoded_before_after_equal": true
+    },
+    "vendor/tar-distribution-provenance.json": {
+      "decoded_before_after_equal": true
+    },
+    "vendor/npm-unbundled-provenance.json": {
+      "decoded_before_after_equal": true
+    }
+  },
+  "npm_source_checksums_preserved": 416,
+  "tar_archive": {
+    "before": "sha256:e99ce996ea8ae84aebd3ae36f87861726d32fd49dcbffc89f61de6477152d2fb",
+    "after": "sha256:8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264",
+    "members_before_and_after": 256,
+    "changed_members": [
+      "package/security-backport/provenance.json"
+    ],
+    "unchanged_compiled_members": 246,
+    "unchanged_patch_files": 6,
+    "source_hash_qualification_unchanged": true
+  },
+  "npm_archive": {
+    "unchanged": true,
+    "identifier": "sha256:d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+  },
+  "native_lock": {
+    "changed_json_paths": [
+      "packages.node_modules/tar.integrity"
+    ],
+    "other_values_unchanged": true,
+    "generated_by": "npm@12.2.3"
+  },
+  "prior_suite_attribution": {
+    "evidence": "vendor/qualification.json",
+    "tar_assertions": 21271,
+    "tar_files": 36,
+    "published_upstream_regressions": 85,
+    "performed_before_metadata_update": true,
+    "repeated_for_metadata_update": false,
+    "basis": "Every compiled archive member, source hash and patch exercised by these suites is unchanged."
+  },
+  "fresh_distribution_checks": {
+    "frozen_install": {
+      "passed": true,
+      "packages": 146,
+      "lock_unchanged": true,
+      "original_npm_bundle_absent": true
+    },
+    "ordinary_npm_operations": {
+      "passed": true,
+      "checks": [
+        "version command preserves npm 12.2.3",
+        "pack preserves executable mode for version 0",
+        "pack preserves executable mode for version 1",
+        "diff extracts both source and executable files",
+        "install extracts a local package",
+        "exec resolves installed executable",
+        "ci recreates package without changing lock",
+        "registry install and offline ci reuse validated cache",
+        "ci rejects incorrect tarball integrity",
+        "failed integrity does not install the package",
+        "ci maintains workspace package links",
+        "pack selects workspace",
+        "global install creates runnable executable"
+      ]
+    },
+    "ordinary_streams": {
+      "commonjs": 18,
+      "esm": 18,
+      "passed": true,
+      "consumer_reentry_guard": false
+    },
+    "native_audit": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 145,
+        "dev": 0,
+        "optional": 2,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 146
+      }
+    },
+    "upstream_identity_monitor": {
+      "status": "passed",
+      "upstream": {
+        "name": "tar",
+        "version": "7.5.24"
+      },
+      "reviewed_advisories": 22,
+      "installed_distribution": "@repository-standards/tar7-backport",
+      "note": "Original upstream advisory identity was checked independently of native npm audit"
+    },
+    "monitor_tests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "deterministic_reconstruction": {
+      "reproducible": true,
+      "artifacts": [
+        {
+          "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+          "sha256": "sha256:8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+        },
+        {
+          "archive": "vendor/npm-12.2.3-unbundled.tgz",
+          "sha256": "sha256:d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+        }
+      ]
+    }
+  }
+}

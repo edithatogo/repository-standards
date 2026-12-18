@@ -1,0 +1,2 @@
+lemmalog-evidence-conformance v0.0.0 (/workspace/scratch/c57f80323139/implementation/lemmalog-conformance/portable)
+└── lemmalog v0.2.0 (https://github.com/JordyZomer/lemmalog?rev=9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d#9cc2cf1b)

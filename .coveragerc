@@ -1,0 +1,13 @@
+[run]
+branch = true
+parallel = true
+source_dirs =
+    ${POLICY_COVERAGE_SOURCE-scripts}
+data_file = ${POLICY_COVERAGE_DATA-.coverage}
+patch =
+    fork
+    _exit
+
+[report]
+include_namespace_packages = true
+show_missing = true

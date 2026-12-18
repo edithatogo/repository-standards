@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/rcagent",
+  "pr": 276,
+  "source_reviewed_on": "2026-12-15",
+  "archives": [
+    {
+      "run": 49442185138,
+      "source_head": "e698b127c588be431f62caaae0cdff33858cb95e",
+      "artifact_id": 16833856538,
+      "archive": "rcagent-49442185138-linux-x64.zip",
+      "bytes": 833,
+      "sha256": "8cd0cc8e15189e954a62aac34b1068461b3c69bbdf9ce0fe0791eb8e170b8280",
+      "members": {
+        "compiler.txt": {
+          "bytes": 198,
+          "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
+        },
+        "parity.json": {
+          "bytes": 714,
+          "sha256": "5db22906a2518248c5df64c994617238c9fbefb25435529aa42f8914fb3f2350"
+        }
+      },
+      "parity": {
+        "binary_sha256": "ace70e80ed68f19e8d865787aee3602db0224cbb6351cd6e03fecf03810414db",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "x86_64",
+        "operating_system": "Linux",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (main, Oct 26 2026, 14:39:36) [GCC 15.2.0]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49442185138,
+      "source_head": "e698b127c588be431f62caaae0cdff33858cb95e",
+      "artifact_id": 16833471979,
+      "archive": "rcagent-49442185138-macos-arm64.zip",
+      "bytes": 849,
+      "sha256": "7bee416611a8bdff8561cdbbd48d423755faf71eea5338fdb9c5d51fce9457a3",
+      "members": {
+        "compiler.txt": {
+          "bytes": 194,
+          "sha256": "560a443562bbd60f8588d0bb45d84b3285d5220af16662132598475837c88c1d"
+        },
+        "parity.json": {
+          "bytes": 752,
+          "sha256": "bcd5a2d662694e99af94186437d07fa484b25fd96256eafbc50cbc729a6501c9"
+        }
+      },
+      "parity": {
+        "binary_sha256": "35793ff021e179e56003641dee5c60b3babd2652eb067cf468ba7bdf52e32e31",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "arm64",
+        "operating_system": "Darwin",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (v3.15.2:5e58eaad7c5, Oct 25 2026, 14:19:34) [Clang 21.0.0 (clang-2100.1.1.101)]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49443056131,
+      "source_head": "4863a9c64277747128e4376f29bc39be65d510ed",
+      "artifact_id": 16833482762,
+      "archive": "rcagent-49443056131-linux-x64.zip",
+      "bytes": 833,
+      "sha256": "3401380c93110d5ae11d8bfc1032949e25572949d58ad4cdcc2fd44af3477c7a",
+      "members": {
+        "compiler.txt": {
+          "bytes": 198,
+          "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
+        },
+        "parity.json": {
+          "bytes": 714,
+          "sha256": "5db22906a2518248c5df64c994617238c9fbefb25435529aa42f8914fb3f2350"
+        }
+      },
+      "parity": {
+        "binary_sha256": "ace70e80ed68f19e8d865787aee3602db0224cbb6351cd6e03fecf03810414db",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "x86_64",
+        "operating_system": "Linux",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (main, Oct 26 2026, 14:39:36) [GCC 15.2.0]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49443056131,
+      "source_head": "4863a9c64277747128e4376f29bc39be65d510ed",
+      "artifact_id": 16834311715,
+      "archive": "rcagent-49443056131-macos-arm64.zip",
+      "bytes": 849,
+      "sha256": "3598b6a2701c42de5a1fdb757c77b182d74583dc0bdace54fc5da1ae52c553ce",
+      "members": {
+        "compiler.txt": {
+          "bytes": 194,
+          "sha256": "560a443562bbd60f8588d0bb45d84b3285d5220af16662132598475837c88c1d"
+        },
+        "parity.json": {
+          "bytes": 752,
+          "sha256": "bcd5a2d662694e99af94186437d07fa484b25fd96256eafbc50cbc729a6501c9"
+        }
+      },
+      "parity": {
+        "binary_sha256": "35793ff021e179e56003641dee5c60b3babd2652eb067cf468ba7bdf52e32e31",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "arm64",
+        "operating_system": "Darwin",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (v3.15.2:5e58eaad7c5, Oct 25 2026, 14:19:34) [Clang 21.0.0 (clang-2100.1.1.101)]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49443056131,
+      "source_head": "4863a9c64277747128e4376f29bc39be65d510ed",
+      "artifact_id": 16833807579,
+      "archive": "rcagent-49443056131-windows-x64.zip",
+      "bytes": 858,
+      "sha256": "9faa2ff24821b6bd8ee224be3b2b96019e7257a01c2a1bc70a0a403a0e5f272e",
+      "members": {
+        "compiler.txt": {
+          "bytes": 196,
+          "sha256": "853dfc8bf80c70492df852b04753e21ee1c9be92f99cc19484496c28b30724d7"
+        },
+        "parity.json": {
+          "bytes": 747,
+          "sha256": "50687a6f51ceadf10a812bf07569823bd4feaa1d6d7629580d524e4838e3f693"
+        }
+      },
+      "parity": {
+        "binary_sha256": "ff7cf08a502c39b3d40cd45a8a3a1583ac35060f1ec22ab6a9deb63976d59482",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "AMD64",
+        "operating_system": "Windows",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49446794339,
+      "source_head": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+      "artifact_id": 16837005497,
+      "archive": "rcagent-49446794339-linux-x64.zip",
+      "bytes": 833,
+      "sha256": "e8d25999c002af3ba1e982c3dc7c13f6711f227bc586ba061749cd6975f992c3",
+      "members": {
+        "compiler.txt": {
+          "bytes": 198,
+          "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
+        },
+        "parity.json": {
+          "bytes": 714,
+          "sha256": "5db22906a2518248c5df64c994617238c9fbefb25435529aa42f8914fb3f2350"
+        }
+      },
+      "parity": {
+        "binary_sha256": "ace70e80ed68f19e8d865787aee3602db0224cbb6351cd6e03fecf03810414db",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "x86_64",
+        "operating_system": "Linux",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (main, Oct 26 2026, 14:39:36) [GCC 15.2.0]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49446794339,
+      "source_head": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+      "artifact_id": 16837185122,
+      "archive": "rcagent-49446794339-macos-arm64.zip",
+      "bytes": 849,
+      "sha256": "4b52f43e348cb5a6a3e2a6cd528990138f3193043573766a4ca7b9660e5a6ab1",
+      "members": {
+        "parity.json": {
+          "bytes": 752,
+          "sha256": "bcd5a2d662694e99af94186437d07fa484b25fd96256eafbc50cbc729a6501c9"
+        },
+        "compiler.txt": {
+          "bytes": 194,
+          "sha256": "560a443562bbd60f8588d0bb45d84b3285d5220af16662132598475837c88c1d"
+        }
+      },
+      "parity": {
+        "binary_sha256": "35793ff021e179e56003641dee5c60b3babd2652eb067cf468ba7bdf52e32e31",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "arm64",
+        "operating_system": "Darwin",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (v3.15.2:5e58eaad7c5, Oct 25 2026, 14:19:34) [Clang 21.0.0 (clang-2100.1.1.101)]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    },
+    {
+      "run": 49446794339,
+      "source_head": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+      "artifact_id": 16835811362,
+      "archive": "rcagent-49446794339-windows-x64.zip",
+      "bytes": 858,
+      "sha256": "c9137c26522a2b613ec341e5ae25552131bd504fc43c03efaefe848b6a34d6a5",
+      "members": {
+        "compiler.txt": {
+          "bytes": 196,
+          "sha256": "853dfc8bf80c70492df852b04753e21ee1c9be92f99cc19484496c28b30724d7"
+        },
+        "parity.json": {
+          "bytes": 747,
+          "sha256": "c2cceae1f9bd5f32315366d1830a56a9eb33734c5ca6d349494ba049d2273f36"
+        }
+      },
+      "parity": {
+        "binary_sha256": "5da25441f36ae4322858db680a4257203c2e38bb7bd9c9f0ce6d7d1b78bcfc69",
+        "cases": 256,
+        "clinical_qualification": false,
+        "explanation_contract": "evidence-gate-explanation.v1",
+        "explanation_disposition_cases": 256,
+        "independent_reason_cases": 12,
+        "machine": "AMD64",
+        "operating_system": "Windows",
+        "oracle_revision": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+        "oracle_source_sha256": "171f198b334bdf54f510e9131362620503669c67e0b0e5694cd211751b38d8e0",
+        "policy_contract": "evidence-gate.v1",
+        "policy_provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "python": "3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]",
+        "scope": "synthetic_dm02_gate_parity_only",
+        "source_truth_verified": false
+      },
+      "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
+      "scope": "observed_target_synthetic_parity_only"
+    }
+  ],
+  "failed_attempts": [
+    {
+      "run": 49442185138,
+      "source_head": "e698b127c588be431f62caaae0cdff33858cb95e",
+      "job": 152194151287,
+      "target": "windows-x64",
+      "status": "failed_before_native_parity",
+      "reason": "Cargo libgit2 nested pinned-provider checkout exceeded Windows path length",
+      "native_artifact_produced": false
+    }
+  ],
+  "receiving_status": "passed_actual_linux_macos_windows",
+  "clinical_qualification": false,
+  "source_truth_verified": false,
+  "device_installation_qualified": false,
+  "receiving_commit": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+  "receiving_run": {
+    "id": 49446794339,
+    "event": "push",
+    "conclusion": "success",
+    "url": "https://github.com/edithatogo/rcagent/actions/runs/49446794339",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 152209917865,
+        "name": "Native DM02 parity (windows-latest)",
+        "run_id": 49446794339,
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Check and compile the pinned shared policy",
+            "number": 9,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compare both protocols over 256 inputs and independent reason cases",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve synthetic software evidence",
+            "number": 11,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "conclusion": "success",
+        "id": 152209918188,
+        "name": "Native DM02 parity (ubuntu-latest)",
+        "run_id": 49446794339,
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Check and compile the pinned shared policy",
+            "number": 9,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compare both protocols over 256 inputs and independent reason cases",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve synthetic software evidence",
+            "number": 11,
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "conclusion": "success",
+        "id": 152209918194,
+        "name": "Native DM02 parity (macos-latest)",
+        "run_id": 49446794339,
+        "status": "completed",
+        "steps": [
+          {
+            "conclusion": "success",
+            "name": "Check and compile the pinned shared policy",
+            "number": 9,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Compare both protocols over 256 inputs and independent reason cases",
+            "number": 10,
+            "status": "completed"
+          },
+          {
+            "conclusion": "success",
+            "name": "Preserve synthetic software evidence",
+            "number": 11,
+            "status": "completed"
+          }
+        ]
+      }
+    ]
+  },
+  "receiving_archive_privacy": {
+    "run_id": 49446794339,
+    "head": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+    "scanner_revision": "731a9726d88d4a6fc8d6bd15ae97909bb0520cae",
+    "scope": "six extracted compiler/parity members under intended central evidence paths",
+    "mode": "staged",
+    "exit_code": 0,
+    "archive_sha256_preserved": true,
+    "members": [
+      {
+        "path": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/rcagent-49446794339-linux-x64.contents/compiler.txt",
+        "sha256": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d"
+      },
+      {
+        "path": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/rcagent-49446794339-linux-x64.contents/parity.json",
+        "sha256": "5db22906a2518248c5df64c994617238c9fbefb25435529aa42f8914fb3f2350"
+      },
+      {
+        "path": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/rcagent-49446794339-macos-arm64.contents/parity.json",
+        "sha256": "bcd5a2d662694e99af94186437d07fa484b25fd96256eafbc50cbc729a6501c9"
+      },
+      {
+        "path": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/rcagent-49446794339-macos-arm64.contents/compiler.txt",
+        "sha256": "560a443562bbd60f8588d0bb45d84b3285d5220af16662132598475837c88c1d"
+      },
+      {
+        "path": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/rcagent-49446794339-windows-x64.contents/compiler.txt",
+        "sha256": "853dfc8bf80c70492df852b04753e21ee1c9be92f99cc19484496c28b30724d7"
+      },
+      {
+        "path": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/rcagent-49446794339-windows-x64.contents/parity.json",
+        "sha256": "c2cceae1f9bd5f32315366d1830a56a9eb33734c5ca6d349494ba049d2273f36"
+      }
+    ],
+    "report": "privacy-scan-49446794339.jsonl",
+    "report_sha256": "3513d26cd5dc1f076e7221a11db95875e3bd3a6426438ab5fc855b5eeb54d59e",
+    "stderr_bytes": 0
+  }
+}

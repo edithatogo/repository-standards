@@ -10,13 +10,19 @@ import sys
 import time
 import urllib.error
 from urllib.parse import quote, urlencode, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import local
 from typing import Any
 
+try:
+    import _github_api as _gh
+except ImportError:  # pragma: no cover - package import fallback
+    from scripts import _github_api as _gh
 
-API = "https://api.github.com"
+
+API = _gh.DEFAULT_API_BASE
 README_SECTIONS = {
     "installation": re.compile(r"^#{1,3}\s+(installation|install|setup)\b", re.I | re.M),
     "usage": re.compile(r"^#{1,3}\s+(usage|quick ?start|getting started)\b", re.I | re.M),
@@ -61,31 +67,45 @@ APP_TERMS = re.compile(
 
 
 class GitHub:
-    def __init__(self, token: str) -> None:
+    """GitHub REST and GraphQL client backed by ``_github_api``."""
+
+    def __init__(self, token: str, *, api_base: str = API, opener: Any = None, sleep: Any = None) -> None:
         self.scope = "authenticated owner repositories"
-        self.headers = {
-            "Accept": "application/vnd.github+json",
-            "Authorization": f"Bearer {token}",
-            "User-Agent": "repository-product-metadata-audit",
-            "X-GitHub-Api-Version": "2022-11-28",
-        }
+        self._custom_opener = opener
+        self._tls = local()
+        self._api = _gh.GitHubAPIClient(
+            token=token, api_base=api_base, timeout=60, max_retries=3,
+            backoff_base=1.0, user_agent="repository-product-metadata-audit",
+            opener=self._open, sleep=(sleep if sleep is not None else lambda s: time.sleep(s)),
+        )
+        self.headers = self._api.headers()
+
+    def _open(self, request: Any, timeout: float = 60) -> Any:
+        self._tls.last_error = None
+        try:
+            return (self._custom_opener or urlopen)(request, timeout=timeout)
+        except (urllib.error.HTTPError, TimeoutError, urllib.error.URLError) as error:
+            self._tls.last_error = error
+            raise
+
+    def _reraise_or_fallback(self, fallback: Exception | None = None) -> None:
+        last_error = getattr(self._tls, "last_error", None)
+        self._tls.last_error = None
+        if last_error is not None:
+            raise last_error from None
+        if fallback is not None:
+            raise fallback from None
 
     def get(self, path: str) -> Any:
-        request = Request(f"{API}{path}", headers=self.headers)
-        for attempt in range(4):
-            try:
-                with urlopen(request, timeout=60) as response:
-                    return json.load(response)
-            except urllib.error.HTTPError as error:
-                if error.code in {404, 409, 422}:
-                    return None
-                if error.code not in {429, 500, 502, 503, 504} or attempt == 3:
-                    raise
-            except (TimeoutError, urllib.error.URLError):
-                if attempt == 3:
-                    raise
-            time.sleep(2**attempt)
-        raise RuntimeError("unreachable retry state")
+        self._tls.last_error = None
+        try:
+            return self._api.request_json("GET", path)
+        except _gh.GitHubAPIError as error:
+            if error.status in {404, 409, 422}:
+                self._tls.last_error = None
+                return None
+            self._reraise_or_fallback()
+            raise
 
     def active_repositories(self, owner: str) -> list[dict[str, Any]]:
         repositories: list[dict[str, Any]] = []
@@ -106,8 +126,8 @@ class GitHub:
             query = urlencode(parameters)
             try:
                 batch = self.get(f"{endpoint}?{query}") or []
-            except urllib.error.HTTPError as error:
-                if error.code != 403 or use_public_endpoint:
+            except (urllib.error.HTTPError, _gh.GitHubAPIError) as error:
+                if getattr(error, "code", getattr(error, "status", None)) != 403 or use_public_endpoint:
                     raise
                 repositories.clear()
                 page = 1
@@ -127,55 +147,23 @@ class GitHub:
         return sorted(repositories, key=lambda item: item["full_name"].casefold())
 
     def tree(self, repository: str, branch: str) -> list[dict[str, Any]]:
-        encoded_branch = quote(branch, safe="")
-        result = self.get(
-            f"/repos/{repository}/git/trees/{encoded_branch}?recursive=1"
-        )
+        result = self.get(f"/repos/{repository}/git/trees/{quote(branch, safe='')}?recursive=1")
         return [] if not result else result.get("tree", [])
 
     def text(self, repository: str, path: str, branch: str) -> str:
-        encoded = quote(path, safe="/")
-        result = self.get(
-            f"/repos/{repository}/contents/{encoded}?ref="
-            f"{quote(branch, safe='')}"
-        )
+        result = self.get(f"/repos/{repository}/contents/{quote(path, safe='/')}?ref={quote(branch, safe='')}")
         if not result or result.get("encoding") != "base64":
             return ""
         return base64.b64decode(result["content"]).decode("utf-8", errors="replace")
 
-
-    def graphql(
-        self, query: str, variables: dict[str, str] | None = None
-    ) -> dict[str, Any]:
-        payload: dict[str, Any] = {"query": query}
-        if variables is not None:
-            payload["variables"] = variables
-        request = Request(
-            f"{API}/graphql",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={**self.headers, "Content-Type": "application/json"},
-            method="POST",
-        )
-        for attempt in range(4):
-            try:
-                with urlopen(request, timeout=60) as response:
-                    result = json.load(response)
-                if (
-                    not isinstance(result, dict)
-                    or "errors" in result
-                    or not isinstance(result.get("data"), dict)
-                ):
-                    # Keep private server diagnostics out of audit exceptions.
-                    raise RuntimeError("GitHub GraphQL response unavailable")
-                return result
-            except urllib.error.HTTPError as error:
-                if error.code not in {429, 500, 502, 503, 504} or attempt == 3:
-                    raise
-            except (TimeoutError, urllib.error.URLError):
-                if attempt == 3:
-                    raise
-            time.sleep(2**attempt)
-        raise RuntimeError("unreachable retry state")
+    def graphql(self, query: str, variables: dict[str, str] | None = None) -> dict[str, Any]:
+        self._tls.last_error = None
+        try:
+            return {"data": self._api.graphql(query, variables)}
+        except _gh.GitHubAPIError:
+            # Keep private server diagnostics out of audit exceptions.
+            self._reraise_or_fallback(RuntimeError("GitHub GraphQL response unavailable"))
+            raise
 
 
     def texts(self, repository: str, paths: list[str], branch: str) -> dict[str, str]:
@@ -542,9 +530,9 @@ def main() -> int:
     parser.add_argument("--owner", required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    github_token = os.environ.pop("GITHUB_TOKEN", None)
-    gh_token = os.environ.pop("GH_TOKEN", None)
-    token = github_token or gh_token
+    token = _gh.resolve_github_token(
+        environ={k: os.environ.pop(k, "") for k in ("GITHUB_TOKEN", "GH_TOKEN")}
+    )
     if not token:
         print("GITHUB_TOKEN or GH_TOKEN is required", file=sys.stderr)
         return 2

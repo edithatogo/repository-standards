@@ -1,9 +1,34 @@
 # Tracks
 
+## Agent skill dependency updates (16 December 2026)
+
+- [x] **Versioned agent skill updates** — [Track](tracks/skill_dependency_updates_20261216/index.md).
+  Shared Renovate rules, coherent Conductor release/adaptation updates and a
+  native APM pilot; consumer reception is distinct from whole-estate rollout.
+
+## Conductor execution cycle (16 December 2026)
+
+- [~] **Bounded implementation, independent review and repair by phase or track** —
+  [Track](tracks/conductor_cycle_20261216/index.md). Reuses existing work-package
+  ownership and the pinned Conductor protocols. Source and hosted reception
+  passed in #505; the candidate-integrity repair was received in #509. Actual
+  model and consumer-runner qualification remain open. The
+  [17 December commissioning follow-through](tracks/conductor_cycle_20261216/commissioning-plan-20261217.md)
+  distinguishes hosted prerequisite reporting from private controller execution.
+
 ## Frontier control-plane programme (13 November 2026)
 
+The [16 December issue-lifecycle increment](tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+has received its source through #506 under F03/#192, with F04 verification,
+F06 agent review and F07 outcome evidence. Operational commissioning and the
+automatic issue-to-phase handoff remain open.
+
 [Programme roadmap](frontier-roadmap-20261113.md). F01, F02, F03, F04, F06 and F07 have received source increments; F02 and F05
-retain open track-specific canaries. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for current evidence. Merged source changes are not completed estate
+retain open track-specific canaries. Current F01 coverage and remaining acceptance
+are in the [17 December scope checkpoint](tracks/frontier_01_evidence_inventory_20261113/scope-readiness-20261217.md):
+283 credential-visible owned repositories, with original expiry and unknown
+unobservable scope retained. Earlier two-repository and unavailable-credential
+checkpoints below are historical. See the [Post-integration reconciliation (30 November 2026)](merge-reconciliation-20261130.md) for that historical receiving state. Merged source changes are not completed estate
 deployments. See the [2026-11-14 reconciliation](merge-reconciliation-20261114.md)
 for exact-head evidence, superseded PRs and open gates.
 
@@ -11,7 +36,7 @@ for exact-head evidence, superseded PRs and open gates.
 - [~] **P0 Risk-tiered enforcement and privacy rollout** — [Track](tracks/frontier_02_enforcement_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `privacy_secrets_rollout_20261110`.
 - [~] **P0 Bounded GitHub App remediation control plane** — [Track](tracks/frontier_03_managed_remediation_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`.
 - [~] **P1 Archetype-based verification and scientific reproducibility** — [Track](tracks/frontier_04_verification_harness_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `bounded_execution_merkle_lineage_20261110`.
-- [ ] **P1 Reproducible release and supply-chain evidence** — [Track](tracks/frontier_05_release_supplychain_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
+- [~] **P1 Reproducible release and supply-chain evidence** — [Track](tracks/frontier_05_release_supplychain_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
 - [~] **P1 Agent harness, context and change safety** — [Track](tracks/frontier_06_agent_assurance_20261113/index.md); depends on `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`.
 - [~] **P1 Continuous assurance scorecard and frontier certification** — [Track](tracks/frontier_07_observability_certification_20261113/index.md); depends on `frontier_01_evidence_inventory_20261113`, `frontier_02_enforcement_20261113`, `frontier_03_managed_remediation_20261113`, `frontier_04_verification_harness_20261113`, `frontier_05_release_supplychain_20261113`, `frontier_06_agent_assurance_20261113`.
 
@@ -151,6 +176,21 @@ F03 remote stale-OID proof, F04 actual consumer execution, F05 release
 and F06 model/provider qualification remain held as previously
 recorded. All seven operational frontier gates remain open.
 
+### Metadata and plan reconciliation checkpoint — 15 December 2026
+
+Reconciled Conductor track metadata and plans against observed repository and
+hosted evidence at base `a4622db` without archiving any track or marking any
+unpassed external or hosted gate complete:
+
+| Track | Reconciled state (2026-12-15) | Remaining open gates |
+| --- | --- | --- |
+| F01 | Scheduled `estate-conformance.yml` run [49238933169](https://github.com/edithatogo/repository-standards/actions/runs/49238933169) (`2026-12-14T07:52:20Z`, `6faa4ea62a`) passed all 3 jobs (`151480458649`, `151481591957`, `151482590317`; artifact `estate-evidence-49238933169-1` id `16727834019`), updating [#16](https://github.com/edithatogo/repository-standards/issues/16) to 2 observed owned repositories (`protection: 2 pass`, `current_ci: 0 pass / 1 fail / 1 unknown`); `estate_credential_unavailable` is superseded by this live 2-repo credential | Full-estate owned-repository credential scope, independent attestation verification, `lifecycle_lineage_native_canary_verified` (`false`), and track completion |
+| F02 | Reconciled PR `#356` (`c7b12a8`) alongside PR `#343` (`3302b98`) in `metadata.json` and added explicit deliverable/acceptance checkboxes to `plan.md` (Deliverable 6 offline source only) | Deliverables 1–5 unbuilt; live lifecycle admission, canary enforcement, and write-authority gates open |
+| F03 / F04 | Reconciled stale `2026-11-30` `metadata.json` timestamps with merged source increments (`F03` through `e5575a1` / PR `#441` on `2026-12-13`; `F04` through `c691926` / PR `#425` on `2026-12-12`) | Hosted continuation qualification, remote stale-OID proof, writer activation (`F03`), and consumer/artifact acceptance (`F04`) remain open |
+| F06 | Added explicit unchecked track-level gates to `plan.md` alongside the 9 completed 15 December `#458`/`#451` sub-increment checkboxes (`metadata.json` remains `implementation_complete: false`) | Open [#460](https://github.com/edithatogo/repository-standards/issues/460), 14/14 model roles on `hold_missing_admission`, deliverables 1–5, and System One D02–D10 gates |
+| Privacy & secrets | Reconciled `metadata.json` to Python `3.15.2`, release tag `privacy-secrets/v2026.12.12-py3152` (`1b455b4`), and PR `#463` (`1de3e2d`; 290 reviewed secret / 225 reviewed privacy findings) while preserving the `2026-11-10` 303-repo baseline required by `estate_evidence.py::baselines` | Estate-wide consumer deployment, default-branch pin verification, and execution verification remain open |
+| Bounded execution & Merkle lineage | Reconciled `metadata.json` status from `new` to `in_progress` to align with `- [~]` below and merged PR `#202` (`b99a2cd`) synthetic source candidates (0/5 `plan.md` items complete) | All 5 `plan.md` deliverables (`B01`–`B03`), central policy completion, and consumer runtime acceptance remain open |
+
 ## Existing tracks (retained)
 
 - [~] **Scientific ecosystem alignment: ownership, dependencies and build qualification**
@@ -192,6 +232,8 @@ recorded. All seven operational frontier gates remain open.
 - [~] **Grype** — [Track](tracks/grype_rollout_20261120/index.md); source/receipts received, consumer release qualification separate.
 ## Work-package delivery increment
 
+- [~] **Work-package delivery and deterministic context** — [Track](tracks/work-packages-20261210/index.md).
+
 The [work-package context contract](tracks/work-packages-20261210/index.md)
 groups policy, deterministic validation, scoped context and the rare-venomics
 consumer pilot under one acceptance boundary. Its plan records executed checks
@@ -201,4 +243,4 @@ and outstanding receiving outcomes; it does not replace other track statuses.
 
 - [~] **Agentic template and publication consolidation** — [Track](tracks/template_consolidation_20261212/index.md). Source PR reception precedes import; obsolete donor security drafts transfer their open requirements under the owner’s explicit authorization.
 
-- [ ] **Consolidated starter maintenance** — [Track](tracks/template_maintenance_20261213/index.md). Inherited measured local-test acceleration and supported dependency follow-ups remain open after source migration.
+- [~] **Consolidated starter maintenance** — [Track](tracks/template_maintenance_20261213/index.md). Inherited measured local-test acceleration and supported dependency follow-ups remain open after source migration.

@@ -13,6 +13,28 @@ Use the [agentic development workflow](docs/agentic-development.md), the
 Material changes carry executable acceptance evidence and receive through automated
 checks and independent agent review, with zero mandatory human approvals.
 
+The [agent skill dependency standard](docs/agent-skill-dependencies.md) covers
+Renovate updates, coherent Conductor release locks and the native APM pilot for
+owned skills and Ponytail.
+
+The [issue lifecycle](docs/issue-lifecycle.md) adds selected issue assessment,
+bounded Conductor implementation/review and native-evidence closure to F03.
+Its read-only observer is available through the existing estate workflow;
+unattended execution remains subject to the recorded runtime and writer gates.
+
+The [native security alert observer](docs/native-security-alerts.md) collects
+complete, bounded Dependabot, code-scanning and secret-scanning observations,
+prepares source-bound handoffs and checks native closure without creating a
+second writer. The [security and community increment](conductor/tracks/frontier_03_managed_remediation_20261113/security-community-20261216.md)
+records its receiving and operational evidence alongside the accessibility
+community gate and native CodeQL coverage correction.
+
+The [Conductor execution cycle](docs/conductor-cycle.md) adds opt-in phase/track
+implementation, fresh read-only review and bounded repair on one candidate branch.
+It reuses existing work-package ownership and retains receiving-main acceptance
+as a separate gate. The [consumer example](examples/conductor-cycle/config.json)
+is disabled until its actual repository, runner and model runtime are configured.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.
@@ -30,6 +52,13 @@ The scanner reports drift before managed-file synchronisation or ruleset activat
 ## Research experiment evidence
 
 The [research experiment evidence standard](docs/research-experiment-evidence-standard.md) binds versioned inputs, pipeline, attempts, outputs and editable BPMN/Mermaid/ER sources. F04 owns central qualification; consumers adopt by reviewed revision-pinned PRs, not blanket rollout.
+
+## Modular reasoning
+
+The [Rust-first reasoning standard](docs/neurosymbolic-standard.md) defines
+shared evidence boundaries, backend selection and consumer qualification.
+[evidence-gate](crates/evidence-gate) reuses rcagent's existing DM02 disposition
+semantics. Archived repositories are excluded from rollout.
 
 ## Scientific/native ecosystem
 
@@ -273,12 +302,12 @@ The [interface and build index](docs/delivered-interfaces-and-builds.md) connect
 the source commands, reusable workflows and exchange schemas to their
 contracts, and identifies optional image and unqualified adapter boundaries.
 
-Use the repository's qualified **Python 3.15.2** runtime. The commands below use
+Use the repository's qualified **Python 3.15.3** runtime. The commands below use
 a POSIX shell; on Windows use the corresponding `.venv/Scripts/python.exe`
 interpreter and set `PYYAML_FORCE_LIBYAML` in the shell environment.
 
 ```sh
-python3.15 -c 'import sys; assert sys.version_info[:3] == (3, 15, 2), sys.version'
+python3.15 -c 'import sys; assert sys.version_info[:3] == (3, 15, 3), sys.version'
 python3.15 -m venv .venv
 .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes \
   -r tooling/estate-evidence-requirements.txt \
@@ -286,11 +315,16 @@ python3.15 -m venv .venv
 PYYAML_FORCE_LIBYAML=0 .venv/bin/python -m pip install --disable-pip-version-check \
   --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
   -r tooling/community-bootstrap-requirements.txt
+.venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation \
+  'models-lang-decisions @ git+https://github.com/edithatogo/models_lang.git@ae72bcc2c39e2ea91319af5b11e29d69547ec987'
 ```
 
 The parser is built from a hash-verified source distribution with its native
 extension disabled; its build tools are pinned separately. It changes policy
 tooling only. Consumer language/runtime pins remain repository-owned.
+The last command installs the reviewed first-party, standard-library-only native
+decision contract from its immutable source revision. It adds no model runtime
+or model assets; the existing wheel/source dependency pins remain unchanged.
 
 Run the one-command policy test suite from the repository root:
 

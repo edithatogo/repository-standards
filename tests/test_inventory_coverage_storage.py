@@ -4,8 +4,8 @@ All provider and attestation replies are synthetic. The verifier itself, exact
 archive validation, SQLite transactions, backup and restore run normally.
 """
 
+from contextlib import closing
 import hashlib
-import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -18,18 +18,17 @@ import inventory_coverage_receipt as receipt
 from inventory_snapshot_ledger import record_snapshot, snapshot_history
 from test_inventory_snapshot_ledger import context, fixture
 from test_inventory_coverage_receipt import (
-    REPO, RID, WID, RUN, ATTEMPT, ART, REV, archive, provider,
+    REPO, RID, WID, RUN, ATTEMPT, ART, archive, provider,
 )
 from test_inventory_interval_history import BOUNDS, observation, failure
 
 
-@unittest.skipUnless(os.name == "posix" and Path("/proc/self/fd").is_dir(),
-                     "Linux fd paths required")
+@unittest.skipUnless(store.supported(), "Descriptor-backed private storage required")
 class PrivateCoverageHistoryTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve(strict=True)
         self.live = self.directory("live")
         self.backup = self.directory("backup")
         self.restored = self.directory("restored")
@@ -168,7 +167,7 @@ class PrivateCoverageHistoryTests(unittest.TestCase):
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 1)
 
     def test_retained_tampering_and_unmanaged_connections_rejected(self):
-        with sqlite3.connect(":memory:") as unmanaged:
+        with closing(sqlite3.connect(":memory:")) as unmanaged:
             with self.assertRaises(store.StoreError):
                 self.ingest(unmanaged)
         with store.open_store(self.live) as db:

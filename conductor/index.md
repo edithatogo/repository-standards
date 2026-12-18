@@ -1,5 +1,9 @@
 # Repository standards Conductor
 
+- [Current code-scanning remediation](code-scanning-remediation-20261216.md)
+
+- [Conductor implementation, review and repair cycle](tracks/conductor_cycle_20261216/index.md)
+
 - [Work-package contracts and rare-venomics receiving pilot](tracks/work-packages-20261210/index.md)
 
 - [Product](product.md)
@@ -10,6 +14,7 @@
 - [Sequential PR reconciliation (2026-11-14)](merge-reconciliation-20261114.md)
 - [Sequential PR reconciliation, second batch (2026-11-14)](merge-reconciliation-20261114-batch2.md)
 - [Tracks registry](tracks.md)
+- [Versioned agent skill updates](tracks/skill_dependency_updates_20261216/index.md)
 - [Tracks directory](tracks/)
 
 - [Community and repository bootstrap](tracks/community_bootstrap_20261115/index.md)

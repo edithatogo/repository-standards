@@ -138,3 +138,64 @@ changed identities, staged input, and the sensitive profile blocking. This adds
 no generic numeric or TSV exemption. Producer hosted checks and the consumer's
 actual receiving scan remain required; advisory findings and binary coverage
 gaps are retained.
+
+## PelicanBench artwork geometry and acquisition size — 15 December 2026
+
+Five exact spans at PelicanBench commit
+[`53efee37`](https://github.com/edithatogo/pelican-bench/commit/53efee37b0d33df01c1c3d449c1e0a56d392b67b)
+are reviewed after the [receiving privacy job](https://github.com/edithatogo/pelican-bench/actions/runs/49459846143/job/152253900278)
+reported five blocking matches and two advisories, with 146/146 selected files
+scanned and no coverage gaps. The four SVG copies match the immutable upstream
+Git blobs linked in their entries; original bytes, including CRLF line endings,
+are preserved. The fifth span is a complete integer payload-size field in a
+retained archive acquisition report. Its parser assigns `byte_length` from
+`len(raw)`, rather than from source commentary or a contact field.
+
+SVG paths below are under `data/candidates/licensed-history/`.
+
+| File | Entity and line | Intrinsically nonidentifying role |
+| --- | --- | --- |
+| `Qwen3.6-27B-PRISM-PRO-DQ-code.svg` | `AU_TFN`, 59 | Final quadratic beak control-point y coordinate and endpoint x/y coordinates |
+| `Qwen3.6-27B-Q4KM.svg` | `PHONE_NUMBER`, 92 | Quadratic neck control-point y coordinate and endpoint x coordinate |
+| `Qwen3.6-35B-A3B-UD-IQ4_XS.svg` | `PHONE_NUMBER`, 109 | Quadratic pouch-detail control-point y coordinate and endpoint x coordinate |
+| `Qwen4-35B-A3B-NVFP4-KVFP8.svg` | `AU_TFN`, 181 | Final cubic body control-point y coordinate and endpoint x/y coordinates |
+| `data/sources/simon-archive-2026-12-15.json` | `PHONE_NUMBER`, 490 | Retrieved page payload size in bytes |
+
+The exact five-identity inventory SHA-256 is
+`b3c77c58b22ead47b92be5d8d3651d8dd029a96029ba44a018cf482caccdaf01`,
+computed from sorted scanner identity tuples using UTF-8 compact JSON. Each
+entry binds the complete Git blob, path, entity, line, Unicode offsets, value
+digest and repository profile, with immutable source and provenance links.
+No matched values are reproduced here. All 220 previous entries remain
+unchanged; 225 entries fit the existing 256 KiB limit. No scanner, recognizer,
+dependency, severity, scope or coverage rule changes.
+
+The six new test methods use the real Presidio recognizers. Before adding the
+entries, five boundary methods passed and the inventory assertion failed as
+expected. Disposable excerpts are explicitly different blobs from the reviewed
+sources. The controls retain blocking behavior for adjacent synthetic identifiers,
+an identical unreviewed numeric span, changed blobs, staged input and the
+sensitive profile. The full local privacy suite ran 75 methods on Python 3.12.16
+with the original receiving action's hash-locked Presidio 2.2.366 runtime:
+74 passed and one Gitleaks capability test skipped. This local compatibility
+evidence does not replace the current source-built Python 3.15.2 hosted scanner.
+Replaying the unchanged committed PelicanBench range `9560ca7..53efee37` with
+the candidate registry and this local runtime scanned 146/146 selected files:
+zero blocking matches, five reviewed nonidentifiers, the same two advisories,
+no skipped files and no omitted findings. This is a local candidate replay,
+not the consumer's hosted receiving result or a new Gitleaks execution.
+
+Current-head policy, hosted privacy behavior and composite-canary checks remain
+required before adoption; PelicanBench's immutable repin and actual receiving
+scan are separate gates. The two original advisories remain outside this review.
+This review does not admit the candidate artwork into the accepted source ledger,
+establish model provenance or scientific validity, or close the estate rollout.
+
+## SearchRight synthetic YAML parser benchmark — 17 December 2026
+
+Thirty-one exact phone-pattern spans are complete decimal value scalars in one
+synthetic YAML parser benchmark. The [source-role review](searchright-reviewed-findings.md)
+links the immutable fixture and benchmark definition. Its zero-input generator
+reproduces all 500 records and the exact source Git blob. All 225 prior records
+remain unchanged. The whole-blob and span bindings, repository profile,
+sensitive/staged rejection and 256 KiB bound remain in force.

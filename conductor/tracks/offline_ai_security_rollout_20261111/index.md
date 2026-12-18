@@ -2,7 +2,23 @@
 
 Status: **central source received; bounded hosted image controls passed; residual vulnerability, isolated runner and consumer qualification open**.
 
+Current Go dependency preparation: [#446 verified native resolution and hosted build](go-446-candidate-20261216.md).
+The exact generated inputs are bound for preparation; current promotion and
+receiving checks remain required. Existing operational gates remain open.
+
+Current Dictate preparation source review: [G2 preparation — 15 December 2026](workbench-dictation-g2-review-20261215.md). Combined receiving source 381abc2 includes the actual received keyboard correction. Its fresh strict scan covers 133 targets and 20 reviewed local flows; the browser summary moves to lines 219–222 with unchanged span bytes. Prior 27e package evidence keeps its original source identity. Central and consumer qualification remain pending. Engineering closure and G2 remain open.
+
+Current bounded Dictate follow-up: [Actions qualification source review — 15 December 2026](workbench-dictation-actions-review-20261215.md). Retains the received beta review and adds one explicitly local readiness flow; final source and receiving identities remain required.
+
 Latest bounded receiving work: [Dapane/MCHS hosted scanner integration — 12 December 2026](dapane-hosted-receiving-20261212.md).
+
+Earlier consumer review at #464 and #466: [Workbench attended dictation — 15 December 2026](workbench-dictation-review-20261215.md). Source-bound local-flow review only; hosted policy/image and consumer receiving gates remain required.
+
+[Specification](spec.md) · [Implementation plan](plan.md)
+
+Workbench #147 merged after the review of `836d0bc` in #465 and #467. The combined source at `5bafe08` has 19 reviewed locations in 130 scanned files. The additional location is the attended same-origin Dictate request from #464 and #466. Three terminal locations moved without a change to their matched code. Only the caller's policy SHA is normalized. Any other source change requires another review.
+
+The [Windows standard-user run](https://github.com/edithatogo/aegisworkbench/actions/runs/49488078883) on Workbench #149 could not read the private export. The [focused check](https://github.com/edithatogo/aegisworkbench/actions/runs/49490117908) at `e528d26` exercised the staged copy with read and execute access for the disposable account. This changes the reviewed source digest only. The 130 targets, rules and all 19 reviewed locations are unchanged.
 
 ## Estate discovery and rollout receipts
 
@@ -461,3 +477,62 @@ runner acceptance remain separate #180 holds.
 ## Runtime applicability and receiving ancestry — 7 December 2026
 
 [Actual SQLite runtime observation and #380 receiving correction](sqlite-runtime-applicability-20261207.md). No release or VEX authorization.
+
+## Workbench PRs 139 through 144 on 15 December 2026
+
+The combined candidate 16d7373d7a696987a7981fea98362d9c1c4bd966 integrates support guidance, the read-only observer,
+builder and dependency updates after Workbench #148. Its normalized source
+fingerprint is d704ab2f6332518bddf7e366321178bd613d82f0b3020a0f1a67a7d0113a3a0f.
+Strict OpenGrep 2.0.0 checked the same 131 targets. All 20 reviewed flows
+matched their original code spans, locations and rules. The previous receipt
+blocked all 20. Seven negative controls rejected mismatched source, targets
+and rules, missing, duplicated and additional results, and scanner errors.
+Keep earlier consumers pinned. Receive the policy and verify its permanent
+source before the Workbench caller advances. No release or deployment.
+
+## Workbench PRs 139 through 144 and 150 on 15 December 2026
+
+The combined candidate 8043040d99e357d022cccc79e974352683473e4e integrates support guidance, the read-only observer,
+builder, dependency updates and the Dictate engineering archive after #148.
+Deployment acceptance remains open. The archive-only proposal in #474 and
+the #476 receipt are both superseded for this candidate. Its normalized source
+fingerprint is 420d8aaeeb05235a7afa1085efb0b45b5e1da047d0e2307fbb1639a69fbcaa71.
+Strict OpenGrep 2.0.0 checked the same 131 targets. All 20 reviewed flows
+matched their original code spans, locations and rules. The previous receipt
+blocked all 20. Seven negative controls rejected mismatched source, targets
+and rules, missing, duplicated and additional results, and scanner errors.
+Keep earlier consumers pinned. Receive the policy and verify its permanent
+source before the Workbench caller advances. No release or deployment.
+
+## Workbench beta export review, 15 December 2026
+
+Candidate 35617f2a3bfb2804fdd6fd98074ac135ad7972b8 removes local identifiers from
+handoff text, labels Git-only evidence, excludes machine records in both
+Git export roots and checks
+the frozen evaluation inputs. The normalized source digest is
+a20c4bfbe1ab57f5ff699f5ffcb21579a4c30829d1bb3b1f66ea0807f8bd7e1f.
+Strict OpenGrep 2.0.0 scanned the same 131 targets. All 20 reviewed spans,
+locations and rules matched the prior assessment. The old receipt blocked
+the new tree. Seven controls rejected changes to source, rules, targets,
+result coverage or scanner status. Existing consumers keep their pins
+until this policy is received. No publication or provider promotion.
+
+## Windows export correction, 15 December 2026
+
+[Workbench #153](https://github.com/edithatogo/aegisworkbench/pull/153)
+caught byte changes in the Archive subtree with Windows line endings.
+Commit 395f9e352011ab9cdda54ef399cce761b7a82901 adds Archive-local LF rules
+and compares the licence, lock and two frozen inputs against Git blobs.
+All 24 comparisons passed across both roots and three Git modes.
+
+The normalized source digest is
+2c20bd00a4a04d0b161e07ef94a4fea5820a8a7dc0fde68b205421a66a71528b.
+The old receipt rejected the tree. OpenGrep 2.0.0 matched all 20 reviewed
+spans on the same 131 targets. Seven negative controls rejected changes.
+Only the source digest changed. Publication remains on hold.
+
+The initial policy tests also exposed five failed identity checks under
+macOS Bash 3.2.57. A false standalone double-bracket comparison continued
+despite errexit. Explicitly reject a wrong repository, path or digest before
+emitting or using the policy revision. Keep the selector tied to these exact
+commands. Exercise a malformed digest even when the workflow ref matches it.

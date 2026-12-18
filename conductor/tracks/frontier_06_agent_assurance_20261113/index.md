@@ -1,9 +1,15 @@
 # Agent harness, context and change safety
 
-Status: **Containment and MiniLM load-only qualification received; inference and admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-02
+Status: **Containment, shared reasoning boundaries and bounded runtime qualification; model admission held** · Priority: **P1** · Created: 2026-11-13 · Updated: 2026-12-15
 
+- [Native targets, research replay and remaining boundary qualification (15 December)](reasoning-qualification-20261215.md)
+- [Requested decision model trial candidates (16 December)](decision-candidates-20261216.md)
+- [Source-aware evidence and explainable reasoning received (15 December)](reasoning-capabilities-20261215.md)
+- [Six scoped consumers received; bounded provenance rejection (14 December)](neurosymbolic-standardisation-20261214.md)
 - [Specification](spec.md)
+- [Bounded Conductor execution increment (16 December)](../conductor_cycle_20261216/index.md)
 - [Execution plan](plan.md)
+- [Issue lifecycle worker assurance (16 December)](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md) — pinned Conductor prompts, isolated candidates, independent review and source mutation rejection; no new model admission.
 - [System One frontier extension (6 December)](systemone-frontier-20261206.md)
 - [Local reconciler reception and remaining execution gates](../frontier_03_managed_remediation_20261113/local-reconciler-reception-20261206.md)
 - [Free hosted inference and runner-local fallback](free-router-fallback-20261204.md)

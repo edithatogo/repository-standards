@@ -34,16 +34,89 @@ Every in-scope accessible repo is accounted for once; unavailable identities are
 - [x] Implement historical scope reconciliation without modifying original inputs.
 - [x] Pass full hosted source suite and explicit schema/pipeline cases on Python 3.15.2.
 - [x] Merge source PR #138 after the separate security alert gates passed.
-- [ ] Supply an estate-readable credential to the main-branch workflow.
-- [ ] Observe successful authenticated live inventory and inspect the actual aggregate receipt.
-- [ ] Verify actual artifact attestation and bounded public issue publication.
-- [ ] Record full acceptance and archive the track only after the preceding gates pass.
+- [x] Supply the approved read-only credential for the explicit 283-repository
+  issued-token scope; live run `49895769882` supersedes the earlier two-repository limit.
+- [x] Observe successful authenticated inventory and aggregate publication for
+  that declared scope (`283` observations, artifact `17045696856`, issue `#16`).
+  Unobservable owned scope remains unknown; this is not conformance acceptance.
+- [~] Produce the actual aggregate attestation and bounded issue publication
+  (both completed in `49895769882`); independent attestation verification remains open.
+- [ ] Record full acceptance and archive the track only after the preceding gates and the native lifecycle lineage canary pass.
 
 Evidence: [acceptance record](acceptance-20261114.md). The live attempt failed at
 the credential boundary before scanning; synthetic tests cannot replace it.
 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
+
+## 17 December 2026 — scope and current-evidence follow-through
+
+The current work package extends the existing F01 collector and aggregate
+contract. The root integrator owns collector/schema/publication wiring and this
+track; the registry contributor owns the independent classifier and its tests.
+The Conductor commissioning contributor owns the separate cycle wrapper and
+workflow paths. No registry enrollment, exception acceptance or repository
+setting change is inferred from these reporting improvements.
+
+- [ ] Partition observed repositories by registry eligibility, registration,
+  current visibility and stable-ID versus name-based binding, without publishing
+  private identities or changing the original unmatched total.
+- [ ] Reject malformed, overlapping or inconsistent aggregate partitions and
+  preserve incomplete discovery as incomplete.
+- [ ] Distinguish an immutable audit receipt's observation time and expiry from
+  a later status observation; do not extend evidence lifetime or increase full
+  estate sweep frequency to hide expired evidence.
+- [ ] Reconcile the current 283-repository live coverage with historical
+  two-repository readiness records; preserve still-open acceptance conditions.
+- [ ] Run focused, complete policy and schema qualification, independent review,
+  protected receiving checks and an actual receiving audit before recording
+  implementation acceptance.
+
+## 17 December 2026 — Renovate issue #2 reconciliation
+
+[Current public receipt](renovate-rollout-20261217.md) and
+[machine-readable observations](renovate-rollout-20261217.json) retain source
+identity, private aggregate boundaries and capture-time limitations.
+
+- [x] Prepare the 283-visible / 193-eligible population reconciliation and the
+  12 public historical Renovate observations without enrolling repositories.
+- [x] Record Riopa #813's exact receiving commit and six passing native checks;
+  retain all unaccepted migration states and historical removal-order holds.
+- [x] Observe the active Renovate installation with All repositories selected
+  for the owned account; no settings changed. The earlier Confirm access block
+  is superseded, with no current user-authentication request needed.
+- [x] Observe Community (Free), Interactive mode, reported version 45.36.0 and
+  completed jobs in Citeweft's logged-in Mend portal; retain repository scope.
+- [x] Record the observed Community plan's official unlimited public/private
+  terms and resource, concurrency and schedule limits; the unavailable overview
+  UI adds no billing requirement. Other repositories' effective activation and
+  successful execution remain within the existing provider-qualification gates.
+- [x] Subsequently observe the account overview itself: Community (Free),
+  default Interactive mode, reported version 45.36.0 and 283 repositories.
+  Incomplete five-page pagination is not a new complete estate census;
+  individual repository overrides and manager qualification remain separate.
+- [x] Verify Citeweft #43's ordered migration, identical tested/received tree,
+  subsequent provider extraction and individual replacement-PR dispositions;
+  promote only its repository-specific status and retain the earlier capture.
+- [x] Receive Typst #15 and Rust #17 at qualified exact trees and observe their
+  subsequent hook extraction; retain Dependabot and keep retirement open.
+- [x] Receive Arxiv #13 and Latex #12 after their actual native and visual
+  requirements pass; retain the unchanged observer startup failures as separate
+  operational nonacceptance and keep Dependabot configured.
+- [x] Receive Riopa #814 and Node #17 after all six and five native checks,
+  respectively, and verify their identical receiving trees. Observe Riopa's
+  live extraction guards and Node's three external hooks after receipt.
+- [ ] Complete Riopa routine-lock #815/#816 and further onboarding/configuration
+  repairs through their own native gates; prove applicable provider behavior
+  before any further updater retirement.
+- [ ] Resolve all relevant onboarding/configuration errors, manager gaps and
+  existing Dependabot PR dispositions; preserve intentional manual pin ownership.
+  Qualify shared validator 44.166.0 against observed hosted 45.36.0 behavior;
+  the version/form difference is not itself evidence of a broken runtime.
+- [ ] Pass exact-candidate central hosted qualification. The local baseline's
+  two failures and one error are retained, not waived.
+- [ ] Close #2 only after eligible-estate acceptance; keep expired F01 receipt
+  handling, independent attestation and lifecycle acceptance separately open.
 
 ## 30 November 2026 — receiving checkpoint
 
@@ -59,3 +132,140 @@ explicitly classified, counted issue snapshot; see the
 verify the snapshot, prevent issue creation, close trackers or enable the F03
 writer. Keep the live duplicate guard, owner disposition and credential-dependent
 inventory gates open until separately evidenced.
+
+## 15 December 2026 — live bounded-scope reconciliation
+
+Scheduled `estate-conformance.yml` run
+[49238933169](https://github.com/edithatogo/repository-standards/actions/runs/49238933169)
+(`2026-12-14T07:52:20Z`, `sha=6faa4ea62abd85e5036ddc1f3d477de41b78a12c`) passed all
+three jobs (`validate-policy` `151480458649`, `reconcile-estate` `151481591957`,
+`publish-aggregate` `151482590317`; artifact `estate-evidence-49238933169-1` id
+`16727834019`), updating Issue `#16` to 2 observed owned repositories
+(`protection: 2 pass`; `current_ci: 0 pass / 1 fail / 1 unknown`). The prior
+`estate_credential_unavailable` blocker is stale because a 2-repository
+authenticated credential is live. Full-estate scope, independent attestation
+verification, `lifecycle_lineage_native_canary_verified` (`false`), and track
+archival remain open.
+
+## 17 December 2026 — Codecov issue #3 work package
+
+Owner: issue #3 integrator for registry and F01 evidence; central coverage
+contributor for policy instrumentation; OncoReg-NLP contributor for synthetic
+Rust coverage under its existing T03/T17 ownership. Each source increment needs
+independent review, required local gates, protected PR checks and a separate
+receiving-main provider receipt.
+
+- [x] Observe actual free, trial-free Developer entitlement, public/private
+  limits and all 193 eligible repositories in the authenticated provider account.
+- [x] Review 31 public source trees, repair twelve stale N/A and six missing
+  classifications, and retain thirteen justified source-bound N/A records.
+- [x] Reconcile two bootstrap-only starters and twenty exact observed
+  default-branch coverage candidates; fourteen measured scopes qualify.
+- [x] Record visibility-only evidence for already-registered eligible private
+  repositories without adding private identities or asserting ingestion.
+- [x] Admit the sole unmatched eligible public repository, digitalequity, after
+  direct identity and Rust source review; leave private enrollment and provider
+  acceptance open.
+- [x] Implement central source coverage over the existing canonical policy suite,
+  normalize a nonempty report and upload it through an isolated OIDC job.
+- [ ] Review and validate central changes, then record actual protected PR and
+  receiving-main ingestion and provider-status receipts separately.
+- [x] Complete the installed OncoReg-NLP pre-transfer privacy guard and independent
+  review for the exact prepared source; publish the red checkpoint in consumer #26.
+- [x] Observe the exact expected hosted red result and retain its real job log,
+  tested merge, head/tree binding and single missing-module error.
+- [x] Publish the independently reviewed, guarded implementation as OncoReg-NLP
+  PR #26 head `d46864ad89a5b8fad26b743367c7430a62a57846`.
+- [ ] Qualify protected green PR and receiving-main coverage/provider receipts.
+- [x] Inspect the GitHub App installation: existing all-current-and-future
+  repository selection and status/check permissions are verified without changes.
+- [x] Review all 106 eligible public and 87 eligible private source scopes; record
+  157 executable, 35 justified N/A and one unresolved applicability case.
+- [x] Reconcile 28 public coverage candidates, including five additional qualified
+  scopes, without treating historic or missing reports as current evidence.
+- [ ] Resolve the single native-source applicability uncertainty, complete public
+  coverage repairs and private execution/allowance/ingestion qualification.
+- [ ] Resolve unmatched/unavailable enrollment through existing F01 ownership;
+  close issue #3 only after full eligible-scope acceptance.
+
+Evidence: [readiness](codecov-rollout-readiness.md),
+[machine scope](codecov-rollout-readiness.json),
+[public receipts](codecov-public-evidence-20261217.json).
+
+## Renovate receiving continuation — 17 December 2026
+
+The earlier prerequisite-state bullets are preserved as dated history; this continuation records the subsequent acceptance.
+
+- [x] Verify and receive all five template retirements after actual update, manager, native and applicable visual qualification; record identical receiving trees and empty recorded PR lists.
+- [x] Receive Riopa Cargo update 815, NZ runner 198, NSW onboarding 1, Ecosystem prerequisite 11 and Homebrew onboarding 3 with exact receiving evidence.
+- [x] Publish reviewed Riopa #816 reproducibility/formatter repair and bounded EE_TRD/Unisa onboarding repairs; keep their receiving checks open.
+- [x] Preserve all 183 registry rows and non-Renovate fields while reconciling eight public Renovate objects against continuation receipts.
+- [ ] Qualify the new central source through the documented validation target and protected hosted gates.
+- [ ] Complete VOP coverage/PR dispositions and all remaining repository-specific execution, manager, chronology and retirement acceptance.
+- [ ] Obtain the exact GFJD signed successor through an existing authorized signing capability; retain the actual signature and native gates.
+- [ ] Complete the live F01 refresh, independent attestation and lifecycle acceptance without extending the expired receipt.
+- [ ] Close issue #2 only after eligible-estate acceptance, preserving unknown/private/canonical boundaries.
+
+## 18 December 2026 — Codecov source reconciliation and first report
+
+The issue #3 integrator owns this continuation in the existing PR #558. The
+registry merge preserves every current-main Renovate object, all earlier
+Codecov classifications and unrelated fields; both providers' F01 sections are
+retained. No unpublished provider handoff is inferred from narrative receipts.
+
+- [x] Inspect the current PR, main, protected checks and review state. The recorded
+  head `53af7de0b58c4a5236253123fdcefde186d61a4f` passed all eight workflows;
+  main subsequently advanced to `eb9b548fa1f286c3c68d1962dfcd64d78dfedb75`.
+- [x] Verify actual policy execution: 3,307 tests in 261 modules, 70 skips and no
+  failures, errors, crashes or timeouts; normalize and upload the measured merge
+  `cf23cb6c2630c4b18f2e15a7e79674de4f51d9ca` without relabeling it as the PR head.
+- [x] Verify the retained artifact digests and Codecov's processed report: 167
+  Python policy files and 33,690 lines; retain the separate producer and provider
+  treatment of partially covered branch lines.
+- [x] Observe the missing initial base report in Codecov. Neither queried SHA has
+  a provider-issued GitHub status/check; this does not invalidate the processed
+  report or authorize manufacturing a comparison, changing notification guards
+  or counting PR/receiving-main acceptance.
+- [x] Execute the documented local suite: 3,328 tests, 70 skips, two failures and
+  one error caused by the executor denying Unix-socket creation. Preserve the
+  failure log and isolated runtime reproduction; do not suppress tests.
+- [x] Qualify the paper template's recorded receiving main from its six successful
+  native/coverage jobs, real Python report, merged OIDC upload and exact-SHA
+  provider status; retain the 19-scope historical cohort and add this one to 20.
+- [x] Validate and independently review the reconciled source; fresh protected
+  checks passed for head `242ad315a507857502d84b198e61d27af94c01a8` before
+  the ordinary protected squash merge of #558.
+- [x] Collect the actual receiving-main report and provider-issued status for
+  `61cf882e19787507a5350e15228b15fe96f42808`; retain the unavailable initial
+  PR comparison as pending until observed separately.
+
+The absent initial comparison is an integration dependency. Applicable native
+and protected source checks still govern reception; issue #3 and F01 remain open.
+
+## 18 December 2026 — verified receiving evidence reconciliation
+
+The existing issue #3 integrator owns this evidence work package after the
+producer/consumer receiving boundary. The source producer is already received;
+this continuation updates recorded public qualifications, one existing private
+Codecov applicability classification and derived views. All other provider and
+private registry fields are preserved.
+
+- [x] Bind 7 receiving-main receipts to actual native runs, source/artifact
+  checks and processed reports with provider-issued exact-commit results.
+- [x] Preserve the dated nineteen-scope cohort; record 26 qualified public
+  default-branch scopes and 131 executable repositories without accepted
+  recorded default-branch evidence. Preserve each measured language/scope limit.
+- [x] Record observed branch cleanup per receiving receipt for the merged source
+  increments. The read-only qualification adds no new cleanup claim; preserve
+  historical PR comparison gaps separately from receiving-main qualification.
+- [x] Resolve the earlier private applicability unknown using positive source
+  evidence of design/configuration only at the unchanged snapshot; record 36 N/A
+  and zero unknown without inferring deployment or publishing private source.
+- [ ] Independently review and validate this receiving-evidence reconciliation,
+  then require current protected checks before its normal reception.
+- [ ] Complete remaining eligible-estate native/provider qualification, private
+  execution/enrollment controls and future source-applicability reassessment.
+
+The [public receiving record](codecov-public-receiving-20261218.json) is the
+source for these counts. No later-head, broader-language or F01 completion claim
+is made.

@@ -58,18 +58,23 @@ class GitleaksCandidateTests(unittest.TestCase):
         updates = {entry["path"]: entry for entry in catalog["updates"]}
         self.assertEqual((len(updates), sum(x["requested"] for x in updates.values())), (9, 7))
         target = updates["golang.org/x/exp"]
-        self.assertEqual(target["after"], "v0.0.0-20261206190424-7640f1e0f9bf")
-        self.assertEqual(target["sum"], "h1:dTySm7R4Y3xsvh1JhRB0uqNeCSfpPCUuHw6BncOPYA8=")
-        self.assertEqual(target["go_mod_sum"], "h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=")
+        self.assertEqual(target["after"], "v0.0.0-20261214193729-c46b427933ef")
+        self.assertEqual(target["sum"], "h1:lIpDzNkfs0p31r/ptfVr5C+tBx/pyio4ZwxcKZgmCFI=")
+        self.assertEqual(target["go_mod_sum"], "h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=")
         lock, _, _ = CANDIDATE.locked_inputs(
             catalog_hash, (HERE / "gitleaks-reviewed/go.mod").read_bytes())
-        evidence = ROOT / "conductor/tracks/offline_ai_security_rollout_20261111/evidence/go-377-build-20261207"
+        evidence = ROOT / "conductor/tracks/offline_ai_security_rollout_20261111/evidence/go-446-build-20261216"
         receipt = json.loads((evidence / "candidate-receipt.json").read_bytes())
         self.assertEqual(receipt["status"], "candidate_complete")
         self.assertFalse(receipt["binary_published"])
         self.assertTrue(receipt["module_closure_verified"])
         self.assertEqual(receipt["fixture"]["status"], "passed")
         self.assertEqual(receipt["catalog_sha256"], catalog_hash)
+        self.assertEqual(receipt["module_resolution"], {
+            "checkpoint": "verified", "downloaded_entries": 204,
+            "expected_entries": 205, "selected_entries": 205})
+        self.assertEqual(receipt["build"]["module_versions"]["golang.org/x/exp"],
+                         target["after"])
         self.assertEqual(receipt["build"]["binary_sha256"], lock["binary_sha256"])
         self.assertEqual(receipt["build"]["binary_size_bytes"], lock["binary_size_bytes"])
         for name in ("modules.json", "module-closure.json"):

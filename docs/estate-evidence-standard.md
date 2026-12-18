@@ -16,11 +16,63 @@ It records the credential surface: authenticated-owned, installation-accessible
 owned, or public-only fallback. A public-only fallback is always partial. The
 number of repositories invisible to the credential remains unknown, never zero.
 
+The API client shares a rate-limit stop across capture workers. An observed
+`429`, exhausted response budget, or explicit secondary-limit `403` stops later
+request admission for that capture. Already admitted requests may finish, but
+cannot clear the stop or retry afterward. A successful final response is retained;
+unavailable subsequent observations remain unknown and partial page collections
+remain incomplete. Ordinary permission-only `403` responses stay distinct.
+Transient server errors retain their bounded retries unless the shared stop has
+been set. There is no rate-limit retry sleep or automatic restart during the
+capture. This follows [GitHub's rate-limit response guidance](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#exceeding-the-rate-limit)
+without keeping the job idle until reset. The local 12,000-request ceiling is not
+a guarantee that the credential's quota or secondary allowance is available.
+
 The historical registry is reconciled by repository ID where available, then name
 and same-origin alias resolution. Renames do not create a new identity; a recreated name cannot inherit a known
 older repository ID or its exception policy; a 403 or
 ambiguous 404 is unavailable, not proof of deletion. Newly registered and newly
 created are separate quantities. No lifecycle or visibility setting is changed.
+
+### Registry eligibility is narrower than audit discovery
+
+The registry declares active, non-fork, non-archived, non-disabled repositories.
+The full audit's `unregistered` count also includes observations outside that
+definition. It must not be interpreted as a list of repositories ready to enroll.
+
+New collections add the optional v1 `registry_scope` public extension, derived
+inside the existing private collection from validated inventory metadata and
+the reconciler's matched-ID map. It partitions each observed repository once:
+disabled takes precedence over archived, then active fork, then active non-fork.
+Each bucket separates registered/unregistered and current public/private
+visibility. Counts also distinguish registry matches bound to a recorded stable
+ID from matches currently resolved by name or alias. A missing stable ID is not
+invented, and a recreated name cannot inherit a contradictory known ID.
+
+The original inventory, unmatched, unavailable and control counts are retained.
+The new cross-tabulation does not turn an unknown exception into a pass, change
+registration, or grant repository-write authority. Complete/partial status is
+carried from discovery; classifying partial observations cannot complete them.
+Public and private validators reject unknown fields, invalid count types,
+inconsistent partitions and disagreement with the original totals. Historical
+v1 receipts without the extension remain readable, without an invented partition.
+The classifier source is included in the receipt's input hashes and its aggregate
+is bound into the drift digest.
+
+The private snapshot also retains a minimal matched-ID/binding witness. Before
+projection, the collector recomputes the cross-tabulation from those witnesses
+and the captured repository metadata. Consistent totals alone cannot prove that
+the eligible unmatched cells are correct. Missing, duplicate or unobserved
+witness IDs and a partition inconsistent with them are rejected. These IDs and
+their per-repository binding methods never enter the public aggregate.
+
+Only aggregate counts enter the public JSON, Markdown and managed issue block.
+Eligible public repositories can later receive a separately validated enrollment
+proposal. Identifying proposals for new private repositories must remain in an
+access-controlled operator store; neither public names nor per-repository hashes
+or opaque substitute names are added by this classifier. Forks and inactive
+repositories retain their observed disposition; ambiguous unavailable entries
+remain unknown.
 
 ## Evidence semantics
 
@@ -37,17 +89,82 @@ missing required contexts and nonterminal/neutral/skipped/cancelled results cann
 pass. The current-CI result is limited to observed checks, not all possible merge
 requirements or downstream consumers.
 
-Scheduled execution is queried separately for every active workflow, on the
-default branch, without filtering to completed or successful runs. The latest
-scheduled run is bound to its own source commit and run ID. A missing run is
-unknown, not evidence that a schedule is absent. This API-history contract does
-not parse YAML or assert that every configured cron has been enumerated.
+Schedule history first inspects each enumerated workflow's definition at the
+captured default-branch commit. Three bounded, nonrecursive Git-tree reads must
+establish the regular workflow file's mode and blob at that exact path; directory
+witnesses and failures are cached by immutable commit within one repository.
+Truncated, missing or ambiguous trees, symlinks and submodules remain unknown.
+Directory entries are limited to 10,000 and source commits to 128 per repository.
+The Contents API response must identify the same path, provide bounded inline
+file bytes, and match the witnessed Git blob hash. The existing
+hash-locked YAML parser reads those bytes as data; it does not execute a workflow.
+Aliases, explicit tags, duplicate keys, excessive size/depth and malformed source
+remain unknown. Missing, inaccessible or unsupported source is not proof that a
+schedule is absent. An incomplete workflow enumeration also remains unknown.
 
-Run evidence expires after eight days. Snapshot freshness is at most 24 hours and
-is shortened when an active policy exception reaches its expiry boundary.
+A definition with no schedule is `not_applicable` and does not cause an otherwise
+healthy scheduled-workflow aggregate to become unknown. A configured schedule
+with no observed run is unknown. A configured schedule that GitHub reports as
+disabled is fail. Only active scheduled workflows query execution history, on the
+default branch, without filtering to completed or successful runs. The latest
+run retains its own source commit and run ID; a queued, cancelled or failed latest
+run cannot be replaced by an older success. If that commit differs from the
+captured head, its workflow blob must equal the current definition's blob before
+it can support current schedule health. A changed or unavailable old definition
+is unknown. A moving default-branch head revokes schedule-configuration claims.
+
+The bounded cron interpreter handles five UTC fields with numeric values, named
+months/weekdays, lists, ranges and steps on ranges or `*`. It leaves simultaneous
+restrictions on day-of-month and day-of-week, timezone extensions and other
+unsupported forms unknown. Its search for the next opportunity is limited to
+366 days. This is an execution-freshness observation, not a count of missed cron
+invocations, a proof that each cron entry ran, or a guarantee about GitHub's
+scheduler. It does not inspect whether an individual workflow's jobs performed a
+useful mutation or were deliberately skipped.
+
+A successful schedule observation expires at the earlier of eight days after
+the run's creation and the next configured opportunity after that creation plus
+a one-hour delay allowance. The allowance is this collector's explicit
+observation policy, not a platform service guarantee. Recent completion or
+rerunning an old run cannot reset the creation-time deadline. Hourly/daily
+schedules therefore become stale well before the old blanket eight-day limit;
+monthly evidence still ages out after eight days without claiming a missed run.
+Current-CI run evidence retains its eight-day maximum age. Snapshot freshness is
+at most 24 hours and is shortened at any passing schedule's deadline and when an
+active policy exception reaches its expiry boundary. Revalidation recomputes the
+schedule deadline; a new envelope cannot refresh old execution evidence.
+The collector's daily schedule is unchanged. A passing hourly workflow can
+therefore make the aggregate expire between daily audits. An expired receipt is
+unavailable current evidence; it must not be presented as fresh until a new
+collection succeeds. Increasing the full-estate collection frequency or adding a
+lighter schedule monitor is a separate operational decision.
 Exception dates are evaluated at observation time, not module import. Unregistered
 exception policy is unknown, not an empty clean policy. Expired/invalid exceptions
 are reported; no exception suppresses an observation.
+
+### Evaluate an existing public receipt
+
+`scripts/estate_evidence_freshness.py` validates the public schema and historical
+envelope, then reports `fresh`, `expired` or `invalid` at an explicit UTC time.
+The default is the actual current UTC time. Exact expiry is expired; invalid
+future dates, inconsistent totals, extra private fields and malformed evidence
+cannot become a fresh result. The evaluator performs no network requests,
+collection, issue update or credential access.
+
+```sh
+python -I scripts/estate_evidence_freshness.py \
+  --report estate-evidence.json --format markdown
+```
+
+Use `--now` for reproducible historical evaluation and `--output` for an
+exclusively created result file. Exit codes are 0 for fresh, 1 for expired and 2
+for invalid evidence or unavailable output. The evaluator preserves original
+timestamps, run/source identity, partial-scope status and control counts. It adds
+an evaluation time, not a replacement observation time. The publication job now
+writes this view to its native Actions summary and stops before issue publication
+if evidence has expired or is invalid. A successful age check establishes only
+that receipt's original time window; it does not verify provenance, certify the
+estate or create continuous monitoring between daily collections.
 
 ## Privacy, schemas and provenance
 
@@ -85,7 +202,7 @@ policy scanner, impact simulation, remediation planner and bundle exporter remai
 available for explicit private analysis; they are not silently presented as fresh
 live-estate evidence. Managed remediation remains separately gated and plan-only.
 
-The workflow uses Python 3.15.2. Credentialed collection runs only from main, never
+The workflow uses Python 3.15.3. Credentialed collection runs only from main, never
 from a pull request. It accepts the existing dedicated `ESTATE_AUDIT_TOKEN`. The initially proposed
 automatic installation-wide App fallback was removed following the hosted
 security review; no linter exception was introduced. A separately qualified
@@ -112,6 +229,10 @@ The ordinary unittest suite includes F01 pagination, scope, identity, freshness,
 protection, exception, privacy and publication counterexamples. The workflow also
 executes `tests/evidence_schema_acceptance.py` with the isolated validator: schemas,
 private-field rejection, historical preservation and a complete synthetic pipeline.
+Schedule counterexamples cover PR-only workflows, disabled schedules, missing or
+invalid source, symlink/tree/blob mismatches, changed definition bytes, delayed runs, stale successes and
+deadline/envelope tampering. Source/blob identities, cron expressions and timing
+details remain private; the public schema continues to expose state counts only.
 Synthetic qualification is not live-estate acceptance. Close F01 only after the
 source PR, hosted canary and authenticated inventory/publication evidence are
 verified at their actual source revisions. No completion flag is inferred from a

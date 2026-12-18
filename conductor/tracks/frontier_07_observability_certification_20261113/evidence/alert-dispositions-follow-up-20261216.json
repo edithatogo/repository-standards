@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/repository-standards",
+  "observed_date": "2026-12-16",
+  "source_main": "ece689c342512afd7ab6bb92de06a99a2c073f65",
+  "method": "Authenticated live GitHub default-branch code-scanning UI, both closed-alert pages, with alert #10 and stale-PR-only #31 inspected individually. State-change timestamps copied from visible time elements.",
+  "listing_urls": [
+    "https://github.com/edithatogo/repository-standards/security/code-scanning?query=is%3Aclosed",
+    "https://github.com/edithatogo/repository-standards/security/code-scanning?page=2&query=is%3Aclosed"
+  ],
+  "default_branch": {
+    "open_count": 1,
+    "open_alerts": [
+      {
+        "number": 9,
+        "severity": "low",
+        "title": "CII-Best-Practices",
+        "state": "open",
+        "observed_badge": "InProgress",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/9"
+      }
+    ],
+    "closed_count": 46,
+    "closed_state_counts": {
+      "fixed": 38,
+      "false_positive": 6,
+      "mitigated": 1,
+      "wont_fix": 1
+    },
+    "closed_alerts": [
+      {
+        "number": 1,
+        "state": "fixed",
+        "state_changed_at": "2026-07-31T22:38:36Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/1"
+      },
+      {
+        "number": 2,
+        "state": "false_positive",
+        "state_changed_at": "2026-12-16T07:36:04Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/2"
+      },
+      {
+        "number": 3,
+        "state": "fixed",
+        "state_changed_at": "2026-08-03T00:10:50Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/3"
+      },
+      {
+        "number": 4,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:07:46Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/4"
+      },
+      {
+        "number": 5,
+        "state": "fixed",
+        "state_changed_at": "2026-07-31T22:38:37Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/5"
+      },
+      {
+        "number": 6,
+        "state": "fixed",
+        "state_changed_at": "2026-11-14T23:55:30Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/6"
+      },
+      {
+        "number": 7,
+        "state": "wont_fix",
+        "state_changed_at": "2026-12-12T06:33:43Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/7"
+      },
+      {
+        "number": 8,
+        "state": "fixed",
+        "state_changed_at": "2026-11-03T01:39:46Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/8"
+      },
+      {
+        "number": 10,
+        "state": "false_positive",
+        "state_changed_at": "2026-07-31T22:36:22Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/10"
+      },
+      {
+        "number": 11,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/11"
+      },
+      {
+        "number": 12,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/12"
+      },
+      {
+        "number": 13,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/13"
+      },
+      {
+        "number": 14,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/14"
+      },
+      {
+        "number": 15,
+        "state": "fixed",
+        "state_changed_at": "2026-11-14T03:22:23Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/15"
+      },
+      {
+        "number": 16,
+        "state": "fixed",
+        "state_changed_at": "2026-11-14T03:22:23Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/16"
+      },
+      {
+        "number": 17,
+        "state": "fixed",
+        "state_changed_at": "2026-11-14T03:22:23Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/17"
+      },
+      {
+        "number": 18,
+        "state": "fixed",
+        "state_changed_at": "2026-11-29T12:10:20Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/18"
+      },
+      {
+        "number": 20,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/20"
+      },
+      {
+        "number": 21,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/21"
+      },
+      {
+        "number": 22,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/22"
+      },
+      {
+        "number": 23,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/23"
+      },
+      {
+        "number": 24,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/24"
+      },
+      {
+        "number": 25,
+        "state": "fixed",
+        "state_changed_at": "2026-11-29T14:21:25Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/25"
+      },
+      {
+        "number": 26,
+        "state": "fixed",
+        "state_changed_at": "2026-11-29T14:21:25Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/26"
+      },
+      {
+        "number": 27,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/27"
+      },
+      {
+        "number": 29,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/29"
+      },
+      {
+        "number": 30,
+        "state": "fixed",
+        "state_changed_at": "2026-11-30T05:09:56Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/30"
+      },
+      {
+        "number": 58,
+        "state": "mitigated",
+        "state_changed_at": "2026-11-29T13:37:01Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/58"
+      },
+      {
+        "number": 72,
+        "state": "false_positive",
+        "state_changed_at": "2026-12-12T05:41:42Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/72"
+      },
+      {
+        "number": 73,
+        "state": "false_positive",
+        "state_changed_at": "2026-12-12T05:41:43Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/73"
+      },
+      {
+        "number": 74,
+        "state": "fixed",
+        "state_changed_at": "2026-12-06T09:36:20Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/74"
+      },
+      {
+        "number": 75,
+        "state": "fixed",
+        "state_changed_at": "2026-12-06T09:36:20Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/75"
+      },
+      {
+        "number": 76,
+        "state": "fixed",
+        "state_changed_at": "2026-12-16T08:38:22Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/76"
+      },
+      {
+        "number": 78,
+        "state": "fixed",
+        "state_changed_at": "2026-12-05T13:35:14Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/78"
+      },
+      {
+        "number": 82,
+        "state": "fixed",
+        "state_changed_at": "2026-12-05T13:27:40Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/82"
+      },
+      {
+        "number": 83,
+        "state": "fixed",
+        "state_changed_at": "2026-12-05T13:27:40Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/83"
+      },
+      {
+        "number": 84,
+        "state": "fixed",
+        "state_changed_at": "2026-12-05T13:27:27Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/84"
+      },
+      {
+        "number": 85,
+        "state": "fixed",
+        "state_changed_at": "2026-12-05T13:27:40Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/85"
+      },
+      {
+        "number": 86,
+        "state": "fixed",
+        "state_changed_at": "2026-12-05T13:07:09Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/86"
+      },
+      {
+        "number": 87,
+        "state": "false_positive",
+        "state_changed_at": "2026-12-12T05:41:44Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/87"
+      },
+      {
+        "number": 88,
+        "state": "false_positive",
+        "state_changed_at": "2026-12-12T05:41:45Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/88"
+      },
+      {
+        "number": 91,
+        "state": "fixed",
+        "state_changed_at": "2026-12-12T05:43:41Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/91"
+      },
+      {
+        "number": 92,
+        "state": "fixed",
+        "state_changed_at": "2026-12-12T05:43:41Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/92"
+      },
+      {
+        "number": 93,
+        "state": "fixed",
+        "state_changed_at": "2026-12-12T05:43:41Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/93"
+      },
+      {
+        "number": 94,
+        "state": "fixed",
+        "state_changed_at": "2026-12-12T05:43:41Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/94"
+      },
+      {
+        "number": 104,
+        "state": "fixed",
+        "state_changed_at": "2026-12-16T07:30:59Z",
+        "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/104"
+      }
+    ]
+  },
+  "limitations": [
+    "Closed does not mean every finding was fixed: six are documented false positives, one is mitigated, and one is a deliberate solo-maintainer policy disposition.",
+    "Alert #31 is still open only on refs/pull/129/head at 61006adab16aa7b3f2994353841d8fe532689efe; it is not an affected main-branch instance. Main received URL-host hardening through PR #129 at ae093cf305672c861a4790caecbf949bbc9df0ed.",
+    "This observation precedes the follow-up implementation and application submission; it is not evidence that alert #9 has closed."
+  ],
+  "specific_review": {
+    "10": "README DOI text only classified citation-badge presence; it was not fetched, navigated, rendered, or used as a security-sensitive URL sink. Later host-specific hardening was received in PR #129.",
+    "58": "Existing documented mitigation retained: read-only tokens and trusted verifier; no arbitrary producer execution or scanner-rule waiver introduced.",
+    "7": "Existing explicit solo-maintainer review policy retained; no claim of mandatory independent human review.",
+    "2": "Existing false-positive disposition was a limited Scorecard GraphQL SAST query, not disabling the actual CodeQL analysis.",
+    "76": "Live Fixed state observed after dependency repair PR #516."
+  }
+}

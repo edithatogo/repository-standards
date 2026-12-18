@@ -1,0 +1,326 @@
+name: F05 supply-chain canary
+
+on:
+  pull_request:
+    paths:
+      - 'schemas/release-supply-chain-v1.schema.json'
+      - 'scripts/release_supply_chain.py'
+      - 'tests/test_release_supply_chain.py'
+      - 'tests/fixtures/release-supply-chain*'
+      - 'tests/fixtures/release_supply_chain*'
+      - '.github/workflows/f05-supply-chain-canary.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: f05-supply-chain-canary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  f05-supply-chain-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.3"
+      - name: Prepare private copied test interpreter
+        shell: bash
+        run: python -I -S -B scripts/prepare_ci_python.py --with-pip
+      - name: Install hash-verified schema and YAML tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Run F05 supply-chain unit tests under strict warnings
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python -W error -m unittest -v tests/test_release_supply_chain.py
+      - name: Exercise F05 CLI verification, assembly, and fail-closed negative controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH="scripts${PYTHONPATH:+:$PYTHONPATH}" python -W error - <<'PY'
+          import copy
+          import datetime as dt
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          root = Path.cwd()
+          script = root / "scripts" / "release_supply_chain.py"
+          fixture_path = root / "tests" / "fixtures" / "release-supply-chain-v1.json"
+          out_dir = Path(os.environ["RUNNER_TEMP"]) / "f05-supply-chain-canary"
+          out_dir.mkdir(parents=True, exist_ok=True)
+          env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(root / "scripts"), *(p for p in [os.environ.get("PYTHONPATH")] if p)])}
+
+          now = dt.datetime.now(dt.UTC).replace(microsecond=0)
+          iso = lambda value: value.strftime("%Y-%m-%dT%H:%M:%SZ")
+          not_before = iso(now - dt.timedelta(hours=24))
+          db_built = iso(now - dt.timedelta(hours=2))
+          verified_at = iso(now - dt.timedelta(minutes=5))
+          trust_nb = iso(now - dt.timedelta(days=1))
+          trust_na = iso(now + dt.timedelta(days=30))
+
+          base_fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+          base_fixture["dependency_audit"]["database_built_at"] = db_built
+          base_fixture["dependency_audit"]["database_age_hours"] = 2.0
+          base_fixture["provenance"]["trust_not_before"] = trust_nb
+          base_fixture["provenance"]["trust_not_after"] = trust_na
+          base_fixture["pinned_actions_monitoring"]["dependency_freshness_checked_at"] = verified_at
+          base_fixture["verification"]["verified_at"] = verified_at
+
+          repo = base_fixture["repository"]
+          source_uri = base_fixture["source"]["repository_uri"]
+          source_sha = base_fixture["source"]["commit_sha"]
+          builder_id = base_fixture["provenance"]["builder_id"]
+
+          def run_cli(*args):
+              proc = subprocess.run(
+                  [sys.executable, "-W", "error", str(script), *args],
+                  env=env,
+                  capture_output=True,
+                  text=True,
+                  check=False,
+                  timeout=60,
+              )
+              payload = json.loads(proc.stdout)
+              return proc.returncode, payload
+
+          def write_doc(path, doc):
+              raw = (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+              path.write_bytes(raw)
+              return hashlib.sha256(raw).hexdigest()
+
+          def verify_doc(path, sha_hex):
+              return run_cli(
+                  "verify",
+                  str(path),
+                  "--sha256", sha_hex,
+                  "--repository", repo,
+                  "--source-uri", source_uri,
+                  "--source-sha", source_sha,
+                  "--trusted-builder", builder_id,
+                  "--not-before", not_before,
+              )
+
+          with tempfile.TemporaryDirectory(prefix="f05-canary-") as tmp:
+              work = Path(tmp)
+
+              # 1. Committed fixture contract (fresh timestamps): must hold (exit 1) while hosted gates are open.
+              fixture_copy = work / "fixture-current.json"
+              fixture_sha = write_doc(fixture_copy, base_fixture)
+              rc_fixture, res_fixture = verify_doc(fixture_copy, fixture_sha)
+              assert rc_fixture == 1, (rc_fixture, res_fixture)
+              assert res_fixture["status"] == "held"
+              assert res_fixture["mode"] == "offline_contract_only"
+              assert res_fixture["hosted_attestation_verified"] is False
+              assert res_fixture["publish_authorized"] is False
+              assert res_fixture["write_authorized"] is False
+              assert len(res_fixture["hosted_gates_open"]) > 0
+
+              # 2. End-to-end CLI assemble -> verify roundtrip (held offline, never authorized to publish).
+              artifact = work / "canary-0.1.0-py3-none-any.whl"
+              artifact.write_bytes(b"synthetic canary wheel payload")
+              artifact_sha = hashlib.sha256(artifact.read_bytes()).hexdigest()
+              sbom = work / "canary.spdx.json"
+              sbom.write_text(
+                  json.dumps({
+                      "spdxVersion": "SPDX-2.3",
+                      "packages": [
+                          {
+                              "name": "canary",
+                              "versionInfo": "0.1.0",
+                              "externalRefs": [
+                                  {"referenceType": "purl", "referenceLocator": "pkg:pypi/canary@0.1.0"}
+                              ],
+                          }
+                      ],
+                  }),
+                  encoding="utf-8",
+              )
+              grype_report = work / "grype.json"
+              grype_report.write_text(json.dumps({"matches": []}), encoding="utf-8")
+              db_status = work / "db.json"
+              db_status.write_text(json.dumps({"built": db_built, "valid": True}), encoding="utf-8")
+              toolchain = work / "toolchain.json"
+              toolchain.write_text(json.dumps(base_fixture["toolchain"]), encoding="utf-8")
+              rollback = work / "rollback.json"
+              rollback.write_text(json.dumps(base_fixture["rollback"]), encoding="utf-8")
+              publication = work / "publication.json"
+              publication.write_text(json.dumps(base_fixture["publication"]), encoding="utf-8")
+              assembled_path = work / "assembled-contract.json"
+
+              rc_assemble, res_assemble = run_cli(
+                  "assemble",
+                  "--repository", repo,
+                  "--release-tag", "v0.1.0",
+                  "--archetype", "python_wheel",
+                  "--source-sha", source_sha,
+                  "--source-ref", "refs/tags/v0.1.0",
+                  "--toolchain-json", str(toolchain),
+                  "--artifact", str(artifact),
+                  "--sbom", str(sbom),
+                  "--grype-report", str(grype_report),
+                  "--grype-exit-code", "0",
+                  "--db-status", str(db_status),
+                  "--builder-id", builder_id,
+                  "--rollback-json", str(rollback),
+                  "--publication-json", str(publication),
+                  "--action-ref", "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+                  "--build-digest", artifact_sha,
+                  "--build-digest", artifact_sha,
+                  "--output", str(assembled_path),
+              )
+              assert rc_assemble == 0, (rc_assemble, res_assemble)
+              assert res_assemble["status"] == "held"
+              assert res_assemble["hosted_attestation_verified"] is False
+              assert res_assemble["publish_authorized"] is False
+              assert res_assemble["write_authorized"] is False
+
+              rc_verify_assembled, res_verify_assembled = verify_doc(
+                  assembled_path, res_assemble["contract_sha256"]
+              )
+              assert rc_verify_assembled == 1, (rc_verify_assembled, res_verify_assembled)
+              assert res_verify_assembled["status"] == "held"
+              assert res_verify_assembled["reproducibility_status"] == "reproducible"
+              assert res_verify_assembled["hosted_attestation_verified"] is False
+              assert res_verify_assembled["publish_authorized"] is False
+
+              # 3. Negative control: forged pass claiming hosted attestation without verified hosted gate.
+              forged_hosted = copy.deepcopy(base_fixture)
+              forged_hosted["provenance"]["signing_status"] = "verified_hosted"
+              forged_hosted["provenance"]["slsa_level_claim"] = "build_l3"
+              forged_hosted["verification"]["mode"] = "hosted_attested"
+              forged_hosted["verification"]["status"] = "pass"
+              forged_hosted["verification"]["hosted_gates_open"] = []
+              p_forged_hosted = work / "forged-hosted.json"
+              rc_forged_hosted, res_forged_hosted = verify_doc(
+                  p_forged_hosted, write_doc(p_forged_hosted, forged_hosted)
+              )
+              assert rc_forged_hosted == 2
+              assert res_forged_hosted["status"] == "invalid"
+              assert res_forged_hosted["reason"] == "unsupported_slsa_level_claim"
+
+              # 4. Negative control: forged pass while mode remains offline_contract_only.
+              forged_offline = copy.deepcopy(base_fixture)
+              forged_offline["verification"]["status"] = "pass"
+              p_forged_offline = work / "forged-offline.json"
+              rc_forged_offline, res_forged_offline = verify_doc(
+                  p_forged_offline, write_doc(p_forged_offline, forged_offline)
+              )
+              assert rc_forged_offline == 2
+              assert res_forged_offline["status"] == "invalid"
+              assert res_forged_offline["reason"] == "verification_status_mismatch"
+
+              # 5. Negative control: digest mismatch.
+              rc_digest, res_digest = verify_doc(fixture_copy, "0" * 64)
+              assert rc_digest == 2 and res_digest["reason"] == "digest_mismatch"
+
+              # 6. Negative control: mutable toolchain reference.
+              mutable_tc = copy.deepcopy(base_fixture)
+              mutable_tc["toolchain"]["immutable_ref"] = "python:3.15.3"
+              p_mutable = work / "mutable-toolchain.json"
+              rc_mutable, res_mutable = verify_doc(p_mutable, write_doc(p_mutable, mutable_tc))
+              assert rc_mutable == 2 and res_mutable["reason"] == "mutable_toolchain_reference"
+
+              # 7. Negative control: untrusted PR publication attempt.
+              pr_pub = copy.deepcopy(base_fixture)
+              pr_pub["publication"]["trigger_event"] = "pull_request"
+              pr_pub["publication"]["dry_run"] = False
+              pr_pub["publication"]["publish_authorized"] = True
+              p_pr_pub = work / "pr-publication.json"
+              rc_pr_pub, res_pr_pub = verify_doc(p_pr_pub, write_doc(p_pr_pub, pr_pub))
+              assert rc_pr_pub == 2 and res_pr_pub["reason"] == "untrusted_pr_publication"
+
+              # 8. Negative control: stale vulnerability database.
+              stale_db = copy.deepcopy(base_fixture)
+              stale_db["dependency_audit"]["database_built_at"] = iso(now - dt.timedelta(days=10))
+              p_stale = work / "stale-db.json"
+              rc_stale, res_stale = verify_doc(p_stale, write_doc(p_stale, stale_db))
+              assert rc_stale == 2 and res_stale["reason"] == "invalid_vulnerability_db"
+
+          report = {
+              "schema_version": 1,
+              "canary": "f05-supply-chain-canary",
+              "source_sha": os.environ.get("GITHUB_SHA", ""),
+              "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+              "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", ""),
+              "verified_at_utc": iso(now),
+              "write_authorized": False,
+              "publish_authorized": False,
+              "hosted_attestation_verified": False,
+              "claim_boundary": (
+                  "read-only offline supply-chain contract assembly, verification, and negative controls only; "
+                  "hosted Sigstore/OIDC attestation and live release rescan remain open"
+              ),
+              "cases": {
+                  "fixture_offline_hold": {
+                      "returncode": rc_fixture,
+                      "status": res_fixture["status"],
+                      "hosted_gates_open": res_fixture["hosted_gates_open"],
+                      "contract_sha256": res_fixture["contract_sha256"],
+                  },
+                  "assemble_then_verify_roundtrip": {
+                      "assemble_returncode": rc_assemble,
+                      "verify_returncode": rc_verify_assembled,
+                      "status": res_verify_assembled["status"],
+                      "reproducibility_status": res_verify_assembled["reproducibility_status"],
+                      "contract_sha256": res_assemble["contract_sha256"],
+                  },
+                  "negative_forged_hosted_pass": {
+                      "returncode": rc_forged_hosted,
+                      "reason": res_forged_hosted["reason"],
+                  },
+                  "negative_forged_offline_pass": {
+                      "returncode": rc_forged_offline,
+                      "reason": res_forged_offline["reason"],
+                  },
+                  "negative_digest_mismatch": {
+                      "returncode": rc_digest,
+                      "reason": res_digest["reason"],
+                  },
+                  "negative_mutable_toolchain": {
+                      "returncode": rc_mutable,
+                      "reason": res_mutable["reason"],
+                  },
+                  "negative_untrusted_pr_publication": {
+                      "returncode": rc_pr_pub,
+                      "reason": res_pr_pub["reason"],
+                  },
+                  "negative_stale_vulnerability_db": {
+                      "returncode": rc_stale,
+                      "reason": res_stale["reason"],
+                  },
+              },
+          }
+          evidence_path = out_dir / "evidence.json"
+          evidence_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: f05-supply-chain-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/f05-supply-chain-canary/evidence.json
+          if-no-files-found: error
+          retention-days: 30

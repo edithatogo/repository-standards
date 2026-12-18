@@ -42,7 +42,7 @@ Never commit credentials or sensitive data. Keep generated files reproducible. P
 - `managed-files/` describes delivery ownership; consumer-specific content is preserved.
 - `conductor/` records scope, acceptance evidence, open gates and concurrent work.
 - Shared community defaults belong to `edithatogo/.github`; runtime and build
-  guidance belongs to each `template-solo-*` starter.
+  guidance belongs to the seven maintained starter profiles under `templates/`.
 
 Read the relevant track before editing owned paths. Use one writer for each path,
 reconcile the actual current base, and never overwrite another active branch's
@@ -54,7 +54,7 @@ new writer or autonomous merge authority is granted. Existing gates prevail.
 
 ## Development and validation
 
-Install the hash-verified policy tooling using the Python 3.15.2 commands in
+Install the hash-verified policy tooling using the Python 3.15.3 commands in
 [README.md](README.md#installation-and-development). From the repository root run:
 
 ```sh
@@ -66,6 +66,19 @@ For evidence schema changes also run:
 ```sh
 PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
 ```
+
+For a fast deterministic pre-push preflight across changed paths (isolated
+stdlib test execution, `PRODUCER_PINS` blob integrity, workflow action SHA
+hygiene, Conductor coherence, `compileall`, and `git diff --check`) run:
+
+```sh
+python3 scripts/agent_preflight.py --changed-only
+```
+
+Use `--full` for a full baseline preflight and `--json <path>` to emit a
+structured receipt. Tool-specific instruction files under
+`.github/copilot-instructions.md`, `.github/instructions/`, and
+`.github/agents/` are thin pointers that defer to this file.
 
 Record failures, capability skips, runtime, source commit and hosted check URLs.
 After source reconstruction or a changed head, rerun the applicable qualification;
@@ -94,3 +107,10 @@ its plan reconciled. `python3.15 scripts/conductor_runtime.py check --track ID`
 validates the installation and selected context; `prompt implement` exposes
 the upstream protocol to agents without Gemini CLI. Readiness checks do not
 replace actual receiving CI or grant operational authority.
+
+For bounded phase/track execution use the [Conductor cycle](docs/conductor-cycle.md).
+One invocation handles one selected unit; related units share the existing work
+package. Use fresh read-only reviews and repair on the same candidate branch.
+Preserve private durable attempt state and all consumer receiving requirements.
+The controller records candidate readiness; it does not complete external gates,
+publish a branch, close an issue or activate the shadow PR-review lane.

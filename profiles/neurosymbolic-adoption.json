@@ -1,0 +1,652 @@
+{
+  "schema_version": 1,
+  "policy_date": "2026-12-14",
+  "scope": "Historical selected-source review with subsequent implementation delivery evidence; not an installed-estate or exhaustive-code audit",
+  "archived_repositories": "excluded_from_mutation",
+  "private_consumers": "Omitted from this public record; preserve their local instructions and qualification boundaries",
+  "automatic_rollout": false,
+  "standard": "docs/neurosymbolic-standard.md",
+  "capability_opportunities": "docs/neurosymbolic-capability-opportunities.md",
+  "repositories": [
+    {
+      "repository": "edithatogo/Iatonoesis",
+      "source_review_commit": "396974c713b45f8e4880722c6a32f755062d64bd",
+      "review_depth": "selected source, manifests, plans, historical receipts",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE + RETAIN_ORACLE",
+      "observed_capability": "Torch candidate models and rule/guard/agreement arms; restricted independent CQL oracle; broader upstream CQL integration.",
+      "recommendation": "Strengthen unresolved-state guards; qualify native CQL; use existing Torch for future non-frozen MLP experiments.",
+      "retain": "PyTorch; cql-execution 3.3.2; cql-to-elm 4.2.0",
+      "limits": "Retained broader CQL result 361/363 with 141 excluded publisher cases; not full qualification. E11 guard does not preserve all unresolved states.",
+      "evidence": [
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/src/iatonoesis/neural_suite.py",
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/src/iatonoesis/neural_core.py",
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/src/iatonoesis/rule_feedback.py",
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/src/iatonoesis/cql_external_replay.py",
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/research/tools/cql-runtime.cjs",
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/research/experiments/core-neural-hybrid-results.md",
+        "https://github.com/edithatogo/Iatonoesis/blob/396974c713b45f8e4880722c6a32f755062d64bd/conductor/tracks/08-step-verifiers/pr61-runtime-evidence.md"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 146,
+        "pr_url": "https://github.com/edithatogo/Iatonoesis/pull/146",
+        "source_freeze_commit": "cabcc3cd7516b70eaf0435e3d31b61a606ce4242",
+        "pr_head": "9053f965bae0f928dea59c2ad1a1770b3554461d",
+        "commit": "e7bf69ad4126e5776379bba4f449d55302c7571c",
+        "tree": "ccfc5e22a7b6c02520325cd6391f7a02a392b730",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Repair the malformed June HPO source digest and reject malformed source declarations before acquisition/model work. Reuse the existing MONDO/HPO lexical-semantic-graph factorial, Torch models, protocol and workflow. First replay and final evidence-head replay succeeded; all scientific values match apart from five recorded timing fields. Receive original successful and failed aggregate archives, retaining candidate misses and all fourteen disabled fallback policies.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775566",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775801",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775486",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775608"
+        ],
+        "scientific_execution": {
+          "first_run": "https://github.com/edithatogo/Iatonoesis/actions/runs/49441489777",
+          "first_actual_checkout": "ed795f1dcb91a4d5cea24acd364982ed92fbdc31",
+          "final_run": "https://github.com/edithatogo/Iatonoesis/actions/runs/49445775566",
+          "final_actual_checkout": "447024f041770b8122c4515d89762fadb426d985",
+          "scientific_values_reproduced": true,
+          "non_timing_numeric_differences": 0,
+          "timing_fields_changed": 5,
+          "active_fallbacks": 0,
+          "ontology_arm_pairs": 14,
+          "receiving_push_replays_science": false
+        },
+        "scientific_receipt": "https://github.com/edithatogo/Iatonoesis/blob/e7bf69ad4126e5776379bba4f449d55302c7571c/research/results/T03-ontology-factorial-transfer-v0.1.1.md",
+        "receiving_status": "all_four_observed_push_workflows_passed_scientific_source_tree_identical",
+        "receiving_checks": [
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597756",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597480",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597590",
+          "https://github.com/edithatogo/Iatonoesis/actions/runs/49447597463"
+        ],
+        "limits": "Retrospective ontology-curation benchmark with dependent sources, unchanged controls and aggregate-only retention. No production policy selection, model/clinical admission or T03/T14 completion. Receiving push does not trigger the scientific workflow; submitted execution identities remain explicit."
+      },
+      "prior_deliveries": [
+        {
+          "status": "merged",
+          "pr": 145,
+          "commit": "b01becbdf6e8aecb247d433068269023a3bb60ae",
+          "receiving_checks": [
+            "https://github.com/edithatogo/Iatonoesis/actions/runs/49299979319",
+            "https://github.com/edithatogo/Iatonoesis/actions/runs/49299977997"
+          ],
+          "pr_url": "https://github.com/edithatogo/Iatonoesis/pull/145"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/rcagent",
+      "source_review_commit": "379669bbe71495bae9542cd4afa04dbd3edf7afc",
+      "review_depth": "selected source, historical pilot receipt",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "RETAIN + STDLIB",
+      "observed_capability": "Actual classical/GLiNER clock-role selection plus exact-source/tie/role gates; separate temporal and decision-time modules.",
+      "recommendation": "Prioritise unknown-slot and contradiction gates; retain graphlib and domain timeline checks.",
+      "retain": "scikit-learn; GLiNER2; PyTorch; graphlib; jsonschema",
+      "limits": "Visible invented pilot: 29 known and 7 unknown slots. GLiNER 27/29 known, 3/7 unknown answered. Complete extraction-to-decision chain not established.",
+      "evidence": [
+        "https://github.com/edithatogo/rcagent/blob/379669bbe71495bae9542cd4afa04dbd3edf7afc/tools/timeline_learning.py",
+        "https://github.com/edithatogo/rcagent/blob/379669bbe71495bae9542cd4afa04dbd3edf7afc/tools/faw09_d2_timeline.py",
+        "https://github.com/edithatogo/rcagent/blob/379669bbe71495bae9542cd4afa04dbd3edf7afc/tools/faw10_d3_decision_view.py",
+        "https://github.com/edithatogo/rcagent/blob/379669bbe71495bae9542cd4afa04dbd3edf7afc/evaluation/results/timeline-learning-20261213/README.md",
+        "https://github.com/edithatogo/rcagent/blob/379669bbe71495bae9542cd4afa04dbd3edf7afc/adapters/blood_gas_evidence/consistency.py"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 276,
+        "pr_url": "https://github.com/edithatogo/rcagent/pull/276",
+        "pr_head": "4863a9c64277747128e4376f29bc39be65d510ed",
+        "initial_pr_head": "e698b127c588be431f62caaae0cdff33858cb95e",
+        "commit": "36a0a47c6e89b30abd884eb75d412acc0d6ae0b0",
+        "tree": "53df2b44c4e5ab3a3206be4e003184ad322ca959",
+        "provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Existing Rust DM02 gate and production subprocess adapter qualified on actual hosted Linux x86_64, macOS arm64 and Windows x86_64. Each passed all 256 disposition inputs, 256 explanation inputs and 12 independent reason fixtures. Windows Cargo checkout configuration fixed without changing the provider, lock, oracle or default Python runtime. Original checkout failure and one unchanged macOS Quality bounded-reap failure retained beside the successful bounded retry.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056131",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056118",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056115",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056105",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443056370",
+          "https://github.com/edithatogo/rcagent/actions/runs/49443057176"
+        ],
+        "native_receiving_check": "https://github.com/edithatogo/rcagent/actions/runs/49446794339",
+        "native_evidence": "conductor/tracks/frontier_06_agent_assurance_20261113/evidence/native-targets-20261215/receipt.json",
+        "receiving_status": "all_eight_ordinary_push_workflows_passed_existing_offline_ai_queued",
+        "receiving_checks": [
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794182",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794339",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794231",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794311",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794956",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794243",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794879",
+          "https://github.com/edithatogo/rcagent/actions/runs/49446794237"
+        ],
+        "automation_limits": [
+          {
+            "workflow": "Offline AI security",
+            "receiving_run": "https://github.com/edithatogo/rcagent/actions/runs/49446794848",
+            "observed_status": "queued",
+            "scope": "Existing optional self-hosted job; runner and verified image prerequisites retained; not counted as passed."
+          }
+        ],
+        "limits": "Observed hosted targets and synthetic parity only; other hardware, owner-device installation, performance, clinical/model admission and full DM02.3 remain separately qualified."
+      },
+      "prior_deliveries": [
+        {
+          "status": "merged",
+          "pr": 274,
+          "commit": "665a1dde29b70ddecb3d2755811286ae6eeaa69c",
+          "pr_head": "953ba49357cc58689bbb2ab320c77e9afc025e1d",
+          "summary": "Optional Rust DM02 parity guard received; all 256 Boolean combinations checked against the frozen Python oracle. Default Python runtime, target-platform qualification and clinical/deployment holds remain.",
+          "provider_revision": "45a7726d06d90de487e44ddbb58e6aaf170e8928",
+          "qualified_pr_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49301282228",
+            "https://github.com/edithatogo/rcagent/actions/runs/49301282177"
+          ],
+          "pr_url": "https://github.com/edithatogo/rcagent/pull/274",
+          "receiving_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49307201375",
+            "https://github.com/edithatogo/rcagent/actions/runs/49307201172",
+            "https://github.com/edithatogo/rcagent/actions/runs/49307200971"
+          ]
+        },
+        {
+          "status": "merged",
+          "pr": 275,
+          "pr_url": "https://github.com/edithatogo/rcagent/pull/275",
+          "pr_head": "94ef16ce6ffeaf4178677bacfa16ed12c0a0f76a",
+          "tree": "1868b8c5e52e96af3fab236d5fa21318d759e2a1",
+          "provider_revision": "0de3d897364a89a327e19085e9a33e0cc588f3ec",
+          "state_checked_on": "2026-12-15",
+          "archived_at_state_check": false,
+          "summary": "Native selected-tier explanations and bounded immutable hypothetical comparison at the existing DM02 seam; D3 explanations reuse replayed recipient/cutoff/source-version views. Frozen Python gate and v1 protocol retained. All six ordinary PR workflows passed, including required platform checks and combined coverage. Native parity passed 256 inputs in both protocols plus 12 independent reason cases. Existing queued offline AI and unrelated reconciliation startup failure remain explicit limitations; no clinical or deployment admission.",
+          "commit": "4208e77be9eb0a23b2c4d6e0123f5b0d43b6d1b7",
+          "receiving_status": "all_eight_ordinary_push_workflows_passed_existing_offline_ai_queued",
+          "qualified_pr_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124298",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124494",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124387",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124518",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402125113",
+            "https://github.com/edithatogo/rcagent/actions/runs/49402124265"
+          ],
+          "automation_limits": [
+            {
+              "workflow": "Offline AI security",
+              "run": "https://github.com/edithatogo/rcagent/actions/runs/49402125286",
+              "observed_status": "queued",
+              "scope": "existing optional workflow; not counted as passed",
+              "receiving_run": "https://github.com/edithatogo/rcagent/actions/runs/49405396524"
+            },
+            {
+              "workflow": "Merge conflict reconciliation",
+              "run": "https://github.com/edithatogo/rcagent/actions/runs/49402124857",
+              "observed_status": "startup_failure",
+              "scope": "unchanged pre-existing pull_request_target startup failure also observed on unrelated dependency heads; separate receiving push observer passed",
+              "receiving_push_check": "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
+            }
+          ],
+          "receiving_checks": [
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395467",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395554",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395389",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405396475",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395565",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395258",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405395231",
+            "https://github.com/edithatogo/rcagent/actions/runs/49405397243"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/standards_check",
+      "source_review_commit": "9f2a4d1ec47105373ed69277d6ffb0bfee6c215d",
+      "review_depth": "selected source, manifests",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "RETAIN + YAGNI",
+      "observed_capability": "Local ONNX NLI/reranking followed by two-atom formal relation gate; separate bounded ground-Horn applicability evaluator.",
+      "recommendation": "Retain tiny explicit evaluator; use a general solver only when expressive scope grows.",
+      "retain": "ONNX Runtime; tokenizers; spaCy in optional experiment; standard-library symbolic evaluator",
+      "limits": "Four-world grammar is deliberately narrow; unsupported input abstains. Native Rust core has no solver dependency. No run performed during review.",
+      "evidence": [
+        "https://github.com/edithatogo/standards_check/blob/9f2a4d1ec47105373ed69277d6ffb0bfee6c215d/scripts/evidence_verification.py",
+        "https://github.com/edithatogo/standards_check/blob/9f2a4d1ec47105373ed69277d6ffb0bfee6c215d/scripts/applicability_rules.py",
+        "https://github.com/edithatogo/standards_check/blob/9f2a4d1ec47105373ed69277d6ffb0bfee6c215d/scripts/semantic_benchmark.py",
+        "https://github.com/edithatogo/standards_check/blob/9f2a4d1ec47105373ed69277d6ffb0bfee6c215d/requirements/semantic-benchmark.txt",
+        "https://github.com/edithatogo/standards_check/blob/9f2a4d1ec47105373ed69277d6ffb0bfee6c215d/crates/standardflow-core/Cargo.toml"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/sourceright",
+      "source_review_commit": "37ea1af4740feecdaff7fb92fc428fde9f91a324",
+      "review_depth": "selected source, manifests, plans",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE + SHRINK",
+      "observed_capability": "Source-link graph uses citation proximity, not source-text entailment; custom numeric parser duplicates CiteWeft family.",
+      "recommendation": "Separate citation attachment from evidence support; consolidate numeric grammar after qualifying differing semantics.",
+      "retain": "CiteWeft pinned fb48944c89c00d365745a3610225d3a0ebcb0103; GROBID integration",
+      "limits": "Numeric group caps differ 1000 versus 256; punctuation and source-coordinate contracts differ. Current CiteWeft head is not the imported pin.",
+      "evidence": [
+        "https://github.com/edithatogo/sourceright/blob/37ea1af4740feecdaff7fb92fc428fde9f91a324/src/provenance.rs",
+        "https://github.com/edithatogo/sourceright/blob/37ea1af4740feecdaff7fb92fc428fde9f91a324/src/reconcile.rs",
+        "https://github.com/edithatogo/sourceright/blob/37ea1af4740feecdaff7fb92fc428fde9f91a324/src/citeweft_adapter.rs",
+        "https://github.com/edithatogo/sourceright/blob/37ea1af4740feecdaff7fb92fc428fde9f91a324/Cargo.toml"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 171,
+        "pr_url": "https://github.com/edithatogo/sourceright/pull/171",
+        "pr_head": "6b9c2c34255db2d03a168e551abb5c0290c180bb",
+        "tree": "43b8830f85e4f430ce339551a51e137f01b0e171",
+        "provider_revision": "e9e85feee92ea12319e0c17d99b70129fa18dcbe",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Existing provenance CLI/MCP gain full-snapshot source/claim/view revision currentness and attributed external observations, retaining stale and opposed assessments. Existing citation parser, SHA-256, serde and v2 graph reused; citation expansion is bounded before allocation. No new dependency; v1/v2 and CiteWeft pin retained. Rust 1.94.1 suite:409 passed,0 failed,1 existing ignored. All nine PR workflows passed, including native Linux/macOS/Windows, security and release dry-run; no release published.",
+        "commit": "7bcf88b88e1eb2422b9fdcc9a5c3835e29af779b",
+        "receiving_status": "all_ten_ordinary_push_workflows_passed",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075695",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075876",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075906",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075827",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075815",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075787",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402076302",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075696",
+          "https://github.com/edithatogo/sourceright/actions/runs/49402075777"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807453",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807530",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807534",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807489",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807531",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807466",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807442",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807577",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807567",
+          "https://github.com/edithatogo/sourceright/actions/runs/49403807474"
+        ]
+      },
+      "prior_deliveries": [
+        {
+          "status": "merged",
+          "pr": 170,
+          "commit": "50116ffbdcb3e4f6ee461714932176afc2be62f1",
+          "summary": "Default v1 attachment report preserved; opt-in v2 distinguishes citation match/proximity from semantic support, explicitly not_assessed. Shared CiteWeft numeric grammar adopted with caller bounds, dash policy and source coordinates retained; receiving locked dependencies qualified.",
+          "provider_revision": "e9e85feee92ea12319e0c17d99b70129fa18dcbe",
+          "receiving_checks": [
+            "https://github.com/edithatogo/sourceright/actions/runs/49304748564",
+            "https://github.com/edithatogo/sourceright/actions/runs/49304748873"
+          ],
+          "pr_url": "https://github.com/edithatogo/sourceright/pull/170"
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/citeweft",
+      "source_review_commit": "58d2cec85d5c6c973ebc91fff64c3f6dce48c92c",
+      "review_depth": "selected source, manifests",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "STDLIB + REUSE",
+      "observed_capability": "Auto-route threshold comparison lacks explicit finite/range check on public f32 calibration score.",
+      "recommendation": "Reject non-finite/out-of-range calibration values; export one reviewed numeric citation grammar for consumers.",
+      "retain": "Rust standard library; serde; sha2",
+      "limits": "Source-level finding: direct Rust NaN/positive infinity can bypass a less-than-only threshold. No runtime reproduction or JSON exploit asserted.",
+      "evidence": [
+        "https://github.com/edithatogo/citeweft/blob/58d2cec85d5c6c973ebc91fff64c3f6dce48c92c/src/routing.rs",
+        "https://github.com/edithatogo/citeweft/blob/58d2cec85d5c6c973ebc91fff64c3f6dce48c92c/src/reference_model.rs",
+        "https://github.com/edithatogo/citeweft/blob/58d2cec85d5c6c973ebc91fff64c3f6dce48c92c/Cargo.toml"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 42,
+        "commit": "9f3b7d50e291c0aa3a6893e79cb543dd2bb7e70f",
+        "summary": "Auto routing rejects non-finite/out-of-range calibration scores and invalid thresholds. Shared bounded numeric grammar exported; its 256-member/no-em-dash adapter and consumer-specific policy remain explicit.",
+        "receiving_checks": [
+          "https://github.com/edithatogo/citeweft/actions/runs/49302408952",
+          "https://github.com/edithatogo/citeweft/actions/runs/49302408982"
+        ],
+        "pr_url": "https://github.com/edithatogo/citeweft/pull/42"
+      }
+    },
+    {
+      "repository": "edithatogo/authentext",
+      "source_review_commit": "433c6eeb32e4ee07de329ba5a2fe135780717c2c",
+      "review_depth": "selected source, runtime manifest",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "DELETE_OR_LABEL + REUSE + NATIVE",
+      "observed_capability": "Maintained rewrite verifier checks protected content and epistemic changes; separate simulated SelfCritique mock; hand-written sentence boundaries.",
+      "recommendation": "Reuse maintained verifier; remove/mock-label unused simulated verifier after consumer check; compare native sentence segmentation.",
+      "retain": "Native Node >=24; maintained internal verifier",
+      "limits": "Native segmentation may change behaviour; mock is not in inspected packaged runtime allowlist. No general entailment model in lexical metrics.",
+      "evidence": [
+        "https://github.com/edithatogo/authentext/blob/433c6eeb32e4ee07de329ba5a2fe135780717c2c/scripts/verify-rewrite.js",
+        "https://github.com/edithatogo/authentext/blob/433c6eeb32e4ee07de329ba5a2fe135780717c2c/scripts/lib/epistemic-discourse.js",
+        "https://github.com/edithatogo/authentext/blob/433c6eeb32e4ee07de329ba5a2fe135780717c2c/scripts/lib/runtime-surface.js",
+        "https://github.com/edithatogo/authentext/blob/433c6eeb32e4ee07de329ba5a2fe135780717c2c/skills/authentext-logic/lib/critique.js",
+        "https://github.com/edithatogo/authentext/blob/433c6eeb32e4ee07de329ba5a2fe135780717c2c/package.json"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 372,
+        "commit": "1bbd67a17b6127558cfebc9bfba5965f990b17f5",
+        "pr_url": "https://github.com/edithatogo/authentext/pull/372",
+        "pr_head": "7c08db4802058a607534ea3bc82d0bae6d78c021",
+        "summary": "Bounded native sentence-segmentation comparison: 12 cases, 7 matches and 5 differences; existing runtime retained. Local 397-test suite and 13 focused tests passed; final PR-head CI, three-OS distribution, CodeQL and privacy checks passed.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/authentext/actions/runs/49312375313",
+          "https://github.com/edithatogo/authentext/actions/runs/49312375352",
+          "https://github.com/edithatogo/authentext/actions/runs/49312375226",
+          "https://github.com/edithatogo/authentext/actions/runs/49312375586"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/authentext/actions/runs/49313646326",
+          "https://github.com/edithatogo/authentext/actions/runs/49313646335",
+          "https://github.com/edithatogo/authentext/actions/runs/49313646328"
+        ]
+      }
+    },
+    {
+      "repository": "edithatogo/searchright",
+      "source_review_commit": "444c5199c0887c0259fe47c3d2545b5c6b877d6d",
+      "review_depth": "selected source, manifests, plans",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE",
+      "observed_capability": "Lexical ranking and scoped policy checks; entailment/retraction work is planned.",
+      "recommendation": "Use learned ranking/source-edge proposals only with exact-source validation and retraction propagation.",
+      "retain": "CiteWeft pinned 8c8932976250f9ca91c2bbda28ed68eeb191fa42; existing Rust workspace",
+      "limits": "Current lexical ranker is not a neural model; fixture-based policy status does not establish human calibration.",
+      "evidence": [
+        "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/Cargo.toml",
+        "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/crates/searchright-ranking/src/lib.rs",
+        "https://github.com/edithatogo/searchright/blob/444c5199c0887c0259fe47c3d2545b5c6b877d6d/crates/searchright-agent/src/lib.rs"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/CiteLattice",
+      "source_review_commit": "35e0f7428e8f72e794c184d33f959d616b69513c",
+      "review_depth": "selected source, manifests",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE",
+      "observed_capability": "Existing petgraph-backed graph operations and canonicalised identity.",
+      "recommendation": "Retain graph backend; if learned entity resolution added, keep proposed identity edges separate from observed citations.",
+      "retain": "petgraph 0.8; serde_json_canonicalizer",
+      "limits": "Graph reachability is not evidence entailment or causality.",
+      "evidence": [
+        "https://github.com/edithatogo/CiteLattice/blob/35e0f7428e8f72e794c184d33f959d616b69513c/crates/citelattice-network/Cargo.toml",
+        "https://github.com/edithatogo/CiteLattice/blob/35e0f7428e8f72e794c184d33f959d616b69513c/crates/citelattice-analysis/src/identity.rs"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/oncoreg-nlp",
+      "source_review_commit": "2f809f7da3286ce1f4dc257bd75d337543ea5bec",
+      "review_depth": "selected source, manifests, Conductor plan",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "NATIVE_FIRST + YAGNI",
+      "observed_capability": "T24 proposed and unchecked; current scoped fictional extraction distinguishes missingness/conflict states.",
+      "recommendation": "Implement typed source/subject/edition facts and local predicates first; add relational runtime only if needed.",
+      "retain": "No dependencies in inspected root Cargo manifest; typed predicates planned",
+      "limits": "No completed T24 neurosymbolic runtime established. No automatic staging without prerequisites.",
+      "evidence": [
+        "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/src/medallion.rs",
+        "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/Cargo.toml",
+        "https://github.com/edithatogo/oncoreg-nlp/blob/2f809f7da3286ce1f4dc257bd75d337543ea5bec/conductor/tracks/t24_neurosymbolic_20261204/plan.md"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 25,
+        "pr_url": "https://github.com/edithatogo/oncoreg-nlp/pull/25",
+        "commit": "c481de8e6b400d9723c0bb1e48b98c8e4134e3e5",
+        "pr_head": "71805be30ae1d6bad5b81ce27ae89cf18e7c7aca",
+        "tree": "076c05f22ed3e633a91e88dd49e977503bf037e3",
+        "state_checked_on": "2026-12-15",
+        "archived_at_state_check": false,
+        "summary": "Existing Rust scoped candidate validator and actual synthetic caller require exact subject/specimen/document revision/profile/time binding, complete evidence replay and fictional prerequisites. Reported conflict or invalidity blocks promotion. Existing Python bronze verifies source bytes; Rust checks declared binding/replay. Frozen v1 is preserved beside a separate v2 gold artifact. All 25 hosted native tests pass. T24 remains partial; clinical staging, scientific acceptance and neural/hybrid comparisons remain open.",
+        "red_head": "ffea2640fc74b248abd68e13ace1b5bf7941c45d",
+        "red_check": "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49399325697",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400314802",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400314744",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400314741"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848870",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848821",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400849096",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848909",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848725",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400848841",
+          "https://github.com/edithatogo/oncoreg-nlp/actions/runs/49400849689"
+        ]
+      },
+      "prior_deliveries": [
+        {
+          "status": "decision_recorded_existing_runtime_retained",
+          "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/careops",
+      "source_review_commit": "9f3373fe74d1e92868dbf89645b9e3a725cf1ab0",
+      "review_depth": "selected source, project instructions",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE + RETAIN",
+      "observed_capability": "PPG checker validates exact quotations, hashes, versions, URLs and locators; expressly does not assess semantic entailment.",
+      "recommendation": "Add bounded semantic candidate checking around existing evidence controls; preserve policy versions, jurisdiction and review.",
+      "retain": "Python standard library; existing M365/native platform integrations",
+      "limits": "AI evaluation reads captured runs; it does not invoke a model. Job-planning arithmetic remains deterministic.",
+      "evidence": [
+        "https://github.com/edithatogo/careops/blob/9f3373fe74d1e92868dbf89645b9e3a725cf1ab0/modules/careops-ppg/scripts/ppg_evidence_check.py",
+        "https://github.com/edithatogo/careops/blob/9f3373fe74d1e92868dbf89645b9e3a725cf1ab0/modules/careops-ppg/scripts/ppg_ai_evaluation.py",
+        "https://github.com/edithatogo/careops/blob/9f3373fe74d1e92868dbf89645b9e3a725cf1ab0/modules/careops-medical-job-planning/policy_rules.py"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/foi-o",
+      "source_review_commit": "2c49854530f510ee4440734a00f295b60776ec2f",
+      "review_depth": "selected source, tests, manifest",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE + SHRINK",
+      "observed_capability": "Actual pySHACL path, but missing optional dependency yields ok=true parse-only and CLI exit success.",
+      "recommendation": "Require actual constraint execution and conformance for SHACL assurance; preserve separate parse-only utility.",
+      "retain": "RDFLib; optional pySHACL; Pydantic; jsonschema",
+      "limits": "Fallback is documented and tested, so change assurance semantics deliberately; not an alleged hidden fallback.",
+      "evidence": [
+        "https://github.com/edithatogo/foi-o/blob/2c49854530f510ee4440734a00f295b60776ec2f/src/foi_o_nz/shacl_validation.py",
+        "https://github.com/edithatogo/foi-o/blob/2c49854530f510ee4440734a00f295b60776ec2f/src/foi_o_nz/cli.py",
+        "https://github.com/edithatogo/foi-o/blob/2c49854530f510ee4440734a00f295b60776ec2f/tests/test_shacl_safety_profiles.py",
+        "https://github.com/edithatogo/foi-o/blob/2c49854530f510ee4440734a00f295b60776ec2f/pyproject.toml"
+      ],
+      "delivery": {
+        "status": "merged",
+        "pr": 230,
+        "commit": "7fc93ec6eece0241eeb30fefcb829aefece3bcb7",
+        "pr_url": "https://github.com/edithatogo/foi-o/pull/230",
+        "pr_head": "fde3f2469ad70a024a596fee67b17ae213f55d66",
+        "pr_tree": "d7d894a37a1b324cd64f982d018a006e76ae0494",
+        "summary": "Strict SHACL mode now fails when pySHACL is unavailable; explicit parse-only mode keeps conforms=null. Final PR CI reported 1366 Python passes, 3 skips and 75.83% coverage, with passing coverage ratchet, strict SHACL smoke, end-to-end, Mojo and security checks. All three receiving push workflows passed at the merge revision. Local focused adapter tests passed 22 cases with 100% branch coverage. This reuses the existing SHACL oracle and adds no general reasoning engine.",
+        "qualified_pr_checks": [
+          "https://github.com/edithatogo/foi-o/actions/runs/49316261892",
+          "https://github.com/edithatogo/foi-o/actions/runs/49316261906",
+          "https://github.com/edithatogo/foi-o/actions/runs/49316261908"
+        ],
+        "prerequisite_pr": 229,
+        "prerequisite_commit": "4f81d7c14caf49fb9d297dc4075747cec290105d",
+        "prerequisite_receiving_checks": [
+          "https://github.com/edithatogo/foi-o/actions/runs/49314968019",
+          "https://github.com/edithatogo/foi-o/actions/runs/49314967850",
+          "https://github.com/edithatogo/foi-o/actions/runs/49314967987"
+        ],
+        "receiving_checks": [
+          "https://github.com/edithatogo/foi-o/actions/runs/49317590152",
+          "https://github.com/edithatogo/foi-o/actions/runs/49317590170",
+          "https://github.com/edithatogo/foi-o/actions/runs/49317590064"
+        ]
+      }
+    },
+    {
+      "repository": "edithatogo/UOGTO",
+      "source_review_commit": "c25d9729747a0bdffe6a4ec231783b1c72cb4e29",
+      "review_depth": "selected source, manifests",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE + RETAIN",
+      "observed_capability": "pySHACL/RDFLib validation and SPARQL competency checks; legacy LLMPlayer aliases first-legal-action player.",
+      "recommendation": "Reuse current ontology validators; future model player constrained to legal actions.",
+      "retain": "RDFLib; pySHACL; optional NetworkX",
+      "limits": "Player explicitly records model_request_performed=false and native_solver_performed=false.",
+      "evidence": [
+        "https://github.com/edithatogo/UOGTO/blob/c25d9729747a0bdffe6a4ec231783b1c72cb4e29/scripts/validate.py",
+        "https://github.com/edithatogo/UOGTO/blob/c25d9729747a0bdffe6a4ec231783b1c72cb4e29/uogto/runner/engine.py",
+        "https://github.com/edithatogo/UOGTO/blob/c25d9729747a0bdffe6a4ec231783b1c72cb4e29/uogto/runner/llm_player.py",
+        "https://github.com/edithatogo/UOGTO/blob/c25d9729747a0bdffe6a4ec231783b1c72cb4e29/pyproject.toml"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/axiom-rules-engine",
+      "source_review_commit": "bbf488a43f5d57597f572568ef7d311407c3a727",
+      "review_depth": "selected source, manifest, fork metadata",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE_UPSTREAM",
+      "observed_capability": "Typed relational/temporal rule evaluation with Holds/NotHolds/Undetermined, trace and exact decimals.",
+      "recommendation": "Consider existing engine for appropriate policy-language consumers after semantic qualification; avoid rewriting it as a solver shim.",
+      "retain": "Rust; chrono; rust_decimal; serde; upstream engine",
+      "limits": "Fork of TheAxiomFoundation/axiom-rules-engine; no neural integration or broad portfolio adoption established.",
+      "evidence": [
+        "https://github.com/edithatogo/axiom-rules-engine/blob/bbf488a43f5d57597f572568ef7d311407c3a727/src/engine.rs",
+        "https://github.com/edithatogo/axiom-rules-engine/blob/bbf488a43f5d57597f572568ef7d311407c3a727/README.md",
+        "https://github.com/edithatogo/axiom-rules-engine/blob/bbf488a43f5d57597f572568ef7d311407c3a727/Cargo.toml"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/rulespec-nz",
+      "source_review_commit": "67a3827a6b134cc215a51187ef82c0b7f501012c",
+      "review_depth": "selected source/docs, manifest, fork metadata",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "REUSE_UPSTREAM",
+      "observed_capability": "Rule specifications and Axiom-oriented guidance.",
+      "recommendation": "Reuse domain specifications with date/jurisdiction/provenance; qualify any executable consumer.",
+      "retain": "Pydantic; PyYAML; upstream RuleSpec",
+      "limits": "Fork of TheAxiomFoundation/rulespec-nz; not evidence of deployed neurosymbolic inference.",
+      "evidence": [
+        "https://github.com/edithatogo/rulespec-nz/blob/67a3827a6b134cc215a51187ef82c0b7f501012c/pyproject.toml",
+        "https://github.com/edithatogo/rulespec-nz/blob/67a3827a6b134cc215a51187ef82c0b7f501012c/AGENTS.md"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/rare-venomics",
+      "source_review_commit": "d7aa49126004b4923cb9938175731fd422752b6d",
+      "review_depth": "selected source and project context",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "RETAIN",
+      "observed_capability": "cohort_inference.py orchestrates qualified R limma analysis with admission and design checks.",
+      "recommendation": "Optional typed eligibility/specimen/source checks upstream of analysis; retain statistical core.",
+      "retain": "R limma; existing pipeline and provenance contracts",
+      "limits": "The word inference refers to statistical analysis. No specimen data processed or experiments run in this review.",
+      "evidence": [
+        "https://github.com/edithatogo/rare-venomics/blob/d7aa49126004b4923cb9938175731fd422752b6d/scripts/cohort_inference.py"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/dapane",
+      "source_review_commit": "6426c3dca472bcea824559a4956837fc148d42c2",
+      "review_depth": "selected contracts and requirements",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "RETAIN + REUSE",
+      "observed_capability": "Exact rational costing contracts; unknown/zero and duplication protections; optional reporting RDF dependencies.",
+      "recommendation": "Use semantic validation at optional intake/reporting boundary; retain deterministic native costing.",
+      "retain": "jsonschema; RDFLib; pySHACL in optional adapter requirements",
+      "limits": "No neural core established; declared provenance fields do not independently verify external sources.",
+      "evidence": [
+        "https://github.com/edithatogo/dapane/blob/6426c3dca472bcea824559a4956837fc148d42c2/docs/contract-v0.1.md",
+        "https://github.com/edithatogo/dapane/blob/6426c3dca472bcea824559a4956837fc148d42c2/docs/runtime-verification.md",
+        "https://github.com/edithatogo/dapane/blob/6426c3dca472bcea824559a4956837fc148d42c2/adapters/reporting_profiles/requirements.in"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    },
+    {
+      "repository": "edithatogo/archive-govt-nz",
+      "source_review_commit": "d35d5f778418729385648920b07e254ddabb9f44",
+      "review_depth": "selected source and project instructions",
+      "archived_at_state_check": false,
+      "state_checked_on": "2026-12-14",
+      "decision": "DELETE_OR_LABEL + SCOPE",
+      "observed_capability": "Matched frontier and policy-rules modules largely return authored/static scenario structures.",
+      "recommendation": "Label authored scenarios accurately; follow archive-only instruction and place analytical consumers elsewhere.",
+      "retain": "Python deterministic scenario code",
+      "limits": "Do not interpret static scenario dictionaries or neural-symbolic names as executed learned inference.",
+      "evidence": [
+        "https://github.com/edithatogo/archive-govt-nz/blob/d35d5f778418729385648920b07e254ddabb9f44/src/archive_govt_nz/domains/elections/beyond_frontier_engine.py",
+        "https://github.com/edithatogo/archive-govt-nz/blob/d35d5f778418729385648920b07e254ddabb9f44/src/archive_govt_nz/domains/elections/counterfactual_policy_rules_engine.py",
+        "https://github.com/edithatogo/archive-govt-nz/blob/d35d5f778418729385648920b07e254ddabb9f44/AGENTS.md"
+      ],
+      "delivery": {
+        "status": "decision_recorded_existing_runtime_retained",
+        "implementation_or_qualification": "Prospective and subject to the repository's existing owner, privacy, scientific and exact-runtime gates."
+      }
+    }
+  ],
+  "review_snapshot": "Source-review commits, findings, recommendations and limits describe the inspected pre-change snapshot. Delivery records describe the latest subsequent implementation evidence; prior_deliveries preserve earlier receiving receipts. Wider scientific, deployment and backend admission are separate.",
+  "capability_checkpoint": "2026-12-15"
+}

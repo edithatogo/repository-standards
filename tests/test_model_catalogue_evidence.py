@@ -7,7 +7,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from model_catalogue_watch import QUERIES, SEEDS, ORDERS, catalogue
+from model_catalogue_watch import QUERIES, ORDERS, catalogue
 from model_catalogue_evidence import (EvidenceError, WORKFLOW, WORKFLOW_ID, PRODUCER_PINS,
                                       verify_catalogue, select_monthly_run, select_push_run)
 

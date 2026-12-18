@@ -218,3 +218,40 @@ The branch `fix/rcagent-blood-gas-privacy-review-20261213` starts from
 (#437 and #438) own unrelated paths. Existing scanner semantics and 201 prior
 records remain intact. Actual producer qualification and rcagent PR 267 receiving
 are separate gates. This increment leaves the estate rollout open.
+
+## 15 December 2026 — PelicanBench numeric-span review candidate
+
+The isolated branch `codex/pelican-privacy-spans-20261215` starts from
+`43733316ea9aeca0e4226be31c7ddca5e1747589` and was fast-forwarded to
+`ab462f8c17a3ec69f2e5f7ad215ba8673ad80c3e` after unrelated PR #461 landed.
+The current open candidates, the hosted-policy pin in PR #462 and the Go
+dependency update in PR #446, own different paths.
+This increment owns five exact registry entries, their
+[source review note](../../../privacy/reviewed-privacy-findings.md#pelicanbench-artwork-geometry-and-acquisition-size--15-december-2026)
+and focused real-recognizer tests. Four spans are SVG drawing coordinates;
+one is an archive-page payload size. The exact original source blobs and all
+220 prior registry entries remain unchanged. Local scanner controls pass;
+current producer policy and hosted qualification, independent review, then the
+PelicanBench action repin and receiving scan remain separate gates. No scanner
+policy, consumer override, empirical acceptance or estate closure is granted.
+
+## 15 December 2026 — PelicanBench harness digest review
+
+The isolated `codex/pelican-harness-digest-review-20261215` branch starts from
+`262e21910c84712a7caf40861e4c614ab584b3f6`. The two open candidates inspected,
+#490 (Dictate offline privacy flow review) and #446 (Go dependency), own different
+paths. Unrelated workflow consolidation #491 was then received at `57ae9bfe`;
+all owned paths and scanner sources remained unchanged. This increment reviews
+two exact original-commit Gitleaks identities
+against immutable PelicanBench source bytes. It preserves all 290 prior secret
+registry entries, the scanner implementation, its 224 KiB bound and staged
+handling. The dedicated regression initially failed because both identities
+were absent, then passed after only those identities were added.
+
+See [the qualification record](evidence/pelican-harness-digests-20261215.json).
+Independent review, real-scanner controls, complete policy validation, protected
+producer publication and the separate consumer pin/receiving scan are required.
+This bounded repair does not close estate rollout or grant release, source-rights
+or scientific authority.
+
+The continuation independently recomputed both immutable source digests, verified all 290 prior records remained exact, and received the separate automated review in `evidence/pelican-harness-digests-independent-review-20261215.json`. All 47 focused secrets tests passed. A fresh canonical 2,476-test run retained the same three local AF_UNIX permission failures and 49 capability skips; its full log is `evidence/pelican-harness-digests-policy-attempt2.txt`. Protected hosted policy and actual scanner/canary receiving checks remain required before consumer repinning.

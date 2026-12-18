@@ -5,8 +5,22 @@
 Use Node 26.15.0 LTS, npm 12.2.3 and GNU Make. The private tooling manifest
 and lockfile pin `markdownlint-cli2` 0.24.2 and its dependencies. The manifest is
 only for validation tooling; document versions still come from release tags or
-deployed revisions. Install the declared npm version with
-`npm install --global npm@12.2.3`.
+deployed revisions. The generated project's `tooling/npm-cli` contains the
+qualified npm distribution and its dependency repairs. Install it from the
+committed lock, check its original upstream advisory identity with Python 3,
+and select its local executable:
+
+```sh
+npm ci --prefix tooling/npm-cli --ignore-scripts --no-audit --no-fund
+python3 tooling/npm-cli/audit_upstream_backport.py tooling/npm-cli/backport-manifest.json --installed tooling/npm-cli/node_modules/tar
+export PATH="$PWD/tooling/npm-cli/node_modules/.bin:$PATH"
+npm audit --prefix tooling/npm-cli --audit-level=low
+npm audit --prefix tooling/npm-cli/build-tools --package-lock-only --audit-level=low
+```
+
+Keep the archives, manifest, source attribution and audit helper together when
+updating this tooling. Both audit checks must pass. The provenance and retirement
+rules are recorded in `tooling/npm-cli/README.md`.
 
 Use descriptive headings, relative links for repository-owned pages and examples that a reader can follow. Keep Markdown formatting aligned with the committed configuration. Separate any publishing workflow from source validation.
 

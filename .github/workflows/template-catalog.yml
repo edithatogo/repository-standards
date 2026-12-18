@@ -1,6 +1,22 @@
 name: Starter catalogue
 on:
   pull_request:
+    paths:
+      - '.gitattributes'
+      - 'templates/**'
+      - 'profiles/**'
+      - 'scripts/create_project.py'
+      - 'scripts/conductor_runtime.py'
+      - 'tooling/conductor-lock.json'
+      - 'tooling/conductor-cli/**'
+      - 'tooling/npm-cli/**'
+      - '.repo-tools/conductor'
+      - 'LICENSE'
+      - '.github/workflows/*-ci.yml'
+      - '.github/workflows/template-catalog.yml'
+      - 'tests/test_create_project*.py'
+      - 'tests/test_template_catalog*.py'
+      - 'tests/test_conductor_runtime.py'
   push:
     branches: [main]
   workflow_dispatch:
@@ -52,7 +68,8 @@ jobs:
           node-version: '26.15.0'
           cache: npm
           cache-dependency-path: templates/${{ matrix.profile }}/package-lock.json
-      - name: Install the declared npm version
+      - name: Install the reviewed npm distribution
+        id: npm_install
         if: matrix.profile == 'node' || matrix.profile == 'docs'
         run: |
           npm ci --prefix "$STARTER_PROJECT_DIR/tooling/npm-cli" --ignore-scripts --no-audit --no-fund
@@ -96,6 +113,19 @@ jobs:
           "$tools_dir/qpdf/bin/qpdf" --version
       - name: Run the generated project's native harness
         run: make -C "$STARTER_PROJECT_DIR" verify
+      - name: Audit the generated npm distribution
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin/npm" audit \
+            --prefix "$STARTER_PROJECT_DIR/tooling/npm-cli"
+          "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/.bin/npm" audit \
+            --prefix "$STARTER_PROJECT_DIR/tooling/npm-cli/build-tools" --package-lock-only --audit-level=low
+      - name: Check the original upstream identity for new advisories
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        run: |
+          python "$STARTER_PROJECT_DIR/tooling/npm-cli/audit_upstream_backport.py" \
+            "$STARTER_PROJECT_DIR/tooling/npm-cli/backport-manifest.json" \
+            --installed "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/tar"
       - name: Preserve qualified Python build and coverage artifacts
         if: matrix.profile == 'python' || matrix.profile == 'data'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
