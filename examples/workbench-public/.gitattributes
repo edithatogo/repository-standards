@@ -1,0 +1,3 @@
+# Preserve the serialized line endings bound to the evidence checksums.
+editions/review/review/clinical-links.csv -text
+editions/review/review/clinical-records.csv -text

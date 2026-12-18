@@ -1,0 +1,16 @@
+test_cohort (__main__.PilotTests.test_cohort) ... ok
+test_explicit_title_link (__main__.PilotTests.test_explicit_title_link) ... ok
+test_followup_joins (__main__.PilotTests.test_followup_joins) ... ok
+test_hold_or_conflict (__main__.PilotTests.test_hold_or_conflict) ... ok
+test_independent_direct_overlap (__main__.PilotTests.test_independent_direct_overlap) ... ok
+test_later_merge_does_not_leak (__main__.PilotTests.test_later_merge_does_not_leak) ... ok
+test_registry_time_and_denominators (__main__.PilotTests.test_registry_time_and_denominators) ... ok
+test_remove_bridge (__main__.PilotTests.test_remove_bridge) ... ok
+test_time_boundary (__main__.PilotTests.test_time_boundary) ... ok
+test_union_independent_of_order (__main__.PilotTests.test_union_independent_of_order) ... ok
+test_unlabelled_review (__main__.PilotTests.test_unlabelled_review) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.036s
+
+OK

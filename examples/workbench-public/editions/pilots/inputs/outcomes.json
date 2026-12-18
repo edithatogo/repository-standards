@@ -1,0 +1,17 @@
+{
+  "target":"NCT01864200. Patient-Specific Functional Scale (PSFS) at day 14. Audit of outcome reporting and denominator identity only.",
+  "accessed_utc":"2026-12-16",
+  "registry":[
+    {"edition":1,"submitted":"2013-05-28","first_posted":"2013-05-29","study_start_month":"2013-07","location":"Outcome Measures, Primary, and Study Status","instrument":"PSFS","day":14,"url":"https://clinicaltrials.gov/study/NCT01864200?tab=history&a=1#version-content-panel"},
+    {"edition":14,"submitted":"2017-10-19","last_posted":"2017-11-22","location":"Outcome Measures, Baseline Characteristics and primary results","instrument":"PSFS","day":14,"baseline":[45,29],"analysed":[45,28],"url":"https://clinicaltrials.gov/study/NCT01864200?tab=history&a=14#version-content-panel"}
+  ],
+  "observations":[
+    ["28601268","Primary report","Day 14 specified and aggregate primary result reported","PubMed abstract, Methods and Results","Do not replace the outcome denominator with the number enrolled."],
+    ["31482319","Secondary subgroup report","Day 14 explicitly collected in person. Repeated-measures analysis described.","Full text pp. 18 and 20, Methods and Results","72 in this analysis. Complete day-specific denominators or subgroup results not established."],
+    ["31834923","Secondary measurement report","Day 14 measured in person. Telephone visits at days 10 and 17 flank it.","PLOS Methods, PSFS timing","A telephone measurement on day 14 must not be inferred. Completeness of day-specific results unassessed."],
+    ["30835744","Two-source measurement report","Parent studies explicitly linked. The abstract focuses on other time points.","PLOS Methods and references 27 and 28","Omission from an abstract is insufficient evidence of absence. Trial-specific day-14 result not adjudicated."],
+    ["25975429","Observational report","Outside this trial-specific reporting question","ClinicalTrials.gov NCT01651299 and PubMed","Keep separate as a source study even though the pooled report connects it for validation."]
+  ],
+  "secondary_sample":{"pmid":"31482319","n":72,"source":"https://thescholarship.ecu.edu/server/api/core/bitstreams/4045a569-b6a7-47ba-be54-e8aaa89a1e49/content#page=4"},
+  "limits":"Only first and last records were read for outcome details. No claim about every interim amendment, detailed analysis prespecification, attrition reasons, treatment effects, individual overlap or independent validation."
+}

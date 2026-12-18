@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="urn:research-evidence:pipeline:v1">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Start" />
+    <bpmn:task id="PR" name="Select unclear follow-ups" />
+    <bpmn:task id="CLINICAL" name="Check US study records" />
+    <bpmn:task id="DIFF" name="Match merge and scope" />
+    <bpmn:task id="LINK" name="Separate timing and enrolment" />
+    <bpmn:task id="REVIEW" name="Reconcile both assessments" />
+    <bpmn:endEvent id="Finish" name="Finish" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="PR" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Start" targetRef="CLINICAL" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="PR" targetRef="DIFF" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="CLINICAL" targetRef="LINK" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="DIFF" targetRef="REVIEW" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="LINK" targetRef="REVIEW" />
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="REVIEW" targetRef="Finish" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_1">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start">
+        <dc:Bounds x="40" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_PR" bpmnElement="PR">
+        <dc:Bounds x="260" y="80" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_CLINICAL" bpmnElement="CLINICAL">
+        <dc:Bounds x="480" y="80" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DIFF" bpmnElement="DIFF">
+        <dc:Bounds x="700" y="80" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_LINK" bpmnElement="LINK">
+        <dc:Bounds x="920" y="80" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_REVIEW" bpmnElement="REVIEW">
+        <dc:Bounds x="1140" y="80" width="180" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Finish" bpmnElement="Finish">
+        <dc:Bounds x="1360" y="102" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="76" y="120" />
+        <di:waypoint x="260" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="76" y="120" />
+        <di:waypoint x="480" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="440" y="120" />
+        <di:waypoint x="700" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="660" y="120" />
+        <di:waypoint x="920" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="880" y="120" />
+        <di:waypoint x="1140" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6">
+        <di:waypoint x="1100" y="120" />
+        <di:waypoint x="1140" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_7" bpmnElement="Flow_7">
+        <di:waypoint x="1320" y="120" />
+        <di:waypoint x="1360" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

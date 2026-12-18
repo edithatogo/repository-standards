@@ -1,0 +1,134 @@
+{
+  "ordered_intervening_commits": [
+    "5fd6efc1953ad18ff01a29e3da7597387253f114",
+    "4a47b307107d5e741ddb05779fdc692ad7945578",
+    "18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+    "3aaca7fba3687ec9c766ed1a6f151a83bb863412",
+    "c480110c776ae93143d2f98fdd6863eba8daf9d3",
+    "74f2babba6b6baad94afa2537c5b37a49fb73437",
+    "592903c99291b5efe08f4134517914f4ee1a262e",
+    "6e2d5e55f7b1af8d6a0e7ccc34202661573dac58",
+    "b91e8d4c51f59eb6813e35b65e6fcdd58904f8ef",
+    "e136074e394efcafa7c5f5559a4fe7bd67db0505",
+    "b56ac69789cea7450367ccb0e7eda395f14776ee",
+    "3b2932c66488feb2b5e0380587be0adbefa740f1",
+    "367ee2f8c055eaa293ab6a37320aa5b5ba4dca87",
+    "5c4881b2cb146ec3e55e9a90fbc3116407da96f5",
+    "e449b7e27a6090801b87175804180d918fab7e52",
+    "aeb8abbb203f0de52371dce579054106179a47ac",
+    "a5e25796939e43b81141f5cd0b55400377421a58",
+    "e10b81c2ef1152cd25f48adcd683c4df18b1824c",
+    "ace139de05a8520eb98e7fcb0bf0db4952a67437",
+    "c5d242d0be40fe5db23c98a2b621cf66e71e58ba",
+    "b4f26f6bd216a455ac8b5f69a422c9c4d210e720",
+    "bcd1a6e117c7b6c23474dd389e4d063da6ab116c",
+    "598730dbe4b3e3053f5538f74824a147f3e18b72",
+    "10e59936e132f28597cb7d2f10efa27629dc4837",
+    "e195af3b0f46db74e797c5bf2e177b7882085186",
+    "ff8d5b2151e77b16a46ad2db3a36d72623586f80",
+    "1c6689640bd6c2af1f2adf4b24e7b05a9ab613a3",
+    "497b9ae9df91af95787f4b18db7199f31f59d7f8",
+    "8177a5860ada781cff5410deada5430da1c8bc81",
+    "147344fe27377c0eea5847cd7bea77e54e1e882f",
+    "fc64db9e46942dbe64e3f2b596e18047e94506ae",
+    "52a093de92ac1f5a5d59a2f55c16da946a81556d",
+    "bef6721531ae014e583ca420b2e27e66475fe5d5",
+    "ed8070a3d95364b00d197471378febc46ff1ec87"
+  ],
+  "records": [
+    {
+      "n": 122,
+      "kind": "pr",
+      "link": "https://github.com/edithatogo/repository-standards/pull/122",
+      "created": "2026-11-10T07:12:00Z",
+      "updated": "2026-11-10T07:21:10Z"
+    },
+    {
+      "n": 122,
+      "kind": "discussion",
+      "link": "https://github.com/edithatogo/repository-standards/pull/122#issuecomment-6761382153",
+      "created": "2026-11-10T07:12:08Z",
+      "updated": "2026-11-10T07:12:08Z"
+    },
+    {
+      "n": 122,
+      "kind": "discussion",
+      "link": "https://github.com/edithatogo/repository-standards/pull/122#issuecomment-6761382738",
+      "created": "2026-11-10T07:12:10Z",
+      "updated": "2026-11-10T07:12:10Z"
+    },
+    {
+      "n": 122,
+      "kind": "review",
+      "link": "https://github.com/edithatogo/repository-standards/pull/122#pullrequestreview-5838041846",
+      "created": "2026-11-10T07:12:48Z",
+      "updated": null
+    },
+    {
+      "n": 122,
+      "kind": "inline",
+      "link": "https://github.com/edithatogo/repository-standards/pull/122#discussion_r4522080799",
+      "created": "2026-11-10T07:12:47Z",
+      "updated": "2026-11-10T07:12:49Z"
+    },
+    {
+      "n": 122,
+      "kind": "inline",
+      "link": "https://github.com/edithatogo/repository-standards/pull/122#discussion_r4522080848",
+      "created": "2026-11-10T07:12:48Z",
+      "updated": "2026-11-10T07:12:49Z"
+    },
+    {
+      "n": 125,
+      "kind": "pr",
+      "link": "https://github.com/edithatogo/repository-standards/pull/125",
+      "created": "2026-11-10T09:43:21Z",
+      "updated": "2026-11-10T09:47:49Z"
+    },
+    {
+      "n": 125,
+      "kind": "discussion",
+      "link": "https://github.com/edithatogo/repository-standards/pull/125#issuecomment-6764103340",
+      "created": "2026-11-10T09:43:30Z",
+      "updated": "2026-11-10T09:43:30Z"
+    },
+    {
+      "n": 125,
+      "kind": "discussion",
+      "link": "https://github.com/edithatogo/repository-standards/pull/125#issuecomment-6764104133",
+      "created": "2026-11-10T09:43:32Z",
+      "updated": "2026-11-10T09:43:32Z"
+    },
+    {
+      "n": 150,
+      "kind": "pr",
+      "link": "https://github.com/edithatogo/repository-standards/pull/150",
+      "created": "2026-11-16T13:38:03Z",
+      "updated": "2026-11-16T13:59:06Z"
+    },
+    {
+      "n": 150,
+      "kind": "discussion",
+      "link": "https://github.com/edithatogo/repository-standards/pull/150#issuecomment-6918469173",
+      "created": "2026-11-16T13:57:28Z",
+      "updated": "2026-11-16T13:59:06Z"
+    }
+  ],
+  "same_repository_inbound_references": {
+    "122": [
+      "123",
+      "124",
+      "229",
+      "479"
+    ],
+    "125": [
+      "401",
+      "402",
+      "405"
+    ],
+    "150": [
+      "477"
+    ]
+  },
+  "scope": "Public PR records and targeted text searches of linked discussions. Unobserved references are unknown. Git identities compare one component, not whole releases or behaviour."
+}

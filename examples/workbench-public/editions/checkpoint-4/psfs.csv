@@ -1,0 +1,18 @@
+evidence_group,record,role,timing,reason,source
+BRAVO,NCT04996264,Later trial,Day 7,95 enrolled. Registry PSFS outcome includes 40 and 41 across two arms at day 7. No day-14 number assessed verified.,https://clinicaltrials.gov/study/NCT04996264?tab=results
+BRAVO,PMID 39442939,Primary report,Changes to days 3 and 7,Same trial. A separate recovery outcome at day 14 uses another scale.,https://pubmed.ncbi.nlm.nih.gov/39442939/
+BRAVO,10.64898/2026.06.22.26356259 v1,Secondary analysis and strongest measurement lead,Days 1 and 7 and 14,PSFS methods describe day-14 collection. Tables 1 to 5 and Figure 4 do not establish a standalone score and number assessed 14 days after the bite. Site and investigator overlap. No India-only estimate verified.,https://www.medrxiv.org/content/10.64898/2026.06.22.26356259v1.full
+ANYSNAKES,ISRCTN13332106,Recruiting in Ghana and Togo,Days 14 and 42 after randomisation,Promising separate geography. Protocol only. No comparable posted result verified. See PDF page 6 item 3.,https://www.isrctn.com/pdf/ISRCTN13332106#page=6
+TOCSIN,NCT07500233,Not yet recruiting,Days 14 and 42 after randomisation,Planned secondary outcome. Time origin differs. No result verified.,https://clinicaltrials.gov/study/NCT07500233
+Ethiopia,NCT07659002,Recruiting,42-day timeframe,Other outcomes use 14 days. No separate day-14 PSFS result verified.,https://clinicaltrials.gov/study/NCT07659002
+US trial,NCT05717062,Separate trial,PSFS days 3 and 7 in registry,Registry includes Duke. Does not establish comparable day-14 PSFS.,https://clinicaltrials.gov/study/NCT05717062
+US trial,PMID 42766697,Trial report,Day 3 PSFS,Day-14 analysis concerns severity. No standalone day-14 PSFS verified.,https://pubmed.ncbi.nlm.nih.gov/42766697/
+Arizona,PMID 40574792,Retrospective study,Day 14,Composite recovery endpoint. Its discussion of PSFS cites prior work.,https://pubmed.ncbi.nlm.nih.gov/40574792/
+Puducherry,PMID 39255785,Existing non-US comparison,Discharge and three months,PSFS measured at different times in a group with residual swelling.,https://pubmed.ncbi.nlm.nih.gov/39255785/
+US disability study,PMID 26795406,Prospective study,To resolution,Uses modified DASH and LEFS instead of the target measure.,https://pubmed.ncbi.nlm.nih.gov/26795406/
+VIPER,PMID 33790901,Previously held,Day 14 in schedule,28 enrolled and 24 in a 28-day curve summary. Neither count is a verified day-14 denominator.,https://pubmed.ncbi.nlm.nih.gov/33790901/
+VIPER,NCT03170297,Potential registration only,Day 14 after discharge,15 registered. Unresolved link to paper with 28 enrolled. No automatic merge.,https://clinicaltrials.gov/study/NCT03170297
+Development,NCT01864200,Reference US trial,Day 14 after bite,Existing US source. Exclude from independent test.,https://clinicaltrials.gov/study/NCT01864200
+Development,PMID 28601268,Reference trial report,Day 14 after bite,Defines the timing and PSFS outcome to match.,https://pubmed.ncbi.nlm.nih.gov/28601268/
+Development,NCT01651299,Reference observational study,Includes day 14,Already represented in the pooled measurement analysis.,https://clinicaltrials.gov/study/NCT01651299
+Development,PMID 30835744,Measurement study,Pooled prior cohorts,Connects the earlier US observation and trial. Do not split by publication.,https://pubmed.ncbi.nlm.nih.gov/30835744/

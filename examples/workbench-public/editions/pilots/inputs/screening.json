@@ -1,0 +1,9 @@
+{
+  "start_exclusive": "2026-12-16T20:15:00Z",
+  "stop_inclusive": "2026-12-16T20:18:33Z",
+  "source": "First 30 GitHub PRs ordered by created descending in each public repository, oldest inspected predates start. Only number, main target indicator and opening time read out. No outcome labels. No schedule.",
+  "new_main_requests": {
+    "repository-standards": [],
+    "rare-venomics": []
+  }
+}

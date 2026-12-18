@@ -1,0 +1,7 @@
+repo,days,observations,with_reference,same_path,added_lines_evaluable,later_line_edit,with_both,edited_without_reference
+repository-standards,30,53,28,37,50,17,13,4
+repository-standards,90,13,0,8,13,2,0,2
+click,30,10,2,6,10,6,2,4
+click,90,10,2,9,10,9,2,7
+jq,30,10,0,9,10,2,0,2
+jq,90,10,0,9,10,2,0,2

@@ -1,0 +1,1 @@
+{"steps":[{"id":"PR","label":"Public change history"},{"id":"DIFF","label":"Compare line history"},{"id":"CLINICAL","label":"Public study reports"},{"id":"LINK","label":"Check source families"},{"id":"REVIEW","label":"Record uncertain cases"}],"edges":[{"from":"PR","to":"DIFF"},{"from":"CLINICAL","to":"LINK"},{"from":"DIFF","to":"REVIEW"},{"from":"LINK","to":"REVIEW"}]}

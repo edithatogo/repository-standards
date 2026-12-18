@@ -1,0 +1,12 @@
+repository,later_pr,original_pr_and_code,observed_scope,causal_attribution,commit_url,later_url
+repository-standards,125,122 A,adaptation or integration,unknown,https://github.com/edithatogo/repository-standards/commit/18b2eea874134cb1b60b4b4badf6b0def2795a7f,https://github.com/edithatogo/repository-standards/pull/125
+repository-standards,128,127 O,editorial or incidental,unknown,https://github.com/edithatogo/repository-standards/commit/74f2babba6b6baad94afa2537c5b37a49fb73437,https://github.com/edithatogo/repository-standards/pull/128
+repository-standards,132,116 A / 125 A,adaptation or integration,unknown,https://github.com/edithatogo/repository-standards/commit/aeb8abbb203f0de52371dce579054106179a47ac,https://github.com/edithatogo/repository-standards/pull/132
+repository-standards,148,122 A / 123 A / 134 A,adaptation or integration,unknown,https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87,https://github.com/edithatogo/repository-standards/pull/148
+repository-standards,150,122 R / 125 A,mixed including correction,unknown,https://github.com/edithatogo/repository-standards/commit/dd3a6d89a89a59fd1fcb231382a0dddbb868d363,https://github.com/edithatogo/repository-standards/pull/150
+repository-standards,175,150 A,adaptation or integration,unknown,https://github.com/edithatogo/repository-standards/commit/0be4668d17ac3b6d902d4354bd01f420c7c29272,https://github.com/edithatogo/repository-standards/pull/175
+repository-standards,226,87 O,editorial or incidental,unknown,https://github.com/edithatogo/repository-standards/commit/646da36b54d0520cc30d6ea3f0d899972f6e7e74,https://github.com/edithatogo/repository-standards/pull/226
+repository-standards,432,150 A,adaptation or integration,unknown,https://github.com/edithatogo/repository-standards/commit/fa9b15ccae117b03b8c82de28db6838442d5ac15,https://github.com/edithatogo/repository-standards/pull/432
+click,2825,2796 O,editorial or incidental,unknown,https://github.com/pallets/click/commit/82089af2e66f5150edd1355f390f7b5e4028aeff,https://github.com/pallets/click/pull/2825
+click,2873,2840 A / 2884 A,adaptation or integration,unknown,https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543,https://github.com/pallets/click/pull/2873
+click,2956,2873 O,editorial or incidental,unknown,https://github.com/pallets/click/commit/565f36d5bc4a15d304337b749e113fb4477b1843,https://github.com/pallets/click/pull/2956

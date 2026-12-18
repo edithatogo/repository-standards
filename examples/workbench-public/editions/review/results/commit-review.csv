@@ -1,0 +1,55 @@
+repo,later_id,source,affected_index_prs,horizons,screening_reading
+repository-standards,36,https://github.com/edithatogo/repository-standards/commit/9dc83420e4e374c73cf7c8bcfa3a3f5e7a178672,35,30 90,same_scope_correction
+repository-standards,37,https://github.com/edithatogo/repository-standards/commit/974af304a2b1e953043231faabbb6cd400057752,35,30 90,dependency_or_runtime
+repository-standards,38,https://github.com/edithatogo/repository-standards/commit/3be67b1ca44eb3138bf3edff3a8fbb3b59013a02,35,30 90,same_scope_correction
+repository-standards,116,https://github.com/edithatogo/repository-standards/commit/1bc9f5e39cfb07297913c467366c3f96c09d0453,26,90,new_or_extended_scope
+repository-standards,117,https://github.com/edithatogo/repository-standards/commit/7874f05132447c77f681fbca7ad5394066564aaf,116,30,status_or_evidence
+repository-standards,120,https://github.com/edithatogo/repository-standards/commit/899c2e9af42588373ed7820810050f47e48ca8a2,116,30,new_or_extended_scope
+repository-standards,123,https://github.com/edithatogo/repository-standards/commit/5fd6efc1953ad18ff01a29e3da7597387253f114,122,30,new_or_extended_scope
+repository-standards,124,https://github.com/edithatogo/repository-standards/commit/4a47b307107d5e741ddb05779fdc692ad7945578,122 123,30,status_or_evidence
+repository-standards,125,https://github.com/edithatogo/repository-standards/commit/18b2eea874134cb1b60b4b4badf6b0def2795a7f,122,30,unclear
+repository-standards,128,https://github.com/edithatogo/repository-standards/commit/74f2babba6b6baad94afa2537c5b37a49fb73437,127,30,unclear
+repository-standards,133,https://github.com/edithatogo/repository-standards/commit/e449b7e27a6090801b87175804180d918fab7e52,127 128,30,status_or_evidence
+repository-standards,132,https://github.com/edithatogo/repository-standards/commit/aeb8abbb203f0de52371dce579054106179a47ac,116 125,30,unclear
+repository-standards,134,https://github.com/edithatogo/repository-standards/commit/a5e25796939e43b81141f5cd0b55400377421a58,122,30,dependency_or_runtime
+repository-standards,139,https://github.com/edithatogo/repository-standards/commit/10e59936e132f28597cb7d2f10efa27629dc4837,127 128 133,30,status_or_evidence
+repository-standards,144,https://github.com/edithatogo/repository-standards/commit/1c6689640bd6c2af1f2adf4b24e7b05a9ab613a3,138,30,new_or_extended_scope
+repository-standards,146,https://github.com/edithatogo/repository-standards/commit/bef6721531ae014e583ca420b2e27e66475fe5d5,142,30,status_or_evidence
+repository-standards,148,https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87,122 123 134,30,unclear
+repository-standards,150,https://github.com/edithatogo/repository-standards/commit/dd3a6d89a89a59fd1fcb231382a0dddbb868d363,122 125,30,unclear
+repository-standards,168,https://github.com/edithatogo/repository-standards/commit/5b6741ac12f3720834ff8605eeb603fc15f7e683,144,30,new_or_extended_scope
+repository-standards,175,https://github.com/edithatogo/repository-standards/commit/0be4668d17ac3b6d902d4354bd01f420c7c29272,150,30,unclear
+repository-standards,199,https://github.com/edithatogo/repository-standards/commit/af84c5a0e32fae5632b162fa21d482e837c6ca23,127,30,status_or_evidence
+repository-standards,200,https://github.com/edithatogo/repository-standards/commit/e2c96c2da46e7f0804a50711f82ff1b9889ad053,127,30,status_or_evidence
+repository-standards,202,https://github.com/edithatogo/repository-standards/commit/b99a2cdc74a0159e95b379563db99e2cae9e3f5a,127,30,status_or_evidence
+repository-standards,226,https://github.com/edithatogo/repository-standards/commit/646da36b54d0520cc30d6ea3f0d899972f6e7e74,87,30,unclear
+repository-standards,230,https://github.com/edithatogo/repository-standards/commit/c37032841ad1a1ccc91b501ded6ca84e272492ab,144,30,dependency_or_runtime
+repository-standards,111,https://github.com/edithatogo/repository-standards/commit/2fe390d30e684393f1ffa5982786c9a9365c8542,128,30,maintenance_or_cleanup
+repository-standards,91,https://github.com/edithatogo/repository-standards/commit/c187530f870332887588e708a2ba846d3921337c,128,30,maintenance_or_cleanup
+repository-standards,89,https://github.com/edithatogo/repository-standards/commit/5b4fa244b05d360c569dcef9ade8166937ee94d7,128,30,maintenance_or_cleanup
+repository-standards,126,https://github.com/edithatogo/repository-standards/commit/6ddecb17fe1d1287e3bb48a23fac864228ba9214,122,30,new_or_extended_scope
+repository-standards,231,https://github.com/edithatogo/repository-standards/commit/e3ff1926406d798fab044017b216db9d362f7d89,122 134 138,30,dependency_or_runtime
+repository-standards,224,https://github.com/edithatogo/repository-standards/commit/66f72c18a1b9f6f064ef0bfa812af8d8fbc9bbdf,127,30,status_or_evidence
+repository-standards,247,https://github.com/edithatogo/repository-standards/commit/cadb01d0743b28f30b3ed19d98e31fd3ffbd217b,121 127 133 139 144,30,status_or_evidence
+repository-standards,327,https://github.com/edithatogo/repository-standards/commit/a40eb77d1ba2a36f4751471b22c25cbba469c16f,122,30,dependency_or_runtime
+repository-standards,356,https://github.com/edithatogo/repository-standards/commit/c7b12a8ffbbba167188d543daf16968656f4c4ed,127,30,status_or_evidence
+repository-standards,360,https://github.com/edithatogo/repository-standards/commit/361fb3adac4ca59bcae0f2117cd625e30d3d6186,139,30,status_or_evidence
+repository-standards,411,https://github.com/edithatogo/repository-standards/commit/42b4ca47f8d8517c978ff1c6cfa823dccb50dbac,138,30,new_or_extended_scope
+repository-standards,432,https://github.com/edithatogo/repository-standards/commit/fa9b15ccae117b03b8c82de28db6838442d5ac15,150,30,unclear
+repository-standards,437,https://github.com/edithatogo/repository-standards/commit/c8ca38b069c7388303863fdc2d80080303dca2f9,138 144 148,30,new_or_extended_scope
+click,2825,https://github.com/pallets/click/commit/82089af2e66f5150edd1355f390f7b5e4028aeff,2796,30 90,unclear
+click,8fcf9b0,https://github.com/pallets/click/commit/8fcf9b0c5bbfcc9231298d76cde29ae8b0fc50d0,2796,30 90,editorial_or_spacing
+click,2884,https://github.com/pallets/click/commit/f84395c517c3c3c9e793f7988fd3f954da293ec6,2840,30 90,editorial_or_spacing
+click,2848,https://github.com/pallets/click/commit/ab21233fc8f9e29d4194956d643af8bc180c7153,2796 2825 2838,30 90,documentation_restructure
+click,2873,https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543,2840 2884,30 90,unclear
+click,f14b750,https://github.com/pallets/click/commit/f14b75063fb36b9208b13a920326926363616b39,2857 2873 2884,30 90,dependency_or_runtime
+click,041aa81,https://github.com/pallets/click/commit/041aa81bf11f2dfeb74a3bc01c4bef4d60508da8,2873 2893,30 90,release_bookkeeping
+click,e3abce6,https://github.com/pallets/click/commit/e3abce688d2ee999196a459442a8a0f2a3725ddf,2873,30 90,release_bookkeeping
+click,2e1c742,https://github.com/pallets/click/commit/2e1c74264b8f8966b31a3d713358f753d6ea1b13,2857 2884 2893,30 90,dependency_or_runtime
+click,937c68d,https://github.com/pallets/click/commit/937c68dd15130c4ca85011cb72fdb0a7d18fc77e,2848,90,documentation_restructure
+click,2aecb2d,https://github.com/pallets/click/commit/2aecb2d71084ef724b7ee61d7dae1b46540b288c,2838 2848,90,documentation_restructure
+click,a6cc378,https://github.com/pallets/click/commit/a6cc378f26f81a76f8aee82bc35c1416dd33040f,2838,90,documentation_restructure
+click,c1a8939,https://github.com/pallets/click/commit/c1a8939757b2415e71c25a79426631c38b9a8613,2873,90,documentation_restructure
+click,565f36d,https://github.com/pallets/click/commit/565f36d5bc4a15d304337b749e113fb4477b1843,2873,90,unclear
+jq,fa6a2ff,https://github.com/jqlang/jq/commit/fa6a2ff6888f27648c703688f1a973588406d92a,3243,30 90,maintenance_or_cleanup
+jq,8ba03f7,https://github.com/jqlang/jq/commit/8ba03f788f28cadeab7de7111d13add88b400d0b,3241,30 90,maintenance_or_cleanup

@@ -1,0 +1,15 @@
+flowchart LR
+    Start([Start])
+    PR["Public change history"]
+    CLINICAL["Public study reports"]
+    DIFF["Compare line history"]
+    LINK["Check source families"]
+    REVIEW["Record uncertain cases"]
+    Finish([Finish])
+    Start --> PR
+    Start --> CLINICAL
+    PR --> DIFF
+    CLINICAL --> LINK
+    DIFF --> REVIEW
+    LINK --> REVIEW
+    REVIEW --> Finish

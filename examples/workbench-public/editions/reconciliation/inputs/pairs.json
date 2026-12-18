@@ -1,0 +1,460 @@
+[
+  {
+    "id": "01",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 122,
+      "merged_at": "2026-11-10T07:21:08Z",
+      "merge_commit_sha": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/122"
+    },
+    "follow": {
+      "number": 125,
+      "merged_at": "2026-11-10T09:47:47Z",
+      "merge_commit_sha": "18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/125"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+    "utc": "1794304066",
+    "line_counts": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "02",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 127,
+      "merged_at": "2026-11-12T21:41:30Z",
+      "merge_commit_sha": "c480110c776ae93143d2f98fdd6863eba8daf9d3",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/127"
+    },
+    "follow": {
+      "number": 128,
+      "merged_at": "2026-11-12T22:53:25Z",
+      "merge_commit_sha": "74f2babba6b6baad94afa2537c5b37a49fb73437",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/128"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/74f2babba6b6baad94afa2537c5b37a49fb73437",
+    "utc": "1794524005",
+    "line_counts": [
+      1,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "03",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 116,
+      "merged_at": "2026-10-28T16:50:15Z",
+      "merge_commit_sha": "1bc9f5e39cfb07297913c467366c3f96c09d0453",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/116"
+    },
+    "follow": {
+      "number": 132,
+      "merged_at": "2026-11-14T00:46:54Z",
+      "merge_commit_sha": "aeb8abbb203f0de52371dce579054106179a47ac",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/132"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/aeb8abbb203f0de52371dce579054106179a47ac",
+    "utc": "1794617214",
+    "line_counts": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "04",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 125,
+      "merged_at": "2026-11-10T09:47:47Z",
+      "merge_commit_sha": "18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/125"
+    },
+    "follow": {
+      "number": 132,
+      "merged_at": "2026-11-14T00:46:54Z",
+      "merge_commit_sha": "aeb8abbb203f0de52371dce579054106179a47ac",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/132"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/aeb8abbb203f0de52371dce579054106179a47ac",
+    "utc": "1794617214",
+    "line_counts": [
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "05",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 122,
+      "merged_at": "2026-11-10T07:21:08Z",
+      "merge_commit_sha": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/122"
+    },
+    "follow": {
+      "number": 148,
+      "merged_at": "2026-11-15T07:54:58Z",
+      "merge_commit_sha": "ed8070a3d95364b00d197471378febc46ff1ec87",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/148"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87",
+    "utc": "1794729297",
+    "line_counts": [
+      4
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "06",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 123,
+      "merged_at": "2026-11-10T08:05:56Z",
+      "merge_commit_sha": "5fd6efc1953ad18ff01a29e3da7597387253f114",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/123"
+    },
+    "follow": {
+      "number": 148,
+      "merged_at": "2026-11-15T07:54:58Z",
+      "merge_commit_sha": "ed8070a3d95364b00d197471378febc46ff1ec87",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/148"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87",
+    "utc": "1794729297",
+    "line_counts": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "07",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 134,
+      "merged_at": "2026-11-14T00:59:29Z",
+      "merge_commit_sha": "a5e25796939e43b81141f5cd0b55400377421a58",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/134"
+    },
+    "follow": {
+      "number": 148,
+      "merged_at": "2026-11-15T07:54:58Z",
+      "merge_commit_sha": "ed8070a3d95364b00d197471378febc46ff1ec87",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/148"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87",
+    "utc": "1794729297",
+    "line_counts": [
+      1,
+      1,
+      4,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      2,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "08",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 122,
+      "merged_at": "2026-11-10T07:21:08Z",
+      "merge_commit_sha": "985503bc8eae58e7d6ef36a6e5427d0077e0193c",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/122"
+    },
+    "follow": {
+      "number": 150,
+      "merged_at": "2026-11-16T13:57:33Z",
+      "merge_commit_sha": "dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/150"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+    "utc": "1794837453",
+    "line_counts": [
+      1,
+      1,
+      1,
+      1,
+      8,
+      1,
+      1,
+      1,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "09",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 125,
+      "merged_at": "2026-11-10T09:47:47Z",
+      "merge_commit_sha": "18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/125"
+    },
+    "follow": {
+      "number": 150,
+      "merged_at": "2026-11-16T13:57:33Z",
+      "merge_commit_sha": "dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/150"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+    "utc": "1794837453",
+    "line_counts": [
+      4,
+      1,
+      3,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "10",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 150,
+      "merged_at": "2026-11-16T13:57:33Z",
+      "merge_commit_sha": "dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/150"
+    },
+    "follow": {
+      "number": 175,
+      "merged_at": "2026-11-23T05:20:16Z",
+      "merge_commit_sha": "0be4668d17ac3b6d902d4354bd01f420c7c29272",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/175"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/0be4668d17ac3b6d902d4354bd01f420c7c29272",
+    "utc": "1795411215",
+    "line_counts": [
+      269,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "11",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 87,
+      "merged_at": "2026-11-14T00:01:10Z",
+      "merge_commit_sha": "3b2932c66488feb2b5e0380587be0adbefa740f1",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/87"
+    },
+    "follow": {
+      "number": 226,
+      "merged_at": "2026-11-29T12:09:31Z",
+      "merge_commit_sha": "646da36b54d0520cc30d6ea3f0d899972f6e7e74",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/226"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/646da36b54d0520cc30d6ea3f0d899972f6e7e74",
+    "utc": "1795954171",
+    "line_counts": [
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "12",
+    "repo": "repository-standards",
+    "pin": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "original": {
+      "number": 150,
+      "merged_at": "2026-11-16T13:57:33Z",
+      "merge_commit_sha": "dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/150"
+    },
+    "follow": {
+      "number": 432,
+      "merged_at": "2026-12-12T10:59:59Z",
+      "merge_commit_sha": "fa9b15ccae117b03b8c82de28db6838442d5ac15",
+      "html_url": "https://github.com/edithatogo/repository-standards/pull/432"
+    },
+    "commit": "https://github.com/edithatogo/repository-standards/commit/fa9b15ccae117b03b8c82de28db6838442d5ac15",
+    "utc": "1797073199",
+    "line_counts": [
+      2,
+      1
+    ],
+    "eligible": [
+      30
+    ]
+  },
+  {
+    "id": "13",
+    "repo": "click",
+    "pin": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "original": {
+      "number": 2796,
+      "merged_at": "2025-01-12T14:59:58Z",
+      "merge_commit_sha": "4ece17a107d7b2e8bc3bd14356c2b53038fe41cf",
+      "html_url": "https://github.com/pallets/click/pull/2796"
+    },
+    "follow": {
+      "number": 2825,
+      "merged_at": "2025-01-12T15:17:33Z",
+      "merge_commit_sha": "82089af2e66f5150edd1355f390f7b5e4028aeff",
+      "html_url": "https://github.com/pallets/click/pull/2825"
+    },
+    "commit": "https://github.com/pallets/click/commit/82089af2e66f5150edd1355f390f7b5e4028aeff",
+    "utc": "1736695053",
+    "line_counts": [
+      5,
+      2,
+      5,
+      1
+    ],
+    "eligible": [
+      30,
+      90
+    ]
+  },
+  {
+    "id": "14",
+    "repo": "click",
+    "pin": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "original": {
+      "number": 2840,
+      "merged_at": "2025-03-18T17:59:13Z",
+      "merge_commit_sha": "c9f7d9d8a02f0cf9b24db6210b083e687a5cf020",
+      "html_url": "https://github.com/pallets/click/pull/2840"
+    },
+    "follow": {
+      "number": 2873,
+      "merged_at": "2025-04-24T18:14:11Z",
+      "merge_commit_sha": "b7c0ab471c339488766d9413349947b2a7b21543",
+      "html_url": "https://github.com/pallets/click/pull/2873"
+    },
+    "commit": "https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543",
+    "utc": "1745518450",
+    "line_counts": [
+      2,
+      2
+    ],
+    "eligible": [
+      30,
+      90
+    ]
+  },
+  {
+    "id": "15",
+    "repo": "click",
+    "pin": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "original": {
+      "number": 2884,
+      "merged_at": "2025-04-12T08:09:45Z",
+      "merge_commit_sha": "f84395c517c3c3c9e793f7988fd3f954da293ec6",
+      "html_url": "https://github.com/pallets/click/pull/2884"
+    },
+    "follow": {
+      "number": 2873,
+      "merged_at": "2025-04-24T18:14:11Z",
+      "merge_commit_sha": "b7c0ab471c339488766d9413349947b2a7b21543",
+      "html_url": "https://github.com/pallets/click/pull/2873"
+    },
+    "commit": "https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543",
+    "utc": "1745518450",
+    "line_counts": [
+      1
+    ],
+    "eligible": [
+      30,
+      90
+    ]
+  },
+  {
+    "id": "16",
+    "repo": "click",
+    "pin": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+    "original": {
+      "number": 2873,
+      "merged_at": "2025-04-24T18:14:11Z",
+      "merge_commit_sha": "b7c0ab471c339488766d9413349947b2a7b21543",
+      "html_url": "https://github.com/pallets/click/pull/2873"
+    },
+    "follow": {
+      "number": 2956,
+      "merged_at": "2025-07-01T14:46:39Z",
+      "merge_commit_sha": "565f36d5bc4a15d304337b749e113fb4477b1843",
+      "html_url": "https://github.com/pallets/click/pull/2956"
+    },
+    "commit": "https://github.com/pallets/click/commit/565f36d5bc4a15d304337b749e113fb4477b1843",
+    "utc": "1751381198",
+    "line_counts": [
+      1
+    ],
+    "eligible": [
+      30,
+      90
+    ]
+  }
+]

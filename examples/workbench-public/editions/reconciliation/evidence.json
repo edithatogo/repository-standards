@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "experiment_id": "public-maintenance-and-psfs-review",
+  "record_mode": "retrospective",
+  "definition": {
+    "repository": "edithatogo/repository-standards",
+    "source_revision": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "protocol": {
+      "role": "protocol.json",
+      "locator": "inputs/protocol.json",
+      "revision": "review-3.0",
+      "sha256": "75fe170d756fab49ddea0957af6378071f85007b9fa16a90bfd44989ee9a517d",
+      "retention": "retained"
+    },
+    "environment": {
+      "role": "environment.json",
+      "locator": "inputs/environment.json",
+      "revision": "review-3.0",
+      "sha256": "17362e9a1c32c98e2b907225d7e2e04bbf5272353f8bf29bfb322da11bfd9be6",
+      "retention": "retained"
+    },
+    "pipeline": {
+      "role": "replay.py",
+      "locator": "replay.py",
+      "revision": "review-3.0",
+      "sha256": "812bfe944e1a99f6c3a31903da0f5b88609bb53f7234949a1b977f9e29647fa8",
+      "retention": "retained"
+    },
+    "parameters": {
+      "role": "parameters.json",
+      "locator": "inputs/parameters.json",
+      "revision": "review-3.0",
+      "sha256": "7ff11accb6a89de3ee1ff0d9612bc2bf7effe90e7db2cdda5a0f432a63222ffa",
+      "retention": "retained"
+    },
+    "inputs": [
+      {
+        "role": "clinical.json",
+        "locator": "inputs/clinical.json",
+        "revision": "review-3.0",
+        "sha256": "7cef696dfe5ba06f5e4a66119da8a3c7e159e3b25ced2b782306bdf0e0f592cd",
+        "retention": "retained"
+      },
+      {
+        "role": "pairs.json",
+        "locator": "inputs/pairs.json",
+        "revision": "review-3.0",
+        "sha256": "7805198fdca84172547dccf6125dd273982dd49e546581b8207d4a805d90b7d5",
+        "retention": "retained"
+      },
+      {
+        "role": "pipeline.json",
+        "locator": "inputs/pipeline.json",
+        "revision": "review-3.0",
+        "sha256": "267330d09ffe19bb5371bf89cc2168ff6a037feeec23976d82fb2886302d44ef",
+        "retention": "retained"
+      },
+      {
+        "role": "pubmed.json",
+        "locator": "inputs/pubmed.json",
+        "revision": "review-3.0",
+        "sha256": "dd0081ed0be099ba2a7c8b808931688eaf6f0b17511f7e6336c02e6eabb7de3f",
+        "retention": "retained"
+      },
+      {
+        "role": "readings.json",
+        "locator": "inputs/readings.json",
+        "revision": "review-3.0",
+        "sha256": "f8ce1e6db35faa731e66b921ec405704034ea2b13063d1f5e7a145487869bc92",
+        "retention": "retained"
+      },
+      {
+        "role": "stable.json",
+        "locator": "inputs/stable.json",
+        "revision": "review-3.0",
+        "sha256": "ee5c8b3378533cda42413e480696ada8ec9eae336edc20b51027b57689215eaa",
+        "retention": "retained"
+      },
+      {
+        "role": "trials.json",
+        "locator": "inputs/trials.json",
+        "revision": "review-3.0",
+        "sha256": "0c8140af7f10ba325b08dccbfce158e1ad4e537aa3c86d04245cb112f39ee6ee",
+        "retention": "retained"
+      },
+      {
+        "role": "windows.json",
+        "locator": "inputs/windows.json",
+        "revision": "review-3.0",
+        "sha256": "bc76946ed993da921ef47abd05e4b304a29a61fb18de2064a68d675bac215d7e",
+        "retention": "retained"
+      },
+      {
+        "role": "test-review.py",
+        "locator": "test_review.py",
+        "revision": "review-3.0",
+        "sha256": "f2d9b96f1904af2b5d6e081ae338fa8e4304ca8cd0c141a2a5c38567d52f01ae",
+        "retention": "retained"
+      }
+    ]
+  },
+  "run_id": "sha256:724041099c2c5bb945f003a230809c86b3332096b0ea9f73e724f52533025dde",
+  "attempt": {
+    "id": "public-review-03",
+    "observed_at": "2026-12-16T21:26:36Z",
+    "execution_status": "passed",
+    "scientific_status": "not_assessed",
+    "publication_status": "not_published",
+    "evidence": [
+      {
+        "role": "research-evidence.py",
+        "locator": "scripts/research_evidence.py",
+        "revision": "review-3.0",
+        "sha256": "2a086f3c33eb236a1fdcc402aa6b51d3fc0eccabd106b3edcbb8ea34ccf409cb",
+        "retention": "retained"
+      },
+      {
+        "role": "research-evidence-run.schema.json",
+        "locator": "schemas/research-evidence-run.schema.json",
+        "revision": "review-3.0",
+        "sha256": "f731085fe2c57238276938f5ff61f25b0d0ed732d589683deb21f56dc507085e",
+        "retention": "retained"
+      },
+      {
+        "role": "verify.py",
+        "locator": "verify.py",
+        "revision": "review-3.0",
+        "sha256": "df02e28d745a1eb85be38cc9755f1d973f8a8a97fb32295dfb9a8f4ce3a9d0a4",
+        "retention": "retained"
+      },
+      {
+        "role": "tests.txt",
+        "locator": "tests.txt",
+        "revision": "review-3.0",
+        "sha256": "ea8f9df873ab1461e88f907824fd5effcaf2cd452765d4546d34352bd8a8c130",
+        "retention": "retained"
+      }
+    ],
+    "outputs": [
+      {
+        "role": "clinical.csv",
+        "locator": "results/clinical.csv",
+        "revision": "review-3.0",
+        "sha256": "a70617f00c953240336fe6db44c8e77e2c871569022ad909ea2efb721ec033fc",
+        "retention": "retained"
+      },
+      {
+        "role": "commits.csv",
+        "locator": "results/commits.csv",
+        "revision": "review-3.0",
+        "sha256": "6fad9897bafd7c2c81e960ad0363c5ceb5141690dd678f344367e4c118acde82",
+        "retention": "retained"
+      },
+      {
+        "role": "pairs.csv",
+        "locator": "results/pairs.csv",
+        "revision": "review-3.0",
+        "sha256": "e5c8785b61f363f663e1d0600e61a9663528bf52d62cd3e518ac2c93052e2c50",
+        "retention": "retained"
+      },
+      {
+        "role": "registries.csv",
+        "locator": "results/registries.csv",
+        "revision": "review-3.0",
+        "sha256": "b97f06af7ef2a6fdb6a5de11cbe49dbfba02ff40d55ae4696b5655895c51e6de",
+        "retention": "retained"
+      },
+      {
+        "role": "index.html",
+        "locator": "index.html",
+        "revision": "review-3.0",
+        "sha256": "c20e7c413b01b14aa1bd95986f2f0c8b0e1d4061e063fb0da684bd10c5c461ab",
+        "retention": "retained"
+      },
+      {
+        "role": "README.md",
+        "locator": "README.md",
+        "revision": "review-3.0",
+        "sha256": "e9452ef06076f8ec20f981962da0b19b3070ad9c57031be585a95cadd938449a",
+        "retention": "retained"
+      }
+    ],
+    "limitations": [
+      "Retrospective review of selected public evidence with no independent human adjudication.",
+      "Observed maintenance scope does not establish causal defect attribution or defect rates.",
+      "The candidate registration is unconfirmed and a separate comparable day-14 PSFS result is unverified.",
+      "Portable evidence only. No deployment, publication, clinical use or scientific acceptance."
+    ]
+  },
+  "diagrams": {
+    "bpmn": {
+      "role": "pipeline.bpmn",
+      "locator": "diagrams/pipeline.bpmn",
+      "revision": "review-3.0",
+      "sha256": "1db24f63971c0c4c44afea9f57aacc25382fbd419a3e01feb69fdf83bf6ab733",
+      "retention": "retained"
+    },
+    "mermaid": {
+      "role": "pipeline.mmd",
+      "locator": "diagrams/pipeline.mmd",
+      "revision": "review-3.0",
+      "sha256": "d0d180b2bcd0cbbde40ff0404c54bc671b55b6fdb437cd0e903f69e3c7d33eec",
+      "retention": "retained"
+    },
+    "erd": {
+      "role": "lineage.mmd",
+      "locator": "diagrams/lineage.mmd",
+      "revision": "review-3.0",
+      "sha256": "908d5ef1dae2a8bc9b0bdcf5b5fa2fc1dddba2b5ef73cf22253fbb36888ab836",
+      "retention": "retained"
+    }
+  }
+}

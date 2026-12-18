@@ -1,0 +1,15 @@
+flowchart LR
+    Start([Start])
+    FREEZE["Freeze public inputs"]
+    PR["Measure elapsed time"]
+    LINK["Link reports to studies"]
+    AUDIT["Test group overlap"]
+    REVIEW["Prepare review queues"]
+    Finish([Finish])
+    Start --> FREEZE
+    FREEZE --> PR
+    FREEZE --> LINK
+    PR --> AUDIT
+    LINK --> AUDIT
+    AUDIT --> REVIEW
+    REVIEW --> Finish
