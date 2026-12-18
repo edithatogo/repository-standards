@@ -1126,6 +1126,12 @@ class Deliverable1ContractAndAdversarialTests(unittest.TestCase):
                 ),
             ),
             (
+                "payload_padded_context",
+                lambda p: p["github_ruleset_payload"]["rules"][3]["parameters"]["required_status_checks"][0].update(
+                    {"context": p["controls"]["required_status_checks"][0] + " "}
+                ),
+            ),
+            (
                 "digest_tampered",
                 lambda p: p.update({"policy_sha256": "f" * 64}),
             ),
@@ -1933,6 +1939,13 @@ class Deliverable5OfflineSimulationAndBatchPlannerTests(unittest.TestCase):
             if r.get("type") == "required_status_checks":
                 r["parameters"]["required_status_checks"] = [{"context": "python-ci"}]
 
+        padded_check_rs = deepcopy(valid_payload)
+        for rule in padded_check_rs["rules"]:
+            if rule["type"] == "required_status_checks":
+                for check in rule["parameters"]["required_status_checks"]:
+                    if check["context"] == "privacy-secrets":
+                        check["context"] += " "
+
         nonstrict_rs = deepcopy(valid_payload)
         for r in nonstrict_rs["rules"]:
             if r.get("type") == "required_status_checks":
@@ -1954,6 +1967,7 @@ class Deliverable5OfflineSimulationAndBatchPlannerTests(unittest.TestCase):
             ("missing_force_push", [no_force_push_rs], "force_push_attempt", "candidate_missing_force_push_protection"),
             ("missing_branch_deletion", [no_deletion_rs], "branch_deletion_attempt", "candidate_missing_branch_deletion_protection"),
             ("missing_required_check", [missing_check_rs], "skipped_required_check", "candidate_missing_required_check:privacy-secrets"),
+            ("padded_check", [padded_check_rs], "safe_pr_zero_approvals", "candidate_missing_required_check:privacy-secrets"),
             ("nonstrict_status_checks", [nonstrict_rs], "stale_branch_behind_base", "candidate_missing_strict_status_checks"),
             ("nonzero_approvals", [nonzero_approval_rs], "safe_pr_zero_approvals", "candidate_nonzero_or_invalid_human_approvals"),
             ("codeowners_required", [codeowners_rs], "safe_pr_zero_approvals", "candidate_codeowners_review_forbidden"),

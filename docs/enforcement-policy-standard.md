@@ -49,8 +49,10 @@ PYTHONPATH=scripts .venv/bin/python -m unittest -v \
 The [public fixture](../tests/fixtures/f02-github-checks.json) records completed
 GitHub Actions check names by conclusion, plus protection inputs for rendering.
 Refresh from `GET /repos/{owner}/{repo}/rules/branches/main` and the paginated
-`commits/{head_sha}/check-runs` response. Verify SHA, app ID 15368, status and
-completeness before grouping; preserve duplicates. Review the producing workflow,
+`commits/{head_sha}/check-runs?filter=all&per_page=100` response. Check the
+total and unique check-run IDs before filtering to app ID 15368. Verify the
+head SHA and completion before grouping. Preserve duplicate names, including
+reruns; the default `latest` filter can hide them. Review the producing workflow,
 not just its label. These are historical checks against a later protection
 snapshot, not live merge decisions. Other event fields are synthetic. The
 offline model does not authenticate app identity or authorize applying its

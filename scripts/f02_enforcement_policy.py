@@ -838,7 +838,10 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
     except PolicyValidationError:
         return False
     req_checks = controls.get("required_status_checks")
-    if not isinstance(req_checks, list) or any(not _valid_nonempty_str(item, 120) for item in req_checks):
+    try:
+        if req_checks != _normalize_check_list(req_checks):
+            return False
+    except EnforcementPolicyError:
         return False
 
     # Verify embedded GitHub ruleset payload matches solo-maintainer and fail-closed invariants.
@@ -874,6 +877,9 @@ def _validate_rendered_policy(policy: Any, *, schema_path: Path | None = None) -
             if not isinstance(params, dict):
                 return False
             try:
+                # Rendered controls and the embedded request must name the same checks.
+                if params.get("required_status_checks") != [{"context": ctx} for ctx in req_checks]:
+                    return False
                 if require_bool(params.get("strict_required_status_checks_policy"), "required_status_checks.strict") is not True:
                     return False
             except PolicyValidationError:
@@ -2664,7 +2670,7 @@ def evaluate_candidate_rulesets_against_policy(
                 if isinstance(raw_checks, list):
                     for item in raw_checks:
                         if isinstance(item, dict) and _valid_nonempty_str(item.get("context"), 120):
-                            candidate_checks.add(item["context"].strip())
+                            candidate_checks.add(item["context"])
 
         bypass_actors = rs.get("bypass_actors", [])
         if isinstance(bypass_actors, list) and bypass_actors:
