@@ -3359,6 +3359,18 @@
         "https://github.com/edithatogo/rare-venomics/blob/4a164af28f78562d081cef26fc44ff702ce2a2a9/research/analyses/irukandji-clinical-information-2026-12-13/release-review.json#L157",
         "https://api.github.com/repos/edithatogo/rare-venomics/git/commits/83bd9efcae890f7cbc6be20e4c0443ba790da512"
       ]
+    },
+    {
+      "commit": "9f834da083e66b1c52d44324e8724234b6301b47",
+      "path": "research/qualification/envenomation-omics-intake-2026-12-18/native-hook-review-f4.json",
+      "rule_id": "generic-api-key",
+      "line": 78,
+      "value_sha256": "29ec5c1c4a15658b0c57b7f2c80933bf221c813d6fed1aa19a06fab63f98dd04",
+      "reason": "Git commit SHA reference in native hook review artifact; this is a provenance identifier, not a credential.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/commit/9f834da083e66b1c52d44324e8724234b6301b47",
+        "https://api.github.com/repos/edithatogo/rare-venomics/git/blobs/ada02ef989069c38e977ff6f49dcd7df396bc090"
+      ]
     }
   ]
 }
