@@ -226,9 +226,12 @@ section; owner notes outside generated sections are not rewritten.
 ## Verification and rollout
 
 The ordinary unittest suite includes F01 pagination, scope, identity, freshness,
-protection, exception, privacy and publication counterexamples. The workflow also
-executes `tests/evidence_schema_acceptance.py` with the isolated validator: schemas,
+protection, exception, privacy and publication counterexamples. Full discovery
+in the required `policy-gate` includes [schema acceptance](../tests/test_evidence_schema_acceptance.py):
 private-field rejection, historical preservation and a complete synthetic pipeline.
+On overlapping PRs, `validate-policy` keeps static checks and independently runs
+that module on the same merge ref, not a second full suite. On push, schedule
+and dispatch it runs full discovery before `reconcile-estate` can use credentials.
 Schedule counterexamples cover PR-only workflows, disabled schedules, missing or
 invalid source, symlink/tree/blob mismatches, changed definition bytes, delayed runs, stale successes and
 deadline/envelope tampering. Source/blob identities, cron expressions and timing

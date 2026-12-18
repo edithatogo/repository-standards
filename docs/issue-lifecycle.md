@@ -415,7 +415,6 @@ GitHub references:
 
 ```sh
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
-PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
 ```
 
 The lifecycle tests exercise real Git clones and subprocesses, native-shaped

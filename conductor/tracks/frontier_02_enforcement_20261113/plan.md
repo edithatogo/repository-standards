@@ -39,3 +39,24 @@ API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerge
 - [ ] Deliverable 5 (live activation & bounded estate rollout): Execute live conflict-free ruleset activation by risk tier and expand in bounded batches after live canary qualification and explicit write-authority authorization (open; `write_activation_authorized=false`, `estate_rollout_verified=false`).
 - [x] Deliverable 6 (offline source only): Receive offline lifecycle advisory (PR `#343`, merge `3302b98c7c2dda1355c5987b6639a11c0dc9749c`) and scoped offline lifecycle preview (PR `#356`, merge `c7b12a8ffbbba167188d543daf16968656f4c4ed`; policy run `47640756335`, 1,905/1,944 passed, 39 skips; five receiving-main runs passed).
 - [ ] Live lifecycle admission, verified owner approval and private receipt binding, live enforcement canaries, and write-authority gates remain open (`live_lifecycle_admission_verified=false`, `write_activation_authorized=false`, `hosted_canary_verified=false`, `estate_rollout_verified=false`).
+
+## 18 December — check alignment and qualification (one central candidate)
+
+- [x] Reconcile rendered check names against public GitHub Actions inventories
+  for this repository and one Typst consumer. Preserve local protections and
+  reject missing, skipped, ambiguous, failed or stale checks. No activation.
+- [x] Supply real read-only dependency review (source only). Bring F01 schema acceptance into
+  the required F04 suite; keep focused PR validation and full pre-collection checks.
+- [x] Exercise the receipt example and private test fixtures; align the setup
+  instructions and move the PR updater runbook out of the README.
+- [ ] Run the full suite and independent review. Verify hosted checks, receiving
+  main and operational consumer evidence separately. No consumer writes,
+  settings changes, release or grant of rollout authority.
+
+Handoff: this branch owns the F02 renderer, profiles, public check replay and
+source-quality job; F01/F04 own schema discovery and the estate PR lane.
+The same candidate carries the receipt example, test-only mode fixes and
+onboarding docs. See [consumer hold](../../../docs/enforcement-policy-standard.md#from-logical-checks-to-exact-github-job-names)
+and [PR suite evidence](../../../docs/advisory-validation-scope.md#18-december-2026--overlapping-f01-prs).
+Revert the candidate to restore the prior offline names and duplicate PR suite.
+No external settings need restoring.

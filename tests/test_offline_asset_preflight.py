@@ -53,6 +53,9 @@ class OfflineAssetPreflightTests(unittest.TestCase):
             records.append({"path": installed, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
         link = vendor / "promptfoo/node_modules/.bin/promptfoo"
         link.parent.mkdir(parents=True)
+        # Model the installed tree even under umask 077; keep its temporary root private.
+        for directory in vendor.rglob("*/"):
+            directory.chmod(0o755)
         link.symlink_to("../promptfoo/bin/cli.js")
         payload = {"schema_version": 2, "files": records, "symlinks": [{
             "path": "/opt/promptfoo/node_modules/.bin/promptfoo",

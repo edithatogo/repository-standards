@@ -14,7 +14,7 @@ For every numbered increment: define fixtures and negative controls, demonstrate
 ## Owned paths (reconciled implementation)
 - `scripts/estate_evidence.py`, `scripts/estate_lifecycle_lineage.py` and `scripts/publish_estate_evidence.py`
 - `schemas/estate-evidence*.json`
-- `tests/test_estate_evidence*.py`, `tests/test_estate_lifecycle_lineage.py` and `tests/evidence_schema_acceptance.py`
+- `tests/test_estate_evidence*.py`, `tests/test_estate_lifecycle_lineage.py` and `tests/test_evidence_schema_acceptance.py`
 - `tooling/estate-evidence-requirements.txt`
 - `.github/workflows/estate-conformance.yml`
 - `docs/estate-evidence-standard.md`

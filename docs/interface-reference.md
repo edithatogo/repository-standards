@@ -27,7 +27,7 @@ repository-local maintenance workflows; those workflows are not reusable
 
 ## Command-line conventions
 
-Run central commands from the repository root with the Python 3.15.2 environment
+Run central commands from the repository root with the Python 3.15.3 environment
 installed by [the development instructions](../README.md#installation-and-development).
 Publication components and isolated Node tooling have their own versions below.
 For commands exposing an argument parser, `python scripts/NAME.py --help`, and

@@ -123,6 +123,6 @@ PYTHONPATH=scripts:tests python -W error -m unittest \
   tests/test_scientific_ecosystem.py \
   tests/test_innovation_scope_policy.py \
   tests/test_policy_control_plane.py \
-  tests/evidence_schema_acceptance.py
+  tests/test_evidence_schema_acceptance.py
 python scripts/scientific_ecosystem.py policy profiles/scientific-native.json
 ```
