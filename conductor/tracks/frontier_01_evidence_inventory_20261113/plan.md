@@ -246,20 +246,25 @@ and protected source checks still govern reception; issue #3 and F01 remain open
 
 The existing issue #3 integrator owns this evidence work package after the
 producer/consumer receiving boundary. The source producer is already received;
-this continuation updates only the recorded public qualifications and derived
-views, preserving all other provider and private registry fields.
+this continuation updates recorded public qualifications, one existing private
+Codecov applicability classification and derived views. All other provider and
+private registry fields are preserved.
 
-- [x] Bind 5 receiving-main receipts to actual native runs, source/artifact
+- [x] Bind 7 receiving-main receipts to actual native runs, source/artifact
   checks and processed reports with provider-issued exact-commit results.
-- [x] Preserve the dated nineteen-scope cohort; record 24 qualified public
-  default-branch scopes and 133 executable repositories without accepted
+- [x] Preserve the dated nineteen-scope cohort; record 26 qualified public
+  default-branch scopes and 131 executable repositories without accepted
   recorded default-branch evidence. Preserve each measured language/scope limit.
-- [x] Observe automatic cleanup of the merged consumer/source branches; retain
+- [x] Record observed branch cleanup per receiving receipt for the merged source
+  increments. The read-only qualification adds no new cleanup claim; preserve
   historical PR comparison gaps separately from receiving-main qualification.
+- [x] Resolve the earlier private applicability unknown using positive source
+  evidence of design/configuration only at the unchanged snapshot; record 36 N/A
+  and zero unknown without inferring deployment or publishing private source.
 - [ ] Independently review and validate this receiving-evidence reconciliation,
   then require current protected checks before its normal reception.
 - [ ] Complete remaining eligible-estate native/provider qualification, private
-  execution/enrollment controls and the unresolved applicability classification.
+  execution/enrollment controls and future source-applicability reassessment.
 
 The [public receiving record](codecov-public-receiving-20261218.json) is the
 source for these counts. No later-head, broader-language or F01 completion claim

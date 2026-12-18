@@ -119,11 +119,16 @@ N/A cases and one unresolved native-source applicability case. Existing private
 registry rows receive coarse classifications; new private identities remain private. This increment does not complete or archive F01.
 
 The [18 December public receiving record](codecov-public-receiving-20261218.json)
-adds 5 exact default-branch qualifications to the dated nineteen-scope
-cohort: **24 recorded public scopes**, with **133 executable repositories**
+adds 7 exact default-branch qualifications to the dated nineteen-scope
+cohort: **26 recorded public scopes**, with **131 executable repositories**
 still lacking accepted default-branch scope evidence. The receiving commits,
 native runs, retained report/source bindings and provider-issued results are
 listed in the [current readiness view](codecov-rollout-readiness.md).
+
+Positive review of one existing private design/configuration snapshot resolves
+the earlier applicability unknown. The current recorded partition is 157
+executable, 36 N/A and zero unknown; the dated 17 December partition remains in
+history. This adds no private source, identifier or coverage-pass claim.
 
 Central #558 was normally merged and its receiving-main suite passed 3,328 tests
 in 262 modules, with 70 skips. The processed Python policy report has 167 files,

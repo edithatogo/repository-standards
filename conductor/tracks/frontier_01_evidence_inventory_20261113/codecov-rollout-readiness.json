@@ -96,7 +96,7 @@
   },
   "closure": {
     "eligible": false,
-    "reason": "133 executable repositories lack accepted measured-scope default-branch evidence in this audit, one source applicability case is unknown, and PR-path plus remaining consumer qualifications remain open."
+    "reason": "131 executable repositories lack accepted measured-scope default-branch evidence in this audit; PR-path and remaining consumer qualifications remain open. Applicability is resolved for the recorded source snapshots only."
   },
   "changes_to_billing_credentials_or_permissions": false,
   "public_applicability_review": {
@@ -407,16 +407,16 @@
   "private_applicability_review": {
     "reviewed": 87,
     "executable": 66,
-    "not_applicable": 20,
-    "unknown": 1,
+    "not_applicable": 21,
+    "unknown": 0,
     "executable_scaffold_subset": 5,
     "complete_trees": 87,
     "private_source_files_with_blob_binding": 189,
     "registered": {
       "reviewed": 60,
       "executable": 41,
-      "not_applicable": 18,
-      "unknown": 1
+      "not_applicable": 19,
+      "unknown": 0
     },
     "unregistered": {
       "reviewed": 27,
@@ -425,15 +425,21 @@
       "unknown": 0
     },
     "qualification": "Source applicability only; no consumer tests, provider ingestion or private-source transfer admission.",
-    "unknown_reason": "Descriptive flow assets and pseudocode do not establish runnable native source; no code-free exemption.",
     "detailed_evidence": "Private operator audit retained separately; no private identities or source details added to public evidence.",
-    "new_private_identifiers_published": false
+    "new_private_identifiers_published": false,
+    "baseline_observed_on": "2026-12-17",
+    "last_reassessment_on": "2026-12-18",
+    "reassessed_snapshots": 1,
+    "baseline_source_counts_scope": "The complete-tree and source-file counts retain the 17 December audit date; this continuation reassesses one unchanged source snapshot only.",
+    "reassessment_reason": "Positive source review resolves the former unknown as design specifications and declarative configuration without an authored executable implementation at that snapshot. Reopen applicability if native executable source is introduced. External runtime and deployment remain unassessed."
   },
   "combined_applicability_review": {
     "total": 193,
     "executable": 157,
-    "not_applicable": 35,
-    "unknown": 1
+    "not_applicable": 36,
+    "unknown": 0,
+    "last_reassessment_on": "2026-12-18",
+    "scope": "17 December estate review plus one positive source-snapshot reassessment; not a new full-estate source census."
   },
   "oncoreg_implementation": {
     "pull_request": 26,
@@ -551,10 +557,10 @@
     "prior_assessment": "conductor/tracks/frontier_01_evidence_inventory_20261113/codecov-public-evidence-20261217.json",
     "prior_observed_on": "2026-12-17",
     "prior_qualified_recorded_default_branch_scopes": 19,
-    "additional_qualified_recorded_default_branch_scopes": 5,
-    "qualified_recorded_default_branch_scopes": 24,
+    "additional_qualified_recorded_default_branch_scopes": 7,
+    "qualified_recorded_default_branch_scopes": 26,
     "executable_repositories_in_recorded_estate_scope": 157,
-    "executable_repositories_without_accepted_recorded_scope": 133,
+    "executable_repositories_without_accepted_recorded_scope": 131,
     "new_private_identifiers_published": false,
     "qualified_scopes": [
       {
@@ -586,14 +592,45 @@
         "receiving_main": "bcd57059396a9f2dfc9e6378591b5bb38fcdc73b",
         "provider_status_context": "codecov/patch",
         "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/nztaxmicrosim",
+        "receiving_main": "57dc996365bbef938151f1e09a230853c81fb31a",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
+      },
+      {
+        "repository": "edithatogo/legislation",
+        "receiving_main": "5b02bbab5d20dcfb9b705f698ffeef5c5cae4769",
+        "provider_status_context": "codecov/patch",
+        "provider_status_state": "success"
       }
     ]
   },
   "current_evidence_reconciliation": {
     "base": "61cf882e19787507a5350e15228b15fe96f42808",
     "state": "source_prepared_pending_independent_review_and_own_protected_reception",
-    "scope": "Receiving evidence and derived views only; previously accepted producer/source scopes remain dated.",
-    "new_private_identifiers": 0
+    "scope": "Receiving evidence, one existing private applicability classification and derived views only; previously accepted producer/source scopes remain dated.",
+    "new_private_identifiers": 0,
+    "pull_request": 563,
+    "earlier_head_qualification": {
+      "head": "e3320472b78ebb84b3471435c490a80366aeb5fd",
+      "tree": "fedd33a94f3e2f2880acaece5f07eba0270bc19e",
+      "tested_merge": "4ae3b0cc85df1b1195e778de7558ec01b8867fe8",
+      "hosted_native_and_protected_checks": "passed",
+      "tests_run": 3328,
+      "modules_passed": 262,
+      "skipped": 70,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "provider_report": "complete_processed_merged_upload",
+      "provider_result": "not_observed_on_head_or_tested_merge",
+      "missing_base": false,
+      "provider_status_absence_reason": "unknown",
+      "scope": "Historical qualification of the earlier evidence-only tree; changed source requires fresh protected checks."
+    }
   },
   "provider_status_recheck_20261218": {
     "aegisworkbench": {
@@ -616,5 +653,39 @@
       "qualification": "held_missing_producer_log_and_provider_result"
     },
     "acceptance_count_change": 0
+  },
+  "historical_applicability_review_20261217": {
+    "observed_on": "2026-12-17",
+    "private": {
+      "reviewed": 87,
+      "executable": 66,
+      "not_applicable": 20,
+      "unknown": 1,
+      "executable_scaffold_subset": 5,
+      "complete_trees": 87,
+      "private_source_files_with_blob_binding": 189,
+      "registered": {
+        "reviewed": 60,
+        "executable": 41,
+        "not_applicable": 18,
+        "unknown": 1
+      },
+      "unregistered": {
+        "reviewed": 27,
+        "executable": 25,
+        "not_applicable": 2,
+        "unknown": 0
+      },
+      "qualification": "Source applicability only; no consumer tests, provider ingestion or private-source transfer admission.",
+      "unknown_reason": "Descriptive flow assets and pseudocode do not establish runnable native source; no code-free exemption.",
+      "detailed_evidence": "Private operator audit retained separately; no private identities or source details added to public evidence.",
+      "new_private_identifiers_published": false
+    },
+    "combined": {
+      "total": 193,
+      "executable": 157,
+      "not_applicable": 35,
+      "unknown": 1
+    }
   }
 }
