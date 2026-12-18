@@ -71,3 +71,14 @@ build. Both hosted Dapane callers now select producer `1b5017e9f1659f77e1fb1d679
 Keep the consumer policy identities, all eight controls, and byte-bound
 all-layer review. Verify the result in the central workflow before merging.
 Revert both pins and host runtimes together if the producer is withdrawn.
+
+### Workbench offline dictation verifier
+
+- [x] Review the verifier and receiving evidence at `ec5cce98b74f7aea8f1ba3701e6981e5af501dd6`.
+  Strict OpenGrep scanned the same 135 files. All 21 reviewed locations
+  are in unchanged files. The earlier digest blocked the new tree.
+  The updated normalized source digest is
+  `f34c8feee9d57003a93428342d2d52674853e5aa6dc5436ff8e83bd8dc5ada66`. Only the source binding changes.
+  The verifier checks a retained Windows pair without running either
+  application. Device acceptance and publication remain separate.
+  Roll back this binding with the consumer pin and verifier if needed.
