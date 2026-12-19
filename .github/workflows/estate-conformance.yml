@@ -114,6 +114,8 @@ jobs:
     needs: validate-policy
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      report_sha256: ${{ steps.aggregate.outputs.sha256 }}
     permissions:
       contents: read
       id-token: write
@@ -150,6 +152,11 @@ jobs:
             --private-output "$RUNNER_TEMP/f01-private/estate-evidence.json" \
             --public-dir "$RUNNER_TEMP/f01-public" \
             --registry registry/repositories.json
+      - name: Bind the public JSON digest before attestation and upload
+        id: aggregate
+        run: |
+          digest=$(sha256sum "$RUNNER_TEMP/f01-public/estate-evidence.json")
+          echo "sha256=${digest%% *}" >> "$GITHUB_OUTPUT"
       - name: Attest public aggregates only
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -170,12 +177,14 @@ jobs:
         run: rm -f -- "$RUNNER_TEMP/f01-private/estate-evidence.json"
 
   publish-aggregate:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: reconcile-estate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read
+      attestations: read
       issues: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -201,21 +210,16 @@ jobs:
           gh run download "$RUN_ID" \
             --name "estate-evidence-$RUN_ID-$RUN_ATTEMPT" \
             --dir "$RUNNER_TEMP/f01-public"
-      - name: Report receipt freshness at publication time
-        run: |
-          receipt_status=0
-          python -I scripts/estate_evidence_freshness.py \
-            --report "$RUNNER_TEMP/f01-public/estate-evidence.json" \
-            --format markdown --output "$RUNNER_TEMP/f01-freshness.md" || receipt_status=$?
-          cat "$RUNNER_TEMP/f01-freshness.md" >> "$GITHUB_STEP_SUMMARY"
-          exit "$receipt_status"
-      - name: Reconcile the existing aggregate issue section
+      - name: Verify provenance and freshness before reconciling the aggregate issue
         env:
-          ISSUE_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          REPORT_SHA256: ${{ needs.reconcile-estate.outputs.report_sha256 }}
           ISSUE_NUMBER: ${{ vars.CONFORMANCE_ISSUE_NUMBER || '16' }}
         run: |
           python -I scripts/publish_estate_evidence.py \
             --report "$RUNNER_TEMP/f01-public/estate-evidence.json" \
+            --sha256 "$REPORT_SHA256" --source-sha "$GITHUB_SHA" \
+            --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --issue-number "$ISSUE_NUMBER"
 
   maintenance-inventory:
