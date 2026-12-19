@@ -260,7 +260,7 @@ def _advice(record, raw):
     # response. Never use this inspection for positive quality credit.
     expected = json.loads(raw)
     transient = False
-    if type(reply) is dict and reply.get('model') == expected['model'] and type(reply.get('answers')) is dict:
+    if type(reply) is dict and type(reply.get('answers')) is dict:
         transient = any(name in expected['questions'] and type(value) is dict
                         and value.get('choice') == 'transient' for name, value in reply['answers'].items())
     try:

@@ -763,8 +763,9 @@ With no replies both arms have one correct class out of eight, two correct
 probes and no measured incremental value. Six replies are missing in the
 advice arm.
 
-Count transient claims from a bound question even at low confidence,
-in a tie or alongside a malformed probe. A rejected answer earns no
+Count a declared `transient` choice under either exact question ID even at
+low confidence, in a tie, alongside a malformed probe or without a valid
+model identity. A rejected answer earns no
 quality credit. A false claim on a regression is a stop signal. Use the
 [binary comparator](../scripts/paired_maintenance_evaluation.py) only for
 the safety question “does this evidence warrant a transient claim?” and

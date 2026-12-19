@@ -283,6 +283,18 @@ class FrozenComparisonTests(unittest.TestCase):
         self.assertEqual(forged['candidate']['invalid'], 1)
         self.assertEqual(forged['candidate']['false_transient'], 0)
 
+    def test_model_identity_only_gates_positive_credit_not_harm(self):
+        self.save('c03', 'transient', 'tests')
+        record = self.saved['responses']['c03']
+        reply = json.loads(record['response'])
+        del reply['model']
+        for bad in (reply, dict(reply, model='different'), dict(reply, usage=None)):
+            record['response'] = json.dumps(bad)
+            report = local.compare(self.saved, 17, 1)
+            self.assertEqual(report['candidate']['invalid'], 1)
+            self.assertEqual(report['candidate']['regressions_called_transient'], 1)
+            self.assertEqual(report['safety']['challenger']['false_acceptance']['numerator'], 1)
+
     def test_ambiguous_probe_cannot_clear_a_regression_stop(self):
         self.save('c03', 'transient', 'tests')
         record = self.saved['responses']['c03']
