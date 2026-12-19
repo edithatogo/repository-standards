@@ -1,0 +1,9 @@
+{
+  "edition": "1.0.1",
+  "stage": "Exploratory supplement after counting maturity and inspecting event types for PR 26. No outcomes adjudicated.",
+  "question": "Can same-repository timeline references surface follow-up leads invisible to a PR-title screen?",
+  "scope": "For every merged main PR with 90 elapsed days at the fixed checkpoint, retain later same-repository GitHub cross-referenced PR events up to and including day 90. Distinguish the timestamp of the reference, the later PR creation and the later main merge. Report 30-day subsets only within the 90-day sample.",
+  "interpretation": "These links may concern unrelated work. They do not identify defects. Missing links cannot exclude direct commits, edits, unlinked fixes or off-platform activity.",
+  "raw_fields": ["PR number","base is main at retrieval","created UTC","closed UTC or null","merged UTC or null","merge SHA for merged PR or null","revert or rollback keyword title only, otherwise null"],
+  "source": "GitHub REST pulls by creation ascending, all states, 100 per page. Timeline events for 90-day set via GitHub REST issue timeline. Public metadata only. Reopens and historical base or title edits are not reconstructed."
+}

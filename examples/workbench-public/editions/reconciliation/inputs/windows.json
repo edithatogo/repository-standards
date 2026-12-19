@@ -1,0 +1,200 @@
+[
+  {
+    "repo": "repository-standards",
+    "index": "87",
+    "days": "30",
+    "commit": "646da36b54d0520cc30d6ea3f0d899972f6e7e74",
+    "utc": "2026-11-29T12:09:31Z",
+    "introduced_lines_removed_or_replaced": "1",
+    "source": "https://github.com/edithatogo/repository-standards/commit/646da36b54d0520cc30d6ea3f0d899972f6e7e74",
+    "followup_id": "226",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "116",
+    "days": "30",
+    "commit": "aeb8abbb203f0de52371dce579054106179a47ac",
+    "utc": "2026-11-14T00:46:54Z",
+    "introduced_lines_removed_or_replaced": "9",
+    "source": "https://github.com/edithatogo/repository-standards/commit/aeb8abbb203f0de52371dce579054106179a47ac",
+    "followup_id": "132",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "122",
+    "days": "30",
+    "commit": "18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+    "utc": "2026-11-10T09:47:46Z",
+    "introduced_lines_removed_or_replaced": "4",
+    "source": "https://github.com/edithatogo/repository-standards/commit/18b2eea874134cb1b60b4b4badf6b0def2795a7f",
+    "followup_id": "125",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "122",
+    "days": "30",
+    "commit": "ed8070a3d95364b00d197471378febc46ff1ec87",
+    "utc": "2026-11-15T07:54:57Z",
+    "introduced_lines_removed_or_replaced": "4",
+    "source": "https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87",
+    "followup_id": "148",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "122",
+    "days": "30",
+    "commit": "dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+    "utc": "2026-11-16T13:57:33Z",
+    "introduced_lines_removed_or_replaced": "16",
+    "source": "https://github.com/edithatogo/repository-standards/commit/dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+    "followup_id": "150",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "123",
+    "days": "30",
+    "commit": "ed8070a3d95364b00d197471378febc46ff1ec87",
+    "utc": "2026-11-15T07:54:57Z",
+    "introduced_lines_removed_or_replaced": "5",
+    "source": "https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87",
+    "followup_id": "148",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "125",
+    "days": "30",
+    "commit": "aeb8abbb203f0de52371dce579054106179a47ac",
+    "utc": "2026-11-14T00:46:54Z",
+    "introduced_lines_removed_or_replaced": "1",
+    "source": "https://github.com/edithatogo/repository-standards/commit/aeb8abbb203f0de52371dce579054106179a47ac",
+    "followup_id": "132",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "125",
+    "days": "30",
+    "commit": "dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+    "utc": "2026-11-16T13:57:33Z",
+    "introduced_lines_removed_or_replaced": "15",
+    "source": "https://github.com/edithatogo/repository-standards/commit/dd3a6d89a89a59fd1fcb231382a0dddbb868d363",
+    "followup_id": "150",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "127",
+    "days": "30",
+    "commit": "74f2babba6b6baad94afa2537c5b37a49fb73437",
+    "utc": "2026-11-12T22:53:25Z",
+    "introduced_lines_removed_or_replaced": "2",
+    "source": "https://github.com/edithatogo/repository-standards/commit/74f2babba6b6baad94afa2537c5b37a49fb73437",
+    "followup_id": "128",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "134",
+    "days": "30",
+    "commit": "ed8070a3d95364b00d197471378febc46ff1ec87",
+    "utc": "2026-11-15T07:54:57Z",
+    "introduced_lines_removed_or_replaced": "21",
+    "source": "https://github.com/edithatogo/repository-standards/commit/ed8070a3d95364b00d197471378febc46ff1ec87",
+    "followup_id": "148",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "150",
+    "days": "30",
+    "commit": "0be4668d17ac3b6d902d4354bd01f420c7c29272",
+    "utc": "2026-11-23T05:20:15Z",
+    "introduced_lines_removed_or_replaced": "270",
+    "source": "https://github.com/edithatogo/repository-standards/commit/0be4668d17ac3b6d902d4354bd01f420c7c29272",
+    "followup_id": "175",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "repository-standards",
+    "index": "150",
+    "days": "30",
+    "commit": "fa9b15ccae117b03b8c82de28db6838442d5ac15",
+    "utc": "2026-12-12T10:59:59Z",
+    "introduced_lines_removed_or_replaced": "3",
+    "source": "https://github.com/edithatogo/repository-standards/commit/fa9b15ccae117b03b8c82de28db6838442d5ac15",
+    "followup_id": "432",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "click",
+    "index": "2796",
+    "days": "30",
+    "commit": "82089af2e66f5150edd1355f390f7b5e4028aeff",
+    "utc": "2025-01-12T15:17:33Z",
+    "introduced_lines_removed_or_replaced": "13",
+    "source": "https://github.com/pallets/click/commit/82089af2e66f5150edd1355f390f7b5e4028aeff",
+    "followup_id": "2825",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "click",
+    "index": "2796",
+    "days": "90",
+    "commit": "82089af2e66f5150edd1355f390f7b5e4028aeff",
+    "utc": "2025-01-12T15:17:33Z",
+    "introduced_lines_removed_or_replaced": "13",
+    "source": "https://github.com/pallets/click/commit/82089af2e66f5150edd1355f390f7b5e4028aeff",
+    "followup_id": "2825",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "click",
+    "index": "2840",
+    "days": "90",
+    "commit": "b7c0ab471c339488766d9413349947b2a7b21543",
+    "utc": "2025-04-24T18:14:10Z",
+    "introduced_lines_removed_or_replaced": "4",
+    "source": "https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543",
+    "followup_id": "2873",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "click",
+    "index": "2884",
+    "days": "30",
+    "commit": "b7c0ab471c339488766d9413349947b2a7b21543",
+    "utc": "2025-04-24T18:14:10Z",
+    "introduced_lines_removed_or_replaced": "1",
+    "source": "https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543",
+    "followup_id": "2873",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "click",
+    "index": "2884",
+    "days": "90",
+    "commit": "b7c0ab471c339488766d9413349947b2a7b21543",
+    "utc": "2025-04-24T18:14:10Z",
+    "introduced_lines_removed_or_replaced": "1",
+    "source": "https://github.com/pallets/click/commit/b7c0ab471c339488766d9413349947b2a7b21543",
+    "followup_id": "2873",
+    "screening_reading": "unclear"
+  },
+  {
+    "repo": "click",
+    "index": "2873",
+    "days": "90",
+    "commit": "565f36d5bc4a15d304337b749e113fb4477b1843",
+    "utc": "2025-07-01T14:46:38Z",
+    "introduced_lines_removed_or_replaced": "1",
+    "source": "https://github.com/pallets/click/commit/565f36d5bc4a15d304337b749e113fb4477b1843",
+    "followup_id": "565f36d",
+    "screening_reading": "unclear"
+  }
+]

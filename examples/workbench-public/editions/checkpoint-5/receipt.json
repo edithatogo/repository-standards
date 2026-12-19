@@ -1,0 +1,44 @@
+{
+  "as_of_utc": "2026-12-16T21:51:45+00:00",
+  "earlier_review_manifest_sha256": "c19547bdcde1a488b0ba4fa4f3f9dd7cef1ea1dd4233a9463163a33fb7882d00",
+  "source_and_syntax": {
+    "source": {
+      "total_122": 7,
+      "total_125": 10,
+      "total_150": 10,
+      "changed_or_removed_in_150": {
+        "new_in_125": 2,
+        "changed_by_125": 1
+      },
+      "added_in_150": 0,
+      "removed_by_125": 0,
+      "preserved_from_122_to_125": 6
+    },
+    "syntax": {
+      "total_122": 7,
+      "total_125": 10,
+      "total_150": 10,
+      "changed_or_removed_in_150": {
+        "new_in_125": 2,
+        "changed_by_125": 1
+      },
+      "added_in_150": 0,
+      "removed_by_125": 0,
+      "preserved_from_122_to_125": 6
+    }
+  },
+  "first_affected_version": null,
+  "method": "Count same-named top-level functions, comparing full source segments and syntax trees without location data. Cross-check aggregate earlier line origins. Descriptive archive comparison only. No runtime tests or mechanistic inference. The GitHub API limited fresh core requests. The public bare Git history and previously captured dated PR evidence were used.",
+  "india_day14_psfs": null,
+  "india_day14_n": null,
+  "registration_note": "The primary report cites CTRI/2021/11/037901. The protocol paper and preprint also use 2021/07/045079 000062. These strings have not been independently reconciled. Shared NCT04996264 establishes a common trial. No standalone Indian registry results verified.",
+  "screen": "Public full-text and metadata checks by NCT, protocol ID OPX-PR-01, both India strings, trial name, country, PSFS, and timing. Public reports and targeted web, trial, supplement and preprint checks. No individual data or outreach.",
+  "hashes_of_analyzed_copies": {
+    "trial.json": "a57592bd1d8b91235650b02ac109f92a07a961f76f967b4a272f115ca913b886",
+    "Prot_000.pdf": "6bb0e96d1d1284012595c2eba8a907b2aebddc0b4afaf1bfe00b1bacd00a96ab",
+    "SAP_001.pdf": "9acabd19da58d99a5079519f487a1127dd67f8ba8eb480cc4231c5fa1ae3302e",
+    "supplement.pdf": "565e9d8c53618042dc335fb3a08e40628beaf89afa74fd06495d66b5573f8575",
+    "preprint.xml": "4faca75962324eed05a755bf52dbb0847f9c7fc4310852709b683ef56f3e3c8a"
+  },
+  "repo_review": "167 public records, 106 non-archived non-forks, 11 selected public README snapshots. No new project or repository change. Pilot briefs are proposals only."
+}

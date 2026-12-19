@@ -1,0 +1,8 @@
+{
+  "python": "3.15.1",
+  "git": "2.56.1",
+  "gh": "2.107.0",
+  "validation": "fastjsonschema==2.22.3",
+  "source_revision": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+  "scope": "Public Git first-parent comparisons under the original pins, GitHub merged PR metadata, ClinicalTrials.gov public API and history, PubMed, PMC and the Duke paper. Workbench reviewed curated public summaries. F04 schema and validator unchanged from the listed revision. Replay uses retained observations only."
+}

@@ -1,0 +1,5 @@
+{
+  "external_psfs_lead":{"pmid":"33790901","source":"https://pubmed.ncbi.nlm.nih.gov/33790901/","fulltext":"https://pmc.ncbi.nlm.nih.gov/articles/PMC8006329/","basis":"NCBI BioC, Methods. Single southeastern US academic emergency department in 2017 and 2019. PSFS assessment schedule includes day 14.","disposition":"Outside the non-US external set. A secondary request was rate-limited. No confirmed day-14 analysis denominator, participant disjointness, site identity or timing-specific result extracted. No inference about effects."},
+  "registry_check":{"source":"https://clinicaltrials.gov/","excluded_development":["NCT01864200","NCT01651299"],"other_records":{"NCT04996264":"PSFS day 7","NCT05717062":"PSFS days 3 and 7","NCT07500233":"Not yet recruiting at readback"}},
+  "additional_group":"Ghana was added after the initial five summaries. The 379 participants include 186 community controls calculated by subtraction. No assumption that every participant completed an instrument."
+}

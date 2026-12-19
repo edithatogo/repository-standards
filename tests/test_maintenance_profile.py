@@ -80,14 +80,15 @@ class ProfileTests(unittest.TestCase):
             path.symlink_to(root / "missing")
             self.assertEqual(mp.drift(root, self.files), [name])
 
-    def test_all_python_jobs_use_the_consumer_runtime_before_any_script(self):
+    def assert_managed_python_runtime(self, files):
         import re
         import yaml
         checked = set()
-        for name, content in self.files.items():
+        for name, content in files.items():
             for job, body in yaml.load(content, Loader=yaml.BaseLoader)["jobs"].items():
                 versions = []
                 verified = False
+                guard_id = None
                 for step in body.get("steps", []):
                     if step.get("uses", "").startswith("actions/setup-python@"):
                         versions.append(step["with"]["python-version"])
@@ -96,14 +97,46 @@ class ProfileTests(unittest.TestCase):
                     if not re.search(r"\bpython(?:3)?\b", script):
                         continue
                     self.assertEqual(versions, ["3.15.1"], (name, job))
+                    self.assertNotRegex(script, r"\bpython3\b", (name, job))
                     if "sys.version_info[:3] != (3, 15, 1)" in script:
                         self.assertIn("sys.exit", script)
+                        self.assertNotIn("continue-on-error", step)
                         verified = True
+                        guard_id = step.get("id")
                     else:
-                        self.assertTrue(verified, (name, job))
+                        self.assertTrue(verified, "Python workload precedes runtime guard")
+                        if "always()" in step.get("if", ""):
+                            self.assertEqual(guard_id, "runtime")
+                            self.assertEqual(step["if"],
+                                             "always() && steps.runtime.outcome == 'success'",
+                                             "Python workload bypasses runtime guard")
                         checked.add(job)
         self.assertEqual(checked, {"policy", "intake", "mutation", "evidence",
                                    "label", "observe-startup", "startup"})
+
+    def test_all_python_jobs_use_the_managed_runtime_before_any_script(self):
+        self.assert_managed_python_runtime(self.files)
+
+    def test_intake_runtime_refusals_detect_bypassed_or_late_guards(self):
+        import yaml
+        for name in ("Assess open issues", "Audit inactive branches without pruning"):
+            with self.subTest(step=name):
+                workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+                step = next(s for s in workflow["jobs"]["intake"]["steps"]
+                            if s.get("name") == name)
+                step["if"] = "always()"
+                with self.assertRaisesRegex(AssertionError, "bypasses runtime guard"):
+                    self.assert_managed_python_runtime(
+                        {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
+        workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+        steps = workflow["jobs"]["intake"]["steps"]
+        workload = next(s for s in steps if s.get("name") == "Inspect PRs without running PR code")
+        steps.remove(workload)
+        guard = next(i for i, s in enumerate(steps) if s.get("id") == "runtime")
+        steps.insert(guard, workload)
+        with self.assertRaisesRegex(AssertionError, "precedes runtime guard"):
+            self.assert_managed_python_runtime(
+                {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
 
     def test_intake_failure_paths_cannot_run_on_an_unverified_interpreter(self):
         import yaml

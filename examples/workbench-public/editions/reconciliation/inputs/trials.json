@@ -1,0 +1,58 @@
+[
+  {
+    "study": "NCT01651299",
+    "start": "2012-07",
+    "end": "2013-04",
+    "enrolment": {
+      "count": 20,
+      "type": "ACTUAL"
+    },
+    "duke": [
+      "Duke Medical Center"
+    ],
+    "lists_33790901": false,
+    "url": "https://clinicaltrials.gov/study/NCT01651299"
+  },
+  {
+    "study": "NCT01864200",
+    "start": "2013-07",
+    "end": "2015-12",
+    "enrolment": {
+      "count": 74,
+      "type": "ACTUAL"
+    },
+    "duke": [
+      "Duke University"
+    ],
+    "lists_33790901": false,
+    "url": "https://clinicaltrials.gov/study/NCT01864200"
+  },
+  {
+    "study": "NCT02182180",
+    "start": "2014-09-09",
+    "end": "2027-08",
+    "enrolment": {
+      "count": 5000,
+      "type": "ESTIMATED"
+    },
+    "duke": [
+      "Duke University Health Systems"
+    ],
+    "lists_33790901": true,
+    "url": "https://clinicaltrials.gov/study/NCT02182180"
+  },
+  {
+    "study": "NCT03170297",
+    "start": "2017-05-05",
+    "end": "2019-12-15",
+    "enrolment": {
+      "count": 15,
+      "type": "ACTUAL"
+    },
+    "duke": [
+      "Duke University Health Systems"
+    ],
+    "lists_33790901": false,
+    "url": "https://clinicaltrials.gov/study/NCT03170297"
+  }
+]

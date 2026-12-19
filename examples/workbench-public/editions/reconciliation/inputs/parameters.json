@@ -1,0 +1,15 @@
+{
+  "horizons_days": [
+    30,
+    90
+  ],
+  "prior_inputs": {
+    "inputs/protocol.json": "e4fcf438be12cea839c14c3268aa867e8d80ed04d7189552d92980f7eed4f70d",
+    "results/line-edits.csv": "c94f88369ed37f2100c3cbf68c67b04dfe4ea6a56e5170329237727c99a040da",
+    "results/commit-review.csv": "71e5551f63a4a04ef41c96c3a0b37963873169e8a666fa23041c7675f4cfc6d3",
+    "results/studies.csv": "38bc8ab8e3a2e8eaafd7a6bdc16955fed194106be0a477d8f6d6ec1e7e23e6fa",
+    "evidence.json": "5c31dc6af2eb0b4951c68d8a9ab3ed1930921a93adde9b5b7029e58b8eaf08bc",
+    "results/maintenance.csv": "cfc4b87f3c8308f7887853be7121f7f32c80374f8c53880132b8083af4cfd0b0"
+  },
+  "selection": "All follow-ups marked unclear in edition 2. Deduplicate by repository, original PR and later commit before interpreting scope. The additional US report stays outside the locked non-US comparison."
+}

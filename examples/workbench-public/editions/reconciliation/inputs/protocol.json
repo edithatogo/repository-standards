@@ -1,0 +1,9 @@
+{
+  "edition":"3.0",
+  "observed":"2026-12-16 UTC, 17 December in Brisbane",
+  "cutoff":"2026-12-16T19:59:31Z for the original maintenance sample",
+  "reading":"R indicates support for a functional correction to an existing feature. A covers adaptation, expansion and integration. O covers editorial or incidental overlap. U leaves attribution unresolved. Labels refer only to selected relationships. All causal outcomes remain unknown.",
+  "methods":"Match public merged pull requests to the previous first-parent trace by exact SHA. Use original merge time and later Git commit time, start exclusive and end inclusive. Group nested windows and check the changed component against stated purpose. Retain mixed changes. Workbench used selected public summaries and supplied automated labels. Neither blinding nor independent human review is claimed.",
+  "clinical":"Compare source, authorship, sites, dates, participant separation, time origin and reported PSFS statistics with the original US sources. Keep the five development reports and the prior non-US partition unchanged. Check any extra reports for source reuse only. No patient data, intervention assessment, clinical judgment or pooled estimate.",
+  "limits":"Retrospective targeted review. The supplied evidence cannot measure defect prevalence. Publication metadata can show connections but cannot exclude repeat participants. The focused PubMed search is supplementary and has limited recall."
+}

@@ -1,0 +1,222 @@
+{
+  "rare-venomics": {
+    "revision": "a615dee9ec0462b770a2552c9fd1f093f53414d6",
+    "registry_counts": {
+      "in_progress": 12,
+      "complete": 43,
+      "not_observed": 1,
+      "blocked_external": 2,
+      "planned": 1,
+      "conditional": 12
+    },
+    "plan_columns": [
+      "h2_sections",
+      "checked",
+      "in_progress",
+      "unchecked"
+    ],
+    "plan_metadata": {
+      "t00-assurance": [
+        18,
+        8,
+        0,
+        0
+      ],
+      "t00-governance": [
+        4,
+        11,
+        0,
+        3
+      ],
+      "t00-work-packages": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "t01-sources": [
+        13,
+        17,
+        0,
+        3
+      ],
+      "t02-kabuki": [
+        10,
+        4,
+        0,
+        2
+      ],
+      "t03-comparison": [
+        4,
+        0,
+        0,
+        5
+      ],
+      "t04-hierarchical": [
+        3,
+        0,
+        0,
+        10
+      ],
+      "t05-multiomics": [
+        4,
+        0,
+        0,
+        5
+      ],
+      "t06-toxin": [
+        6,
+        0,
+        0,
+        4
+      ],
+      "t07-backend-qualification": [
+        24,
+        17,
+        0,
+        1
+      ],
+      "v01-toxinology": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "v02-comparative-venomics": [
+        7,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "repository-standards": {
+    "revision": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "registry_counts": {
+      "x": 1,
+      "~": 20
+    },
+    "plan_columns": [
+      "h2_sections",
+      "checked",
+      "in_progress",
+      "unchecked"
+    ],
+    "plan_metadata": {
+      "bounded_execution_merkle_lineage_20261110": [
+        3,
+        5,
+        0,
+        0
+      ],
+      "community_bootstrap_20261115": [
+        6,
+        12,
+        1,
+        5
+      ],
+      "conductor_cycle_20261216": [
+        8,
+        29,
+        0,
+        2
+      ],
+      "frontier_01_evidence_inventory_20261113": [
+        9,
+        6,
+        3,
+        1
+      ],
+      "frontier_02_enforcement_20261113": [
+        6,
+        4,
+        0,
+        4
+      ],
+      "frontier_03_managed_remediation_20261113": [
+        17,
+        0,
+        0,
+        0
+      ],
+      "frontier_04_verification_harness_20261113": [
+        17,
+        0,
+        0,
+        0
+      ],
+      "frontier_05_release_supplychain_20261113": [
+        6,
+        5,
+        0,
+        4
+      ],
+      "frontier_06_agent_assurance_20261113": [
+        18,
+        9,
+        0,
+        4
+      ],
+      "frontier_07_observability_certification_20261113": [
+        11,
+        12,
+        0,
+        6
+      ],
+      "fuzz_property_rollout_20261120": [
+        4,
+        8,
+        0,
+        1
+      ],
+      "innovation_native_boundaries_20261107": [
+        7,
+        5,
+        0,
+        11
+      ],
+      "offline_ai_security_rollout_20261111": [
+        0,
+        8,
+        0,
+        2
+      ],
+      "privacy_secrets_rollout_20261110": [
+        13,
+        14,
+        2,
+        11
+      ],
+      "scientific_ecosystem_alignment_20261029": [
+        5,
+        3,
+        1,
+        16
+      ],
+      "skill_dependency_updates_20261216": [
+        7,
+        22,
+        0,
+        0
+      ],
+      "template_consolidation_20261212": [
+        3,
+        18,
+        1,
+        3
+      ],
+      "template_maintenance_20261213": [
+        1,
+        5,
+        0,
+        1
+      ],
+      "work-packages-20261210": [
+        2,
+        4,
+        0,
+        4
+      ]
+    }
+  }
+}

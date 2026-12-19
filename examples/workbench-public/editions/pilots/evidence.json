@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "experiment_id": "public-report-and-maintenance-linkage",
+  "record_mode": "retrospective",
+  "definition": {
+    "repository": "edithatogo/repository-standards",
+    "source_revision": "85cdeec0ebb44ff8ca50f92a4cae464aba51ee21",
+    "protocol": {
+      "role": "protocol.json",
+      "locator": "inputs/protocol.json",
+      "revision": "pilot-1.0",
+      "sha256": "0cfca948827c1fdda1ae48c588e8308f3cbf53fba0bad5fa2d168bfcd2310ebc",
+      "retention": "retained"
+    },
+    "environment": {
+      "role": "environment.json",
+      "locator": "inputs/environment.json",
+      "revision": "pilot-1.0",
+      "sha256": "f969de80220f003560a223e4f045850d75f28f11f5e061a608af4e01833273da",
+      "retention": "retained"
+    },
+    "pipeline": {
+      "role": "pilot.py",
+      "locator": "pilot.py",
+      "revision": "pilot-1.0",
+      "sha256": "ca3b781cd27a7b7b3d3e425c9a785b6a24bda622c3eb566006da41bb84e4707e",
+      "retention": "retained"
+    },
+    "parameters": {
+      "role": "parameters.json",
+      "locator": "inputs/parameters.json",
+      "revision": "pilot-1.0",
+      "sha256": "7bc131a535549414ecda516fcbf8cedeecb5f7acb995a8115cd3ba91901c917f",
+      "retention": "retained"
+    },
+    "inputs": [
+      {
+        "role": "checkpoints.json",
+        "locator": "inputs/checkpoints.json",
+        "revision": "pilot-1.0",
+        "sha256": "77427af521128c7d17ab86e8c0ece59e725c40db95aae718159d81fb21e2d876",
+        "retention": "retained"
+      },
+      {
+        "role": "extension.json",
+        "locator": "inputs/extension.json",
+        "revision": "pilot-1.0",
+        "sha256": "53f794978edfdd2a3f81944874cb6005bb26fcbc8fd9773a831d7581c18a47bc",
+        "retention": "retained"
+      },
+      {
+        "role": "extension2.json",
+        "locator": "inputs/extension2.json",
+        "revision": "pilot-1.0",
+        "sha256": "a2224668f45d3732cb4865047fefffc0b6e348acf6a802da534f09dbc6e68d77",
+        "retention": "retained"
+      },
+      {
+        "role": "extension3.json",
+        "locator": "inputs/extension3.json",
+        "revision": "pilot-1.0",
+        "sha256": "cc8d4dfd46eeef2526759179a038aa562517a2d4539d2d18c82544e5ae8f69fa",
+        "retention": "retained"
+      },
+      {
+        "role": "outcomes.json",
+        "locator": "inputs/outcomes.json",
+        "revision": "pilot-1.0",
+        "sha256": "12ac646e75cd1acfeca046d8460fdd2a40b7501ed9d60803423fbd2ea854ec77",
+        "retention": "retained"
+      },
+      {
+        "role": "pipeline.json",
+        "locator": "inputs/pipeline.json",
+        "revision": "pilot-1.0",
+        "sha256": "d043b809deb5942298580c20b6f3c04185540c1ee75f8a2eef055324d5c81cda",
+        "retention": "retained"
+      },
+      {
+        "role": "rare-venomics.json",
+        "locator": "inputs/rare-venomics.json",
+        "revision": "pilot-1.0",
+        "sha256": "bf78edb0004784c48f559699db0747edbed235e5fa0d60c803f8508a5402d107",
+        "retention": "retained"
+      },
+      {
+        "role": "references.json",
+        "locator": "inputs/references.json",
+        "revision": "pilot-1.0",
+        "sha256": "4aeb3ed8abe50ecd54ff218103a96549e0f7e82e9a6c0d961b07119dbb1fcefa",
+        "retention": "retained"
+      },
+      {
+        "role": "repository-standards.json",
+        "locator": "inputs/repository-standards.json",
+        "revision": "pilot-1.0",
+        "sha256": "50053ae0ee05cc777508037e7d3d512920a2d66612174f434f7a50ccb862e425",
+        "retention": "retained"
+      },
+      {
+        "role": "screening.json",
+        "locator": "inputs/screening.json",
+        "revision": "pilot-1.0",
+        "sha256": "aad52faf14d5905f61d671c31ed102a8e29d475be99e965364e9eb30b050fc35",
+        "retention": "retained"
+      },
+      {
+        "role": "shared-paths.json",
+        "locator": "inputs/shared-paths.json",
+        "revision": "pilot-1.0",
+        "sha256": "9fac2ee52cbf6f69361c6211ed69377921896423094416bf43b185908c6e130c",
+        "retention": "retained"
+      },
+      {
+        "role": "studies.json",
+        "locator": "inputs/studies.json",
+        "revision": "pilot-1.0",
+        "sha256": "26b2c050186ad5e361ea5df069aace139d711f0f62fee716a9d7bc978e1452b4",
+        "retention": "retained"
+      },
+      {
+        "role": "review.py",
+        "locator": "review.py",
+        "revision": "pilot-1.0",
+        "sha256": "d5451f1b3e34a397223a03afc1fc178512be82a6ffef2f70142d269f154c1a52",
+        "retention": "retained"
+      },
+      {
+        "role": "test-pilot.py",
+        "locator": "test_pilot.py",
+        "revision": "pilot-1.0",
+        "sha256": "4ef6bc755aaab3c16c5b68ebe11e087119626abc4595e0d5db12b05f88d93074",
+        "retention": "retained"
+      }
+    ]
+  },
+  "run_id": "sha256:fcb4eeb9d3d31151eb37904cc1e907d4ef3f33aa408f8a9eca843530f277f0cf",
+  "attempt": {
+    "id": "public-pilot-01",
+    "observed_at": "2026-12-16T20:27:03Z",
+    "execution_status": "passed",
+    "scientific_status": "not_assessed",
+    "publication_status": "not_published",
+    "evidence": [
+      {
+        "role": "research-evidence.py",
+        "locator": "scripts/research_evidence.py",
+        "revision": "pilot-1.0",
+        "sha256": "2a086f3c33eb236a1fdcc402aa6b51d3fc0eccabd106b3edcbb8ea34ccf409cb",
+        "retention": "retained"
+      },
+      {
+        "role": "research-evidence-run.schema.json",
+        "locator": "schemas/research-evidence-run.schema.json",
+        "revision": "pilot-1.0",
+        "sha256": "f731085fe2c57238276938f5ff61f25b0d0ed732d589683deb21f56dc507085e",
+        "retention": "retained"
+      },
+      {
+        "role": "verify.py",
+        "locator": "verify.py",
+        "revision": "pilot-1.0",
+        "sha256": "409a98e419be7a3ac11b0d4893363c9c2e3ad6f62d0b2c6a79efc9d5b69862f3",
+        "retention": "retained"
+      },
+      {
+        "role": "tests.txt",
+        "locator": "tests.txt",
+        "revision": "pilot-1.0",
+        "sha256": "82a50f4e7baf2e484f6aeabd11bb488f872ffe6cd292e7b4c1f02a6037157e66",
+        "retention": "retained"
+      }
+    ],
+    "outputs": [
+      {
+        "role": "chronology.csv",
+        "locator": "results/chronology.csv",
+        "revision": "pilot-1.0",
+        "sha256": "98c440e431f6f9f5f7e02adf69a3ab583e7dbf36fc6ea76beb53c21c28be6d10",
+        "retention": "retained"
+      },
+      {
+        "role": "follow-up.csv",
+        "locator": "results/follow-up.csv",
+        "revision": "pilot-1.0",
+        "sha256": "1c126746fd899b8f12ca34b11e1eefaa49766ffc81597c7186eb5e3a188b4510",
+        "retention": "retained"
+      },
+      {
+        "role": "groups.csv",
+        "locator": "results/groups.csv",
+        "revision": "pilot-1.0",
+        "sha256": "c321849d02b32980eed00c1318bb8f573fcc0f5468e03dd3e598e701ddf6069e",
+        "retention": "retained"
+      },
+      {
+        "role": "outcomes.csv",
+        "locator": "results/outcomes.csv",
+        "revision": "pilot-1.0",
+        "sha256": "f6a13ff1a1a58b4c661b0e6e6fc8399ee868d48f62583e463f9288b8a577af08",
+        "retention": "retained"
+      },
+      {
+        "role": "path-overlap.csv",
+        "locator": "results/path-overlap.csv",
+        "revision": "pilot-1.0",
+        "sha256": "7173987596a623309da07609a782bf438b8c9e04f34ab86b8a029e09dda224f2",
+        "retention": "retained"
+      },
+      {
+        "role": "references.csv",
+        "locator": "results/references.csv",
+        "revision": "pilot-1.0",
+        "sha256": "380f7a93e3bcedf3ffb09ec18a0ce221a651585e0ffd4d0359e9519b72c27245",
+        "retention": "retained"
+      },
+      {
+        "role": "split-check.csv",
+        "locator": "results/split-check.csv",
+        "revision": "pilot-1.0",
+        "sha256": "ed491be7e5a8dd3f69800ccd3f554804dfc560d627ae5dc88a19973e518d5485",
+        "retention": "retained"
+      },
+      {
+        "role": "strata.csv",
+        "locator": "results/strata.csv",
+        "revision": "pilot-1.0",
+        "sha256": "88c52f093a0e98d5e26f24d4f0c7ddfd2b14e76c73182974bcf004ee7cf49437",
+        "retention": "retained"
+      },
+      {
+        "role": "study-links.csv",
+        "locator": "results/study-links.csv",
+        "revision": "pilot-1.0",
+        "sha256": "563b716d7e10d18f7679d8766f2211b9e04b9dd21ca26902cbc07e1de4744170",
+        "retention": "retained"
+      },
+      {
+        "role": "summary.json",
+        "locator": "results/summary.json",
+        "revision": "pilot-1.0",
+        "sha256": "521893fd935cf3edba5a1d4a82a72a710754ae7e1f35cf4c20ab7c031cb6eb43",
+        "retention": "retained"
+      },
+      {
+        "role": "maintenance.csv",
+        "locator": "review/maintenance.csv",
+        "revision": "pilot-1.0",
+        "sha256": "de48c9bb85dc957d671a850fcf24d8ed0d3ba7345f7d847a2641d54274bc34ae",
+        "retention": "retained"
+      },
+      {
+        "role": "outcome-coding.csv",
+        "locator": "review/outcome-coding.csv",
+        "revision": "pilot-1.0",
+        "sha256": "637b54b923f2fe3f2c5569bdc05858eb1d09fc3b029ac3cdc58c282eccfd3478",
+        "retention": "retained"
+      },
+      {
+        "role": "report-pairs.csv",
+        "locator": "review/report-pairs.csv",
+        "revision": "pilot-1.0",
+        "sha256": "7c3c6a52dc49fab7d1368831daca505fe61185bf4b87a0533aef3205ba4d83fd",
+        "retention": "retained"
+      },
+      {
+        "role": "index.html",
+        "locator": "index.html",
+        "revision": "pilot-1.0",
+        "sha256": "d4474c1ebaafdeb6ab4cfe8b636f03a023c0587df4fea2d32e40dd9eccb62723",
+        "retention": "retained"
+      }
+    ],
+    "limitations": [
+      "Only public, retrospective metadata and purpose-selected development articles. No independently labelled outcomes or new validation cohort.",
+      "Links are review candidates. An unobserved reference cannot establish absence of repairs. Calendar cohorts differ.",
+      "Aggregate evidence only. No individual linkage or clinical inference. Original and final registry outcome wording checked, interim amendments not audited.",
+      "This portable pilot is separate from repository changes and native runtime acceptance."
+    ]
+  },
+  "diagrams": {
+    "bpmn": {
+      "role": "pipeline.bpmn",
+      "locator": "diagrams/pipeline.bpmn",
+      "revision": "pilot-1.0",
+      "sha256": "2dae505ea030efb5ce8e6db28e49268128664d3a3a2b40fef497e0b7f171ab72",
+      "retention": "retained"
+    },
+    "mermaid": {
+      "role": "pipeline.mmd",
+      "locator": "diagrams/pipeline.mmd",
+      "revision": "pilot-1.0",
+      "sha256": "7ef5dd52aa8d22dc5f7d0a93cfd0cf21bfa2eaab958806974415d9e8655b401f",
+      "retention": "retained"
+    },
+    "erd": {
+      "role": "lineage.mmd",
+      "locator": "diagrams/lineage.mmd",
+      "revision": "pilot-1.0",
+      "sha256": "908d5ef1dae2a8bc9b0bdcf5b5fa2fc1dddba2b5ef73cf22253fbb36888ab836",
+      "retention": "retained"
+    }
+  }
+}

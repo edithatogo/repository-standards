@@ -1,0 +1,21 @@
+{
+  "study": "NCT04996264",
+  "registered_n": 95,
+  "reported_psfs_day7_groups": [
+    40,
+    41
+  ],
+  "reported_psfs_day7_n": 81,
+  "reported_standalone_psfs_day14_n": null,
+  "day14_group_score": null,
+  "clock_from_bite": "unverified",
+  "v1_source": "https://www.medrxiv.org/content/early/2026/06/25/2026.06.22.26356259.source.xml",
+  "publication": "2026-06-25 preprint v1",
+  "methods_day14_recorded": true,
+  "figure_4": "Correlation display. Check the conflicting scale direction against the methods before interpretation.",
+  "shared_facility_names": [
+    "university of kentucky chandler medical center"
+  ],
+  "duke_listed_in_all_three": true,
+  "additional_independent_cohort_counted": false
+}

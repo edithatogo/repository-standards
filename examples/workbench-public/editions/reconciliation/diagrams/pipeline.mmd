@@ -1,0 +1,15 @@
+flowchart LR
+    Start([Start])
+    PR["Select unclear follow-ups"]
+    CLINICAL["Check US study records"]
+    DIFF["Match merge and scope"]
+    LINK["Separate timing and enrolment"]
+    REVIEW["Reconcile both assessments"]
+    Finish([Finish])
+    Start --> PR
+    Start --> CLINICAL
+    PR --> DIFF
+    CLINICAL --> LINK
+    DIFF --> REVIEW
+    LINK --> REVIEW
+    REVIEW --> Finish

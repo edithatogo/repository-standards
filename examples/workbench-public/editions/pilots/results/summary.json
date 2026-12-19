@@ -1,0 +1,98 @@
+{
+  "checkpoint": "2026-12-16T19:59:31Z",
+  "unit": "one pull request targeting main",
+  "repositories": {
+    "repository-standards": {
+      "merged": 416,
+      "open": 2,
+      "closed_unmerged": 24,
+      "retrieved": 468,
+      "main": 442,
+      "excluded": 26,
+      "keyword_titles": 2,
+      "reversal_title_links": [],
+      "elapsed_30": 53,
+      "censored_30": 363,
+      "next_30": "2026-12-17T02:30:50Z",
+      "elapsed_90": 13,
+      "censored_90": 403,
+      "next_90": "2027-01-26T16:50:15Z"
+    },
+    "rare-venomics": {
+      "merged": 340,
+      "open": 2,
+      "closed_unmerged": 15,
+      "retrieved": 359,
+      "main": 357,
+      "excluded": 2,
+      "keyword_titles": 0,
+      "reversal_title_links": [],
+      "elapsed_30": 0,
+      "censored_30": 340,
+      "next_30": "2026-12-22T05:31:34Z",
+      "elapsed_90": 0,
+      "censored_90": 340,
+      "next_90": "2027-02-20T05:31:34Z"
+    }
+  },
+  "event_review": {
+    "30": {
+      "eligible": 53,
+      "events_observed": 92,
+      "in_window_references": 61,
+      "index_prs_referenced": 28,
+      "index_prs_with_later_main_merge": 24,
+      "distinct_later_main_prs": 14,
+      "repairs": null
+    },
+    "90": {
+      "eligible": 13,
+      "events_observed": 14,
+      "in_window_references": 0,
+      "index_prs_referenced": 0,
+      "index_prs_with_later_main_merge": 0,
+      "distinct_later_main_prs": 0,
+      "repairs": null
+    },
+    "shared_paths": {
+      "distinct_pairs": 34,
+      "pairs_sharing_paths": 9,
+      "index_prs_with_shared_path": 7,
+      "repairs": null
+    },
+    "group_sensitivity": {
+      "all_pairs": {
+        "nodes": 36,
+        "groups": 6,
+        "largest": 18,
+        "singletons": 0
+      },
+      "shared_paths_only": {
+        "nodes": 36,
+        "groups": 28,
+        "largest": 6,
+        "singletons": 25
+      }
+    }
+  },
+  "outcome_status": "unknown",
+  "study_linkage": {
+    "reports": 5,
+    "linked_reports": 5,
+    "unresolved": 0,
+    "confirmed_edges": 6,
+    "parent_studies": 2,
+    "components": 1,
+    "independent_holdouts": 0,
+    "clinical_use": false,
+    "partitions_checked": 30,
+    "partitions_rejected": 30,
+    "remove_one_report_components": {
+      "28601268": 1,
+      "31482319": 1,
+      "31834923": 1,
+      "25975429": 1,
+      "30835744": 2
+    }
+  }
+}
