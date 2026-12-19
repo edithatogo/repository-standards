@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Replay study grouping, review decisions and maintenance tracing without network requests."""
 from collections import Counter,defaultdict
-from datetime import datetime,UTC,timedelta
+from datetime import datetime,UTC
 from itertools import combinations
 from pathlib import Path
-import csv,io,json,sys
+import csv
+import io
+import json
+import sys
 from scripts.original_pilot import groups,check_split
 
 BASE=Path(__file__).resolve().parent
@@ -18,7 +21,8 @@ def table(rows):
     w.writerows(rows)
     return f.getvalue()
 def require(test,note):
-    if not test:raise ValueError(note)
+    if not test:
+        raise ValueError(note)
 
 def trace(data):
     # Ascending hunk traversal. Carry forward the offset from preceding edits.
@@ -34,11 +38,15 @@ def trace(data):
                 require(first==(b if k else b+1),'misaligned hunk')
                 new={}
                 for pos,origin in live[path].items():
-                    if pos<first:new[pos]=origin
-                    elif pos<first+n:hit[origin][sha]+=1
-                    else:new[pos+k-n]=origin
+                    if pos<first:
+                        new[pos]=origin
+                    elif pos<first+n:
+                        hit[origin][sha]+=1
+                    else:
+                        new[pos+k-n]=origin
                 if sha in starts:
-                    for pos in range(first,first+k):new[pos]=sha
+                    for pos in range(first,first+k):
+                        new[pos]=sha
                     added[sha]+=k
                 live[path]=new
                 shift+=k-n
@@ -47,7 +55,13 @@ def trace(data):
 def run():
     reviews=read('readings')
     projects=['repository-standards','click','jq']
-    ids={}; allrows=[]; checks=[]; links=[]; edits=[]; cohorts=[]; by_pair={}
+    ids={}
+    allrows=[]
+    checks=[]
+    links=[]
+    edits=[]
+    cohorts=[]
+    by_pair={}
     for d in projects:
         data=read(d)
         ids[d]=set(data['ids'])
@@ -63,7 +77,8 @@ def run():
         added,hit=trace(data)
         checked={(n,h):(begin,end) for n,h,begin,end in data['check']}
         for n,h,t,s in data['indices']:
-            first=utc(t);end=first+h*86400
+            first=utc(t)
+            end=first+h*86400
             files=set(history[positions[s]][2])
             later=[(key,when,paths) for key,when,paths,_ in history[positions[s]+1:] if first<when<=end]
             shared=[key for key,when,paths in later if files.intersection(paths)]
@@ -76,13 +91,14 @@ def run():
             tag='line_edit' if affected else ('no_added_lines' if not before else 'same_path_only' if shared else 'no_matching_path')
             evidence=[]
             for i,repo,num,other,initial,second,decision,reason,sha in reviews['maintenance']:
-                if repo!=d or n!=num or sha not in shared:continue
+                if repo!=d or n!=num or sha not in shared:
+                    continue
                 evidence.append((i,decision))
                 by_pair[i]=dict(example=i,repo=d,index=n,followup=other,first_call=initial,second_call=second,
                   reading=decision,changed_original_lines=hit[s][sha],reason=reason,index_url=f'{url}/pull/{n}',evidence=url+'/commit/'+sha)
             finding='corrective_evidence' if any(v=='corrective' for k,v in evidence) else 'unknown'
             allrows.append(dict(repo=d,index=n,days=h,merge=t,window_end=iso(end),subsequent_commits=len(later),
-              same_path_commits=len(shared),reference_prs=len(ref),reference_numbers=' '.join(map(str,ref)),added_lines=before,
+              same_path_commits=len(shared),reference_prs=len(ref),reference_numbers=' '.join(f'#{number}' for number in ref),added_lines=before,
               original_lines_retained=after,line_edit_commits=len(affected),screen=tag,example_ids=' '.join(k for k,v in evidence),
               functional_followup=finding,independent_decision='pending',source=f'{url}/pull/{n}',
               first_edit=url+'/commit/'+affected[0][0] if affected else '',index_sha=s,end_sha=later[-1][0] if later else s))
@@ -128,9 +144,12 @@ def run():
     falsifications=[]
     for a,b in [('A','B'),('28601268','25975429'),('D','E'),('D','F'),('E','F')]:
         x,y=[studies[k]['pmid'] if k in studies else k for k in [a,b]]
-        try:check_split(grouped,{x:'left',y:'right'})
-        except ValueError:result='reject'
-        else:result='allow'
+        try:
+            check_split(grouped,{x:'left',y:'right'})
+        except ValueError:
+            result='reject'
+        else:
+            result='allow'
         falsifications.append(dict(left=x,right=y,partition_check=result))
     require([q['partition_check'] for q in falsifications]==['reject','reject','allow','allow','allow'],'split test')
     for pair,before in reviews['brief_pairs'].items():
@@ -151,6 +170,8 @@ if __name__=='__main__':
     for name,value in run().items():
         file=BASE/('review' if name.startswith('unlabelled') else 'results')/name
         if sys.argv[1:]==['--build']:
-            with file.open('x') as stream:stream.write(value)
-        else:require(file.read_bytes()==value.encode(),'replay mismatch for '+name)
+            with file.open('x') as stream:
+                stream.write(value)
+        else:
+            require(file.read_bytes()==value.encode(),'replay mismatch for '+name)
         print('OK',name)

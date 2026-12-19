@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-import csv,io,unittest
+import csv
+import io
+import unittest
 from replay import run,read,trace
 
 class ReviewTests(unittest.TestCase):
@@ -47,4 +49,5 @@ class ReviewTests(unittest.TestCase):
     def test_no_human_review(self):
         self.assertTrue(all(not r['reviewer'] and not r['decision'] for r in self.rows('unlabelled-review')))
         self.assertTrue(all(r['independent_decision']=='pending' for r in self.rows('maintenance')))
-if __name__=='__main__':unittest.main()
+if __name__=='__main__':
+    unittest.main()

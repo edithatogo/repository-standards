@@ -23,7 +23,7 @@
       "role": "replay.py",
       "locator": "replay.py",
       "revision": "pilot-1.0",
-      "sha256": "1e8cf7f51789e617dc3e94926fad0c09e16e0f5d7410017e5ca6a62891fdd75f",
+      "sha256": "f0b7556a90d473e2fecbe4a07b188fa0b0ea8fd6bf81d33c6a91ab91bc420039",
       "retention": "retained"
     },
     "parameters": {
@@ -129,12 +129,12 @@
         "role": "test-review.py",
         "locator": "test_review.py",
         "revision": "pilot-1.0",
-        "sha256": "b788a84362ce63310f0c6be211fa521d7a91cab88c02dbdab86b317b4e853992",
+        "sha256": "e356f0c64b6d0dd7885464200fd8ebee190d3ecb7864dcd25efcfe195e034686",
         "retention": "retained"
       }
     ]
   },
-  "run_id": "sha256:cf46f6ee602efdf4bf04e20d4e09e3bcdf6a05a33d2deb3f8cdc85df42123962",
+  "run_id": "sha256:3007757ae5476eec22a991316568d6c96d7024dc50309d7b50999f148f6df346",
   "attempt": {
     "id": "public-review-02",
     "observed_at": "2026-12-16T20:59:41Z",
@@ -160,7 +160,7 @@
         "role": "verify.py",
         "locator": "verify.py",
         "revision": "pilot-1.0",
-        "sha256": "df02e28d745a1eb85be38cc9755f1d973f8a8a97fb32295dfb9a8f4ce3a9d0a4",
+        "sha256": "5e8c33874ae95b0820e898a7c53d416e139b59c8d8b36958b8ea5ebfcc673dfa",
         "retention": "retained"
       },
       {
@@ -218,7 +218,7 @@
         "role": "maintenance.csv",
         "locator": "results/maintenance.csv",
         "revision": "pilot-1.0",
-        "sha256": "cfc4b87f3c8308f7887853be7121f7f32c80374f8c53880132b8083af4cfd0b0",
+        "sha256": "283e038d893359b70a87a8c7bdec82edb1aeece4763377b4315ddd8923d2c79c",
         "retention": "retained"
       },
       {

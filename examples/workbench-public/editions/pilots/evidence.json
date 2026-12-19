@@ -122,7 +122,7 @@
         "role": "review.py",
         "locator": "review.py",
         "revision": "pilot-1.0",
-        "sha256": "1e8ebb397ceba84ce2d3fb0589c6c19640c150d1221024449c4dcbf692711c96",
+        "sha256": "d5451f1b3e34a397223a03afc1fc178512be82a6ffef2f70142d269f154c1a52",
         "retention": "retained"
       },
       {
@@ -134,7 +134,7 @@
       }
     ]
   },
-  "run_id": "sha256:74f2e96222aea74c219650f2fe59b55337813bb4df12e1ea2a9736222f52fa07",
+  "run_id": "sha256:fcb4eeb9d3d31151eb37904cc1e907d4ef3f33aa408f8a9eca843530f277f0cf",
   "attempt": {
     "id": "public-pilot-01",
     "observed_at": "2026-12-16T20:27:03Z",
@@ -160,7 +160,7 @@
         "role": "verify.py",
         "locator": "verify.py",
         "revision": "pilot-1.0",
-        "sha256": "9355119d3237eab8b19fdc3b175ee4987c6894f6a7266d4c5d2eab8df98c2bc3",
+        "sha256": "409a98e419be7a3ac11b0d4893363c9c2e3ad6f62d0b2c6a79efc9d5b69862f3",
         "retention": "retained"
       },
       {

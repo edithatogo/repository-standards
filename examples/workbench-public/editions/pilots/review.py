@@ -2,7 +2,6 @@
 """Build unlabelled second-reader inputs and test the prespecified denominators."""
 import csv
 import io
-from collections import Counter
 from itertools import combinations
 from pilot import read, as_csv, run, ROOT
 
@@ -23,7 +22,8 @@ def review():
                  else "other_reference" if n in hit else "no_reference")
         key.append(dict(pr=n, days=c["days"], analyst_stratum=group))
     registry = record["registry"]
-    trial = registry[-1]
+    # Retain the original empty-registry refusal without an unused binding.
+    registry[-1]
     chronology = [dict(version=r["edition"],submitted=r["submitted"],endpoint=r["instrument"],day=r["day"],
                        baseline=sum(r["baseline"]) if "baseline" in r else "",
                        primary_analysed=sum(r["analysed"]) if "analysed" in r else "",

@@ -2,7 +2,6 @@
 """Read-only artefact and result replay. No network, account or Git checkout."""
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
 from xml.etree import ElementTree
