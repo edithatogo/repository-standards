@@ -1,0 +1,114 @@
+name: Read-only verification for F03 evidence
+on:
+  push:
+    branches: ['codex/verify-f03-evidence-dc6d38ff']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository_id == '1318044577' && github.ref == 'refs/heads/codex/verify-f03-evidence-dc6d38ff'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dc6d38fff084bfe9be8146347c6242984908665a
+          fetch-depth: 40
+          submodules: true
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15.3"
+      - name: Prepare a private copied test interpreter
+        run: |
+          test ! -e .venv
+          test ! -L .venv
+          (umask 077 && python3.15 -I -m venv --copies .venv)
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+      - name: Install hash-verified policy tooling
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Check out the pinned shared native decision contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/models_lang
+          ref: ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          path: .generated/native-decision-runtime
+          persist-credentials: false
+          submodules: false
+      - name: Install the shared stdlib contract for offline regressions
+        run: |
+          test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" = ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          python -I -B scripts/install_verified_local_package.py \
+            --source .generated/native-decision-runtime \
+            --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
+            --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
+            --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
+          python -m pip check
+      - name: Verify source, base and private interpreter
+        run: |
+          test "$(git rev-parse HEAD)" = "dc6d38fff084bfe9be8146347c6242984908665a"
+          test "$(git merge-base HEAD 038962e84f6a286fdc6c3996236d27b83cbd6d63)" = "038962e84f6a286fdc6c3996236d27b83cbd6d63"
+          git show -s --format='%H %T'
+          test "$(python -V)" = "Python 3.15.3"
+          test "$(command -v python)" = "$GITHUB_WORKSPACE/.venv/bin/python"
+          .venv/bin/python -V
+          python scripts/conductor_runtime.py check --track frontier_03_managed_remediation_20261113
+      - name: Focused tests and pin checks
+        run: |
+          PYTHONPATH=scripts:tests python -B -W error -m unittest -v test_maintenance_transaction test_maintenance_state test_maintenance_recovery test_maintenance_metrics test_maintenance_credential test_maintenance_rollout test_maintenance_end_to_end test_maintenance_delivery test_maintenance_adoption test_maintenance_upgrade test_merge_conflict_remote_workflow_scope test_merge_conflict_remote_transaction test_merge_conflict_receive_pack test_pr_automerge_guard test_release_supply_chain test_workflow_pin_coherence
+      - name: Check both original historical ZIPs without repeating either probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PYTHONPATH=scripts python -B -W error - <<'PY'
+          import hashlib, os, subprocess
+          import maintenance_transaction as audit
+          rev = 'c1d4fdbcafb611297b5e69aaf16101c7220b3d83'
+          proof = dict(id=50450265666, attempt=1, revision=rev, path=audit.PATH)
+          sources = {path: hashlib.sha256(subprocess.check_output(['git', 'show', rev + ':' + path])).hexdigest()
+                     for path in audit.remote.SOURCE_PATHS}
+          assert len(sources) == 25
+          token = os.environ.pop('GH_TOKEN')
+          for kind, identifier, expected in [
+              ('denial', 17293644075, 'cc2bef6be2aa511a59f6161e714bed3235164230c9db15f4008c1aac36fa5bb2'),
+              ('write', 17294252744, 'c396035a8c5dd89f5603e4aa7f59927e5b7e6438cb146a627c8cf2d5c6854eac')]:
+              raw = audit.download_zip(token, identifier)
+              assert hashlib.sha256(raw).hexdigest() == expected
+              data = audit.archive._read_archive(raw, members=('receipt.json',))['receipt.json']
+              assert data['source_sha256'] == sources
+              if kind == 'denial':
+                  audit._receipt(data, kind, proof, sources)
+              else:
+                  for attempt in ('original', 'false_pass'):
+                      if attempt == 'false_pass':
+                          data.update(passed=True, failure=None, cleanup_verified=True, cleanup_failure=None,
+                                      remote_ref_transaction_verified=True, checks=dict.fromkeys(audit.WRITE_CHECKS, True))
+                      try:
+                          audit._receipt(data, kind, proof, sources)
+                      except ValueError:
+                          print('historical writer refused', attempt)
+                      else:
+                          raise AssertionError(attempt)
+              print('verified', identifier, expected, len(sources))
+          PY
+      - name: Check changed paths
+        run: python -B scripts/agent_preflight.py --changed-only --base-ref 038962e84f6a286fdc6c3996236d27b83cbd6d63 --timeout 1200
+      - name: Check validation workflows using actionlint 1.7.12
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' -o "$RUNNER_TEMP/lint.tgz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/lint.tgz" | sha256sum -c -
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/lint.tgz" actionlint
+          printf '%s\n' 'self-hosted-runner:' '  labels: [conductor-cycle]' > "$RUNNER_TEMP/lint.yaml"
+          "$RUNNER_TEMP/actionlint" -config-file "$RUNNER_TEMP/lint.yaml" .github/workflows/maintenance-hosted.yml .github/workflows/estate-merge-conflicts.yml .github/workflows/policy-gate.yml .github/workflows/conflict-transaction-qualification.yml
+      - name: Complete documented discovery
+        run: |
+          PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
+          git diff --exit-code HEAD
