@@ -10,6 +10,10 @@
     "enabled": {
       "type": "boolean"
     },
+    "ci_diagnosis_sha256": {
+      "description": "Optional CI-only preflight packet digest. Missing or null holds; never a coding or writer pin.",
+      "anyOf": [{"type": "null"}, {"type": "string", "maxLength": 64, "pattern": "^[0-9a-f]{64}$"}]
+    },
     "benchmark_sha256": {
       "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
     },

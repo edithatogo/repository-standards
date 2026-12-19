@@ -4,6 +4,7 @@
   "producer": null,
   "commission_sha256": null,
   "benchmark_sha256": null,
+  "ci_diagnosis_sha256": null,
   "revisions": [],
   "modules": {
     "central-observation": {

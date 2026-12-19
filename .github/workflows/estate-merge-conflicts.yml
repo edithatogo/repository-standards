@@ -8,7 +8,7 @@ on:
       mode:
         description: 'Reconciliation, CI checkpoint, selected issue observation/execution or security observation'
         type: choice
-        options: [reconcile, public_ci_continuation, issue_observe, issue_execute, security_observe, maintenance, maintenance_benchmark]
+        options: [reconcile, public_ci_continuation, issue_observe, issue_execute, security_observe, maintenance, maintenance_benchmark, ci_diagnosis]
         default: reconcile
       expected_queue_head:
         description: 'Exact existing queue head; required only for continuation qualification'
@@ -44,15 +44,42 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: estate-merge-conflict-reconciliation
+  group: ${{ inputs.mode == 'ci_diagnosis' && 'ci-diagnosis-preflight' || 'estate-merge-conflict-reconciliation' }}
   cancel-in-progress: false
 
 jobs:
-  coding-comparison:
+  ci-diagnosis:
     if: >-
       github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      github.event_name == 'workflow_dispatch' && inputs.mode == 'ci_diagnosis'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Check CI role consistency without staging or executing an image
+        env:
+          CI_TASK: ${{ inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
+          F06_CI_PACKET: ${{ vars.F06_CI_PACKET }}
+          F06_CI_EVIDENCE: ${{ vars.F06_CI_EVIDENCE }}
+        run: python -I -S -B scripts/maintenance_benchmark.py --ci-preflight
+
+  coding-comparison:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       github.event_name == 'workflow_dispatch' && inputs.mode == 'maintenance_benchmark'
+      )
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -72,10 +99,12 @@ jobs:
 
   modular-maintenance:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
       github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
       vars.F03_HOSTED_COMMISSIONED == 'true' &&
       (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'maintenance'))
+      )
     permissions:
       contents: read
       actions: read
@@ -83,8 +112,10 @@ jobs:
 
   public-estate:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
       inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' && inputs.mode != 'maintenance' && inputs.mode != 'maintenance_benchmark'
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -118,8 +149,10 @@ jobs:
 
   completion:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
       inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' && inputs.mode != 'maintenance' && inputs.mode != 'maintenance_benchmark'
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -154,12 +187,14 @@ jobs:
   completion-publish:
     needs: completion
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' &&
       github.event_name == 'workflow_dispatch' &&
       inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' && inputs.mode != 'maintenance' && inputs.mode != 'maintenance_benchmark' &&
       github.run_attempt == 1 &&
       vars.MAINTENANCE_COMPLETION_RECEIPTS_ENABLED == 'true'
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -194,9 +229,11 @@ jobs:
 
   issue-observe:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
       inputs.mode == 'issue_observe'
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -228,10 +265,12 @@ jobs:
 
   issue-execute:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
       vars.ISSUE_LIFECYCLE_ENABLED == 'true' && vars.ISSUE_LIFECYCLE_CONFIG_PATH != '' &&
       (github.event_name == 'schedule' ||
        (github.event_name == 'workflow_dispatch' && inputs.mode == 'issue_execute'))
+      )
     runs-on: [self-hosted, linux, conductor-cycle]
     timeout-minutes: 55
     permissions:
@@ -261,10 +300,12 @@ jobs:
 
   security-observe:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' && inputs.mode == 'security_observe' ||
        github.event_name == 'schedule' && vars.SECURITY_ALERT_OBSERVATION_ENABLED == 'true')
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -301,9 +342,11 @@ jobs:
 
   public-ci-continuation:
     if: >-
+      inputs.mode != 'ci_diagnosis' && (
       github.repository == 'edithatogo/repository-standards' &&
       github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
       github.run_attempt == 1 && inputs.mode == 'public_ci_continuation'
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
