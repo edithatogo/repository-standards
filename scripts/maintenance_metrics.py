@@ -19,8 +19,10 @@ def count(value):
 
 
 def summarize(window):
-    require(window["complete"] is True and sha(window["producer"]) and window["modules"]
-            and set(window["modules"]) <= mc.CATALOG["modules"].keys(), "incomplete_window")
+    modules = window["modules"]
+    require(window["complete"] is True and sha(window["producer"]) and type(modules) is list
+            and 0 < len(modules) == len(set(modules)) and set(modules) <= mc.CATALOG["modules"].keys(),
+            "incomplete_window")
     targets = rows(window, "targets")
     ids = {r["id"] for r in targets}
     keys = ("eligible", "adopted", "held")
@@ -31,7 +33,7 @@ def summarize(window):
     seconds = sum(count(j["seconds"]) for j in jobs)
     changes, accepted, reverted = set(), set(), set()
     for pr in prs:
-        require(pr["target"] in ids and re.fullmatch("[a-f0-9]{64}", pr["change"])
+        require(positive(pr["target"]) and pr["target"] in ids and re.fullmatch("[a-f0-9]{64}", pr["change"])
                 and type(pr["accepted"]) is bool and type(pr["reverted"]) is bool, "unmeasured_change")
         change = (pr["target"], pr["change"])
         changes.add(change)
@@ -44,7 +46,8 @@ def summarize(window):
             "prs": len(prs), "duplicate_prs": len(prs) - len(changes), "accepted_changes": n,
             "failed_checks": sum(j["conclusion"] not in {"success", "skipped"} for j in jobs),
             "reversions": sum(p["reverted"] for p in prs), "incorrect_closures": count(window["incorrect_closures"]),
-            "runner_minutes": seconds / 60, "minutes_per_accepted_change": seconds / (60*n) if n else None,
+            "runner_seconds": seconds, "runner_minutes": seconds / 60,
+            "minutes_per_accepted_change": seconds / (60*n) if n else None,
             "prs_per_accepted_change": len(prs) / n if n else None}
 
 
@@ -54,11 +57,19 @@ def compare(baseline, candidate):
             and {r["id"] for r in baseline["targets"]} == {r["id"] for r in candidate["targets"]}
             and all(not {r["id"] for r in baseline[k]}.intersection(r["id"] for r in candidate[k])
                     for k in ("jobs", "prs")), "incomparable_samples")
-    costs = ("held", "drift", "failed_checks", "duplicate_prs", "reversions",
+    # More work can lower unit costs while consuming more of the runner budget.
+    # A gain on one pilot must not offset a lost adoption or a new hold on another.
+    previous = {t["id"]: t for t in baseline["targets"]}
+    costs = ("held", "drift", "failed_checks", "duplicate_prs", "reversions", "runner_seconds",
              "incorrect_closures", "minutes_per_accepted_change", "prs_per_accepted_change")
-    improved = (all(s["accepted_changes"] and s["runner_minutes"] > 0 for s in (before, after))
+    improved = (all(s["accepted_changes"] and s["runner_seconds"] > 0 for s in (before, after))
+                and all(any(j["conclusion"] == "success" for j in w["jobs"]) for w in (baseline, candidate))
+                and all(t["eligible"] >= previous[t["id"]]["eligible"]
+                        and t["adopted"] >= previous[t["id"]]["adopted"]
+                        and t["held"] <= previous[t["id"]]["held"] and t["drift"] <= previous[t["id"]]["drift"]
+                        for t in candidate["targets"])
                 and not after["incorrect_closures"] and not after["reversions"]
-                and all(after[k] >= before[k] for k in ("eligible", "adopted", "accepted_changes"))
+                and after["accepted_changes"] >= before["accepted_changes"]
                 and all(after[k] <= before[k] for k in costs) and any(after[k] < before[k] for k in costs))
     return {"baseline": before, "candidate": after, "measured_improvement": improved, "write_authorized": False}
 
@@ -72,9 +83,10 @@ def promotion(config, record):
     sample, review = record["promotion"]["sample"], record["promotion"]["review"]
     candidate = sample["candidate"]
     previous = revisions[revisions.index(current)-1]
-    changed = {m for m, pin in current["pins"].items() if previous["pins"].get(m, previous["commit"]) != pin}
+    changed = {m for m in current["pins"].keys() | previous["pins"].keys()
+               if previous["pins"].get(m, previous["commit"]) != current["pins"].get(m, current["commit"])}
     result = compare(**sample)
-    require(result["measured_improvement"] and sample["baseline"]["producer"] == revisions[0]["commit"]
+    require(result["measured_improvement"] and sample["baseline"]["producer"] == previous["commit"]
             and candidate["producer"] == current["commit"] and changed <= set(candidate["modules"])
             and {t["id"] for t in candidate["targets"]} == set(record["pilots"])
             and review["sample_sha256"] == mc.digest(sample) and review["conclusion"] == "approved"

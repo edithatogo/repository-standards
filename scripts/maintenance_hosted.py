@@ -75,11 +75,24 @@ class Session:
         require(mc.digest(self.record) == self.config["commission_sha256"])
         from maintenance_metrics import promotion
         self.measurements = promotion(self.config, self.record)
-        roles = ("state",) if role == "agent" else ("state", role)
+        roles = ("state",) if role == "agent" or "recovery" in self.record else ("state", role)
         self.keys = {r: env.pop("F03_" + r.upper() + "_KEY") for r in roles}
         self.store_id, = self.record["apps"]["state"]["repository_ids"]
         self.verify()
-        self.targets = rollout.wave(self)
+        self.targets = [] if "recovery" in self.record else rollout.wave(self)
+
+    def recover(self):
+        """A recovery-only commission cannot run ordinary work, even on a repeat."""
+        from maintenance_completion import positive, sha
+
+        proof = self.record["recovery"]
+        require(self.role == "writer" and self.env["GITHUB_EVENT_NAME"] == "schedule"
+                and type(proof) is dict and set(proof) == {"repository_id", "head"}
+                and positive(proof["repository_id"]) and sha(proof["head"])
+                and any(t["repository_id"] == proof["repository_id"] and t["enabled"]
+                        for t in self.config["targets"]))
+        with self.ledger(proof["repository_id"]) as ledger:
+            ledger.store.reconcile(expected_head=proof["head"])
 
     def get(self, path):
         return self.reader.request_json("GET", path, max_retries=0)
@@ -155,6 +168,10 @@ def main(argv=None):
     role = parser.parse_args(argv).role
     try:
         session = Session(role, os.environ)
+        if "recovery" in session.record:
+            session.recover()
+            print("F03 private checkpoint verified; no delivery, inference or closure.")
+            return 0
         if role == "writer":
             from maintenance_delivery import scheduled
         elif role == "agent":

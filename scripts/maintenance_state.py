@@ -88,11 +88,14 @@ class PrivateRef:
         check(0 < len(refs) == len(ids) <= 513 and set(ids) == {prefix + str(i) for i in range(len(ids))})
         return [ids[prefix + str(i)] for i in range(len(ids))]
 
-    def _load(self, head):
+    def _commit(self, head):
         commit = self._get("/git/commits/" + head)
         check(commit["sha"] == head and len(commit["parents"]) <= 1)
         parent = sha(commit["parents"][0]["sha"]) if commit["parents"] else None
-        tree = sha(commit["tree"]["sha"])
+        return parent, sha(commit["tree"]["sha"])
+
+    def _load(self, head):
+        parent, tree = self._commit(head)
         listing = self._get("/git/trees/" + tree)
         check(listing["sha"] == tree and listing["truncated"] is False)
         item, = listing["tree"]
@@ -106,13 +109,12 @@ class PrivateRef:
         return parent, events
 
     def read(self):
-        head = self._head()
-        tags = self._tags()
+        head, tags = self._head(), self._tags()
         check(head == tags[-1])
         parent, events = self._load(head)
         check(len(events) == len(tags) - 1 and parent == (tags[-2] if events else None))
         if events:
-            check(self._load(parent)[1] == events[:-1])
+            check(mc.canonical(self._load(parent)[1]) == mc.canonical(events[:-1]))
         check(self._head() == head)
         return Checkpoint(head, events)
 
@@ -124,17 +126,27 @@ class PrivateRef:
             pass  # Never retry an ambiguous POST. Independent readback or hold.
         check(self.read() == Checkpoint(head, events))
 
-    def reconcile(self):
-        """Seal one persisted but unacknowledged child. No dispatch or replay."""
+    def reconcile(self, *, expected_head):
+        """Seal at most one persisted transition. Never retry the original operation."""
         head, tags = self._head(), self._tags()
-        if head == tags[-1]:
-            return self.read()
+        check(head == expected_head)
         parent, events = self._load(head)
-        check(parent == tags[-1] and len(events) == len(tags) and self._load(parent)[1] == events[:-1])
+        sealed = head == tags[-1]
+        ancestors = tags[:-1] if sealed else tags
+        check(len(events) == len(ancestors) and parent == (ancestors[-1] if ancestors else None))
+        # Recovery only: reconstruct every prefix tree from the reviewed document.
+        # One commit lookup per ancestor; no download of prior journals.
+        previous = None
+        for i, commit in enumerate(ancestors):
+            tree = tree_id(document(self.repository_id, previous, events[:i]))
+            check(self._commit(commit) == (previous, tree))
+            previous = commit
         replay(self.repository_id, events)
-        check(head == self._head())
-        self._seal(head, events)
-        return self.read()
+        check(tags == self._tags() and head == self._head())
+        if not sealed:
+            self._seal(head, events)
+            check(self._tags() == tags + [head])
+        return Checkpoint(head, events)
 
     def append(self, previous, event):
         events = previous.events + [event]
@@ -183,12 +195,14 @@ def link(record, kind):
 def replay(repository_id, events, pending=None):
     """Replay validated commands, not side effects. SQLite exists only within this call."""
     current = active_issue = None
-    operations, attached, candidates = set(), set(), set()
+    operations, attached, candidates, nonces = set(), set(), set(), set()
     result = None
     with tempfile.TemporaryDirectory() as directory:
         database = Path(directory).resolve() / "claims.db"
         for i, event in enumerate(events + ([pending] if pending else [])):
             check(set(event) - {"cycle"} == {"nonce", "operation", "arguments"} and ledger._digest(event["nonce"]))
+            check(event["nonce"] not in nonces)
+            nonces.add(event["nonce"])
             op, args = event["operation"], event["arguments"]
             if "cycle" in event:
                 from maintenance_rollout import ISSUE_MODULES
