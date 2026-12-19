@@ -25,6 +25,9 @@ writer or a retry of the unclassified GraphQL transaction.
 - [x] Reproduce post-discovery races after the next review: both rejected
   commands, connection refusal, ambiguous delivery and acknowledgement of
   only the wrong ref. Keep the competing advance, even at the proposed OID.
+- [x] Reproduce a competing rollback between discovery and the stale
+  request on #592. Hold both refs on accepted or unconfirmed stale writes,
+  including the repeated command that can look unchanged after the race.
 - [ ] Independent review, current protected source and actual main receipt:
   retain exact source, event, attempt, job and artifact evidence on the PR
   and reconcile the result with #24. A PR pass is not a live qualification.

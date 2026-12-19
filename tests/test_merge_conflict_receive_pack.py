@@ -184,6 +184,41 @@ class AtomicTests(unittest.TestCase):
                 self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
                 self.assertIn(result['fixture_commits']['candidate'].encode(), api.git('show-ref'))
 
+    def test_stale_probe_never_acquires_a_competing_rollback(self):
+        # Restore the requested old OID *after* discovery. Git will now
+        # accept both commands, including a guard which we no longer own.
+        for number, index in ((3, 1), (6, 1), (8, 0)):
+            for lose_ack in (False, True):
+                with self.subTest(post=number, lost=lose_ack), tempfile.TemporaryDirectory() as directory:
+                    class Rollback(Receiver):
+                        def open(self, request, timeout):
+                            if request.method == 'POST' and len(self.posts) == number - 1:
+                                ref = self.git('for-each-ref', '--format=%(refname)',
+                                               'refs/heads/automation').splitlines()[index]
+                                # Strip the length prefix from the command containing this ref.
+                                line = next(p for p in pack._packets(request.data[:-len(pack._EMPTY)]) if ref in p)
+                                old = line.split(b' ', 1)[0]
+                                self.git('update-ref', ref.decode(), old.decode())
+                                reply = super().open(request, timeout)
+                                self.accepted = b'ok ' + ref in reply.getvalue()
+                                if lose_ack:
+                                    raise TimeoutError()
+                                return reply
+                            return super().open(request, timeout)
+
+                    api = Rollback(directory)
+                    result = exercise(api)
+                    self.assertTrue(api.accepted)
+                    self.assertFalse(result['passed'])
+                    self.assertFalse(result['cleanup_verified'])
+                    self.assertEqual(len(api.posts), number)
+                    self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
+                    base, head = result['fixture_refs']
+                    fixture = result['fixture_commits']
+                    self.assertEqual(api.git('rev-parse', base).decode().strip(), fixture['base'])
+                    self.assertEqual(api.git('rev-parse', head).decode().strip(), fixture[
+                        {3: 'candidate', 6: 'compensation', 8: 'stale_base_target'}[number]])
+
     def test_mixed_report_after_application_allows_cleanup_but_not_qualification(self):
         class Contradiction(Receiver):
             def response(self, data, kind):

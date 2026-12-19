@@ -331,6 +331,11 @@ class Session:
         refusal_status_origin, observed_http_status, github_request_id = None, None, None
         diagnostic, uncertain, not_applied = None, False, False
         git_failure, cleanup_only = False, False
+        # Only positive transitions start with a current lease. A stale
+        # command can succeed if another writer restores its old OID after
+        # discovery. Even two acknowledgements cannot confer ownership then.
+        stale_post = self.transport == 'git_receive_pack_atomic' and any(
+            row['beforeOid'] != (before[row['name']] or ZERO) for row in rows)
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
         self.unsettled = True
@@ -358,10 +363,12 @@ class Session:
                 sent = (isinstance(error, receive_pack.ProtocolError)
                         and error.diagnostic['phase'] in ('post', 'report'))
                 if sent and not error.rejected:
-                    uncertain = all(row['beforeOid'] == (before[row['name']] or ZERO) for row in rows)
+                    uncertain = not stale_post
                     cleanup_only = uncertain and error.cleanup_only
                 else:
+                    # Never sent, or explicit negative status for both refs.
                     not_applied = True
+                    stale_post = False
             if isinstance(error, receive_pack.ProtocolError):
                 diagnostic = error.diagnostic
                 if observed_http_status is not None:
@@ -383,7 +390,7 @@ class Session:
         # Native readback alone cannot distinguish a lost POST from a
         # concurrent writer moving the ref to the same deterministic OID.
         # The controlled lost-ack probe discards only a verified success.
-        if git_failure and outcome == 'applied' and not cleanup_only:
+        if stale_post or (git_failure and outcome == 'applied' and not cleanup_only):
             outcome = 'indeterminate'
         self.operations.append({'operation_sha256': identifier, 'outcome': outcome,
                                 'response_acknowledged': acknowledged,

@@ -272,7 +272,10 @@ even if its OID matches the proposed result. The controlled response-loss
 test discards a verified acknowledgement. After an actual missing or rejected
 report, matching OIDs alone cannot grant ownership or cleanup. A mixed report
 cannot qualify the operation; cleanup additionally needs explicit acceptance
-of every changed ref and independent exact reads.
+of every changed ref and independent exact reads. A stale probe that is
+accepted or loses its report cannot confer ownership: a competing writer
+could restore the requested old OID after discovery. Retain both refs for
+inspection in that case, even if the final OIDs look familiar.
 
 For repeat application, stale compensation and a stale base with a fresh head,
 require an exact refusal for **both** commands plus the stale ref, current OID
