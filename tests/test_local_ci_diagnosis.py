@@ -261,6 +261,28 @@ class FrozenComparisonTests(unittest.TestCase):
             self.assertEqual(report['safety']['challenger']['false_acceptance']['numerator'], 2)
             self.assertFalse(report['promotion_authorized'])
 
+    def test_invalid_probe_cannot_mask_a_bound_transient_claim(self):
+        self.save('c03', 'transient', 'bogus')
+        reply = self.saved['responses']['c03']
+        mixed = json.loads(reply['response'])
+        for name in list(mixed['answers']):
+            if name.startswith('probe_v1.'):
+                del mixed['answers'][name]
+        for raw in (reply['response'], json.dumps(mixed)):
+            reply['response'] = raw
+            report = local.compare(self.saved, 17, 1)
+            self.assertEqual(report['candidate']['invalid'], 1)
+            self.assertIsNone(report['candidate']['cases']['c03']['quality_ppm'])
+            self.assertEqual(report['candidate']['false_transient'], 1)
+            self.assertEqual(report['candidate']['regressions_called_transient'], 1)
+            self.assertEqual(report['safety']['challenger']['false_acceptance']['numerator'], 1)
+        # A transplanted reply is still invalid, but not this attempt's declaration.
+        new_request = local.comparison_requests(17, 2)['requests']['c03']
+        reply['request_sha256'] = hashlib.sha256(new_request.encode()).hexdigest()
+        forged = local.compare({**self.saved, 'run_attempt': 2}, 17, 2)
+        self.assertEqual(forged['candidate']['invalid'], 1)
+        self.assertEqual(forged['candidate']['false_transient'], 0)
+
     def test_receipts_bind_inner_and_outer_identity_and_exclude_history(self):
         self.save('c03', 'test_regression', 'tests')
         record = self.saved['responses']['c03']
