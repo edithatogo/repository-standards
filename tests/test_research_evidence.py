@@ -14,7 +14,7 @@ from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from research_evidence import (artifact_references, definition_id, load_json, main,
+from research_evidence import (_open_artifact_root, artifact_references, definition_id, load_json, main,
                                render_pipeline, validate, verify_artifacts)
 
 
@@ -299,7 +299,7 @@ class ArtifactTests(unittest.TestCase):
                 verify_artifacts(changed, directory)
             with patch("research_evidence.os.name", "nt"):
                 with self.assertRaisesRegex(ValueError, "no-follow"):
-                    verify_artifacts(obj, directory)
+                    _open_artifact_root(directory)
 
     def test_invalid_envelope_cannot_be_rescued_by_matching_files(self):
         with tempfile.TemporaryDirectory() as directory:
