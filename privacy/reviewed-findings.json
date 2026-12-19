@@ -3402,6 +3402,68 @@
     {"commit":"cc288fe52baff18f3eda0e87c41ec270acae3bef","evidence_urls":["https://github.com/edithatogo/searchright/blob/cc288fe52baff18f3eda0e87c41ec270acae3bef/scripts/review_bundle.py#L380"],"line":380,"path":"scripts/review_bundle.py","reason":"The actual match is a fixed invented token written into a disposable .env file by the review-bundle self-test. The surrounding test deliberately attempts to package the prohibited file and checks rejection. It is synthetic negative-test input, not an operational credential. This review binds only this historical occurrence.","rule_id":"generic-api-key","value_sha256":"9f9f5111f7b27a781f1f1ddde5ebc2dd2b796bfc7365c9c28b548e564176929f"},
     {"commit":"b6f14a5fb35ec5bbc7a158248b5d495b980c4b6a","evidence_urls":["https://github.com/edithatogo/searchright/blob/b6f14a5fb35ec5bbc7a158248b5d495b980c4b6a/tests/test_institutional_governance_privacy_collaboration.py#L110"],"line":110,"path":"tests/test_institutional_governance_privacy_collaboration.py","reason":"The actual match is a fixed invented alphanumeric token assigned to a deterministic redaction fixture. The test uses an example.test endpoint and asserts that redaction removes this token. It has no operational credential role. This review binds only the exact historical scanner occurrence.","rule_id":"generic-api-key","value_sha256":"84097f9c20fdda8f370487b2c80c665d3f9ec6748645698815d8cb10e1568b02"},
     {"commit":"9f834da083e66b1c52d44324e8724234b6301b47","path":"research/qualification/envenomation-omics-intake-2026-12-18/native-hook-review-f4.json","rule_id":"generic-api-key","line":78,"value_sha256":"29ec5c1c4a15658b0c57b7f2c80933bf221c813d6fed1aa19a06fab63f98dd04","reason":"Independently reconstructed the 1329-byte signed public Git commit object and reproduced its identifier. This exact receipt field records the observed base revision for native verification; it has no credential role.","evidence_urls":["https://github.com/edithatogo/rare-venomics/blob/9f834da083e66b1c52d44324e8724234b6301b47/research/qualification/envenomation-omics-intake-2026-12-18/native-hook-review-f4.json#L78","https://api.github.com/repos/edithatogo/rare-venomics/git/commits/516cdd3491df8c3b2f8af2266278f814fbe9c9ee"]},
-    {"commit":"cb37131b1daad796d1e028c5967430b6e26d327e","path":"research/qualification/searchright-catalogue-2026-12-18/shared-history-review-receiving.json","rule_id":"generic-api-key","line":61,"value_sha256":"0d360461c51c57c62946e1b941c358ba1656303243b20084b3210bbd9e53855d","reason":"SHA-256 of the 9074-byte public test source at this commit; independently recomputed from its Git blob, with no credential role.","evidence_urls":["https://api.github.com/repos/edithatogo/rare-venomics/git/blobs/a72fa1cfdfbf44b662e500b1fc4bc4a011814078"]}
+    {"commit":"cb37131b1daad796d1e028c5967430b6e26d327e","path":"research/qualification/searchright-catalogue-2026-12-18/shared-history-review-receiving.json","rule_id":"generic-api-key","line":61,"value_sha256":"0d360461c51c57c62946e1b941c358ba1656303243b20084b3210bbd9e53855d","reason":"SHA-256 of the 9074-byte public test source at this commit; independently recomputed from its Git blob, with no credential role.","evidence_urls":["https://api.github.com/repos/edithatogo/rare-venomics/git/blobs/a72fa1cfdfbf44b662e500b1fc4bc4a011814078"]},
+    {
+      "commit": "b52a0f42e299f1e4a2298e374f796fc868193d7c",
+      "path": "docs/cross-provider-sandbox-validation-evidence.md",
+      "rule_id": "generic-api-key",
+      "line": 8,
+      "value_sha256": "77fb5478d50073b2723aa28c249f7f5dffe1f43b6a5eefde571673b8877d2d07",
+      "reason": "Derived copy-idempotency identifier in a public validation receipt. The same-revision generator hashes canonical request metadata with SHA-256, and the receipt writer copies report.IdempotencyKey; this value is an operation identifier with no authentication role.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/osf-cli-go/blob/b52a0f42e299f1e4a2298e374f796fc868193d7c/docs/cross-provider-sandbox-validation-evidence.md#L8",
+        "https://api.github.com/repos/edithatogo/osf-cli-go/git/blobs/8e9625de00f2be1a0b32c7e1781a816776d08acb",
+        "https://github.com/edithatogo/osf-cli-go/blob/b52a0f42e299f1e4a2298e374f796fc868193d7c/internal/crossprovider/model.go#L342-L357",
+        "https://github.com/edithatogo/osf-cli-go/blob/b52a0f42e299f1e4a2298e374f796fc868193d7c/tools/crossprovidervalidation/main.go#L101"
+      ]
+    },
+    {
+      "commit": "cee7faf47886b48d2c97d24ac2ace4f21b3c06f9",
+      "path": "conductor/parallelization.md",
+      "rule_id": "generic-api-key",
+      "line": 16,
+      "value_sha256": "baa4ea670be96b4958a26991df6bd2677891be324308b48590940db40d123706",
+      "reason": "Literal internal package path in an implementation ownership plan. Immutable source identifies the OSF API client package and its fixtures; the matched path names repository code and carries no authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/osf-cli-go/blob/cee7faf47886b48d2c97d24ac2ace4f21b3c06f9/conductor/parallelization.md#L16",
+        "https://api.github.com/repos/edithatogo/osf-cli-go/git/blobs/dd6750cb542845a4b40d416c093044601b7221d8"
+      ]
+    },
+    {
+      "commit": "70da99df559c77220770c56fb318091fe649258b",
+      "path": "conductor/tech-stack.md",
+      "rule_id": "generic-api-key",
+      "line": 13,
+      "value_sha256": "baa4ea670be96b4958a26991df6bd2677891be324308b48590940db40d123706",
+      "reason": "Literal internal package path in the initial technology plan. The surrounding text identifies the future API client package, not a credential; this review covers only the original historical occurrence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/osf-cli-go/blob/70da99df559c77220770c56fb318091fe649258b/conductor/tech-stack.md#L13",
+        "https://api.github.com/repos/edithatogo/osf-cli-go/git/blobs/b1047bef9ffa2ba6e7fd9b9e7a44e080ac165aab"
+      ]
+    },
+    {
+      "commit": "881fbe18c48d05411e0aba35ce9e80a1de0bcd0e",
+      "path": "internal/auth/auth_test.go",
+      "rule_id": "generic-api-key",
+      "line": 179,
+      "value_sha256": "9bbe3fbdd4e24582c788005b59003b286b3ba9cb68f80c4d2fd15369fce432a7",
+      "reason": "Deterministic invented input to TestRedactRemovesMultilineToken. Four fixed groups combine consecutive letters and cyclic digits; the local test exercises redaction without making a network call or authenticating.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/osf-cli-go/blob/881fbe18c48d05411e0aba35ce9e80a1de0bcd0e/internal/auth/auth_test.go#L179",
+        "https://api.github.com/repos/edithatogo/osf-cli-go/git/blobs/12caf782b8bb4115536973c891fe6c22ea80e0b7"
+      ]
+    },
+    {
+      "commit": "881fbe18c48d05411e0aba35ce9e80a1de0bcd0e",
+      "path": "internal/auth/auth_test.go",
+      "rule_id": "generic-api-key",
+      "line": 256,
+      "value_sha256": "ec79368555e778e127381c7e4e51f85046a1920994ad3205828b64185936fa13",
+      "reason": "Deterministic invented longToken input to historical TestRedactLongTokenLikeValue. The fixed alphabet/digit sequence tests local redaction without a network call; today's line 256 is a different source location and is not admitted by this record.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/osf-cli-go/blob/881fbe18c48d05411e0aba35ce9e80a1de0bcd0e/internal/auth/auth_test.go#L256",
+        "https://api.github.com/repos/edithatogo/osf-cli-go/git/blobs/12caf782b8bb4115536973c891fe6c22ea80e0b7"
+      ]
+    }
   ]
 }
