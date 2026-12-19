@@ -8,6 +8,12 @@
   can share the same state. Test trusted checker results against native
   routing before any new candidate. Saved responses only; no commissioning.
 
+- [Checker comparison v2](../../../docs/language-maintenance-assurance.md#verified-checker-comparison-v2)
+  ([#599](https://github.com/edithatogo/repository-standards/pull/599)):
+  check the complete current and prior inventory on fixed public fixtures.
+  Measure saved advice only on unresolved inputs. Retain collisions as
+  negative controls; no v1, role, model, retry or rollout policy changes.
+
 ## 19 December — verify the worker boundary before commissioning
 
 [#589](https://github.com/edithatogo/repository-standards/pull/589) under

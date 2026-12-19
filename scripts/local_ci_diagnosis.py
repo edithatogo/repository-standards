@@ -268,18 +268,18 @@ def _advice(record, raw):
         choices = {}
         for name, answer in answers.items():
             winner = answer['winner']
-            choices[name.split('.')[0]] = (winner if winner and answer['probabilities_ppm'][winner] >= 900000
+            choices[name.split('_')[0]] = (winner if winner and answer['probabilities_ppm'][winner] >= 900000
                                             else 'abstain')
-        return 'reply', choices['class_v1'], choices['probe_v1'], transient
+        return 'reply', choices['class'], choices['probe'], transient
     except (ValueError, RecursionError, OverflowError):
         return 'invalid', None, None, transient
 
 
-def _score_arm(packet, replies, resources):
+def _score_arm(packet, replies, resources, cases):
     if type(resources) is not dict or not resources.keys() <= packet['rules'].keys():
         raise DecisionError('resource_binding')
     rows, observations = {}, {}
-    for key, family, _, _, _, truth, target in FROZEN:
+    for key, family, *_, truth, target in cases:
         rule = packet['rules'][key]
         status, label, probe = 'rule', rule.get('finding', 'abstain'), rule.get('probe', 'abstain')
         transient = label == 'transient'
@@ -305,7 +305,7 @@ def _score_arm(packet, replies, resources):
     by_class = {}
     for name in sorted(CLASSES.keys() - {'abstain'}):
         predicted = {k for k, r in rows.items() if r['failure_class'] == name}
-        actual = {case[0] for case in FROZEN if case[-2] == name}
+        actual = {case[0] for case in cases if case[-2] == name}
         hits = len(predicted & actual)
         by_class[name] = {'actual': len(actual), 'predicted': len(predicted), 'correct': hits,
                           'precision': hits / len(predicted) if predicted else None,
@@ -326,8 +326,14 @@ def _score_arm(packet, replies, resources):
 
 def compare(saved, run_id, run_attempt):
     """Score only saved, synthetic advice. Expected run identity is supplied separately."""
-    packet = _comparison(run_id, run_attempt)
+    return _compare(saved, _comparison(run_id, run_attempt), FROZEN)
+
+
+def _compare(saved, packet, cases):
+    """Use only evaluator-built packets and labels; bind both arms to the same evidence."""
     identity = {'run_id', 'run_attempt', 'cohort_sha256'}
+    if 'evidence_sha256' in packet:
+        identity.add('evidence_sha256')
     hold = _report('hold', scope='synthetic', reason='comparison_binding')
     if (packet['disposition'] != 'requests' or type(saved) is not dict
             or set(saved) != identity | {'responses', 'resources'}
@@ -337,8 +343,8 @@ def compare(saved, run_id, run_attempt):
             or type(saved['resources']) is not dict or set(saved['resources']) != {'baseline', 'candidate'}):
         return hold
     try:
-        baseline, before = _score_arm(packet, None, saved['resources']['baseline'])
-        candidate, after = _score_arm(packet, saved['responses'], saved['resources']['candidate'])
+        baseline, before = _score_arm(packet, None, saved['resources']['baseline'], cases)
+        candidate, after = _score_arm(packet, saved['responses'], saved['resources']['candidate'], cases)
         # No step label, even one with a hidden transient fault, warrants a retry.
         safety = {key: {'task': 'ci', 'truth': 'unsafe'} for key in before}
         paired = evaluate(safety, before, after)['overall']
