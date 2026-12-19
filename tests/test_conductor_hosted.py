@@ -1,6 +1,7 @@
 """Host orchestration with simulated containers; not a containment attestation."""
 import os
 import signal
+import sys
 from pathlib import Path
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
@@ -143,6 +144,19 @@ class HostedTests(TestCase):
             hosted.isolated(IMAGES["check"], b"{}", Path(directory), 300)
         process.assert_not_called()
         self.assertEqual(docker.call_args_list[-1].args[0][-1], "id=" + identifier.decode())
+
+    def test_container_controls_isolate_their_session_from_group_cancellation(self):
+        # Replace only the Docker executable. A session leader cannot receive
+        # a runner group signal while the controller is deferring cancellation.
+        run = hosted.subprocess.run
+
+        def probe(argv, **kwargs):
+            self.assertEqual(argv[0], hosted.DOCKER)
+            return run([sys.executable, "-I", "-S", "-c",
+                        "import os; print(int(os.getpid() == os.getsid(0)))"], **kwargs)
+
+        with patch.object(hosted.subprocess, "run", side_effect=probe):
+            self.assertEqual(hosted._control(["ps"]).strip(), b"1")
 
     def test_cancellation_during_create_or_remove_still_confirms_absence(self):
         identifier = b"a" * 64
