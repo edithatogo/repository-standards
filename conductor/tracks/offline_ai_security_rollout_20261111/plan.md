@@ -158,3 +158,14 @@ to the pinned Wolfi file. The resulting HTTP file matched upstream locally.
 Require all eight controls and a complete image review with no unresolved
 or ignored matches. Keep the consumer policy identities unchanged. Restore
 both prior pins together on rollback and hold affected builds.
+
+## Motion object relationships on 19 December 2026
+
+- [x] Compare Workbench `370aec78fcafb8ea3e240ded59ab1106071ea365` with
+  `c55afeb`. Motion exports explicit directed relationships between
+  declared objects. A missing target stops export. Qualifiers can reveal
+  links between records, so include only authorised identifiers and
+  relationships. All 22 reviewed output locations, the detection rules
+  and the 136 scan targets stay unchanged. The normalized source digest is
+  `dfeabd3a664853748dc8d096743c43fd30133c46484583597c70e69ba3d17737`.
+  Revert the binding with the corresponding consumer change if necessary.
