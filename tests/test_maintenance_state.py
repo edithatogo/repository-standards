@@ -144,7 +144,7 @@ class StateTests(unittest.TestCase):
         self.assertEqual(move(db, original, "implementing")["outcome"], "held")
         api.fail = None
         self.assertEqual(reserve(db)["outcome"], "held")
-        api.store().reconcile()
+        api.store().reconcile(expected_head=api.head)
         self.assertEqual(move(db, original, "implementing")["outcome"], "idempotent")
         self.assertEqual(reserve(db)["record"]["attempts"], 1)
 

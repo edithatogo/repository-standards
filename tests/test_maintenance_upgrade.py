@@ -117,6 +117,9 @@ class UpgradeTests(unittest.TestCase):
             self.routes["/actions/runs/111/attempts/3/jobs?per_page=100"] = dict(total_count=len(jobs), jobs=jobs)
         self.interrupt_intent(rerun)
 
+    def test_live_base_advance_during_intent_even_if_pr_still_clean(self):
+        self.interrupt_intent(lambda: self.graph["baseRef"]["target"].update(oid="e" * 40))
+
     def test_graphql_eligibility_lost_during_intent(self):
         self.interrupt_intent(lambda: self.graph.update(mergeStateStatus="BLOCKED"))
 

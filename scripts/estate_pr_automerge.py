@@ -9,7 +9,7 @@ import sys
 import urllib.error
 import urllib.request
 
-from pr_automerge_guard import evaluate_pull_request
+from pr_automerge_guard import ENABLE_AUTOMERGE_MUTATION, evaluate_pull_request, live_branch_matches
 
 API = "https://api.github.com"
 GRAPHQL = "https://api.github.com/graphql"
@@ -97,6 +97,10 @@ def process_repo(token, owner, repo, apply_mode, stats):
             isDraft
             isCrossRepository
             baseRefName
+            baseRefOid
+            baseRef { name prefix target { oid } }
+            headRefName
+            headRef { name prefix target { oid } }
             mergeable
             mergeStateStatus
             headRefOid
@@ -201,6 +205,9 @@ def process_repo(token, owner, repo, apply_mode, stats):
             if not decision["eligible"]:
                 continue
         elif author in TRUSTED_BOTS:
+            if (pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED")
+                    or not live_branch_matches(pr, "baseRef") or not live_branch_matches(pr, "headRef")):
+                continue
             unresolved = any(not t["isResolved"] for t in pr["reviewThreads"]["nodes"])
             if pr.get("isCrossRepository") is not False or unresolved:
                 continue
@@ -209,7 +216,7 @@ def process_repo(token, owner, repo, apply_mode, stats):
 
         if apply_mode:
             try:
-                gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE"})
+                gh_request(f"{API}/repos/{owner}/{name}/pulls/{num}/reviews", token, method="POST", payload={"event": "APPROVE", "commit_id": pr["headRefOid"]})
                 stats["approved"] += 1
             except RuntimeError:
                 pass  # Own PR or already approved
@@ -217,8 +224,8 @@ def process_repo(token, owner, repo, apply_mode, stats):
                 try:
                     gql(
                         token,
-                        "mutation($id: ID!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) { pullRequest { id } } }",
-                        {"id": pr["id"]},
+                        ENABLE_AUTOMERGE_MUTATION,
+                        {"pullRequestId": pr["id"], "expectedHeadOid": pr["headRefOid"]},
                     )
                     stats["auto_merge_enabled_prs"] += 1
                 except RuntimeError:

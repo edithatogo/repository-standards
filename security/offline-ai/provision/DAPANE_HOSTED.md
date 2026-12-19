@@ -20,7 +20,7 @@ still required. This source increment does not claim a receiving rcagent scan.
 
 | Component | Immutable source | Purpose |
 | --- | --- | --- |
-| Image producer | `1b5017e9f1659f77e1fb1d679908b1f2cc27b353` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
+| Image producer | `3ff738d70e32be985b924b47bc56d71f3b8a2d2a` | Rebuild the reviewed Go binary, patched Wolfi runtime, complete Python/npm closure and model inventory; execute all eight isolated image controls; collect the image SBOM and all-layer vulnerability evidence; verify installed backport bytes. |
 | Consumer policy | Exact profile pin above | Preserve full-history Gitleaks, tracked-source SAST, positive/negative fixtures, Python/Node policy suites, mandatory real-model qualification and mock red-team checks. |
 | Consumer source | Exact event head SHA | Scan the PR head, push commit or manually selected commit with the full Git history and immutable base identity. |
 
