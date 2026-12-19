@@ -559,7 +559,17 @@ class TestSyncConductorViews(unittest.TestCase):
     def test_conductor_workflow_enforces_view_sync_check(self) -> None:
         workflow_path = REPO_ROOT / ".github" / "workflows" / "conductor.yml"
         text = workflow_path.read_text(encoding="utf-8")
-        self.assertIn("python3 scripts/sync_conductor_views.py --root . --check --format json", text)
+        # Match executable lines, including the run block. A comment,
+        # a different interpreter or a missing selector must fail here.
+        step = (
+            "      - name: Verify Conductor views and metadata coherence\n"
+            "        run: |\n"
+            "          python scripts/sync_conductor_views.py --root . --check --format json\n"
+            "          PYTHONPATH=scripts python -m unittest discover -s tests "
+            "-p test_sync_conductor_views.py -v\n"
+        )
+        self.assertEqual(text.count(step), 1)
+        self.assertEqual(text.count("scripts/sync_conductor_views.py"), 1)
         self.assertIn("concurrency:", text)
         self.assertIn("timeout-minutes:", text)
         self.assertIn("persist-credentials: false", text)
