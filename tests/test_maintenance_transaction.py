@@ -105,6 +105,9 @@ class TransactionEvidenceTests(unittest.TestCase):
             (self.write, dict(source_sha256={})), (self.write, dict(cleanup_verified=1)),
             (self.write["checks"], dict(stale_base_rejected_atomically=False)),
             (self.write["operations"][7], dict(outcome="indeterminate")),
+            (self.write["operations"][7], dict(rejection_diagnostic={
+                "phase": "report", "protocol": "spokes_v2", "reason": "git_unexpected_success",
+                "mismatch_fields": ["ref", "current", "expected"], "statuses": ["lock_ng", "ok"]})),
             (self.write["operations"][7]["rejection_diagnostic"], dict(companion="current_guard_ok")),
             (self.write["operations"][3], dict(response_discarded_for_test=False)),
             (self.write["operations"][8]["ref_updates"][0], dict(force=True)),

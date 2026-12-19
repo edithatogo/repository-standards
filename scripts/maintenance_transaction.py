@@ -43,7 +43,7 @@ def _updates(operation, rows):
 
 
 def _trace(data, status):
-    trace = remote.github._bounded_http_trace(data["observed_http_status"], data.get("github_request_id"))
+    trace = remote.github._bounded_http_trace(data.get("observed_http_status"), data.get("github_request_id"))
     require(trace["observed_http_status"] == status and trace["github_request_id"] is not None)
 
 
@@ -69,6 +69,7 @@ def _write(receipt, base, head):
             continue
         reason = remote.AtomicSession.mismatch
         diag = op["rejection_diagnostic"]
+        require(type(diag) is dict and "companion" in diag)
         other = diag["companion"]
         _trace(op, 200)
         require(op["outcome"] == "rejected" and op["response_acknowledged"] is False
