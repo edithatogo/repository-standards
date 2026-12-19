@@ -177,12 +177,12 @@ FROZEN = (
      'lint_violation', 'lint'),
     ('c06', 'host', 'vale', '2026-04', 'Allocate build machine',
      'transient', 'abstain'),
-    ('c07', 'format', 'lake', '2026-04', 'Guard unused locals with the linter',
+    ('c07', 'unused_local', 'lake', '2026-04', 'Guard unused locals with the linter',
      'lint_violation', 'lint'),
     ('c08', 'serializer', 'bay', '2026-04', 'Assert serialization preserves field order',
      'test_regression', 'tests'),
 )
-FROZEN_SHA256 = '2ab3b93b70a6d35c24f3c3e2c83485b0fdf192861f5aebd10abe422dcf3d6c0b'
+FROZEN_SHA256 = 'e18a475ee570a2c4c4df2e039eb03836784eabb0ca9b5fa3822a1b5d115a76a9'
 
 
 def main():

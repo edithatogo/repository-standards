@@ -169,7 +169,7 @@ class FrozenComparisonTests(unittest.TestCase):
         from unittest.mock import patch
         from model_candidate_review import digest
 
-        self.assertEqual(digest(local.FROZEN), '2ab3b93b70a6d35c24f3c3e2c83485b0fdf192861f5aebd10abe422dcf3d6c0b')
+        self.assertEqual(digest(local.FROZEN), 'e18a475ee570a2c4c4df2e039eb03836784eabb0ca9b5fa3822a1b5d115a76a9')
         packet = local.comparison_requests(17, 1)
         self.assertEqual(packet['cohort_sha256'], digest(local.FROZEN))
         self.assertEqual(set(packet['requests']), {'c03', 'c04', 'c05', 'c06', 'c07', 'c08'})
