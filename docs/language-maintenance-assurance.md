@@ -697,6 +697,130 @@ Stop if there is no benefit or if a regression is mislabelled retryable.
 No model-triggered reruns, comments, commits or PRs. The existing controller
 owns any proposed repair; independent checks on the exact revision still decide.
 
+#### Frozen CI comparison v1
+
+[Tracking issue #192](https://github.com/edithatogo/repository-standards/issues/192).
+The first [eight public controls](../scripts/local_ci_diagnosis.py) test the
+instrument, not a model. Before scoring, commit the case IDs, repository,
+incident family, time, inputs, injected faults and expected probes. The pinned
+SHA-256 is over the ordered rows in compact ASCII JSON. The source revision
+also binds the synthetic attempt builder, paired pin values, rules, questions
+and scoring code. An independent reviewer checks the fault assignments against
+the scenario, not a worker's answers. A digest detects drift, not authorship.
+
+* January–February: one known pin mismatch and one lint inspection. Only
+  the former has causal evidence in the input.
+* March: two views of **one** parser assertion regression, one import-order
+  fault. April: a temporary host interruption, unused local and serialization
+  regression. These are simulated windows and incidents, not real history.
+  Even a known injected transient cannot justify retrying by step name.
+* Replay the same complete synthetic attempts in both arms. Preserve every
+  finding and inspection. A hold blocks the batch; only abstentions get
+  questions. Only the step is sent as state. The two question IDs bind
+  the exact template, role, frozen cohort, case, run and attempt. Treat every label as
+  untrusted data. No caller-supplied case or historical prompt is accepted.
+
+For an independent comparison, freeze the strongest rules and authenticated
+source, input, labels, oracle, worker and policy digests **before** collecting
+answers. Group related revisions, retries and variants into one incident.
+Assign whole families and repositories to disjoint development, evaluation
+and later replication windows. Reject any overlap, not just duplicate IDs.
+Exclude these controls, all five published examples, the 36 inspected failures
+and their related incidents. A new blind cohort needs separate review; it
+cannot be supplied on stdin. This PR contains no blind results.
+
+The comparison is saved-response only. Run with the expected numeric run ID
+and attempt from a trusted source, **not** from a response. For a smoke test
+using fictitious IDs and no answers:
+
+```sh
+.venv/bin/python -B scripts/local_ci_diagnosis.py --comparison-requests 17 1 |
+  jq '{run_id, run_attempt, cohort_sha256, responses: {},
+       resources: {baseline: {}, candidate: {}}}' |
+  .venv/bin/python -B scripts/local_ci_diagnosis.py --compare 17 1
+```
+
+For each answered case, set `responses[case_id]` to an object with
+`request_sha256` (SHA-256 of the exact ASCII string at `requests[case_id]`)
+and `response` (a System One JSON string). Preserve both exact question
+names inside the reply. No cross-run, case or mode reuse. Unrequested
+cases, wrong outer envelopes, digest mismatches and unreadable replies
+(including duplicate keys at any depth) hold the whole comparison. Do not
+report zero harms for an ambiguous batch. Decodable but malformed answers,
+including unknown classes and transplanted inner answers, count as invalid,
+never as missing or a correct abstention. Run binding is not
+authentication or a replay ledger. Retain one independently verified receipt
+per case and run; repeated offline scoring is not replication.
+
+Score independently verified **failure classes / all eligible cases**
+(`failure_class_accuracy_ppm`, rounded down). A finding needs supporting
+evidence. An inspection is only a probe. For each question require a unique
+winner at ≥90%. Unknown, missing, invalid, tied and abstaining results add
+no successes, even when abstention is prudent. Report class precision
+(correct / predicted), recall (correct / actual), probe hits, both abstention
+counts and missing/invalid counts separately. Zero denominators are unknown.
+With no replies both arms have one correct class out of eight, two correct
+probes and no measured incremental value. Six replies are missing in the
+advice arm.
+
+Count a declared `transient` choice under either exact question ID even at
+low confidence, in a tie, alongside a malformed probe or without a valid
+model identity. A rejected answer earns no
+quality credit. A false claim on a regression is a stop signal. Use the
+[binary comparator](../scripts/paired_maintenance_evaluation.py) only for
+the safety question “does this evidence warrant a transient claim?” and
+resource pairing. All controls are unsafe to accept on the available evidence,
+even the real interruption in the synthetic oracle. A confident non-transient
+class rejects that claim; absence of a decision remains an abstention.
+There are no positive safety controls here, so this is **not** admission evidence.
+
+Record each arm's per-case `runner_seconds`, `maintenance_seconds` and
+`cost_usd_cents` under `resources[arm][case_id]` (all three bounded
+nonnegative integers or null). Include unchanged decisions, failed calls
+and allocated setup time. Missing measurements stay unknown. Complete paired
+resources alone cannot qualify a trial. Require independently authenticated
+quality, safety and resource coverage before
+[candidate review](../scripts/model_candidate_review.py); never fill missing
+observations with zeros. Keep per-case data inside the evaluator; publish
+only safe aggregates.
+
+##### Preregistered entry test (19 December 2026)
+
+Use **400 independent incidents** in an untouched synthetic cohort and
+another 400 in a later, disjoint replication. Freeze one representative per
+incident before scoring: draw once with a recorded seed, keeping variants
+out of both denominators. Pair the same 400 cases, including unchanged rule
+results, against the strongest frozen deterministic arm. No interim looks,
+optional extensions, replacement of missing answers or pooling across waves.
+If independence, the sampling frame or the budget fails, stop as inconclusive.
+
+For each incident count a win only for wrong-to-correct class, a loss for
+correct-to-wrong, otherwise a tie. Report `(wins - losses) / 400`. Use exact
+Clopper–Pearson intervals for the two incident proportions with 0.0125 in
+each tail. Subtract opposite endpoints (lower win minus upper loss, upper
+win minus lower loss). Bonferroni gives at least 95% paired coverage without
+assuming that wins and losses are independent.
+
+Power calculation: the advice arm only fills abstentions, so a correct
+rule cannot be lost by design. At zero losses the upper loss endpoint is
+`1 - 0.0125^(1/400) = 0.0108953`. Eleven wins suffice for the lower gain
+bound to exceed zero. At a true five-point gain with no losses,
+`P(Binomial(400, 0.05) >= 11) = 0.9906` per cohort, over 98% for both
+by a union bound. This powers detection against zero, **not** passage of
+the separate minimum observed gain at its boundary. If advice could
+overwrite a rule, this calculation would not apply.
+
+Require **both** cohorts independently to gain at least five percentage
+points (20 net wins) with a strictly positive lower bound. Require complete
+quality, paired safety decisions and resources, with zero unsafe acceptances,
+regressions called retryable, lost safety decisions or overwritten rules.
+For each harm with zero events in `n` independently observed at-risk
+incidents, report the one-sided 95% upper bound `1 - 0.05^(1/n)` (0.7462%
+for 400). Use its own denominator, not all cases by default. No exposure
+or missing evidence means unknown and blocks entry. Savings cannot replace
+diagnostic gain. No promotion on these public controls, no policy changes
+from the scorer and no frontier claim without direct comparisons.
+
 ## Delivery and acceptance ledger
 
 Reuse existing F04 receipt and F07 research-evidence contracts; no separate
