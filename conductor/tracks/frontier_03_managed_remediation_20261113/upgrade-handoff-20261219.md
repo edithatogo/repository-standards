@@ -50,5 +50,7 @@ clear a missed deadline with a late audit; stop and require incident review.
 The writer binds the [10% selection](../../../docs/local-ai-pr-review-standard.md)
 and evidence digest into merge intent. Selection does not request pre-merge
 approval. Adverse evidence or a pending audit reaching seven days stops
-handoff, including during intent. These checks cannot authenticate an HMAC,
+handoff, including during intent. Cap commission expiry at the earliest
+pending deadline so the API's own final authority check also enforces it.
+These checks cannot authenticate an HMAC,
 prove ledger completeness or perform the audit; those remain separate gates.

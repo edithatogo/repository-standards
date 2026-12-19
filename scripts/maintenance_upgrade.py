@@ -98,14 +98,15 @@ def candidate_checks(get, current, proposal, review, pr):
     return {"runs": runs, "checks": urls, "jobs": seen, "rules_sha256": rules_sha256}
 
 
-def audit_proof(audit, saved, observed_at, now):
+def audit_proof(audit, saved, commission, now):
     """Check the independent commission's aggregate and original draw, never receive its key."""
     from maintenance_metrics import count
 
+    observed_at, expiry = commission.get("observed_at"), commission.get("expires_at")
     require(type(audit) is dict and audit.keys() == {
         "repository_id", "number", "draw_sha256", "ledger_sha256", "complete",
         "eligible", "sampled", "completed", "adverse", "oldest_pending_at"
-    } and audit["complete"] is True and native.positive(observed_at) and observed_at <= now
+    } and audit["complete"] is True and native.positive(observed_at) and observed_at <= now and native.positive(expiry)
             and all(native.positive(audit[k]) and audit[k] == getattr(saved, k) for k in ("repository_id", "number"))
             and all(type(audit[k]) is str and re.fullmatch("[0-9a-f]{64}", audit[k])
                     for k in ("draw_sha256", "ledger_sha256")), "unverified_owner_audit")
@@ -116,6 +117,9 @@ def audit_proof(audit, saved, observed_at, now):
         require(oldest is None, "ambiguous_owner_audit")
     else:
         require(native.positive(oldest) and oldest <= observed_at and now < oldest + 7*86400, "owner_audit_overdue")
+        # Session.current rechecks this expiry inside GuardedAPI before the actual POST.
+        require(expiry <= oldest + 7*86400, "owner_audit_expiry")
+    require(now < expiry, "owner_audit_expiry")
     return {"sampled": int(audit["draw_sha256"], 16) < 2**256 // 10, "evidence_sha256": mc.digest(audit)}
 
 
@@ -144,7 +148,7 @@ def handoff(session, api, ledger, read, proposal, saved, review):
     checked = None
 
     def audit():
-        return audit_proof(review.get("owner_audit"), saved, session.record.get("observed_at"), session.now())
+        return audit_proof(review.get("owner_audit"), saved, session.record, session.now())
 
     def verify(receipt):
         nonlocal checked
@@ -185,8 +189,8 @@ def handoff(session, api, ledger, read, proposal, saved, review):
                 latest = guard.run_guard(**scope, client=self, apply=False)
                 require(not latest["errors"] and latest["summary"]["evaluated"] == 1
                         and latest["summary"]["would_merge_clean"] == 1, "guard_changed")
-                require(audit() == proof["owner_audit"], "owner_audit_changed")
                 delivery.validate(plan, session.now())
+                require(audit() == proof["owner_audit"], "owner_audit_changed")
             result = api.request("POST", "/graphql", {"query": query, "variables": variables})
             require(not result.get("errors") and type(result.get("data")) is dict, "unknown_guard_outcome")
             return result["data"]

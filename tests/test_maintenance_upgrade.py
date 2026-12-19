@@ -123,7 +123,7 @@ class UpgradeTests(unittest.TestCase):
         boundary = 2**256 // 10
         for value, selected in [(boundary-1, True), (boundary, False)]:
             with patch.dict(self.audit, draw_sha256=f"{value:064x}"):
-                self.assertIs(upgrade.audit_proof(self.audit, saved, 1000, 1100)["sampled"], selected)
+                self.assertIs(upgrade.audit_proof(self.audit, saved, self.record, 1100)["sampled"], selected)
 
     def test_unbound_or_missing_audit_and_unsafe_history_hold_even_with_green_jobs(self):
         for change in [dict(repository_id=12), dict(number=8), dict(draw_sha256="not-a-digest"),
@@ -149,14 +149,17 @@ class UpgradeTests(unittest.TestCase):
         with patch.object(self, "now", return_value=due-1) as clock:
             self.interrupt_intent(lambda: setattr(clock, "return_value", due))
 
-    def test_final_clock_tick_and_commission_expiry_must_respect_audit_deadline(self):
+    def test_commission_cannot_outlive_audit_deadline(self):
+        due = self.audit_deadline()
+        with patch.object(self, "now", return_value=due-1), patch.dict(self.record, expires_at=due+1), \
+                self.assertRaisesRegex(ValueError, "owner_audit_expiry"):
+            self.deliver()
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_final_clock_tick_must_respect_audit_deadline(self):
         due = self.audit_deadline()
         run = guard.run_guard
         with patch.object(self, "now", return_value=due-1) as clock:
-            with patch.dict(self.record, expires_at=due+1), self.assertRaisesRegex(ValueError, "owner_audit_expiry"):
-                self.deliver()
-            self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
-
             def during_last_check(**kwargs):
                 result = run(**kwargs)
                 if not kwargs["apply"]:
