@@ -4,11 +4,14 @@
 Evaluates open pull requests against strict repository and PR eligibility gates
 and, only when explicitly invoked with ``--apply``:
 - calls GitHub's GraphQL ``enablePullRequestAutoMerge`` mutation
-  (``mergeMethod: SQUASH``) when the PR is waiting on checks/requirements, or
+  with ``expectedHeadOid`` and ``mergeMethod: SQUASH`` when the PR is blocked, or
 - executes a protected ``mergePullRequest`` mutation bound strictly to
   ``expectedHeadOid`` (``mergeMethod: SQUASH``) when the PR is already in
   ``CLEAN`` merge state (or when ``enablePullRequestAutoMerge`` returns
-  GitHub's ``"Pull request is in clean status"`` error).
+  GitHub's ``"Pull request is in clean status"`` error and a fresh read agrees).
+
+Both mutations require a fresh eligible snapshot with matching live branch tips.
+This is not an atomic base lease; strict native protections must remain in force.
 
 Never force-merges, never bypasses branch protection or required status checks,
 and never resolves review threads.
@@ -56,6 +59,8 @@ state
 isDraft
 isCrossRepository
 baseRefName
+baseRef { name prefix target { oid } }
+headRef { name prefix target { oid } }
 headRefOid
 mergeStateStatus
 author { login __typename ... on Bot { id } }
@@ -117,8 +122,8 @@ query($owner: String!, $repo: String!, $number: Int!) {{
 """.strip()
 
 ENABLE_AUTOMERGE_MUTATION = """
-mutation($pullRequestId: ID!) {
-  enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
+mutation($pullRequestId: ID!, $expectedHeadOid: GitObjectID!) {
+  enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH, expectedHeadOid: $expectedHeadOid}) {
     pullRequest {
       id
       number
@@ -171,7 +176,9 @@ def _is_clean_status_graphql_error(errors: Any) -> bool:
     return all(
         type(item) is dict
         and type(item.get("message")) is str
-        and CLEAN_STATUS_ERROR_MARKER in item["message"].casefold()
+        and item["message"].casefold() == CLEAN_STATUS_ERROR_MARKER
+        and item.get("type", "UNPROCESSABLE") == "UNPROCESSABLE"
+        and item.get("path", ["enablePullRequestAutoMerge"]) == ["enablePullRequestAutoMerge"]
         for item in errors
     )
 
@@ -391,6 +398,20 @@ class VerifiedAppOperation:
                 and pr.get("mergeStateStatus") == CLEAN_MERGE_STATE)
 
 
+def live_branch_matches(pr: dict[str, Any], field: str) -> bool:
+    """PR OIDs can lag the branch tips even after the base has advanced."""
+    ref = pr.get(field)
+    name = pr.get(field + "Name")
+    oid = pr.get(field + "Oid")
+    return (
+        type(name) is str and bool(name.strip())
+        and type(oid) is str and bool(SHA_RE.fullmatch(oid)) and oid != "0" * 40
+        and type(ref) is dict and ref.get("prefix") == "refs/heads/"
+        and ref.get("name") == name and type(ref.get("target")) is dict
+        and ref["target"].get("oid") == oid
+    )
+
+
 def evaluate_pull_request(
     pr: Any,
     *,
@@ -455,6 +476,13 @@ def evaluate_pull_request(
 
     if pr.get("baseRefName") != base_branch:
         reasons.append("base_branch_mismatch")
+
+    if not live_branch_matches(pr, "baseRef"):
+        reasons.append("base_tip_unverified")
+    if not live_branch_matches(pr, "headRef"):
+        reasons.append("head_tip_unverified")
+    if merge_state_status not in (CLEAN_MERGE_STATE, "BLOCKED"):
+        reasons.append("merge_state_not_actionable")
 
     if pr.get("isCrossRepository") is not False:
         reasons.append("cross_repository_pr")
@@ -567,6 +595,8 @@ def _fetch_repository_and_prs(
         pr_node = repo_data.get("pullRequest")
         if pr_node is None:
             raise GuardAPIError("pull_request_not_found")
+        if type(pr_node) is not dict or pr_node.get("number") != pr_number:
+            raise GuardAPIError("pull_request_mismatch")
         return repo_data, [pr_node], False
 
     all_nodes: list[Any] = []
@@ -610,9 +640,11 @@ def _fetch_repository_and_prs(
 
 
 def _enable_automerge(
-    client: GitHubGraphQLClient, *, pr_id: str, pr_number: int
+    client: GitHubGraphQLClient, *, pr_id: str, pr_number: int, expected_head_oid: str
 ) -> bool:
-    data = client.execute(ENABLE_AUTOMERGE_MUTATION, {"pullRequestId": pr_id})
+    data = client.execute(
+        ENABLE_AUTOMERGE_MUTATION, {"pullRequestId": pr_id, "expectedHeadOid": expected_head_oid}
+    )
     payload = data.get("enablePullRequestAutoMerge")
     if type(payload) is not dict:
         return False
@@ -655,18 +687,35 @@ def _apply_decision(
     *,
     decision: dict[str, Any],
     node_id: str | None,
-    repo_ok: bool,
+    original: dict[str, Any],
+    refresh: Callable[[dict[str, Any], str], bool],
     errors: list[str],
 ) -> None:
     pr_num = decision["number"]
     head_sha = decision["head_sha"]
-    if not repo_ok or node_id is None or pr_num is None or head_sha is None:
+    if node_id is None or pr_num is None or head_sha is None:
         decision["action"] = "error"
         decision["reasons"].append("apply_precondition_failed")
         errors.append(f"pr_{pr_num}_apply_precondition_failed")
         return
 
+    def still_eligible(state: str) -> bool:
+        try:
+            if refresh(original, state):
+                return True
+        except GuardAPIError as exc:
+            decision["action"] = "error"
+            decision["reasons"].append(f"refresh_{exc.code}")
+            errors.append(f"pr_{pr_num}_refresh_{exc.code}")
+        else:
+            decision["action"] = "skip"
+            decision["reasons"].append("pr_eligibility_changed")
+        decision["eligible"] = False
+        return False
+
     def _run_protected_clean_merge() -> None:
+        if not still_eligible(CLEAN_MERGE_STATE):
+            return
         try:
             merged = _merge_clean_pr(
                 client,
@@ -690,8 +739,12 @@ def _apply_decision(
         _run_protected_clean_merge()
         return
 
+    if not still_eligible("BLOCKED"):
+        return
     try:
-        confirmed = _enable_automerge(client, pr_id=node_id, pr_number=pr_num)
+        confirmed = _enable_automerge(
+            client, pr_id=node_id, pr_number=pr_num, expected_head_oid=head_sha
+        )
     except GuardAPIError as exc:
         if exc.code == "graphql_pr_in_clean_status":
             _run_protected_clean_merge()
@@ -754,19 +807,31 @@ def run_guard(
             repo_data, f"{repo_owner}/{repo_name}"
         )
 
-        evaluated_pairs: list[tuple[dict[str, Any], str | None]] = []
-        for node in pr_nodes:
-            evaluated_pairs.append(
-                evaluate_pull_request(
-                    node,
-                    expected_owner=expected_owner,
-                    base_branch=base_branch,
-                    required_label=required_label,
-                    repo_settings_eligible=repo_ok,
-                    repo_settings_reasons=repo_reasons,
-                    app_operation=app_operation,
-                )
+        def evaluate(node, ok, reasons):
+            return evaluate_pull_request(
+                node,
+                expected_owner=expected_owner,
+                base_branch=base_branch,
+                required_label=required_label,
+                repo_settings_eligible=ok,
+                repo_settings_reasons=reasons,
+                app_operation=app_operation,
             )
+
+        def refresh(original, state):
+            # A previous merge in this same listing can invalidate later PRs.
+            current_repo, (current,), _ = _fetch_repository_and_prs(
+                client, owner=repo_owner, repo_name=repo_name, pr_number=original["number"]
+            )
+            ok, reasons, _ = evaluate_repo_settings(current_repo, repo)
+            current_decision, current_id = evaluate(current, ok, reasons)
+            return (
+                current_id == original["id"]
+                and current_decision["merge_state_status"] == state
+                and all(current[key] == original[key] for key in ("baseRefOid", "headRefOid", "headRefName"))
+            )
+
+        evaluated_pairs = [(*evaluate(node, repo_ok, repo_reasons), node) for node in pr_nodes]
 
         # Deterministic ordering by PR number (invalid/None numbers sort last).
         evaluated_pairs.sort(
@@ -777,13 +842,16 @@ def run_guard(
             )
         )
 
-        for decision, node_id in evaluated_pairs:
+        for decision, node_id, original in evaluated_pairs:
+            if decision["eligible"] and incomplete_listing:
+                decision.update(eligible=False, action="skip", reasons=["incomplete_pr_listing"])
             if decision["eligible"] and apply:
                 _apply_decision(
                     client,
                     decision=decision,
                     node_id=node_id,
-                    repo_ok=repo_ok,
+                    original=original,
+                    refresh=refresh,
                     errors=errors,
                 )
             decisions.append(decision)

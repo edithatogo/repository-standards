@@ -40,6 +40,28 @@ API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerge
 - [x] Deliverable 6 (offline source only): Receive offline lifecycle advisory (PR `#343`, merge `3302b98c7c2dda1355c5987b6639a11c0dc9749c`) and scoped offline lifecycle preview (PR `#356`, merge `c7b12a8ffbbba167188d543daf16968656f4c4ed`; policy run `47640756335`, 1,905/1,944 passed, 39 skips; five receiving-main runs passed).
 - [ ] Live lifecycle admission, verified owner approval and private receipt binding, live enforcement canaries, and write-authority gates remain open (`live_lifecycle_admission_verified=false`, `write_activation_authorized=false`, `hosted_canary_verified=false`, `estate_rollout_verified=false`).
 
+## 19 December — isolated rule decisions and live ref handoff
+
+The F02 integrator owns the [central guard change](../../../docs/enforcement-policy-standard.md#live-branch-checks-before-merge)
+and compatibility of its two callers. F03 retains its independent writer,
+review and recovery gates. No activation or change to production settings.
+
+- [x] [Isolated live record](https://github.com/edithatogo/maintenance-enforcement-canary/pull/1):
+  two protected squashes, eight refused rule evaluations, a distinct stale
+  head refusal and exact tree restoration. Verified the temporary ruleset
+  and all nine disposable branches removed. Only the original main remains.
+- [x] Reproduce the lagging PR base, including after managed upgrade intent,
+  and the missing head lease on enabling auto-merge. Require matching live
+  tips, a fresh eligibility check at the central mutation boundary and an
+  expected head. The legacy caller must supply the new fields too.
+- [ ] Verify independent review, PR dry run and receiving checks against
+  the candidate. Revert the source change through protected review if needed;
+  never restore the temporary rule or treat a prior check as a fresh lease.
+- [!] Deliverable 2 remains partial. The skipped specimen was not itself
+  blocking; only the explicit verdict blocked. No isolated queued or neutral
+  result, force-push, tag protection, consumer enforcement or writer proof.
+  No change to `hosted_canary_verified` or rollout authority.
+
 ## 18 December — check alignment and qualification (one central candidate)
 
 - [x] Reconcile rendered check names against public GitHub Actions inventories
