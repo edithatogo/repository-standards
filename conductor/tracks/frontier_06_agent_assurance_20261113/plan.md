@@ -7,6 +7,8 @@
   and [#581](https://github.com/edithatogo/repository-standards/pull/581).
   A malformed probe cannot erase a bound transient claim. This is a
   measurement-only increment. Revert it to retain the original three modes.
+- [x] Preregister paired incident scoring and power for separate 400-incident
+  evaluation and replication cohorts. Neither cohort has been collected.
 - [ ] Record exact receiving jobs, attempts, tree and artifact digests on
   [#192](https://github.com/edithatogo/repository-standards/issues/192).
   Do not count the controls, scope checks or missing responses as worker

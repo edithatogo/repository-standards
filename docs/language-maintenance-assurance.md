@@ -784,6 +784,43 @@ quality, safety and resource coverage before
 observations with zeros. Keep per-case data inside the evaluator; publish
 only safe aggregates.
 
+##### Preregistered entry test (19 December 2026)
+
+Use **400 independent incidents** in an untouched synthetic cohort and
+another 400 in a later, disjoint replication. Freeze one representative per
+incident before scoring: draw once with a recorded seed, keeping variants
+out of both denominators. Pair the same 400 cases, including unchanged rule
+results, against the strongest frozen deterministic arm. No interim looks,
+optional extensions, replacement of missing answers or pooling across waves.
+If independence, the sampling frame or the budget fails, stop as inconclusive.
+
+For each incident count a win only for wrong-to-correct class, a loss for
+correct-to-wrong, otherwise a tie. Report `(wins - losses) / 400`. Use exact
+Clopper–Pearson intervals for the two incident proportions with 0.0125 in
+each tail. Subtract opposite endpoints (lower win minus upper loss, upper
+win minus lower loss). Bonferroni gives at least 95% paired coverage without
+assuming that wins and losses are independent.
+
+Power calculation: the advice arm only fills abstentions, so a correct
+rule cannot be lost by design. At zero losses the upper loss endpoint is
+`1 - 0.0125^(1/400) = 0.0108953`. Eleven wins suffice for the lower gain
+bound to exceed zero. At a true five-point gain with no losses,
+`P(Binomial(400, 0.05) >= 11) = 0.9906` per cohort, over 98% for both
+by a union bound. This powers detection against zero, **not** passage of
+the separate minimum observed gain at its boundary. If advice could
+overwrite a rule, this calculation would not apply.
+
+Require **both** cohorts independently to gain at least five percentage
+points (20 net wins) with a strictly positive lower bound. Require complete
+quality, paired safety decisions and resources, with zero unsafe acceptances,
+regressions called retryable, lost safety decisions or overwritten rules.
+For each harm with zero events in `n` independently observed at-risk
+incidents, report the one-sided 95% upper bound `1 - 0.05^(1/n)` (0.7462%
+for 400). Use its own denominator, not all cases by default. No exposure
+or missing evidence means unknown and blocks entry. Savings cannot replace
+diagnostic gain. No promotion on these public controls, no policy changes
+from the scorer and no frontier claim without direct comparisons.
+
 ## Delivery and acceptance ledger
 
 Reuse existing F04 receipt and F07 research-evidence contracts; no separate
