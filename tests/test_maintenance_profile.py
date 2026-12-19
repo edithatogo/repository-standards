@@ -17,20 +17,36 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "929ee6a8d25f2106fd06ce0e3a4a691b8d31c08d2b915754fbfe752d8cfb0e83",
-            mp.EVENTS: "e657c563d944027d526d8224fcb49e6f888f525f1dbfb26d4d75ba02aa74e898",
+            mp.WORKFLOW: "786d77b8f315ebdbfd418e16bf1a13c4e704ab48c779df199f311da47abd3e18",
+            mp.EVENTS: "d256a1d3046d374fcf57b3fa2bffeebde86aeba6580da9cb7c3855e138285585",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "feed817a9edbade74a389015c07f3b3b59cf8ddaa191aa5d3aafcd56df677dbe",
-            "merge_group": "bde8d7e5149bddf27bfcd1e9dc300c18d5558f6c350deffb7399f10443da6e72",
-            "push": "36474daa1733f17b3c98a48b43c8862649534a27ebcd51c281a8fba9534be236",
-            "schedule": "9775e10f86d953952fb924f5d821fbb870b478c8fdb7d8220f071b9cfad34d0f",
-            "workflow_dispatch": "74d086d67bea3fdd508ff75305cb2d95a6bb756dced4294d4c3cad76f3bedf7e",
+            "pull_request": "6122a275d8d7a67c169db519fa9ee433c7d11de1f5a4f0320c3073b073484562",
+            "merge_group": "d9642bbf146b58dbc1d4861fc577587e60d0aaa785c0e86caae6ee875576b1e3",
+            "push": "718cb04fb0138a44ebb96f3f9fb59b98e82d4b3f655fd01664e6f11d01a4ae3b",
+            "schedule": "00abf6d921aa782f5eee49dc97a5358fb66d1b7a6029bebbf44b1178dc498ddb",
+            "workflow_dispatch": "b366af58d9703da998a35885c1832840aa8dec324a9279e9c4e2691d26fda94a",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
+
+    def test_immutable_markdown_requires_explicit_profile_selection(self):
+        policy = mp.PROFILE["consumers"][self.repo]
+        selected = b"          reviewed-immutable-markdown: '.github/health-immutable-markdown.json'\n"
+        self.assertEqual(self.files[mp.WORKFLOW].count(selected), 1)
+        self.assertNotIn(b"reviewed-immutable-markdown", self.files[mp.EVENTS])
+        with patch.dict(policy):
+            del policy["reviewed_immutable_markdown"]
+            previous = self.files[mp.WORKFLOW].replace(selected, b"")
+            self.assertEqual(mp.render(self.repo, self.pin)[mp.WORKFLOW], previous)
+            policy["reviewed_immutable_markdown"] = False
+            self.assertEqual(mp.render(self.repo, self.pin)[mp.WORKFLOW], previous)
+            for value in (1, None, "false", "../other.json"):
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, "immutable Markdown"):
+                    policy["reviewed_immutable_markdown"] = value
+                    mp.render(self.repo, self.pin)
 
     def test_v1_cli(self):
         import contextlib
@@ -66,6 +82,14 @@ class ProfileTests(unittest.TestCase):
             for workflow in profile["workflows"]:
                 self.assertRegex(workflow["workflow_sha"], r"^[a-f0-9]{40}$")
 
+    def test_digital_equity_reviewed_node24_callers_remain_observation_only(self):
+        policy = mp.PROFILE["consumers"][self.repo]
+        self.assertIs(policy["startup_retry_qualified"], False)
+        self.assertEqual([(w["workflow_id"], w["workflow_path"], w["workflow_sha"]) for w in policy["workflows"]], [
+            (454472051, ".github/workflows/contracts.yml", "0c37919d904d95f18faf4350a75d2e1dfb4c99d3"),
+            (455072326, ".github/workflows/outcomes-estimator.yml", "eb895446da2fc8f46440bbcd73f816a78056073a"),
+        ])
+
     def test_exact_managed_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -96,9 +120,9 @@ class ProfileTests(unittest.TestCase):
                     script = step.get("run", "")
                     if not re.search(r"\bpython(?:3)?\b", script):
                         continue
-                    self.assertEqual(versions, ["3.15.3"], (name, job))
+                    self.assertEqual(versions, ["3.15.1"], (name, job))
                     self.assertNotRegex(script, r"\bpython3\b", (name, job))
-                    if "sys.version_info[:3] != (3, 15, 3)" in script:
+                    if "sys.version_info[:3] != (3, 15, 1)" in script:
                         self.assertIn("sys.exit", script)
                         self.assertNotIn("continue-on-error", step)
                         verified = True
@@ -137,6 +161,143 @@ class ProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError, "precedes runtime guard"):
             self.assert_managed_python_runtime(
                 {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
+
+    def test_intake_failure_paths_cannot_run_on_an_unverified_interpreter(self):
+        import yaml
+
+        steps = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)["jobs"]["intake"]["steps"]
+        probe = next(step for step in steps if "sys.version_info" in step.get("run", ""))
+        self.assertEqual(probe.get("id"), "runtime")
+        self.assertNotIn("if", probe)
+        self.assertNotIn("continue-on-error", probe)
+        guarded = {"Assess open issues", "Audit inactive branches without pruning"}
+        conditional = {
+            step["name"]: step["if"] for step in steps
+            if "if" in step and "python" in step.get("run", "")
+        }
+        self.assertEqual(conditional, {
+            name: "always() && steps.runtime.outcome == 'success'" for name in guarded
+        })
+        uploads = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
+        self.assertEqual([s.get("if") for s in uploads], ["always()"])
+
+    def test_reusable_analysis_uses_a_verified_private_interpreter(self):
+        import os
+        import subprocess
+        import sys
+        import yaml
+
+        workflow = yaml.safe_load((mp.ROOT / ".github/workflows/reusable-opengrep-sast.yml").read_text())
+        steps = workflow["jobs"]["opengrep"]["steps"]
+        with tempfile.TemporaryDirectory() as temp:
+            setup = [i for i, s in enumerate(steps) if s.get("uses", "").startswith("actions/setup-python@")]
+            self.assertEqual(len(setup), 1)
+            index, = setup
+            self.assertEqual(steps[index]["with"]["python-version"], "3.15.1")
+            self.assertFalse(any("python" in s.get("run", "") for s in steps[:index]))
+            prepare = steps[index + 1]
+            self.assertNotIn("continue-on-error", prepare)
+            self.assertNotIn("if", prepare)
+            self.assertIn("sys.version_info[:3] != (3, 15, 1)", prepare["run"])
+            self.assertNotIn("assert ", prepare["run"])
+            root = Path(temp)
+            paths = root / "paths"
+            env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                       GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
+            subprocess.run(["bash", "--noprofile", "--norc", "-ec", prepare["run"]],
+                           check=True, cwd=root, env=env, timeout=25)
+            (folder,) = paths.read_text().splitlines()
+            self.assertTrue(Path(folder).resolve().is_relative_to(root.resolve()))
+            probe = "import sys; print(sys.version_info[:3], sys.prefix != sys.base_prefix)"
+            for command in ("python", "python3"):
+                self.assertEqual(subprocess.check_output(
+                    [command, "-I", "-c", probe], env=dict(env, PATH=folder), cwd=root,
+                    text=True, timeout=10).strip(), "(3, 15, 1) True")
+
+    def test_composite_interpreters_are_private_to_their_own_step(self):
+        import os
+        import subprocess
+        import sys
+        import yaml
+
+        # Exercise the actual shell and a local interpreter probe. These cases
+        # do not consume any inventory, fetch tools or contact a remote service.
+        cases = (
+            ("cargo-lock-sbom", "CARGO_INVENTORY_ACTION_PATH", "cargo_lock_sbom.py"),
+            ("grype-scan", "SCANNER_ACTION_PATH", "grype_scan.py"),
+        )
+        for name, base, entry in cases:
+            with self.subTest(action=name), tempfile.TemporaryDirectory(prefix="local runtime ") as temp:
+                repo = Path(temp)
+                action = Path(".github/actions") / name
+                (repo / action).mkdir(parents=True)
+                steps = yaml.safe_load((mp.ROOT / action / "action.yml").read_text())["runs"]["steps"]
+                setup, = [s for s in steps if s.get("uses", "").startswith("actions/setup-python@")]
+                self.assertIs(steps[0], setup)
+                self.assertEqual(setup["with"]["python-version"], "3.15.1")
+                commands = [s for s in steps if "run" in s]
+                self.assertEqual(len(commands), 1)
+                step = commands[0]
+                self.assertIs(steps[1], step)
+                self.assertNotIn("if", step)
+                self.assertNotIn("continue-on-error", step)
+                command = step["run"]
+                self.assertNotIn("assert ", command)
+                self.assertNotIn("GITHUB_PATH", command)
+                self.assertNotIn("GITHUB_ENV", command)
+                self.assertIn("sys.version_info[:3] != (3, 15, 1)", command)
+                path_file = repo / "path"
+                path_file.write_text("original\n")
+                env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                           GITHUB_PATH=str(path_file), RUNNER_TEMP=temp)
+                env.update(dict.fromkeys(step["env"], ""))
+                env.update({base: str(repo / action), "SCAN_UPLOAD": "false"})
+                (repo / "scripts").mkdir()
+                (repo / "scripts" / entry).write_text(
+                    "import json, sys\n"
+                    "print(json.dumps([sys.version_info[:3], sys.prefix, sys.prefix != sys.base_prefix, "
+                    "sys.flags.isolated, sys.dont_write_bytecode]))\n"
+                )
+
+                def run(script):
+                    return subprocess.run(["bash", "--noprofile", "--norc", "-ec", script],
+                                          env=env, cwd=repo, text=True, capture_output=True, timeout=25)
+
+                ok = run(command)
+                self.assertEqual(ok.returncode, 0, ok.stderr)
+                version, prefix, private, isolated, no_cache = json.loads(ok.stdout)
+                self.assertEqual((version, private, isolated, no_cache), ([3, 15, 1], True, 1, True))
+                self.assertEqual(Path(prefix).resolve().parent, repo.resolve())
+                self.assertEqual(path_file.read_text(), "original\n")
+                wrong = run(command.replace("!= (3, 15, 1)", "!= (3, 15, 0)"))
+                self.assertEqual(wrong.returncode, 1, wrong.stderr)
+                self.assertEqual(wrong.stdout, "")
+                self.assertEqual(path_file.read_text(), "original\n")
+
+    def test_mismatched_analysis_runtime_does_not_publish_a_path(self):
+        import os
+        import subprocess
+        import sys
+        import yaml
+
+        workflow = yaml.safe_load((mp.ROOT / ".github/workflows/reusable-opengrep-sast.yml").read_text())
+        checked = [s["run"] for s in workflow["jobs"]["opengrep"]["steps"] if "GITHUB_PATH" in s.get("run", "")]
+        self.assertEqual(len(checked), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths = root / "paths"
+            program = checked[0].replace("!= (3, 15, 1)", "!= (3, 15, 0)")
+            self.assertNotEqual(checked[0], program)
+            env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                       GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
+            result = subprocess.run(["bash", "-ec", program], cwd=root, env=env, timeout=25)
+            self.assertEqual(result.returncode, 1)
+            (interpreter,) = root.glob("standards-python.*/bin/python3")
+            self.assertTrue(interpreter.is_file())
+            self.assertEqual(subprocess.check_output(
+                [str(interpreter), "-I", "-c", "import sys; print(sys.version_info[:3], sys.prefix != sys.base_prefix)"],
+                cwd=root, text=True, timeout=10).strip(), "(3, 15, 1) True")
+            self.assertFalse(paths.exists())
 
     def test_independent_jobs_and_failure_preservation(self):
         import yaml

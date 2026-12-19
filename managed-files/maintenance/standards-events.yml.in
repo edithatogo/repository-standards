@@ -3,7 +3,7 @@ name: Maintenance events
 on:
   issues:
     types: [opened, edited, reopened]
-  workflow_run: # Wakeup only. No upstream artifacts, logs or consumer checkout.
+  workflow_run:  # Wakeup only. No upstream artifacts, logs or consumer checkout.
     workflows: __TARGETS__
     types: [completed]
     branches: [main]
@@ -34,9 +34,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Add missing taxonomy labels to the triggering issue only
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,9 +68,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Observe the exact reviewed workflow and native attempt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,9 +100,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Revalidate the current workflow and enforce one startup retry
         env:
           GH_TOKEN: ${{ github.token }}

@@ -121,7 +121,7 @@ real subprocesses with deterministic fixture workers, not live model inference.
 
 ## Private coordinator commands
 
-Run from the trusted repository checkout using Python 3.15.3. Keep the ledger,
+Run from the trusted repository checkout using Python 3.15.1. Keep the ledger,
 worker configuration, full issue snapshots and execution output outside the
 public checkout in an owner-only directory. The ledger creates new databases
 with mode 0600 and rejects symlink paths. Set `GH_TOKEN` only for the trusted
@@ -313,7 +313,7 @@ PRs. A candidate without a published PR remains `awaiting_pr`; an issue without
 its current-main acceptance declaration remains held for that declaration.
 
 Provision a dedicated runner labelled `self-hosted`, `linux`, `conductor-cycle`
-with Python 3.15.3, the pinned Conductor installation, a qualified native agent
+with Python 3.15.1, the pinned Conductor installation, a qualified native agent
 runtime, a persistent isolated candidate and private coordinator storage. Keep
 the worker isolated from the coordinator ledger, credentials and other checkouts.
 The runner's disposable Actions workspace and temporary directory are not

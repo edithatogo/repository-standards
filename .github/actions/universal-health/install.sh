@@ -22,8 +22,8 @@ install_binary() {
     chmod 0755 "$root/bin/$name"
 }
 install_binary \
-    https://github.com/rhysd/actionlint/releases/download/v1.7.11/actionlint_1.7.11_linux_amd64.tar.gz \
-    900919a84f2229bac68ca9cd4103ea297abc35e9689ebb842c6e34a3d1b01b0a actionlint actionlint
+    https://github.com/kjanat/actionlint/releases/download/v1.17.1/actionlint_1.17.1_linux_amd64.tar.gz \
+    6bfe0f49f0e108b9b23732baf7de63bfa4d89174fa40f9cb98feb9676df3318f actionlint actionlint
 install_binary \
     https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz \
     b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6 shellcheck-v0.11.0/shellcheck shellcheck
@@ -43,7 +43,8 @@ fetch "$upstream/package-lock.json" "$root/npm/package-lock.json"
 [[ "$(git hash-object "$root/npm/package-lock.json")" == 724261d54dbcf4ccd5f4c61b1266002d1590224a ]]
 (cd "$root/npm" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
 
-python -m venv "$root/venv"
+python -I -m venv "$root/venv"
+"$root/venv/bin/python" -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
 "$root/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: \
     --require-hashes -r "$GITHUB_ACTION_PATH/yamllint.lock"
 printf '%s\n' "$root/bin" "$root/npm/node_modules/.bin" "$root/venv/bin" >> "$GITHUB_PATH"

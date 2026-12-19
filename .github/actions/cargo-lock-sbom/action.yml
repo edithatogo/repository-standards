@@ -17,6 +17,9 @@ inputs:
 runs:
   using: composite
   steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.15.1'
     - name: Generate resolved dependency inventory
       shell: bash
       env:
@@ -27,6 +30,9 @@ runs:
         CARGO_INVENTORY_COMMIT: ${{ inputs.source-sha }}
       run: |
         set -euo pipefail
-        python3 "$CARGO_INVENTORY_ACTION_PATH/../../../scripts/cargo_lock_sbom.py" \
+        runtime="$(mktemp -d "$RUNNER_TEMP/standards-python.XXXXXXXX")"
+        (umask 077; python -I -m venv --without-pip "$runtime")
+        "$runtime/bin/python3" -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
+        "$runtime/bin/python3" -I -B "$CARGO_INVENTORY_ACTION_PATH/../../../scripts/cargo_lock_sbom.py" \
           --lockfile "$CARGO_INVENTORY_LOCK" --output "$CARGO_INVENTORY_OUTPUT" \
           --name "$CARGO_INVENTORY_NAME" --source-sha "$CARGO_INVENTORY_COMMIT"

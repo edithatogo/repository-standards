@@ -54,7 +54,7 @@ new writer or autonomous merge authority is granted. Existing gates prevail.
 
 ## Development and validation
 
-Install the hash-verified policy tooling using the Python 3.15.3 commands in
+Install the hash-verified policy tooling using the Python 3.15.1 commands in
 [README.md](README.md#installation-and-development). From the repository root run:
 
 ```sh
@@ -72,7 +72,7 @@ stdlib test execution, `PRODUCER_PINS` blob integrity, workflow action SHA
 hygiene, Conductor coherence, `compileall`, and `git diff --check`) run:
 
 ```sh
-python3 scripts/agent_preflight.py --changed-only
+.venv/bin/python scripts/agent_preflight.py --changed-only
 ```
 
 Use `--full` for a full baseline preflight and `--json <path>` to emit a
@@ -103,7 +103,7 @@ offline-security drafts gated until their own evidence is complete.
 Use [the agentic workflow](docs/agentic-development.md) and the pinned official
 Conductor protocols under `.repo-tools/conductor`. Existing user authorization
 continues to apply. Read `conductor/index.md`, select the owning track and keep
-its plan reconciled. `python3.15 scripts/conductor_runtime.py check --track ID`
+its plan reconciled. `.venv/bin/python scripts/conductor_runtime.py check --track ID`
 validates the installation and selected context; `prompt implement` exposes
 the upstream protocol to agents without Gemini CLI. Readiness checks do not
 replace actual receiving CI or grant operational authority.

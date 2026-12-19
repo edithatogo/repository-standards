@@ -6,18 +6,19 @@
       "rust": "1.100.1",
       "gitlink": "skills/conductor@6e8f9a860bcdd6a2c423473c12e745200688c633",
       "reviewed_alias": ".agents/plugins/conductor",
+      "reviewed_immutable_markdown": true,
       "workflows": [
         {
           "name": "Foundation and gap analysis contracts",
           "workflow_id": 454472051,
           "workflow_path": ".github/workflows/contracts.yml",
-          "workflow_sha": "bdb53e80bea16f1f47125b88ce3815478f5e9ce7"
+          "workflow_sha": "0c37919d904d95f18faf4350a75d2e1dfb4c99d3"
         },
         {
           "name": "Outcome estimator numerical qualification",
           "workflow_id": 455072326,
           "workflow_path": ".github/workflows/outcomes-estimator.yml",
-          "workflow_sha": "bb104385a2053cac856efa8c4ed1db07e4d85b6f"
+          "workflow_sha": "eb895446da2fc8f46440bbcd73f816a78056073a"
         }
       ],
       "startup_retry_qualified": false

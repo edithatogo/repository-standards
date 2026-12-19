@@ -166,7 +166,7 @@ class ModelLoadWorkflowTests(unittest.TestCase):
 
     def test_legacy_inference_job_keeps_unconditional_hold(self):
         legacy = yaml.safe_load((ROOT / '.github/workflows/local-integration-model-benchmark.yml').read_text())
-        self.assertIs(legacy['jobs']['cpu-benchmark']['if'], False)
+        self.assertEqual(set(legacy['jobs']), {'validation-only'})
 
 
 if __name__ == '__main__':

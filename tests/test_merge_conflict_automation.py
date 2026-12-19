@@ -30,7 +30,11 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(workflow['permissions'], {'contents': 'read', 'pull-requests': 'read'})
         self.assertEqual(set(workflow['jobs']), {'reconcile'})
         job = workflow['jobs']['reconcile']
-        self.assertEqual(set(job), {'if', 'uses', 'with'})
+        expected = {'if', 'uses', 'with'}
+        if central:
+            expected.add('cache-mode')
+            self.assertEqual(job.get('cache-mode'), 'none')
+        self.assertEqual(set(job), expected)
         self.assertEqual(set(job['with']), {'standards_revision'})
         if central:
             self.assertEqual(job['uses'], './.github/workflows/reusable-merge-conflict-reconcile.yml')
@@ -88,7 +92,7 @@ class AutomationTests(unittest.TestCase):
         self.assertNotIn('github.workflow_sha', steps[0]['run'])
         self.assertIn('LC_ALL=C', steps[0]['run'])
         self.assertIn('[[ "$STANDARDS_REVISION" = "$WORKFLOW_SHA" ]] || exit 2', steps[0]['run'])
-        self.assertEqual(steps[2]['with']['python-version'], '3.15.3')
+        self.assertEqual(steps[2]['with']['python-version'], '3.15.1')
         self.assertEqual(steps[3]['env'], {
             'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
             'EVENT_PR': "${{ github.event.pull_request.number || '' }}",
@@ -97,7 +101,7 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(steps[3]['run'].splitlines(), [
             'set -euo pipefail', 'umask 077',
             'python -I -m venv --without-pip standards/.venv',
-            "standards/.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'",
+            "standards/.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'",
             'standards/.venv/bin/python -B standards/scripts/merge_conflict_github.py \\',
             '  --repository "$TARGET_REPOSITORY" \\',
             '  --prepare-limit 2 \\',
@@ -109,6 +113,16 @@ class AutomationTests(unittest.TestCase):
 
     def test_actual_central_caller_has_only_the_reviewed_read_only_job(self):
         self.assert_observer_caller(self.load('merge-conflict-reconcile.yml'), central=True)
+        for mode in (None, 'read', 'write'):
+            with self.subTest(mode=mode):
+                workflow = self.load('merge-conflict-reconcile.yml')
+                job = workflow['jobs']['reconcile']
+                if mode is None:
+                    del job['cache-mode']
+                else:
+                    job['cache-mode'] = mode
+                with self.assertRaises(AssertionError):
+                    self.assert_observer_caller(workflow, central=True)
 
     def test_consumer_pin_binds_workflow_and_source_without_secrets_or_pr_checkout(self):
         content = render('a' * 40, 'main', ['Quality', 'Pull request integration plan'])

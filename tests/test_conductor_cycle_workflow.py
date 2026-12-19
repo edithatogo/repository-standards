@@ -374,6 +374,7 @@ class CycleWorkflowTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         workflow = yaml.safe_load((root / '.github/workflows/reusable-conductor-cycle.yml').read_text())
         configuration = workflow['jobs']['configuration']
+        self.assertEqual(QUALIFIED_PYTHON, (3, 15, 1))
         self.assertEqual(configuration['runs-on'], 'ubuntu-24.04')
         setup_python = next(step for step in configuration['steps']
                             if step.get('uses', '').startswith('actions/setup-python@'))
@@ -545,6 +546,11 @@ class ToolingSourceBindingTests(unittest.TestCase):
         for name, job in self.workflow['jobs'].items():
             with self.subTest(job=name):
                 self.assertEqual(job['steps'][0]['env'], expected_bindings)
+                self.assertNotIn('python', job['steps'][0]['run'].lower())
+                runtime = job['steps'][-1]['run']
+                self.assertIn('sys.version_info[:3] != (3, 15, 1)', runtime)
+                self.assertIn('-m venv --without-pip .conductor-tooling/.venv', runtime)
+                self.assertIn('.conductor-tooling/.venv/bin/python -B ', runtime)
                 checkout = job['steps'][1]
                 self.assertTrue(checkout['uses'].startswith('actions/checkout@'))
                 self.assertEqual(checkout['with']['repository'], 'edithatogo/repository-standards')

@@ -19,7 +19,15 @@ class MergePreviewTests(unittest.TestCase):
         self.ancestor = self.commit('first\nmiddle\nlast\n')
 
     def git(self, *args, repo=None):
-        return subprocess.check_output(['git', '-C', str(repo or self.work), *args], text=True).strip()
+        command = ['git', '-C', str(repo or self.work)]
+        if repo is not None:
+            command.append('--git-dir=' + str(repo.resolve()))
+        if args[0] in {'init', 'clone'}:
+            # The preview contract requires a SHA-1 store without extensions.
+            # Pin only these disposable fixtures, irrespective of user defaults.
+            command += ['-c', 'init.defaultObjectFormat=sha1', '-c', 'init.defaultRefFormat=files',
+                        '-c', 'init.defaultSubmodulePathConfig=false']
+        return subprocess.check_output([*command, *args], text=True).strip()
 
     def commit(self, text):
         (self.work / 'file.txt').write_text(text)
@@ -59,6 +67,12 @@ class MergePreviewTests(unittest.TestCase):
         head, base = self.branches('feature\nmiddle\nlast\n', 'base\nmiddle\nlast\n')
         self.git('config', 'merge.custom.driver', 'false', repo=self.repo)
         with self.assertRaises(ValueError):
+            merge_preview(self.repo, head, base)
+
+    def test_local_extensions_are_still_refused(self):
+        head, base = self.branches('feature\nmiddle\nlast\n', 'base\nmiddle\nlast\n')
+        self.git('config', 'extensions.preciousObjects', 'true', repo=self.repo)
+        with self.assertRaisesRegex(ValueError, 'unsupported local Git configuration'):
             merge_preview(self.repo, head, base)
 
     def test_merge_attributes_are_held(self):
