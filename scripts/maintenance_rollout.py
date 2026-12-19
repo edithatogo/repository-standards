@@ -21,9 +21,14 @@ def policy(data=None):
             or (config["enabled"] or config["producer"] is not None) and config["producer"] not in approved
             or any(set(row["pins"].values()) - approved for row in config["revisions"])):
         raise ValueError("unapproved_promotion")
-    targets = config["targets"]
-    ids = {r["repository_id"] for r in targets}
-    if (len(ids) != len(targets) or len({r["repository"].casefold() for r in targets}) != len(ids)
+    # Only targets own hosted claims, even while paused. Observers cannot share
+    # their identity or join a cohort; they are used by the inert preview only.
+    ids = {r["repository_id"] for r in config["targets"]}
+    observation = config.get("observation", {})
+    targets = config["targets"] + observation.get("rules", [])
+    if (observation.get("producer") == "0"*40
+            or len({r["repository_id"] for r in targets}) != len(targets)
+            or len({r["repository"].casefold() for r in targets}) != len(targets)
             or any(set(m["cohort"]) - ids for m in config["modules"].values())):
         raise ValueError("ambiguous_cohort")
     for rule in targets:
