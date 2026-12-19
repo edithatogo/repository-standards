@@ -272,7 +272,10 @@ class Hosted(ledger.HostedLedger):
     def cycles(self):
         checkpoint = self.store.read()
         replay(self.store.repository_id, checkpoint.events)
-        return [e["cycle"] for e in checkpoint.events if "cycle" in e]
+        # Bind independent review to the whole retirement (target, operation,
+        # evidence, nonce and cycle), without changing the sealed journal.
+        return [{**e["cycle"], "retirement_sha256": mc.digest(e)}
+                for e in checkpoint.events if "cycle" in e]
 
     def _apply(self, operation, args):
         checkpoint = self.store.read()
