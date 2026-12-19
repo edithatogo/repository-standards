@@ -285,3 +285,28 @@ remain required.
 
 Presidio's 34 advisories and two coverage gaps (767/769 files scanned) remain
 open and explicitly incomplete. This increment does not close estate rollout.
+
+
+### Canary logging repair — 19 December 2026
+
+CodeQL alert 111 on the OSF source canary identified unnecessary serialization
+of scanner-derived identity details before the final equality checks. The repair
+keeps the exact five-element cardinality and six-field tuple/blob equality in
+memory, then verifies the complete scan result equals exit zero, five detected,
+five reviewed and zero blocking findings. Only after those checks pass does it
+emit a fixed aggregate receipt. Neither observed identities nor scanner values
+are serialized; mismatches and source-scope failures use fixed diagnostics.
+
+Four new receipt-boundary tests prove aggregate-only success output and empty
+stdout for changed identities, missing/duplicate observations, failed counts and
+an unknown synthetic value. The actual pinned-source canary and the complete
+focused secrets suite passed locally: 56 tests, zero skips, 40.636 seconds on
+Python 3.12.16 with the previously verified Gitleaks binary. The actual source
+remains `47db49e1d7b655a5521b3fe17cce49ccb0b2b5ab` with complete ancestry and
+no branch/tag refs. The scanner, exact registry, prior entries, detector policy
+and production matcher delegation are unchanged.
+
+The isolated repair is based on `c3c1a2bd23dbef34b9bf31217541f9bcf0e3571b`.
+No CodeQL suppression or alert dismissal is introduced. Fresh hosted CodeQL,
+source canary, canonical policy and protected receiving checks remain required;
+the review thread is resolved only after the source fix is verified.

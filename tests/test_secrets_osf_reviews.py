@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import re
@@ -56,6 +58,100 @@ KNOWN = (
         "12caf782b8bb4115536973c891fe6c22ea80e0b7",
     ),
 )
+
+
+def emit_verified_canary_receipt(observed, code, summary) -> None:
+    """Emit only fixed aggregates after proving the exact scanner result."""
+    expected = {
+        (commit, path, RULE, line, digest, blob)
+        for commit, path, line, digest, blob in KNOWN
+    }
+    # Equality stays in memory. Assertion diagnostics must not render an
+    # unexpected identity or scanner value when this boundary fails.
+    if len(observed) != 5 or set(observed) != expected:
+        raise AssertionError("Pinned source canary identity equality failed")
+    if (
+        code,
+        summary["detected_finding_count"],
+        summary["reviewed_nonsecret_count"],
+        summary["finding_count"],
+    ) != (0, 5, 5, 0):
+        raise AssertionError("Pinned source canary aggregate equality failed")
+    print(
+        json.dumps(
+            {
+                "repository": SOURCE_REPOSITORY,
+                "source_head": SOURCE_HEAD,
+                "scope": "complete_ancestry_of_pinned_commit_only",
+                "detected_finding_count": 5,
+                "reviewed_nonsecret_count": 5,
+                "blocking_finding_count": 0,
+            },
+            sort_keys=True,
+        ),
+        flush=True,
+    )
+
+
+class OsfCanaryReceiptTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.observed = [
+            (commit, path, RULE, line, digest, blob)
+            for commit, path, line, digest, blob in KNOWN
+        ]
+        self.summary = {
+            "detected_finding_count": 5,
+            "reviewed_nonsecret_count": 5,
+            "finding_count": 0,
+        }
+
+    def test_exact_result_emits_only_proven_aggregate_receipt(self) -> None:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            emit_verified_canary_receipt(self.observed, 0, self.summary)
+        self.assertEqual(
+            json.loads(output.getvalue()),
+            {
+                "repository": SOURCE_REPOSITORY,
+                "source_head": SOURCE_HEAD,
+                "scope": "complete_ancestry_of_pinned_commit_only",
+                "detected_finding_count": 5,
+                "reviewed_nonsecret_count": 5,
+                "blocking_finding_count": 0,
+            },
+        )
+
+    def test_identity_mismatch_has_fixed_diagnostic_and_no_receipt(self) -> None:
+        changed = list(self.observed)
+        changed[0] = ("INVENTED_UNREVIEWED_IDENTITY", *changed[0][1:])
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            with self.assertRaises(AssertionError) as caught:
+                emit_verified_canary_receipt(changed, 0, self.summary)
+        self.assertEqual(str(caught.exception), "Pinned source canary identity equality failed")
+        self.assertEqual(output.getvalue(), "")
+
+    def test_missing_or_duplicate_identity_still_blocks(self) -> None:
+        for observed in (self.observed[:-1], self.observed + self.observed[:1]):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                with self.assertRaisesRegex(AssertionError, "^Pinned source canary identity equality failed$"):
+                    emit_verified_canary_receipt(observed, 0, self.summary)
+            self.assertEqual(output.getvalue(), "")
+
+    def test_failed_or_unknown_aggregate_cannot_be_logged(self) -> None:
+        cases = [
+            (1, self.summary),
+            (0, self.summary | {"finding_count": 1}),
+            (0, self.summary | {"finding_count": "INVENTED_UNREVIEWED_VALUE"}),
+        ]
+        for code, summary in cases:
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                with self.assertRaises(AssertionError) as caught:
+                    emit_verified_canary_receipt(self.observed, code, summary)
+            self.assertEqual(str(caught.exception), "Pinned source canary aggregate equality failed")
+            self.assertEqual(output.getvalue(), "")
 
 
 class OsfReviewRegistryTests(unittest.TestCase):
@@ -255,20 +351,23 @@ class OsfSyntheticGitleaksTests(RepositoryCase):
 class OsfSourceCanaryTests(unittest.TestCase):
     def test_actual_scanner_identities_match_the_reviewed_public_source(self) -> None:
         root = Path(os.environ["OSF_REVIEW_ROOT"]).resolve(strict=True)
-        self.assertEqual(scanner.git_output(root, "rev-parse", "HEAD"), SOURCE_HEAD)
-        self.assertEqual(
-            scanner.git_output(root, "rev-parse", "--is-shallow-repository"), "false"
+        self.assertTrue(
+            scanner.git_output(root, "rev-parse", "HEAD") == SOURCE_HEAD,
+            "Pinned source checkout changed",
+        )
+        self.assertTrue(
+            scanner.git_output(root, "rev-parse", "--is-shallow-repository") == "false",
+            "Pinned source ancestry is incomplete",
         )
         # The workflow fetches one immutable commit into a new repository.
         # No remote branch or tag may silently broaden this qualification scope.
-        self.assertEqual(scanner.git_output(root, "for-each-ref", "--format=%(refname)"), "")
+        self.assertTrue(
+            scanner.git_output(root, "for-each-ref", "--format=%(refname)") == "",
+            "Unexpected refs broadened the pinned source scope",
+        )
         candidates = {
             (path, RULE, line, digest)
             for _commit, path, line, digest, _blob in KNOWN
-        }
-        expected = {
-            (commit, path, RULE, line, digest, blob)
-            for commit, path, line, digest, blob in KNOWN
         }
         observed = []
         original_matcher = scanner.is_reviewed_nonsecret
@@ -290,7 +389,10 @@ class OsfSourceCanaryTests(unittest.TestCase):
                     if key in candidates and re.fullmatch(r"[0-9a-f]{40}", commit):
                         self.assertLess(len(observed), 10, "Unexpected repeated candidates")
                         blob = scanner.git_output(root, "rev-parse", commit + ":" + key[0])
-                        self.assertRegex(blob, r"^[0-9a-f]{40}$")
+                        self.assertTrue(
+                            re.fullmatch(r"[0-9a-f]{40}", blob) is not None,
+                            "Invalid canary source blob identity",
+                        )
                         observed.append((commit, *key, blob))
             # Observation cannot change admission: every result is still decided
             # by the existing trusted registry and production exact matcher.
@@ -298,40 +400,7 @@ class OsfSourceCanaryTests(unittest.TestCase):
 
         with patch.object(scanner, "is_reviewed_nonsecret", observe_known_public_values):
             code, summary = scanner.scan(root, full_history=True, binary=GITLEAKS_BINARY)
-        # Only identities of the independently reviewed public values are emitted.
-        # Unknown findings, source text and raw scanner records are never printed.
-        print(
-            json.dumps(
-                {
-                    "repository": SOURCE_REPOSITORY,
-                    "source_head": SOURCE_HEAD,
-                    "scope": "complete_ancestry_of_pinned_commit_only",
-                    "observed_known_public_identities": [
-                        {
-                            "commit": commit, "path": path, "rule_id": rule,
-                            "line": line, "value_sha256": digest, "blob": blob,
-                        }
-                        for commit, path, rule, line, digest, blob in observed
-                    ],
-                    "detected_finding_count": summary["detected_finding_count"],
-                    "reviewed_nonsecret_count": summary["reviewed_nonsecret_count"],
-                    "blocking_finding_count": summary["finding_count"],
-                },
-                sort_keys=True,
-            ),
-            flush=True,
-        )
-        self.assertEqual(len(observed), 5)
-        self.assertEqual(set(observed), expected)
-        self.assertEqual(
-            (
-                code,
-                summary["detected_finding_count"],
-                summary["reviewed_nonsecret_count"],
-                summary["finding_count"],
-            ),
-            (0, 5, 5, 0),
-        )
+        emit_verified_canary_receipt(observed, code, summary)
 
 
 if __name__ == "__main__":

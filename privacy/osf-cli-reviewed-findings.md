@@ -45,8 +45,12 @@ then calls the unchanged production exact matcher. Observation cannot admit a
 finding. Any missing, additional, different-coordinate or different-blob match
 fails the qualification. Unknown values and raw reports are never emitted.
 
-The observer's safe identity receipt must agree exactly with all five registry
-entries. Local agreement is recorded in the
+The observer's complete identity set must agree exactly with all five registry
+entries in memory. The canary verifies the exact identities and aggregate counts
+before emitting only repository/source scope and the proven aggregate result.
+Observed identities and scanner values are never serialized; equality failures
+use fixed diagnostics. The earlier local identity agreement remains historical
+evidence in the
 [qualification receipt](../conductor/tracks/privacy_secrets_rollout_20261110/evidence/osf-public-source-review-20261219.json).
 A hosted disagreement requires source review and repair on this same PR.
 No guessed coordinate, path allowance, generic hash exemption or temporary PR
@@ -87,6 +91,12 @@ the successful local replay used the existing immutable Git objects in a fresh
 detached repository with no branch or tag refs. The hosted workflow independently
 fetches the same public commit. Initial capability skips and the corrected
 workflow-context lint failure remain recorded in the qualification receipt.
+
+The logging repair passed 56 focused tests with no skips, including the actual
+pinned-source canary and four output-boundary regressions. Independent review
+confirmed the unchanged exact equality and production matcher delegation.
+Fresh hosted CodeQL must verify the repair for alert 111; the alert is neither
+suppressed nor dismissed by this change.
 
 No complete central policy or hosted pass is claimed here. Before producer
 acceptance, require the canonical full policy suite, real scanner behavioral
