@@ -122,6 +122,27 @@ after reserving merge intent; an uncertain outcome requires reconciliation,
 never a second mutation. This does not commission a writer, bypass native
 rules or qualify a new change class.
 
+Require `owner_audit` in the same independent upgrade review. Before handoff,
+the protected reader must persist the first HMAC-SHA256 draw over the
+canonical JSON array `[repository_id, number]` (numeric PR number). On
+reopen, head change, retry or key rotation reuse that sealed draw. The
+writer receives only those two IDs, the original lowercase `draw_sha256`,
+the independently verified private checkpoint `ledger_sha256` and the
+complete audit summary. Never supply a sampling key or the journal to a
+public worker. Missing or unverified private state means no commission.
+
+As of the commission observation, require `complete: true` and counts for
+all prior eligible automatic merges (`eligible`), selected (`sampled`),
+audited on time (`completed`) and adverse (`adverse`). Include outstanding
+obligations from previous windows. Set `oldest_pending_at` to the earliest
+outstanding merge time (UTC epoch seconds) or null when none remain. Do not
+clear a missed deadline with a late audit; stop and require incident review.
+The writer binds the [10% selection](local-ai-pr-review-standard.md)
+and evidence digest into merge intent. Selection does not request pre-merge
+approval. Adverse evidence or a pending audit reaching seven days stops
+handoff, including during intent. These checks cannot authenticate an HMAC,
+prove ledger completeness or perform the audit; those remain separate gates.
+
 For a bad write, false closure, privacy or cost risk, regression or unknown
 state, set `F03_HOSTED_COMMISSIONED` off, stop outstanding jobs and revoke
 grants. Use the separate `F03_WRITER_ENABLED`, `F03_AGENT_ENABLED` and
