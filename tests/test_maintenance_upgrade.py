@@ -69,7 +69,7 @@ class UpgradeTests(unittest.TestCase):
         self.routes["/rules/branches/main?per_page=100"] = self.rules
         self.audit = dict(repository_id=11, number=7, draw_sha256="f"*64, ledger_sha256="b"*64,
                           complete=True, eligible=20, sampled=2, completed=1, adverse=0, oldest_pending_at=900)
-        self.record["observed_at"] = 1000
+        self.record.update(observed_at=1000, expires_at=1800)
         self.record["upgrade_reviews"]["11"].update(
             owner_audit=self.audit, required_checks=[self.protected["context"]], rules_sha256=mc.digest(sorted(self.rules, key=mc.canonical)))
 
@@ -139,7 +139,7 @@ class UpgradeTests(unittest.TestCase):
 
     def audit_deadline(self):
         due = self.audit["oldest_pending_at"] + 7*86400
-        self.record["observed_at"] = due - 10
+        self.record.update(observed_at=due - 10, expires_at=due)
         data = self.writer.data
         data["observation"] = replace(data["observation"], observed_at=due - 10)
         return due
@@ -148,6 +148,26 @@ class UpgradeTests(unittest.TestCase):
         due = self.audit_deadline()
         with patch.object(self, "now", return_value=due-1) as clock:
             self.interrupt_intent(lambda: setattr(clock, "return_value", due))
+
+    def test_final_clock_tick_and_commission_expiry_must_respect_audit_deadline(self):
+        due = self.audit_deadline()
+        run = guard.run_guard
+        with patch.object(self, "now", return_value=due-1) as clock:
+            with patch.dict(self.record, expires_at=due+1), self.assertRaisesRegex(ValueError, "owner_audit_expiry"):
+                self.deliver()
+            self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+            def during_last_check(**kwargs):
+                result = run(**kwargs)
+                if not kwargs["apply"]:
+                    clock.side_effect = (due-1, due)
+                return result
+
+            with patch.object(guard, "run_guard", side_effect=during_last_check), \
+                    self.assertRaisesRegex(ValueError, "owner_audit_overdue"):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "merge_intent")
 
     def test_previous_audit_due_at_seven_days_blocks_before_intent(self):
         due = self.audit_deadline()
