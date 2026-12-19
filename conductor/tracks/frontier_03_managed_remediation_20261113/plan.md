@@ -50,6 +50,10 @@ writer or a retry of the unclassified GraphQL transaction.
 - [x] Reproduce failure on framed v2 reports. Require a complete command
   report on channel 1, not a progress message. Exercise split frames,
   missing capabilities, fatal channels and rewritten or ambiguous results.
+- [x] Reproduce the review finding: progress wrongly vetoed cleanup
+  of a positively acknowledged advance with a failed unchanged guard.
+  Keep progress out of both decisions. Require the native request ID
+  even on success. A mixed positive report still fails qualification.
 - [ ] Independent review and native receiving evidence must include the
   stale base with a fresh head, compensation and cleanup. Reconcile the
   original receipts with #24.

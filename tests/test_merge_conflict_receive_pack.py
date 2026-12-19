@@ -324,23 +324,26 @@ class AtomicTests(unittest.TestCase):
                         {3: 'candidate', 6: 'compensation', 8: 'stale_base_target'}[number]])
 
     def test_mixed_report_after_application_allows_cleanup_but_not_qualification(self):
-        class Contradiction(Receiver):
-            def response(self, data, kind):
-                if kind == 'result' and len(self.posts) == 2:
-                    base, head = sorted(self.git('for-each-ref', '--format=%(refname)',
-                                                 'refs/heads/automation').splitlines())
-                    data = StatusTests.result(b'ng ' + base + b' atomic transaction failed\n',
-                                              b'ok ' + head + b'\n')
-                return super().response(data, kind)
+        for receiver, progress in [(Receiver, b''), (DirectReceiver, packet(b'\2progress\n'))]:
+            with self.subTest(receiver=receiver), tempfile.TemporaryDirectory() as directory:
+                class Contradiction(receiver):
+                    def response(self, data, kind):
+                        if kind == 'result' and len(self.posts) == 2:
+                            base, head = sorted(self.git('for-each-ref', '--format=%(refname)',
+                                                         'refs/heads/automation').splitlines())
+                            report = StatusTests.result(b'ng ' + base + b' atomic transaction failed\n',
+                                                        b'ok ' + head + b'\n')
+                            first, last = pack._packets(report)
+                            data = packet(first) + progress + packet(last) + b'0000'
+                        return super().response(data, kind)
 
-        with tempfile.TemporaryDirectory() as directory:
-            api = Contradiction(directory)
-            result = exercise(api)
-            self.assertFalse(result['passed'])
-            self.assertEqual(result['failure'], 'git_report_unverified')
-            self.assertTrue(result['cleanup_verified'])
-            self.assertEqual(len(api.posts), 3)
-            self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
+                api = Contradiction(directory)
+                result = exercise(api)
+                self.assertFalse(result['passed'])
+                self.assertEqual(result['failure'], 'git_report_unverified')
+                self.assertTrue(result['cleanup_verified'])
+                self.assertEqual(len(api.posts), 3)
+                self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
 
     def test_lost_ack_with_stale_readback_cannot_report_false_cleanup(self):
         class Unobservable(Receiver):
@@ -527,6 +530,15 @@ class StatusTests(unittest.TestCase):
             self.assertEqual(api.posts, [])
             self.assertEqual(result['operations'][0]['rejection_diagnostic']['reason'],
                              'git_capability_unavailable')
+
+    def test_spokes_needs_request_id_even_for_success(self):
+        rows = [self.rows[0], dict(self.rows[1], beforeOid=self.before[self.head], afterOid='d'*40)]
+        wire = self.result(*(b'ok ' + name.encode() for name in self.before), side=b'progress\n')
+        trace = {'observed_http_status': 200}
+        with self.assertRaisesRegex(github.TransportError, 'git_report_unconfirmed'):
+            pack.check_status(wire, rows, self.before, trace, direct=True)
+        self.assertTrue(pack.check_status(wire, rows, self.before,
+                                          dict(trace, github_request_id='1:2:3:4:5'), direct=True))
 
     def test_spokes_never_uses_progress_as_a_command_result(self):
         trace = dict(observed_http_status=200, github_request_id='1:2:3:4:5')

@@ -120,7 +120,12 @@ def check_status(data, rows, before, trace, *, direct=False):
     lines, side = bytearray(), bytearray()
     for packet in _packets(data):
         _require(packet[0] in (1, 2), 'git_channel_invalid')
-        (lines if packet[0] == 1 else side).extend(packet[1:])
+        if packet[0] == 1:
+            lines.extend(packet[1:])
+        elif not direct:
+            # Stock Git reports lock errors here. Spokes progress is
+            # never input to either qualification or cleanup decisions.
+            side.extend(packet[1:])
     # A complete nested report is required even if a frame splits a length
     # header. Reject v2 option lines: neither ref nor OID may be rewritten.
     report = [line.removesuffix(b'\n') + b'\n' for line in _packets(bytes(lines))]
