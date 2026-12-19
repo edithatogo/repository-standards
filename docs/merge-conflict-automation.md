@@ -251,6 +251,57 @@ and separate F01/F02/#69 ownership are preserved. The newer user instruction
 expands live conflict discovery and rollout scope; it does not manufacture writer
 or model qualification evidence.
 
+### Central synthetic transaction
+
+Only the [existing qualification workflow](../.github/workflows/conflict-transaction-qualification.yml)
+can exercise this prerequisite. PRs test disposable local Git repositories
+without write access. On reviewed central main, the read job requires both
+the GraphQL ref-creation refusal and an explicit authenticated Git push-service
+denial on discovery (GET only). Only then may the write job address two fresh
+`automation/conflict-canary/` branches in this repository with its workflow
+token. The Git objects contain fixed synthetic data. This is not a PR writer.
+
+The [Git smart HTTP](https://git-scm.com/docs/gitprotocol-http) adapter sends
+both full old/new OID pairs in one [atomic receive-pack](https://git-scm.com/docs/gitprotocol-pack)
+command list. A high-level push can drop the unchanged base guard or reject a
+stale lease locally. Here discovery must match independent provider reads;
+it never substitutes a new lease. New commits are verified children. Only the
+owned, unchanged pair can be deleted. A lost response permits bounded readback,
+never another POST. A changed ref seen before transmission is not ours,
+even if its OID matches the proposed result. The controlled response-loss
+test discards a verified acknowledgement. After an actual missing or rejected
+report, matching OIDs alone cannot grant ownership or cleanup. A partial
+write cannot qualify; cleanup additionally needs explicit acceptance
+of every changed ref and independent exact reads. A stale probe that is
+accepted or loses its report cannot confer ownership: a competing writer
+could restore the requested old OID after discovery. Retain both refs for
+inspection in that case, even if the final OIDs look familiar.
+
+The client selects one report format from the service advertisement **before**
+sending the commands. Stock Git requires two negative statuses and an exact
+lock error, which can arrive on its diagnostic channel. On GitHub's Spokes
+service require [`report-status-v2` and `side-band-64k`](https://git-scm.com/docs/gitprotocol-capabilities).
+As in Git's send-pack client, reassemble the command report from channel 1
+only. Channel 2 carries progress, never proof. Reject fatal or unknown
+channels, incomplete frames, extra statuses and rewrite options. Require
+a native request ID and an exact negative status on the stale ref naming
+it, the current OID and the submitted old OID. Require both statuses:
+
+- On repeat application and stale compensation the base command requests no
+  change. Only if its old and new OIDs both equal the independently observed
+  base can that companion report `ok`. It is not a successful write.
+- For a stale **base** the separate head command is a valid forward move.
+  Both commands must report rejection. A failed companion never supplies
+  the stale proof, and a successful head cannot qualify or permit cleanup.
+
+Verify both unchanged refs by REST. A generic error, missing report, partial
+result or client-side refusal does not pass. No retries or renegotiation.
+The historical GraphQL and sideband receipts are not reinterpreted.
+Verify the main run, attempts, original denial and write artifacts, source
+digests, forward restoration and cleanup before recording synthetic success.
+An unknown outcome or foreign ref requires inspection, not a replay or forced
+cleanup. Reverting the source restores the earlier hold, not writer authority.
+
 ### Primary references
 
 - [GitHub event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)

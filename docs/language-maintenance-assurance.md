@@ -720,6 +720,13 @@ the scenario, not a worker's answers. A digest detects drift, not authorship.
   the exact template, role, frozen cohort, case, run and attempt. Treat every label as
   untrusted data. No caller-supplied case or historical prompt is accepted.
 
+Before staging a candidate, check that its features are available to both
+arms and that its labels answer the question. Try different faults with
+the same visible state. If they collide, do not use case IDs, fabricated
+history or raw logs to distinguish them. See the [step-only counterexample
+and CPU candidate review](../conductor/tracks/frontier_06_agent_assurance_20261113/ci-input-fit-20261219.md).
+Keep any richer inputs in a separately reviewed comparison, not v1.
+
 For an independent comparison, freeze the strongest rules and authenticated
 source, input, labels, oracle, worker and policy digests **before** collecting
 answers. Group related revisions, retries and variants into one incident.

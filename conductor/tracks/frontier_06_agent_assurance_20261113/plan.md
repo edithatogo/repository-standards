@@ -1,5 +1,13 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — check the evidence before choosing another CI worker
+
+- [Classical CPU input review](ci-input-fit-20261219.md) under
+  [#192](https://github.com/edithatogo/repository-standards/issues/192):
+  reject the random forest for v1. A lint failure and an assertion failure
+  can share the same state. Test trusted checker results against native
+  routing before any new candidate. Saved responses only; no commissioning.
+
 ## 19 December — verify the worker boundary before commissioning
 
 [#589](https://github.com/edithatogo/repository-standards/pull/589) under
@@ -40,6 +48,11 @@ the CI pin null, the coding packet unchanged and all roles held.
   contradiction, not failure classes. A separately reviewed mapping with
   abstention and independent validation is required. `4.48.0.dev0` in the
   config is not a pinned runtime.
+- [Source, rights and CPU dependency review](modernbert-ci-source-20261219.md):
+  the published base snapshots do not establish the tokenizer derivation.
+  The 38-distribution metadata inventory is not an install lock. Request
+  the training manifest, rights assessment and packaged notices; retain
+  saved responses only. Recheck by 18 January 2027 or on drift.
 - No model acquisition or execution. Before any call require the separate
   rights and runtime reviews below, the 1.2 GB artifact and 4 GiB worker
   ceilings, typed I/O (≤1,024 output tokens), 3,000 seconds total and actual
