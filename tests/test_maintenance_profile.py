@@ -181,43 +181,98 @@ class ProfileTests(unittest.TestCase):
         uploads = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
         self.assertEqual([s.get("if") for s in uploads], ["always()"])
 
-    def test_shared_inventory_and_analysis_use_a_verified_private_interpreter(self):
+    def test_reusable_analysis_uses_a_verified_private_interpreter(self):
         import os
         import subprocess
         import sys
         import yaml
 
-        for kind, filename in (
-            ("inventory", ".github/actions/cargo-lock-sbom/action.yml"),
-            ("grype", ".github/actions/grype-scan/action.yml"),
-            ("opengrep", ".github/workflows/reusable-opengrep-sast.yml"),
-        ):
-            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temp:
-                workflow = yaml.safe_load((mp.ROOT / filename).read_text())
-                steps = (workflow["jobs"]["opengrep"] if kind == "opengrep" else workflow["runs"])["steps"]
-                setup = [i for i, s in enumerate(steps) if s.get("uses", "").startswith("actions/setup-python@")]
-                self.assertEqual(len(setup), 1)
-                index, = setup
-                self.assertEqual(steps[index]["with"]["python-version"], "3.15.1")
-                self.assertFalse(any("python" in s.get("run", "") for s in steps[:index]))
-                prepare = steps[index + 1]
-                self.assertNotIn("continue-on-error", prepare)
-                self.assertNotIn("if", prepare)
-                self.assertIn("sys.version_info[:3] != (3, 15, 1)", prepare["run"])
-                self.assertNotIn("assert ", prepare["run"])
-                root = Path(temp)
-                paths = root / "paths"
+        workflow = yaml.safe_load((mp.ROOT / ".github/workflows/reusable-opengrep-sast.yml").read_text())
+        steps = workflow["jobs"]["opengrep"]["steps"]
+        with tempfile.TemporaryDirectory() as temp:
+            setup = [i for i, s in enumerate(steps) if s.get("uses", "").startswith("actions/setup-python@")]
+            self.assertEqual(len(setup), 1)
+            index, = setup
+            self.assertEqual(steps[index]["with"]["python-version"], "3.15.1")
+            self.assertFalse(any("python" in s.get("run", "") for s in steps[:index]))
+            prepare = steps[index + 1]
+            self.assertNotIn("continue-on-error", prepare)
+            self.assertNotIn("if", prepare)
+            self.assertIn("sys.version_info[:3] != (3, 15, 1)", prepare["run"])
+            self.assertNotIn("assert ", prepare["run"])
+            root = Path(temp)
+            paths = root / "paths"
+            env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                       GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
+            subprocess.run(["bash", "--noprofile", "--norc", "-ec", prepare["run"]],
+                           check=True, cwd=root, env=env, timeout=25)
+            (folder,) = paths.read_text().splitlines()
+            self.assertTrue(Path(folder).resolve().is_relative_to(root.resolve()))
+            probe = "import sys; print(sys.version_info[:3], sys.prefix != sys.base_prefix)"
+            for command in ("python", "python3"):
+                self.assertEqual(subprocess.check_output(
+                    [command, "-I", "-c", probe], env=dict(env, PATH=folder), cwd=root,
+                    text=True, timeout=10).strip(), "(3, 15, 1) True")
+
+    def test_composite_interpreters_are_private_to_their_own_step(self):
+        import os
+        import subprocess
+        import sys
+        import yaml
+
+        # Exercise the actual shell and a local interpreter probe. These cases
+        # do not consume any inventory, fetch tools or contact a remote service.
+        cases = (
+            ("cargo-lock-sbom", "CARGO_INVENTORY_ACTION_PATH", "cargo_lock_sbom.py"),
+            ("grype-scan", "SCANNER_ACTION_PATH", "grype_scan.py"),
+        )
+        for name, base, entry in cases:
+            with self.subTest(action=name), tempfile.TemporaryDirectory(prefix="local runtime ") as temp:
+                repo = Path(temp)
+                action = Path(".github/actions") / name
+                (repo / action).mkdir(parents=True)
+                steps = yaml.safe_load((mp.ROOT / action / "action.yml").read_text())["runs"]["steps"]
+                setup, = [s for s in steps if s.get("uses", "").startswith("actions/setup-python@")]
+                self.assertIs(steps[0], setup)
+                self.assertEqual(setup["with"]["python-version"], "3.15.1")
+                commands = [s for s in steps if "run" in s]
+                self.assertEqual(len(commands), 1)
+                step = commands[0]
+                self.assertIs(steps[1], step)
+                self.assertNotIn("if", step)
+                self.assertNotIn("continue-on-error", step)
+                command = step["run"]
+                self.assertNotIn("assert ", command)
+                self.assertNotIn("GITHUB_PATH", command)
+                self.assertNotIn("GITHUB_ENV", command)
+                self.assertIn("sys.version_info[:3] != (3, 15, 1)", command)
+                path_file = repo / "path"
+                path_file.write_text("original\n")
                 env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
-                           GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
-                subprocess.run(["bash", "--noprofile", "--norc", "-ec", prepare["run"]],
-                               check=True, cwd=root, env=env, timeout=25)
-                (folder,) = paths.read_text().splitlines()
-                self.assertTrue(Path(folder).resolve().is_relative_to(root.resolve()))
-                probe = "import sys; print(sys.version_info[:3], sys.prefix != sys.base_prefix)"
-                for command in ("python", "python3"):
-                    self.assertEqual(subprocess.check_output(
-                        [command, "-I", "-c", probe], env=dict(env, PATH=folder), cwd=root,
-                        text=True, timeout=10).strip(), "(3, 15, 1) True")
+                           GITHUB_PATH=str(path_file), RUNNER_TEMP=temp)
+                env.update(dict.fromkeys(step["env"], ""))
+                env.update({base: str(repo / action), "SCAN_UPLOAD": "false"})
+                (repo / "scripts").mkdir()
+                (repo / "scripts" / entry).write_text(
+                    "import json, sys\n"
+                    "print(json.dumps([sys.version_info[:3], sys.prefix, sys.prefix != sys.base_prefix, "
+                    "sys.flags.isolated, sys.dont_write_bytecode]))\n"
+                )
+
+                def run(script):
+                    return subprocess.run(["bash", "--noprofile", "--norc", "-ec", script],
+                                          env=env, cwd=repo, text=True, capture_output=True, timeout=25)
+
+                ok = run(command)
+                self.assertEqual(ok.returncode, 0, ok.stderr)
+                version, prefix, private, isolated, no_cache = json.loads(ok.stdout)
+                self.assertEqual((version, private, isolated, no_cache), ([3, 15, 1], True, 1, True))
+                self.assertEqual(Path(prefix).resolve().parent, repo.resolve())
+                self.assertEqual(path_file.read_text(), "original\n")
+                wrong = run(command.replace("!= (3, 15, 1)", "!= (3, 15, 0)"))
+                self.assertEqual(wrong.returncode, 1, wrong.stderr)
+                self.assertEqual(wrong.stdout, "")
+                self.assertEqual(path_file.read_text(), "original\n")
 
     def test_mismatched_analysis_runtime_does_not_publish_a_path(self):
         import os

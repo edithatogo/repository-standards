@@ -98,6 +98,20 @@ The branch does not promote a patch to other clients.
   through 6a94ce6. Preserve the separately owned recovery and promotion
   plan and verify both sides against their original bytes. The merged
   tree at ed1184c passed the macOS check of all 75 workflows.
+- [x] Match all three outstanding tests to the first hosted head at
+  6fad72f in [PR #606](https://github.com/edithatogo/repository-standards/pull/606).
+  Both default engine cases passed on inert markers in
+  [the Linux fixture job](https://github.com/edithatogo/repository-standards/actions/runs/50467896605/job/155722076530).
+  The [installed skill job](https://github.com/edithatogo/repository-standards/actions/runs/50467896536/job/155722076488)
+  exercised the third case. The macOS suite recorded 3,570 passes and
+  60 skips. All 60 IDs passed separately at that revision.
+- [x] Correct the two hosted review findings on those source changes.
+  Keep private Python inside the Cargo inventory and Grype steps.
+  Each uses the verified executable directly without appending a
+  directory to the runner path. Two new fixture cases failed against
+  the preceding action definitions. Both now pass, including a
+  mismatched patch refusal and unchanged path check. All 78 focused
+  tests passed. Recheck the hosted decision on the new revision.
 
 ## Atomic remote ref evidence, 19 December 2026
 
