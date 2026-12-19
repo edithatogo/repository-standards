@@ -279,10 +279,13 @@ inspection in that case, even if the final OIDs look familiar.
 
 The client selects one report format from the service advertisement **before**
 sending the commands. Stock Git requires two negative statuses and an exact
-lock error, which can arrive on its diagnostic channel. For GitHub's Spokes
-server request plain `report-status`, without the progress channel. Require a
-native request ID and an exact negative status on the stale ref naming it,
-the current OID and the submitted old OID. Require both statuses:
+lock error, which can arrive on its diagnostic channel. On GitHub's Spokes
+service require [`report-status-v2` and `side-band-64k`](https://git-scm.com/docs/gitprotocol-capabilities).
+As in Git's send-pack client, reassemble the command report from channel 1
+only. Channel 2 carries progress, never proof. Reject fatal or unknown
+channels, incomplete frames, extra statuses and rewrite options. Require
+a native request ID and an exact negative status on the stale ref naming
+it, the current OID and the submitted old OID. Require both statuses:
 
 - On repeat application and stale compensation the base command requests no
   change. Only if its old and new OIDs both equal the independently observed

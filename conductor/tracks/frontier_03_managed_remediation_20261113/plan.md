@@ -40,9 +40,19 @@ writer or a retry of the unclassified GraphQL transaction.
   from stock Git. Require a command-bound stale lock failure and refusal
   of every write, distinguishing an already-current base guard. Prove
   that accepting a changed head or losing ownership prevents cleanup.
-- [ ] Independent review and receiving evidence for the direct report
-  must include the stale base with a fresh head, compensation and cleanup.
-  Reconcile native attempts and original artifacts with #24.
+- [x] [#593](https://github.com/edithatogo/repository-standards/pull/593)
+  received at `dce6a628aa68e9b67c053c905291af17dd209284`.
+  [Main push](https://github.com/edithatogo/repository-standards/actions/runs/50447154468)
+  attempt 1: verified artifacts 17292856835 and 17293345513. Denial passed;
+  the plain parser rejected the creation response. No stale probe reached.
+  Both #592 and #593 record separate receipt- and activity-verified CAS
+  recovery of their temporary pairs. Neither failed run earns credit.
+- [x] Reproduce failure on framed v2 reports. Require a complete command
+  report on channel 1, not a progress message. Exercise split frames,
+  missing capabilities, fatal channels and rewritten or ambiguous results.
+- [ ] Independent review and native receiving evidence must include the
+  stale base with a fresh head, compensation and cleanup. Reconcile the
+  original receipts with #24.
 - [!] No App, private provisioning, consumer rollout, model or production
   writer authority. Keep the other F01/F02/F03 gates independent.
 
