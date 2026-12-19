@@ -1,5 +1,27 @@
 # OpenGrep SAST: shared qualified Python pilot
 
+## 19 December 2026 — receive the outstanding canary receipt fix
+
+Reconcile `fix/opengrep-canary-receipt-20261202` with current central main
+`666a7a2a745760cd72dfd02739148bf4b881a500`. After the existing aggregate
+validation succeeds, publish the complete helper receipt so transform
+identities, provenance and qualification limits survive. The wrapper retains
+authority over its entry-point and benign-source scope labels. Scanner inputs,
+engines, acceptance conditions and consumer pins remain unchanged.
+
+The synthetic regression fails for both helper entry points on the current
+main workflow and passes with this correction. The focused OpenGrep suite ran
+13 tests under CPython 3.15.3, with 11 passes and the two existing actual-engine
+capability skips. A deliberately inconsistent aggregate still fails without
+publishing a receipt. Full policy, independent review and hosted checks are
+required before receiving this candidate; consumer and scientific acceptance
+remain separate.
+
+Independent review found the historical regression depended on PyYAML, which
+the canary does not install. The corrected test uses only the standard library
+to execute the actual workflow's validation/publication block and passes with
+site packages disabled (`-I -S`).
+
 ## 10 December 2026 — current-base preparation
 
 Refresh the same six-file proposal on accepted central main
