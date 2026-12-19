@@ -1,0 +1,18 @@
+[
+["01","A","New review feature","The rollout exposed two public examples that required individual review. The original baseline did not clearly promise that option.","125 Why and Changes"],
+["02","O","Planning metadata","The executable fix addressed older reporting. Only two programme metadata lines came from the plan.","127 Scope and 128 first increment"],
+["03","A","Runtime update","Each of seven workflow edits and two documentation edits moved Python 3.15.1 to 3.15.2. No failure of the ownership programme was identified.","132 first-parent version comparison"],
+["04","A","New cases and checks","Six entries were added using the existing review mechanism. The only replaced line from 125 was in a test.","132 Scope and tests"],
+["05","A","Specification update","The new runtime requirement touched four specification lines from the baseline.","148 Problem and specification"],
+["06","A","Compatibility","Consumer adoption required a later Python patch. The original template and manifest were updated.","148 Problem and workflow changes"],
+["07","A","Compatibility","The original qualification targeted 3.15.1. The newer patch required runtime, test and documentation changes.","134 Summary and 148 Problem"],
+["08","R","Correction plus expansion","The earlier scope included submitted history. The later change reports incomplete coverage of that function and adds capabilities. This supports a correction at feature level. The original cause and the purpose of each line remain unknown.","122 Changes and 150 opening problem statement"],
+["09","A","Review expansion","The same later change expands review handling. Its distinct coverage correction is not specifically linked to the earlier review feature.","125 Changes and 150 opening scope"],
+["10","A","Capacity and records","The update retains 21 existing records, adds 123 and raises capacity. Reformatting inflates the apparent edit count.","175 Problem and change, Qualification"],
+["11","O","Incidental overlap","A planning and reporting change has one shared workflow line. Its stated objective differs from the earlier change.","226 opening scope and cited work"],
+["12","A","Capacity and records","The update adds 122 Atlas records, preserves 162 existing ones and changes capacity and documentation.","432 Summary"],
+["13","O","Editorial","All 13 replaced lines are in the options documentation. The rewrite does not demonstrate an error in Choice behaviour. Specific editorial error attribution remains open.","2825 scope and options documentation"],
+["14","A","Branch integration","The release explicitly reconciles two separate help changes. Caching was already on stable in November 2024, before the March 2025 defaults change. Only the second parent includes the older change.","2873 checklist, release notes and 2811 ancestry"],
+["15","A","Branch integration","The release incorporates the same area. The only traced contribution from the CI update was spacing. The integration label describes the later operation.","2884 spacing comparison and 2873 release merge"],
+["16","O","Incidental overlap","The later flag fix alphabetises the test import list. It preserves the identical entry from the earlier release. The full merge ID resolves 565f36d to PR 2956.","2956 merge ID and test import comparison"]
+]

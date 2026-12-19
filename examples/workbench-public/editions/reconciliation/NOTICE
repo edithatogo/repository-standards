@@ -1,0 +1,3 @@
+Public evidence review, edition 3.0, 17 December 2026 Australia/Brisbane.
+Apache-2.0 applies to project code. Journal articles, registry material and third-party metadata retain their original terms. No original repository patches, private library material, credentials or participant records are included.
+The unchanged scripts/research_evidence.py and schemas/research-evidence-run.schema.json come from edithatogo/repository-standards at 85cdeec0ebb44ff8ca50f92a4cae464aba51ee21. The diagrams use its renderer and inputs/pipeline.json.

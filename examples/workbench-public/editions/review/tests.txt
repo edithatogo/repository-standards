@@ -1,0 +1,14 @@
+test_clinical (__main__.ReviewTests.test_clinical) ... ok
+test_deletion_only (__main__.ReviewTests.test_deletion_only) ... ok
+test_denominators (__main__.ReviewTests.test_denominators) ... ok
+test_external (__main__.ReviewTests.test_external) ... ok
+test_line_shift (__main__.ReviewTests.test_line_shift) ... ok
+test_no_human_review (__main__.ReviewTests.test_no_human_review) ... ok
+test_queue (__main__.ReviewTests.test_queue) ... ok
+test_same_index (__main__.ReviewTests.test_same_index) ... ok
+test_scope (__main__.ReviewTests.test_scope) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.039s
+
+OK

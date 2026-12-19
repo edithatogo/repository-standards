@@ -1,0 +1,9 @@
+erDiagram
+    EXPERIMENT ||--o{ RUN : defines
+    RUN ||--o{ ATTEMPT : executed_as
+    RUN ||--o{ INPUT : binds
+    RUN ||--|| PIPELINE : binds
+    PIPELINE ||--o{ STEP : contains
+    PIPELINE ||--o{ DIAGRAM : describes
+    ATTEMPT ||--o{ OUTPUT : produces
+    ATTEMPT ||--o{ EVIDENCE : records

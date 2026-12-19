@@ -1,0 +1,14 @@
+{
+  "steps":[
+    {"id":"FREEZE","label":"Freeze public inputs"},
+    {"id":"PR","label":"Measure elapsed time"},
+    {"id":"LINK","label":"Link reports to studies"},
+    {"id":"AUDIT","label":"Test group overlap"},
+    {"id":"REVIEW","label":"Prepare review queues"}
+  ],
+  "edges":[
+    {"from":"FREEZE","to":"PR"},{"from":"FREEZE","to":"LINK"},
+    {"from":"PR","to":"AUDIT"},{"from":"LINK","to":"AUDIT"},
+    {"from":"AUDIT","to":"REVIEW"}
+  ]
+}

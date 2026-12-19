@@ -1,0 +1,6 @@
+{
+ "basis":"Judgements from abstracts only, before retrieving new full-text methods. Neither a blinded human review nor a reference standard.",
+ "pairs":{"AB":"possible_shared","AC":"distinct","AD":"unclear","AE":"unclear","BC":"distinct","BD":"unclear","BE":"unclear","CD":"unclear","CE":"distinct","DE":"unclear"},
+ "fields":{"A":["functional criteria",">3 months duration",816],"B":["interviews",">3 months duration",816],"C":["WHODAS 2.0","3 to 12 months",null],"D":["PSFS","3 months",47],"E":["self-report","1 or 4 years",367]},
+ "rule":"A definite split of shared reports fails. Possible or unclear is abstention, never evidence of independence. Require geography, periods and sample source to separate groups. No imputation of instrument denominators. Exact PSFS at day 14 is a distinct transfer question."
+}

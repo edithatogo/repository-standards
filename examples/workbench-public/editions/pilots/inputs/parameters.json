@@ -1,0 +1,13 @@
+{
+  "cohort_cutoff_utc":"2026-12-16T19:59:31Z",
+  "windows_days":[30,90],
+  "start_exclusive":true,
+  "end_inclusive":true,
+  "review_scope":"All 53 mature requests at 30 days, including all 25 with no in-window reference, plus all 13 mature requests at 90 days. This small census avoids control subsampling. Keep paired horizons together. No reviewer assigned.",
+  "review_design":"Copy the blank queues into two separate working folders. Reviewers work independently without seeing the exploratory strata or the other's answers. For each decision retain date, identifier and source locator. Record conflict before reconciliation. Refer disagreement to a third reviewer. No automated judgement counts as a human review.",
+  "maintenance_codes":["verified_reversal","verified_repair","unrelated_reference","no_event_after_complete_review","unknown"],
+  "maintenance_rule":"Confirm event date, same problem and scope with direct change evidence. Check linked and unlinked commits, including commits outside PRs. A reference or shared file alone cannot confirm an event. Keep unmatched cases unknown until ascertainment is complete. Do not infer agent use from account identity.",
+  "reporting_codes":["reported","absent","unassessed","unclear","outside_target"],
+  "reporting_rule":"Separate scheduled, measured and reported. Require a source-specific denominator, time, mode and locator for result-level coding. Missing text is unclear. Record study linkage separately. Test on a new independent group only after examining shared identifiers, time periods and populations. Conflicting or incomplete linkage stays out of validation.",
+  "evaluation_rule":"Lock coding rules and intervention labels before future outcome review. Preserve nulls and conflicts, measure raw agreement and adjudications, and report uncertainty by independent group. No score on known examples, repeated prompt orderings or publication-level splits is external validation."
+}

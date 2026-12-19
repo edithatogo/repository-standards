@@ -1,0 +1,11 @@
+pair,pmid_left,pmid_right,brief_workbench,full_source,reason
+AB,27814368,29983571,H,shared,matched sampling and explicit citation
+AC,27814368,39852975,D,hold,calendar unresolved for one or both sources
+AD,27814368,39255785,H,hold,calendar unresolved for one or both sources
+AE,27814368,36048902,H,hold,calendar unresolved for one or both sources
+BC,29983571,39852975,D,hold,calendar unresolved for one or both sources
+BD,29983571,39255785,H,hold,calendar unresolved for one or both sources
+BE,29983571,36048902,H,hold,calendar unresolved for one or both sources
+CD,39852975,39255785,H,hold,calendar unresolved for one or both sources
+CE,39852975,36048902,D,hold,calendar unresolved for one or both sources
+DE,39255785,36048902,H,distinct,distinct sampling frames and verified dates
