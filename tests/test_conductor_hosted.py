@@ -1,5 +1,6 @@
 """Host orchestration with simulated containers; not a containment attestation."""
 import os
+import signal
 from pathlib import Path
 from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
@@ -142,6 +143,36 @@ class HostedTests(TestCase):
             hosted.isolated(IMAGES["check"], b"{}", Path(directory), 300)
         process.assert_not_called()
         self.assertEqual(docker.call_args_list[-1].args[0][-1], "id=" + identifier.decode())
+
+    def test_cancellation_during_create_or_remove_still_confirms_absence(self):
+        identifier = b"a" * 64
+        for phase, sig in (("create", signal.SIGINT), ("rm", signal.SIGTERM)):
+            previous = signal.getsignal(sig)
+
+            def control(args, *, timeout):
+                if args[0] == phase:
+                    handler = signal.getsignal(sig)
+                    self.assertIsNot(handler, previous)
+                    handler(sig, None)
+                return b"" if args[0] == "ps" else identifier
+
+            with (self.subTest(phase=phase), TemporaryDirectory() as directory,
+                  patch("runtime_isolation_canary.native_command", side_effect=control) as docker,
+                  patch.object(hosted.runtime, "_process", return_value={"status": "passed"}) as process):
+                with self.assertRaisesRegex(ValueError, "worker_interrupted"):
+                    hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
+                self.assertIs(signal.getsignal(sig), previous)
+                self.assertEqual(process.call_count, int(phase == "rm"))
+                self.assertEqual([call.args[0][0] for call in docker.call_args_list], ["create", "rm", "ps"])
+
+    def test_worker_cannot_pass_after_cleanup_exceeds_deadline(self):
+        identifier = b"a" * 64
+        with (TemporaryDirectory() as directory, patch.object(hosted.time, "monotonic", side_effect=[0, 0, 302]),
+              patch.object(hosted.runtime, "_process", return_value={"status": "passed"}),
+              patch("runtime_isolation_canary.native_command", side_effect=[identifier, identifier, b""]) as docker,
+              self.assertRaisesRegex(ValueError, "worker_budget_exhausted")):
+            hosted.isolated(IMAGES["check"], b"{}", Path(directory), 300)
+        self.assertEqual(docker.call_args_list[-1].args[0][0], "ps")
 
     def test_no_local_fallback_or_unqualified_dispatch(self):
         f = setup(self)
