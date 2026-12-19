@@ -162,7 +162,7 @@ class RecoveryTests(unittest.TestCase):
                 if fault == "reused_nonce":
                     events[1]["nonce"] = events[0]["nonce"]
                 elif fault == "wrong_watermark":
-                    api.tags[tags + "0"] = "d"*40
+                    api.tags[tags + "0"] = parent
                 else:
                     events[0]["arguments"]["max_attempts"] = 1
                 api.head = api.commit([parent], api.tree(state.document(11, parent, events)))
@@ -181,7 +181,7 @@ class RecoveryTests(unittest.TestCase):
                 prefix = "refs/" + db.store.tags
                 if not sealed:
                     del api.tags[prefix + "3"]
-                api.tags[prefix + "0"] = "d"*40
+                api.tags[prefix + "0"] = api.commit([], api.tree(state.document(12, None, [])))
                 before = api.tags.copy()
                 with self.assertRaises(ValueError):
                     db.store.reconcile(expected_head=api.head)
