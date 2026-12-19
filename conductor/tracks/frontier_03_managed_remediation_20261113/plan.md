@@ -2,8 +2,26 @@
 
 ## Digital Equity shared Python qualification, 19 December 2026
 
-- [~] Exercise universal health, community defaults, privacy checks, conflict reconciliation and the Conductor entry point with CPython 3.15.1. Keep actions pinned and both private execution and writes disabled during testing.
-- [ ] Review failure cases, check Linux x86_64 operation, and bind the reviewed producer to the Digital Equity consumer. Keep receiving evidence separate.
+- [x] Exercise the universal health, community, privacy, conflict and
+  Conductor entry points on CPython 3.15.1. The Linux x86_64 replay on
+  Ubuntu 26.04 passed 86 focused tests, 87 privacy checks and 49 secrets
+  checks. The health fixture passed its five inventory checks. No runner,
+  writer, scanner service or scheduled controller was activated.
+- [x] Repair three offline vendor bindings and the inventory, Grype and
+  OpenGrep interpreter paths. Verify both private interpreter commands and
+  reject version mismatches even without an ambient Python command. The
+  15 maintenance-profile tests passed after review at `574eb80`.
+- [x] Preserve actual failures separately. The first full run had 36
+  failures. At `993b184`, 3,452 tests passed with 61 capability skips.
+  Linux exercised the 50 privacy, six native-signing and one spelling
+  cases separately. The two engine checks, installed APM pilot and starter
+  pytest check retain their own qualification requirements.
+- [~] Bind the immutable producer to the reviewed Digital Equity callers
+  and observe their hosted checks. On the earlier consumer main
+  `de285f6`, seven of eight community controls passed. The repository
+  licence was missing. Universal health stopped at Markdown diagnostics.
+  Keep both results separate from runtime and receiving qualification.
+  The consumer owns the remaining evidence and rollback decision.
 
 ## Public maintenance observation, 19 December 2026
 
