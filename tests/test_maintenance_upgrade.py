@@ -1,5 +1,6 @@
 """The normal PR guard, App binding and durable intent must all agree."""
 from contextlib import nullcontext
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
@@ -136,15 +137,20 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(self.merges, [])
         self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
 
-    def test_audit_deadline_crossed_during_intent(self):
+    def audit_deadline(self):
         due = self.audit["oldest_pending_at"] + 7*86400
         self.record["observed_at"] = due - 10
+        data = self.writer.data
+        data["observation"] = replace(data["observation"], observed_at=due - 10)
+        return due
+
+    def test_audit_deadline_crossed_during_intent(self):
+        due = self.audit_deadline()
         with patch.object(self, "now", return_value=due-1) as clock:
             self.interrupt_intent(lambda: setattr(clock, "return_value", due))
 
     def test_previous_audit_due_at_seven_days_blocks_before_intent(self):
-        due = self.audit["oldest_pending_at"] + 7*86400
-        self.record["observed_at"] = due
+        due = self.audit_deadline()
         with patch.object(self, "now", return_value=due), self.assertRaisesRegex(ValueError, "owner_audit_overdue"):
             self.deliver()
         self.assertEqual(self.merges, [])
