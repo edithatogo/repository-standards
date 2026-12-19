@@ -1,5 +1,13 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — check the evidence before choosing another CI worker
+
+- [Classical CPU input review](ci-input-fit-20261219.md) under
+  [#192](https://github.com/edithatogo/repository-standards/issues/192):
+  reject the random forest for v1. A lint failure and an assertion failure
+  can share the same state. Test trusted checker results against native
+  routing before any new candidate. Saved responses only; no commissioning.
+
 ## 19 December — verify the worker boundary before commissioning
 
 [#589](https://github.com/edithatogo/repository-standards/pull/589) under
