@@ -697,6 +697,38 @@ Stop if there is no benefit or if a regression is mislabelled retryable.
 No model-triggered reruns, comments, commits or PRs. The existing controller
 owns any proposed repair; independent checks on the exact revision still decide.
 
+#### Frozen CI comparison v1
+
+[Tracking issue #192](https://github.com/edithatogo/repository-standards/issues/192).
+The first [eight public controls](../scripts/local_ci_diagnosis.py) test the
+instrument, not a model. Before scoring, commit the case IDs, repository,
+incident family, time, inputs, injected faults and expected probes. The pinned
+SHA-256 is over the ordered rows in compact ASCII JSON. The source revision
+also binds the synthetic attempt builder, paired pin values, rules, questions
+and scoring code. An independent reviewer checks the fault assignments against
+the scenario, not a worker's answers. A digest detects drift, not authorship.
+
+* January–February: one known pin mismatch and one lint inspection. Only
+  the former has causal evidence in the input.
+* March: two views of **one** parser assertion regression, one import-order
+  fault. April: a temporary host interruption, unused local and serialization
+  regression. These are simulated windows and incidents, not real history.
+  Even a known injected transient cannot justify retrying by step name.
+* Replay the same complete synthetic attempts in both arms. Preserve every
+  finding and inspection. A hold blocks the batch; only abstentions get
+  questions. Only the step is sent as state. The two question IDs bind
+  version, role, frozen cohort, case, run and attempt. Treat every label as
+  untrusted data. No caller-supplied case or historical prompt is accepted.
+
+For an independent comparison, freeze the strongest rules and authenticated
+source, input, labels, oracle, worker and policy digests **before** collecting
+answers. Group related revisions, retries and variants into one incident.
+Assign whole families and repositories to disjoint development, evaluation
+and later replication windows. Reject any overlap, not just duplicate IDs.
+Exclude these controls, all five published examples, the 36 inspected failures
+and their related incidents. A new blind cohort needs separate review; it
+cannot be supplied on stdin. This PR contains no blind results.
+
 ## Delivery and acceptance ledger
 
 Reuse existing F04 receipt and F07 research-evidence contracts; no separate
