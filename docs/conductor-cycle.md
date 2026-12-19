@@ -115,7 +115,7 @@ the existing receiving path.
 
 ## Configuration and commands
 
-Use a reviewed tooling revision with qualified Python 3.15.3. Initialize its
+Use a reviewed tooling revision with qualified Python 3.15.1. Initialize its
 pinned Conductor submodule for official-protocol mode:
 
 ```sh
@@ -250,7 +250,7 @@ The `config-path` dispatch input is a public relative selector inside that
 service-selected checkout; put no private information in this input.
 
 An explicit dispatch first validates the caller and public inputs on a hosted
-runner using Python 3.15.3. A non-default-branch or unsupported event has already
+runner using Python 3.15.1. A non-default-branch or unsupported event has already
 been rejected by the inline guard before checkout. Invalid modes, tooling
 assertions, configuration selectors and malformed declaration booleans still
 fail; selecting `plan` does not bypass those checks.
@@ -314,7 +314,7 @@ assert model execution, consumer runner qualification or receiving acceptance.
 | `missing_checkout_declaration` / `missing_state_declaration` | Set the corresponding nonempty public repository declaration after provisioning its service path. |
 | `missing_checkout_root` / `missing_state_root` | Set the actual persistent path in the dedicated runner service's inherited environment. |
 | `persistent_directory_unavailable` | Provision the declared existing path on that runner. |
-| `qualified_python_required` | Install the qualified Python 3.15.3 on the dedicated runner. |
+| `qualified_python_required` | Install the qualified Python 3.15.1 on the dedicated runner. |
 | `unqualified_tooling_source` | Use the reviewed immutable tooling commit and an unchanged checkout. |
 
 The consumer checkout is separately provisioned and persistent. It is not

@@ -47,32 +47,23 @@ jobs:
           CALLER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           CALLER_FORK: ${{ github.event.repository.fork }}
         run: |
-          python3 -I - <<'PY'
-          import os, re
-          env = os.environ
-          default_branch = env.get('CALLER_DEFAULT_BRANCH', '')
-          if (env.get('CALLER_EVENT_NAME') not in {'workflow_dispatch', 'schedule'} or
-                  not default_branch or env.get('CALLER_REF') != f'refs/heads/{default_branch}' or
-                  env.get('CALLER_FORK') != 'false'):
-              raise SystemExit('untrusted_caller')
-          workflow_sha = env.get('WORKFLOW_SHA', '')
-          if (env.get('WORKFLOW_REPOSITORY') != 'edithatogo/repository-standards' or
-                  env.get('WORKFLOW_FILE_PATH') != '.github/workflows/reusable-conductor-cycle.yml' or
-                  not re.fullmatch(r'[0-9a-f]{40}', workflow_sha)):
-              raise SystemExit('unqualified_workflow_identity')
-          if env.get('STANDARDS_REF') != workflow_sha:
-              raise SystemExit('standards_ref_mismatch')
-          workflow_path = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
-          workflow_ref = env.get('WORKFLOW_REF', '')
-          central_local = (
-              workflow_ref == workflow_path + '@refs/heads/main' and
-              env.get('CALLER_REPOSITORY') == 'edithatogo/repository-standards' and
-              env.get('CALLER_REF') == 'refs/heads/main' and
-              env.get('CALLER_SHA') == workflow_sha
-          )
-          if workflow_ref != workflow_path + '@' + workflow_sha and not central_local:
-              raise SystemExit('unqualified_workflow_ref')
-          PY
+          set -euo pipefail
+          export LC_ALL=C
+          reject() { printf '%s\n' "$1" >&2; exit 1; }
+          [[ "$CALLER_EVENT_NAME" == workflow_dispatch || "$CALLER_EVENT_NAME" == schedule ]] &&
+            [[ -n "$CALLER_DEFAULT_BRANCH" && "$CALLER_REF" == "refs/heads/$CALLER_DEFAULT_BRANCH" &&
+               "$CALLER_FORK" == false ]] || reject untrusted_caller
+          [[ "$WORKFLOW_REPOSITORY" == edithatogo/repository-standards &&
+             "$WORKFLOW_FILE_PATH" == .github/workflows/reusable-conductor-cycle.yml &&
+             "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || reject unqualified_workflow_identity
+          [[ "$STANDARDS_REF" == "$WORKFLOW_SHA" ]] || reject standards_ref_mismatch
+          workflow_path="$WORKFLOW_REPOSITORY/$WORKFLOW_FILE_PATH"
+          if [[ "$WORKFLOW_REF" != "$workflow_path@$WORKFLOW_SHA" ]]; then
+            [[ "$WORKFLOW_REF" == "$workflow_path@refs/heads/main" &&
+               "$CALLER_REPOSITORY" == edithatogo/repository-standards &&
+               "$CALLER_REF" == refs/heads/main &&
+               "$CALLER_SHA" == "$WORKFLOW_SHA" ]] || reject unqualified_workflow_ref
+          fi
       # Only GitHub's identity of this reusable job selects executable tooling.
       # The caller's input is an assertion, never a checkout selector.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -83,7 +74,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.3'
+          python-version: '3.15.1'
       - name: Report commissioning plan or check execution admission
         id: preflight
         env:
@@ -94,7 +85,11 @@ jobs:
           CONDUCTOR_CHECKOUT_DECLARED: ${{ vars.CONDUCTOR_CHECKOUT_ROOT != '' }}
           CONDUCTOR_STATE_DECLARED: ${{ vars.CONDUCTOR_STATE_ROOT != '' }}
           CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ job.workflow_sha }}
-        run: python .conductor-tooling/scripts/conductor_cycle_workflow.py --settings-only
+        run: |
+          umask 077
+          python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
+          python -I -m venv --without-pip .conductor-tooling/.venv
+          .conductor-tooling/.venv/bin/python -B .conductor-tooling/scripts/conductor_cycle_workflow.py --settings-only
   cycle:
     needs: configuration
     # Trusted default-branch callers only. A dedicated runner and durable private
@@ -122,32 +117,23 @@ jobs:
           CALLER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           CALLER_FORK: ${{ github.event.repository.fork }}
         run: |
-          python3 -I - <<'PY'
-          import os, re
-          env = os.environ
-          default_branch = env.get('CALLER_DEFAULT_BRANCH', '')
-          if (env.get('CALLER_EVENT_NAME') not in {'workflow_dispatch', 'schedule'} or
-                  not default_branch or env.get('CALLER_REF') != f'refs/heads/{default_branch}' or
-                  env.get('CALLER_FORK') != 'false'):
-              raise SystemExit('untrusted_caller')
-          workflow_sha = env.get('WORKFLOW_SHA', '')
-          if (env.get('WORKFLOW_REPOSITORY') != 'edithatogo/repository-standards' or
-                  env.get('WORKFLOW_FILE_PATH') != '.github/workflows/reusable-conductor-cycle.yml' or
-                  not re.fullmatch(r'[0-9a-f]{40}', workflow_sha)):
-              raise SystemExit('unqualified_workflow_identity')
-          if env.get('STANDARDS_REF') != workflow_sha:
-              raise SystemExit('standards_ref_mismatch')
-          workflow_path = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
-          workflow_ref = env.get('WORKFLOW_REF', '')
-          central_local = (
-              workflow_ref == workflow_path + '@refs/heads/main' and
-              env.get('CALLER_REPOSITORY') == 'edithatogo/repository-standards' and
-              env.get('CALLER_REF') == 'refs/heads/main' and
-              env.get('CALLER_SHA') == workflow_sha
-          )
-          if workflow_ref != workflow_path + '@' + workflow_sha and not central_local:
-              raise SystemExit('unqualified_workflow_ref')
-          PY
+          set -euo pipefail
+          export LC_ALL=C
+          reject() { printf '%s\n' "$1" >&2; exit 1; }
+          [[ "$CALLER_EVENT_NAME" == workflow_dispatch || "$CALLER_EVENT_NAME" == schedule ]] &&
+            [[ -n "$CALLER_DEFAULT_BRANCH" && "$CALLER_REF" == "refs/heads/$CALLER_DEFAULT_BRANCH" &&
+               "$CALLER_FORK" == false ]] || reject untrusted_caller
+          [[ "$WORKFLOW_REPOSITORY" == edithatogo/repository-standards &&
+             "$WORKFLOW_FILE_PATH" == .github/workflows/reusable-conductor-cycle.yml &&
+             "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || reject unqualified_workflow_identity
+          [[ "$STANDARDS_REF" == "$WORKFLOW_SHA" ]] || reject standards_ref_mismatch
+          workflow_path="$WORKFLOW_REPOSITORY/$WORKFLOW_FILE_PATH"
+          if [[ "$WORKFLOW_REF" != "$workflow_path@$WORKFLOW_SHA" ]]; then
+            [[ "$WORKFLOW_REF" == "$workflow_path@refs/heads/main" &&
+               "$CALLER_REPOSITORY" == edithatogo/repository-standards &&
+               "$CALLER_REF" == refs/heads/main &&
+               "$CALLER_SHA" == "$WORKFLOW_SHA" ]] || reject unqualified_workflow_ref
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
@@ -167,4 +153,6 @@ jobs:
           CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ job.workflow_sha }}
         run: |
           umask 077
-          python3.15 .conductor-tooling/scripts/conductor_cycle_workflow.py
+          python3.15 -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
+          python3.15 -I -m venv --without-pip .conductor-tooling/.venv
+          .conductor-tooling/.venv/bin/python -B .conductor-tooling/scripts/conductor_cycle_workflow.py

@@ -1,5 +1,10 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Digital Equity shared Python qualification, 19 December 2026
+
+- [~] Exercise universal health, community defaults, privacy checks, conflict reconciliation and the Conductor entry point with CPython 3.15.1. Keep actions pinned and both private execution and writes disabled during testing.
+- [ ] Review failure cases, check Linux x86_64 operation, and bind the reviewed producer to the Digital Equity consumer. Keep receiving evidence separate.
+
 ## Modular maintenance on GitHub Actions, 18 December 2026
 
 One F03 integrator owns the central candidate, including the

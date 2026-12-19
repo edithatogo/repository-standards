@@ -17,7 +17,7 @@ import sys
 import venv
 
 
-VERSION = (3, 15, 3)
+VERSION = (3, 15, 1)
 MAX_EXECUTABLE_BYTES = 64 * 1024 * 1024
 DESTINATION = 'standards-test-python'
 

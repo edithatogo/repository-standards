@@ -6,7 +6,7 @@ runs:
     - name: Set up policy Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
-        python-version: '3.15.3'
+        python-version: '3.15.1'
     - name: Install hash-verified policy parser
       shell: bash
       env:
@@ -14,7 +14,8 @@ runs:
         PIP_CACHE_DIR: ${{ runner.temp }}/community-standards/pip-cache
       run: |
         umask 077
-        python -m venv "$RUNNER_TEMP/community-standards/venv"
+        python -I -m venv "$RUNNER_TEMP/community-standards/venv"
+        "$RUNNER_TEMP/community-standards/venv/bin/python" -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
         "$RUNNER_TEMP/community-standards/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r "$POLICY_ROOT/tooling/community-bootstrap-build-requirements.txt"
         PYYAML_FORCE_LIBYAML=0 "$RUNNER_TEMP/community-standards/venv/bin/python" -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r "$POLICY_ROOT/tooling/community-bootstrap-requirements.txt"
     - name: Observe public defaults and exact revision

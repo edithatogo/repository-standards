@@ -88,7 +88,7 @@ class AutomationTests(unittest.TestCase):
         self.assertNotIn('github.workflow_sha', steps[0]['run'])
         self.assertIn('LC_ALL=C', steps[0]['run'])
         self.assertIn('[[ "$STANDARDS_REVISION" = "$WORKFLOW_SHA" ]] || exit 2', steps[0]['run'])
-        self.assertEqual(steps[2]['with']['python-version'], '3.15.3')
+        self.assertEqual(steps[2]['with']['python-version'], '3.15.1')
         self.assertEqual(steps[3]['env'], {
             'GH_TOKEN': '${{ github.token }}', 'TARGET_REPOSITORY': '${{ github.repository }}',
             'EVENT_PR': "${{ github.event.pull_request.number || '' }}",
@@ -97,7 +97,7 @@ class AutomationTests(unittest.TestCase):
         self.assertEqual(steps[3]['run'].splitlines(), [
             'set -euo pipefail', 'umask 077',
             'python -I -m venv --without-pip standards/.venv',
-            "standards/.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'",
+            "standards/.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'",
             'standards/.venv/bin/python -B standards/scripts/merge_conflict_github.py \\',
             '  --repository "$TARGET_REPOSITORY" \\',
             '  --prepare-limit 2 \\',

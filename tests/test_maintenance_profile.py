@@ -17,17 +17,17 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "6ec817552197877351809b39a54d1561240898c201b9b72204c7cdbf14631c6f",
-            mp.EVENTS: "7d4c501fd89f0351939a30b0ff5d3ed6f8f88a45b8becccb5d49ca058beee4b1",
+            mp.WORKFLOW: "3dc6c31813c22bb139eedcd6c0478f3033772ac6de39a27451d05c53bccc9d88",
+            mp.EVENTS: "ba170a0c2a001bed746e73fd182d2b6694149209caa49eabe62d587981fa3816",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "6c09f21cb0a2001c5b635167b14c0d53b72bf85aefb6564ff2bbed465b697601",
-            "merge_group": "5f7f10e126601737bceee258206b717a5c216413b4498a400504b227e3860ba2",
-            "push": "8fb7d2a39dc65f2f7d878fcfa3fd468b4db472f63937ceb7a58fdce874dd12f2",
-            "schedule": "897b9002adaad4d592fe9345327226cd9e4cba8a25ac7670ca8bb8e7d6cdfb2b",
-            "workflow_dispatch": "c45fe82e40933284d77076bc566b18d59c2de0eb4f46d6285d9230c9b0bc091a",
+            "pull_request": "070887729f29baa74badc3323670fdef175aba74d1b56b191e0651f1dc481f28",
+            "merge_group": "bc718e0516fb747648d31bb8ef09e8bd5d98339f10b0b1d389c8c71d3cecc599",
+            "push": "8efde3401e645a7f31a4063d639058c1ab23e89f458be172317c4acf719c09c0",
+            "schedule": "38d6524a0ca5a4ee0ffff6d49a633e0ef19a739647ec3e35531b82f915b1ba55",
+            "workflow_dispatch": "451f1c0c13bc07794bf47e522bb45444f096aad6f5267ab117b3c93c2ae1452e",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)

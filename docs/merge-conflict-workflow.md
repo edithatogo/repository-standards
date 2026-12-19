@@ -48,7 +48,7 @@ inference; model execution remains held.
 
 ### Pinned local installation
 
-Use a trusted `repository-standards` checkout, the qualified CPython 3.15.3
+Use a trusted `repository-standards` checkout, the qualified CPython 3.15.1
 interpreter and an explicitly selected native Git executable. Git 2.38.0 or newer
 is required for the existing
 [`merge-tree --write-tree` interface](https://git-scm.com/docs/git-merge-tree/2.38.0).
@@ -208,7 +208,7 @@ and [target-event policy](https://docs.github.com/en/actions/reference/security/
 
 ## Offline candidate preparation
 
-Use the qualified Python 3.15.3 environment from the root README. The caller must
+Use the qualified Python 3.15.1 environment from the root README. The caller must
 provision an isolated bare object store containing the exact ancestor, PR head
 and target commits. Acquisition is a separate, trusted step. Never execute the
 PR's build scripts or Git hooks while acquiring or inspecting objects.

@@ -1,6 +1,6 @@
 """Verify a private central installation and run its existing offline commands.
 
-Invoke the trusted launcher with a trusted CPython 3.15.3 using -I -S -B.
+Invoke the trusted launcher with a trusted CPython 3.15.1 using -I -S -B.
 The externally supplied manifest digest binds local bytes. It does not authenticate
 the already executing launcher, interpreter, operating system or source publisher.
 The caller must own the installation and its inputs exclusively for the run.
@@ -18,7 +18,7 @@ import sys
 import types
 
 
-PYTHON_VERSION = '3.15.3'
+PYTHON_VERSION = '3.15.1'
 MIN_GIT = (2, 38, 0)
 MAX_MANIFEST_BYTES = 16 * 1024
 MAX_FILE_BYTES = 128 * 1024

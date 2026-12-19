@@ -43,7 +43,8 @@ fetch "$upstream/package-lock.json" "$root/npm/package-lock.json"
 [[ "$(git hash-object "$root/npm/package-lock.json")" == 724261d54dbcf4ccd5f4c61b1266002d1590224a ]]
 (cd "$root/npm" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
 
-python -m venv "$root/venv"
+python -I -m venv "$root/venv"
+"$root/venv/bin/python" -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
 "$root/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: \
     --require-hashes -r "$GITHUB_ACTION_PATH/yamllint.lock"
 printf '%s\n' "$root/bin" "$root/npm/node_modules/.bin" "$root/venv/bin" >> "$GITHUB_PATH"
