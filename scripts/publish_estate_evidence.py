@@ -29,13 +29,13 @@ def publish(api, report: dict, issue_number: int, now: datetime | None = None) -
     if not isinstance(body, str):
         raise evidence.EvidenceError('invalid_issue_body')
     updated = evidence.reconcile_text(body, evidence.markdown(report))
+    # A slow issue read can cross the deadline even when no update is needed.
+    if (now or datetime.now(UTC)) >= evidence.stamp(report['expires_at']):
+        raise evidence.EvidenceError('stale_public_evidence')
     if updated == body:
         return False
     if len(updated.encode()) > 60000:
         raise evidence.EvidenceError('issue_body_budget')
-    # A slow issue read can cross the evidence deadline.
-    if (now or datetime.now(UTC)) >= evidence.stamp(report['expires_at']):
-        raise evidence.EvidenceError('stale_public_evidence')
     result = api.request('PATCH', path, {'body': updated})
     if result.status != 200:
         raise evidence.EvidenceError('issue_update_unavailable')

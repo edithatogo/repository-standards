@@ -153,13 +153,16 @@ class HostedPublicationTests(unittest.TestCase):
 
         def slow_read(path):
             publisher.datetime.now.return_value = expires
-            return evidence.Reply(200, {'body': 'Keep last accepted evidence'})
+            return evidence.Reply(200, {'body': self.api.body})
 
-        with patch.object(self.api, 'get', side_effect=slow_read) as get:
-            rc, _, _ = self.execute(now=expires - timedelta(seconds=1))
-            get.assert_called_once()
-        self.assertEqual(rc, 2)
-        self.assertFalse(self.api.writes)
+        for identical in (False, True):
+            with self.subTest(identical=identical), patch.object(self.api, 'get', side_effect=slow_read) as get:
+                if identical:
+                    self.api.body = evidence.reconcile_text(self.api.body, evidence.markdown(self.report))
+                rc, _, _ = self.execute(now=expires - timedelta(seconds=1))
+                get.assert_called_once()
+                self.assertEqual(rc, 2)
+                self.assertFalse(self.api.writes)
 
 
 if __name__ == '__main__':
