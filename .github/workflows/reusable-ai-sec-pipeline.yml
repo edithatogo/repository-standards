@@ -78,7 +78,7 @@ jobs:
           set -euo pipefail
           LC_ALL=C
           [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
-          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"
+          test "$(git --no-replace-objects -C policy rev-parse --verify 'HEAD^{commit}')" = "$POLICY_SHA"
           test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         if: inputs.qualify_archive
@@ -140,7 +140,7 @@ jobs:
           set -euo pipefail
           LC_ALL=C
           [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
-          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"
+          test "$(git --no-replace-objects -C policy rev-parse --verify 'HEAD^{commit}')" = "$POLICY_SHA"
           archive_mount=()
           policy_mount="$GITHUB_WORKSPACE/policy"
           if [[ "$QUALIFY_ARCHIVE" = true ]]; then

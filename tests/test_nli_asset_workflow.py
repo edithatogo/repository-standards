@@ -124,7 +124,7 @@ class AssetWorkflowTests(unittest.TestCase):
             with self.subTest(event=event):
                 self.assertTrue(required.issubset(events[event]['paths']))
         held = yaml.safe_load((ROOT / '.github/workflows/local-integration-model-benchmark.yml').read_text())
-        self.assertIs(held['jobs']['cpu-benchmark']['if'], False)
+        self.assertEqual(set(held['jobs']), {'validation-only'})
 
 
 if __name__ == '__main__':

@@ -87,6 +87,10 @@ def render(repo, pin, *, binding=None, branch="main"):
         raise ValueError("invalid gitlink")
     if not re.fullmatch(r"[a-zA-Z0-9_./-]+", policy["reviewed_alias"]):
         raise ValueError("invalid alias")
+    immutable = policy.get("reviewed_immutable_markdown", False)
+    if not isinstance(immutable, bool):
+        raise ValueError("invalid immutable Markdown selection")
+    declaration = "\n          reviewed-immutable-markdown: '.github/health-immutable-markdown.json'"
     names = [entry["name"] for entry in policy["workflows"]]
     if not names or not all(re.fullmatch(r"[A-Za-z0-9 -]+", name) for name in names):
         raise ValueError("invalid workflow names")
@@ -96,6 +100,7 @@ def render(repo, pin, *, binding=None, branch="main"):
         for key, value in {"PIN": sha(pin), "REPO": repo, "RUST": policy["rust"],
                            "QUALIFIED": json.dumps(policy.get("startup_retry_qualified") is True),
                            "ALIAS": policy["reviewed_alias"], "GITLINK": policy["gitlink"],
+                           "IMMUTABLE": declaration if immutable else "",
                            "TARGETS": json.dumps(names)}.items():
             source = source.replace("__" + key + "__", value)
         if re.search(r"__[A-Z]+__", source):

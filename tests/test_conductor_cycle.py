@@ -89,6 +89,9 @@ class CycleTests(unittest.TestCase):
         self.root.mkdir()
         self.state = self.directory / 'state'
         self.git('init', '-q', '-b', 'candidate/phase')
+        # A host filesystem monitor can create a Unix socket in the disposable
+        # repository. The native snapshot correctly refuses non-regular entries.
+        self.git('config', '--local', 'core.fsmonitor', 'false')
         # Detached post-commit maintenance must not race read-only observations.
         self.git('config', 'maintenance.auto', 'false')
         self.git('config', 'user.name', 'Conductor fixture')
@@ -237,6 +240,16 @@ class CycleTests(unittest.TestCase):
         self.checkpoint()
         with self.assertRaises(ValueError):
             self.run_cycle(adapter)
+        self.assertEqual(adapter.calls, [])
+
+    def test_disposable_repository_keeps_native_special_file_refusal(self):
+        self.assertEqual(self.git('config', '--local', '--get', 'core.fsmonitor'), 'false')
+        if not hasattr(os, 'mkfifo'):
+            self.skipTest('POSIX special file support is required for the snapshot refusal check')
+        os.mkfifo(self.root / '.git' / 'fixture-pipe')
+        adapter = ScriptedAdapter()
+        result = self.run_cycle(adapter)
+        self.assertEqual((result['status'], result['reason']), ('held', 'unsafe_candidate_entry'))
         self.assertEqual(adapter.calls, [])
 
     def test_success_binds_review_to_committed_candidate_and_preserves_next_phase(self):
@@ -751,7 +764,9 @@ class CycleTests(unittest.TestCase):
         (module / 'pinned.txt').write_text('Pinned submodule source\n')
         git('add', '.')
         git('commit', '-qm', 'Pinned module')
-        self.git('-c', 'protocol.file.allow=always', 'submodule', 'add', str(module), 'deps/module')
+        self.git('-c', 'core.fsmonitor=false', '-c', 'protocol.file.allow=always',
+                 'submodule', 'add', str(module), 'deps/module')
+        self.git('-C', 'deps/module', 'config', '--local', 'core.fsmonitor', 'false')
         self.checkpoint()
         return self.root / 'deps/module'
 

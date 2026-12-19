@@ -10,6 +10,16 @@ ACTION = ROOT / '.github/actions/universal-health'
 
 
 class UniversalHealthTests(unittest.TestCase):
+    def test_python_and_yaml_use_the_reviewed_linux_build(self):
+        doc = yaml.safe_load((ACTION / 'action.yml').read_text())
+        setup, = [step for step in doc['runs']['steps']
+                  if step.get('uses', '').startswith('actions/setup-python@')]
+        self.assertEqual(setup['with']['python-version'], '3.15.1')
+        self.assertIn('sys.version_info[:3] != (3, 15, 1)', (ACTION / 'install.sh').read_text())
+        wheel, = [line for line in (ACTION / 'yamllint.lock').read_text().splitlines()
+                  if line.lower().startswith('pyyaml==')]
+        self.assertRegex(wheel, r'^PyYAML==6\.0\.4 --hash=sha256:[a-f0-9]{64}$')
+
     def test_shell_scripts_are_syntactically_valid(self):
         for name in ('install.sh', 'check.sh'):
             subprocess.run(['bash', '-n', str(ACTION / name)], check=True)

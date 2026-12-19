@@ -171,6 +171,15 @@ standards actions, reusable workflows and existing controllers. Each consumer
 keeps its own verification command, contracts, Renovate preset, source
 permissions and scientific acceptance. The first adopter is digitalequity.
 
+Only an explicit `reviewed_immutable_markdown` boolean set to true adds
+the health input for `.github/health-immutable-markdown.json`. Digital
+Equity uses this for independently reviewed historical files. The health
+action checks each literal path, Git index entry and SHA-256 before
+omitting those exact bytes from Markdown formatting checks. Spelling,
+link and other controls still apply. New consumers include every Markdown
+file by default. A workflow edit also requires a new reviewed blob ID for
+startup observation. That review leaves retry disabled.
+
 ## How improvements enter the profile
 
 The existing estate conformance workflow reads public workflow metadata on its
@@ -196,8 +205,9 @@ Generate the two callers from a clean checkout of a received standards revision.
 
 ```sh
 pin=$(git rev-parse HEAD)
-python3 -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --output ../candidate
-python3 -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --check ../digitalequity
+test "$(.venv/bin/python --version)" = "Python 3.15.1" || exit 1
+.venv/bin/python -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --output ../candidate
+.venv/bin/python -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --check ../digitalequity
 ```
 
 The output directory must be new. Review the diff and update the consumer

@@ -39,7 +39,7 @@ class ReviewedFindingsTests(unittest.TestCase):
         self.stage()
         workflow = (ROOT / '.github/workflows/reusable-opengrep-sast.yml').read_text()
         self.code = textwrap.dedent(re.findall(
-            r"SCANNER_EXIT=.*?python3 - <<'PY'\n(.*?)\n          PY", workflow, re.S)[0])
+            r"SCANNER_EXIT=.*?python3 -I -B - <<'PY'\n(.*?)\n          PY", workflow, re.S)[0])
 
     def receipt(self):
         return {'schema_version': 1, 'engine_version': '1.33.1', 'source_path': '.',

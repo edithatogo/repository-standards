@@ -375,7 +375,7 @@ class SelfBoundPolicySourceTests(unittest.TestCase):
                 "          persist-credentials: false\n          submodules: true\n          path: policy",
             )),
             ("missing-post-verify", self.workflow_text.replace(
-                "git --no-replace-objects -C policy rev-parse --verify HEAD^{commit}",
+                "git --no-replace-objects -C policy rev-parse --verify 'HEAD^{commit}'",
                 "echo skipped",
             )),
             ("conditional-identity", self.workflow_text.replace(
@@ -405,9 +405,9 @@ class SelfBoundPolicySourceTests(unittest.TestCase):
                 '# [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]]',
             )),
             ("or-true-post-verify-bypass", self.workflow_text.replace(
-                'test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
+                'test "$(git --no-replace-objects -C policy rev-parse --verify \'HEAD^{commit}\')" = "$POLICY_SHA"\n'
                 '          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"',
-                'test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA" || true\n'
+                'test "$(git --no-replace-objects -C policy rev-parse --verify \'HEAD^{commit}\')" = "$POLICY_SHA" || true\n'
                 '          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"',
             )),
             ("extra-checkout-option", self.workflow_text.replace(
@@ -415,13 +415,14 @@ class SelfBoundPolicySourceTests(unittest.TestCase):
                 "          submodules: false\n          path: policy\n          clean: false\n",
             )),
             ("missing-container-recheck", self.workflow_text.replace(
-                '          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
+                '          test "$(git --no-replace-objects -C policy rev-parse --verify \'HEAD^{commit}\')" = "$POLICY_SHA"\n'
                 '          archive_mount=()',
                 '          archive_mount=()',
             )),
         )
         for label, mutated in mutations:
             with self.subTest(label=label):
+                self.assertNotEqual(mutated, self.workflow_text, label)
                 self.workflow.write_text(mutated, encoding="utf-8")
                 self.commit(f"mutate {label}")
                 self.assert_rejected()

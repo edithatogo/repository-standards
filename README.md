@@ -137,12 +137,12 @@ The [interface and build index](docs/delivered-interfaces-and-builds.md) connect
 the source commands, reusable workflows and exchange schemas to their
 contracts, and identifies optional image and unqualified adapter boundaries.
 
-Use the repository's qualified **Python 3.15.3** runtime. The commands below use
+Use the repository's qualified **Python 3.15.1** runtime. The commands below use
 a POSIX shell; on Windows use the corresponding `.venv/Scripts/python.exe`
 interpreter and set `PYYAML_FORCE_LIBYAML` in the shell environment.
 
 ```sh
-python3.15 -c 'import sys; assert sys.version_info[:3] == (3, 15, 3), sys.version'
+python3.15 -c 'import sys; assert sys.version_info[:3] == (3, 15, 1), sys.version'
 python3.15 -m venv --copies .venv
 .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes \
   -r tooling/estate-evidence-requirements.txt \

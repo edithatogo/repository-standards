@@ -26,11 +26,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Prepare a private Python interpreter
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          runtime="$(mktemp -d "$RUNNER_TEMP/standards-python.XXXXXXXX")"
+          python -I -m venv --without-pip "$runtime"
+          "$runtime/bin/python3" -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
+          printf '%s\n' "$runtime/bin" >> "$GITHUB_PATH"
       - name: Validate source root (no symlink or parent traversal)
         env:
           SCAN_SOURCE_PATH: ${{ inputs.source_path }}
         run: |
-          python3 - <<'PY'
+          python3 -I -B - <<'PY'
           import os
           from pathlib import Path
           root = Path.cwd().resolve()
@@ -86,7 +98,7 @@ jobs:
             2> "$RUNNER_TEMP/opengrep-sast/diagnostics.txt"
           scanner_exit=$?
           set -e
-          SCANNER_EXIT="$scanner_exit" python3 - <<'PY'
+          SCANNER_EXIT="$scanner_exit" python3 -I -B - <<'PY'
           import hashlib
           import json
           import os

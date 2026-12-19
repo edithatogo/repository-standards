@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-import build_privacy_wheels as wheels
+import build_privacy_guard_wheels as wheels
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,9 +33,9 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
             metadata = tomllib.loads((project / "pyproject.toml").read_text())[
                 "project"
             ]
-        self.assertEqual(wheels.PYTHON_VERSION, (3, 15, 2))
-        self.assertEqual(metadata["version"], "2.2.366+python315.2")
-        self.assertEqual(metadata["requires-python"], "==3.15.2")
+        self.assertEqual(wheels.PYTHON_VERSION, (3, 15, 1))
+        self.assertEqual(metadata["version"], "2.2.366+python315.1")
+        self.assertEqual(metadata["requires-python"], "==3.15.1")
         self.assertEqual(
             metadata["dependencies"], ["numpy (==2.5.4)", "preshed (==3.0.15)"]
         )
@@ -55,8 +55,8 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
         with tempfile.TemporaryDirectory() as temporary:
             destination = Path(temporary) / "wheels"
             with (
-                patch.object(wheels.sys, "version_info", (3, 15, 1)),
-                self.assertRaisesRegex(RuntimeError, "requires Python 3.15.2"),
+                patch.object(wheels.sys, "version_info", (3, 15, 0)),
+                self.assertRaisesRegex(RuntimeError, "requires Python 3.15.1"),
             ):
                 wheels.build(destination)
             self.assertFalse(destination.exists())
@@ -88,11 +88,13 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
         action = (ROOT / ".github/actions/privacy-secrets/action.yml").read_text()
         installer = (ROOT / "privacy/install.sh").read_text()
         requirements = (ROOT / "privacy/requirements.in").read_text()
-        self.assertIn("python-version: '3.15.2'", action)
-        self.assertIn("sys.version_info[:3] == (3, 15, 2)", installer)
+        self.assertIn("scripts/build_privacy_guard_wheels.py", installer)
+        self.assertNotIn("scripts/build_privacy_wheels.py", installer)
+        self.assertIn("python-version: '3.15.1'", action)
+        self.assertIn("sys.version_info[:3] == (3, 15, 1)", installer)
         for component in ("analyzer", "anonymizer"):
-            self.assertIn(f"presidio-{component}==2.2.366+python315.2", requirements)
-            self.assertIn(f"presidio_{component}-2.2.366+python315.2-", installer)
+            self.assertIn(f"presidio-{component}==2.2.366+python315.1", requirements)
+            self.assertIn(f"presidio_{component}-2.2.366+python315.1-", installer)
         self.assertIn("--require-hashes --only-binary=:all:", installer)
 
     def test_self_scan_pins_the_qualified_action_commit(self):

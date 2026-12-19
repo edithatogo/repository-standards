@@ -59,7 +59,7 @@ class PrepareCiPythonTests(unittest.TestCase):
         self.assertFalse(copied.is_symlink())
         self.assertEqual(copied.read_bytes(), original)
         self.assertEqual(receipt['python_sha256'], hashlib.sha256(original).hexdigest())
-        self.assertEqual(receipt['python_version'], '3.15.3')
+        self.assertEqual(receipt['python_version'], '3.15.1')
         self.assertIs(receipt['isolated_startup_verified'], True)
         self.assertIs(receipt['pip_included'], False)
         self.assertEqual(stat.S_IMODE(self.target.stat().st_mode), 0o700)
@@ -77,7 +77,7 @@ class PrepareCiPythonTests(unittest.TestCase):
             env={'PATH': os.defpath, 'LC_ALL': 'C'}, capture_output=True,
             text=True, timeout=15, check=False)
         self.assertEqual(startup.returncode, 0, startup.stderr)
-        self.assertEqual(startup.stdout, '(3, 15, 3)\n1 1 1\n')
+        self.assertEqual(startup.stdout, '(3, 15, 1)\n1 1 1\n')
 
     def test_policy_copy_includes_offline_bundled_pip(self):
         result = self.invoke(arguments=('--with-pip',))

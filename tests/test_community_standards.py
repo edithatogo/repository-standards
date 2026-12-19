@@ -217,6 +217,11 @@ class CommunityStandardsTests(unittest.TestCase):
     def test_action_uses_trusted_code_pinned_actions_and_sibling_checkouts(self):
         action = bootstrap.yaml_value((gate.ROOT / ".github/actions/community-standards/action.yml").read_text())
         steps = action["runs"]["steps"]
+        setup, = [step for step in steps
+                  if step.get("uses", "").startswith("actions/setup-python@")]
+        self.assertEqual(setup["with"]["python-version"], "3.15.1")
+        install, = [step["run"] for step in steps if "pip install" in step.get("run", "")]
+        self.assertLess(install.index("sys.version_info[:3] != (3, 15, 1)"), install.index("pip install"))
         for step in steps:
             if "uses" in step:
                 self.assertRegex(step["uses"], r"@[0-9a-f]{40}$")

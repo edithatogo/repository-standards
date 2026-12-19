@@ -33,9 +33,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Verify the generated callers, dependency pin and instructions
         run: |
           set -euo pipefail
@@ -166,10 +166,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
         id: runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Inspect PRs without running PR code
         env:
           GH_TOKEN: ${{ github.token }}
@@ -240,9 +240,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Run reviewed mutation cases in disposable directories
         run: |
           python -m pip install -r project/requirements-contracts.txt
@@ -269,7 +269,7 @@ jobs:
       - uses: edithatogo/repository-standards/.github/actions/universal-health@__PIN__
         with:
           reviewed-gitlink: '__GITLINK__'
-          reviewed-gitlink-alias: '__ALIAS__'
+          reviewed-gitlink-alias: '__ALIAS__'__IMMUTABLE__
 
   community:
     if: >-
@@ -374,9 +374,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.15.3'
-      - name: Verify the managed automation runtime
-        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 3))'
+          python-version: '3.15.1'
+      - name: Verify the Digital Equity runtime
+        run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Preserve each reported result including skipped jobs
         env:
           JOB_RESULTS: ${{ toJSON(needs) }}

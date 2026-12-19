@@ -27,10 +27,11 @@ repository-local maintenance workflows; those workflows are not reusable
 
 ## Command-line conventions
 
-Run central commands from the repository root with the Python 3.15.3 environment
+On this Digital Equity branch, run the commands from the repository root
+with the repository-local CPython 3.15.1 environment
 installed by [the development instructions](../README.md#installation-and-development).
 Publication components and isolated Node tooling have their own versions below.
-For commands exposing an argument parser, `python scripts/NAME.py --help`, and
+For commands exposing an argument parser, `.venv/bin/python scripts/NAME.py --help`, and
 `SUBCOMMAND --help` where applicable, display that parameter reference without
 starting the requested operation. The credential wrapper authenticates before
 delegation; use the underlying collector's help to inspect its arguments.
@@ -164,7 +165,7 @@ a local candidate nor a proposed model plan grants that controller authority.
 
 | Command | Inputs | Outputs and status |
 | --- | --- | --- |
-| `privacy/install.sh PYTHON DESTINATION` | Exact Python 3.15.2 interpreter and new scanner destination; online checksum/hash-locked preparation. | Creates the isolated scanner environment and verified Gitleaks executable. Failure is nonzero; no consumer project dependencies are replaced. [Privacy installation](privacy-secrets-standard.md). |
+| `privacy/install.sh PYTHON DESTINATION` | Exact Python 3.15.1 interpreter and new scanner destination; online checksum/hash-locked preparation. | Creates the isolated scanner environment and verified Gitleaks executable. Failure is nonzero; no consumer project dependencies are replaced. [Privacy installation](privacy-secrets-standard.md). |
 | `scripts/privacy_guard.py` | `--root` (current directory), `--binary` (`gitleaks`), `--mode auto\|full`, `--profile repository\|sensitive`, optional `--base`, `--head` (`HEAD`), `--staged`. | Runs both scanners and prints their value-free JSON summaries. Exit 0 no blockers, 1 blocking finding, 2 scan error. Automatic mode uses the event or explicit revisions; it never means all remote/deleted history. |
 | `scripts/secrets_scan.py` | `--root`, optional `--base`, `--head`, `--staged`, `--full-history`, `--binary`. | Value-free Gitleaks JSON; raw reports remain temporary/private. Exit 0 accepted, 1 finding, 2 error. Full history means locally reachable refs in a complete clone. |
 | `scripts/privacy_scan.py` | `--root`, mutually exclusive `--base`/`--staged`, `--head`, `--profile repository\|sensitive`, optional `--report PATH`. | Presidio JSON with coverage, reviewed matches and finding counts, optionally copied to `--report`. Exit 0 no blockers, 1 blocking finding, 2 scan error. [Finding and coverage rules](privacy-secrets-standard.md). |
