@@ -11,6 +11,24 @@
   },
   "files": [
     {
+      "path": ".github/maintenance-acceptance",
+      "source": "edithatogo/repository-standards:scripts/issue_lifecycle_github.py",
+      "strategy": "issue_evidence_create_only",
+      "profiles": []
+    },
+    {
+      "path": ".github/maintenance.json",
+      "source": "edithatogo/repository-standards:schemas/maintenance-consumer-v1.schema.json",
+      "strategy": "received_declaration",
+      "profiles": []
+    },
+    {
+      "path": ".github/workflows/maintenance-ci.yml",
+      "source": "edithatogo/repository-standards:managed-files/maintenance/maintenance-ci.yml.in",
+      "strategy": "managed_caller",
+      "profiles": []
+    },
+    {
       "path": "AGENTS.md",
       "source": "edithatogo/.github:AGENTS.md",
       "strategy": "materialise_if_missing_then_detect_drift",

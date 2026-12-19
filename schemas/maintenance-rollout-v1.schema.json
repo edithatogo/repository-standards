@@ -1,0 +1,308 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Trusted modular rollout policy",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "benchmark_sha256": {
+      "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
+    },
+    "commission_sha256": {
+      "anyOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]
+    },
+    "producer": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "pins": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/definitions/pin"
+            },
+            "propertyNames": {
+              "enum": [
+                "central-observation",
+                "community",
+                "renovate",
+                "privacy",
+                "docs-ci",
+                "python-test",
+                "typst-build",
+                "latex-build",
+                "coverage",
+                "conductor-repair",
+                "verified-closure"
+              ]
+            }
+          }
+        },
+        "required": [
+          "commit",
+          "pins"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/stage"
+      },
+      "required": [
+        "central-observation",
+        "community",
+        "renovate",
+        "privacy",
+        "docs-ci",
+        "python-test",
+        "typst-build",
+        "latex-build",
+        "coverage",
+        "conductor-repair",
+        "verified-closure"
+      ],
+      "propertyNames": {
+        "enum": [
+          "central-observation",
+          "community",
+          "renovate",
+          "privacy",
+          "docs-ci",
+          "python-test",
+          "typst-build",
+          "latex-build",
+          "coverage",
+          "conductor-repair",
+          "verified-closure"
+        ]
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repository_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^edithatogo/[A-Za-z0-9_.-]+$"
+          },
+          "branch": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{0,119}$"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,40}$"
+            },
+            "maxItems": 32,
+            "minItems": 1
+          },
+          "required": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,40}$"
+            },
+            "maxItems": 32
+          },
+          "disabled": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,40}$"
+            },
+            "maxItems": 32
+          },
+          "local": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/definitions/local"
+            },
+            "propertyNames": {
+              "enum": [
+                "central-observation",
+                "community",
+                "renovate",
+                "privacy",
+                "docs-ci",
+                "python-test",
+                "typst-build",
+                "latex-build",
+                "coverage",
+                "conductor-repair",
+                "verified-closure"
+              ]
+            }
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "typst-build": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "root"
+                ]
+              },
+              "latex-build": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "root": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "root"
+                ]
+              }
+            },
+            "required": []
+          },
+          "local_renovate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "blob"],
+            "properties": {
+              "path": {"type": "string", "pattern": "^(?:\\.github/)?(?:renovate\\.json5?|\\.renovaterc(?:\\.json5?)?)$"},
+              "blob": {"$ref": "#/definitions/pin"}
+            }
+          },
+          "approve_oidc": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "repository_id",
+          "repository",
+          "branch",
+          "enabled",
+          "capabilities",
+          "required",
+          "disabled",
+          "local",
+          "parameters",
+          "approve_oidc"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "enabled",
+    "producer",
+    "commission_sha256",
+    "revisions",
+    "modules",
+    "targets"
+  ],
+  "definitions": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maximum": {
+          "enum": [
+            "observe",
+            "propose",
+            "maintain",
+            "repair",
+            "close"
+          ]
+        },
+        "cohort": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "maximum",
+        "cohort"
+      ]
+    },
+    "local": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^\\.github/workflows/[a-zA-Z0-9_-]+\\.ya?ml$"
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9 /_.()-]{0,99}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "blob",
+        "jobs"
+      ]
+    },
+    "pin": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    }
+  }
+}

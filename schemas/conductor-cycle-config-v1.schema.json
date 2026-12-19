@@ -46,7 +46,7 @@
     "runtime": {
       "type": "object", "additionalProperties": false, "required": ["command"],
       "properties": {"command": {"type": "array", "minItems": 1, "maxItems": 1,
-        "items": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "(^|/)codex(\\.exe)?$"}}}
+        "items": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "(^|/)codex(\\.exe)?$|^f03-hosted$"}}}
     }
   },
   "allOf": [{"if": {"properties": {"unit": {"const": "track"}}},

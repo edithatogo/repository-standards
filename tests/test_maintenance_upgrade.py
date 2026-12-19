@@ -1,0 +1,141 @@
+"""The normal PR guard, App binding and durable intent must all agree."""
+from contextlib import nullcontext
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import maintenance_capabilities as mc
+import maintenance_delivery as delivery
+import pr_automerge_guard as guard
+from test_maintenance_end_to_end import Consumer, Provider
+from test_pr_automerge_guard import make_pr, make_repo_payload
+
+
+class UpgradeTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        repo = self.repo = Consumer(Path(folder.name), "docs")
+        first = Provider(repo.observe())
+        first.remote = repo.remote
+        saved = first.publish()
+        repo.record(first.changes)
+        repo.received(saved, first.plan)
+        before = repo.config["revisions"][0]
+        before["pins"] = dict.fromkeys(["docs-ci", "community"], before["commit"])
+        next_pin = repo.config["producer"] = "d"*40
+        repo.config["revisions"].append({"commit": next_pin, "pins": {**before["pins"], "docs-ci": next_pin}})
+        self.writer = Provider(repo.observe())
+        self.writer.remote = repo.remote
+        receipt = self.writer.publish()
+        self.record = {"apps": {"writer": {"bot_id": 23, "installation_id": 77}},
+                       "upgrade_reviews": {"11": {"caller_id": 51, "reviewer_id": 71}}}
+        self.merges = []
+        meta = {"id": 11}
+        branch = delivery.PREFIX + receipt.operation_key
+        self.pr = dict(node_id="PR1", number=receipt.number, user={"id": 23, "node_id": "BOT1"},
+                       base=dict(sha=repo.revision, ref="main", repo=meta),
+                       head=dict(sha=receipt.head, ref=branch, repo=meta))
+        self.graph = make_pr(id="PR1", number=receipt.number, baseRefOid=repo.revision,
+                             headRefOid=receipt.head, headRefName=branch, mergeStateStatus="CLEAN",
+                             author={"__typename": "Bot", "login": "some-app[bot]", "id": "BOT1"})
+        self.review = dict(id=11, state="APPROVED", user={"id": 71}, commit_id=receipt.head)
+        flow = mc.managed_path("managed_caller")
+        status = dict(status="completed", run_attempt=2, head_sha=receipt.head, conclusion="success")
+        run = dict(status, id=111, run_number=4, workflow_id=51, head_branch=branch, repository=meta,
+                   head_repository=meta, event="pull_request", path=flow, pull_requests=[self.pr])
+        self.jobs = [dict(status, id=i+1, run_id=111, name=name)
+                     for i, name in enumerate(self.writer.plan["verification"]["checks"])]
+        self.routes = {"/pulls/7": self.pr, "/pulls/7/reviews?per_page=100": [self.review],
+                       "/actions/workflows/51": dict(path=flow, id=51, state="active"),
+                       f"/actions/runs?head_sha={receipt.head}&event=pull_request&per_page=100":
+                           dict(total_count=1, workflow_runs=[run]),
+                       "/actions/runs/111/attempts/2/jobs?per_page=100": dict(total_count=len(self.jobs), jobs=self.jobs)}
+
+    def get(self, path):
+        return self.routes[path.removeprefix("/repos/edithatogo/paper")]
+
+    def api(self, role, repo_id, proposal=None):
+        self.assertEqual((role, repo_id, proposal.plan["change_class"]), ("writer", 11, "upgrade"))
+        return nullcontext(self)
+
+    def ledger(self, repo_id):
+        return nullcontext(self.repo.database)
+
+    @staticmethod
+    def now():
+        return 1100
+
+    def request(self, method, path, body=None):
+        if path != "/graphql":
+            return self.writer.request(method, path, body)
+        if body["query"] == guard.SINGLE_PR_QUERY:
+            return {"data": {"repository": make_repo_payload(nameWithOwner="edithatogo/paper", pullRequest=self.graph)}}
+        self.assertEqual(body["query"], guard.MERGE_CLEAN_PR_MUTATION)
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "merge_intent")
+        self.merges.append(body["variables"])
+        raise TimeoutError  # GitHub might have merged. Never send a second mutation.
+
+    def deliver(self):
+        with patch.object(delivery, "observe", return_value=self.writer.data):
+            return delivery.deliver(self, self.repo.rule)
+
+    def interrupt_intent(self, change):
+        transition = delivery.delivery_transition
+
+        def interrupt(ledger, **kwargs):
+            result = transition(ledger, **kwargs)
+            if kwargs["state"] == "merge_intent":
+                change()
+            return result
+
+        with patch.object(delivery, "delivery_transition", side_effect=interrupt), self.assertRaises(ValueError):
+            self.deliver()
+        with self.assertRaisesRegex(ValueError, "merge_requires_reconciliation"):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+
+    def test_pr_run_must_have_tested_the_verified_base(self):
+        listing, = [v for k, v in self.routes.items() if k.startswith("/actions/runs?")]
+        run, = listing["workflow_runs"]
+        for base in [dict(self.pr["base"], sha="9"*40), {"ref": "main", "repo": {"id": 11}}]:
+            with self.subTest(base=base), patch.dict(run, pull_requests=[dict(self.pr, base=base)]), \
+                    self.assertRaisesRegex(ValueError, "wrong_candidate_run"):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_job_failure_during_intent(self):
+        self.interrupt_intent(lambda: self.jobs[0].update(conclusion="failure"))
+
+    def test_even_a_successful_new_attempt_invalidates_intent(self):
+        def rerun():
+            listing, = [v for k, v in self.routes.items() if k.startswith("/actions/runs?")]
+            listing["workflow_runs"][0]["run_attempt"] = 3
+            jobs = [dict(job, run_attempt=3, id=job["id"]+10) for job in self.jobs]
+            self.routes["/actions/runs/111/attempts/3/jobs?per_page=100"] = dict(total_count=len(jobs), jobs=jobs)
+        self.interrupt_intent(rerun)
+
+    def test_graphql_eligibility_lost_during_intent(self):
+        self.interrupt_intent(lambda: self.graph.update(mergeStateStatus="BLOCKED"))
+
+    def test_merge_requires_fresh_approval_normal_guard_and_checks(self):
+        for row, changes in [(self.review, {"commit_id": "9"*40}), (self.review, {"user": {"id": 23}}),
+                             (self.graph, {"mergeStateStatus": "BLOCKED"}),
+                             (self.graph, {"labels": {"nodes": [], "pageInfo": {"hasNextPage": False}}})]:
+            with self.subTest(change=changes), patch.dict(row, changes):
+                self.deliver()
+        for change in [{"head_sha": "a"*40}, {"conclusion": "skipped"}, {"run_attempt": 1}]:
+            with patch.dict(self.jobs[0], change), self.assertRaises(ValueError):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        with self.assertRaises(TimeoutError):
+            self.deliver()
+        with self.assertRaisesRegex(ValueError, "merge_requires_reconciliation"):
+            self.deliver()
+        self.assertEqual(self.merges, [{"pullRequestId": "PR1", "expectedHeadOid": self.writer.head}])
+        self.repo.record(self.writer.changes)
+        active, _ = self.repo.database.reservation()
+        self.repo.received(delivery.Published(**active["publication"]), self.writer.plan)
+        self.assertIsNone(self.repo.database.reservation()[0])

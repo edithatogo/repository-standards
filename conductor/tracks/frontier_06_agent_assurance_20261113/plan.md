@@ -1,5 +1,19 @@
 # Execution plan — Agent harness, context and change safety
 
+## 18 December — local CI diagnosis alongside deterministic recovery
+
+- [x] Reuse public CI intake for saved attempt metadata in
+  `scripts/local_ci_diagnosis.py`. Exercise exact-head pin comparison and
+  separate residual-only response replay in `tests/test_local_ci_diagnosis.py`.
+  [Pilot instructions and historical evidence](../../../docs/language-maintenance-assurance.md#local-ci-diagnosis-pilot)
+  describe the two inputs. No controller, retry, workflow or registry changes.
+- [ ] Receive independent review, complete policy checks and exact-revision
+  receiving evidence. Revert this increment to remove the local command.
+- [ ] Keep inference held. Before any operational use require separate role
+  and runtime qualification, independently labelled paired evidence of
+  additional useful diagnoses and no incorrect retries. Synthetic replay
+  does not prove model performance, identity or consumer acceptance.
+
 ## 16 December — requested decision model trials
 
 The [candidate increment](decision-candidates-20261216.md) adds source-pinned

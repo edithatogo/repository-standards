@@ -1,4 +1,5 @@
 """Public, synthetic cases for cumulative caller generation and evidence."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -13,6 +14,41 @@ class ProfileTests(unittest.TestCase):
         self.repo = "edithatogo/digitalequity"
         self.pin = "b" * 40
         self.files = mp.render(self.repo, self.pin)
+
+    def test_v1_golden_bytes_and_event_receipts(self):
+        self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
+            mp.WORKFLOW: "6ec817552197877351809b39a54d1561240898c201b9b72204c7cdbf14631c6f",
+            mp.EVENTS: "7d4c501fd89f0351939a30b0ff5d3ed6f8f88a45b8becccb5d49ca058beee4b1",
+        })
+        jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
+                "mutation opengrep policy privacy scorecard universal-health zizmor").split()
+        for event, expected in {
+            "pull_request": "6c09f21cb0a2001c5b635167b14c0d53b72bf85aefb6564ff2bbed465b697601",
+            "merge_group": "5f7f10e126601737bceee258206b717a5c216413b4498a400504b227e3860ba2",
+            "push": "8fb7d2a39dc65f2f7d878fcfa3fd468b4db472f63937ceb7a58fdce874dd12f2",
+            "schedule": "897b9002adaad4d592fe9345327226cd9e4cba8a25ac7670ca8bb8e7d6cdfb2b",
+            "workflow_dispatch": "c45fe82e40933284d77076bc566b18d59c2de0eb4f46d6285d9230c9b0bc091a",
+        }.items():
+            report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
+            self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
+
+    def test_v1_cli(self):
+        import contextlib
+        import io
+        base = ["maintenance_profile.py", "--repo", self.repo, "--pin", self.pin]
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory) / "out"
+            with patch("sys.argv", [*base, "--output", str(dest)]):
+                self.assertEqual(mp.main(), 0)
+                with self.assertRaises(FileExistsError):
+                    mp.main()
+            with patch("sys.argv", [*base, "--check", str(dest)]), \
+                    patch.object(mp.subprocess, "check_output", return_value=self.pin), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(mp.main(), 0)
+                self.assertEqual(json.loads(out.getvalue()), {"producer": self.pin, "managed_drift": []})
+                (dest / mp.EVENTS).unlink()
+                self.assertEqual(mp.main(), 1)
 
     def test_unenrolled_target_and_mutable_revision_refused(self):
         for repo, pin in [("owner/other", self.pin), (self.repo, "main"), (self.repo, self.pin + "\n")]:

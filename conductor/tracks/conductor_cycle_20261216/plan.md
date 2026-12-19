@@ -74,6 +74,10 @@
 The [commissioning-plan qualification note](commissioning-plan-20261217.md)
 records the baseline failure and separates local tests from native acceptance.
 
+The parallel GitHub-hosted adapter belongs to the
+[F03 modular maintenance package](../frontier_03_managed_remediation_20261113/plan.md).
+It must not replace or qualify this track's existing persistent-runner lane.
+
 ## Phase 5: Operational qualification
 
 - [!] Exercise an actual configured model on one authorized consumer phase.
