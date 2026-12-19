@@ -270,18 +270,30 @@ owned, unchanged pair can be deleted. A lost response permits bounded readback,
 never another POST. A changed ref seen before transmission is not ours,
 even if its OID matches the proposed result. The controlled response-loss
 test discards a verified acknowledgement. After an actual missing or rejected
-report, matching OIDs alone cannot grant ownership or cleanup. A mixed report
-cannot qualify the operation; cleanup additionally needs explicit acceptance
+report, matching OIDs alone cannot grant ownership or cleanup. A partial
+write cannot qualify; cleanup additionally needs explicit acceptance
 of every changed ref and independent exact reads. A stale probe that is
 accepted or loses its report cannot confer ownership: a competing writer
 could restore the requested old OID after discovery. Retain both refs for
 inspection in that case, even if the final OIDs look familiar.
 
-For repeat application, stale compensation and a stale base with a fresh head,
-require an exact refusal for **both** commands plus the stale ref, current OID
-and requested old OID in the server's lock error. Verify unchanged refs by REST.
-A generic error, missing report, partial result or client-side refusal does not
-pass. The historical GraphQL predicate and receipts are not reinterpreted.
+The client selects one report format from the service advertisement **before**
+sending the commands. Stock Git requires two negative statuses and an exact
+lock error, which can arrive on its diagnostic channel. For GitHub's Spokes
+server request plain `report-status`, without the progress channel. Require a
+native request ID and an exact negative status on the stale ref naming it,
+the current OID and the submitted old OID. Require both statuses:
+
+- On repeat application and stale compensation the base command requests no
+  change. Only if its old and new OIDs both equal the independently observed
+  base can that companion report `ok`. It is not a successful write.
+- For a stale **base** the separate head command is a valid forward move.
+  Both commands must report rejection. A failed companion never supplies
+  the stale proof, and a successful head cannot qualify or permit cleanup.
+
+Verify both unchanged refs by REST. A generic error, missing report, partial
+result or client-side refusal does not pass. No retries or renegotiation.
+The historical GraphQL and sideband receipts are not reinterpreted.
 Verify the main run, attempts, original denial and write artifacts, source
 digests, forward restoration and cleanup before recording synthetic success.
 An unknown outcome or foreign ref requires inspection, not a replay or forced
