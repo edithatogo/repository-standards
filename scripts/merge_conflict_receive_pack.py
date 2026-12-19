@@ -22,6 +22,7 @@ import merge_conflict_github as github
 _URL = 'https://github.com/edithatogo/repository-standards.git/'
 _SERVICE = b'001f# service=git-receive-pack\n0000'
 _CAPABILITIES = b'report-status side-band-64k quiet atomic object-format=sha1'
+_SPOKES = b'report-status-v2 side-band-64k quiet atomic object-format=sha1'
 _ZERO = '0' * 40
 _REF = re.compile(r'refs/heads/automation/conflict-canary/[1-9][0-9]{0,19}-[1-9][0-9]{0,19}-[0-9a-f]{32}/(head|base)')
 _HEADER = b'PACK' + (2).to_bytes(4) + (0).to_bytes(4)
@@ -76,13 +77,14 @@ def _advertised(data, before):
         if index == 0:
             row, sep, capabilities = row.partition(b'\0')
             caps = capabilities.split()
-            # Spokes can put lock diagnostics in report-status itself. Request
-            # a plain report there, not progress text. Stock Git needs channel
-            # 2 for the lock error. Negotiate before POST, never by retry.
+            # Use send-pack's framed v2 report on Spokes. Its command
+            # statuses, not human-readable progress, must identify the stale
+            # lease. Negotiate before POST, never by retry.
             agents = [c for c in caps if c.startswith(b'agent=')]
             _require(len(agents) <= 1, 'git_discovery_invalid')
             direct = bool(agents and re.fullmatch(rb'agent=github/spokes-receive-pack-[0-9a-f]{40}', agents[0]))
-            _require(sep and set(_CAPABILITIES.split() + [b'delete-refs']) <= set(caps)
+            requested = _SPOKES if direct else _CAPABILITIES
+            _require(sep and set(requested.split() + [b'delete-refs']) <= set(caps)
                      and [c for c in caps if c.startswith(b'object-format=')] == [b'object-format=sha1'],
                      'git_capability_unavailable')
         _require(re.fullmatch(rb'[0-9a-f]{40} [^\x00-\x20]+', row) and row[41:] not in refs,
@@ -106,7 +108,7 @@ def commands(rows, before, *, direct=False):
                  and re.fullmatch('[0-9a-f]{40}', new) and not old == new == _ZERO, 'git_command_invalid')
         data = f"{old} {new} {row['name']}".encode('ascii')
         if not body:
-            data += b'\0 ' + (_CAPABILITIES.replace(b' side-band-64k', b'') if direct else _CAPABILITIES)
+            data += b'\0 ' + (_SPOKES if direct else _CAPABILITIES)
         body.extend(f'{len(data) + 4:04x}'.encode() + data)
     # gitprotocol-pack requires an empty pack for existing objects, none for deletion.
     return bytes(body) + b'0000' + (_EMPTY if any(r['afterOid'] != _ZERO for r in rows) else b'')
@@ -115,17 +117,22 @@ def commands(rows, before, *, direct=False):
 def check_status(data, rows, before, trace, *, direct=False):
     """Verify report-status, not a client exit code or unstructured stderr."""
     _require(trace.get('observed_http_status') == 200, 'git_report_unconfirmed')
-    side = bytearray()
-    if not direct:
-        lines = bytearray()
-        for packet in _packets(data):
-            _require(packet[0] in (1, 2), 'git_channel_invalid')
-            (lines if packet[0] == 1 else side).extend(packet[1:])
-        data = bytes(lines)
-    # pkt-line's final LF is optional on text records.
-    report = [line.removesuffix(b'\n') + b'\n' for line in _packets(data)]
+    lines, side = bytearray(), bytearray()
+    for packet in _packets(data):
+        _require(packet[0] in (1, 2), 'git_channel_invalid')
+        if packet[0] == 1:
+            lines.extend(packet[1:])
+        elif not direct:
+            # Stock Git reports lock errors here. Spokes progress is
+            # never input to either qualification or cleanup decisions.
+            side.extend(packet[1:])
+    # A complete nested report is required even if a frame splits a length
+    # header. Reject v2 option lines: neither ref nor OID may be rewritten.
+    report = [line.removesuffix(b'\n') + b'\n' for line in _packets(bytes(lines))]
     _require(not any(b'\n' in line[:-1] or b'\0' in line for line in report), 'git_report_invalid')
     _require(len(report) == len(rows) + 1 and report[0] == b'unpack ok\n', 'git_report_invalid')
+    if direct:
+        _require(trace.get('github_request_id'), 'git_report_unconfirmed')
     statuses = report[1:]
     if sorted(statuses) == sorted(b'ok ' + name.encode() + b'\n' for name in before):
         return True
@@ -139,7 +146,7 @@ def check_status(data, rows, before, trace, *, direct=False):
         # for mere presence of a ref or OID in an unknown diagnostic.
         failure = ProtocolError('report', str(error), trace)
         if direct:
-            failure.diagnostic['protocol'] = 'direct'
+            failure.diagnostic['protocol'] = 'spokes_v2'
         failure.rejected = all(any(line.startswith(b'ng ' + name.encode() + b' ')
                                    for line in statuses) for name in before)
         # A mixed response can establish ownership ONLY for cleanup when
@@ -156,7 +163,9 @@ def check_status(data, rows, before, trace, *, direct=False):
             else 'lock_ng' if line.startswith(b'ng ') and b' cannot lock ref ' in line
             else 'other_ng' if line.startswith(b'ng ') else 'ok' if line.startswith(b'ok ') else 'other'
             for line in statuses]
-        reasons = [side, *(line.split(b' ', 2)[-1] for line in statuses)]
+        reasons = [line.split(b' ', 2)[-1] for line in statuses]
+        if not direct:
+            reasons.append(side)
         failure.diagnostic['mismatch_fields'] = [
             key for row in rows if before[row['name']] and row['beforeOid'] not in (_ZERO, before[row['name']])
             for key, value in (('ref', row['name']), ('current', before[row['name']]), ('expected', row['beforeOid']))
@@ -166,8 +175,7 @@ def check_status(data, rows, before, trace, *, direct=False):
 
 def _direct_rejection(rows, before, statuses, name, reason, trace):
     """Only a direct, per-ref lock error can identify the stale command."""
-    _require(trace.get('github_request_id') and len(rows) == len(before) == 2,
-             'git_unconfirmed_mismatch')
+    _require(len(rows) == len(before) == 2, 'git_unconfirmed_mismatch')
     _require(b'ng ' + name.encode() + b' ' + reason + b'\n' in statuses, 'git_mismatch_unproven')
     _require({r['name'] for r in rows} == set(before), 'git_report_invalid')
     other, = (r for r in rows if r['name'] != name)
@@ -187,7 +195,7 @@ def _direct_rejection(rows, before, statuses, name, reason, trace):
         companion = next((kind for text, kind in allowed.items() if prefix + text + b'\n' in statuses), None)
         _require(companion, 'git_unclassified_status')
     error = Mismatch(name.rsplit('/', 1)[1], trace)
-    error.diagnostic.update(protocol='direct', companion=companion)
+    error.diagnostic.update(protocol='spokes_v2', companion=companion)
     raise error
 
 
@@ -200,6 +208,8 @@ def _classify_rejection(rows, before, statuses, side, trace, direct):
     name, expected = stale[0]['name'], stale[0]['beforeOid']
     reason = f"cannot lock ref '{name}': is at {before[name]} but expected {expected}".encode()
     if direct:
+        # In v2 only channel 1 is authoritative. In particular a lock
+        # diagnostic on channel 2 cannot upgrade a generic command failure.
         return _direct_rejection(rows, before, statuses, name, reason, trace)
     detailed = side.removesuffix(b'\n') == b'error: ' + reason
     _require(not side or detailed, 'git_unclassified_sideband')

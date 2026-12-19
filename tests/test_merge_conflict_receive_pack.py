@@ -63,7 +63,7 @@ def exercise(api):
 
 
 class DirectReceiver(Receiver):
-    """Project real Git lock failures into a plain per-command status fixture."""
+    """Project real Git lock failures into framed per-command v2 reports."""
 
     def open(self, request, timeout):
         if request.method == 'GET':
@@ -77,15 +77,15 @@ class DirectReceiver(Receiver):
 
         assert request.method == 'POST'
         self.posts.append(request.data)
-        assert b'\0 report-status quiet atomic object-format=sha1' in request.data
-        result = self.git('receive-pack', '--stateless-rpc', '.', data=request.data, required=False)
-        assert result.returncode == 0
-        if not result.stderr:
-            return self.response(result.stdout, 'result')
-        reason = result.stderr.removeprefix(b'error: ').rstrip(b'\n')
+        assert b'\0 report-status-v2 side-band-64k quiet atomic object-format=sha1' in request.data
+        result = self.git('receive-pack', '--stateless-rpc', '.', data=request.data)
+        side = b''.join(p[1:] for p in pack._packets(result) if p[0] == 2)
+        if not side:
+            return self.response(result, 'result')
+        reason = side.removeprefix(b'error: ').rstrip(b'\n')
         assert reason.startswith(b"cannot lock ref '")
         stale = reason.split(b"'")[1]
-        assert b'ng ' + stale + b' atomic transaction failed' in result.stdout
+        assert b'ng ' + stale + b' atomic transaction failed' in result
         statuses = []
         for command in pack._packets(request.data[:-len(pack._EMPTY)]):
             old, new, ref = command.partition(b'\0')[0].split()
@@ -96,7 +96,12 @@ class DirectReceiver(Receiver):
             else:
                 line = b'ng ' + ref + b' failed'
             statuses.append(packet(line + b'\n'))
-        return self.response(packet(b'unpack ok\n') + b''.join(statuses) + b'0000', 'result')
+        report = self.report(packet(b'unpack ok\n') + b''.join(statuses) + b'0000')
+        data = packet(b'\1' + report[:6]) + packet(b'\2progress\n') + packet(b'\1' + report[6:]) + b'0000'
+        return self.response(data, 'result')
+
+    def report(self, raw):
+        return raw
 
 
 class DirectTests(unittest.TestCase):
@@ -115,15 +120,15 @@ class DirectTests(unittest.TestCase):
                 self.assertEqual(op['outcome'], 'rejected')
                 self.assertEqual(op['refusal'], 'git_expected_oid_mismatch')
                 self.assertEqual(op['rejection_diagnostic'], dict(phase='report', reason=op['refusal'],
-                                 stale_ref=stale, companion=companion, protocol='direct'))
+                                 stale_ref=stale, companion=companion, protocol='spokes_v2'))
 
     def test_guard_success_does_not_confer_ownership_after_competing_move(self):
         class Concurrent(DirectReceiver):
-            def response(self, raw, kind):
-                if kind == 'result' and len(self.posts) == 3:
+            def report(self, raw):
+                if len(self.posts) == 3:
                     guard = tuple(pack._packets(raw))[1].split()[1].decode()
                     self.git('update-ref', guard, self.main)
-                return super().response(raw, kind)
+                return raw
 
         with tempfile.TemporaryDirectory() as directory:
             api = Concurrent(directory)
@@ -138,8 +143,8 @@ class DirectTests(unittest.TestCase):
         for status in (b'ok ', b'ng '):
             with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
                 class Partial(DirectReceiver):
-                    def response(self, raw, kind):
-                        if kind == 'result' and len(self.posts) == 8:
+                    def report(self, raw):
+                        if len(self.posts) == 8:
                             unpack, base, head = pack._packets(raw)
                             ref = head.split()[1]
                             if status == b'ok ':
@@ -147,7 +152,7 @@ class DirectTests(unittest.TestCase):
                                 self.git('update-ref', ref.decode(), target.decode())
                             other = status + ref + (b'\n' if status == b'ok ' else b' private-data\n')
                             raw = packet(unpack) + packet(base) + packet(other) + b'0000'
-                        return super().response(raw, kind)
+                        return raw
                 api = Partial(directory)
                 result = exercise(api)
                 self.assertFalse(result['passed'])
@@ -319,23 +324,26 @@ class AtomicTests(unittest.TestCase):
                         {3: 'candidate', 6: 'compensation', 8: 'stale_base_target'}[number]])
 
     def test_mixed_report_after_application_allows_cleanup_but_not_qualification(self):
-        class Contradiction(Receiver):
-            def response(self, data, kind):
-                if kind == 'result' and len(self.posts) == 2:
-                    base, head = sorted(self.git('for-each-ref', '--format=%(refname)',
-                                                 'refs/heads/automation').splitlines())
-                    data = StatusTests.result(b'ng ' + base + b' atomic transaction failed\n',
-                                              b'ok ' + head + b'\n')
-                return super().response(data, kind)
+        for receiver, progress in [(Receiver, b''), (DirectReceiver, packet(b'\2progress\n'))]:
+            with self.subTest(receiver=receiver), tempfile.TemporaryDirectory() as directory:
+                class Contradiction(receiver):
+                    def response(self, data, kind):
+                        if kind == 'result' and len(self.posts) == 2:
+                            base, head = sorted(self.git('for-each-ref', '--format=%(refname)',
+                                                         'refs/heads/automation').splitlines())
+                            report = StatusTests.result(b'ng ' + base + b' atomic transaction failed\n',
+                                                        b'ok ' + head + b'\n')
+                            first, last = pack._packets(report)
+                            data = packet(first) + progress + packet(last) + b'0000'
+                        return super().response(data, kind)
 
-        with tempfile.TemporaryDirectory() as directory:
-            api = Contradiction(directory)
-            result = exercise(api)
-            self.assertFalse(result['passed'])
-            self.assertEqual(result['failure'], 'git_report_unverified')
-            self.assertTrue(result['cleanup_verified'])
-            self.assertEqual(len(api.posts), 3)
-            self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
+                api = Contradiction(directory)
+                result = exercise(api)
+                self.assertFalse(result['passed'])
+                self.assertEqual(result['failure'], 'git_report_unverified')
+                self.assertTrue(result['cleanup_verified'])
+                self.assertEqual(len(api.posts), 3)
+                self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
 
     def test_lost_ack_with_stale_readback_cannot_report_false_cleanup(self):
         class Unobservable(Receiver):
@@ -476,13 +484,11 @@ class StatusTests(unittest.TestCase):
                     pack.check_status(bad, self.rows, self.before, {'observed_http_status': 200})
                 self.assertNotIsInstance(error.exception, pack.Mismatch)
 
-    def test_plain_report_requires_exact_command_bound_rejection_and_current_guard(self):
+    def test_framed_report_requires_exact_command_bound_rejection_and_current_guard(self):
         trace = dict(observed_http_status=200, github_request_id='1:2:3:4:5')
-        def report(*lines):
-            return packet(b'unpack ok\n') + b''.join(map(packet, lines)) + b'0000'
-
+        report = self.result
         guard = b'ok ' + self.base.encode()
-        live = report(guard, self.head_ng)
+        live = report(guard, self.head_ng, side=b'progress\n')
         with self.assertRaises(pack.Mismatch):
             pack.check_status(live, self.rows, self.before, trace, direct=True)
         for data, rows, metadata in [
@@ -498,11 +504,51 @@ class StatusTests(unittest.TestCase):
                 (report(self.head_ng), self.rows, trace),
                 (report(guard, self.head_ng, self.head_ng), self.rows, trace),
                 (report(guard, b'ng ' + self.head.encode() + b' failed'), self.rows, trace),
-                (self.result(guard, self.head_ng), self.rows, trace)]:
+                (packet(b'unpack ok\n') + packet(guard) + packet(self.head_ng) + b'0000', self.rows, trace),
+                (live.replace(b'\2progress', b'\3progress'), self.rows, trace),
+                (live + b'0000', self.rows, trace),
+                (report(guard, b'option forced-update', self.head_ng), self.rows, trace),
+                (report(guard, b'ng ' + self.head.encode() + b' failed', side=self.head_ng), self.rows, trace),
+                (report(guard, self.head_ng.replace(b'b'*40, b'c'*40), side=self.reason), self.rows, trace)]:
             with self.subTest(data=data), self.assertRaises(github.TransportError) as error:
                 pack.check_status(data, rows, self.before, metadata, direct=True)
             self.assertNotIsInstance(error.exception, pack.Mismatch)
             self.assertNotIn('private-details', str(getattr(error.exception, 'diagnostic', None)))
+
+    def test_spokes_must_advertise_the_framed_v2_contract_before_any_post(self):
+        class MissingV2(DirectReceiver):
+            def open(self, request, timeout):
+                response = super().open(request, timeout)
+                assert request.method == 'GET'
+                raw = response.getvalue().replace(b'report-status-v2', b'report-status-xx')
+                return self.response(raw, 'advertisement')
+
+        with tempfile.TemporaryDirectory() as directory:
+            api = MissingV2(directory)
+            result = exercise(api)
+            self.assertFalse(result['passed'])
+            self.assertEqual(api.posts, [])
+            self.assertEqual(result['operations'][0]['rejection_diagnostic']['reason'],
+                             'git_capability_unavailable')
+
+    def test_spokes_needs_request_id_even_for_success(self):
+        rows = [self.rows[0], dict(self.rows[1], beforeOid=self.before[self.head], afterOid='d'*40)]
+        wire = self.result(*(b'ok ' + name.encode() for name in self.before), side=b'progress\n')
+        trace = {'observed_http_status': 200}
+        with self.assertRaisesRegex(github.TransportError, 'git_report_unconfirmed'):
+            pack.check_status(wire, rows, self.before, trace, direct=True)
+        self.assertTrue(pack.check_status(wire, rows, self.before,
+                                          dict(trace, github_request_id='1:2:3:4:5'), direct=True))
+
+    def test_spokes_never_uses_progress_as_a_command_result(self):
+        trace = dict(observed_http_status=200, github_request_id='1:2:3:4:5')
+        guard = b'ok ' + self.base.encode()
+        for side in (b'error: ' + self.reason, self.head_ng, b'private-details'):
+            data = self.result(guard, b'ng ' + self.head.encode() + b' failed', side=side)
+            with self.subTest(side=side), self.assertRaises(pack.ProtocolError) as error:
+                pack.check_status(data, self.rows, self.before, trace, direct=True)
+            self.assertNotIsInstance(error.exception, pack.Mismatch)
+            self.assertNotIn('private-details', json.dumps(error.exception.diagnostic))
 
     def test_unowned_or_unrepresentable_command_refused(self):
         for field, bad in [('name', 'refs/heads/main'), ('name', self.head + '\n'),
