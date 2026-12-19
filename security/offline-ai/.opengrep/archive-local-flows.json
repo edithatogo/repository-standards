@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_sha256": "8501b495f30b38c1a15e240eb47eaddf4cd5e2e08872565817cd260dac893ab5",
+  "source_sha256": "988396031c25a9e250c8d96d0f81b5ec673fa9083975aed7d237416cd5ae1539",
   "rules_sha256": "06e57369245d8895b85feabb8b936151c4233071edc81a5f9f47d193592636c0",
   "targets_sha256": "f3f24e3f74355a2f7f26e41f4c745700caf8c374b5bc839a9099ed1632cbe1bc",
   "reviewed": [
@@ -25,54 +25,54 @@
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1105,
+      "start_line": 1159,
       "start_col": 13,
-      "end_line": 1106,
+      "end_line": 1160,
       "end_col": 120,
       "reason": "A local operator selects one actor and recording revision. The terminal returns signal intervals, evidence IDs and optional activity labels from a selected hash-bound map. The proposal requires explicit decisions."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1109,
+      "start_line": 1163,
       "start_col": 13,
-      "end_line": 1112,
+      "end_line": 1166,
       "end_col": 83,
       "reason": "The terminal receives aggregate counts, digests and scope flags for reviewed episodes. The optional baseline comparison reports outcome transitions and regression counts on those same episodes. No task labels, source identifiers or reviewer names leave the evaluator."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1117,
+      "start_line": 1171,
       "start_col": 13,
-      "end_line": 1118,
+      "end_line": 1172,
       "end_col": 120,
       "reason": "The terminal receives the selected review decisions, reasons, evidence and optional suggested labels after recording, map and proposal checks. The reviewer supplies each accepted label. Completion is never inferred."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1124,
+      "start_line": 1178,
       "start_col": 13,
-      "end_line": 1124,
+      "end_line": 1178,
       "end_col": 97,
       "reason": "Explicit local Motion recording returns its session receipt after writing the selected local revision."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1130,
+      "start_line": 1184,
       "start_col": 13,
-      "end_line": 1132,
+      "end_line": 1186,
       "end_col": 58,
       "reason": "Explicit ActivityWatch observation returns local session, revision, counts and coverage metadata. The selected ledger stores normalized intervals, source IDs, states and provenance. Raw provider responses are discarded."
     },
     {
       "path": "modules/aegis-motion/motion.py",
       "rule_id": "offline-python-raw-to-egress",
-      "start_line": 1188,
+      "start_line": 1244,
       "start_col": 9,
-      "end_line": 1188,
+      "end_line": 1244,
       "end_col": 133,
       "reason": "Explicit Motion analysis returns the local output directory and artifact digests."
     },

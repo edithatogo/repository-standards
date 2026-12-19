@@ -158,3 +158,39 @@ to the pinned Wolfi file. The resulting HTTP file matched upstream locally.
 Require all eight controls and a complete image review with no unresolved
 or ignored matches. Keep the consumer policy identities unchanged. Restore
 both prior pins together on rollback and hold affected builds.
+
+## Motion object relationships on 19 December 2026
+
+- [x] Compare Workbench `370aec78fcafb8ea3e240ded59ab1106071ea365` with
+  `c55afeb`. Motion exports explicit directed relationships between
+  declared objects. A missing target stops export. Qualifiers can reveal
+  links between records, so include only authorised identifiers and
+  relationships. All 22 reviewed output locations, the detection rules
+  and the 136 scan targets stay unchanged. The normalized source digest is
+  `dfeabd3a664853748dc8d096743c43fd30133c46484583597c70e69ba3d17737`.
+  Revert the binding with the corresponding consumer change if necessary.
+
+## Motion Petri-net coverage on 19 December 2026
+
+- [x] Compare Workbench `9cfe51cf71f97534b58779a8747c3bd92f18d9de` with
+  `2b1dc50`. The local conformance report counts matched, model-only and
+  log moves on checked paths. Its coverage section contains transition
+  IDs and counts. Only authorised references and observations belong in
+  the report. Six byte-identical Motion output statements moved down 19
+  lines. The other 16 locations, 136 scan targets and rules are unchanged.
+  The normalized source digest is
+  `fa100ae0b28a84b9d09ab8a8fdb57ba282a084878b3c21199e69550853cd9fda`.
+  Revert this binding and the corresponding consumer change together.
+
+## Motion Kairos FIFO handoff on 19 December 2026
+
+- Compare Workbench `6d4dfc4e2d4f73ca9abdadf42b5c09a2d6f4e20b` with `231351b`.
+  Selection binds the reviewer, source revision, effective starts and
+  explicit assumptions. The private handoff retains IDs and task status.
+  The queue file contains only station, arrival, service and patience.
+  Motion does not run Kairos. Five existing Motion output statements
+  moved down 35 lines and one moved down 37. All six are byte-identical.
+  The other 16 locations, 136 targets and detector rules are unchanged.
+  The normalized source digest is
+  `988396031c25a9e250c8d96d0f81b5ec673fa9083975aed7d237416cd5ae1539`.
+  Revert this binding with the matching Workbench change and caller pin.

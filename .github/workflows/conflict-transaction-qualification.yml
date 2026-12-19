@@ -72,8 +72,9 @@ jobs:
     needs: boundaries
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      github.repository_id == '1318044577' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      vars.F03_TRANSACTION_PIN == format('{0}:{1}', github.sha, github.run_number)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -87,6 +88,7 @@ jobs:
           python-version: '3.15.3'
       - name: Verify a read-only token cannot create an owned fixture ref
         env:
+          F03_TRANSACTION_PIN: ${{ vars.F03_TRANSACTION_PIN }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -109,8 +111,9 @@ jobs:
     needs: [boundaries, read-token-denial]
     if: >-
       github.repository == 'edithatogo/repository-standards' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+      github.repository_id == '1318044577' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      vars.F03_TRANSACTION_PIN == format('{0}:{1}', github.sha, github.run_number)
     permissions:
       contents: write # Only the fixed central synthetic-ref namespace is a mutation target.
     runs-on: ubuntu-24.04
@@ -126,6 +129,7 @@ jobs:
           python-version: '3.15.3'
       - name: Qualify atomic update, stale refusal, compensation and cleanup
         env:
+          F03_TRANSACTION_PIN: ${{ vars.F03_TRANSACTION_PIN }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail

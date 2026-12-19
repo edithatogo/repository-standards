@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "kind": "bounded-public-source-secret-review",
+  "date": "2026-12-19",
+  "producer": {
+    "repository": "edithatogo/repository-standards",
+    "base_commit": "dde46bf7603c9167ad262a3506234af24c00a4ed",
+    "base_tree": "ee8086bc45dd1dad45f878026e3311d81f8b9756"
+  },
+  "consumer": {
+    "repository": "edithatogo/osf-cli-go",
+    "source_commit": "47db49e1d7b655a5521b3fe17cce49ccb0b2b5ab",
+    "original_failed_audit": "https://github.com/edithatogo/osf-cli-go/actions/runs/50479678036",
+    "original_action_pin": "985503bc8eae58e7d6ef36a6e5427d0077e0193c"
+  },
+  "review": {
+    "finding_count": 5,
+    "original_safe_summary_commit_fields": false,
+    "independent_source_roles_verified": true,
+    "raw_values_published": false,
+    "actual_scanner_identities_verified_locally": true,
+    "identity_scope": "complete ancestry of the immutable source commit, with no other branch or tag refs",
+    "observed_findings": [
+      {
+        "commit": "b52a0f42e299f1e4a2298e374f796fc868193d7c",
+        "path": "docs/cross-provider-sandbox-validation-evidence.md",
+        "rule_id": "generic-api-key",
+        "line": 8,
+        "value_sha256": "77fb5478d50073b2723aa28c249f7f5dffe1f43b6a5eefde571673b8877d2d07",
+        "blob": "8e9625de00f2be1a0b32c7e1781a816776d08acb"
+      },
+      {
+        "commit": "cee7faf47886b48d2c97d24ac2ace4f21b3c06f9",
+        "path": "conductor/parallelization.md",
+        "rule_id": "generic-api-key",
+        "line": 16,
+        "value_sha256": "baa4ea670be96b4958a26991df6bd2677891be324308b48590940db40d123706",
+        "blob": "dd6750cb542845a4b40d416c093044601b7221d8"
+      },
+      {
+        "commit": "70da99df559c77220770c56fb318091fe649258b",
+        "path": "conductor/tech-stack.md",
+        "rule_id": "generic-api-key",
+        "line": 13,
+        "value_sha256": "baa4ea670be96b4958a26991df6bd2677891be324308b48590940db40d123706",
+        "blob": "b1047bef9ffa2ba6e7fd9b9e7a44e080ac165aab"
+      },
+      {
+        "commit": "881fbe18c48d05411e0aba35ce9e80a1de0bcd0e",
+        "path": "internal/auth/auth_test.go",
+        "rule_id": "generic-api-key",
+        "line": 179,
+        "value_sha256": "9bbe3fbdd4e24582c788005b59003b286b3ba9cb68f80c4d2fd15369fce432a7",
+        "blob": "12caf782b8bb4115536973c891fe6c22ea80e0b7"
+      },
+      {
+        "commit": "881fbe18c48d05411e0aba35ce9e80a1de0bcd0e",
+        "path": "internal/auth/auth_test.go",
+        "rule_id": "generic-api-key",
+        "line": 256,
+        "value_sha256": "ec79368555e778e127381c7e4e51f85046a1920994ad3205828b64185936fa13",
+        "blob": "12caf782b8bb4115536973c891fe6c22ea80e0b7"
+      }
+    ]
+  },
+  "validation": {
+    "runtime": "Python 3.12.16",
+    "scanner": {
+      "name": "Gitleaks",
+      "version": "8.30.1",
+      "installation": "scripts/install_gitleaks.py",
+      "checksum_verified": true
+    },
+    "focused_suite": {
+      "command": "GITLEAKS_BINARY=<verified-binary> PYTHONPATH=scripts:tests python3 -m unittest test_secrets_osf_reviews.OsfReviewRegistryTests test_secrets_osf_reviews.OsfSyntheticGitleaksTests test_secrets_scan -v",
+      "tests": 51,
+      "passed": 51,
+      "skipped": 0,
+      "seconds": 42.2,
+      "exit_code": 0
+    },
+    "immutable_source_canary": {
+      "command": "GITLEAKS_BINARY=<verified-binary> OSF_REVIEW_ROOT=<detached-source> PYTHONPATH=scripts:tests python3 -m unittest test_secrets_osf_reviews.OsfSourceCanaryTests -v",
+      "tests": 1,
+      "passed": 1,
+      "skipped": 0,
+      "seconds": 0.856,
+      "exit_code": 0,
+      "detected_findings": 5,
+      "reviewed_nonsecrets": 5,
+      "blocking_findings": 0,
+      "source_acquisition": "Copied existing immutable Git objects into a fresh repository; detached HEAD verified and no branch/tag refs permitted."
+    },
+    "actionlint": {
+      "path": ".github/workflows/osf-privacy-qualification.yml",
+      "exit_code": 0
+    },
+    "prior_attempts": [
+      {
+        "kind": "capability-limited test run",
+        "tests": 50,
+        "passed": 34,
+        "skipped": 16,
+        "exit_code": 0,
+        "limitation": "Verified Gitleaks not yet installed; this was not real-scanner qualification."
+      },
+      {
+        "kind": "actionlint",
+        "exit_code": 1,
+        "reason": "runner context was placed in job-level env; corrected to step-level env and lint then passed."
+      },
+      {
+        "kind": "public source acquisition",
+        "exit_code": 1,
+        "reason": "Direct GitHub Git fetch failed; no scan result claimed. Immutable local object acquisition was used for the separate successful replay."
+      }
+    ],
+    "full_policy_suite": "not run locally",
+    "hosted_policy": "pending",
+    "hosted_behavioral_tests": "pending",
+    "hosted_shared_action_canary": "pending",
+    "hosted_exact_source_canary": "pending"
+  },
+  "registry": {
+    "previous_entries": 299,
+    "total_entries": 304,
+    "previous_entries_unchanged": true,
+    "bytes": 233513,
+    "old_limit_bytes": 229376,
+    "new_limit_bytes": 237568,
+    "exact_limit_test_passed": true,
+    "one_byte_over_test_passed": true,
+    "scanner_semantics_change": "Only the hard registry byte cap changes; exact matcher, rules, private report handling and staged behavior are unchanged."
+  },
+  "privacy_coverage": {
+    "original_presidio_blocking": 0,
+    "original_presidio_advisory": 34,
+    "scanned_files": 767,
+    "total_files": 769,
+    "coverage_complete": false,
+    "remaining_gaps": [
+      "Conductor submodule",
+      "binary logo"
+    ],
+    "advisories_adjudicated": false
+  },
+  "acceptance": {
+    "producer_merge": false,
+    "consumer_pin_updated": false,
+    "receiving_full_audit_passed": false,
+    "full_historical_pii_audit": false,
+    "estate_rollout_complete": false
+  },
+  "source_files": [
+    {
+      "path": "privacy/reviewed-findings.json",
+      "content_id": "sha256:36d0399e4f4180244b7241d1d71ccab38fc883e45388cb4fdf4e61d720d59844"
+    },
+    {
+      "path": "scripts/secrets_scan.py",
+      "content_id": "sha256:3db622845642bca4d72e06343ff69c7592fd87033351749b67860a8b55596eea"
+    },
+    {
+      "path": "tests/test_secrets_osf_reviews.py",
+      "content_id": "sha256:4710169084229eb366c40f1dc09044e211da4de15396bc3de6d0e1f4cb6c35c0"
+    },
+    {
+      "path": ".github/workflows/osf-privacy-qualification.yml",
+      "content_id": "sha256:c602214d5a827d83a17b1f8ce9a64ed8aff03b3e141cb774204961d04f68945f"
+    }
+  ]
+}
