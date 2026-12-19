@@ -539,7 +539,7 @@ class WorkflowTests(unittest.TestCase):
         workflow = yaml.load((root / ".github/workflows/estate-merge-conflicts.yml").read_text(),
                              Loader=yaml.BaseLoader)
         self.assertEqual(workflow["on"]["schedule"], [{"cron": "41 */6 * * *"}])
-        self.assertEqual(workflow["concurrency"]["group"], "estate-merge-conflict-reconciliation")
+        self.assertEqual(workflow["concurrency"]["group"], "${{ inputs.mode == 'ci_diagnosis' && 'ci-diagnosis-preflight' || 'estate-merge-conflict-reconciliation' }}")
         job = workflow["jobs"]["issue-observe"]
         self.assertEqual(job["permissions"], {"contents": "read", "issues": "read"})
         self.assertIn("inputs.mode == 'issue_observe'", job["if"])

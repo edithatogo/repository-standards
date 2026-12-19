@@ -1,5 +1,46 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — read-only CI role preflight
+
+- [#583](https://github.com/edithatogo/repository-standards/pull/583) under
+  [#192](https://github.com/edithatogo/repository-standards/issues/192).
+  F06 owns the CI task in `scripts/maintenance_benchmark.py`, its tests,
+  workflow mode, trigger tests and an optional null CI pin only. Do not
+  change the coding packet, observation targets or commissioning policy.
+- Check model ID, immutable revision, manifest, rights, runtime and resource
+  receipt digests against a separately expected identity via
+  `model_role_admission.review_candidate`. Bind CI policy, frozen scorer
+  and controls, worker image and limits. This checks consistency only.
+  The coding alias and the saved-response fixture name are not CI models.
+- **Saved responses only.** No CI candidate has independently verified
+  licence and redistribution terms for the exact weights, tokenizer, base
+  and runtime closure. Do not acquire, package, pull or execute a model.
+  Synthetic digests and an unverified claim of rights cannot lift the hold.
+  Independent verification of source, SBOM, provenance, loaded assets,
+  containment and the evaluation protocol is still required.
+- As of 19 December the public repository's [standard Linux compute](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+  and [public package storage and transfer](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
+  are eligible for free use. No new storage or image transfer is needed for
+  preflight. Recheck before any staging. No private inputs or paid fallback.
+- Manual `ci_diagnosis` mode in the estate merge-conflict workflow has its
+  own concurrency group so a preview cannot replace pending reconciliation.
+  Three lifecycle tests still require the original group for all other modes.
+  No schedule, PR or push can invoke the new job. Only read permissions;
+  no upload, runner cache, PR data, model, app key or persistent token.
+- `ci_diagnosis_sha256` is a separate optional canonical packet digest.
+  Missing or null means held, even with the coding benchmark configured.
+  A reviewed `F06_CI_PACKET` would bind version 1, task, image, limits, total
+  seconds, expected role evidence and integer issuance/expiry (≤24 h).
+  Check the separate `F06_CI_EVIDENCE` identity against it. Use only public
+  synthetic digests. Check live central repository, workflow, first-attempt
+  run, main ref and checkout before and after comparison. Even a match
+  exits nonzero: this verifies consistency, not rights or qualification.
+  No call boundary exists yet. Revalidate trust and expiry on every call
+  before introducing any worker in a later reviewed increment.
+- Rollback: retain the null pin and revert the package by protected PR.
+  Default-off dispatch is not activation. Keep the unrelated integration
+  model and managed remediation holds in place.
+
 ## 19 December — measure CI diagnoses separately from probes
 
 - [x] Freeze eight public controls before scoring and exercise both arms
@@ -9,7 +50,16 @@
   measurement-only increment. Revert it to retain the original three modes.
 - [x] Preregister paired incident scoring and power for separate 400-incident
   evaluation and replication cohorts. Neither cohort has been collected.
-- [ ] Record exact receiving jobs, attempts, tree and artifact digests on
+- [x] [#581](https://github.com/edithatogo/repository-standards/pull/581)
+  received as `51d0fb2f5931f3a8b2e637b5e85223b9266ad8cd`, same tree as
+  reviewed head: `afef91b5177ff73cae48e2fb0d2a3a5f8e46b95b`. Push attempt 1
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50436561694/job/155622487236)
+  ran 3,519 tests (79 skipped, no errors or failures). Verified artifact
+  17288257475 SHA-256
+  `da04cca74314731977d851f4eed21d99dd4bfbbcdb096a6b69d44a0fe6728e3e`.
+  [CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/50436561625)
+  actually analyzed Python and Actions (jobs 155622897852 and 155622897965).
+  Receipt and independent holds:
   [#192](https://github.com/edithatogo/repository-standards/issues/192).
   Do not count the controls, scope checks or missing responses as worker
   results. Independent labels, resource receipts, powered replication,
