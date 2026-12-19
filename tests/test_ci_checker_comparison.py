@@ -1,8 +1,13 @@
 """Public synthetic comparison; no model, network or downloaded tools in discovery."""
 
 import hashlib
+import io
 import json
+import os
+from pathlib import Path
 import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -110,6 +115,26 @@ class CheckerComparisonTests(unittest.TestCase):
         self.assertEqual(report['class_delta']['net_correct'], 0)
         record['response'] = '{"model":1,"model":2}'
         self.assertEqual(self.run_case(self.saved)['disposition'], 'hold')
+
+    def test_untrusted_context_or_substituted_archive_never_launches_checkers(self):
+        env = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY_ID='1318044577', RUNNER_ENVIRONMENT='github-hosted',
+                   RUNNER_OS='Linux', RUNNER_ARCH='X64', GITHUB_RUN_ID='17', GITHUB_RUN_ATTEMPT='1',
+                   CI_SOURCE_SHA=SOURCE)
+        with tempfile.TemporaryDirectory() as temp:
+            archive = Path(temp) / 'substitute'
+            archive.write_bytes(b'not a Ruff toolchain')
+            with patch.object(sys, 'argv', ['v2', '--requests', str(archive)]), \
+                    patch.object(subprocess, 'check_output', return_value=SOURCE), \
+                    patch.object(subprocess, 'run') as launch:
+                for change in ({'RUNNER_ENVIRONMENT': 'self-hosted'}, {'GITHUB_REPOSITORY_ID': '1'},
+                               {'CI_SOURCE_SHA': 'c' * 40}, {}):
+                    with patch.dict(os.environ, dict(env, **change), clear=True), \
+                            patch.object(sys, 'stdout', new_callable=io.StringIO) as out, \
+                            patch.object(v2, 'collect', wraps=v2.collect) as collect:
+                        self.assertEqual(v2.main(), 2)
+                        self.assertEqual(json.loads(out.getvalue())['disposition'], 'hold')
+                        self.assertEqual(collect.call_count, int(not change))
+                launch.assert_not_called()
 
     def test_exit_codes_alone_are_not_observations(self):
         def result(code, out, err=b''):
