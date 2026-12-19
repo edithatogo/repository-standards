@@ -217,3 +217,14 @@ job still contribute only one pair. Actual hardware contexts remain separate;
 fewer than six comparable usable blocks remain inconclusive. Neither A/A
 measurements, deliberately slowed controls nor a schema-verification receipt
 can authorize retrospective scientific or performance acceptance.
+
+The verification report binds both the attempt ID and the canonical complete
+envelope SHA-256, in addition to the definition's run ID. Two attempts may
+legitimately share a run ID; their verification reports are not interchangeable.
+After reading a file, the verifier re-opens its path without following links
+and compares the inode and file identity; after all reads, it similarly checks
+the root. Deterministic ancestor/root replacement tests cover this boundary.
+These checks do not create an atomic filesystem snapshot or prevent later
+changes. A publisher must freeze the received archive or immutable bundle,
+verify it, and upload those same bytes; the report explicitly leaves atomic
+snapshot verification false.

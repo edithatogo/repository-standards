@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import sys
 import tempfile
 import unittest
@@ -240,9 +241,65 @@ class ArtifactTests(unittest.TestCase):
             fields = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns", "st_nlink")
             after = SimpleNamespace(**{key: getattr(before, key) for key in fields})
             after.st_mtime_ns += 1
-            with patch("research_evidence.os.fstat", side_effect=[before, after]):
+            with patch("research_evidence.os.fstat", side_effect=[root.stat(), before, after]):
                 with self.assertRaisesRegex(ValueError, "changed"):
                     verify_artifacts(obj, root)
+
+
+    def test_attempt_and_entire_envelope_are_bound_in_the_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            obj = self.bundle(Path(directory))
+            first = verify_artifacts(obj, directory)
+            changed = copy.deepcopy(obj)
+            changed["attempt"]["id"] = "attempt-2"
+            second = verify_artifacts(changed, directory)
+            self.assertEqual(first["run_id"], second["run_id"])
+            self.assertEqual(first["attempt_id"], "attempt-1")
+            self.assertEqual(second["attempt_id"], "attempt-2")
+            self.assertNotEqual(first["envelope_sha256"], second["envelope_sha256"])
+            expected = json.dumps(
+                changed, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                allow_nan=False).encode("ascii")
+            self.assertEqual(second["envelope_sha256"], hashlib.sha256(expected).hexdigest())
+            self.assertFalse(second["atomic_bundle_snapshot_verified"])
+
+    def test_replaced_path_ancestor_and_root_are_rejected(self):
+        for replacement in ("ancestor", "root"):
+            with self.subTest(replacement=replacement), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory) / "bundle"
+                root.mkdir()
+                obj = self.bundle(root)
+                original_read = os.read
+                replaced = False
+
+                def replace_after_read(descriptor, size):
+                    nonlocal replaced
+                    raw = original_read(descriptor, size)
+                    if raw and not replaced:
+                        replaced = True
+                        target = root / "fixture" if replacement == "ancestor" else root
+                        displaced = Path(directory) / "displaced"
+                        target.rename(displaced)
+                        shutil.copytree(displaced, target)
+                    return raw
+
+                with patch("research_evidence.os.read", side_effect=replace_after_read):
+                    with self.assertRaisesRegex(ValueError, "changed"):
+                        verify_artifacts(obj, root)
+
+    def test_reference_count_and_unsupported_host_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            obj = self.bundle(Path(directory))
+            changed = copy.deepcopy(obj)
+            changed["definition"]["inputs"].extend(
+                {"role": f"held-{index}", "retention": "held", "reason": "bounded fixture"}
+                for index in range(503))
+            changed["run_id"] = definition_id(changed["definition"])
+            with self.assertRaisesRegex(ValueError, "too many artifact references"):
+                verify_artifacts(changed, directory)
+            with patch("research_evidence.os.name", "nt"):
+                with self.assertRaisesRegex(ValueError, "no-follow"):
+                    verify_artifacts(obj, directory)
 
     def test_invalid_envelope_cannot_be_rescued_by_matching_files(self):
         with tempfile.TemporaryDirectory() as directory:
