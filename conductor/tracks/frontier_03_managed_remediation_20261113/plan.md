@@ -88,6 +88,17 @@ The branch does not promote a patch to other clients.
   and assertions intact. Default-engine qualification requires hosted
   evidence on this branch.
 
+- [x] Correct the remaining Conductor selector in the shared view
+  test. At 9d44166 the full macOS suite ran 3,608 cases with one failure
+  and 60 capability skips. The changed-file preflight independently
+  caught the same old command. All eleven view tests passed at 0d0f8fb.
+  Removing the check flag, commenting the command, substituting a
+  different interpreter or changing the test file now fails the guard.
+- [x] Reconcile the consumer qualification with the upstream edits
+  through 6a94ce6. Preserve the separately owned recovery and promotion
+  plan and verify both sides against their original bytes. The merged
+  tree at ed1184c passed the macOS check of all 75 workflows.
+
 ## Atomic remote ref evidence, 19 December 2026
 
 The F03 transaction integrator owns this bounded
