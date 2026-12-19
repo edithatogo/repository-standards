@@ -6,6 +6,7 @@ Status: **in progress (local contract/verifier and workflow-wiring increments; h
 - [Execution plan](plan.md)
 - [Track metadata](metadata.json)
 - [Release supply-chain standard](../../../docs/release-supply-chain-standard.md)
+- [Typesetting release applicability and remaining acceptance](../../../docs/typesetting-acceptance.md) — native build/replay evidence does not establish a published artifact chain.
 - [Assurance scorecards](../../../docs/assurance-scorecards.md)
 - [Programme roadmap](../../frontier-roadmap-20261113.md)
 

@@ -100,6 +100,26 @@ class FakeGraphQLClient(guard.GitHubGraphQLClient):
 
 
 class AutoMergeEligibilityTests(unittest.TestCase):
+    def test_only_exact_independently_verified_clean_upgrade(self):
+        from dataclasses import replace
+
+        pr = make_pr(author={"login": "illustration", "__typename": "Bot", "id": "BOT1"},
+                     headRefName="automation/f03-maintenance/" + "b"*64,
+                     baseRefOid="c"*40, mergeStateStatus="CLEAN")
+        proof = guard.VerifiedAppOperation(REPO, 33, "BOT1", pr["id"], 42, "c"*40, "a"*40,
+                                           "b"*64, "upgrade", "a"*40, "a"*40)
+        def result(pr, proof):
+            return guard.evaluate_pull_request(pr, expected_owner=OWNER, app_operation=proof)[0]["eligible"]
+        self.assertFalse(result(pr, None))
+        self.assertTrue(result(pr, proof))
+        for key, val in [("headRefOid", "d"*40), ("baseRefOid", "d"*40), ("mergeStateStatus", "BLOCKED"),
+                         ("headRefName", "other"), ("isDraft", True), ("id", "other"),
+                         ("author", {"login": "illustration", "__typename": "Bot", "id": "BOT2"})]:
+            self.assertFalse(result({**pr, key: val}, proof))
+        for key, val in [("checked_head", "f"*40), ("reviewed_head", "f"*40),
+                         ("installation_id", 0), ("change_class", "repair")]:
+            self.assertFalse(result(pr, replace(proof, **{key: val})))
+
     def test_pending_solo_maintainer_pr_is_eligible_for_auto_merge(self) -> None:
         decision, node_id = guard.evaluate_pull_request(
             make_pr(mergeStateStatus="BLOCKED"), expected_owner=OWNER

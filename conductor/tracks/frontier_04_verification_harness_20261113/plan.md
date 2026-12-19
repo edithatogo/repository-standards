@@ -1,5 +1,36 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 17 December — typesetting component and receipt acceptance
+
+Continue central #5 within F04; use the [current readiness record](../../../docs/typesetting-acceptance.md)
+for scope, source identities, validation and remaining F05/F07 gates. The central
+package owns `scripts/audit_estate_conformance.py`,
+`scripts/verify_typesetting_receipt.py`, their focused tests, the affected registry
+entries and linked assessments. One integrator receives the two nonoverlapping
+writers; fresh independent reviewers remain read-only. Consumer replay retention
+has its own receiving boundary in the existing thesis consolidation track.
+
+- [~] Require existing executable controls for mixed document/Python components
+  and reject incomplete source inventory without changing document profiles.
+- [~] Consume the actual central-v1 Typst wrapper, bound artifact bytes and native
+  sidecars; retain partial status and all 51 unmet requirement dispositions.
+- [~] Correct stale arXiv coverage applicability, preserve historical provider
+  revisions, and reconcile current maintained receiver ownership.
+- [~] Resolve the seven maintained/superseded typesetting classifications from
+  actual receiving and release evidence without retiring repositories.
+- [~] Export and consume a schema-v1 LaTeX wrapper with its bounded native
+  sidecar, exact available artifacts, retained replay products and uncollected
+  specimen/acceptance gates. Leave full consumer requirements with UMTHESIS.
+- [ ] Pass focused adverse cases, the qualified Python 3.15.3 full policy command,
+  changed-path preflight, independent review and exact-head hosted reception.
+
+Central #5 closure requires all six governance checklist items, including actual
+consumption of both native receipt paths and exact final hosted reception.
+F04 and the consumer programme remain open for their broader acceptance gates.
+Actual settings readback is complete. Institutional/accessibility decisions,
+cross-environment replay and artifact-bound published-release assurance remain
+with their consumer owners.
+
 ## 17 December — macOS policy verification
 
 Reproduce the 21 failing modules on a clean commit with a private temporary
@@ -121,6 +152,15 @@ Refs [#19](https://github.com/edithatogo/repository-standards/issues/19), #192 a
 
 The F01 estate workflow currently repeats full policy unittest discovery on overlapping PRs. Do not delete that validation yet: branch-protection settings could not be read (403), and required-check enforcement and same-revision reuse have not been qualified. Measure exact job timings and required-check inventory; next qualify deduplication by proving the complete policy gate remains required for the same tested revision and the F01-specific schema acceptance remains independently required. Use the received advisory classifier for focused development and shadow comparisons, not to silently skip protected checks. Unknown, shared-resource, added/deleted, dependency, security, workflow or scope-ambiguous changes default to full validation. Compare selected/full outcomes on frozen negative controls, record coverage and actual savings, and require a reviewed promotion before changing mandatory acceptance.
 
+**18 December candidate:** [required contexts, matching merge ref, timings and
+negative control](../../../docs/advisory-validation-scope.md#18-december-2026--overlapping-f01-prs)
+resolve the readback gap above. Retain independent PR schema execution and
+full discovery before live collection. Review and hosted verification still
+gate promotion; no general selective acceptance.
+[CI diagnosis assessment](../../../docs/language-maintenance-assurance.md#ci-failure-diagnosis-keep-the-existing-recovery-path):
+retain native recovery and compare any future diagnosis-only pilot against
+existing failure intake. No agent installation, scheduler or write access.
+
 ## 4 December — actual native recovery boundary
 
 See [F03 A02 native recovery](../frontier_03_managed_remediation_20261113/native-ci-recovery-20261204.md), #19/#192. #285 received; retain all mandatory gates. Restart a reviewed central startup failure only when independent provider metadata confirms no jobs were created. Actual failed tests and transaction/cleanup failures are not retried. One native request and fresh readback; distinguish a retry request, observed attempt and verified durable repair. No full-suite deduplication claimed.
@@ -180,3 +220,13 @@ Refs #19/#63/#69 and rcagent #125. PR #401 received at 50b76eca49a459139e2c2e2c9
 ## 10 December AEST — paired performance policy and cross-language propagation
 
 Refs #19/#63/#69 and consumer Voiage #1028/#1450/#1451, rcagent #125/#260/#261, MCHS #428/#435/#436. Add the small advisory paired latency evaluator with nine locally passing synthetic tests (Python 3.13.5); no mandatory workflow, gate or dependency change. Source-bound independent matched-runner cohort and external receipt/provenance verification remain required. Record observed mutation-guidance parity (20/20 identities), distinct Mutmut/Gremlins fault-class inventories and the native ED Julia relations. Voiage checks passed but GitHub reports blocked; rcagent dedicated offline-security still queued; MCHS parent conflict resolved with separate pending security patch. Reconcile using [the updated assurance standard](../../../docs/language-maintenance-assurance.md). Do not mark protected integration or estate-wide qualification complete.
+
+## 19 December — comprehensive performance engineering
+
+The [performance engineering work package](performance-engineering-20261219.md)
+extends the existing profiling, research evidence and advisory paired-budget
+components through actual consumer inheritance and sustained maturity. The
+[shared standard](../../../docs/performance-engineering-standard.md) defines
+measurement, correctness, resource and provenance boundaries. PE01-PE09 remain
+open; this planning increment supplies no benchmark execution, numerical
+acceptance, consumer rollout or frontier certification.

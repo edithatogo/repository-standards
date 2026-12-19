@@ -1,0 +1,131 @@
+{
+  "observed_on": "2026-12-18",
+  "app_id": 15368,
+  "repositories": [
+    {
+      "repository": "edithatogo/repository-standards",
+      "ruleset_id": 29688322,
+      "existing_protection": {
+        "require_code_owner_review": false,
+        "require_linear_history": true,
+        "required_human_approvals": 0,
+        "required_status_checks": [
+          "policy-gate",
+          "Analyze (actions)",
+          "Analyze (python)"
+        ]
+      },
+      "pull_requests": [
+        {
+          "number": 563,
+          "head_sha": "7e4460a2607d6970f9bb2bd582297efe6a2f0adb",
+          "completed": {
+            "skipped": [
+              "Analyze (javascript-typescript)",
+              "Analyze (rust)",
+              "maintenance-inventory",
+              "publish-aggregate",
+              "python / dependency-audit",
+              "reconcile-estate"
+            ],
+            "success": [
+              "Analyze (actions)",
+              "Analyze (python)",
+              "Detect CodeQL scope",
+              "Shell script warnings",
+              "community-standards",
+              "conductor",
+              "policy-coverage",
+              "policy-gate",
+              "privacy-and-secrets",
+              "python / quality",
+              "skill-updates",
+              "validate-policy"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "repository": "edithatogo/unimelb-thesis-template-typst",
+      "ruleset_id": 27266891,
+      "existing_protection": {
+        "required_status_checks": [
+          "compile (draft) / build",
+          "compile (print) / build",
+          "Workflow lint",
+          "privacy-and-secrets",
+          "Verify template and properties",
+          "compile (default) / build",
+          "compile (screen) / build",
+          "Python validation coverage",
+          "LaTeX engine and preserved capabilities",
+          "Quarto LuaLaTeX books",
+          "Quarto Typst and HTML books",
+          "CodeQL CI (actions)",
+          "CodeQL CI (python)"
+        ]
+      },
+      "pull_requests": [
+        {
+          "number": 50,
+          "head_sha": "c91a2db30442dd2d8dfcfdaffd6b0453cfe6ab09",
+          "completed": {
+            "success": [
+              "Analyze (actions)",
+              "Analyze (python)",
+              "CodeQL CI (actions)",
+              "CodeQL CI (python)",
+              "Dependency review",
+              "LaTeX engine and preserved capabilities",
+              "Python validation coverage",
+              "Quarto LuaLaTeX books",
+              "Quarto Typst and HTML books",
+              "Verify template and properties",
+              "Workflow lint",
+              "compile (default) / build",
+              "compile (draft) / build",
+              "compile (print) / build",
+              "compile (screen) / build",
+              "coverage-upload",
+              "privacy-and-secrets"
+            ],
+            "skipped": [
+              "Extended property corpus"
+            ]
+          }
+        },
+        {
+          "number": 45,
+          "head_sha": "303df9f166c947702b16cb7bdc889c5e8025a540",
+          "completed": {
+            "skipped": [
+              "Extended property corpus",
+              "coverage-upload"
+            ],
+            "success": [
+              "Analyze (actions)",
+              "Analyze (python)",
+              "CodeQL CI (actions)",
+              "CodeQL CI (python)",
+              "Dependency review",
+              "LaTeX engine and preserved capabilities",
+              "Quarto LuaLaTeX books",
+              "Quarto Typst and HTML books",
+              "Workflow lint",
+              "compile (default) / build",
+              "compile (draft) / build",
+              "compile (print) / build",
+              "compile (screen) / build",
+              "privacy-and-secrets"
+            ],
+            "failure": [
+              "Python validation coverage",
+              "Verify template and properties"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -23,11 +23,9 @@ requirement. A green fixture test does not establish actual model execution,
 writer operation or estate deployment. Current readiness is recorded in
 [IL06](../conductor/tracks/frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md#il06-unattended-activation).
 
-This increment supports public repositories for observation and implementation
-adapters. Native closure is restricted to repository-standards because the
-existing completion oracle binds this repository's numeric identity, workflow
-IDs and job names. Consumer rollout needs each repository's own receiving
-contract and runtime qualification.
+The original native oracle and acceptance manifest remain restricted to
+repository-standards. The separate hosted path below accepts only a reviewed
+public consumer contract. No consumer is commissioned by these source changes.
 
 The existing estate workflow retains its read-only `issue_observe` dispatch
 mode and adds `issue_execute` for the enrolled persistent coordinator. Scheduled
@@ -272,6 +270,33 @@ not establish receiving or operational acceptance. The current source closure
 oracle verifies declared regular `100644` files; executable or deleted declared
 paths retain their own unsupported-evidence holds.
 
+## Hosted public consumers (commissioning required)
+
+The existing estate schedule can call three separate GitHub-hosted jobs.
+An empty rollout, absent commissioning proof or missing private journal
+grants no authority. Do not configure the same repository in a persistent
+runner. See [cumulative maintenance](cumulative-maintenance.md).
+
+* The agent requires a received declaration and target policy, an exact
+  source-only checklist and audited Conductor package, unit, paths and checks.
+  The journal charges each implementation attempt before execution. An
+  incomplete result stays charged. The original job exports only validated
+  Git data and proof, not a checkout or a relocated cycle ledger.
+* The F03 writer reconstructs the reviewed commit and opens a protected
+  repair PR referencing the issue without closing it. The verifier finds it
+  by fenced writer receipt. It checks the numeric target, workflow IDs and
+  blobs, branch, reviewed files, PR and receiving jobs and run attempts.
+* After integration, the verifier binds this proof. The writer can then
+  propose only a separate, create-only declaration at
+  `.github/maintenance-acceptance/<numeric issue ID>.json`. Both PRs must
+  integrate and pass their own checks. The declaration must match the exact
+  whole-issue proof at the current tip; stale, partial or operational work
+  cannot close. Neither model recommendations nor PR inputs are evidence.
+* The issues-only job records intent, repeats verification, then requests
+  `closed` with reason `completed` once. GitHub has no conditional issue PATCH.
+  Re-read the issue and both source proofs. Unknown outcomes require read-only
+  reconciliation; never retry the mutation or release a claim without proof.
+
 ## Persistent unattended coordinator
 
 `scripts/issue_lifecycle_coordinator.py` resumes one prepared native issue from
@@ -415,7 +440,6 @@ GitHub references:
 
 ```sh
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
-PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
 ```
 
 The lifecycle tests exercise real Git clones and subprocesses, native-shaped

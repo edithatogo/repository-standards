@@ -104,7 +104,7 @@ preflight and proposed operational control flow.
 The new static contract tests exercise the actual workflow YAML,
 first-attempt gate, immutable action/source pins, credential boundary,
 fixed test invocation and Bash syntax. Run the central repository's
-documented full policy suite on Python 3.15.2 and resolve relevant
+documented full policy suite on Python 3.15.3 and resolve relevant
 security/quality findings before merge. A subsequent explicit manual
 dispatch is needed to qualify actual hosted replay; neither PR checks
 nor a source merge prove it. Live portability remains held. No upstream

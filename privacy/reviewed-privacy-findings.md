@@ -190,3 +190,12 @@ required before adoption; PelicanBench's immutable repin and actual receiving
 scan are separate gates. The two original advisories remain outside this review.
 This review does not admit the candidate artwork into the accepted source ledger,
 establish model provenance or scientific validity, or close the estate rollout.
+
+## SearchRight synthetic YAML parser benchmark — 17 December 2026
+
+Thirty-one exact phone-pattern spans are complete decimal value scalars in one
+synthetic YAML parser benchmark. The [source-role review](searchright-reviewed-findings.md)
+links the immutable fixture and benchmark definition. Its zero-input generator
+reproduces all 500 records and the exact source Git blob. All 225 prior records
+remain unchanged. The whole-blob and span bindings, repository profile,
+sensitive/staged rejection and 256 KiB bound remain in force.

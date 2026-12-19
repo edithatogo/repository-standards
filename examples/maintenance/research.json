@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "standards_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "capabilities": [
+    "community",
+    "renovate",
+    "docs-ci",
+    "python-test",
+    "typst-build"
+  ],
+  "parameters": {
+    "typst-build": {
+      "root": "paper/main.typ"
+    }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Maintenance capability catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mandatory": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{1,40}$"
+      },
+      "maxItems": 32
+    },
+    "profiles": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9-]{1,40}$": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,40}$"
+          },
+          "maxItems": 32
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "renovate_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "modules": {
+      "type": "object",
+      "patternProperties": {
+        "^[a-z][a-z0-9-]{1,40}$": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "const": 1
+            },
+            "inputs": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "root": {
+                  "enum": [
+                    "typ",
+                    "tex"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "dependencies": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,40}$"
+              },
+              "maxItems": 32
+            },
+            "conflicts": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,40}$"
+              },
+              "maxItems": 32
+            },
+            "events": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "pull_request",
+                  "merge_group",
+                  "push",
+                  "workflow_dispatch"
+                ]
+              }
+            },
+            "permissions": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "contents": {
+                  "const": "read"
+                },
+                "actions": {
+                  "const": "read"
+                },
+                "pull-requests": {
+                  "const": "read"
+                },
+                "id-token": {
+                  "const": "write"
+                },
+                "issues": {
+                  "enum": [
+                    "read",
+                    "write"
+                  ]
+                }
+              },
+              "required": []
+            },
+            "strategy": {
+              "enum": [
+                "central",
+                "legacy",
+                "managed_caller",
+                "preset_reference"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9 /-]{1,60}$"
+            }
+          },
+          "required": [
+            "version",
+            "inputs",
+            "dependencies",
+            "conflicts",
+            "events",
+            "permissions",
+            "strategy",
+            "evidence"
+          ]
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "mandatory",
+    "profiles",
+    "renovate_revision",
+    "modules"
+  ]
+}

@@ -6,6 +6,39 @@ produces a reviewed local candidate for the existing PR lane. The
 [delivery track](../conductor/tracks/conductor_cycle_20261216/index.md) records
 source, hosted reception and actual model/consumer qualification separately.
 
+## Hosted issue adapter (not commissioned)
+
+The central estate workflow's isolated agent job is separate from publication
+and closure. Its `f03-hosted` command is a selector, not a binary or fallback
+to Codex. It requires a bound issue, at most one repair and 3,000 seconds.
+`scripts/conductor_hosted.py` runs a new pinned offline Linux container for
+each implement, check and review invocation. Three distinct reviewed images
+must already be present. No repository code or command runs on the host.
+The CPU and review images' fixed `/opt/f03/worker` entry point reads bounded
+JSON on stdin and returns one native result plus exact regular-file text
+replacements (none for review). The check image consumes files and the
+reviewed argv, signalling the native outcome by exit code. No worker receives
+a token, host mount, Git database or state path. Unsupported sources hold.
+
+Run `python scripts/maintenance_benchmark.py` for synthetic coding-role
+preflight and the deterministic comparator. Missing rights, locks, artifact,
+resource, independently verified containment or benchmark evidence holds
+inference. Fixture workers test the controller, not the model. Promotion
+requires an independent review of paired repairs and refusals; no candidate,
+including a shadow reviewer, is admitted by a registry entry or this command.
+
+The estate workflow's manual `maintenance_benchmark` mode is a separate
+read-only job. With the shipped null `benchmark_sha256` it reports holds
+and stops before pulling an image. A reviewed, expiring public synthetic
+qualification packet (`F03_BENCHMARK`, canonical SHA-256 pinned in central
+rollout policy) must independently permit staging and inference. It binds
+the expected role, artifact and receipt hashes, resource measurements and
+the exact public GHCR image. See the [simulated packet](../tests/test_maintenance_benchmark.py).
+Each fresh sandbox gets only `role: benchmark` and one `input` (path, text,
+task); it returns JSON with one `replacement` (text or null for refusal).
+Neither prompts nor model responses are uploaded. Only an independently
+reviewed score for that same coding image and packet can enter a commission.
+
 ## Scope and execution
 
 Use phase execution by default, with related phases and repairs on the same

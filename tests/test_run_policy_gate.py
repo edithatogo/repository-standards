@@ -74,6 +74,11 @@ class PolicyGateRunnerTests(unittest.TestCase):
                 rc = exc.code if isinstance(exc.code, int) else 2
         return rc, out.getvalue(), err.getvalue()
 
+    def test_full_gate_discovers_estate_schema_acceptance(self):
+        self.assertIn("test_evidence_schema_acceptance.py", gate.discover_test_modules(ROOT / "tests"))
+        for name in ("estate-evidence", "estate-evidence-public"):
+            self.assertIn(f"schemas/{name}.schema.json", gate.AUTHORITATIVE_JSON_FILES)
+
     def test_static_checks_pass_on_real_repository(self):
         results = gate.run_static_checks(ROOT, python_executable=sys.executable)
         expected_names = [f"json:{rel}" for rel in gate.AUTHORITATIVE_JSON_FILES] + [

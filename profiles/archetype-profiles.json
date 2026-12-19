@@ -76,6 +76,17 @@
       "mandatory_human_approvals": 0
     }
   },
+  "required_check_contexts": {
+    "edithatogo/repository-standards": {
+      "configuration-validation": "policy-gate",
+      "privacy-secrets": "privacy-and-secrets"
+    },
+    "edithatogo/unimelb-thesis-template-typst": {
+      "typst-ci": "Verify template and properties",
+      "privacy-secrets": "privacy-and-secrets",
+      "dependency-review": "Dependency review"
+    }
+  },
   "supply_chain_profiles": {
     "none": [],
     "baseline": [

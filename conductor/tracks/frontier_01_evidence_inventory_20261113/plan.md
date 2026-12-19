@@ -14,7 +14,7 @@ For every numbered increment: define fixtures and negative controls, demonstrate
 ## Owned paths (reconciled implementation)
 - `scripts/estate_evidence.py`, `scripts/estate_lifecycle_lineage.py` and `scripts/publish_estate_evidence.py`
 - `schemas/estate-evidence*.json`
-- `tests/test_estate_evidence*.py`, `tests/test_estate_lifecycle_lineage.py` and `tests/evidence_schema_acceptance.py`
+- `tests/test_estate_evidence*.py`, `tests/test_estate_lifecycle_lineage.py` and `tests/test_evidence_schema_acceptance.py`
 - `tooling/estate-evidence-requirements.txt`
 - `.github/workflows/estate-conformance.yml`
 - `docs/estate-evidence-standard.md`
@@ -232,10 +232,239 @@ retained. No unpublished provider handoff is inferred from narrative receipts.
 - [x] Qualify the paper template's recorded receiving main from its six successful
   native/coverage jobs, real Python report, merged OIDC upload and exact-SHA
   provider status; retain the 19-scope historical cohort and add this one to 20.
-- [ ] Validate and independently review the reconciled source; require fresh
-  protected checks for the exact published revision before the normal merge.
-- [ ] Collect the first actual receiving-main report and provider-issued status;
-  retain any unavailable PR comparison as pending until observed separately.
+- [x] Validate and independently review the reconciled source; fresh protected
+  checks passed for head `242ad315a507857502d84b198e61d27af94c01a8` before
+  the ordinary protected squash merge of #558.
+- [x] Collect the actual receiving-main report and provider-issued status for
+  `61cf882e19787507a5350e15228b15fe96f42808`; retain the unavailable initial
+  PR comparison as pending until observed separately.
 
 The absent initial comparison is an integration dependency. Applicable native
 and protected source checks still govern reception; issue #3 and F01 remain open.
+
+## 18 December 2026 — verified receiving evidence reconciliation
+
+The existing issue #3 integrator owns this evidence work package after the
+producer/consumer receiving boundary. The source producer is already received;
+this continuation updates recorded public qualifications, one existing private
+Codecov applicability classification and derived views. All other provider and
+private registry fields are preserved.
+
+- [x] Bind 7 receiving-main receipts to actual native runs, source/artifact
+  checks and processed reports with provider-issued exact-commit results.
+- [x] Preserve the dated nineteen-scope cohort; record 26 qualified public
+  default-branch scopes and 131 executable repositories without accepted
+  recorded default-branch evidence. Preserve each measured language/scope limit.
+- [x] Record observed branch cleanup per receiving receipt for the merged source
+  increments. The read-only qualification adds no new cleanup claim; preserve
+  historical PR comparison gaps separately from receiving-main qualification.
+- [x] Resolve the earlier private applicability unknown using positive source
+  evidence of design/configuration only at the unchanged snapshot; record 36 N/A
+  and zero unknown without inferring deployment or publishing private source.
+- [x] Independently review and validate this receiving-evidence reconciliation;
+  #563 was normally received at `1fea75cea56f0a71a789c62422e32418aff5bcdb`.
+  Its supported receiving suite passed 3,338 tests in 263 modules with 70 skips
+  and no failures, errors, crashes or timeouts. This is dated prior-tree evidence.
+- [ ] Complete remaining eligible-estate native/provider qualification, private
+  execution/enrollment controls and future source-applicability reassessment.
+
+The [public receiving record](codecov-public-receiving-20261218.json) is the
+source for these counts. No later-head, broader-language or F01 completion claim
+is made.
+
+## 18 December 2026 — Historical prepared Searchright-only evidence increment
+
+The existing issue #3 integrator owns these seven evidence paths from central
+main `1fea75cea56f0a71a789c62422e32418aff5bcdb`. PR #555 separately owns
+typesetting registry rows/fields; preserve their current-base bytes and refresh
+main/path ownership before publication. No private classification, other
+provider state or earlier receipt is replaced.
+
+- [x] Independently verify Searchright main `283113b5` after already-merged #852:
+  actual native capture, 80 source-bound reported Rust files, retained artifact,
+  one processed OIDC upload and genuine exact-commit `codecov/patch` success.
+- [x] Preserve native LF/LH (28,617/32,434) and provider DA (27,803/31,023)
+  semantics, the unchanged 61% admission floor, separate 83% patch and open
+  greater-than-90% maturity targets. Retain and withdraw the invalid strict
+  equality hypothesis after the pinned compiler fixture and supplier review.
+- [x] Retain the absent pre-upload digest, legacy discovery/file-fix/plugin
+  behavior, 52 exact public collateral sections, six unreported tracked source
+  files and the separate OmicsDI live-qualification failure. No new consumer
+  source publication, hosted run, consumer merge, scientific or external-provider
+  acceptance is claimed.
+- [x] Preserve the nineteen-scope baseline and seven earlier receiving receipts;
+  add one verified public scope to 27, leaving 130 executable scopes (64 public
+  and 66 private). Keep all 36 N/A and zero-unknown classifications unchanged.
+- [x] Complete Python 3.15.3 changed-path preflight for all seven candidate paths:
+  17 pin/integrity, four Conductor and four compile/diff checks passed.
+- [ ] Complete independent exact-tree review of this data-only increment;
+  no prior source pass qualifies these new bytes.
+- [ ] Wait for actual RCagent receiving evidence before any coherent combined
+  publication; pending consumer work does not add an accepted count.
+- [ ] Observe the supported hosted full native suite and protected checks before
+  ordinary reception, then collect this central receiving evidence separately.
+- [ ] Complete the remaining eligible estate and separately owned F01
+  attestation, lifecycle, private execution and enrollment requirements.
+
+The [current receiving record](codecov-public-receiving-20261218.json) and
+[readiness view](codecov-rollout-readiness.md) preserve the source/measurement
+limits. Issue #3 and F01 remain in progress.
+
+## 18 December 2026 — Historical prepared 29-scope receiving follow-up
+
+The existing issue #3 integrator owns the same seven evidence paths from central
+main `33255dc1b4838c110271d2a2def59fd198e0b8e7`. Its four new commits do not
+overlap these paths. PR #555 still owns distinct registry fields; PR #569 owns
+unrelated offline-review records. Preserve both owners and all private bytes.
+The unpublished Searchright-only tree `6b9e52b8` and its exact payload/review
+remain a dated preparation checkpoint, not a separate publication.
+
+- [x] Preserve the seven earlier receiving receipts and Searchright's reviewed
+  current receipt byte-for-byte, including all failed hypotheses and limits.
+- [x] Bind Digital Equity receiving main `3989e7e0` after #47 to 254 native Rust
+  tests, the exact single report/source/artifact and processed OIDC/issuer result.
+  Retain 38 files, 28,227 unique DA lines, 9,062 hits, in-source tests, distinct
+  native LF/LH and unreported module declarations; no branch claim is added.
+- [x] Bind RAC receiving main `8dba1c39` after #197 to 331 native tests, four
+  independent native matrix lanes, 18 exact package files and the sole processed
+  XML/issuer result. Retain 861 full, 67 partial and 115 missed lines, separate
+  native branch edges/provider positions and historical PR-status absence.
+- [x] Verify both independent receiving reviews; derive 29 accepted recorded
+  public scopes and 128 remaining executable scopes (62 public, 66 private).
+  Preserve all 184 registry identities/order and all 36 N/A classifications.
+- [x] Pass Python 3.15.3 changed-path preflight on all seven combined paths:
+  17 pin/integrity, four Conductor and four compile/diff checks.
+- [ ] Independently review the exact combined source. Historical source successes
+  do not qualify new bytes.
+- [ ] Await any additional actual RCagent/MARS receiving proof before coherent
+  publication; unfinished consumer source and jobs do not add accepted counts.
+- [ ] Observe the supported hosted full suite/protected checks and ordinary
+  receiving-main evidence for this central increment before acceptance.
+- [ ] Complete the remaining estate and separately owned F01 attestation,
+  lifecycle, private execution and enrollment requirements.
+
+Issue #3 and F01 remain in progress. These records qualify only the stated
+revision/language/source measurements, not whole projects or scientific fitness.
+
+## 18 December 2026 — Historical PR572 preparation
+
+The existing issue #3 integrator owns the same seven source paths from actual
+central main `b1fbd86cbc62b0181ce3f5edd4b79a47009d1660`. PR #555 is now
+received. A normal conflict-free merge preserves all thirteen other incoming
+paths, its seven rows of non-Codecov registry fields and every reviewed
+Codecov object. Open PR #571 owns two disjoint offline-security paths. The
+earlier 27-, 29- and reviewed 32-scope local packets remain immutable, unpublished
+preparation; they are not additional accepted scopes.
+
+- [x] Preserve all ten earlier public receiving objects byte-for-byte; append
+  independently reviewed RCagent and MARS receipts with their exact native,
+  source/artifact/OIDC/provider/issuer bindings and historical limitations.
+- [x] Retain RCagent's 150 configured modules versus 147 nonempty provider files,
+  full/partial counts, four-database union and branch-edge/position distinction.
+  Its queued Offline AI scan is unexecuted and keeps all-repository checks open.
+- [x] Retain MARS's 27-file line-only scope, exact 2,625/2,898 fraction, unchanged
+  three-OS 90% gate, all successful receiving checks, prior PR status absence,
+  unchanged Welcome startup failure and local AF_UNIX failure.
+- [x] Accept one existing private scope from retained native/source/report/OIDC
+  and genuine provider evidence, independently reviewed and owner-accepted.
+  Publish only aggregate counts, opaque receipt/review digests and coarse
+  Codecov state in its already-listed row; no private source/revision/run details.
+- [x] Derive 31 public plus one private accepted scope: 32 total, with 125
+  executable scopes remaining (60 public and 65 private). Preserve all 184
+  registry identities/order, all 36 N/A classifications and zero unknowns.
+- [x] Keep RCagent's account-table/API activation discrepancy and provider
+  `main` versus Git `master` default mismatch separate from exact-master coverage.
+  API activation is true; no cause or deactivated toggle is inferred or changed.
+- [x] Pass Python 3.15.3 changed-path preflight: 17 pin/integrity, four
+  Conductor and four compile/diff checks; recheck all seven final recorded paths.
+- [ ] Complete independent exact-tree seven-path source/privacy review.
+- [ ] Observe the actual supported hosted full native suite and required checks
+  before ordinary merge, then record the central receiving-main qualification.
+- [ ] Complete the remaining eligible-estate provider, source/data, private
+  execution/enrollment and separately owned F01 attestation/lifecycle conditions.
+
+No new private execution, billing or permission change occurred. The existing
+local socket-denial failures are retained; no unsupported duplicate local full
+suite is counted as successful. Issue #3 and F01 remain in progress.
+
+## 18 December 2026 — RIOPA, Atlas and same-scope receiving evidence
+
+The existing issue #3 integrator owns only the same seven evidence paths on
+`fix/codecov-receiving-cohort-20261218-r2`, from main
+`49d8a47ce68ba703d32e8e31fb812985a84432d2`. Preserve the received #572 evidence,
+#574 instructions/validation changes, #573 source, all other registry/provider
+fields and both disjoint open writers (#575 and #576). The previous PR572
+preparation markers above remain historical; its subsequent source and receiving
+acceptance do not qualify this new candidate.
+
+This replaces the source candidate in [PR #577](https://github.com/edithatogo/repository-standards/pull/577),
+whose original head, reviewed tree and failed privacy commit-range check remain
+preserved. Two RCagent follow-up field labels described a rehashed public
+provider-response digest ambiguously. Rename those keys without changing their
+values or any scanner, rule, allowlist, receipt, classification or accepted count.
+The earlier source and hosted results do not qualify the replacement bytes.
+
+- [x] Verify RIOPA's canonical receiving and independent acceptance receipt
+  hashes; append its exact native/Git/artifact/provider scope once.
+- [x] Retain RIOPA's 2,059 Python tests, six Rust tests, seven-case Node parity,
+  62 measured files, 11,016 states and permitted public tokenless authentication.
+  The native 90.70% combined floor passes; provider 86.75% full-line coverage
+  leaves the unchanged 90% project target unresolved. Genuine patch success
+  does not imply a project-status pass, release or parent-track completion.
+- [x] Verify Atlas's canonical receiving and independent root acceptance, all
+  47 configured files and 3,354 full/partial/missed states. Retain 624 native
+  tests, unchanged 95% floor, 97.80% native combined and 97.34% provider full-line
+  measures, exact isolated OIDC report, historical PR gap and replay limits.
+- [x] Add central #572 and RCagent #287 as zero-count receiving follow-ups,
+  preserving original primary scopes, PR gaps and negative observations.
+  Keep RCagent's native XML representation limit, queued Offline AI scan and
+  provider-default/UI mismatch explicit; no settings are changed.
+- [x] Derive 33 public plus one private accepted scope: 34 total, with 123
+  executable scopes remaining (58 public and 65 private). Preserve every
+  private row and opaque evidence digest without adding private source details.
+- [x] Pass the replacement seven-path Python 3.15.3 preflight: 17 pin/integrity,
+  four Conductor and four compile/diff checks; recheck the final status-recorded
+  bytes. Preserve PR577's initial unavailable
+  Conductor submodule failure and its prescribed, unchanged-pin initialization
+  as predecessor evidence; no earlier preflight qualifies this replacement.
+- [ ] Obtain independent exact-source privacy, preservation and count review.
+- [ ] Observe actual supported hosted full-suite and required-check success on
+  the final candidate before ordinary merge, then qualify receiving main.
+- [ ] Resolve the remaining estate, private execution/enrollment and separately
+  owned F01 attestation, lifecycle, conformance and operational conditions.
+
+This data-only package changes no workflow, validation rule, source measurement,
+permission or threshold. No earlier successful suite is reused as a pass for
+these new bytes. Issue #3 and F01 remain in progress.
+
+## 18 December 2026 — Final Closer and central578 receiving follow-up
+
+The same root integrator owns only the existing seven evidence paths on
+`fix/codecov-closer-receiving-20261218`, based on accepted central main
+`9c04cbb81428f90d49acc4c71df48fd2ac7a46f4`. The complete PR578 preparation above,
+the failed PR577 checkpoint and every older receiving object remain historical.
+Open PR575 and PR576 retain disjoint writers and paths.
+
+- [x] Verify the accepted central578 canonical/root review and prepare its
+  zero-count follow-up: 3,426 tests/270 modules/79 skips, 173 exact source files,
+  34,518 provider states, one retained OIDC XML and genuine patch success.
+- [x] Verify Closer's frozen canonical and explicit root acceptance, all 54
+  evidence references and the recorded 43-module/1,954-state Python scope.
+  Append it once, retaining its existing omission, two zero-executable modules,
+  actual tokenless route, PR-status gap and local missing-data handover stop.
+- [x] Derive 34 public plus one private accepted scope: 35 total, with 122
+  executable scopes remaining (57 public and 65 private). Preserve all 184
+  registry identities, 70 private rows, 14 older primary objects and their limits.
+- [x] Pass Python 3.15.3 changed-path preflight: 17 pin/integrity, four
+  Conductor and four compile/diff checks. The unchanged native Gitleaks 8.30.1
+  staged wrapper reported zero findings and no historical exemptions. Recheck
+  final status-recorded bytes before handoff; these checks do not substitute
+  for fresh supported hosted validation.
+- [ ] Complete independent preservation/privacy/source review and normal
+  commit hooks, then actual protected source and receiving qualification.
+
+This is the final source reconciliation boundary for the increment. Its own
+future receiving result belongs only in owner receipts and issue status, without
+another source-only follow-up. No consumer tests, workflow changes, permissions,
+thresholds or private source publication are part of this data-only update.
+Issue #3 and F01 remain in progress.

@@ -1,5 +1,6 @@
 """Persistent advisory reservations; never an operation executor or writer grant."""
 
+from functools import wraps
 import json
 import os
 import sqlite3
@@ -13,12 +14,81 @@ from merge_conflict_controller import ControllerError, digest, operation_key
 from remediation_plan_contract import MAX_PATHS, PlanError, inspect_plan, path_inventory, sha, timestamp
 
 
+class HostedLedger:
+    """Explicit backend selection. A path never falls through to a hosted store."""
+
+    def issue(self, operation, arguments):
+        raise NotImplementedError
+
+    def delivery(self, arguments):
+        raise NotImplementedError
+
+
+def _hosted_only(repository_id):
+    from maintenance_capabilities import load
+    # Pausing dispatch must not transfer existing claims back to local clients.
+    targets = load("profiles/maintenance-rollout.json")["targets"]
+    return any(t["repository_id"] == repository_id for t in targets)
+
+
+def _route_issue(operation):
+    @wraps(operation)
+    def route(database, **arguments):
+        if isinstance(database, HostedLedger):
+            return database.issue(operation.__name__, arguments)
+        if operation.__name__ != "get_issue" and _hosted_only(arguments.get("repository_id")):
+            return _issue_report(reason="hosted_ownership")
+        return operation(database, **arguments)
+    return route
+
+
+DELIVERY_STATES = {"claimed": {"intent"}, "intent": {"branch"}, "branch": {"pr_intent"},
+                   "pr_intent": {"published"}, "published": {"merge_intent", "retired"},
+                   "merge_intent": {"retired"}}
+
+
+def delivery_transition(database, **arguments):
+    """Persist an F03 reservation/intent. Only a fresh CAS may perform a side effect."""
+    if not isinstance(database, HostedLedger):
+        raise PlanError("hosted_ledger_required")
+    return database.delivery(arguments)
+
+
+def reduce_delivery(current, *, repository_id, operation_key, claimant, fence, expected_version,
+                    state, evidence_digest, publication=None):
+    if (not _positive(repository_id) or not _digest(operation_key) or not _digest(evidence_digest)
+            or claimant != "f03-hosted" or not _positive(fence) or type(expected_version) is not int):
+        raise PlanError("invalid_delivery_claim")
+    identity = dict(repository_id=repository_id, operation_key=operation_key, claimant=claimant, fence=fence)
+    if not current:
+        if expected_version != 0 or state != "claimed":
+            raise PlanError("claim_required")
+    elif (any(current[k] != v for k, v in identity.items()) or current["version"] != expected_version
+          or state not in DELIVERY_STATES.get(current["state"], ())):
+        raise PlanError("stale_delivery_claim")
+    if state == "published":
+        if (not isinstance(publication, dict) or set(publication) != {
+                "operation_key", "repository_id", "head", "tree", "number", "installation_id", "author_id"}
+                or publication["repository_id"] != repository_id or publication["operation_key"] != operation_key
+                or not all(_positive(publication[f]) for f in ("number", "installation_id", "author_id"))
+                or not sha(publication["head"]) or not sha(publication["tree"]) or digest(publication) != evidence_digest):
+            raise PlanError("invalid_publication")
+    elif publication is not None:
+        raise PlanError("unexpected_publication")
+    elif state == "merge_intent":
+        publication = current["publication"]
+    return {**identity, "version": expected_version + 1, "state": state,
+            "evidence_digest": evidence_digest, "publication": publication}
+
+
 # ponytail: one local SQLite database and a short write transaction; no distributed lease.
 # Trusted caller owns the private database path and independently binds the numeric
 # repository ID to the validated repository identity. No automatic expiry/release.
 def record_plan(database, plan, *, repository_id, **context):
     if type(repository_id) is not int or not 0 < repository_id < 2**63:
         raise PlanError('invalid_repository_id')
+    if _hosted_only(repository_id):
+        raise PlanError("hosted_ownership")
     checked = inspect_plan(plan, **context, seen_keys=set())
     additions = {row['path']: row['blob'] for row in plan['additions']}
     try:
@@ -191,6 +261,8 @@ def reserve_recovery(database, *, snapshot, fresh, policy_digest, evidence_diges
         if not _digest(evidence_digest):
             raise PlanError('invalid_recovery_evidence')
         repo = snapshot['repository_id']
+        if _hosted_only(repo):
+            raise PlanError("hosted_ownership")
         with closing(sqlite3.connect(database, timeout=1)) as db, db:
             db.execute('BEGIN IMMEDIATE')
             db.execute('''CREATE TABLE IF NOT EXISTS reservations (
@@ -224,6 +296,8 @@ def reserve_recovery(database, *, snapshot, fresh, policy_digest, evidence_diges
 
 
 def _find_claim(db, repo, key, claimant, fence, clock):
+    if _hosted_only(repo):
+        raise PlanError("hosted_ownership")
     if not _positive(fence):
         raise PlanError('invalid_fence')
     rows = _recovery_rows(db, repo)
@@ -628,6 +702,7 @@ def _issue_other_lane(db, repository_id):
         raise PlanError('recovery_reservation_active')
 
 
+@_route_issue
 def reserve_issue(database, *, repository_id, issue_id, issue_number, issue_digest,
                   source_sha, policy_digest, claimant, work_item, now, max_attempts=2):
     """Reserve immutable issue work; never expire, steal or replenish attempts.
@@ -693,6 +768,7 @@ def reserve_issue(database, *, repository_id, issue_id, issue_number, issue_dige
         return _issue_report()
 
 
+@_route_issue
 def get_issue(database, *, repository_id, issue_id):
     """Read the latest local issue claim without creating a database or tables."""
     try:
@@ -725,6 +801,7 @@ def _issue_current(db, repository_id, issue_id, claimant, fence, expected_versio
     return record
 
 
+@_route_issue
 def transition_issue(database, *, repository_id, issue_id, claimant, fence, expected_version,
                      expected_state, new_state, receipt, now, charge_attempt=False):
     """CAS one local state transition; only a new transition can claim dispatch.
@@ -775,6 +852,7 @@ def _issue_reason(value):
     return type(value) is str and 0 < len(value) <= 500 and value.isprintable() and bool(value.strip())
 
 
+@_route_issue
 def retire_issue(database, *, repository_id, issue_id, claimant, fence, expected_version,
                  reason, now, receipt=None):
     """Explicitly release completed or held local ownership, never in-flight work.

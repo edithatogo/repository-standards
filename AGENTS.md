@@ -61,10 +61,10 @@ Install the hash-verified policy tooling using the Python 3.15.3 commands in
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 ```
 
-For evidence schema changes also run:
+Full discovery includes schema acceptance. To run just that module:
 
 ```sh
-PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
+PYTHONPATH=scripts:tests .venv/bin/python tests/test_evidence_schema_acceptance.py -v
 ```
 
 For a fast deterministic pre-push preflight across changed paths (isolated

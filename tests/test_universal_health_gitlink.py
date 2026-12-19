@@ -35,10 +35,10 @@ class GitlinkScopeTests(unittest.TestCase):
             def git(*args):
                 subprocess.run(['git', '-C', str(repo), *args], check=True)
 
-            def run(allowed=''):
+            def run(allowed='', alias=''):
                 calls.unlink(missing_ok=True)
                 env = {**os.environ, 'PATH': str(tools) + os.pathsep + os.environ['PATH'],
-                       'CALLS': str(calls), 'HEALTH_REVIEWED_GITLINK': allowed}
+                       'CALLS': str(calls), 'HEALTH_REVIEWED_GITLINK_ALIAS': alias, 'HEALTH_REVIEWED_GITLINK': allowed}
                 return subprocess.run(['bash', str(CHECK)], cwd=repo, env=env,
                                       text=True, capture_output=True)
 
@@ -57,6 +57,20 @@ class GitlinkScopeTests(unittest.TestCase):
             self.assertIn(f'{path}@{pin} (not scanned)', result.stdout)
             self.assertIn('./README.md', calls.read_text())
             self.assertNotIn(path, calls.read_text())
+            alias = 'agent/link'
+            (repo / 'agent').mkdir()
+            (repo / alias).symlink_to('../vendor/dependency')
+            git('add', alias)
+            self.assertEqual(run(f'{path}@{pin}').returncode, 2)
+            result = run(f'{path}@{pin}', alias)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            (repo / alias).unlink()
+            (repo / alias).symlink_to('../README.md')
+            self.assertEqual(run(f'{path}@{pin}', alias).returncode, 2)
+            git('add', alias)
+            self.assertEqual(run(f'{path}@{pin}', alias).returncode, 2)
+            git('rm', '-qf', alias)
+            self.assertEqual(run(f'{path}@{pin}', alias).returncode, 2)
             # A second unreviewed link is not hidden by the exact exclusion.
             (repo / 'vendor/other').mkdir()
             git('update-index', '--add', '--cacheinfo', f'160000,{pin},vendor/other')

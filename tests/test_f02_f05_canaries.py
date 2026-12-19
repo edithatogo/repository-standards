@@ -101,6 +101,28 @@ class CanaryWorkflowContractTests(unittest.TestCase):
         self.assertIn(expected_cli_script, run_blob)
         return doc
 
+    def test_central_required_contexts_are_real_pull_request_jobs(self) -> None:
+        for filename, context in (("policy-gate.yml", "policy-gate"), ("privacy-secrets.yml", "privacy-and-secrets"),
+                                  ("source-quality.yml", "dependency-review")):
+            _, workflow = load_workflow(filename)
+            self.assertFalse(workflow["on"]["pull_request"])
+            self.assertIn("merge_group", workflow["on"])
+            self.assertEqual(workflow["permissions"], {"contents": "read"})
+            job = workflow["jobs"][context]
+            self.assertEqual(job.get("name", context), context)
+            self.assertNotIn("continue-on-error", job)
+            if context != "dependency-review":
+                self.assertNotIn("if", job)
+        _, quality = load_workflow("source-quality.yml")
+        job = quality["jobs"]["dependency-review"]
+        self.assertEqual(job["if"], "github.event_name == 'pull_request' || github.event_name == 'merge_group'")
+        review = next(s for s in job["steps"] if s.get("uses", "").startswith("actions/dependency-review-action@"))
+        self.assertNotIn("if", review)
+        self.assertNotIn("continue-on-error", review)
+        self.assertEqual(review["with"].get("warn-only", "false"), "false")
+        self.assertEqual(review["with"].get("vulnerability-check", "true"), "true")
+        self.assertEqual(set(review["with"]["fail-on-scopes"].split(", ")), {"runtime", "development", "unknown"})
+
     def test_f02_enforcement_canary_contract_and_executable_cli_evidence(self) -> None:
         doc = self._assert_common_canary_invariants(
             "f02-enforcement-canary.yml",

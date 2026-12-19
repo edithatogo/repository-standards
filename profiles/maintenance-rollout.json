@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "producer": null,
+  "commission_sha256": null,
+  "benchmark_sha256": null,
+  "ci_diagnosis_sha256": null,
+  "revisions": [],
+  "modules": {
+    "central-observation": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "community": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "renovate": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "privacy": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "docs-ci": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "python-test": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "typst-build": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "latex-build": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "coverage": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "conductor-repair": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "verified-closure": {
+      "maximum": "observe",
+      "cohort": []
+    }
+  },
+  "targets": [],
+  "observation": {
+    "producer": "bd4f12063892058e4bc63659329c8db8a5d13fd8",
+    "rules": [
+      {
+        "repository": "edithatogo/scholarly-publishing-agents",
+        "repository_id": 1192620112,
+        "branch": "master",
+        "enabled": false,
+        "capabilities": ["community", "renovate", "docs-ci"],
+        "required": ["community"],
+        "disabled": [],
+        "parameters": {},
+        "local": {},
+        "local_renovate": {
+          "path": "renovate.json",
+          "blob": "db405539d330607f616ab40b21c6b6ab164125ff"
+        },
+        "approve_oidc": false
+      },
+      {
+        "repository": "edithatogo/unimelb-thesis-template-typst",
+        "repository_id": 1054865918,
+        "branch": "main",
+        "enabled": false,
+        "capabilities": ["community", "renovate", "docs-ci", "privacy", "python-test", "typst-build"],
+        "required": ["community", "privacy", "python-test", "typst-build"],
+        "disabled": [],
+        "parameters": {
+          "typst-build": {"root": "thesis.typ"}
+        },
+        "local": {
+          "privacy": {
+            "id": 413011578,
+            "path": ".github/workflows/privacy-secrets.yml",
+            "blob": "8bf38ff5d45a13b99e9e7f2b71fd355037b5a5c0",
+            "jobs": ["privacy-and-secrets"]
+          },
+          "python-test": {
+            "id": 418364203,
+            "path": ".github/workflows/maintenance.yml",
+            "blob": "b669b86bc5f0da322810a76aa9417a6e5fc5618d",
+            "jobs": ["Python validation coverage"]
+          },
+          "typst-build": {
+            "id": 418358686,
+            "path": ".github/workflows/quality.yml",
+            "blob": "63e42e5ec709e37462e8f45efec0f424db6b95c9",
+            "jobs": [
+              "Verify template and properties",
+              "Workflow lint",
+              "compile (default) / build",
+              "compile (draft) / build",
+              "compile (print) / build",
+              "compile (screen) / build"
+            ]
+          }
+        },
+        "local_renovate": {
+          "path": "renovate.json",
+          "blob": "0c00f3617ecbcf7e31ef55cee6acddf26d34fe3a"
+        },
+        "approve_oidc": false
+      }
+    ]
+  }
+}

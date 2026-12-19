@@ -240,10 +240,10 @@ def _hold(database, record, reason, now):
     return _report(reason, record)
 
 
-def _receive(root, state_dir, database, record, item, policy, binding, observe, conflicts, now):
+def _receive(root, state_dir, database, record, item, policy, binding, observe, conflicts, now, hosted=None):
     record = _current(database, record)
     _fresh(item, policy, observe, conflicts)
-    evidence = cycle.candidate_evidence(root, item["execution"]["config_path"], state_dir, binding)
+    evidence = cycle.candidate_evidence(root, item["execution"]["config_path"], state_dir, binding, hosted=hosted)
     lifecycle.require(type(evidence) is dict and evidence.get("status") == "verified"
                       and evidence.get("base_sha") == item["source_sha"]
                       and evidence.get("unit_id") == item["execution"]["unit_id"]
@@ -311,7 +311,7 @@ def execute_cycle(root, database, record, policy, state_dir, *, observe, candida
                           admission.failure or (returned.get("reason") if type(returned) is dict else None)
                           or "cycle_held")
         return _receive(root, state_dir, database, record, item, policy, binding,
-                        observe, candidate_conflicts, now)
+                        observe, candidate_conflicts, now, adapter)
     except (ValueError, OSError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as error:
         reason = (admission.failure if admission is not None and admission.failure else
                   str(error) if isinstance(error, (lifecycle.LifecycleError, cycle.CycleError))
@@ -320,7 +320,7 @@ def execute_cycle(root, database, record, policy, state_dir, *, observe, candida
                 else _report(reason, record))
 
 
-def reconcile_cycle(root, database, record, policy, state_dir, *, observe, candidate_conflicts, now):
+def reconcile_cycle(root, database, record, policy, state_dir, *, observe, candidate_conflicts, now, hosted=None):
     """Recover a completed native return; never dispatch or replenish an attempt."""
     try:
         record = _current(database, record)
@@ -330,7 +330,7 @@ def reconcile_cycle(root, database, record, policy, state_dir, *, observe, candi
                           "cycle_candidate_not_reconcilable")
         binding = execution_binding(record, item, policy)
         return _receive(root, state_dir, database, record, item, policy, binding,
-                        observe, candidate_conflicts, now)
+                        observe, candidate_conflicts, now, hosted)
     except (ValueError, OSError, KeyError, TypeError, RecursionError, subprocess.SubprocessError) as error:
         reason = str(error) if isinstance(error, (lifecycle.LifecycleError, cycle.CycleError)) else "cycle_evidence_unavailable"
         return _report(reason, record)

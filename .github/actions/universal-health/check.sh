@@ -11,6 +11,8 @@ git ls-files --stage -z > "$inventory"
 mapfile -d '' -t entries < "$inventory"
 reviewed="${HEALTH_REVIEWED_GITLINK:-}"
 reviewed_seen=0
+alias_path="${HEALTH_REVIEWED_GITLINK_ALIAS:-}"
+alias_seen=0
 immutable_markdown=()
 if [[ -n "${HEALTH_REVIEWED_IMMUTABLE_MARKDOWN:-}" ]]; then
     python -I "$checker_dir/../../../scripts/health_immutable_markdown.py" \
@@ -36,6 +38,20 @@ for entry in "${entries[@]}"; do
         reviewed_seen=1
         continue
     fi
+    if [[ "$mode" == 120000 && -n "$alias_path" && "$alias_path" == "$file" ]]; then
+        # Admit only an exact tracked alias to the separately checked external pin.
+        [[ -n "$reviewed" && "$alias_seen" == 0 && -L "$file" &&
+           "$file" =~ ^[A-Za-z0-9._/-]+$ &&
+           "$(realpath -e -- "$(dirname -- "$file")")" == "$checkout/$(dirname -- "$file")" &&
+           "$(readlink -n -- "$file" | git hash-object --stdin)" == "$oid" &&
+           "$(readlink -- "$file")" == "$(realpath -ms --relative-to="$(dirname -- "$file")" -- "${reviewed%@*}")" &&
+           "$(realpath -m -- "$file")" == "$checkout/${reviewed%@*}" ]] || {
+            echo "unverified external gitlink alias"; exit 2;
+        }
+        alias_seen=1
+        printf 'reviewed gitlink alias excluded: %s (not scanned)\n' "$file"
+        continue
+    fi
     # A tracked symlink, directory, or missing regular file is a hold.
     [[ "$mode" == 100644 || "$mode" == 100755 ]] || { echo "non-regular index entry"; exit 2; }
     [[ ! -L "$file" ]] || { echo "tracked symlink: review applicability"; exit 2; }
@@ -44,6 +60,7 @@ for entry in "${entries[@]}"; do
     resolved="$(realpath -- "$file")"
     [[ "$resolved" == "$checkout/"* ]] || { echo "tracked path outside checkout"; exit 2; }
     path="./$file"
+    printf '%s\0' "$entry" >> "$scratch/regular-index"
     spelling+=("$path")
     case "$file" in
         .github/workflows/*.yml|.github/workflows/*.yaml) workflows+=("$path") ;;
@@ -66,6 +83,7 @@ for entry in "${entries[@]}"; do
 done
 [[ -z "$reviewed" || "$reviewed_seen" == 1 ]] || { echo "reviewed gitlink absent"; exit 2; }
 
+[[ -z "$alias_path" || "$alias_seen" == 1 ]] || { echo "reviewed gitlink alias absent"; exit 2; }
 if (( ${#workflows[@]} )); then actionlint "${workflows[@]}"; else echo 'actionlint: N/A (no workflows)'; fi
 printf 'markdownlint coverage: %s scanned, %s reviewed immutable (not linted)\n' \
     "${#markdown[@]}" "${#immutable_markdown[@]}"
@@ -87,7 +105,7 @@ if (( ${#spelling[@]} )); then
     typos --force-exclude --no-ignore --hidden --files --format json \
         "${spelling[@]}" > "$scratch/spelling-census.jsonl"
     python -I "$checker_dir/../../../scripts/health_spelling_inventory.py" \
-        --inventory "$inventory" --census "$scratch/spelling-census.jsonl"
+        --inventory "$scratch/regular-index" --census "$scratch/spelling-census.jsonl"
     typos --force-exclude --no-ignore --hidden "${spelling[@]}"
 else
     echo 'typos: N/A (no tracked files)'

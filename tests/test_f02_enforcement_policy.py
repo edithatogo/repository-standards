@@ -134,6 +134,32 @@ class RulesetRenderingTests(unittest.TestCase):
         self.assertTrue(rendered["controls"]["protect_release_tags"])
         self.assertFalse(rendered["controls"]["require_signed_tags"])
 
+    def test_context_bindings_are_repository_scoped_and_preserve_explicit_checks(self) -> None:
+        entry = repo_entry(repository="edithatogo/repository-standards", profile="repository-infrastructure")
+        policy = f02.render_ruleset_policy(
+            entry, self.profiles, existing_protection={"required_status_checks": ["privacy-secrets"]},
+            extra_required_checks=["configuration-validation"],
+        )
+        self.assertEqual(set(policy["controls"]["required_status_checks"]), {
+            "policy-gate", "privacy-and-secrets", "dependency-review", "configuration-validation", "privacy-secrets",
+        })
+        other = f02.render_ruleset_policy(repo_entry(profile="repository-infrastructure"), self.profiles)
+        self.assertEqual(set(other["controls"]["required_status_checks"]),
+                         {"configuration-validation", "privacy-secrets", "dependency-review"})
+
+    def test_invalid_or_colliding_check_contexts_fail_closed(self) -> None:
+        entry = repo_entry()
+        for mapping in ([], {"typo": "a"}, {"python-ci": ""}, {"python-ci": " name "},
+                        {"python-ci": "dependency-review"}, {"python-ci": "same", "privacy-secrets": "same"}):
+            with self.subTest(mapping=mapping), self.assertRaises(f02.EnforcementPolicyError):
+                f02.render_ruleset_policy(entry, dict(self.profiles, required_check_contexts={entry["repository"]: mapping}))
+
+    def test_local_requirements_cannot_be_trimmed_into_other_jobs(self) -> None:
+        with self.assertRaises(f02.EnforcementPolicyError):
+            f02.render_ruleset_policy(repo_entry(), self.profiles, existing_protection={
+                "required_status_checks": ["python-ci "],
+            })
+
     def test_render_preserves_stronger_local_controls_without_weakening(self) -> None:
         entry = repo_entry(profile="python", supply_chain_profile="baseline")
         existing = {
@@ -257,6 +283,51 @@ class MergeGateCanarySimulationTests(unittest.TestCase):
         }
         event.update(overrides)
         return event
+
+    def test_public_pr_check_inventories_against_current_registry(self) -> None:
+        # Independent, completed GitHub Actions checks. Non-check event fields
+        # are controls, not claims about historic branch freshness or approval.
+        fixture = json.loads((ROOT / "tests/fixtures/f02-github-checks.json").read_text())
+        registry = json.loads((ROOT / "registry/repositories.json").read_text())
+        entries = {row["repository"]: row for row in registry["repositories"]}
+        expected = {
+            ("edithatogo/repository-standards", 563): ["missing_required_check:dependency-review"],
+            ("edithatogo/unimelb-thesis-template-typst", 50): [],
+            ("edithatogo/unimelb-thesis-template-typst", 45): [
+                "check_failed:Python validation coverage:failure",
+                "check_failed:Verify template and properties:failure",
+            ],
+        }
+        self.assertEqual(fixture["app_id"], 15368)
+        for repo in fixture["repositories"]:
+            name = repo["repository"]
+            protection = repo["existing_protection"]
+            policy = f02.render_ruleset_policy(entries[name], self.profiles, existing_protection=protection)
+            required = set(policy["controls"]["required_status_checks"])
+            self.assertLessEqual(set(protection["required_status_checks"]), required)
+            self.assertIn("privacy-and-secrets", required)
+            self.assertIn("Dependency review" if entries[name]["profile"] == "typst" else "dependency-review", required)
+            for pr in repo["pull_requests"]:
+                with self.subTest(repository=name, pr=pr["number"]):
+                    sha = pr["head_sha"]
+                    checks = [
+                        {"context": ctx, "head_sha": sha, "status": "completed", "conclusion": result}
+                        for result, contexts in pr["completed"].items() for ctx in contexts
+                    ]
+                    event = self._safe_event(head_sha=sha, expected_head_sha=sha, checks=checks)
+                    verdict = f02.evaluate_pr_merge_gate(policy, event)
+                    reasons = expected.pop((name, pr["number"]))
+                    self.assertEqual(verdict["reasons"], reasons)
+                    self.assertEqual(verdict["allowed"], not reasons)
+        self.assertFalse(expected)
+
+    def test_ambiguous_or_padded_check_names_cannot_satisfy_a_required_context(self) -> None:
+        checks = passing_checks(self.policy)
+        duplicate = dict(checks[0], conclusion="failure")
+        padded = dict(checks[0], context=" " + checks[0]["context"])
+        for rows in ([duplicate, *checks], [*checks, duplicate], [padded, *checks[1:]]):
+            with self.subTest(rows=rows):
+                self.assertFalse(f02.evaluate_pr_merge_gate(self.policy, self._safe_event(checks=rows))["allowed"])
 
     def test_safe_pr_allows_with_zero_human_approvals(self) -> None:
         verdict = f02.evaluate_pr_merge_gate(self.policy, self._safe_event())
@@ -1052,6 +1123,12 @@ class Deliverable1ContractAndAdversarialTests(unittest.TestCase):
                 "payload_strict_false",
                 lambda p: p["github_ruleset_payload"]["rules"][3]["parameters"].update(
                     {"strict_required_status_checks_policy": False}
+                ),
+            ),
+            (
+                "payload_padded_context",
+                lambda p: p["github_ruleset_payload"]["rules"][3]["parameters"]["required_status_checks"][0].update(
+                    {"context": p["controls"]["required_status_checks"][0] + " "}
                 ),
             ),
             (
@@ -1862,6 +1939,13 @@ class Deliverable5OfflineSimulationAndBatchPlannerTests(unittest.TestCase):
             if r.get("type") == "required_status_checks":
                 r["parameters"]["required_status_checks"] = [{"context": "python-ci"}]
 
+        padded_check_rs = deepcopy(valid_payload)
+        for rule in padded_check_rs["rules"]:
+            if rule["type"] == "required_status_checks":
+                for check in rule["parameters"]["required_status_checks"]:
+                    if check["context"] == "privacy-secrets":
+                        check["context"] += " "
+
         nonstrict_rs = deepcopy(valid_payload)
         for r in nonstrict_rs["rules"]:
             if r.get("type") == "required_status_checks":
@@ -1883,6 +1967,7 @@ class Deliverable5OfflineSimulationAndBatchPlannerTests(unittest.TestCase):
             ("missing_force_push", [no_force_push_rs], "force_push_attempt", "candidate_missing_force_push_protection"),
             ("missing_branch_deletion", [no_deletion_rs], "branch_deletion_attempt", "candidate_missing_branch_deletion_protection"),
             ("missing_required_check", [missing_check_rs], "skipped_required_check", "candidate_missing_required_check:privacy-secrets"),
+            ("padded_check", [padded_check_rs], "safe_pr_zero_approvals", "candidate_missing_required_check:privacy-secrets"),
             ("nonstrict_status_checks", [nonstrict_rs], "stale_branch_behind_base", "candidate_missing_strict_status_checks"),
             ("nonzero_approvals", [nonzero_approval_rs], "safe_pr_zero_approvals", "candidate_nonzero_or_invalid_human_approvals"),
             ("codeowners_required", [codeowners_rs], "safe_pr_zero_approvals", "candidate_codeowners_review_forbidden"),
