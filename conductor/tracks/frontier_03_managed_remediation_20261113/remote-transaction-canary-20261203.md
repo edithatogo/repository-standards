@@ -263,3 +263,18 @@ repair/receive acceptance remain false until their own native evidence passes.
 Do not relabel historical source identities, reset spent history or treat old
 receipts as qualification for different bytes. No workflow, additional dispatch,
 permission, scheduler or runtime activation is introduced by this follow-through.
+
+## Hold both remote probes — 19 December 2026
+
+[Run 50450265666, attempt 1](https://github.com/edithatogo/repository-standards/actions/runs/50450265666/job/155666950607)
+reported a stale-base lock failure **and** accepted the companion head advance.
+The push activity and later unchanged observations do not prove atomic refusal.
+[The denial and writer receipts](https://github.com/edithatogo/repository-standards/issues/24#issuecomment-7863979287)
+are historical, not a basis to retry. Provider reconciliation, fresh authority
+and an independently verified result remain outstanding.
+
+Keep boundary tests automatic. Neither a source change nor a rerun should
+repeat a remote command. [The dispatch gate](../../../docs/merge-conflict-automation.md#central-synthetic-transaction)
+binds a single workflow number and exact main source; check both jobs on
+receiving push for **skips**, not qualification. Preserve this stop when
+rolling back other changes. No permission, variable or credential is issued here.
