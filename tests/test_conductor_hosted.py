@@ -1,5 +1,8 @@
 """Host orchestration with simulated containers; not a containment attestation."""
 import os
+from pathlib import Path
+from subprocess import TimeoutExpired
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -56,11 +59,64 @@ def setup(test):
 class HostedTests(TestCase):
     def test_isolation_contract(self):
         argv = hosted.sandbox(IMAGES["review"], "f03-" + "a"*32)
-        for arg in ("--network=none", "--read-only", "--cap-drop=ALL", "--pull=never", "--user=65534:65534"):
+        for arg in ("--network=none", "--read-only", "--cap-drop=ALL", "--pull=never", "--user=65534:65534",
+                    "--memory=4g", "--memory-swap=4g", "--cpus=2", "--no-healthcheck", "--ipc=none",
+                    "--pids-limit=64", "--log-driver=none", "--security-opt=no-new-privileges"):
             self.assertIn(arg, argv)
         self.assertFalse(any(a.startswith(("--mount", "--volume", "-v", "--env")) for a in argv))
         with self.assertRaises(ValueError):
             hosted.sandbox("tag:latest", "f03-" + "a"*32)
+
+    def test_isolation_cleanup_is_verified_even_after_timeout_or_interruption(self):
+        identifier = "b" * 64
+        for outcome in ("passed", "timed_out", "output_limit", "interrupted"):
+            with (self.subTest(outcome=outcome), TemporaryDirectory() as directory,
+                  patch("runtime_isolation_canary.native_command",
+                        side_effect=[identifier.encode() + b"\n", identifier.encode(), b""]) as docker,
+                  patch.object(hosted.runtime, "_process") as process, patch.object(hosted.subprocess, "run")):
+                if outcome == "interrupted":
+                    process.side_effect = ValueError("interrupted")
+                    with self.assertRaisesRegex(ValueError, "interrupted"):
+                        hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
+                else:
+                    process.return_value = {"status": outcome}
+                    self.assertEqual(hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2),
+                                     process.return_value)
+                argv, _, _, seconds, _ = process.call_args.args
+                self.assertEqual(argv, [hosted.DOCKER, "start", "--attach", "--interactive", identifier])
+                self.assertTrue(0 < seconds <= 2)
+                self.assertEqual(process.call_args.kwargs["environment"], hosted.ENV)
+                create, remove, verify = [call.args[0] for call in docker.call_args_list]
+                self.assertEqual(create[0], "create")
+                self.assertEqual(remove, ["rm", "-f", identifier])
+                self.assertEqual(verify, ["ps", "-aq", "--no-trunc", "--filter", "id=" + identifier])
+
+    def test_cleanup_ambiguity_never_returns_a_successful_worker_result(self):
+        identifier = b"a" * 64
+        for replies in ([identifier, ValueError("remove failed")], [identifier, identifier, identifier],
+                        [identifier, identifier, TimeoutExpired("ps", 10)]):
+            with (self.subTest(replies=replies), TemporaryDirectory() as directory,
+                  patch("runtime_isolation_canary.native_command", side_effect=replies),
+                  patch.object(hosted.runtime, "_process", return_value={"status": "passed"}) as process,
+                  patch.object(hosted.subprocess, "run"), self.assertRaises(ValueError)):
+                hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
+            process.assert_called_once()
+
+    def test_no_start_without_a_bounded_payload_budget_and_exact_identity(self):
+        for payload, seconds in ((b"x" * (hosted.runtime.MAX_PROMPT_BYTES + 1), 1), (b"{}", 301),
+                                 (b"{}", True), (b"{}", 0), ("untyped", 1)):
+            with (self.subTest(seconds=seconds), TemporaryDirectory() as directory,
+                  patch("runtime_isolation_canary.native_command") as docker, patch.object(hosted.subprocess, "run"),
+                  patch.object(hosted.runtime, "_process") as process, self.assertRaises(ValueError)):
+                hosted.isolated(IMAGES["check"], payload, Path(directory), seconds)
+            docker.assert_not_called()
+            process.assert_not_called()
+        for identity in (b"bad", b"b" * 63, b"a" * 64 + b"\n" + b"b" * 64):
+            with (TemporaryDirectory() as directory, patch.object(hosted.subprocess, "run"),
+                  patch("runtime_isolation_canary.native_command", return_value=identity),
+                  patch.object(hosted.runtime, "_process") as process, self.assertRaises(ValueError)):
+                hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
+            process.assert_not_called()
 
     def test_no_local_fallback_or_unqualified_dispatch(self):
         f = setup(self)
