@@ -26,7 +26,7 @@ check_python "$runtime"
 check_python "$builder"
 uv pip install --python "$builder" --require-hashes --only-binary=:all: \
   -r "$root/privacy/build-requirements.lock"
-"$builder" -I "$root/scripts/build_privacy_wheels.py" --destination "$destination/wheels"
+"$builder" -I "$root/scripts/build_privacy_guard_wheels.py" --destination "$destination/wheels"
 "$runtime" -I - "$destination/wheels" <<'PY' > "$destination/wheels.lock"
 from hashlib import file_digest
 from pathlib import Path

@@ -10,6 +10,7 @@ on:
       - scripts/secrets_scan.py
       - scripts/install_gitleaks.py
       - scripts/build_privacy_wheels.py
+      - scripts/build_privacy_guard_wheels.py
       - tests/test_privacy*.py
       - tests/test_secrets_*.py
   push:
@@ -23,6 +24,7 @@ on:
       - scripts/secrets_scan.py
       - scripts/install_gitleaks.py
       - scripts/build_privacy_wheels.py
+      - scripts/build_privacy_guard_wheels.py
       - tests/test_privacy*.py
       - tests/test_secrets_*.py
   workflow_dispatch:

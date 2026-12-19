@@ -466,6 +466,7 @@ class IssueWorkflowTests(unittest.TestCase):
         self.assertEqual(self.git('status', '--porcelain'), '')
 
     def test_main_uses_documented_python_and_failure_exit(self):
+        self.assertEqual(workflow.QUALIFIED_PYTHON, (3, 15, 1))
         output = io.StringIO()
         with patch.object(workflow.sys, 'version_info', (3, 15, 2)), patch.object(workflow, 'run') as run:
             with redirect_stdout(output):

@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from zipfile import ZipFile
 
-PYTHON_VERSION = (3, 15, 1)
+PYTHON_VERSION = (3, 15, 2)
 # Presidio 2.2.366 release date; keep generated archive timestamps stable.
 SOURCE_DATE_EPOCH = 1793059200
 PRESIDIO_NOTICE = (
@@ -32,14 +32,14 @@ SOURCES = {
         "77/5e/ecc26a46a5f3024a0f84c55782b0c2620212c10a8c44e0623fb5b6b0db5e",
         "e34662379c5453a7f80012b1dbe87d9fb90d3baf627d355424f74aa740bbf27a",
     ),
-    "pyyaml-6.0.4": (
-        "76/b8/c0b780928e2fb1c87e9e375818c6f121da2398b071012d1747be300b83f4",
-        "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a",
+    "pyyaml-6.0.3": (
+        "05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2",
+        "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f",
     ),
 }
 PRESIDIO_CHANGES = (
-    ('version = "2.2.366"', 'version = "2.2.366+python315.1"'),
-    ('requires-python = ">=3.11,<3.15"', 'requires-python = "==3.15.1"'),
+    ('version = "2.2.366"', 'version = "2.2.366+python315.2"'),
+    ('requires-python = ">=3.11,<3.15"', 'requires-python = "==3.15.2"'),
 )
 ANALYZER_CHANGES = (
     ('"numpy (>=1.19.0,<2.5.0)"', '"numpy (==2.5.4)"'),
@@ -114,7 +114,7 @@ def build_environment() -> dict[str, str]:
 def build(destination: Path) -> None:
     """Build in a temporary directory using the verified interpreter and toolset."""
     if sys.version_info[:3] != PYTHON_VERSION:
-        raise RuntimeError("The privacy wheel build requires Python 3.15.1")
+        raise RuntimeError("The privacy wheel build requires Python 3.15.2")
     uv = shutil.which("uv")
     if uv is None:
         raise RuntimeError("The privacy wheel build requires uv")
@@ -144,7 +144,7 @@ def build(destination: Path) -> None:
             )
             if name.startswith("presidio_"):
                 prefix = name.removesuffix("-2.2.366")
-                matches = list(destination.glob(f"{prefix}-2.2.366+python315.1-*.whl"))
+                matches = list(destination.glob(f"{prefix}-2.2.366+python315.2-*.whl"))
                 if len(matches) != 1:
                     raise ValueError(f"Unexpected Presidio wheel inventory: {name}")
                 verify_presidio_notice(matches[0])

@@ -47,6 +47,18 @@ outputs:
 runs:
   using: composite
   steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: '3.15.1'
+    - name: Prepare a private Python interpreter
+      shell: bash
+      run: |
+        set -euo pipefail
+        umask 077
+        runtime="$(mktemp -d "$RUNNER_TEMP/standards-python.XXXXXXXX")"
+        python -I -m venv --without-pip "$runtime"
+        "$runtime/bin/python3" -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
+        printf '%s\n' "$runtime/bin" >> "$GITHUB_PATH"
     - name: Scan immutable inventory with pinned Grype
       id: scan
       shell: bash
@@ -68,7 +80,7 @@ runs:
         target=()
         [[ -z "$SCAN_SBOM" ]] || target+=(--sbom "$SCAN_SBOM")
         [[ -z "$SCAN_IMAGE" ]] || target+=(--image "$SCAN_IMAGE")
-        python3 "$SCANNER_ACTION_PATH/../../../scripts/grype_scan.py" "${target[@]}" \
+        python3 -I -B "$SCANNER_ACTION_PATH/../../../scripts/grype_scan.py" "${target[@]}" \
           --platform "$SCAN_PLATFORM" --go-main-module "$SCAN_GO_MAIN" --mode "$SCAN_MODE" --severity-cutoff "$SCAN_CUTOFF" \
           --source-sha "$SCAN_SOURCE" --source-role "$SCAN_SOURCE_ROLE" --output-directory "$SCAN_OUTPUT"
     - name: Preserve Grype evidence even when policy fails

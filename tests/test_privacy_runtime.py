@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
-import build_privacy_wheels as wheels
+import build_privacy_guard_wheels as wheels
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -88,6 +88,8 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
         action = (ROOT / ".github/actions/privacy-secrets/action.yml").read_text()
         installer = (ROOT / "privacy/install.sh").read_text()
         requirements = (ROOT / "privacy/requirements.in").read_text()
+        self.assertIn("scripts/build_privacy_guard_wheels.py", installer)
+        self.assertNotIn("scripts/build_privacy_wheels.py", installer)
         self.assertIn("python-version: '3.15.1'", action)
         self.assertIn("sys.version_info[:3] == (3, 15, 1)", installer)
         for component in ("analyzer", "anonymizer"):

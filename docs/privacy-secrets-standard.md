@@ -16,6 +16,11 @@ Gitleaks configurations and privacy checks remain independent controls.
 The baseline uses Gitleaks **8.30.1**, Presidio Analyzer **2.2.366** and Presidio
 Anonymizer **2.2.366**. Gitleaks release binaries are checksum-verified and Python
 dependencies are installed from `privacy/requirements.lock` with required hashes.
+The two lock headers record their original build. Their bytes also belong to
+the separately reviewed offline image. The guard uses
+`scripts/build_privacy_guard_wheels.py` for its own PyYAML 6.0.4 and Presidio
+builds. The installer checks both environments and dependency compatibility on
+3.15.1. The offline image retains its own builder and qualification.
 Anonymizer is available in the tooling environment; automatic redaction of source
 files and application-runtime redaction are not part of this implementation.
 

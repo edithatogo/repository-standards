@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 
-SOURCE = Path(__file__).resolve().parents[1] / "scripts/build_privacy_wheels.py"
+SOURCE = Path(__file__).resolve().parents[1] / "scripts/build_privacy_guard_wheels.py"
 SPEC = importlib.util.spec_from_file_location("privacy_wheel_builder", SOURCE)
 BUILDER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(BUILDER)

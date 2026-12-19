@@ -105,6 +105,62 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(checked, {"policy", "intake", "mutation", "evidence",
                                    "label", "observe-startup", "startup"})
 
+    def test_shared_inventory_and_analysis_use_a_verified_private_interpreter(self):
+        import os
+        import subprocess
+        import sys
+        import yaml
+
+        for kind, filename in (
+            ("inventory", ".github/actions/cargo-lock-sbom/action.yml"),
+            ("grype", ".github/actions/grype-scan/action.yml"),
+            ("opengrep", ".github/workflows/reusable-opengrep-sast.yml"),
+        ):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temp:
+                workflow = yaml.safe_load((mp.ROOT / filename).read_text())
+                steps = (workflow["jobs"]["opengrep"] if kind == "opengrep" else workflow["runs"])["steps"]
+                setup = [i for i, s in enumerate(steps) if s.get("uses", "").startswith("actions/setup-python@")]
+                self.assertEqual(len(setup), 1)
+                index, = setup
+                self.assertEqual(steps[index]["with"]["python-version"], "3.15.1")
+                self.assertFalse(any("python" in s.get("run", "") for s in steps[:index]))
+                prepare = steps[index + 1]
+                self.assertNotIn("continue-on-error", prepare)
+                self.assertNotIn("if", prepare)
+                self.assertIn("sys.version_info[:3] != (3, 15, 1)", prepare["run"])
+                self.assertNotIn("assert ", prepare["run"])
+                root = Path(temp)
+                paths = root / "paths"
+                env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                           GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
+                subprocess.run(["bash", "--noprofile", "--norc", "-ec", prepare["run"]],
+                               check=True, cwd=root, env=env, timeout=25)
+                (folder,) = paths.read_text().splitlines()
+                self.assertTrue(Path(folder).resolve().is_relative_to(root.resolve()))
+                probe = "import sys; print(sys.version_info[:3], sys.prefix != sys.base_prefix)"
+                for command in ("python", "python3"):
+                    self.assertEqual(subprocess.check_output(
+                        [command, "-I", "-c", probe], env=dict(env, PATH=folder), cwd=root,
+                        text=True, timeout=10).strip(), "(3, 15, 1) True")
+
+    def test_mismatched_analysis_runtime_does_not_publish_a_path(self):
+        import os
+        import subprocess
+        import yaml
+
+        workflow = yaml.safe_load((mp.ROOT / ".github/workflows/reusable-opengrep-sast.yml").read_text())
+        checked = [s["run"] for s in workflow["jobs"]["opengrep"]["steps"] if "GITHUB_PATH" in s.get("run", "")]
+        self.assertEqual(len(checked), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths = root / "paths"
+            program = checked[0].replace("!= (3, 15, 1)", "!= (3, 15, 0)")
+            self.assertNotEqual(checked[0], program)
+            env = dict(os.environ, GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
+            result = subprocess.run(["bash", "-ec", program], cwd=root, env=env, timeout=25)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(paths.exists())
+
     def test_independent_jobs_and_failure_preservation(self):
         import yaml
         class Unique(yaml.BaseLoader):
