@@ -98,6 +98,78 @@ class RecoveryTests(unittest.TestCase):
                                      "idempotent" if persisted else "transitioned")
                     self.assertEqual(reserve(db)["record"]["attempts"], 1)
 
+    def test_scheduled_recovery_only_seals_a_reviewed_child(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        import maintenance_hosted as hosted
+
+        api = Git()
+        db = state.Hosted(api.store())
+        record = reserve(db)["record"]
+        api.fail = ("before", "POST /git/refs")
+        self.assertEqual(move(db, record, "implementing")["outcome"], "held")
+        api.fail = None
+        original = api.head
+        request = Mock(wraps=api.request)
+        db.store.request = request
+        job = hosted.Session.__new__(hosted.Session)
+        job.role = "writer"
+        job.env = {"GITHUB_EVENT_NAME": "schedule"}
+        job.config = {"targets": [{"repository_id": 11, "enabled": True}]}
+        job.ledger = Mock(return_value=nullcontext(db))
+        recovery = {"repository_id": 11, "head": original}
+        job.record = {"recovery": recovery}
+
+        for updates in ({"repository_id": 12}, {"head": api.genesis}, {"head": None}):
+            with patch.dict(recovery, updates), self.assertRaises(ValueError):
+                job.recover()
+        with patch.dict(job.env, GITHUB_EVENT_NAME="workflow_dispatch"), self.assertRaises(ValueError):
+            job.recover()
+        with patch.dict(job.config["targets"][0], enabled=False), self.assertRaises(ValueError):
+            job.recover()
+        with patch.object(job, "role", "agent"), self.assertRaises(ValueError):
+            job.recover()
+        api.fail = ("before", "GET /git/matching-refs/" + db.store.tags)
+        with self.assertRaises(TimeoutError):
+            job.recover()
+        self.assertTrue(all(c.args[0] == "GET" for c in request.call_args_list))
+        api.fail = ("after", "POST /git/refs")
+        with patch.object(hosted, "Session", return_value=job), \
+                patch("maintenance_delivery.scheduled") as publish, redirect_stdout(StringIO()):
+            self.assertEqual(hosted.main(["writer"]), 0)
+            api.fail = None
+            self.assertEqual(hosted.main(["writer"]), 0)
+            publish.assert_not_called()
+        self.assertEqual([c.args for c in request.call_args_list if c.args[0] != "GET"],
+                         [("POST", api.prefix + "/git/refs", {"ref": "refs/" + db.store.tags + "2",
+                                                              "sha": original})])
+        self.assertEqual(api.head, original)
+        restarted = state.Hosted(api.store(), work_item=record["work_item"])
+        self.assertEqual(move(restarted, record, "implementing")["outcome"], "idempotent")
+        self.assertEqual(reserve(restarted)["record"]["attempts"], 1)
+
+    def test_ambiguous_child_never_gets_a_watermark(self):
+        for fault in ("reused_nonce", "wrong_watermark", "changed_prefix"):
+            with self.subTest(fault=fault):
+                api = Git()
+                db = state.Hosted(api.store())
+                record = reserve(db)["record"]
+                parent = api.head
+                move(db, record, "implementing")
+                events = api.store().read().events
+                tags = "refs/" + db.store.tags
+                del api.tags[tags + "2"]
+                if fault == "reused_nonce":
+                    events[1]["nonce"] = events[0]["nonce"]
+                elif fault == "wrong_watermark":
+                    api.tags[tags + "0"] = "d"*40
+                else:
+                    events[0]["arguments"]["max_attempts"] = 1
+                api.head = api.commit([parent], api.tree(state.document(11, parent, events)))
+                with self.assertRaises(ValueError):
+                    api.store().reconcile()
+                self.assertNotIn(tags + "2", api.tags)
+
     def test_kill_before_and_after_every_publication_write(self):
         for point in ("/git/trees", "/git/commits", "/git/refs", "/pulls"):
             for when in ("before", "after"):

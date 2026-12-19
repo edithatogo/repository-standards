@@ -33,6 +33,44 @@ class MetricsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 metrics.summarize(dict(data, **{key: value}))
 
+    def test_efficiency_cannot_hide_total_spend_or_lost_pilot(self):
+        first, second = window(), window("b", 100)
+        second["prs"].append(dict(second["prs"][0], id=22, change="f"*64))
+        self.assertFalse(metrics.compare(first, second)["measured_improvement"])
+        second["jobs"][0]["seconds"] = 90
+        self.assertTrue(metrics.compare(first, second)["measured_improvement"])
+        self.assertEqual(metrics.summarize(second)["runner_seconds"], 90)
+        first["targets"].append(dict(first["targets"][0], id=12, adopted=False))
+        second["targets"].append(dict(second["targets"][0], id=12))
+        second["targets"][0]["adopted"] = False
+        self.assertFalse(metrics.compare(first, second)["measured_improvement"])
+
+    def test_skipped_analysis_and_malformed_samples_do_not_promote(self):
+        for conclusion in ("skipped", "cancelled", "failure"):
+            data = window("b", 60)
+            data["jobs"][0]["conclusion"] = conclusion
+            self.assertFalse(metrics.compare(window(), data)["measured_improvement"])
+        for updates in ({"modules": ["docs-ci", "docs-ci"]}, {"modules": {"docs-ci": 1}},
+                        {"prs": [dict(window()["prs"][0], target=11.0)]}):
+            with self.assertRaises(ValueError):
+                metrics.summarize(dict(window(), **updates))
+
+    def test_promotion_compares_to_immediate_predecessor(self):
+        before, latest = window(), window("c", 80)
+        policy = config()
+        for pin in ("b", "c"):
+            policy["revisions"].append({"commit": pin*40, "pins": {"docs-ci": pin*40}})
+        policy["producer"] = "c"*40
+        sample = dict(baseline=before, candidate=latest)
+        review = {"sample_sha256": mc.digest(sample), "reviewer_id": 33, "author_id": 34,
+                  "regression_sha256": "b"*64, "conclusion": "approved"}
+        record = dict(promotion=dict(sample=sample, review=review), pilots=[11])
+        with self.assertRaises(ValueError):
+            metrics.promotion(policy, record)
+        sample["baseline"] = window("b", 85)
+        review["sample_sha256"] = mc.digest(sample)
+        self.assertTrue(metrics.promotion(policy, record)["measured_improvement"])
+
     def test_improvement_only_on_matched_measured_samples_and_independent_review(self):
         first, second = window(), window("d", 60)
         policy = config()
