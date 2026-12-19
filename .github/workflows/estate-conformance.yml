@@ -246,6 +246,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -B scripts/maintenance_adoption.py plan > "$RUNNER_TEMP/maintenance-preview.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - name: Observe configured public targets and their existing push checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/maintenance_adoption.py plan --target configured > "$RUNNER_TEMP/maintenance-configured.json" 2>> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -253,5 +257,6 @@ jobs:
           path: |
             ${{ runner.temp }}/maintenance-inventory.json
             ${{ runner.temp }}/maintenance-preview.json
+            ${{ runner.temp }}/maintenance-configured.json
           retention-days: 30
           if-no-files-found: error

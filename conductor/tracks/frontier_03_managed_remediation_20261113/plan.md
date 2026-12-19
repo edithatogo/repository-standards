@@ -1,5 +1,39 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Public maintenance observation, 19 December 2026
+
+The F03 integrator owns this follow-up on `4eae5b37a250773a3bdb20fc351e54d5c8065598`.
+Keep the existing estate schedule and disabled delivery controls. No change
+to transaction qualification, the F01 audit credential or coverage evidence.
+
+- [x] Reconcile [#576](https://github.com/edithatogo/repository-standards/pull/576)
+  at `bd4f12063892058e4bc63659329c8db8a5d13fd8` against the
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50432345993)
+  and [estate](https://github.com/edithatogo/repository-standards/actions/runs/50432345698)
+  receiving push. Pin that producer for observation only.
+- [x] [Initial public preview](https://github.com/edithatogo/repository-standards/actions/runs/50433636563)
+  found 168 public repositories and zero inventory-eligible targets.
+  [Mixed render](https://github.com/edithatogo/repository-standards/actions/runs/50433923883)
+  failed with `parameter_mismatch`. Bind public IDs, explicit `thesis.typ`,
+  existing local workflows and Renovate blobs. No inferred build command.
+- [x] Read-only preflight with the candidate registry: 168 public, one
+  inventory-eligible, two observed, both held. At thesis revision
+  `aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3`, observed push attempt 1:
+  [template](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491974),
+  [Python](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491222)
+  and [privacy](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491229).
+  These eight local job checks are not pilot, release or scientific acceptance.
+  [Docs revision](https://github.com/edithatogo/scholarly-publishing-agents/commit/24da93cde9aba69d0a0f0354fbce689d8bb2f6d7)
+  needs governance, protection and duplicate updater review. Preserve both files.
+- [x] Reproduce the first review's local claim refusal for both IDs. Keep
+  preview rules outside the hosted target list. Pausing a commissioned
+  target still excludes local writers; existing ledger routing is unchanged.
+- [ ] Require independent review, protected PR and receiving inventory readback;
+  keep exact source, attempts and outcomes on the integrating PR.
+- [!] #24 and #192 remain open. No new discriminating evidence for the
+  transaction failure below. No replay, App installation, store provisioning,
+  consumer writes, agent execution or issue closure.
+
 ## Modular maintenance on GitHub Actions, 18 December 2026
 
 One F03 integrator owns the central candidate, including the
@@ -30,9 +64,8 @@ The separate F06 diagnosis candidate (#575) does not share these paths.
 - [x] Repair the third blocking review: match the run's tested base SHA
   and prove the integration push independently of any later green tip.
   Regression fixtures reproduced both gaps before the fixes.
-- [ ] Require fresh independent review and qualified source checks. Use the
-  central PR for exact source, event, attempt, durations and check URLs.
-  Main push reception is separate from PR success or deployment authority.
+- [x] Central source received via #576 (see receiving links above). Source
+  and main push qualification do not grant deployment authority.
 - [!] #24 and #192 open. [Canary 49895769486](https://github.com/edithatogo/repository-standards/actions/runs/49895769486)
   main push attempt 1: downloaded and digest-checked artifacts 17045265572
   (read-token denial passed) and 17046285119 (`repeat_apply_rejected=false`).

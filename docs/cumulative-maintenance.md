@@ -4,7 +4,8 @@
 
 Dispatch [Managed remediation plan](../.github/workflows/managed-remediation.yml)
 from central main with **apply off**. Choose `plan` with `public` (a bounded
-rotation) or one registered public `edithatogo/repo`. Download the preview
+rotation), `configured` (at most two reviewed observation targets per UTC
+day) or one registered public `edithatogo/repo`. Download the preview
 JSON for exact hashes, proposed checks and permissions, inherited community
 sources and holds. A null prior permission set means unknown, not none.
 `additive` selects the earlier, separate v1 remediation audit.
@@ -13,9 +14,9 @@ With the documented development environment and a read-only GitHub API
 credential in `GH_TOKEN`, run the same implementation locally:
 
 ```sh
-python scripts/maintenance_adoption.py plan --target edithatogo/template-solo-docs
-python scripts/maintenance_adoption.py render --target edithatogo/template-solo-docs --output "$(mktemp -d)/new"
-python scripts/maintenance_adoption.py check --target edithatogo/template-solo-docs
+python scripts/maintenance_adoption.py plan --target configured
+python scripts/maintenance_adoption.py render --target edithatogo/unimelb-thesis-template-typst --output "$(mktemp -d)/new"
+python scripts/maintenance_adoption.py check --target edithatogo/scholarly-publishing-agents
 ```
 
 Use `receipt --target OWNER/REPO --run-id NUMBER` for a current, received
@@ -32,11 +33,29 @@ or review the one regular configuration file and record its exact `path` and
 Git `blob` in the central target's `local_renovate`. The file stays outside
 managed ownership. A changed, missing or second configuration blocks that
 capability until re-reviewed; it is never replaced as part of a pin update.
+An existing Dependabot update manifest also holds a Renovate proposal for
+ownership review. Neither configuration is removed.
+
+The existing estate inventory includes `maintenance-configured.json` alongside
+its public rotation. Both reports are read-only. Configured targets require
+a public discovery match by owner, repository ID, name and branch. Missing or
+replaced targets get an unnamed hold. Inventory eligibility is not permission.
+For preserved workflows, `local_push` gives the observed run ID, attempt and
+contract digest at the target tip. Failed, missing or changing evidence is a
+hold. These are checks on **existing** files, not a receiving receipt for
+proposed files. The Typst target keeps its local `make verify`, Python checks,
+privacy gate and additional engine and release requirements. No new coverage
+upload or OIDC permission is requested.
 
 ## Commissioning and pause controls
 
-The checked-in [rollout](../profiles/maintenance-rollout.json) is disabled,
-has no producer or targets, and caps every module at observation. Do not
+The [rollout](../profiles/maintenance-rollout.json) pins the received #576
+producer only under `observation`. Its rules cannot validate a consumer
+declaration or reserve a hosted ledger. The separate `targets` list is
+empty: adding an ID there excludes local claims **even when paused**.
+Do not move an observer there without reconciling local claims and proving
+the handoff. Delivery is disabled, no delivery producer is selected, all
+cohorts are empty and every module is capped at observation. Do not
 change it to resolve a red job. [The F03 record](../conductor/tracks/frontier_03_managed_remediation_20261113/plan.md)
 records outstanding external prerequisites. A reviewed commission must bind
 the pilot IDs (docs first, mixed second), exact Apps and state repository,
