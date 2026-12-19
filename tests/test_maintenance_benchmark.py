@@ -34,6 +34,37 @@ def simulated():
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_ci_binding_is_separate_from_coding_and_never_an_admission(self):
+        import local_ci_diagnosis as ci
+
+        registry = bench.mc.load("registry/model-roles.json")
+        worker = "ghcr.io/edithatogo/diagnostic@sha256:" + "d" * 64
+        spec = bench.ci_spec(worker)
+        self.assertEqual(spec["role"], "ci_diagnosis")
+        self.assertEqual(spec["policy_sha256"], bench.mc.digest(registry["roles"]["ci_diagnosis"]))
+        self.assertNotEqual(spec["benchmark_spec_sha256"], bench.mc.digest(bench.CASES))
+        receipts = {k: "e" * 64 for k in bench.models.RECEIPTS}
+        candidate = dict(spec, model_id="synthetic/diagnostic", revision="1" * 40, **receipts)
+        with patch.object(bench.models, "plan_models", side_effect=AssertionError):
+            review = bench.ci_binding(worker, candidate, candidate.copy())
+        self.assertEqual(review["status"], "consistent_for_independent_review")
+        self.assertFalse(review["evidence_authenticated"] or review["admission_authorized"]
+                         or review["promotion_authorized"])
+        for change in ({"role": "coding"}, {"model_id": "d1:3b"}, {"model_id": bench.MODEL},
+                       {"revision": "main"}, {"rights_receipt_sha256": None},
+                       {"policy_sha256": "a" * 64}, {"benchmark_spec_sha256": bench.mc.digest(bench.CASES)},
+                       {"context_sha256": "a" * 64}):
+            wrong = dict(candidate, **change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                bench.ci_binding(worker, wrong, wrong.copy())
+        for key in bench.models.RECEIPTS:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                bench.ci_binding(worker, dict(candidate, **{key: "f" * 64}), candidate)
+        with self.assertRaises(ValueError):
+            bench.ci_binding(worker.replace("diagnostic", "other"), candidate, candidate)
+        with patch.object(ci, "FROZEN_SHA256", "0" * 64), self.assertRaises(ValueError):
+            bench.ci_binding(worker, candidate, candidate)
+
     def test_missing_identity_does_not_invoke_worker(self):
         self.assertEqual(bench.benchmark()["inference_invocations"], 0)
         for field, bad in [("peak_memory_bytes", 8*1024**3), ("rights_receipt_sha256", None),
