@@ -9,7 +9,7 @@ on:
         options: [plan, render, check, receipt, additive]
         default: plan
       target:
-        description: Registered public owner/repo or public rotation (plan only)
+        description: Public owner/repo or rotation (plan only, public or configured)
         type: string
         default: public
       run_id:

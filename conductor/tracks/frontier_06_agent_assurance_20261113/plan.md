@@ -1,5 +1,20 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — measure CI diagnoses separately from probes
+
+- [x] Freeze eight public controls before scoring and exercise both arms
+  against the same inputs. See the [protocol](../../../docs/language-maintenance-assurance.md#frozen-ci-comparison-v1)
+  and [#581](https://github.com/edithatogo/repository-standards/pull/581).
+  A malformed probe cannot erase a bound transient claim. This is a
+  measurement-only increment. Revert it to retain the original three modes.
+- [x] Preregister paired incident scoring and power for separate 400-incident
+  evaluation and replication cohorts. Neither cohort has been collected.
+- [ ] Record exact receiving jobs, attempts, tree and artifact digests on
+  [#192](https://github.com/edithatogo/repository-standards/issues/192).
+  Do not count the controls, scope checks or missing responses as worker
+  results. Independent labels, resource receipts, powered replication,
+  runtime rights and commissioning remain open.
+
 ## 18 December — local CI diagnosis alongside deterministic recovery
 
 - [x] Reuse public CI intake for saved attempt metadata in
@@ -7,8 +22,17 @@
   separate residual-only response replay in `tests/test_local_ci_diagnosis.py`.
   [Pilot instructions and historical evidence](../../../docs/language-maintenance-assurance.md#local-ci-diagnosis-pilot)
   describe the two inputs. No controller, retry, workflow or registry changes.
-- [ ] Receive independent review, complete policy checks and exact-revision
-  receiving evidence. Revert this increment to remove the local command.
+- [x] [#575](https://github.com/edithatogo/repository-standards/pull/575)
+  received as `7ad5d7ac3c6093c22b3a8a2074eb975bce994757`, tree
+  `35954bd76d354966b156aaa43fc44a8c3fa7f7d5`. All four package blobs
+  match independently reviewed `82b92eb`. Receiving push, attempt 1:
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50431426198/job/155605626742)
+  ran 3,435 tests (79 skipped, no failures or errors); verified artifact
+  17286636081 SHA-256
+  `cdf62715cc1ba530461d8cf21b8889d343ddfc3513a20172c91d9dccc42840d3`.
+  [CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/50431426251)
+  analyzed Actions and Python (jobs 155605727557 and 155605727575).
+  Revert the increment to remove the local command.
 - [ ] Keep inference held. Before any operational use require separate role
   and runtime qualification, independently labelled paired evidence of
   additional useful diagnoses and no incorrect retries. Synthetic replay

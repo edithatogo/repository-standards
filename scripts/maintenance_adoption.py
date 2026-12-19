@@ -92,7 +92,7 @@ def check_names(binding):
             for name, spec in binding.jobs.items()}
 
 
-def local_receipts(get, target, binding):
+def local_receipts(get, target, binding, *, at_tip=False):
     """Preserved checks must be observed too; a green caller cannot vouch for them."""
     import maintenance_completion as native
 
@@ -102,6 +102,8 @@ def local_receipts(get, target, binding):
     scope = native.ReceivingTarget(target.repository, target.repository_id, target.branch, target.revision, workflows)
     keys = scope.keys("push")
     evidence = native.checks(get, "push", target.revision, keys, target=scope)
+    if at_tip and not native.current(get, target.revision, target=scope):
+        raise ValueError("moving_target")
     return {k: {**row, "contract": mc.digest(binding.local[k])} for k, row in zip(keys, evidence, strict=True)}
 
 
@@ -229,6 +231,10 @@ def preview(target, binding, *, received=None, prior_permissions=None, approve_o
             local_renovate=None):
     output = profile.render(target.repository, binding.producer, binding=binding, branch=target.branch)
     blockers = list(binding.blockers)
+    if "renovate" in binding.modules and any(
+            item["path"].casefold() in {".github/dependabot.yml", ".github/dependabot.yaml"}
+            for item in target.items):
+        blockers.append("dependency_owner_review")
     changes = classify(target, output, received=received, proposals=proposals)
     for item in changes:
         if item["path"] == mc.managed_path("preset_reference") and "renovate" in binding.modules:
@@ -262,6 +268,7 @@ def preview(target, binding, *, received=None, prior_permissions=None, approve_o
             any(e["status"] != "pass" for e in target.community.values())):
         blockers.append("community_prerequisites")
     report = {"schema_version": 1, "write_authorized": False, "repository": target.repository,
+              "repository_id": target.repository_id, "branch": target.branch, "tree": target.tree,
               "revision": target.revision, "producer": binding.producer, "managed_drift": changed,
               "modules": {k: v["reason"] for k, v in binding.modules.items()}, "checks": check_names(binding),
               "local_checks": {k: v["local"]["jobs"] for k, v in binding.modules.items() if "local" in v},
@@ -293,17 +300,20 @@ def promote(config, target, entry, current):
     return result
 
 
-def inspect(get, entry, target, pin, state, args):
-    config = rollout.policy()
-    rule = rollout.target_rule(config, target)
+def inspect(get, entry, target, pin, state, args, config, rule):
     declaration = target.files.get(mc.managed_path("received_declaration"))
+    observing = rule in config.get("observation", {}).get("rules", [])
+    if observing and (declaration is not None or args.mode == "receipt"
+                      or target.repository in profile.PROFILE["consumers"]):
+        raise ValueError("observer_not_enrolled")
+    producer = config["observation"]["producer"] if observing else config["producer"]
     approved = {r["commit"] for r in config["revisions"]}
     if declaration is None and target.repository not in profile.PROFILE["consumers"]:
-        if not config["producer"]:
+        if observing or not producer:
             # Only a generated, non-publishable preview may use the working revision.
-            approved = {pin}
+            approved = {producer or pin}
         if rule:
-            declaration = mc.canonical({"schema_version": 1, "standards_commit": config["producer"] or pin,
+            declaration = mc.canonical({"schema_version": 1, "standards_commit": producer or pin,
                                         "capabilities": rule["capabilities"], "parameters": rule["parameters"]})
         else:
             declaration = suggestion(entry, config["producer"] or pin)
@@ -311,10 +321,11 @@ def inspect(get, entry, target, pin, state, args):
         approved = {config["producer"] or pin}
     options = {key: rule[key] for key in ("required", "disabled", "local")} if rule else {}
     binding = bind(entry, target.items, target.files, declaration, approved=approved, **options)
-    if config["revisions"] and binding.producer in {r["commit"] for r in config["revisions"]}:
+    if not observing and binding.producer in {r["commit"] for r in config["revisions"]}:
         rollout.pin_modules(config, binding)
     before = prior = None
-    if (args.mode in ("plan", "render") and rule and config["producer"] and binding.producer != config["producer"]
+    if (not observing and args.mode in ("plan", "render") and rule and config["producer"]
+            and binding.producer != config["producer"]
             and "rust-v1" not in binding.modules):
         previous = receiving(get, config, rule, target, entry)
         before = previous["managed_sha256"]
@@ -325,12 +336,18 @@ def inspect(get, entry, target, pin, state, args):
                              local_renovate=rule.get("local_renovate") if rule else None)
     report["stages"] = rollout.stages(config, target, binding, eligible=state == "eligible",
                                       now=int(datetime.now(UTC).timestamp()))
-    if not config["producer"]:
+    if not producer:
         report["blockers"].append("unpromoted_preview")
     if not config["enabled"] or not rule or not rule["enabled"]:
         report["blockers"].append("observation_only")
     if state != "eligible":
         report["blockers"].append(state)
+    if binding.local and args.mode != "receipt":
+        # Existing checks on the target are a baseline, not receipt of our proposed caller.
+        try:
+            report["local_push"] = local_receipts(get, target, binding, at_tip=True)
+        except (ValueError, TypeError, KeyError, AttributeError, OSError, inventory.GitHubAPIError):
+            report["blockers"].append("unverified_local_push")
     if args.mode == "render":
         profile.write_fresh(args.output, output)
     if args.mode == "receipt":
@@ -347,10 +364,17 @@ def run(get, args, pin):
     if not scope["discovery_complete"]:
         raise ValueError("incomplete_inventory")
     entries = {r["repository"]: r for r in registry if r["visibility"] == "public"}
-    if args.target == "public":
-        candidates = sorted(name for name in entries if states.get(name) in {
-            "eligible", "registry_identity_review", "governance_review"}
-                            and entries[name]["profile"] in mc.CATALOG["profiles"])
+    config = rollout.policy()
+    rules = {r["repository"]: r for r in config["targets"] + config.get("observation", {}).get("rules", [])}
+    if args.target in ("public", "configured"):
+        if args.mode != "plan":
+            raise ValueError("plan_only")
+        if args.target == "configured":
+            candidates = list(rules)
+        else:
+            candidates = sorted(name for name in entries if states.get(name) in {
+                "eligible", "registry_identity_review", "governance_review"}
+                                and entries[name]["profile"] in mc.CATALOG["profiles"])
         index = datetime.now(UTC).date().toordinal() * 2 % max(len(candidates), 1)
         names = (candidates[index:] + candidates[:index])[:2]
     elif args.target in states and states[args.target] != "out_of_scope":
@@ -360,7 +384,14 @@ def run(get, args, pin):
     reports = []
     defaults = None
     for repo in names:
-        state = states[repo]
+        state = states.get(repo)
+        rule = rules.get(repo)
+        if rule and (state not in ("eligible", "governance_review") or repo not in entries
+                     or entries[repo].get("repository_id") != rule["repository_id"]
+                     or entries[repo]["default_branch"] != rule["branch"]):
+            # Do not probe a missing, renamed or replaced repo or fall back to a name-only match.
+            reports.append({"blockers": ["unavailable_target"], "write_authorized": False})
+            continue
         if repo not in entries:
             reports.append({"blockers": ["propose_registry_classification"], "write_authorized": False})
             continue
@@ -372,10 +403,10 @@ def run(get, args, pin):
             if defaults is None:
                 defaults = inventory.source(get, inventory.DEFAULTS, inventory.DEFAULTS_ID, "main", defaults=True)
             target = inventory.inspect_target(get, entry, defaults)
-            reports.append(inspect(get, entry, target, pin, state, args))
+            reports.append(inspect(get, entry, target, pin, state, args, config, rule))
         except (ValueError, TypeError, KeyError, AttributeError, OSError, inventory.GitHubAPIError) as exc:
             code = str(exc) if isinstance(exc, ValueError) and str(exc) in {
-                "unsupported_profile", "unreviewed_producer", "unreceived_output", "stale_target",
+                "observer_not_enrolled", "unsupported_profile", "unreviewed_producer", "unreceived_output", "stale_target",
                 "parameter_mismatch", "incomplete_tree", "path_collision", "unsafe_source",
                 "invalid_path_inventory", "snapshot_budget"} else "unverified_preview"
             reports.append({"blockers": [code], "write_authorized": False})
@@ -393,7 +424,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id", default="")
     args = parser.parse_args(argv)
-    if (args.mode == "render") != bool(args.output) or args.mode != "plan" and args.target == "public":
+    if (args.mode == "render") != bool(args.output) or (
+            args.mode != "plan" and args.target in ("public", "configured")):
         parser.error("render requires a fresh --output; check, receipt and render require one public target")
     try:
         client = inventory._build_client(os.environ["GH_TOKEN"])
