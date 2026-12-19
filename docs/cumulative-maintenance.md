@@ -75,6 +75,26 @@ retirements, rechecked against native jobs, not an idle run, skip, retry or
 dispatch. Issue capabilities require verified issue retirements. A model
 hold must not prevent deterministic-only cohorts from advancing.
 
+### Evidence for widening
+
+The independent commission reader records `pilots_received_at` (UTC epoch
+seconds when **both** pilot suites passed for this pair and producer) and
+`reviewed_retirements` in the existing digest-pinned commission. Do not
+backdate the boundary when pilots change. For each independently confirmed
+delivery or closure, review its target, operation, receiving evidence and
+actual work. Include the lowercase SHA-256 of the **whole sealed event**
+(`maintenance_capabilities.digest(event)`), not the cycle summary. Never
+export the journal or let the writer supply the approved list.
+
+The controller recomputes those digests after journal replay. It considers
+only runs created strictly after that boundary and last updated no later
+than the commission observation. The matching delivery or closure step must
+have actually succeeded once in the matching first-attempt job. A prior
+run that finished late, a green wrapper around a skipped step, or a different
+retirement in the same run earns no credit. Without reviewed evidence stay
+on the pilots. This verifies consistency with independent review; it does
+not create that review or relax the other rollout gates.
+
 PR evidence must bind both the reviewed head and the tested base. A later
 green default-branch run cannot replace the merge's push checks. If the
 branch has advanced, verify both revisions and credit only the producer
