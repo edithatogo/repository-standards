@@ -607,6 +607,32 @@ class RemoteTransactionTests(unittest.TestCase):
             self.assertTrue(result['cleanup_verified'])
             self.assertEqual(api.mutations, [])
 
+    def test_one_reviewed_dispatch_only_before_source_or_token_use(self):
+        revision = 'a' * 40
+        env = dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY=remote.REPOSITORY,
+                   GITHUB_REPOSITORY_ID=str(remote.REPOSITORY_ID), GITHUB_REF='refs/heads/main',
+                   GITHUB_WORKFLOW_REF=remote.REPOSITORY + '/.github/workflows/conflict-transaction-qualification.yml@refs/heads/main',
+                   GITHUB_SHA=revision, GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_RUN_ATTEMPT='1',
+                   GITHUB_RUN_NUMBER='19', F03_TRANSACTION_PIN=revision + ':19')
+        with tempfile.TemporaryDirectory() as directory, patch.object(github, 'API') as constructor, \
+                patch.object(remote, 'source_binding', side_effect=remote.RemoteError('stop')) as source, \
+                patch('sys.stdout', new=io.StringIO()):
+            args = ['--revision', revision, '--output', str(Path(directory) / 'receipt.json')]
+            for override in (dict(GITHUB_EVENT_NAME='push'), dict(GITHUB_RUN_ATTEMPT='2'),
+                             dict(GITHUB_RUN_NUMBER='20'), dict(F03_TRANSACTION_PIN=''),
+                             dict(GITHUB_REPOSITORY_ID='1'), dict(GITHUB_WORKFLOW_REF='other'),
+                             dict(F03_TRANSACTION_PIN='b' * 40 + ':19')):
+                with self.subTest(override=override), patch.dict(os.environ, env | override, clear=True):
+                    source.reset_mock()
+                    self.assertEqual(remote.main(args), 2)
+                    self.assertEqual(remote.main(args + ['--denial-only']), 2)
+                    source.assert_not_called()
+            with patch.dict(os.environ, env, clear=True):
+                source.reset_mock()
+                self.assertEqual(remote.main(args), 2)
+                source.assert_called_once_with(revision)
+            constructor.assert_not_called()
+
     def test_untrusted_cli_context_and_existing_output_fail_before_api(self):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory) / 'receipt.json'
