@@ -1,6 +1,7 @@
 """Structural trigger-isolation checks, not native dispatch or sandbox evidence."""
 
 from copy import deepcopy
+import hashlib
 from pathlib import Path
 import unittest
 
@@ -10,13 +11,15 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = '.github/workflows/local-integration-model-benchmark.yml'
 POLICY_PATH = '.github/workflows/policy-gate.yml'
+FIXTURE_PATH = 'tests/fixtures/held-cpu-benchmark.yml.txt'
+FIXTURE_SHA256 = '80d9ec6b97b36cc58bc0ead635d3fc1d6c822a8dbabcc90af41bc12b235b473c'
 TEST_FILES = (
     'test_integration_model_benchmark.py',
     'test_integration_model_timeout.py',
     'test_integration_model_hold.py',
 )
 REQUIRED_PATHS = {
-    WORKFLOW_PATH, POLICY_PATH,
+    WORKFLOW_PATH, POLICY_PATH, FIXTURE_PATH,
     'scripts/integration_model_benchmark.py',
     *(f'tests/{name}' for name in TEST_FILES),
     'tooling/integration-model.sha256',
@@ -32,6 +35,11 @@ TEST_COMMANDS = ''.join(
 
 class IntegrationModelHoldTests(unittest.TestCase):
     def setUp(self):
+        data = (ROOT / FIXTURE_PATH).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), FIXTURE_SHA256)
+        fixture = yaml.safe_load(data)
+        self.assertEqual(set(fixture), {'cpu-benchmark'})
+        self.fixture = fixture['cpu-benchmark']
         self.workflow = yaml.safe_load((ROOT / WORKFLOW_PATH).read_text(encoding='utf-8'))
         policy = yaml.safe_load((ROOT / POLICY_PATH).read_text(encoding='utf-8'))
         # Reuse the reviewed policy toolchain as the authority; do not duplicate
@@ -89,9 +97,10 @@ class IntegrationModelHoldTests(unittest.TestCase):
         self.policy_setup = [step for step in setup if step not in full_suite_only]
 
     def _assert_hold(self, workflow):
-        benchmark = workflow['jobs']['cpu-benchmark']
-        self.assertIs(benchmark.get('if'), False,
-                      'model job must have the literal unconditional hold')
+        self.assertEqual(set(workflow['jobs']), {'validation-only'})
+        # Even a literal false job must not return to the executable file.
+        # Keep the old timeout and trigger controls against the frozen job.
+        self._assert_fixture(self.fixture)
         # PyYAML's YAML 1.1 loader decodes the unquoted Actions key "on" as True.
         event_key = 'on' if 'on' in workflow else True
         self.assertEqual(set(workflow),
@@ -106,9 +115,6 @@ class IntegrationModelHoldTests(unittest.TestCase):
             'group': 'integration-model-${{ github.ref }}', 'cancel-in-progress': True,
         })
 
-        self.assertEqual(set(workflow['jobs']), {'cpu-benchmark', 'validation-only'})
-        self.assertEqual(set(benchmark), {'if', 'runs-on', 'timeout-minutes', 'steps'})
-        self.assertEqual(benchmark['runs-on'], 'ubuntu-24.04')
 
         # The only executable job is the existing policy setup followed by these
         # three test modules. Exact step structure rejects added run/uses/env,
@@ -122,6 +128,12 @@ class IntegrationModelHoldTests(unittest.TestCase):
             }],
         })
 
+    def _assert_fixture(self, benchmark):
+        self.assertIs(benchmark.get('if'), False)
+        self.assertEqual(set(benchmark), {'if', 'runs-on', 'timeout-minutes', 'steps'})
+        self.assertEqual(benchmark['runs-on'], 'ubuntu-24.04')
+        self.assertEqual(benchmark['timeout-minutes'], 15)
+
     def _mutation(self):
         # Every negative control starts from a valid actual workflow, so an
         # unrelated pre-existing failure cannot make the mutation appear caught.
@@ -129,9 +141,10 @@ class IntegrationModelHoldTests(unittest.TestCase):
         return deepcopy(self.workflow)
 
     def test_constant_hold_covers_pull_requests_refreshes_and_dispatch(self):
-        # The same literal false guard applies to every event. No event is
-        # dispatched or emulated here; refreshing a PR cannot override it.
-        self._assert_hold(self.workflow)
+        workflow = self._mutation()
+        workflow['jobs']['cpu-benchmark'] = deepcopy(self.fixture)
+        with self.assertRaises(AssertionError):
+            self._assert_hold(workflow)
 
     def test_native_contract_preparation_does_not_expand_held_job(self):
         for step in self.native_contract:
@@ -148,10 +161,13 @@ class IntegrationModelHoldTests(unittest.TestCase):
                       '${{ inputs.enable_model }}'):
             with self.subTest(guard=guard):
                 workflow = self._mutation()
+                workflow['jobs']['cpu-benchmark'] = deepcopy(self.fixture)
                 if guard is None:
                     del workflow['jobs']['cpu-benchmark']['if']
                 else:
                     workflow['jobs']['cpu-benchmark']['if'] = guard
+                with self.assertRaises(AssertionError):
+                    self._assert_fixture(workflow['jobs']['cpu-benchmark'])
                 with self.assertRaises(AssertionError):
                     self._assert_hold(workflow)
 
@@ -166,7 +182,9 @@ class IntegrationModelHoldTests(unittest.TestCase):
 
     def test_changed_benchmark_runner_is_rejected(self):
         workflow = self._mutation()
-        workflow['jobs']['cpu-benchmark']['runs-on'] = 'ubuntu-latest'
+        workflow['jobs']['cpu-benchmark'] = {**self.fixture, 'runs-on': 'ubuntu-latest'}
+        with self.assertRaises(AssertionError):
+            self._assert_fixture(workflow['jobs']['cpu-benchmark'])
         with self.assertRaises(AssertionError):
             self._assert_hold(workflow)
 
@@ -176,13 +194,16 @@ class IntegrationModelHoldTests(unittest.TestCase):
                 workflow = self._mutation()
                 targets = {
                     'workflow': workflow,
-                    'benchmark': workflow['jobs']['cpu-benchmark'],
+                    'benchmark': deepcopy(self.fixture),
                     'validation': workflow['jobs']['validation-only'],
                     'step': workflow['jobs']['validation-only']['steps'][-1],
                 }
                 targets[scope]['env'] = {'ENABLE_MODEL': 'true'}
                 with self.assertRaises(AssertionError):
-                    self._assert_hold(workflow)
+                    if scope == 'benchmark':
+                        self._assert_fixture(targets[scope])
+                    else:
+                        self._assert_hold(workflow)
 
     def test_active_acquisition_loader_and_model_commands_are_rejected(self):
         for command in (
@@ -246,7 +267,8 @@ class IntegrationModelHoldTests(unittest.TestCase):
                     self._assert_hold(workflow)
 
     def test_hold_and_timeout_test_changes_trigger_validation(self):
-        for test_file in ('test_integration_model_hold.py', 'test_integration_model_timeout.py'):
+        for test_file in ('test_integration_model_hold.py', 'test_integration_model_timeout.py',
+                          FIXTURE_PATH.removeprefix('tests/')):
             with self.subTest(test_file=test_file):
                 workflow = self._mutation()
                 event_key = 'on' if 'on' in workflow else True

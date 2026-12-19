@@ -39,6 +39,10 @@ The branch does not promote a patch to other clients.
   licence was missing. Universal health stopped at Markdown diagnostics.
   Keep both results separate from runtime and receiving qualification.
   The consumer owns the remaining evidence and rollback decision.
+- [~] Recheck both inert engine markers and the locked APM pilot.
+  Resolve the workflow diagnostics with positive and negative controls.
+  Keep hosted identity checks, asset restrictions and the model hold.
+  Verify the updated reusable workflows in the receiving project.
 
 ## Atomic remote ref evidence, 19 December 2026
 

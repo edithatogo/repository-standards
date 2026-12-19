@@ -16,7 +16,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT / '.github/workflows/local-integration-model-benchmark.yml'
+WORKFLOW = ROOT / 'tests/fixtures/held-cpu-benchmark.yml.txt'
 TIMEOUT = shutil.which('gnutimeout') or shutil.which('timeout')
 
 
@@ -66,7 +66,7 @@ class TimeoutProviderTests(unittest.TestCase):
 
     def test_workflow_selects_and_verifies_the_same_provider(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding='utf-8'))
-        script = next(step['run'] for step in workflow['jobs']['cpu-benchmark']['steps']
+        script = next(step['run'] for step in workflow['cpu-benchmark']['steps']
                       if step.get('name') == 'Run inference without network or credentials')
         self.assertIn('timeout_bin="$(command -v gnutimeout || command -v timeout)"', script)
         self.assertIn('timeout_version="$("$timeout_bin" --version)"', script)
@@ -84,7 +84,7 @@ class IntegrationModelTimeoutTests(unittest.TestCase):
 
     def _scaled_timeout_prefix(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding='utf-8'))
-        steps = workflow['jobs']['cpu-benchmark']['steps']
+        steps = workflow['cpu-benchmark']['steps']
         script = next(step['run'] for step in steps
                       if step.get('name') == 'Run inference without network or credentials')
         line = next(line for line in script.splitlines()

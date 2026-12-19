@@ -23,7 +23,10 @@ jobs:
           submodules: true
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.3'
+          python-version: '3.15.1'
+      - name: Verify the selected Python patch
+        run: |
+          python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Verify installation and active context
         run: |
           python scripts/conductor_runtime.py check --track template_consolidation_20261212
@@ -54,7 +57,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.2'
+          python-version: '3.15.1'
+      - name: Verify the selected Python patch
+        run: |
+          python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.24.0'
@@ -69,6 +75,7 @@ jobs:
         working-directory: tooling/agent-skills-apm
         run: |
           python -m venv .venv
+          .venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
           .venv/bin/python -m pip install --require-hashes -r requirements.txt
       - name: Verify frozen skill deployment and actual behavior
         working-directory: tooling/agent-skills-apm

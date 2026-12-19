@@ -19,11 +19,12 @@ layout inside this pilot.
 
 ## Install and verify
 
-Run from the repository root with Python 3.15.2, `uv` and Node.js 24 or later:
+Run from the repository root with Python 3.15.1, `uv` and Node.js 24 or later:
 
 ```sh
 cd tooling/agent-skills-apm
-uv venv --python 3.15.2 .venv
+uv venv --python 3.15.1 .venv
+.venv/bin/python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
 uv pip install --python .venv/bin/python --require-hashes -r requirements.txt
 APM_NO_SCRIPTS=1 .venv/bin/apm install --frozen
 APM_NO_SCRIPTS=1 .venv/bin/apm audit --ci
