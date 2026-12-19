@@ -113,6 +113,10 @@ class ShadowFixtureTests(unittest.TestCase):
             cls.head_id, cls.head = snapshot(cls.after, parent)
             cls.unrelated = snapshot(cls.after)
             cls.link = snapshot(cls.after, parent, '120000')
+            cls.anchors = {
+                n: snapshot(dict(cls.after, **{cls.path: b'{\n' + b'x' * n + b'\n}\n'}), parent)
+                for n in (0, 1, 4000, 4001)
+            }
 
     def setUp(self):
         from maintenance_capabilities import digest
@@ -188,6 +192,16 @@ class ShadowFixtureTests(unittest.TestCase):
                         [dict(defect, severity='low')], [dict(defect, corrected_sha256='unknown')]):
             with self.assertRaises(ReviewError):
                 self.score(self.finding, oracle=dict(self.oracle, defects=defects))
+
+    def test_unrepresentable_anchor_never_counts_as_a_miss(self):
+        for n, (identity, head) in self.anchors.items():
+            oracle = dict(self.oracle, head=identity, coverage_head=identity, scan_head=identity)
+            if n in (0, 4001):
+                with self.subTest(n=n), self.assertRaises(ReviewError):
+                    self.score(status='abstain', head=head, oracle=oracle)
+            else:
+                finding = dict(self.finding, expected_text='x' * n)
+                self.assertEqual(self.score(finding, head=head, oracle=oracle)['novel'], 1)
 
     def test_unchanged_context_never_becomes_an_anchor(self):
         for edit in (dict(start_line=1, end_line=1, expected_text='{'),
