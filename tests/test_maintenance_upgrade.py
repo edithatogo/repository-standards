@@ -63,9 +63,11 @@ class UpgradeTests(unittest.TestCase):
         self.routes[f"/commits/{receipt.head}/check-runs?filter=all&per_page=100"] = self.listing
         self.protected = {"context": self.jobs[0]["name"], "integration_id": 15368}
         self.parameters = dict(strict_required_status_checks_policy=True, required_status_checks=[self.protected])
-        self.rules = [dict(type="required_status_checks", parameters=self.parameters)]
+        self.rules = [dict(type="required_status_checks", parameters=self.parameters),
+                      dict(type="pull_request", parameters={"required_review_thread_resolution": True})]
         self.routes["/rules/branches/main?per_page=100"] = self.rules
-        self.record["upgrade_reviews"]["11"]["required_checks"] = [self.protected["context"]]
+        self.record["upgrade_reviews"]["11"].update(
+            required_checks=[self.protected["context"]], rules_sha256=mc.digest(sorted(self.rules, key=mc.canonical)))
 
     def get(self, path):
         return self.routes[path.removeprefix("/repos/edithatogo/paper")]
@@ -138,7 +140,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_incomplete_or_unreviewed_rules_never_authorize_handoff(self):
         path = "/rules/branches/main?per_page=100"
-        for rules in ([], self.rules * 2, self.rules + [{"type": "deletion"}] * 99):
+        for rules in ([], self.rules * 2, self.rules + [{"type": "deletion"}] * 98):
             with self.subTest(count=len(rules)), patch.dict(self.routes, {path: rules}), self.assertRaises(ValueError):
                 self.deliver()
         review = self.record["upgrade_reviews"]["11"]
@@ -147,6 +149,18 @@ class UpgradeTests(unittest.TestCase):
                 self.deliver()
         self.assertEqual(self.merges, [])
         self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_changed_non_status_rule_spends_intent_without_merging(self):
+        self.interrupt_intent(lambda: self.rules.pop())
+
+    def test_initial_protection_matches_independent_pin_in_any_order(self):
+        self.rules.reverse()
+        with patch.dict(self.record["upgrade_reviews"]["11"], rules_sha256="a" * 64), self.assertRaises(ValueError):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        with self.assertRaises(TimeoutError):
+            self.deliver()
+        self.assertEqual(len(self.merges), 1)
 
     def test_app_change_during_intent_blocks_even_a_green_check(self):
         self.interrupt_intent(lambda: self.checks[0].update(app={"id": 7}))
