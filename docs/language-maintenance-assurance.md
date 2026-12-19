@@ -743,10 +743,12 @@ using fictitious IDs and no answers:
 For each answered case, set `responses[case_id]` to an object with
 `request_sha256` (SHA-256 of the exact ASCII string at `requests[case_id]`)
 and `response` (a System One JSON string). Preserve both exact question
-names inside the reply. No cross-run, case or mode reuse. Duplicate keys,
-unrequested cases, wrong envelopes or digest mismatches hold. Malformed
-answers, including unknown classes and transplanted inner answers, count
-as invalid, never as missing or a correct abstention. Run binding is not
+names inside the reply. No cross-run, case or mode reuse. Unrequested
+cases, wrong outer envelopes, digest mismatches and unreadable replies
+(including duplicate keys at any depth) hold the whole comparison. Do not
+report zero harms for an ambiguous batch. Decodable but malformed answers,
+including unknown classes and transplanted inner answers, count as invalid,
+never as missing or a correct abstention. Run binding is not
 authentication or a replay ledger. Retain one independently verified receipt
 per case and run; repeated offline scoring is not replication.
 

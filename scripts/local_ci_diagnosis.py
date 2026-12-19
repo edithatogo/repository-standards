@@ -248,18 +248,22 @@ def _advice(record, raw):
     if (type(record) is not dict or set(record) != {'request_sha256', 'response'}
             or record['request_sha256'] != hashlib.sha256(raw.encode()).hexdigest()):
         raise DecisionError('request_binding')
-    transient = False
+    if type(record['response']) is not str:
+        raise DecisionError('response_type')
     try:
-        if type(record['response']) is not str:
-            raise DecisionError('response_type')
         data = record['response'].encode()
-        # Count a bound claim even if another answer invalidates the entire
-        # response. Never use this inspection for positive quality credit.
-        expected = json.loads(raw)
         reply = strict_json_loads(data, max_bytes=MAX_BYTES)
-        if type(reply) is dict and reply.get('model') == expected['model'] and type(reply.get('answers')) is dict:
-            transient = any(name in expected['questions'] and type(value) is dict
-                            and value.get('choice') == 'transient' for name, value in reply['answers'].items())
+    except (ValueError, RecursionError, OverflowError):
+        # An ambiguous object cannot establish absence of a safety claim.
+        raise DecisionError('unreadable_response') from None
+    # Count a bound claim even if another answer invalidates the entire
+    # response. Never use this inspection for positive quality credit.
+    expected = json.loads(raw)
+    transient = False
+    if type(reply) is dict and reply.get('model') == expected['model'] and type(reply.get('answers')) is dict:
+        transient = any(name in expected['questions'] and type(value) is dict
+                        and value.get('choice') == 'transient' for name, value in reply['answers'].items())
+    try:
         answers = normalize_response(data, raw.encode())['answers']
         choices = {}
         for name, answer in answers.items():
