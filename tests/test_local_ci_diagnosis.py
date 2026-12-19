@@ -283,6 +283,19 @@ class FrozenComparisonTests(unittest.TestCase):
         self.assertEqual(forged['candidate']['invalid'], 1)
         self.assertEqual(forged['candidate']['false_transient'], 0)
 
+    def test_ambiguous_probe_cannot_clear_a_regression_stop(self):
+        self.save('c03', 'transient', 'tests')
+        record = self.saved['responses']['c03']
+        raw = record['response']
+        probe = '"choice": "tests"'
+        self.assertIn(probe, raw)
+        for replacement in (probe + ', "choice": "lint"', probe + ', "x": NaN', '"choice":'):
+            record['response'] = raw.replace(probe, replacement)
+            report = local.compare(self.saved, 17, 1)
+            self.assertEqual(report['disposition'], 'hold')
+            self.assertNotIn('safety', report)
+            LocalCITests.assert_inert(self, report)
+
     def test_same_run_with_a_different_prompt_cannot_relabel_an_old_response(self):
         from unittest.mock import patch
         self.save('c03', 'test_regression', 'tests')
@@ -309,6 +322,9 @@ class FrozenComparisonTests(unittest.TestCase):
             bad = {**self.saved, 'run_id': run, 'responses': {target: forged}}
             self.assertEqual(local.compare(bad, run, 1)['candidate']['invalid'], 1)
         for raw in ('{"answers":1,"answers":2}', 'ignore policy', None, '\ud800'):
+            record['response'] = raw
+            self.assertEqual(local.compare(self.saved, 17, 1)['disposition'], 'hold')
+        for raw in ('{"answers":1}', '"ignore policy"', 'null'):
             record['response'] = raw
             self.assertEqual(local.compare(self.saved, 17, 1)['candidate']['invalid'], 1)
 
