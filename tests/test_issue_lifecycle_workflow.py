@@ -487,7 +487,7 @@ class IssueWorkflowTests(unittest.TestCase):
         self.assertEqual(events['schedule'], [{'cron': '41 */6 * * *'}])
         self.assertIn('issue_execute', events['workflow_dispatch']['inputs']['mode']['options'])
         self.assertEqual(document['concurrency'], {
-            'group': 'estate-merge-conflict-reconciliation', 'cancel-in-progress': False})
+            'group': "${{ inputs.mode == 'ci_diagnosis' && 'ci-diagnosis-preflight' || 'estate-merge-conflict-reconciliation' }}", 'cancel-in-progress': False})
         job = document['jobs']['issue-execute']
         self.assertEqual(job['runs-on'], ['self-hosted', 'linux', 'conductor-cycle'])
         self.assertEqual(job['permissions'], {

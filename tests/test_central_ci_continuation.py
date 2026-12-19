@@ -354,7 +354,7 @@ class HostedContextTests(unittest.TestCase):
         workflow = yaml.load((ROOT / '.github/workflows/estate-merge-conflicts.yml').read_text(),
                              Loader=yaml.BaseLoader)
         self.assertEqual(workflow['on']['schedule'], [{'cron': '41 */6 * * *'}])
-        self.assertEqual(workflow['concurrency']['group'], 'estate-merge-conflict-reconciliation')
+        self.assertEqual(workflow['concurrency']['group'], "${{ inputs.mode == 'ci_diagnosis' && 'ci-diagnosis-preflight' || 'estate-merge-conflict-reconciliation' }}")
         self.assertEqual(workflow['on']['workflow_dispatch']['inputs']['mode']['default'], 'reconcile')
         for name in ('public-estate', 'completion', 'completion-publish'):
             self.assertIn("inputs.mode != 'public_ci_continuation'", workflow['jobs'][name]['if'])
