@@ -281,3 +281,11 @@ The full-width SeSAMe/limma numerical and masking holds, fresh canonical
 runtime requirements, actual-device qualification, profiling coverage gaps,
 release/production admission and sustained PE09 maturity remain independently
 owned and unaccepted. An A/A canary or profile cannot change those decisions.
+
+Independent receiving review additionally required attempt-specific report
+identity and pathname replacement detection. The verifier now binds the
+canonical complete envelope digest and attempt ID, re-opens the referenced
+path and root without following links, and rejects deterministic ancestor/root
+replacement. It explicitly does not claim an atomic bundle snapshot; the
+trusted publisher must retain and upload the exact immutable bytes it verified.
+Reference-count and unsupported-host tests preserve fail-closed behavior.
