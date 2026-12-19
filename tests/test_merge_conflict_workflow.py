@@ -18,6 +18,36 @@ def workflow(name):
 
 
 class MergeConflictWorkflowTests(unittest.TestCase):
+    def test_ci_preflight_does_not_share_the_estate_queue_or_trigger_other_jobs(self):
+        source = workflow("estate-merge-conflicts.yml")
+        modes = source["on"]["workflow_dispatch"]["inputs"]["mode"]
+        self.assertIn("ci_diagnosis", modes["options"])
+        self.assertEqual(modes["default"], "reconcile")
+        # A shared group could cancel pending reconciliation even with every other job skipped.
+        self.assertEqual(source["concurrency"]["group"],
+                         "${{ inputs.mode == 'ci_diagnosis' && 'ci-diagnosis-preflight' || 'estate-merge-conflict-reconciliation' }}")
+        jobs = source["jobs"]
+        job = jobs["ci-diagnosis"]
+        self.assertEqual(job["runs-on"], "ubuntu-24.04")
+        self.assertEqual(job["permissions"], {"contents": "read", "actions": "read"})
+        self.assertNotIn("secrets.", str(job))
+        self.assertNotIn("upload-artifact", str(job))
+        self.assertEqual(len(job["steps"]), 3)
+        self.assertEqual(job["steps"][0]["with"]["persist-credentials"], "false")
+        self.assertEqual(job["steps"][1]["with"]["python-version"], "3.15.3")
+        self.assertEqual(job["steps"][-1]["run"], "python -I -S -B scripts/maintenance_benchmark.py --ci-preflight")
+        self.assertEqual(set(job["steps"][-1]["env"]), {"CI_TASK", "GH_TOKEN", "F06_CI_PACKET", "F06_CI_EVIDENCE"})
+        self.assertNotIn("F03_BENCHMARK", str(job))
+        self.assertIn("inputs.mode == 'maintenance_benchmark'", jobs["coding-comparison"]["if"])
+        self.assertEqual(" ".join(job["if"].split()),
+                         "github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' && "
+                         "github.ref == 'refs/heads/main' && github.run_attempt == 1 && "
+                         "github.event_name == 'workflow_dispatch' && inputs.mode == 'ci_diagnosis'")
+        for name, other in jobs.items():
+            if name != "ci-diagnosis":
+                self.assertTrue(other["if"].startswith("inputs.mode != 'ci_diagnosis' && (")
+                                and other["if"].strip().endswith(")"), name)
+
     def test_every_main_update_can_reveal_new_conflicts(self):
         source = workflow('pr-integration-plan.yml')
         self.assertEqual(source['on']['push'], {'branches': ['main']})

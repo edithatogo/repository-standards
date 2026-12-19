@@ -26,3 +26,7 @@ Existing related tracks remain independently open. Completion requires observed 
 - [Research experiment evidence contract and rollout](../../../docs/research-experiment-evidence-standard.md) — source candidate; consumer qualification remains open.
 
 - [Optional Colab qualification preflight](../../../docs/optional-colab-qualification.md) — proposed opt-in, credential-free replay of pinned fork contract tests; hosted replay and any protected live consumer remain separately unqualified. Refs #19, #21; no estate rollout or new spend authority.
+
+- [Performance engineering and Rust migration assurance (19 December)](performance-engineering-20261219.md)
+  extends common measurement, paired baseline qualification and scientific
+  consumer inheritance; execution and maturity remain open.
