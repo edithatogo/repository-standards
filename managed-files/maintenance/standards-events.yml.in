@@ -3,7 +3,7 @@ name: Maintenance events
 on:
   issues:
     types: [opened, edited, reopened]
-  workflow_run: # Wakeup only. No upstream artifacts, logs or consumer checkout.
+  workflow_run:  # Wakeup only. No upstream artifacts, logs or consumer checkout.
     workflows: __TARGETS__
     types: [completed]
     branches: [main]

@@ -269,7 +269,7 @@ jobs:
       - uses: edithatogo/repository-standards/.github/actions/universal-health@__PIN__
         with:
           reviewed-gitlink: '__GITLINK__'
-          reviewed-gitlink-alias: '__ALIAS__'
+          reviewed-gitlink-alias: '__ALIAS__'__IMMUTABLE__
 
   community:
     if: >-

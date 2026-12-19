@@ -17,20 +17,36 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "757be28e2bbf95fa8101cad6a227b18ed2545df35847a39d38656eac88318682",
-            mp.EVENTS: "ba170a0c2a001bed746e73fd182d2b6694149209caa49eabe62d587981fa3816",
+            mp.WORKFLOW: "786d77b8f315ebdbfd418e16bf1a13c4e704ab48c779df199f311da47abd3e18",
+            mp.EVENTS: "d256a1d3046d374fcf57b3fa2bffeebde86aeba6580da9cb7c3855e138285585",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "d7f45c9a6beeecc5c5c10bfbc56aacb24dc0d8d754f5e13db91d0904655f0398",
-            "merge_group": "ed62a8f5eec7d4bedd30bdf9c7904304372c2f10dfa2a90db4bb7ee8c21b1b93",
-            "push": "57c4c6afe945773bda7c0014ae81f7bfca5472b14cecc4bc166682558a1b4b8f",
-            "schedule": "3b15cab0fc1c8d9d4bfcd1ae9097748ddfe7ed110120a5a7a93476a2c2031384",
-            "workflow_dispatch": "358622c78c5440340631a6baeded3556986b05e69cbecf25005113baa3865a57",
+            "pull_request": "6122a275d8d7a67c169db519fa9ee433c7d11de1f5a4f0320c3073b073484562",
+            "merge_group": "d9642bbf146b58dbc1d4861fc577587e60d0aaa785c0e86caae6ee875576b1e3",
+            "push": "718cb04fb0138a44ebb96f3f9fb59b98e82d4b3f655fd01664e6f11d01a4ae3b",
+            "schedule": "00abf6d921aa782f5eee49dc97a5358fb66d1b7a6029bebbf44b1178dc498ddb",
+            "workflow_dispatch": "b366af58d9703da998a35885c1832840aa8dec324a9279e9c4e2691d26fda94a",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
+
+    def test_immutable_markdown_requires_explicit_profile_selection(self):
+        policy = mp.PROFILE["consumers"][self.repo]
+        selected = b"          reviewed-immutable-markdown: '.github/health-immutable-markdown.json'\n"
+        self.assertEqual(self.files[mp.WORKFLOW].count(selected), 1)
+        self.assertNotIn(b"reviewed-immutable-markdown", self.files[mp.EVENTS])
+        with patch.dict(policy):
+            del policy["reviewed_immutable_markdown"]
+            previous = self.files[mp.WORKFLOW].replace(selected, b"")
+            self.assertEqual(mp.render(self.repo, self.pin)[mp.WORKFLOW], previous)
+            policy["reviewed_immutable_markdown"] = False
+            self.assertEqual(mp.render(self.repo, self.pin)[mp.WORKFLOW], previous)
+            for value in (1, None, "false", "../other.json"):
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, "immutable Markdown"):
+                    policy["reviewed_immutable_markdown"] = value
+                    mp.render(self.repo, self.pin)
 
     def test_v1_cli(self):
         import contextlib
