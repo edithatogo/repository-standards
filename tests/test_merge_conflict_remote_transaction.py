@@ -1,6 +1,7 @@
 """Native Git-backed protocol tests; these are not live GitHub qualification."""
 
 import base64
+from functools import partial
 import io
 import json
 import os
@@ -16,6 +17,11 @@ import urllib.parse
 import merge_conflict_canary as local
 import merge_conflict_github as github
 import merge_conflict_remote_transaction as remote
+
+
+# Retain coverage of the original GraphQL envelope and all negative controls.
+# The hosted write canary uses the Git wire protocol, tested against receive-pack.
+qualify_graphql = partial(remote.qualify, session_type=remote.Session)
 
 
 class NativeProvider:
@@ -187,7 +193,7 @@ class RemoteTransactionTests(unittest.TestCase):
             sleep = clock.sleep
             sleep.return_value = None
             api = DelayedVisibility(directory)
-            result = remote.qualify(api, run_id='134', run_attempt='1', nonce='6' * 32)
+            result = qualify_graphql(api, run_id='134', run_attempt='1', nonce='6' * 32)
             self.assertTrue(result['passed'], result)
             self.assertTrue(result['cleanup_verified'])
             self.assertEqual(result['operations'][0]['readback_observations'], 2)
@@ -214,7 +220,7 @@ class RemoteTransactionTests(unittest.TestCase):
             sleep = clock.sleep
             sleep.return_value = None
             api = InvisibleCreation(directory)
-            result = remote.qualify(api, run_id='135', run_attempt='1', nonce='7' * 32)
+            result = qualify_graphql(api, run_id='135', run_attempt='1', nonce='7' * 32)
             self.assertFalse(result['passed'])
             self.assertEqual(result['failure'], 'unexpected_remote_refs')
             self.assertFalse(result['cleanup_verified'])
@@ -227,7 +233,7 @@ class RemoteTransactionTests(unittest.TestCase):
     def test_native_transaction_repeat_stale_compensation_and_cleanup(self):
         with tempfile.TemporaryDirectory() as directory:
             api = NativeProvider(directory)
-            report = remote.qualify(api, run_id='123', run_attempt='1', nonce='a' * 32)
+            report = qualify_graphql(api, run_id='123', run_attempt='1', nonce='a' * 32)
             self.assertTrue(report['passed'], report)
             self.assertTrue(all(report['checks'].values()))
             self.assertTrue(report['cleanup_verified'])
@@ -249,7 +255,7 @@ class RemoteTransactionTests(unittest.TestCase):
     def test_read_token_denial_leaves_no_fixture_refs(self):
         with tempfile.TemporaryDirectory() as directory:
             api = NativeProvider(directory, writable=False)
-            report = remote.qualify_denial(api, run_id='124', run_attempt='1', nonce='b' * 32)
+            report = remote.graphql_denial(api, run_id='124', run_attempt='1', nonce='b' * 32)
             self.assertTrue(report['passed'], report)
             self.assertEqual(len(api.mutations), 1)
             self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
@@ -257,7 +263,7 @@ class RemoteTransactionTests(unittest.TestCase):
     def test_unexpected_write_with_read_token_fails_but_cleans_own_ref(self):
         with tempfile.TemporaryDirectory() as directory:
             api = NativeProvider(directory)
-            report = remote.qualify_denial(api, run_id='125', run_attempt='1', nonce='c' * 32)
+            report = remote.graphql_denial(api, run_id='125', run_attempt='1', nonce='c' * 32)
             self.assertFalse(report['passed'])
             self.assertTrue(report['cleanup_verified'])
             self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
@@ -283,7 +289,7 @@ class RemoteTransactionTests(unittest.TestCase):
             def unavailable(*args):
                 raise github.TransportError('api_unavailable', 502)
             api.graphql_mutation = unavailable
-            result = remote.qualify_denial(api, run_id='127', run_attempt='1', nonce='e' * 32)
+            result = remote.graphql_denial(api, run_id='127', run_attempt='1', nonce='e' * 32)
             self.assertFalse(result['passed'])
             self.assertEqual(result['failure'], 'read_token_denial_unproven')
             self.assertTrue(result['cleanup_verified'])
@@ -303,7 +309,7 @@ class RemoteTransactionTests(unittest.TestCase):
                                 raise github.TransportError(code, status)
                             return super().graphql_mutation(query, variables)
                     api = Undelivered(directory)
-                    result = remote.qualify(api, run_id='131', run_attempt='1', nonce='3' * 32)
+                    result = qualify_graphql(api, run_id='131', run_attempt='1', nonce='3' * 32)
                     self.assertFalse(result['passed'], result)
                     self.assertFalse(result['remote_ref_transaction_verified'])
                     self.assertTrue(result['cleanup_verified'])
@@ -353,7 +359,7 @@ class RemoteTransactionTests(unittest.TestCase):
                 wire = github.API('synthetic-token', opener=Opener())
                 api = NativeProvider(directory)
                 api.graphql_mutation = wire.graphql_mutation
-                result = remote.qualify_denial(api, run_id='139', run_attempt='1', nonce='a' * 32)
+                result = remote.graphql_denial(api, run_id='139', run_attempt='1', nonce='a' * 32)
                 operation = result['operations'][0]
                 self.assertEqual(operation['refusal_status'], legacy)
                 self.assertEqual(operation['refusal_status_origin'], origin)
@@ -388,7 +394,7 @@ class RemoteTransactionTests(unittest.TestCase):
                             return wire.graphql_mutation(query, variables)
                         return super().graphql_mutation(query, variables)
                 api = UntypedRepeat(directory)
-                result = remote.qualify(api, run_id='141', run_attempt='1', nonce='c' * 32)
+                result = qualify_graphql(api, run_id='141', run_attempt='1', nonce='c' * 32)
                 operation = result['operations'][2]
                 self.assertEqual(result['failure'], 'repeat_apply_rejected')
                 self.assertEqual(result['checks'], {'fresh_namespace_created': True,
@@ -427,7 +433,7 @@ class RemoteTransactionTests(unittest.TestCase):
             with self.subTest(error_type=type(error).__name__), tempfile.TemporaryDirectory() as directory:
                 api = NativeProvider(directory)
                 with patch.object(api, 'graphql_mutation', side_effect=error) as mutation:
-                    result = remote.qualify_denial(api, run_id='140', run_attempt='1', nonce='b' * 32)
+                    result = remote.graphql_denial(api, run_id='140', run_attempt='1', nonce='b' * 32)
                 operation = result['operations'][0]
                 self.assertEqual(operation['refusal_status_origin'], 'unavailable')
                 self.assertIsNone(operation['observed_http_status'])
@@ -533,7 +539,7 @@ class RemoteTransactionTests(unittest.TestCase):
                             github.decode(b'not-json')
                         return value
                 api = InvalidResponse(directory)
-                result = remote.qualify(api, run_id='132', run_attempt='1', nonce='4' * 32)
+                result = qualify_graphql(api, run_id='132', run_attempt='1', nonce='4' * 32)
                 self.assertTrue(result['passed'], result)
                 self.assertTrue(result['cleanup_verified'])
                 self.assertEqual(len(api.mutations), 9)
@@ -548,7 +554,7 @@ class RemoteTransactionTests(unittest.TestCase):
         for mode, expected in cases:
             with self.subTest(mode=mode, expected=expected), tempfile.TemporaryDirectory() as directory:
                 api = NativeProvider(directory)
-                function = remote.qualify if mode == 'write' else remote.qualify_denial
+                function = qualify_graphql if mode == 'write' else remote.graphql_denial
                 proposal = remote.propose_repair
                 if expected == 'fixture_intents':
                     def proposal(**kwargs):
@@ -573,7 +579,7 @@ class RemoteTransactionTests(unittest.TestCase):
                 return super().graphql_mutation(query, variables)
         with tempfile.TemporaryDirectory() as directory:
             api = Unguarded(directory)
-            result = remote.qualify(api, run_id='128', run_attempt='1', nonce='f' * 32)
+            result = qualify_graphql(api, run_id='128', run_attempt='1', nonce='f' * 32)
             self.assertFalse(result['passed'])
             self.assertFalse(result['cleanup_verified'])
             self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
@@ -595,7 +601,7 @@ class RemoteTransactionTests(unittest.TestCase):
             api = NativeProvider(directory)
             forged = {'disposition': 'candidate', 'candidate': {'content': '{"alpha":true,"beta":2}'}}
             with patch.object(remote, 'propose_repair', return_value=forged):
-                result = remote.qualify(api, run_id='130', run_attempt='1', nonce='2' * 32)
+                result = qualify_graphql(api, run_id='130', run_attempt='1', nonce='2' * 32)
             self.assertFalse(result['passed'])
             self.assertEqual(result['failure'], 'fixture_intents')
             self.assertTrue(result['cleanup_verified'])

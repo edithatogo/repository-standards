@@ -20,6 +20,7 @@ import time
 
 import merge_conflict_canary as local
 import merge_conflict_github as github
+import merge_conflict_receive_pack as receive_pack
 from merge_conflict_repair import propose_repair
 
 
@@ -33,6 +34,7 @@ MUTATION = '''mutation($input: UpdateRefsInput!) {
 SOURCE_PATHS = tuple(sorted(set(local.SOURCE_PATHS) | {
     'scripts/merge_conflict_github.py', 'scripts/merge_conflict_controller.py',
     'scripts/merge_conflict_tree.py', 'scripts/merge_conflict_remote_transaction.py',
+    'scripts/merge_conflict_receive_pack.py', 'tests/test_merge_conflict_receive_pack.py',
     'tests/test_merge_conflict_remote_transaction.py', 'tests/test_merge_conflict_github.py',
     'tests/test_merge_conflict_controller.py', 'tests/test_merge_conflict_remote_workflow_scope.py',
     '.github/workflows/conflict-transaction-qualification.yml',
@@ -147,15 +149,19 @@ def rejection_diagnostic(error, rows, observed):
     return result
 
 
-def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep):
+def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep, uncertain=False, unsent=False):
     """Allow only bounded observation of a possible before/target projection."""
     after = read_refs()
+    if unsent:
+        # Ref drift before transmission is foreign, even at our exact target.
+        return after, 'rejected' if after == before else 'indeterminate', 1
     observations = 1
+    expect_projection = acknowledged or uncertain
     changed = after != before
     for delay in (1, 2, 4):
         if (target == before or after == target
-                or refusal in ('graphql_expected_oid_mismatch', 'graphql_forbidden')
-                or (after == before and not changed and not acknowledged and refusal is not None)
+                or refusal in ('graphql_expected_oid_mismatch', 'git_expected_oid_mismatch', 'graphql_forbidden')
+                or (after == before and not changed and not expect_projection and refusal is not None)
                 or set(after) != set(before)
                 or any(after[name] not in (before[name], target[name]) for name in before)):
             break
@@ -163,7 +169,7 @@ def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep)
         after = read_refs()
         observations += 1
         changed = changed or after != before
-    if after == before and not changed and not (acknowledged and target != before):
+    if after == before and not changed and not (expect_projection and target != before):
         outcome = 'rejected'
     elif after == target and target != before:
         outcome = 'applied'
@@ -174,6 +180,9 @@ def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep)
 
 class Session:
     """One bounded namespace. A known object is not permission to target other refs."""
+
+    transport = 'graphql_update_refs'
+    mismatch = 'graphql_expected_oid_mismatch'
 
     def __init__(self, api, *, run_id, run_attempt, nonce):
         require(all(type(value) is str and re.fullmatch('[1-9][0-9]{0,19}', value)
@@ -295,6 +304,12 @@ class Session:
                                                  [result['later_head'], result['base']], 'stale base target')
         return result
 
+    def send(self, rows, before, identifier, cleanup):
+        value = self.api.graphql_mutation(MUTATION, {'input': {
+            'repositoryId': self.repository_node, 'refUpdates': rows, 'clientMutationId': identifier}})
+        return (type(value) is dict and type(value.get('updateRefs')) is dict
+                and value['updateRefs'].get('clientMutationId') == identifier)
+
     def change(self, updates, *, discard_response=False, cleanup=False):
         require(type(updates) is list and 1 <= len(updates) <= 2
                 and len({row[0] for row in updates}) == len(updates), 'transaction_shape')
@@ -314,21 +329,18 @@ class Session:
         identifier = hashlib.sha256(github.canonical(rows)).hexdigest()
         acknowledged, refusal, refusal_status = False, None, None
         refusal_status_origin, observed_http_status, github_request_id = None, None, None
-        diagnostic = None
+        diagnostic, uncertain, unsent = None, False, False
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
         self.unsettled = True
         try:
-            value = self.api.graphql_mutation(MUTATION, {'input': {
-                'repositoryId': self.repository_node, 'refUpdates': rows, 'clientMutationId': identifier}})
-            if not discard_response:
-                acknowledged = (type(value) is dict and type(value.get('updateRefs')) is dict
-                                and value['updateRefs'].get('clientMutationId') == identifier)
+            acknowledged = self.send(rows, before, identifier, cleanup) and not discard_response
         except github.ControllerError as error:
             # A rejected/unknown response never causes another mutation attempt.
             # This includes invalid JSON after an applied mutation. Native refs,
             # including the guarded base, determine the next state.
-            refusal = ('graphql_expected_oid_mismatch' if expected_oid_rejection(error, rows, before)
+            refusal = ('git_expected_oid_mismatch' if isinstance(error, receive_pack.Mismatch)
+                       else 'graphql_expected_oid_mismatch' if expected_oid_rejection(error, rows, before)
                        else 'graphql_forbidden' if str(error) == 'graphql_forbidden'
                        else 'transport_or_provider_refusal')
             status = error.status if isinstance(error, github.TransportError) else None
@@ -340,7 +352,19 @@ class Session:
             # Actual HTTP status and the bounded native request ID are separate
             # observations; neither supplies a missing rejection predicate.
             refusal_status_origin = 'unavailable'
-            if isinstance(error, github.MutationResponseError) and observed_http_status is not None:
+            if self.transport == 'git_receive_pack_atomic':
+                # Validation, discovery and budget failures precede the POST.
+                # Only the transport can attest an attempted transmission.
+                unsent = not (isinstance(error, receive_pack.ProtocolError)
+                              and error.diagnostic['phase'] in ('post', 'report'))
+                uncertain = (not unsent and all(
+                    row['beforeOid'] == (before[row['name']] or ZERO) for row in rows))
+            if isinstance(error, receive_pack.ProtocolError):
+                diagnostic = error.diagnostic
+                if observed_http_status is not None:
+                    refusal_status_origin = ('transport_http_error' if observed_http_status >= 400
+                                             else 'transport_http_response')
+            elif isinstance(error, github.MutationResponseError) and observed_http_status is not None:
                 refusal_status_origin = 'transport_http_response'
             elif isinstance(error, github.TransportError) and str(error) == 'graphql_forbidden':
                 refusal_status_origin = 'adapter_assigned'
@@ -348,11 +372,11 @@ class Session:
                   and str(error) in ('api_unavailable', 'api_rate_limited')
                   and refusal_status is not None and 400 <= refusal_status <= 599):
                 refusal_status_origin = 'transport_http_error'
-            if refusal == 'transport_or_provider_refusal':
+            if refusal == 'transport_or_provider_refusal' and diagnostic is None:
                 diagnostic = rejection_diagnostic(error, rows, before)
         after, outcome, observations = observe_mutation(
             lambda: self.refs(cleanup=cleanup), before, target,
-            acknowledged=acknowledged, refusal=refusal, sleep=time.sleep)
+            acknowledged=acknowledged, refusal=refusal, sleep=time.sleep, uncertain=uncertain, unsent=unsent)
         self.operations.append({'operation_sha256': identifier, 'outcome': outcome,
                                 'response_acknowledged': acknowledged,
                                 'refusal': refusal, 'refusal_status': refusal_status,
@@ -366,12 +390,18 @@ class Session:
         require(outcome != 'indeterminate', 'unexpected_remote_refs')
         self.expected_refs = after
         self.unsettled = False
+        # Reconciliation can restore cleanup ownership, not turn a malformed
+        # or contradictory report into a successful atomic transaction. Only
+        # a genuinely lost response permits positive readback in its place.
+        if outcome == 'applied' and diagnostic and self.transport == 'git_receive_pack_atomic':
+            require(uncertain and diagnostic['reason'] == 'api_transport_unavailable'
+                    and observed_http_status is None, 'git_report_unverified')
         return outcome, acknowledged
 
     def rejected_precondition(self, base, head, target):
         outcome = self.transaction(base, head, target)
         return (outcome == ('rejected', False)
-                and self.operations[-1]['refusal'] == 'graphql_expected_oid_mismatch')
+                and self.operations[-1]['refusal'] == self.mismatch)
 
     def create(self, base, head):
         return self.change([(self.base_ref, ZERO, base), (self.head_ref, ZERO, head)])
@@ -394,6 +424,16 @@ class Session:
         return True
 
 
+class AtomicSession(Session):
+    """All fixture ref commands use one protocol; no retry through GraphQL."""
+
+    transport = 'git_receive_pack_atomic'
+    mismatch = 'git_expected_oid_mismatch'
+
+    def send(self, rows, before, identifier, cleanup):
+        return receive_pack.push(self.api, rows, before, deadline=self.work_deadline, cleanup=cleanup)
+
+
 def report(mode, run_id, run_attempt):
     return {'schema_version': 1, 'scope': 'central_synthetic_remote_refs', 'mode': mode,
             'repository': REPOSITORY, 'run_id': run_id, 'run_attempt': run_attempt,
@@ -404,13 +444,14 @@ def report(mode, run_id, run_attempt):
             'model_inference_executed': False, 'write_authorized': False, 'merge_authorized': False}
 
 
-def qualify(api, *, run_id, run_attempt, nonce):
+def qualify(api, *, run_id, run_attempt, nonce, session_type=AtomicSession):
     result, session = report('write_canary', run_id, run_attempt), None
+    result['transport'] = session_type.transport
     def check(name, value):
         result['checks'][name] = bool(value)
         require(value, name)
     try:
-        session = Session(api, run_id=run_id, run_attempt=run_attempt, nonce=nonce)
+        session = session_type(api, run_id=run_id, run_attempt=run_attempt, nonce=nonce)
         fixture = session.fixture()
         result['fixture_commits'] = fixture
         result['fixture_refs'] = [session.base_ref, session.head_ref]
@@ -453,8 +494,9 @@ def qualify(api, *, run_id, run_attempt, nonce):
     return result
 
 
-def qualify_denial(api, *, run_id, run_attempt, nonce):
+def graphql_denial(api, *, run_id, run_attempt, nonce):
     result, session = report('read_token_denial', run_id, run_attempt), None
+    result['transport'] = Session.transport
     try:
         session = Session(api, run_id=run_id, run_attempt=run_attempt, nonce=nonce)
         # The read-token probe may reference the already readable main commit;
@@ -482,6 +524,18 @@ def qualify_denial(api, *, run_id, run_attempt, nonce):
             result['operations'] = session.operations
     result['passed'] = result['failure'] is None and result['cleanup_verified'] and bool(result['checks'])
     result['api_requests'] = api.calls
+    return result
+
+
+def qualify_denial(api, *, run_id, run_attempt, nonce):
+    result = graphql_denial(api, run_id=run_id, run_attempt=run_attempt, nonce=nonce)
+    if result['passed']:
+        discovery = receive_pack.discovery_denial(api)
+        result['git_discovery'] = discovery
+        result['checks']['git_receive_pack_access_refused'] = discovery['refused']
+        result['api_requests'] = api.calls
+        if not discovery['refused']:
+            result.update(passed=False, failure='git_read_token_denial_unproven')
     return result
 
 

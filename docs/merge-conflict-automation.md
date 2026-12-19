@@ -251,6 +251,36 @@ and separate F01/F02/#69 ownership are preserved. The newer user instruction
 expands live conflict discovery and rollout scope; it does not manufacture writer
 or model qualification evidence.
 
+### Central synthetic transaction
+
+Only the [existing qualification workflow](../.github/workflows/conflict-transaction-qualification.yml)
+can exercise this prerequisite. PRs test disposable local Git repositories
+without write access. On reviewed central main, the read job requires both
+the GraphQL ref-creation refusal and an explicit authenticated Git push-service
+denial on discovery (GET only). Only then may the write job address two fresh
+`automation/conflict-canary/` branches in this repository with its workflow
+token. The Git objects contain fixed synthetic data. This is not a PR writer.
+
+The [Git smart HTTP](https://git-scm.com/docs/gitprotocol-http) adapter sends
+both full old/new OID pairs in one [atomic receive-pack](https://git-scm.com/docs/gitprotocol-pack)
+command list. A high-level push can drop the unchanged base guard or reject a
+stale lease locally. Here discovery must match independent provider reads;
+it never substitutes a new lease. New commits are verified children. Only the
+owned, unchanged pair can be deleted. A lost response permits bounded readback,
+never another POST. A changed ref seen before transmission is not ours,
+even if its OID matches the proposed result. An invalid or contradictory report
+cannot qualify by readback; use the reconciled state for owned cleanup only.
+
+For repeat application, stale compensation and a stale base with a fresh head,
+require an exact refusal for **both** commands plus the stale ref, current OID
+and requested old OID in the server's lock error. Verify unchanged refs by REST.
+A generic error, missing report, partial result or client-side refusal does not
+pass. The historical GraphQL predicate and receipts are not reinterpreted.
+Verify the main run, attempts, original denial and write artifacts, source
+digests, forward restoration and cleanup before recording synthetic success.
+An unknown outcome or foreign ref requires inspection, not a replay or forced
+cleanup. Reverting the source restores the earlier hold, not writer authority.
+
 ### Primary references
 
 - [GitHub event semantics](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)

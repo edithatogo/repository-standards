@@ -1,0 +1,237 @@
+"""Fixed Git smart-HTTP transaction for the F03 synthetic refs only.
+
+The high-level push client drops a no-op base guard and can reject a stale
+lease locally. Send both old/new pairs to receive-pack instead. Git objects
+already exist and have been read back by the canary. No pack of user data,
+refspecs, hooks, configurable URL, alternate credential or retry path.
+"""
+
+import base64
+import hashlib
+import http.client
+import re
+import time
+import urllib.error
+import urllib.request
+
+import merge_conflict_github as github
+
+
+_URL = 'https://github.com/edithatogo/repository-standards.git/'
+_SERVICE = b'001f# service=git-receive-pack\n0000'
+_CAPABILITIES = b'report-status side-band-64k quiet atomic object-format=sha1'
+_ZERO = '0' * 40
+_REF = re.compile(r'refs/heads/automation/conflict-canary/[1-9][0-9]{0,19}-[1-9][0-9]{0,19}-[0-9a-f]{32}/(head|base)')
+_HEADER = b'PACK' + (2).to_bytes(4) + (0).to_bytes(4)
+_EMPTY = _HEADER + hashlib.sha1(_HEADER, usedforsecurity=False).digest()
+
+
+class ProtocolError(github.TransportError):
+    """Fixed vocabulary only; no raw packets, server messages or unrelated refs."""
+
+    def __init__(self, phase, code, trace):
+        super().__init__(code, trace.get('observed_http_status'), **trace)
+        self.diagnostic = {'phase': phase, 'reason': code}
+
+
+class Mismatch(ProtocolError):
+    """All addressed refs failed, with one exact stale precondition."""
+
+    def __init__(self, role, trace):
+        super().__init__('report', 'git_expected_oid_mismatch', trace)
+        self.diagnostic['stale_ref'] = role
+
+
+def _require(condition, reason='git_packet_invalid'):
+    if not condition:
+        raise github.TransportError(reason)
+
+
+def _packets(data):
+    """A single, complete, flush-terminated stream (no delimiters or tails)."""
+    offset = 0
+    while True:
+        header = data[offset:offset + 4]
+        _require(re.fullmatch(b'[0-9a-f]{4}', header))
+        size = int(header, 16)
+        if size == 0:
+            _require(offset + 4 == len(data))
+            return
+        _require(4 < size <= 65520 and offset + size <= len(data))
+        yield data[offset + 4:offset + size]
+        offset += size
+
+
+def _advertised(data, before):
+    _require(data.startswith(_SERVICE), 'git_discovery_invalid')
+    refs = {}
+    for index, row in enumerate(_packets(data[len(_SERVICE):])):
+        row = row.removesuffix(b'\n')
+        if index == 0:
+            row, sep, capabilities = row.partition(b'\0')
+            caps = capabilities.split()
+            _require(sep and set(_CAPABILITIES.split() + [b'delete-refs']) <= set(caps)
+                     and [c for c in caps if c.startswith(b'object-format=')] == [b'object-format=sha1'],
+                     'git_capability_unavailable')
+        _require(re.fullmatch(rb'[0-9a-f]{40} [^\x00-\x20]+', row) and row[41:] not in refs,
+                 'git_discovery_invalid')
+        refs[row[41:]] = row[:40]
+    _require(b'refs/heads/main' in refs and all(
+        refs.get(name.encode()) == (sha.encode() if sha else None) for name, sha in before.items()),
+        'git_advertised_refs_changed')
+
+
+def commands(rows, before):
+    """Encode only the canary's validated pairs. Never derive a lease from discovery."""
+    _require(len(rows) == len(before) == 2 and {r['name'] for r in rows} == set(before)
+             and all(_REF.fullmatch(name) for name in before)
+             and len({name.rpartition('/')[0] for name in before}) == 1, 'git_ref_scope')
+    body = bytearray()
+    for row in rows:
+        old, new = row['beforeOid'], row['afterOid']
+        _require(row['force'] is False and re.fullmatch('[0-9a-f]{40}', old)
+                 and re.fullmatch('[0-9a-f]{40}', new) and not old == new == _ZERO, 'git_command_invalid')
+        data = f"{old} {new} {row['name']}".encode('ascii')
+        if not body:
+            data += b'\0 ' + _CAPABILITIES
+        body.extend(f'{len(data) + 4:04x}'.encode() + data)
+    # gitprotocol-pack requires an empty pack for existing objects, none for deletion.
+    return bytes(body) + b'0000' + (_EMPTY if any(r['afterOid'] != _ZERO for r in rows) else b'')
+
+
+def check_status(data, rows, before, trace):
+    """Verify report-status, not a client exit code or unstructured stderr."""
+    _require(trace.get('observed_http_status') == 200, 'git_report_unconfirmed')
+    lines, side = bytearray(), bytearray()
+    for packet in _packets(data):
+        _require(packet[0] in (1, 2), 'git_channel_invalid')
+        (lines if packet[0] == 1 else side).extend(packet[1:])
+    # pkt-line's final LF is optional on text records.
+    report = [line.removesuffix(b'\n') + b'\n' for line in _packets(bytes(lines))]
+    _require(len(report) == len(rows) + 1 and report[0] == b'unpack ok\n', 'git_report_invalid')
+    statuses = report[1:]
+    if sorted(statuses) == sorted(b'ok ' + name.encode() + b'\n' for name in before):
+        return True
+
+    try:
+        _classify_rejection(rows, before, statuses, side, trace)
+    except Mismatch:
+        raise
+    except github.TransportError as error:
+        # Shape only, after refusal. No free text, raw packets or credit
+        # for mere presence of a ref or OID in an unknown diagnostic.
+        failure = ProtocolError('report', str(error), trace)
+        failure.diagnostic['statuses'] = [
+            'atomic_ng' if line.startswith(b'ng ') and line.endswith(b' atomic transaction failed\n')
+            else 'other_ng' if line.startswith(b'ng ') else 'ok' if line.startswith(b'ok ') else 'other'
+            for line in statuses]
+        reasons = [side, *(line.split(b' ', 2)[-1] for line in statuses)]
+        failure.diagnostic['mismatch_fields'] = [
+            key for row in rows if before[row['name']] and row['beforeOid'] not in (_ZERO, before[row['name']])
+            for key, value in (('ref', row['name']), ('current', before[row['name']]), ('expected', row['beforeOid']))
+            if any(value.encode() in reason for reason in reasons)]
+        raise failure from None
+
+
+def _classify_rejection(rows, before, statuses, side, trace):
+    # Stock Git sends the exact lock error on channel 2 and an atomic ng
+    # for each ref. A server can instead put the reason in its ng line.
+    # Neither a bare atomic failure nor a message without report-status counts.
+    stale = [r for r in rows if before[r['name']] and r['beforeOid'] not in (_ZERO, before[r['name']])]
+    _require(len(stale) == 1, 'git_unclassified_refusal')
+    name, expected = stale[0]['name'], stale[0]['beforeOid']
+    reason = f"cannot lock ref '{name}': is at {before[name]} but expected {expected}".encode()
+    detailed = side.removesuffix(b'\n') == b'error: ' + reason
+    _require(not side or detailed, 'git_unclassified_sideband')
+    for ref in before:
+        prefix = b'ng ' + ref.encode() + b' '
+        if prefix + b'atomic transaction failed\n' in statuses:
+            continue
+        _require(prefix + reason + b'\n' in statuses, 'git_unclassified_status')
+        if ref == name:
+            detailed = True
+    _require(detailed, 'git_mismatch_unproven')
+    raise Mismatch(name.rsplit('/', 1)[1], trace)
+
+
+def _exchange(api, data=None):
+    """One fixed-origin request through the existing no-redirect opener and budget."""
+    # Never borrow a ReadOnlyAPI or policy-guarded App subclass's opener.
+    _require(type(api) is github.API, 'git_credential_scope')
+    read = data is None
+    path = 'info/refs?service=git-receive-pack' if read else 'git-receive-pack'
+    mime = 'application/x-git-receive-pack-'
+    expected = mime + ('advertisement' if read else 'result')
+    auth = base64.b64encode(('x-access-token:' + api.token).encode()).decode('ascii')
+    headers = {'Authorization': 'Basic ' + auth, 'Accept': expected, 'User-Agent': 'git/standards-canary',
+               'Cache-Control': 'no-cache'}
+    if not read:
+        headers['Content-Type'] = mime + 'request'
+    request = urllib.request.Request(_URL + path, data=data, headers=headers, method='GET' if read else 'POST')
+    _require(api.calls < github.MAX_REQUESTS and time.monotonic() < api.deadline, 'api_budget')
+    api.calls += 1
+    trace = {}
+    limit = github.MAX_RESPONSE if read else 65536
+    try:
+        with api.opener.open(request, timeout=min(30, max(1, api.deadline - time.monotonic()))) as response:
+            trace = github._response_trace(response)
+            if trace['observed_http_status'] != 200 or response.headers.get_all('Content-Type') != [expected]:
+                raise ProtocolError('discovery' if read else 'report', 'git_service_unavailable', trace)
+            raw = response.read(limit + 1)
+            api.bytes += len(raw)
+            if len(raw) > limit or api.bytes > github.MAX_TRANSFER:
+                raise ProtocolError('discovery' if read else 'report', 'api_bytes_budget', trace)
+            return raw, trace
+    except urllib.error.HTTPError as error:
+        trace = github._response_trace(error)
+        code = 'api_unavailable'
+        try:
+            # The read job never posts Git commands. Generic 403s, rate limits
+            # and a missing native trace are not a Git write-denial proof.
+            if read and trace['observed_http_status'] == 403 and trace['github_request_id']:
+                raw = error.read(512)
+                api.bytes += len(raw)
+                if api.bytes <= github.MAX_TRANSFER and raw.removesuffix(b'\n') in (
+                        b'Write access to repository not granted.',
+                        b'Permission to edithatogo/repository-standards.git denied to github-actions[bot].'):
+                    code = 'git_write_forbidden'
+        except (OSError, http.client.HTTPException):
+            pass
+        finally:
+            error.close()
+        raise ProtocolError('discovery' if read else 'post', code, trace) from None
+    except ProtocolError:
+        raise
+    except github.TransportError:
+        # The no-redirect opener can raise before returning a response.
+        # On a POST the server may already have changed both refs.
+        raise ProtocolError('discovery' if read else 'post', 'git_redirect_refused', trace) from None
+    except (OSError, http.client.HTTPException):
+        raise ProtocolError('discovery' if read else 'post', 'api_transport_unavailable', trace) from None
+
+
+def discovery_denial(api):
+    """Check the same service and authentication as the writer, GET only."""
+    try:
+        _, trace = _exchange(api)
+    except github.TransportError as error:
+        return {'refused': str(error) == 'git_write_forbidden',
+                'observed_http_status': error.observed_http_status, 'github_request_id': error.github_request_id}
+    return {'refused': False, **trace}
+
+
+def push(api, rows, before, *, deadline, cleanup):
+    body = commands(rows, before)
+    advert, trace = _exchange(api)
+    try:
+        _advertised(advert, before)
+    except github.TransportError as error:
+        raise ProtocolError('discovery', str(error), trace) from None
+    _require(cleanup or (api.calls < 140 and time.monotonic() < deadline), 'canary_work_budget')
+    data, trace = _exchange(api, body)
+    try:
+        return check_status(data, rows, before, trace)
+    except ProtocolError:
+        raise
+    except github.TransportError as error:
+        raise ProtocolError('report', str(error), trace) from None
