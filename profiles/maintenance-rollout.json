@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "enabled": false,
+  "producer": null,
+  "commission_sha256": null,
+  "benchmark_sha256": null,
+  "revisions": [],
+  "modules": {
+    "central-observation": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "community": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "renovate": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "privacy": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "docs-ci": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "python-test": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "typst-build": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "latex-build": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "coverage": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "conductor-repair": {
+      "maximum": "observe",
+      "cohort": []
+    },
+    "verified-closure": {
+      "maximum": "observe",
+      "cohort": []
+    }
+  },
+  "targets": []
+}

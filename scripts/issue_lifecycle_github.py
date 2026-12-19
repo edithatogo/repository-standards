@@ -59,7 +59,7 @@ def _snapshot(get, policy, number):
     return validate_snapshot(result, policy)
 
 
-def observe_issue(get, policy, number):
+def observe_issue(get, policy, number, *, branch="main"):
     """Read a complete bounded issue twice, including every comment."""
     validate_policy(policy)
     require(positive(number), "invalid_issue_number")
@@ -67,7 +67,7 @@ def observe_issue(get, policy, number):
     require(type(repo) is dict and repo.get("id") == policy["repository_id"]
             and repo.get("full_name") == policy["repository"]
             and repo.get("private") is False and repo.get("archived") is False
-            and repo.get("disabled") is False and repo.get("default_branch") == "main",
+            and repo.get("disabled") is False and repo.get("default_branch") == branch,
             "repository_ineligible")
     first = _snapshot(get, policy, number)
     second = _snapshot(get, policy, number)
@@ -91,6 +91,17 @@ def _candidate_version(pr, policy, number):
     require(type(count) is int and 0 <= count <= 3000, "incomplete_candidate_files")
     return (pr["id"], number, pr["head"]["sha"], pr["base"]["sha"],
             pr["base"]["ref"], pr.get("body") or "", count)
+
+
+def links_issue(body, repo, issue):
+    """Same candidate exclusion during enrollment and at each publication boundary."""
+    require(body is None or type(body) is str, "invalid_candidate_inventory")
+    number = str(issue)
+    repository = re.escape(repo)
+    references = (r"#" + number, repository + r"#" + number,
+                  r"https?://github\.com/" + repository + r"/issues/" + number)
+    return re.search(r"(?<![\w./-])(?:" + "|".join(references) + r")(?![\w])",
+                     body or "", flags=re.IGNORECASE) is not None
 
 
 def conflicting_candidates(get, policy, item):
@@ -121,12 +132,7 @@ def conflicting_candidates(get, policy, item):
         paths = {row["filename"] for row in files}
         previous = {row.get("previous_filename") for row in files}
         overlap = bool(owned & (paths | previous))
-        number = str(item["issue_number"])
-        repository = re.escape(policy["repository"])
-        references = (r"#" + number, repository + r"#" + number,
-                      r"https?://github\.com/" + repository + r"/issues/" + number)
-        linked = re.search(r"(?<![\w./-])(?:" + "|".join(references) + r")(?![\w])",
-                           detail.get("body") or "", flags=re.IGNORECASE) is not None
+        linked = links_issue(detail.get("body"), policy["repository"], item["issue_number"])
         if overlap or linked or pr["number"] == item["existing_pr"]:
             conflicts.append(pr["number"])
     # Existing work is never dispatched again, even if its head happens to match.
@@ -135,13 +141,53 @@ def conflicting_candidates(get, policy, item):
     return conflicts
 
 
-def bind_candidate(get, policy, database, record, number, *, now, allow_merged_native=False):
+def _oracle_scope(policy, target):
+    if target is None:
+        require(policy["repository"] == completion.REPO
+                and policy["repository_id"] == completion.REPO_ID, "source_oracle_scope")
+        return "main"
+    require(isinstance(target, completion.ReceivingTarget)
+            and target.repository == policy["repository"] != completion.REPO
+            and target.repository_id == policy["repository_id"] != completion.REPO_ID, "source_oracle_scope")
+    return target.branch
+
+
+def writer_publication(get, database, record, target, app, kind):
+    """Discover the PR only from the independently read, issue-linked writer journal."""
+    from maintenance_delivery import PREFIX, Published
+
+    history = database.history(record)
+    saved = Published(**history[kind])
+    require(saved.installation_id == app["installation_id"] and saved.author_id == app["bot_id"]
+            and saved.repository_id == record["repository_id"] == target.repository_id
+            and target.repository_id in app["repository_ids"], "wrong_writer")
+    commit = get(target.root + "/git/commits/" + saved.head)
+    require(commit["sha"] == saved.head and commit["tree"]["sha"] == saved.tree, "wrong_published_tree")
+    if kind == "repair":
+        require(saved.head == history["candidate"]["head"] and saved.tree == history["candidate"]["tree"],
+                "wrong_candidate_proof")
+    pr = get(target.root + f"/pulls/{saved.number}")
+    require(pr["number"] == saved.number and pr["user"]["id"] == saved.author_id
+            and pr["head"]["sha"] == saved.head and pr["head"]["ref"] == PREFIX + saved.operation_key
+            and pr["base"]["ref"] == target.branch
+            and all(completion.same_repo(pr[k]["repo"], target) for k in ("head", "base")), "wrong_publication")
+    return saved
+
+
+def bind_candidate(get, policy, database, record, number=None, *, now, allow_merged_native=False,
+                   target=None, app=None):
     """Bind a PR created by the existing writer to the exact reviewed candidate tree."""
     _persisted_record(database, record)
     item = validate_work_item(record["work_item"], policy)
+    branch = _oracle_scope(policy, target)
+    if target:
+        require(number is None and item["schema_version"] == 2 and allow_merged_native is True,
+                "writer_receipt_required")
+        number = writer_publication(get, database, record, target, app, "repair").number
     require(type(allow_merged_native) is bool, "invalid_candidate_binding_mode")
     require(record["state"] == "awaiting_pr" and positive(number), "candidate_not_ready")
-    require(same_version(item["snapshot"], observe_issue(get, policy, item["issue_number"])), "issue_changed")
+    require(same_version(item["snapshot"], observe_issue(get, policy, item["issue_number"], branch=branch)),
+            "issue_changed")
     prefix = "/repos/" + policy["repository"]
     pr = get(prefix + f"/pulls/{number}")
 
@@ -162,7 +208,7 @@ def bind_candidate(get, policy, database, record, number, *, now, allow_merged_n
     require(pr.get("number") == number and (pr.get("state") == "open" or received)
             and pr["head"]["repo"].get("id") == policy["repository_id"]
             and pr["base"]["repo"].get("id") == policy["repository_id"]
-            and pr["base"].get("ref") == "main"
+            and pr["base"].get("ref") == branch
             and hexadecimal(pr["head"].get("sha"), 40), "invalid_candidate")
     if item["schema_version"] == 2:
         native = record["receipt"]
@@ -179,13 +225,21 @@ def bind_candidate(get, policy, database, record, number, *, now, allow_merged_n
             and commit["tree"]["sha"] == record["receipt"].get("candidate_tree"), "candidate_tree_mismatch")
     if allow_merged_native:
         require(identity(get(prefix + f"/pulls/{number}")) == before, "candidate_changed")
-        require(same_version(item["snapshot"], observe_issue(get, policy, item["issue_number"])),
+        require(same_version(item["snapshot"], observe_issue(get, policy, item["issue_number"], branch=branch)),
                 "issue_changed")
+        if target:
+            writer_publication(get, database, record, target, app, "repair")
     receipt = {**record["receipt"], "event": "candidate_bound", "pr": number, "head": pr["head"]["sha"]}
     if received:
         # This observation only recovers a missed binding wake-up. The existing
         # receiving and whole-issue oracle remains the sole closure authority.
         receipt.update(event="received_candidate_bound", observed_merge_sha=pr["merge_commit_sha"])
+    if target:
+        require(received, "repair_not_received")
+        # A separate verifier freezes the complete proof, not the model or publisher.
+        report = verify_consumer(get, policy, database, record, target, app, committed=False)
+        receipt.update(declaration_sha256=report["declaration_sha256"],
+                       repair_checks_sha256=digest(report["criteria"]))
     record = transition(database, record, "awaiting_receiving", receipt, now)
     return {"outcome": "bound", "record": record, "write_authorized": False, "close_authorized": False}
 
@@ -196,7 +250,7 @@ DECLARATION_FIELDS = {
 }
 
 
-def validate_declaration(declaration, policy):
+def validate_declaration(declaration, policy, *, target=None):
     require(type(declaration) is dict and set(declaration) == DECLARATION_FIELDS
             and type(declaration["schema_version"]) is int and declaration["schema_version"] == 1
             and declaration["repository_id"] == policy["repository_id"]
@@ -208,24 +262,24 @@ def validate_declaration(declaration, policy):
     criteria = declaration["criteria"]
     require(type(criteria) is list and 1 <= len(criteria) <= 8, "invalid_closure_declaration")
     for criterion in criteria:
-        completion.task_valid(criterion)
+        completion.task_valid(criterion, target=target)
         require(criterion["issue"] == declaration["issue_number"], "wrong_criterion_issue")
     require(len({c["id"] for c in criteria}) == len(criteria)
             and len({c["line"] for c in criteria}) == len(criteria), "invalid_closure_declaration")
     return declaration
 
 
-def verify_closure(get, policy, revision, declaration, *, ancestor, blob, closed_readback=False):
+def verify_closure(get, policy, revision, declaration, *, ancestor, blob, closed_readback=False, target=None):
     """Use the existing native source oracle; model statements never prove completion."""
     result = {"schema_version": 1, "outcome": "held", "write_authorized": False,
               "close_authorized": False, "operational_acceptance_verified": False}
     try:
         validate_policy(policy)
-        require(policy["repository"] == completion.REPO
-                and policy["repository_id"] == completion.REPO_ID, "source_oracle_scope")
-        validate_declaration(declaration, policy)
-        require(hexadecimal(revision, 40) and completion.current(get, revision), "stale_main")
-        snapshot = observe_issue(get, policy, declaration["issue_number"])
+        branch = _oracle_scope(policy, target)
+        validate_declaration(declaration, policy, target=target)
+        require(hexadecimal(revision, 40) and (not target or target.revision == revision)
+                and completion.current(get, revision, target=target), "stale_main")
+        snapshot = observe_issue(get, policy, declaration["issue_number"], branch=branch)
         require(snapshot["state"] == ("closed" if closed_readback else "open")
                 and snapshot["issue_id"] == declaration["issue_id"]
                 and issue_digest(snapshot) == declaration["issue_digest"]
@@ -239,17 +293,20 @@ def verify_closure(get, policy, revision, declaration, *, ancestor, blob, closed
         lines = re.findall(r"^\s*[-*] \[[ xX]\] (.+)$", snapshot["body"], flags=re.MULTILINE)
         require(lines and len(lines) == len(set(lines))
                 and set(lines) == {c["line"] for c in declaration["criteria"]}, "partial_issue_coverage")
-        rows = []
+        rows, verified = [], {}
         for criterion in declaration["criteria"]:
-            source = completion.verify_source(get, ancestor, blob, revision, criterion)
+            key = digest({k: criterion[k] for k in ("pr", "head", "paths", "pr_checks", "receiving_checks")})
+            if key not in verified:
+                verified[key] = completion.verify_source(get, ancestor, blob, revision, criterion, target=target)
+            source = verified[key]
             rows.append({**{k: criterion[k] for k in ("id", "pr", "head")}, **source})
-        require(snapshot == observe_issue(get, policy, declaration["issue_number"]), "issue_changed")
+        require(snapshot == observe_issue(get, policy, declaration["issue_number"], branch=branch), "issue_changed")
         if closed_readback:
-            metadata = get(completion.ROOT + f"/issues/{snapshot['issue_number']}")
+            metadata = get((target.root if target else completion.ROOT) + f"/issues/{snapshot['issue_number']}")
             require(metadata.get("id") == snapshot["issue_id"] and metadata.get("state") == "closed"
                     and metadata.get("state_reason") == "completed"
                     and metadata.get("updated_at") == snapshot["updated_at"], "closure_not_observed")
-        require(completion.current(get, revision), "stale_main")
+        require(completion.current(get, revision, target=target), "stale_main")
         result.update(outcome="verified", repository_id=policy["repository_id"],
                       issue_id=snapshot["issue_id"], issue_number=snapshot["issue_number"],
                       issue_digest=issue_digest(snapshot), issue_updated_at=snapshot["updated_at"],
@@ -263,20 +320,77 @@ def verify_closure(get, policy, revision, declaration, *, ancestor, blob, closed
     return result
 
 
-def source_readers(get, policy):
-    require(policy["repository"] == completion.REPO
-            and policy["repository_id"] == completion.REPO_ID, "source_oracle_scope")
+def source_readers(get, policy, *, target=None):
+    _oracle_scope(policy, target)
+    root = target.root if target else completion.ROOT
     cache = {}
     def ancestor(first, last):
         if first == last:
             return True
-        compare = get(completion.ROOT + "/compare/" + first + "..." + last)
+        compare = get(root + "/compare/" + first + "..." + last)
         return (compare.get("status") in ("ahead", "identical")
                 and compare.get("base_commit", {}).get("sha") == first
                 and compare.get("merge_base_commit", {}).get("sha") == first)
     def blob(revision, path):
-        return completion.reviewed_tree_blob(get, cache, revision, path)
+        return completion.reviewed_tree_blob(get, cache, revision, path, target=target)
     return ancestor, blob
+
+
+def verify_consumer(get, policy, database, record, target, app, *, committed, closed=False):
+    """Reconstruct whole-issue proof independently. No new instructions from GitHub."""
+    from issue_lifecycle import source_checklist
+    import maintenance_capabilities as mc
+    from maintenance_candidate import read_blob
+    from maintenance_state import oid
+
+    _oracle_scope(policy, target)
+    _persisted_record(database, record)
+    item = validate_work_item(record["work_item"], policy)
+    history = database.history(record)
+    repair = writer_publication(get, database, record, target, app, "repair")
+    snapshot = item["snapshot"]
+    require(item["schema_version"] == 2 and all(c["kind"] == "source" for c in item["acceptance"])
+            and source_checklist(snapshot["body"]) == {c["description"] for c in item["acceptance"]},
+            "unsupported_issue")
+    paths = sorted(history["candidate"]["files"])
+    declaration = {**{k: item[k] for k in ("repository_id", "issue_id", "issue_number", "issue_digest", "track")},
+        "schema_version": 1, "issue_updated_at": snapshot["updated_at"], "coverage": "whole_issue",
+        "external_gates": [], "criteria": [
+            {"id": c["id"], "issue": item["issue_number"], "line": c["description"],
+             "pr": repair.number, "head": repair.head, "paths": paths,
+             "pr_checks": target.keys("pull_request"), "receiving_checks": target.keys("push")}
+            for c in item["acceptance"]]}
+    path = mc.managed_path("issue_evidence_create_only") + f"/{item['issue_id']}.json"
+    raw = mc.canonical(declaration) + b"\n"
+    ancestor, blob = source_readers(get, policy, target=target)
+    revision = target.revision
+    require(all(blob(repair.head, p) == oid("blob", text.encode())
+                for p, text in history["candidate"]["files"].items()), "unreviewed_source")
+    report = verify_closure(get, policy, revision, declaration, ancestor=ancestor, blob=blob,
+                            closed_readback=closed, target=target)
+    require(report["outcome"] == "verified", "receiving_not_verified")
+    if record["state"] != "awaiting_pr":
+        receipt = record["receipt"]
+        _report_matches(report, item, receipt, closed=closed)
+        require(report["declaration_sha256"] == receipt["declaration_sha256"]
+                and digest(report["criteria"]) == receipt["repair_checks_sha256"]
+                and all(row["merged_revision"] == receipt["observed_merge_sha"] for row in report["criteria"]),
+                "receiving_proof_changed")
+    if not committed:
+        require(not closed and record["state"] in ("awaiting_pr", "awaiting_receiving"), "invalid_verifier_state")
+        return {**report, "files": {path: raw}}
+    require(record["state"] != "awaiting_pr", "unbound_candidate")
+    followup = writer_publication(get, database, record, target, app, "acceptance")
+    require(repair.number != followup.number and repair.head != followup.head
+            and read_blob(get, target.repository, blob(revision, path)) == raw, "wrong_declaration")
+    task = dict(declaration["criteria"][0], id="acceptance", pr=followup.number, head=followup.head, paths=[path])
+    evidence = completion.verify_source(get, ancestor, blob, revision, task, target=target)
+    require(evidence["merged_revision"] != receipt["observed_merge_sha"]
+            and ancestor(receipt["observed_merge_sha"], followup.head)
+            and completion.current(get, revision, target=target), "stale_declaration")
+    if record["state"] in ("closure_ready", "closing", "closure_unknown", "closed"):
+        require(receipt["acceptance_sha256"] == digest(evidence), "acceptance_changed")
+    return {**report, "acceptance": evidence}
 
 
 def committed_declaration(root, revision, issue_id):
@@ -347,7 +461,7 @@ def reconcile_closure(get, policy, database, record, *, verify, now):
     return result
 
 
-def close_issue(get, patch, policy, database, record, *, verify, verify_closed, now):
+def close_issue(get, patch, policy, database, record, *, verify, verify_closed, now, target=None):
     """Issue-only mutation, at most once per durable claim. REST PATCH has no CAS."""
     _persisted_record(database, record)
     item = validate_work_item(record["work_item"], policy)
@@ -362,12 +476,15 @@ def close_issue(get, patch, policy, database, record, *, verify, verify_closed, 
     require(record["state"] in ("awaiting_receiving", "closure_ready"), "candidate_not_received")
     report = verify()
     _report_matches(report, item, record["receipt"])
-    fresh = observe_issue(get, policy, item["issue_number"])
+    branch = _oracle_scope(policy, target)
+    fresh = observe_issue(get, policy, item["issue_number"], branch=branch)
     require(same_version(report["snapshot"], fresh)
-            and completion.current(get, report["revision"]), "closure_evidence_stale")
+            and completion.current(get, report["revision"], target=target), "closure_evidence_stale")
     receipt = {**record["receipt"], "event": "closure_verified", "revision": report["revision"],
                "declaration_sha256": report["declaration_sha256"],
                "criteria_sha256": digest(report["criteria"])}
+    if target:
+        receipt["acceptance_sha256"] = digest(report["acceptance"])
     if record["state"] == "awaiting_receiving":
         record = transition(database, record, "closure_ready", receipt, now)
     else:
@@ -377,9 +494,12 @@ def close_issue(get, patch, policy, database, record, *, verify, verify_closed, 
     record = transition(database, record, "closing", receipt, now)
     path = "/repos/" + policy["repository"] + f"/issues/{item['issue_number']}"
     try:
-        fresh = observe_issue(get, policy, item["issue_number"])
+        if target:
+            require(verify() == report, "receiving_changed_after_intent")
+            _persisted_record(database, record)
+        fresh = observe_issue(get, policy, item["issue_number"], branch=branch)
         require(same_version(report["snapshot"], fresh)
-                and completion.current(get, report["revision"]), "issue_changed_after_intent")
+                and completion.current(get, report["revision"], target=target), "issue_changed_after_intent")
         result["request_attempted"] = True
         response = patch(path, {"state": "closed", "state_reason": "completed"})
         result["request_acknowledged"] = (
@@ -387,7 +507,7 @@ def close_issue(get, patch, policy, database, record, *, verify, verify_closed, 
             and response.get("number") == item["issue_number"]
             and response.get("state") == "closed" and response.get("state_reason") == "completed"
         )
-        after = observe_issue(get, policy, item["issue_number"])
+        after = observe_issue(get, policy, item["issue_number"], branch=branch)
         metadata = get(path)
         result["closure_observed"] = (
             after["state"] == "closed" and metadata.get("id") == item["issue_id"]

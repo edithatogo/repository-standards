@@ -255,6 +255,34 @@ def validate_work_item(item, policy):
     return item
 
 
+def source_checklist(body):
+    """A whole source issue needs unique, explicit, independently scoped criteria."""
+    lines = re.findall(r"^\s*[-*] \[[ xX]\] (.+)$", body, flags=re.MULTILINE)
+    require(lines and len(lines) == len(set(lines)), "partial_issue_coverage")
+    # Do not quietly omit alternative Markdown list styles or malformed boxes.
+    candidates = re.findall(r"^\s*(?:[-*+]|\d+[.)])\s+\[.\]", body, flags=re.MULTILINE)
+    require(len(candidates) == len(lines), "ambiguous_checklist")
+    return set(lines)
+
+
+def enroll(snapshot, policy, unit):
+    """Match a reviewed unit; no issue title, label, or comment chooses paths or commands."""
+    validate_snapshot(snapshot, policy)
+    require(policy["execution_enabled"] and not eligibility_hold(snapshot, policy), "issue_ineligible")
+    require({"agent:hold", "security", "umbrella"} <= {s.casefold() for s in policy["blocked_labels"]}
+            and unit["coverage"] == "whole_issue" and unit["external_gates"] == []
+            and unit["issue_id"] == snapshot["issue_id"] and unit["issue_number"] == snapshot["issue_number"]
+            and unit["updated_at"] == snapshot["updated_at"] and unit["issue_digest"] == issue_digest(snapshot),
+            "unreviewed_issue")
+    proposal = validate_proposal(unit["proposal"])
+    require(proposal["disposition"] == "actionable" and proposal["existing_pr"] is None
+            and all(row["kind"] == "source" for row in proposal["acceptance"])
+            and len(proposal["acceptance"]) == len(source_checklist(snapshot["body"]))
+            and {row["description"] for row in proposal["acceptance"]} == source_checklist(snapshot["body"]),
+            "unsupported_issue")
+    return assess(snapshot, proposal, policy, unit["source_sha"])["work_item"]
+
+
 def claim(database, item, policy, *, claimant, now):
     from remediation_ledger import reserve_issue
     validate_work_item(item, policy)

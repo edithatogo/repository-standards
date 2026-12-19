@@ -1,4 +1,101 @@
-# Cumulative maintenance for Rust repositories
+# Cumulative maintenance
+
+## Public modular preview
+
+Dispatch [Managed remediation plan](../.github/workflows/managed-remediation.yml)
+from central main with **apply off**. Choose `plan` with `public` (a bounded
+rotation) or one registered public `edithatogo/repo`. Download the preview
+JSON for exact hashes, proposed checks and permissions, inherited community
+sources and holds. A null prior permission set means unknown, not none.
+`additive` selects the earlier, separate v1 remediation audit.
+
+With the documented development environment and a read-only GitHub API
+credential in `GH_TOKEN`, run the same implementation locally:
+
+```sh
+python scripts/maintenance_adoption.py plan --target edithatogo/template-solo-docs
+python scripts/maintenance_adoption.py render --target edithatogo/template-solo-docs --output "$(mktemp -d)/new"
+python scripts/maintenance_adoption.py check --target edithatogo/template-solo-docs
+```
+
+Use `receipt --target OWNER/REPO --run-id NUMBER` for a current, received
+default-branch run. Check exits nonzero on drift; a successful preview
+does **not** grant delivery. No consumer checkout, command, license selection,
+runner installation or secrets are needed. The [examples](../examples/maintenance/)
+use synthetic commits, not authorized pins. Select `python-test` only for a
+stdlib suite in `tests/`; a product with stronger local checks keeps them.
+`coverage` additionally needs the separate coverage workflow's packaging,
+provider and OIDC prerequisites. Typst and LaTeX need explicit document roots.
+
+To retain a different Renovate configuration, either omit the preset capability
+or review the one regular configuration file and record its exact `path` and
+Git `blob` in the central target's `local_renovate`. The file stays outside
+managed ownership. A changed, missing or second configuration blocks that
+capability until re-reviewed; it is never replaced as part of a pin update.
+
+## Commissioning and pause controls
+
+The checked-in [rollout](../profiles/maintenance-rollout.json) is disabled,
+has no producer or targets, and caps every module at observation. Do not
+change it to resolve a red job. [The F03 record](../conductor/tracks/frontier_03_managed_remediation_20261113/plan.md)
+records outstanding external prerequisites. A reviewed commission must bind
+the pilot IDs (docs first, mixed second), exact Apps and state repository,
+transaction run, bounded lifetime, independent health and prerequisite
+evidence, and target work packages. The commission digest belongs to the
+trusted policy; PR input and Actions variables cannot supply missing proof.
+The issuing authority must renew expired evidence. A free private repository
+without enforceable rollback protection is **not** a usable ledger.
+
+The existing estate schedule and its `maintenance` dispatch share a
+two-target window and one outstanding publication per target. The second
+pilot requires `docs_pilot_received`; both pilots require observed CI,
+a repeat with no change, a pin upgrade and a protected revert before
+`mixed_pilot_received` can qualify expansion. Widen only within reviewed
+cohorts, by capability: two different successful natural runs with sealed
+retirements, rechecked against native jobs, not an idle run, skip, retry or
+dispatch. Issue capabilities require verified issue retirements. A model
+hold must not prevent deterministic-only cohorts from advancing.
+
+PR evidence must bind both the reviewed head and the tested base. A later
+green default-branch run cannot replace the merge's push checks. If the
+branch has advanced, verify both revisions and credit only the producer
+and modules proven on the integrated tree.
+
+For a bad write, false closure, privacy or cost risk, regression or unknown
+state, set `F03_HOSTED_COMMISSIONED` off, stop outstanding jobs and revoke
+grants. Use the separate `F03_WRITER_ENABLED`, `F03_AGENT_ENABLED` and
+`F03_CLOSE_ENABLED` switches, disable the target, or reduce a module's
+maximum to `observe` for narrower pauses. Retain the target ID and journal,
+including charges and unresolved intent. Reconcile remote reality before
+resuming. Revert the affected PR through normal protections, restore the
+compatible reviewed pin map together with the declaration, and verify the
+receiving tip. Never force refs, delete the state history or downgrade
+readers to code that cannot recognize the stored version.
+
+## Measuring a promotion
+
+The preview reports inventory eligibility separately from sampled holds
+and file differences. Missing observations are not zeroes. No live pilot
+baseline exists yet. After the first pilot revision, append a revision to
+the pin history only after independently comparing the same pilots and
+modules. Keep the original history for rollback. The trusted commission
+binds the sample digest, distinct author and reviewer IDs, approved review
+and the regression fixture digest. A runner cannot promote itself.
+
+Run `python scripts/maintenance_metrics.py < sample.json` on private
+`baseline` and `candidate` windows (see the
+[synthetic fixture](../tests/test_maintenance_metrics.py)). Include all jobs,
+including unsuccessful attempts, by unique GitHub job ID and elapsed seconds
+(not elapsed workflow time or billing estimates). Count PRs by unique GitHub
+ID and group by target and logical change digest. Count an accepted change
+only after verified receiving, excluding reversions. Record adopted targets
+from verified push receipts, not discovery. A complete window must include
+independently audited reversions and incorrect closures. Capture each failure
+as a redacted regression case. Only aggregate counts and ratios leave this
+reader. Require a strict improvement without regression on comparable
+windows; an empty denominator, missing review or reused jobs cannot qualify.
+
+## Rust v1 bindings
 
 The [central profile](../profiles/cumulative-maintenance.json) owns reviewed
 consumer bindings. [Templates](../managed-files/maintenance/) compose the
