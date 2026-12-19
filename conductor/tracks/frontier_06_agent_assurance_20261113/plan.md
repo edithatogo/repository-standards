@@ -40,6 +40,11 @@ the CI pin null, the coding packet unchanged and all roles held.
   contradiction, not failure classes. A separately reviewed mapping with
   abstention and independent validation is required. `4.48.0.dev0` in the
   config is not a pinned runtime.
+- [Source, rights and CPU dependency review](modernbert-ci-source-20261219.md):
+  the published base snapshots do not establish the tokenizer derivation.
+  The 38-distribution metadata inventory is not an install lock. Request
+  the training manifest, rights assessment and packaged notices; retain
+  saved responses only. Recheck by 18 January 2027 or on drift.
 - No model acquisition or execution. Before any call require the separate
   rights and runtime reviews below, the 1.2 GB artifact and 4 GiB worker
   ceilings, typed I/O (≤1,024 output tokens), 3,000 seconds total and actual
