@@ -194,3 +194,15 @@ both prior pins together on rollback and hold affected builds.
   The normalized source digest is
   `988396031c25a9e250c8d96d0f81b5ec673fa9083975aed7d237416cd5ae1539`.
   Revert this binding with the matching Workbench change and caller pin.
+
+## Motion OCEL JSON field preservation on 19 December 2026
+
+- Compare Workbench `5e863ead2815751e2c6ba3e8f16683ccc073d79e` with `322665f`.
+  The optional Rust4PM bridge checks supplied field names and array
+  lengths before export. Unsupported fields cause a controlled refusal
+  without output. Omitted optional collections remain valid. The bridge
+  adds no provider, network access or output destination. The 22 reviewed
+  statements, their locations, all 136 scan targets and the rules are
+  unchanged. The normalized source digest is
+  `5bf806f60a83552ddd27dc9be9932be5cd84573b2e25af9b196045f342a0fca6`.
+  Revert this binding with the matching Workbench change and caller pin.
