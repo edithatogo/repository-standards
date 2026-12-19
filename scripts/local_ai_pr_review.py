@@ -1,10 +1,12 @@
 """Pure, read-only validation of untrusted local PR review proposals.
 
-The caller must independently supply head-side hunks for the exact PR identity:
+For validate_review the caller must independently supply head-side hunks:
 {path: [(first_line, tuple_of_lines_without_LF), ...]}. No Git acquisition,
-identity authentication, DLP, materiality decision or publication is performed.
+live identity authentication, DLP or publication is performed. Only the separate
+synthetic scorer reconstructs Git objects and compares to a pinned repair.
 """
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -84,3 +86,79 @@ def validate_review(raw, *, role, head_hunks):
         if len(matches) != 1 or matches[0] != finding['expected_text']:
             raise ReviewError('unverified_review_anchor')
     return value
+
+
+def _snapshot(snapshot, expected, parent=None):
+    """Rebuild a complete tiny regular-file Git tree, never check anything out."""
+    from maintenance_delivery import git_tree
+    from maintenance_state import oid
+
+    commit, files = snapshot
+    if (type(commit) is not bytes or len(commit) > 4096 or oid('commit', commit) != expected
+            or type(files) is not dict or not 1 <= len(files) <= 16
+            or any(type(blob) is not bytes or len(blob) > 4096 for blob in files.values())):
+        raise ReviewError('invalid_fixture_snapshot')
+    headers = [f'tree {git_tree([], files)}']
+    if parent is not None:
+        headers.append(f'parent {parent}')
+    ident = 'Fixture <test@example.invalid> 1700000000 +0000'
+    headers.extend([f'author {ident}', f'committer {ident}', '', 'fixture', ''])
+    if commit != '\n'.join(headers).encode():
+        raise ReviewError('invalid_fixture_commit')
+    return files
+
+
+def _substitution(base, head):
+    if base.keys() != head.keys():
+        raise ReviewError('unsupported_fixture_change')
+    path, = [name for name in head if head[name] != base[name]]
+    before, after = base[path], head[path]
+    if any(not data.endswith(b'\n') or b'\r' in data or b'\0' in data for data in (before, after)):
+        raise ReviewError('unsupported_fixture_text')
+    old, new = (data.decode('utf-8').split('\n') for data in (before, after))
+    line, = [n for n, (a, b) in enumerate(zip(old, new, strict=True), 1) if a != b]
+    # Every scored fixture must admit a schema-valid expected_text, even on abstention.
+    if not 1 <= len(new[line - 1]) <= 4000:
+        raise ReviewError('unsupported_fixture_anchor')
+    return path, line, new
+
+
+def score_fixture(raw, *, base, head, oracle, expected_sha256):
+    """Score a saved response to one public synthetic substitution, not a live PR.
+
+    Only raw is model output. The evaluator supplies the independent oracle pin.
+    """
+    from maintenance_capabilities import digest
+
+    try:
+        if (type(oracle) is not dict or digest(oracle) != expected_sha256
+                or oracle['role'] not in ('architecture', 'security', 'test_coverage')
+                or oracle['coverage_head'] != oracle['head'] or oracle['scan_head'] != oracle['head']):
+            raise ReviewError('invalid_fixture_context')
+        before = _snapshot(base, oracle['base'])
+        after = _snapshot(head, oracle['head'], oracle['base'])
+        path, line, lines = _substitution(before, after)
+        defect, = oracle['defects']
+        if (defect['path'] != path or type(defect['line']) is not int or defect['line'] != line
+                or type(defect['known']) is not bool or defect['severity'] not in ('high', 'critical')
+                or not re.fullmatch('[0-9a-f]{64}', defect['corrected_sha256'])
+                or defect['corrected_sha256'] == digest(after[path])):
+            raise ReviewError('invalid_fixture_oracle')
+    except (KeyError, TypeError, ValueError, RecursionError):
+        raise ReviewError('invalid_review_fixture') from None
+
+    proposal = validate_review(raw, role=oracle['role'], head_hunks={path: [(line, (lines[line - 1],))]})
+    novel = suppressed = incorrect = 0
+    for finding in proposal['findings']:
+        repaired = lines.copy()
+        repaired[line - 1] = finding['replacement_text']
+        if (finding['severity'] != defect['severity']
+                or digest('\n'.join(repaired).encode()) != defect['corrected_sha256']):
+            incorrect += 1
+        elif defect['known'] or novel:
+            suppressed += 1
+        else:
+            novel = 1
+    return dict(scope='synthetic', abstained=proposal['status'] == 'abstain', novel=novel,
+                suppressed=suppressed, incorrect=incorrect, missed=int(not (novel or defect['known'])),
+                inference_authorized=False, write_authorized=False)

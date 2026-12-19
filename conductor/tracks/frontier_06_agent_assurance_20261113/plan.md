@@ -1,5 +1,13 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — shadow review fixture under [#192](https://github.com/edithatogo/repository-standards/issues/192)
+
+- [Verify a changed line](../../../docs/local-ai-pr-review-standard.md#synthetic-changed-line-check)
+  against independently constructed Git objects and a fixed repair oracle.
+  Do not credit unchanged anchors, stale context, repeated findings or a
+  plausible but wrong replacement. Synthetic saved responses only. Retain
+  the admission, privacy, independent scanner and publication holds.
+
 ## 19 December — check the evidence before choosing another CI worker
 
 - [Classical CPU input review](ci-input-fit-20261219.md) under
