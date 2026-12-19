@@ -17,17 +17,17 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "3dc6c31813c22bb139eedcd6c0478f3033772ac6de39a27451d05c53bccc9d88",
+            mp.WORKFLOW: "757be28e2bbf95fa8101cad6a227b18ed2545df35847a39d38656eac88318682",
             mp.EVENTS: "ba170a0c2a001bed746e73fd182d2b6694149209caa49eabe62d587981fa3816",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "070887729f29baa74badc3323670fdef175aba74d1b56b191e0651f1dc481f28",
-            "merge_group": "bc718e0516fb747648d31bb8ef09e8bd5d98339f10b0b1d389c8c71d3cecc599",
-            "push": "8efde3401e645a7f31a4063d639058c1ab23e89f458be172317c4acf719c09c0",
-            "schedule": "38d6524a0ca5a4ee0ffff6d49a633e0ef19a739647ec3e35531b82f915b1ba55",
-            "workflow_dispatch": "451f1c0c13bc07794bf47e522bb45444f096aad6f5267ab117b3c93c2ae1452e",
+            "pull_request": "d7f45c9a6beeecc5c5c10bfbc56aacb24dc0d8d754f5e13db91d0904655f0398",
+            "merge_group": "ed62a8f5eec7d4bedd30bdf9c7904304372c2f10dfa2a90db4bb7ee8c21b1b93",
+            "push": "57c4c6afe945773bda7c0014ae81f7bfca5472b14cecc4bc166682558a1b4b8f",
+            "schedule": "3b15cab0fc1c8d9d4bfcd1ae9097748ddfe7ed110120a5a7a93476a2c2031384",
+            "workflow_dispatch": "358622c78c5440340631a6baeded3556986b05e69cbecf25005113baa3865a57",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
@@ -104,6 +104,25 @@ class ProfileTests(unittest.TestCase):
                         checked.add(job)
         self.assertEqual(checked, {"policy", "intake", "mutation", "evidence",
                                    "label", "observe-startup", "startup"})
+
+    def test_intake_failure_paths_cannot_run_on_an_unverified_interpreter(self):
+        import yaml
+
+        steps = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)["jobs"]["intake"]["steps"]
+        probe = next(step for step in steps if "sys.version_info" in step.get("run", ""))
+        self.assertEqual(probe.get("id"), "runtime")
+        self.assertNotIn("if", probe)
+        self.assertNotIn("continue-on-error", probe)
+        guarded = {"Assess open issues", "Audit inactive branches without pruning"}
+        conditional = {
+            step["name"]: step["if"] for step in steps
+            if "if" in step and "python" in step.get("run", "")
+        }
+        self.assertEqual(conditional, {
+            name: "always() && steps.runtime.outcome == 'success'" for name in guarded
+        })
+        uploads = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact@")]
+        self.assertEqual([s.get("if") for s in uploads], ["always()"])
 
     def test_shared_inventory_and_analysis_use_a_verified_private_interpreter(self):
         import os

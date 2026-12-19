@@ -16,6 +16,12 @@
   Linux exercised the 50 privacy, six native-signing and one spelling
   cases separately. The two engine checks, installed APM pilot and starter
   pytest check retain their own qualification requirements.
+- [x] Reconcile the separately owned [central intake change](https://github.com/edithatogo/repository-standards/pull/588)
+  at `4fab671`. Require successful runtime verification for the two
+  Python steps that continue after a failed inspection. Preserve artifact
+  collection on failure. The [receiving project](https://github.com/edithatogo/digitalequity/blob/5ff5934af7f2872db4c6b98748a006d9fb8063b7/AGENTS.md)
+  uses a separate CPython 3.15.1 branch. Keep this candidate isolated from
+  central runtime promotion and other consumers.
 - [~] Bind the immutable producer to the reviewed Digital Equity callers
   and observe their hosted checks. On the earlier consumer main
   `de285f6`, seven of eight community controls passed. The repository
