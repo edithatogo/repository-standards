@@ -100,6 +100,11 @@ jobs:
       - name: Qualify estate schemas independently on pull requests
         if: github.event_name == 'pull_request'
         run: PYTHONPATH=scripts:tests python tests/test_evidence_schema_acceptance.py -v
+      # A second fresh hosted runner restores only the checked-in synthetic vector.
+      # policy-gate independently regenerates it and tests every interrupted write.
+      - name: Restore a charged synthetic F03 checkpoint without dispatch
+        if: github.event_name == 'pull_request'
+        run: PYTHONPATH=scripts:tests python -B -c 'from test_maintenance_recovery import restore; restore()'
       - name: Run the full suite before credentialed collection
         if: github.event_name != 'pull_request'
         run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
@@ -226,6 +231,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.3'
+      - name: Install hash-verified preview dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
       - name: Compare public workflow metadata with the canonical source inventory
         env:
           GH_TOKEN: ${{ github.token }}
@@ -233,10 +242,21 @@ jobs:
           python -B scripts/maintenance_inventory.py > "$RUNNER_TEMP/maintenance-inventory.json"
           jq -r '"Public maintenance inventory — \(.review_changes) reference changes, \(.unknown) unknown observations"' \
             "$RUNNER_TEMP/maintenance-inventory.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Preview the public rotation without enrollment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/maintenance_adoption.py plan > "$RUNNER_TEMP/maintenance-preview.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - name: Observe configured public targets and their existing push checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/maintenance_adoption.py plan --target configured > "$RUNNER_TEMP/maintenance-configured.json" 2>> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: maintenance-inventory-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/maintenance-inventory.json
+          path: |
+            ${{ runner.temp }}/maintenance-inventory.json
+            ${{ runner.temp }}/maintenance-preview.json
+            ${{ runner.temp }}/maintenance-configured.json
           retention-days: 30
           if-no-files-found: error

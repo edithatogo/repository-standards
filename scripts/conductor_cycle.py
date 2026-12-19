@@ -34,6 +34,7 @@ TASK = re.compile(r'^(\s*(?:[-*+]|\d+[.)])\s+\[)([ xX~!\-])(\]\s+.+?)(?:\r?\n)?$
 IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,99}')
 MAX_STATE_BYTES = 8 * 1024 * 1024
 MAX_AGENT_SECONDS = 7200
+HOSTED_RUNTIME = {'command': ['f03-hosted']}  # Selector only; never an executable.
 MAX_SNAPSHOT_ENTRIES = 100000
 MAX_SNAPSHOT_BYTES = 128 * 1024 * 1024
 PLATFORM_FILES = ('scripts/conductor_cycle.py', 'scripts/conductor_cycle_runtime.py',
@@ -145,15 +146,15 @@ def load_config(root, config_path):
     if (not isinstance(runtime, dict) or set(runtime) != {'command'}
             or not isinstance(runtime['command'], list) or len(runtime['command']) != 1
             or not _text(runtime['command'][0], 4096)
-            or Path(runtime['command'][0]).name not in {'codex', 'codex.exe'}):
+            or runtime != HOSTED_RUNTIME and Path(runtime['command'][0]).name not in {'codex', 'codex.exe'}):
         raise CycleError('invalid_cycle_runtime')
     return value
 
 
-def _git(root, *args, raw=False):
+def _git(root, *args, raw=False, env=None):
     try:
         result = subprocess.run(['git', '--no-optional-locks', '-c', 'core.fsmonitor=false', '-C', str(root), *args],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
                                 timeout=30, check=False)
     except (OSError, subprocess.SubprocessError):
         raise CycleError('git_command_failed') from None
@@ -1120,6 +1121,11 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
         raise CycleError('execution_binding_required')
     if execute is not True or not config['enabled']:
         raise CycleError('execution_not_enabled')
+    if config['runtime'] == HOSTED_RUNTIME:
+        from conductor_hosted import HostedAdapter
+        if (binding is None or type(adapter) is not HostedAdapter or check_runner != adapter.check
+                or adapter.config != config):
+            raise CycleError('isolated_hosted_adapter_required')
     branch, head, common = _identity(root, config['repository'])
     with _writer_lock(common):
         # Identity must be observed after obtaining the common-directory lock.
@@ -1325,8 +1331,14 @@ def run_cycle(root, config_path, state_dir, *, execute=False, adapter=None, chec
             changed = _changed_paths(root)
             if changed:
                 _git(root, 'add', '--all', '--', *changed)
-                _git(root, '-c', 'user.name=Conductor cycle', '-c', 'user.email=conductor-cycle@users.noreply.github.com',
-                     'commit', '-m', f"feat(conductor): checkpoint {config['track_id']} {packet['scope']['heading'] or 'track'}")
+                if config['runtime'] == HOSTED_RUNTIME:
+                    # Only the final reviewed checkpoint may leave this disposable
+                    # clone. Never publish intermediate, rejected repair attempts.
+                    from maintenance_candidate import commit_local
+                    commit_local(root, unit['base_sha'])
+                else:
+                    _git(root, '-c', 'user.name=Conductor cycle', '-c', 'user.email=conductor-cycle@users.noreply.github.com',
+                         'commit', '-m', f"feat(conductor): checkpoint {config['track_id']} {packet['scope']['heading'] or 'track'}")
             if _git(root, 'status', '--porcelain', '--untracked-files=all'):
                 raise CycleError('checkpoint_left_dirty_worktree')
             _clean_execution_source(root)
@@ -1506,7 +1518,7 @@ def _candidate_calls(root, config, ledger, unit, binding, directory, packet, hea
     return observations, review
 
 
-def candidate_evidence(root, config_path, state_dir, execution_binding):
+def candidate_evidence(root, config_path, state_dir, execution_binding, *, hosted=None):
     """Read complete native proof for one issue-bound candidate, never a summary.
 
     The common Git lock protects this inspection from another cycle. Runtime
@@ -1567,7 +1579,14 @@ def candidate_evidence(root, config_path, state_dir, execution_binding):
             _validate_ready_evidence(ledger, config)
             _check_acceptance_binding(ledger, before)
             from conductor_cycle_runtime import CodexAdapter
-            CodexAdapter(config['runtime'], config['skills']).bind_runtime(root, expected=ledger['runtime_binding'])
+            if config['runtime'] == HOSTED_RUNTIME:
+                from conductor_hosted import HostedAdapter
+                if type(hosted) is not HostedAdapter or hosted.config != config:
+                    raise CycleError('isolated_hosted_adapter_required')
+                verifier = hosted
+            else:
+                verifier = CodexAdapter(config['runtime'], config['skills'])
+            verifier.bind_runtime(root, expected=ledger['runtime_binding'])
             packet['issue_context'] = deepcopy(binding['issue_context'])
             packet['execution_binding_sha256'] = _digest(binding)
             packet['issue_context_notice'] = ISSUE_CONTEXT_NOTICE

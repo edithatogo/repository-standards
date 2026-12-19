@@ -298,6 +298,36 @@ def present(paths: set[str], patterns: tuple[str, ...]) -> bool:
     return False
 
 
+def execution_controls(paths: set[str], workflow: str) -> dict[str, bool]:
+    """Shared inventory signals; none is execution or provider evidence."""
+    return {
+        "harness": present(
+            paths,
+            (
+                "makefile",
+                "justfile",
+                "taskfile.yml",
+                "taskfile.yaml",
+                "tox.ini",
+                "noxfile.py",
+                "scripts/verify.py",
+                "scripts/verify.ps1",
+                "scripts/validate.py",
+                "scripts/validate.ps1",
+            ),
+        ),
+        "verification_receipt": any(
+            re.search(r"(verification|validation)[-_]receipt.*\.json$", path, re.I)
+            for path in paths
+        )
+        or "verification-receipt" in workflow,
+        "deterministic_seed": bool(
+            re.search(r"\b(seed|random_seed|rng)\b", workflow, re.I)
+        )
+        or any("seed" in path.casefold() for path in paths),
+    }
+
+
 def active_exception(
     entry: dict[str, Any], control: str, *, as_of: date | None = None,
 ) -> bool:
@@ -550,26 +580,7 @@ def audit_one(
         "immutable_action_pins": bool(action_refs) and not unpinned,
         "resolvable_action_pins": bool(action_refs) and not unpinned and not invalid_pins,
         "ruleset": ruleset_state == "present",
-        "harness": present(
-            paths,
-            (
-                "makefile",
-                "justfile",
-                "taskfile.yml",
-                "taskfile.yaml",
-                "tox.ini",
-                "noxfile.py",
-                "scripts/verify.py",
-                "scripts/verify.ps1",
-                "scripts/validate.py",
-                "scripts/validate.ps1",
-            ),
-        ),
-        "verification_receipt": any(
-            re.search(r"(verification|validation)[-_]receipt.*\.json$", path, re.I)
-            for path in paths
-        )
-        or "verification-receipt" in workflow,
+        **execution_controls(paths, workflow),
         "agents": "AGENTS.md" in paths,
         "codeql": codeql["configuration_observed"] or current_codeql_analysis,
         "codeql_current_analysis": current_codeql_analysis,
@@ -615,10 +626,6 @@ def audit_one(
                 ),
             ]
         ),
-        "deterministic_seed": bool(
-            re.search(r"\b(seed|random_seed|rng)\b", workflow, re.I)
-        )
-        or any("seed" in path.casefold() for path in paths),
         "flaky_governance": bool(
             re.search(r"\b(quarantine|flaky|retry|rerun)\b", workflow, re.I)
         )

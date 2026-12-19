@@ -3,6 +3,7 @@
 Read-only: propose one exact checkbox change, never close an issue or track.
 """
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -46,13 +47,62 @@ def checksum(text):
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
-def same_repo(value):
-    return isinstance(value, dict) and positive(value.get('id')) and value['id'] == REPO_ID
+@dataclass(frozen=True)
+class ReceivingTarget:
+    """Reviewed, observed consumer only. None always means the immutable central oracle."""
+    repository: str
+    repository_id: int
+    branch: str
+    revision: str
+    workflows: dict
+
+    @property
+    def root(self):
+        return '/repos/' + self.repository
+
+    def keys(self, event):
+        return sorted(key for key, spec in self.workflows.items() if event in spec['jobs'])
 
 
-def current(get, revision):
-    ref = get(ROOT + '/git/ref/heads/main')
-    return (ref.get('ref') == 'refs/heads/main' and ref['object'].get('type') == 'commit'
+def receiving_target(snapshot, contract):
+    """Intersect the reviewed policy with regular workflow blobs at the receiving tip."""
+    policy, specs = contract['policy'], contract['workflows']
+    require(snapshot.repository == policy['repository'] != REPO
+            and re.fullmatch(r'edithatogo/[a-zA-Z0-9][a-zA-Z0-9._-]*', snapshot.repository)
+            and positive(snapshot.repository_id) and snapshot.repository_id == policy['repository_id'] != REPO_ID
+            and snapshot.branch == contract['branch'] and snapshot.protected and sha(snapshot.revision)
+            and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._/-]{0,119}', snapshot.branch)
+            and '..' not in snapshot.branch and type(specs) is dict and 1 <= len(specs) <= 8, 'invalid_target')
+    paths, ids = set(), set()
+    for key, spec in specs.items():
+        require(re.fullmatch(r'[a-z0-9-]{1,80}', key) and type(spec) is dict
+                and set(spec) == {'id', 'path', 'blob', 'jobs'} and positive(spec['id']) and sha(spec['blob'])
+                and re.fullmatch(r'\.github/workflows/[a-zA-Z0-9_-]+\.ya?ml', spec['path'])
+                and spec['id'] not in ids and spec['path'].casefold() not in paths, 'invalid_target_workflow')
+        entries = [r for r in snapshot.items if r['path'].casefold() == spec['path'].casefold()]
+        require(len(entries) == 1 and entries[0]['path'] == spec['path'] and entries[0]['type'] == 'blob'
+                and entries[0]['mode'] == '100644' and entries[0]['sha'] == spec['blob'], 'workflow_changed')
+        jobs = spec['jobs']
+        require(type(jobs) is dict and jobs and jobs.keys() <= {'pull_request', 'push'}
+                and all(type(names) is list and 1 <= len(names) == len(set(names)) <= 40
+                        and all(type(s) is str and s.isprintable() and 1 <= len(s) <= 200 for s in names)
+                        for names in jobs.values()), 'invalid_target_jobs')
+        paths.add(spec['path'].casefold())
+        ids.add(spec['id'])
+    target = ReceivingTarget(snapshot.repository, snapshot.repository_id, snapshot.branch, snapshot.revision, specs)
+    require(target.keys('pull_request') and target.keys('push'), 'missing_receiving_contract')
+    return target
+
+
+def same_repo(value, target=None):
+    return (isinstance(value, dict) and positive(value.get('id'))
+            and value['id'] == (target.repository_id if target else REPO_ID))
+
+
+def current(get, revision, *, target=None):
+    branch, root = (target.branch, target.root) if target else ('main', ROOT)
+    ref = get(root + '/git/ref/heads/' + branch)
+    return (ref.get('ref') == 'refs/heads/' + branch and ref['object'].get('type') == 'commit'
             and ref['object'].get('sha') == revision)
 
 
@@ -65,22 +115,40 @@ def complete_list(value, key):
     return rows
 
 
-def checks(get, event, revision, keys):
-    path_prefix = ROOT + f'/actions/runs?head_sha={revision}&event={event}&per_page=100'
+def checks(get, event, revision, keys, *, target=None, pr=None):
+    root = target.root if target else ROOT
+    path_prefix = root + f'/actions/runs?head_sha={revision}&event={event}&per_page=100'
     rows = complete_list(get(path_prefix), 'workflow_runs')
     evidence = []
     for key in keys:
-        wid, path, required = WORKFLOWS[key]
+        if target:
+            spec = target.workflows[key]
+            wid, path, required = spec['id'], spec['path'], spec['jobs'][event]
+            live = get(root + f'/actions/workflows/{wid}')
+            require(live.get('id') == wid and live.get('path') == path and live.get('state') == 'active',
+                    'unverified_workflow')
+        else:
+            wid, path, required = WORKFLOWS[key]
         selected = [row for row in rows if row.get('workflow_id') == wid or row.get('path') == path]
         require(selected and all(row.get('workflow_id') == wid and row.get('path') == path
                 and row.get('head_sha') == revision and row.get('event') == event
-                and same_repo(row.get('repository')) and same_repo(row.get('head_repository'))
+                and same_repo(row.get('repository'), target) and same_repo(row.get('head_repository'), target)
                 and positive(row.get('run_attempt')) and positive(row.get('run_number')) for row in selected),
                 'missing_or_wrong_workflow')
         require(len({row['run_number'] for row in selected}) == len(selected), 'ambiguous_workflow')
         run = max(selected, key=lambda row: row['run_number'])
         require(run.get('status') == 'completed' and run.get('conclusion') == 'success', 'workflow_not_passed')
-        jobs = complete_list(get(ROOT + f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"), 'jobs')
+        if target:
+            if event == 'push':
+                require(run.get('head_branch') == target.branch, 'wrong_receiving_branch')
+            else:
+                require(event == 'pull_request' and pr and sha(pr['base'].get('sha'))
+                        and run.get('head_branch') == pr['head']['ref']
+                        and any(row.get('number') == pr['number'] and row['head']['sha'] == revision
+                                and row['base']['ref'] == target.branch and row['base'].get('sha') == pr['base']['sha']
+                                and all(same_repo(row[k]['repo'], target) for k in ('head', 'base'))
+                                for row in run.get('pull_requests', [])), 'wrong_candidate_run')
+        jobs = complete_list(get(root + f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs?per_page=100"), 'jobs')
         for name in required:
             matches = [job for job in jobs if job.get('name') == name]
             require(len(matches) == 1 and matches[0].get('run_id') == run['id']
@@ -88,7 +156,7 @@ def checks(get, event, revision, keys):
                     and matches[0].get('run_attempt') == run['run_attempt']
                     and matches[0].get('status') == 'completed'
                     and matches[0].get('conclusion') == 'success', 'job_not_passed')
-        evidence.append(run['id'])
+        evidence.append({'id': run['id'], 'attempt': run['run_attempt']} if target else run['id'])
     refreshed = complete_list(get(path_prefix), 'workflow_runs')
     require({r['id']: r for r in refreshed} == {r['id']: r for r in rows}, 'evidence_changed')
     return evidence
@@ -102,7 +170,7 @@ def checkbox(body, line):
     return None if after in lines else {'before': before, 'after': after, 'body_sha256': checksum(body)}
 
 
-def task_valid(task):
+def task_valid(task, *, target=None):
     require(isinstance(task, dict) and set(task) == {'id', 'issue', 'pr', 'head', 'line', 'paths',
                                                     'pr_checks', 'receiving_checks'}, 'invalid_criterion')
     require(isinstance(task['id'], str) and re.fullmatch('[a-z0-9-]{1,80}', task['id'])
@@ -111,23 +179,29 @@ def task_valid(task):
             'invalid_criterion')
     for field in ('paths', 'pr_checks', 'receiving_checks'):
         values = task[field]
-        require(isinstance(values, list) and 1 <= len(values) <= 8 and all(isinstance(x, str) for x in values)
+        limit = 10 if target and field == 'paths' else 8
+        require(isinstance(values, list) and 1 <= len(values) <= limit and all(isinstance(x, str) for x in values)
                 and len(set(values)) == len(values), 'invalid_criterion')
     require(all(re.fullmatch('[A-Za-z0-9_./-]{1,240}', p) and
                 all(part not in ('', '.', '..') for part in p.split('/')) for p in task['paths'])
-            and all(k in WORKFLOWS for k in task['pr_checks'] + task['receiving_checks']), 'invalid_criterion')
+            and (target is not None or all(k in WORKFLOWS for k in task['pr_checks'] + task['receiving_checks'])),
+            'invalid_criterion')
+    if target:
+        require(task['pr_checks'] == target.keys('pull_request')
+                and task['receiving_checks'] == target.keys('push'), 'partial_verification')
 
 
-def reviewed_tree_blob(get, cache, revision, path):
+def reviewed_tree_blob(get, cache, revision, path, *, target=None):
     """Read a historical reviewed blob without requiring its commit in local history."""
     reason = 'historical_source_unavailable'
     require(sha(revision), reason)
     if revision not in cache:
-        commit = get(ROOT + '/git/commits/' + revision)
+        root = target.root if target else ROOT
+        commit = get(root + '/git/commits/' + revision)
         require(isinstance(commit, dict) and commit.get('sha') == revision
                 and isinstance(commit.get('tree'), dict) and sha(commit['tree'].get('sha')), reason)
         tree_sha = commit['tree']['sha']
-        tree = get(ROOT + '/git/trees/' + tree_sha + '?recursive=1')
+        tree = get(root + '/git/trees/' + tree_sha + '?recursive=1')
         require(isinstance(tree, dict) and tree.get('sha') == tree_sha
                 and tree.get('truncated') is False and isinstance(tree.get('tree'), list)
                 and len(tree['tree']) <= 10000, reason)
@@ -141,20 +215,29 @@ def reviewed_tree_blob(get, cache, revision, path):
     return entry['sha']
 
 
-def verify_source(get, ancestor, blob, revision, task, *, reviewed_blob=None):
+def verify_source(get, ancestor, blob, revision, task, *, reviewed_blob=None, target=None):
     """Verify native source acceptance without changing an issue or a checklist."""
-    task_valid(task)
-    pr = get(ROOT + f"/pulls/{task['pr']}")
+    task_valid(task, target=target)
+    branch, root = (target.branch, target.root) if target else ('main', ROOT)
+    path_pr = root + f"/pulls/{task['pr']}"
+    pr = get(path_pr)
     require(pr.get('number') == task['pr'] and pr.get('state') == 'closed' and pr.get('merged') is True
-            and pr['head'].get('sha') == task['head'] and same_repo(pr['head'].get('repo'))
-            and pr['base'].get('ref') == 'main' and same_repo(pr['base'].get('repo')), 'unreceived_pr')
+            and pr['head'].get('sha') == task['head'] and same_repo(pr['head'].get('repo'), target)
+            and pr['base'].get('ref') == branch and same_repo(pr['base'].get('repo'), target), 'unreceived_pr')
     merge = pr.get('merge_commit_sha')
     require(sha(merge) and ancestor(merge, revision), 'unreceived_pr')
     for path in task['paths']:
         expected = (reviewed_blob or blob)(task['head'], path)
         require(sha(expected) and expected == blob(merge, path) == blob(revision, path), 'source_changed')
-    runs = checks(get, 'pull_request', task['head'], task['pr_checks'])
-    runs += checks(get, 'push', merge, task['receiving_checks'])
+    if target:
+        for spec in target.workflows.values():
+            require(all(blob(ref, spec['path']) == spec['blob'] for ref in (task['head'], merge, revision)),
+                    'workflow_changed')
+    runs = checks(get, 'pull_request', task['head'], task['pr_checks'], target=target, pr=pr)
+    runs += checks(get, 'push', merge, task['receiving_checks'], target=target)
+    if target:
+        require(get(path_pr) == pr, 'candidate_changed')
+        return {'merged_revision': merge, 'evidence_runs': runs}
     return {'merged_revision': merge, 'evidence_run_ids': runs}
 
 

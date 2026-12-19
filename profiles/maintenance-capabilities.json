@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "mandatory": [
+    "central-observation"
+  ],
+  "profiles": {
+    "documentation": [
+      "community",
+      "renovate",
+      "docs-ci"
+    ],
+    "python": [
+      "community",
+      "renovate",
+      "python-test"
+    ],
+    "typst": [
+      "community",
+      "renovate",
+      "typst-build"
+    ],
+    "latex": [
+      "community",
+      "renovate",
+      "latex-build"
+    ],
+    "research": [
+      "community",
+      "renovate",
+      "docs-ci",
+      "python-test",
+      "typst-build"
+    ]
+  },
+  "renovate_revision": "c16e72dbc29f0df4a06b2ea7094ebb5e3b539970",
+  "modules": {
+    "central-observation": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [],
+      "permissions": {
+        "contents": "read",
+        "actions": "read"
+      },
+      "strategy": "central",
+      "evidence": "public-inventory"
+    },
+    "community": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [
+        "pull_request",
+        "merge_group",
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "strategy": "managed_caller",
+      "evidence": "community"
+    },
+    "renovate": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [],
+      "permissions": {},
+      "strategy": "preset_reference",
+      "evidence": "preset"
+    },
+    "privacy": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [
+        "pull_request",
+        "merge_group",
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "strategy": "managed_caller",
+      "evidence": "privacy"
+    },
+    "docs-ci": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [
+        "pull_request",
+        "merge_group",
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "strategy": "managed_caller",
+      "evidence": "docs-ci / validate"
+    },
+    "python-test": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [
+        "pull_request",
+        "merge_group",
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "strategy": "managed_caller",
+      "evidence": "python-test / test"
+    },
+    "typst-build": {
+      "version": 1,
+      "inputs": {
+        "root": "typ"
+      },
+      "dependencies": [],
+      "conflicts": [
+        "latex-build"
+      ],
+      "events": [
+        "pull_request",
+        "merge_group",
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "strategy": "managed_caller",
+      "evidence": "typst-build / build"
+    },
+    "latex-build": {
+      "version": 1,
+      "inputs": {
+        "root": "tex"
+      },
+      "dependencies": [],
+      "conflicts": [
+        "typst-build"
+      ],
+      "events": [
+        "pull_request",
+        "merge_group",
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "strategy": "managed_caller",
+      "evidence": "latex-build / build"
+    },
+    "coverage": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [
+        "python-test"
+      ],
+      "conflicts": [],
+      "events": [
+        "push"
+      ],
+      "permissions": {
+        "contents": "read",
+        "id-token": "write"
+      },
+      "strategy": "managed_caller",
+      "evidence": "coverage / coverage"
+    },
+    "conductor-repair": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [
+        "central-observation"
+      ],
+      "conflicts": [],
+      "events": [],
+      "permissions": {
+        "contents": "read",
+        "issues": "read"
+      },
+      "strategy": "central",
+      "evidence": "independent-review"
+    },
+    "verified-closure": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [
+        "conductor-repair"
+      ],
+      "conflicts": [],
+      "events": [],
+      "permissions": {
+        "issues": "write",
+        "contents": "read",
+        "actions": "read",
+        "pull-requests": "read"
+      },
+      "strategy": "central",
+      "evidence": "whole-issue"
+    },
+    "rust-v1": {
+      "version": 1,
+      "inputs": {},
+      "dependencies": [],
+      "conflicts": [],
+      "events": [],
+      "permissions": {},
+      "strategy": "legacy",
+      "evidence": "legacy-receipt"
+    }
+  }
+}

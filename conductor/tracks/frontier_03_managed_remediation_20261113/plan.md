@@ -1,5 +1,77 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Public maintenance observation, 19 December 2026
+
+The F03 integrator owns this follow-up on `4eae5b37a250773a3bdb20fc351e54d5c8065598`.
+Keep the existing estate schedule and disabled delivery controls. No change
+to transaction qualification, the F01 audit credential or coverage evidence.
+
+- [x] Reconcile [#576](https://github.com/edithatogo/repository-standards/pull/576)
+  at `bd4f12063892058e4bc63659329c8db8a5d13fd8` against the
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50432345993)
+  and [estate](https://github.com/edithatogo/repository-standards/actions/runs/50432345698)
+  receiving push. Pin that producer for observation only.
+- [x] [Initial public preview](https://github.com/edithatogo/repository-standards/actions/runs/50433636563)
+  found 168 public repositories and zero inventory-eligible targets.
+  [Mixed render](https://github.com/edithatogo/repository-standards/actions/runs/50433923883)
+  failed with `parameter_mismatch`. Bind public IDs, explicit `thesis.typ`,
+  existing local workflows and Renovate blobs. No inferred build command.
+- [x] Read-only preflight with the candidate registry: 168 public, one
+  inventory-eligible, two observed, both held. At thesis revision
+  `aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3`, observed push attempt 1:
+  [template](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491974),
+  [Python](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491222)
+  and [privacy](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491229).
+  These eight local job checks are not pilot, release or scientific acceptance.
+  [Docs revision](https://github.com/edithatogo/scholarly-publishing-agents/commit/24da93cde9aba69d0a0f0354fbce689d8bb2f6d7)
+  needs governance, protection and duplicate updater review. Preserve both files.
+- [x] Reproduce the first review's local claim refusal for both IDs. Keep
+  preview rules outside the hosted target list. Pausing a commissioned
+  target still excludes local writers; existing ledger routing is unchanged.
+- [ ] Require independent review, protected PR and receiving inventory readback;
+  keep exact source, attempts and outcomes on the integrating PR.
+- [!] #24 and #192 remain open. No new discriminating evidence for the
+  transaction failure below. No replay, App installation, store provisioning,
+  consumer writes, agent execution or issue closure.
+
+## Modular maintenance on GitHub Actions, 18 December 2026
+
+One F03 integrator owns the central candidate, including the
+[Conductor adapter](../conductor_cycle_20261216/plan.md). This is the
+readiness record for the increment; keep the Rust binding intact. Base
+`49d8a47ce68ba703d32e8e31fb812985a84432d2` includes #572, #574 and #573.
+Use the renamed `tests/test_evidence_schema_acceptance.py` from #574.
+The separate F06 diagnosis candidate (#575) does not share these paths.
+
+- [x] Exercise read-only resolution, public inventory, inert previews, managed
+  upgrades and event receipts locally. The public inventory observed 168
+  repositories and no eligible targets. This is not receiving evidence.
+- [x] Verify fenced private recovery, App separation and F03 publication with
+  simulated providers. No consumer writes or changes to additive-only apply.
+- [!] CPU qualification held: `python scripts/maintenance_benchmark.py` ran
+  the deterministic comparator (1/4 repairs). No rights/runtime receipts;
+  Qwen Coder 1.5B not invoked or scored, including on the four refusal cases.
+- [x] Simulate portable candidate handoff, separate acceptance PR and
+  target-specific whole-issue verification (including ambiguous PATCH).
+  No hosted containment claim.
+- [x] Exercise disposable docs and mixed repositories: adoption, readback,
+  no-op, scoped pin change and rollback. Freeze a synthetic charged checkpoint
+  for independent restoration on the PR. No live pilot or recovery credit.
+- [x] Repair the first two read-only reviews on this candidate: verify local
+  workflows, central authority at mutation, package and issue ownership,
+  interrupted publication, waiting claims, post-intent CI/guard changes and
+  reviewed local Renovate configuration. These reviews were blocking.
+- [x] Repair the third blocking review: match the run's tested base SHA
+  and prove the integration push independently of any later green tip.
+  Regression fixtures reproduced both gaps before the fixes.
+- [x] Central source received via #576 (see receiving links above). Source
+  and main push qualification do not grant deployment authority.
+- [!] #24 and #192 open. [Canary 49895769486](https://github.com/edithatogo/repository-standards/actions/runs/49895769486)
+  main push attempt 1: downloaded and digest-checked artifacts 17045265572
+  (read-token denial passed) and 17046285119 (`repeat_apply_rejected=false`).
+  Keep the strict classifier. Hold private provisioning, scoped installations,
+  hosted operation and both pilots; no replay or consumer writes.
+
 ## Cumulative maintenance profile, 18 December 2026
 
 - [x] Implement the owner's cumulative maintenance request in this F03 work
@@ -9,18 +81,29 @@
 - [~] Qualify the central producer, then the pinned Track 15 consumer.
   Check the actual receiving jobs and record outstanding evidence separately.
 
-- [x] Pin the seven direct Python jobs in the two Digital Equity callers to
-  CPython 3.15.1, including the mutation job, and verify the interpreter before
-  the first script. Eleven producer tests and three mutation checks passed locally.
-  Trigger conditions, action references, permissions and writer state are unchanged.
-  Receiving CI and the external reusable workflows retain their separate scopes.
-
 The [profile guide](../../../docs/cumulative-maintenance.md) maps source
 ownership, generation, trigger scopes, evidence and rollback. Local tests
 exercise exact managed bytes, trigger isolation, incomplete receipts, jobless
 retry refusal, ambiguous readback and public metadata limits. The initial
 consumer killed all three reviewed mutations. Hosted policy, receiving
 checks and the separate writer qualification remain independent gates.
+
+19 December 2026 runtime source qualification: reconcile
+[c133e8f](https://github.com/edithatogo/repository-standards/commit/c133e8f93b8646d3edcd6448073e3125154913ee)
+by selecting and verifying central-qualified Python 3.15.3 before scripts in
+all seven direct automation jobs. Independent review found no accepted
+consumer contract for the candidate's older 3.15.1 choice. The consumer's
+separate numerical environment remains qualified on 3.12.16 and is unchanged.
+Preserve triggers, permissions and writer conditions; require successful
+runtime verification for both Python-bearing intake steps that use `always()`.
+Artifact retention remains unconditional. Intentionally refresh v1 caller and
+receipt digests for this reviewed template revision; receipt fields otherwise
+remain unchanged. Regression controls reject ambient Python, workloads before
+verification, and either intake step bypassing the runtime guard. All three
+reviewed harness mutations are killed on Python 3.15.3 using public consumer source at
+[de285f6](https://github.com/edithatogo/digitalequity/commit/de285f668205f41033173e531672ba2e865532c0).
+Hosted receiving evidence and regeneration from a new immutable producer
+pin remain pending. No consumer change or writer qualification is claimed.
 
 ## Security and community automation — 16 December 2026
 

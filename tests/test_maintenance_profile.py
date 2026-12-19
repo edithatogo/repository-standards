@@ -1,4 +1,5 @@
 """Public, synthetic cases for cumulative caller generation and evidence."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -13,6 +14,41 @@ class ProfileTests(unittest.TestCase):
         self.repo = "edithatogo/digitalequity"
         self.pin = "b" * 40
         self.files = mp.render(self.repo, self.pin)
+
+    def test_v1_golden_bytes_and_event_receipts(self):
+        self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
+            mp.WORKFLOW: "929ee6a8d25f2106fd06ce0e3a4a691b8d31c08d2b915754fbfe752d8cfb0e83",
+            mp.EVENTS: "e657c563d944027d526d8224fcb49e6f888f525f1dbfb26d4d75ba02aa74e898",
+        })
+        jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
+                "mutation opengrep policy privacy scorecard universal-health zizmor").split()
+        for event, expected in {
+            "pull_request": "feed817a9edbade74a389015c07f3b3b59cf8ddaa191aa5d3aafcd56df677dbe",
+            "merge_group": "bde8d7e5149bddf27bfcd1e9dc300c18d5558f6c350deffb7399f10443da6e72",
+            "push": "36474daa1733f17b3c98a48b43c8862649534a27ebcd51c281a8fba9534be236",
+            "schedule": "9775e10f86d953952fb924f5d821fbb870b478c8fdb7d8220f071b9cfad34d0f",
+            "workflow_dispatch": "74d086d67bea3fdd508ff75305cb2d95a6bb756dced4294d4c3cad76f3bedf7e",
+        }.items():
+            report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
+            self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
+
+    def test_v1_cli(self):
+        import contextlib
+        import io
+        base = ["maintenance_profile.py", "--repo", self.repo, "--pin", self.pin]
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory) / "out"
+            with patch("sys.argv", [*base, "--output", str(dest)]):
+                self.assertEqual(mp.main(), 0)
+                with self.assertRaises(FileExistsError):
+                    mp.main()
+            with patch("sys.argv", [*base, "--check", str(dest)]), \
+                    patch.object(mp.subprocess, "check_output", return_value=self.pin), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(mp.main(), 0)
+                self.assertEqual(json.loads(out.getvalue()), {"producer": self.pin, "managed_drift": []})
+                (dest / mp.EVENTS).unlink()
+                self.assertEqual(mp.main(), 1)
 
     def test_unenrolled_target_and_mutable_revision_refused(self):
         for repo, pin in [("owner/other", self.pin), (self.repo, "main"), (self.repo, self.pin + "\n")]:
@@ -44,14 +80,15 @@ class ProfileTests(unittest.TestCase):
             path.symlink_to(root / "missing")
             self.assertEqual(mp.drift(root, self.files), [name])
 
-    def test_all_python_jobs_use_the_consumer_runtime_before_any_script(self):
+    def assert_managed_python_runtime(self, files):
         import re
         import yaml
         checked = set()
-        for name, content in self.files.items():
+        for name, content in files.items():
             for job, body in yaml.load(content, Loader=yaml.BaseLoader)["jobs"].items():
                 versions = []
                 verified = False
+                guard_id = None
                 for step in body.get("steps", []):
                     if step.get("uses", "").startswith("actions/setup-python@"):
                         versions.append(step["with"]["python-version"])
@@ -59,15 +96,47 @@ class ProfileTests(unittest.TestCase):
                     script = step.get("run", "")
                     if not re.search(r"\bpython(?:3)?\b", script):
                         continue
-                    self.assertEqual(versions, ["3.15.1"], (name, job))
-                    if "sys.version_info[:3] != (3, 15, 1)" in script:
+                    self.assertEqual(versions, ["3.15.3"], (name, job))
+                    self.assertNotRegex(script, r"\bpython3\b", (name, job))
+                    if "sys.version_info[:3] != (3, 15, 3)" in script:
                         self.assertIn("sys.exit", script)
+                        self.assertNotIn("continue-on-error", step)
                         verified = True
+                        guard_id = step.get("id")
                     else:
-                        self.assertTrue(verified, (name, job))
+                        self.assertTrue(verified, "Python workload precedes runtime guard")
+                        if "always()" in step.get("if", ""):
+                            self.assertEqual(guard_id, "runtime")
+                            self.assertEqual(step["if"],
+                                             "always() && steps.runtime.outcome == 'success'",
+                                             "Python workload bypasses runtime guard")
                         checked.add(job)
         self.assertEqual(checked, {"policy", "intake", "mutation", "evidence",
                                    "label", "observe-startup", "startup"})
+
+    def test_all_python_jobs_use_the_managed_runtime_before_any_script(self):
+        self.assert_managed_python_runtime(self.files)
+
+    def test_intake_runtime_refusals_detect_bypassed_or_late_guards(self):
+        import yaml
+        for name in ("Assess open issues", "Audit inactive branches without pruning"):
+            with self.subTest(step=name):
+                workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+                step = next(s for s in workflow["jobs"]["intake"]["steps"]
+                            if s.get("name") == name)
+                step["if"] = "always()"
+                with self.assertRaisesRegex(AssertionError, "bypasses runtime guard"):
+                    self.assert_managed_python_runtime(
+                        {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
+        workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+        steps = workflow["jobs"]["intake"]["steps"]
+        workload = next(s for s in steps if s.get("name") == "Inspect PRs without running PR code")
+        steps.remove(workload)
+        guard = next(i for i, s in enumerate(steps) if s.get("id") == "runtime")
+        steps.insert(guard, workload)
+        with self.assertRaisesRegex(AssertionError, "precedes runtime guard"):
+            self.assert_managed_python_runtime(
+                {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
 
     def test_independent_jobs_and_failure_preservation(self):
         import yaml

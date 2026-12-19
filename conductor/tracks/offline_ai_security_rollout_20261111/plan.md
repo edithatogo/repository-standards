@@ -109,3 +109,29 @@ Revert both pins and host runtimes together if the producer is withdrawn.
   `af32d9d7dd076172fa15be5d477d4ec2d7f55e37a88d4f6f8a021193d3ea6d7d`.
   Revert the binding with the matching consumer pin and changes if needed.
   The default stays unchanged. No trial promotion or release is approved.
+
+### Motion task label evaluation
+
+- [x] Review Workbench `efbe9ac2624ce94d7f1d936609f2096e79dc3bb0`.
+  The operator selects one actor, a current recording revision, a complete
+  review of the unlabelled proposal and a separate activity map. The new
+  terminal report contains counts, digests and scope flags. It omits label
+  text, event IDs and reviewer identifiers. Five existing outputs moved
+  verbatim. Sixteen locations and all 136 scan targets remain unchanged.
+  The new normalized source digest is
+  `56203153f67acb1f56af156e30f36403406f5010c21385a76b0ec7f00c71eb8c`.
+  Revert this review with the corresponding consumer changes if needed.
+  Reviewer independence and multi-person accuracy remain unverified.
+
+## Paired Motion task labels on 19 December 2026
+
+- [x] Review Workbench `0814558649be8b937827cd0e97745c45aaa86d91`.
+  The operator can compare a second reviewed activity map against the same
+  complete reference and recording revision. The terminal receives counts
+  of changes between outcomes, losses and digests. No task labels, source
+  identifiers or reviewer names appear in that report. Five other outputs
+  moved verbatim and 16 locations are unchanged. The rules and all 136 scan
+  targets stay unchanged. The normalized source digest is
+  `99f715a7e17fcc29034c55500badf128e09d8860388ee75862c0a270b401d3ba`.
+  Revert the binding with its corresponding consumer change if necessary.
+  The comparison cannot verify independent labels or real-world accuracy.
