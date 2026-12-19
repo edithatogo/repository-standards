@@ -88,11 +88,14 @@ class PrivateRef:
         check(0 < len(refs) == len(ids) <= 513 and set(ids) == {prefix + str(i) for i in range(len(ids))})
         return [ids[prefix + str(i)] for i in range(len(ids))]
 
-    def _load(self, head):
+    def _commit(self, head):
         commit = self._get("/git/commits/" + head)
         check(commit["sha"] == head and len(commit["parents"]) <= 1)
         parent = sha(commit["parents"][0]["sha"]) if commit["parents"] else None
-        tree = sha(commit["tree"]["sha"])
+        return parent, sha(commit["tree"]["sha"])
+
+    def _load(self, head):
+        parent, tree = self._commit(head)
         listing = self._get("/git/trees/" + tree)
         check(listing["sha"] == tree and listing["truncated"] is False)
         item, = listing["tree"]
@@ -105,19 +108,15 @@ class PrivateRef:
         check(type(events) is list and document(self.repository_id, parent, events) == raw)
         return parent, events
 
-    def _checkpoint(self, tags):
-        parent, events = self._load(tags[-1])
-        check(len(events) == len(tags) - 1 and parent == (tags[-2] if events else None))
-        if events:
-            check(mc.canonical(self._load(parent)[1]) == mc.canonical(events[:-1]))
-        return Checkpoint(tags[-1], events)
-
     def read(self):
         head, tags = self._head(), self._tags()
         check(head == tags[-1])
-        checkpoint = self._checkpoint(tags)
+        parent, events = self._load(head)
+        check(len(events) == len(tags) - 1 and parent == (tags[-2] if events else None))
+        if events:
+            check(mc.canonical(self._load(parent)[1]) == mc.canonical(events[:-1]))
         check(self._head() == head)
-        return checkpoint
+        return Checkpoint(head, events)
 
     def _seal(self, head, events):
         name = "refs/" + self.tags + str(len(events))
@@ -131,17 +130,22 @@ class PrivateRef:
         """Seal at most one persisted transition. Never retry the original operation."""
         head, tags = self._head(), self._tags()
         check(head == expected_head)
-        previous = self._checkpoint(tags)
-        if head == previous.head:
-            replay(self.repository_id, previous.events)
-            check(self.read() == previous)
-            return previous
         parent, events = self._load(head)
-        check(parent == previous.head and len(events) == len(tags)
-              and mc.canonical(previous.events) == mc.canonical(events[:-1]))
+        sealed = head == tags[-1]
+        ancestors = tags[:-1] if sealed else tags
+        check(len(events) == len(ancestors) and parent == (ancestors[-1] if ancestors else None))
+        # Recovery only: reconstruct every prefix tree from the reviewed document.
+        # One commit lookup per ancestor; no download of prior journals.
+        previous = None
+        for i, commit in enumerate(ancestors):
+            tree = tree_id(document(self.repository_id, previous, events[:i]))
+            check(self._commit(commit) == (previous, tree))
+            previous = commit
         replay(self.repository_id, events)
         check(tags == self._tags() and head == self._head())
-        self._seal(head, events)
+        if not sealed:
+            self._seal(head, events)
+            check(self._tags() == tags + [head])
         return Checkpoint(head, events)
 
     def append(self, previous, event):

@@ -10,6 +10,8 @@ This is controller qualification against synthetic providers only.
 - [x] Reconcile one independently reviewed private checkpoint via the
   existing schedule without dispatch, publication or duplicate charges.
   Refuse an ambiguous prefix, duplicate nonce, changed ref or lost access.
+  After the first independent review, extend the test to an older changed
+  watermark: verify every sealed parent and prefix tree back to genesis.
 - [x] Compare the immediately preceding promotion, total runner seconds
   and per-pilot outcomes as well as aggregate costs per durable change.
 - [!] [#24](https://github.com/edithatogo/repository-standards/issues/24)

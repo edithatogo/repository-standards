@@ -107,7 +107,7 @@ transaction canary and stop checks. Keep agent and closure off. This is not
 an escape from the [open transaction hold](https://github.com/edithatogo/repository-standards/issues/24).
 
 On the existing schedule only, the delivery job checks that exact ref,
-its watermark sequence and the prior event prefix. It reconstructs claims
+each watermark back to genesis and each prefix tree. It reconstructs claims
 and charges without dispatch and may create **one** next watermark with
 the state App. Verify it by fresh readback. Repeating an already sealed
 checkpoint is read-only. Missing access, reused event identities, drift or
