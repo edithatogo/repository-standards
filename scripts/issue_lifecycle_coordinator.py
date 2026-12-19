@@ -313,6 +313,86 @@ def coordinate(config_path, *, root=ROOT, expected_issue=None, forbidden_roots=(
         return _summary(report, record, outcome, reason)
 
 
+def continue_consumer(session, rule, contract):
+    """Bind the retired writer's repair, or verify its separate acceptance PR.
+
+    Never execute a candidate here. After close intent this job is read-only
+    on the consumer, even when the first PATCH was never acknowledged.
+    """
+    import issue_lifecycle_workflow as workflow
+    import maintenance_candidate as candidate
+    import maintenance_delivery as delivery
+
+    observation = delivery.observe(session, rule)
+    policy = workflow.received_policy(observation, contract, session.now(), stage="close")
+    target = completion.receiving_target(observation["target"], contract)
+    item = candidate.resume(session.get, contract, closed=True)
+    writer = session.record["apps"]["writer"]
+
+    def now():
+        return candidate.timestamp(session.now())
+
+    with session.ledger(target.repository_id, work_item=item) as db:
+        active, _ = db.reservation()
+        if active:
+            return "awaiting_publisher"
+        status = ledger.get_issue(db, repository_id=target.repository_id, issue_id=item["issue_id"])
+        if status["outcome"] == "not_found":
+            return "not_enrolled"
+        _require(status["outcome"] == "found", "unavailable_issue")
+        record = status["record"]
+        if record["retired_at"] is not None:
+            return "retired"
+        history = db.history(record)
+        if record["state"] == "awaiting_pr" and "repair" in history:
+            github.bind_candidate(session.get, policy, db, record, now=now(), allow_merged_native=True,
+                                  target=target, app=writer)
+            return "awaiting_declaration"
+        if "acceptance" not in history:
+            return "awaiting_publisher"
+
+        def verify(closed=False):
+            fresh = delivery.observe(session, rule)
+            _require(workflow.received_policy(fresh, contract, session.now(), stage="close") == policy
+                     and completion.receiving_target(fresh["target"], contract) == target, "stale_authority")
+            return github.verify_consumer(session.get, policy, db, candidate.current(db, item), target, writer,
+                                          committed=True, closed=closed)
+
+        if record["state"] in ("closing", "closure_unknown", "closed"):
+            result = github.reconcile_closure(session.get, policy, db, record, verify=lambda: verify(True), now=now())
+        else:
+            _require(record["state"] in ("awaiting_receiving", "closure_ready"), "unexpected_claim")
+            verify()
+            with session.api("close", target.repository_id) as api:
+                def patch_issue(path, payload):
+                    _require(path == target.root + f"/issues/{item['issue_number']}"
+                             and payload == {"state": "closed", "state_reason": "completed"}, "invalid_close")
+                    return api.request("PATCH", path, payload)
+                result = github.close_issue(session.get, patch_issue, policy, db, record, verify=verify,
+                                            verify_closed=lambda: verify(True), now=now(), target=target)
+        if result["outcome"] != "closed" or result["completion_verified"] is not True:
+            return "closure_unknown"
+        record = result["record"]
+        if db.cycle:
+            from maintenance_rollout import ISSUE_MODULES
+            db.received = {"producer": observation["observation"].receipt["producer"], "job": "close",
+                           "modules": sorted(ISSUE_MODULES)}
+        retired = ledger.retire_issue(db, repository_id=target.repository_id, issue_id=item["issue_id"],
+                                      claimant=record["claimant"], fence=record["fence"],
+                                      expected_version=record["version"],
+                                      reason="Independently verified issue completion", now=now())
+        _require(retired["outcome"] == "retired", "retirement_unavailable")
+        return "verified"
+
+
+def scheduled_closure(session):
+    for rule in session.targets:
+        contract = session.record.get("issues", {}).get(str(rule["repository_id"]))
+        if rule["enabled"] and contract and not contract.get("bootstrap") and contract["policy"]["closure_enabled"]:
+            outcome = continue_consumer(session, rule, contract)
+            _require(outcome != "closure_unknown", "reconciliation_required")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)

@@ -14,6 +14,12 @@ credential, scheduler or writer.
 
 ## Use and acceptance
 
+The [cumulative preview](cumulative-maintenance.md) extends the repository
+drift stream. The scheduled public rotation reconciles identity and governance;
+unknown IDs, donors and incomplete inventories do not enroll consumers.
+Use the managed-remediation dispatch for one read-only preview. This does
+not change the additive audit or qualify a cross-repository writer.
+
 Branch auditing preserves default and allowlisted branches and holds active PRs.
 Its `--prune` option is an explicit write operation. Merge revalidation applies
 to ordinary candidates; the configured ephemeral prefix does not require a

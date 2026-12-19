@@ -1,0 +1,95 @@
+name: Commissioned F03 maintenance
+on:
+  workflow_call:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  agent:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      vars.F03_HOSTED_COMMISSIONED == 'true' && vars.F03_AGENT_ENABLED == 'true'
+    environment: f03-agent
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Install reviewed policy parser
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Recheck central authority and use single-repository grants
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F03_COMMISSION: ${{ secrets.F03_COMMISSION }}
+          F03_STATE_KEY: ${{ secrets.F03_STATE_KEY }}
+        run: python -I -B scripts/maintenance_hosted.py agent
+
+  deliver:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      vars.F03_HOSTED_COMMISSIONED == 'true' && vars.F03_WRITER_ENABLED == 'true'
+    environment: f03-writer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Install reviewed policy parser
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Recheck central authority and use single-repository grants
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F03_COMMISSION: ${{ secrets.F03_COMMISSION }}
+          F03_STATE_KEY: ${{ secrets.F03_STATE_KEY }}
+          F03_WRITER_KEY: ${{ secrets.F03_WRITER_KEY }}
+        run: python -I -B scripts/maintenance_hosted.py writer
+
+  close:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      vars.F03_HOSTED_COMMISSIONED == 'true' && vars.F03_CLOSE_ENABLED == 'true'
+    environment: f03-close
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Install reviewed policy parser
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Recheck central authority and use single-repository grants
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F03_COMMISSION: ${{ secrets.F03_COMMISSION }}
+          F03_STATE_KEY: ${{ secrets.F03_STATE_KEY }}
+          F03_CLOSE_KEY: ${{ secrets.F03_CLOSE_KEY }}
+        run: python -I -B scripts/maintenance_hosted.py close

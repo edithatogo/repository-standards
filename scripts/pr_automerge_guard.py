@@ -17,6 +17,7 @@ and never resolves review threads.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import re
@@ -57,7 +58,9 @@ isCrossRepository
 baseRefName
 headRefOid
 mergeStateStatus
-author { login }
+author { login __typename ... on Bot { id } }
+headRefName
+baseRefOid
 labels(first: 50) {
   pageInfo { hasNextPage }
   nodes { name }
@@ -359,6 +362,35 @@ def evaluate_repo_settings(
     return eligible, reasons, summary
 
 
+@dataclass(frozen=True)
+class VerifiedAppOperation:
+    """Verifier-only binding, not accepted from the PR, CLI, label or environment."""
+    repository: str
+    installation_id: int
+    author_node_id: str
+    pr_node_id: str
+    number: int
+    base: str
+    head: str
+    operation_key: str
+    change_class: str
+    checked_head: str
+    reviewed_head: str
+
+    def matches(self, pr, owner):
+        author = pr.get("author")
+        return (self.change_class == "upgrade" and self.repository.startswith(owner + "/")
+                and type(self.installation_id) is int and self.installation_id > 0
+                and type(author) is dict and author.get("__typename") == "Bot"
+                and self.author_node_id and author.get("id") == self.author_node_id
+                and pr.get("id") == self.pr_node_id and pr.get("number") == self.number
+                and re.fullmatch("[0-9a-f]{64}", self.operation_key)
+                and pr.get("headRefName") == "automation/f03-maintenance/" + self.operation_key
+                and SHA_RE.fullmatch(self.base) and pr.get("baseRefOid") == self.base
+                and self.head == self.checked_head == self.reviewed_head == pr.get("headRefOid")
+                and pr.get("mergeStateStatus") == CLEAN_MERGE_STATE)
+
+
 def evaluate_pull_request(
     pr: Any,
     *,
@@ -367,6 +399,7 @@ def evaluate_pull_request(
     required_label: str = REQUIRED_LABEL,
     repo_settings_eligible: bool = True,
     repo_settings_reasons: tuple[str, ...] | list[str] = (),
+    app_operation: VerifiedAppOperation | None = None,
 ) -> tuple[dict[str, Any], str | None]:
     """Evaluate one PR record fail-closed.
 
@@ -432,7 +465,11 @@ def evaluate_pull_request(
         if (type(author_obj) is dict and type(author_obj.get("login")) is str)
         else None
     )
-    if author_login is None or author_login != expected_owner:
+    if app_operation is not None:
+        if (type(app_operation) is not VerifiedAppOperation or not author_login
+                or not app_operation.matches(pr, expected_owner)):
+            reasons.append("unverified_app_operation")
+    elif author_login is None or author_login != expected_owner:
         reasons.append("author_not_owner")
 
     labels_list: list[str] = []
@@ -681,10 +718,14 @@ def run_guard(
     pr_number: int | None = None,
     apply: bool = False,
     client: GitHubGraphQLClient,
+    app_operation: VerifiedAppOperation | None = None,
 ) -> dict[str, Any]:
     """Run the full fail-closed evaluation and optional auto-merge / clean-merge action."""
     repo_owner, repo_name, expected_owner = validate_repo_and_owner(repo, owner)
     target_pr = parse_pr_number(pr_number)
+    if app_operation is not None and (type(app_operation) is not VerifiedAppOperation
+                                      or target_pr != app_operation.number or repo != app_operation.repository):
+        raise ValueError("unbound_app_operation")
     if not isinstance(base_branch, str) or not base_branch.strip():
         raise ValueError("invalid_base_branch")
     if not isinstance(required_label, str) or not required_label.strip():
@@ -723,6 +764,7 @@ def run_guard(
                     required_label=required_label,
                     repo_settings_eligible=repo_ok,
                     repo_settings_reasons=repo_reasons,
+                    app_operation=app_operation,
                 )
             )
 
