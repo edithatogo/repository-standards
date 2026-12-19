@@ -114,7 +114,7 @@ def _open_artifact_root(root):
         raise
 
 
-def _artifact_identity(root_descriptor, parts):
+def _open_artifact(root_descriptor, parts):
     descriptor = os.dup(root_descriptor)
     try:
         for part in parts[:-1]:
@@ -125,7 +125,15 @@ def _artifact_identity(root_descriptor, parts):
         following = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
                             dir_fd=descriptor)
         os.close(descriptor)
-        descriptor = following
+        return following
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def _artifact_identity(root_descriptor, parts):
+    descriptor = _open_artifact(root_descriptor, parts)
+    try:
         before = os.fstat(descriptor)
         if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
                 or before.st_size > MAX_ARTIFACT_BYTES):
@@ -142,6 +150,15 @@ def _artifact_identity(root_descriptor, parts):
         if size != before.st_size or any(getattr(before, key) != getattr(after, key)
                                         for key in fields):
             raise ValueError("artifact changed during verification")
+        # Re-open through the root to detect replacement of the name or an
+        # ancestor while the original inode remained readable through its fd.
+        current_descriptor = _open_artifact(root_descriptor, parts)
+        try:
+            current = os.fstat(current_descriptor)
+            if any(getattr(before, key) != getattr(current, key) for key in fields):
+                raise ValueError("artifact path changed during verification")
+        finally:
+            os.close(current_descriptor)
         return {"sha256": digest.hexdigest(), "size_bytes": size}
     finally:
         os.close(descriptor)
@@ -153,7 +170,9 @@ def verify_artifacts(record, artifact_root):
     A remote or explicitly external reference is reported, never fetched. Hash
     equality supplies neither producer authentication nor durable preservation.
     The root and all local path components must be ordinary unlinked directories
-    or files; no repository or artifact content is executed.
+    or files; no repository or artifact content is executed. Each file path is
+    re-opened after its read, and the root is re-opened after all reads. This is
+    not an atomic bundle snapshot or a guarantee against subsequent changes.
     """
     validate(record)
     local = {}
@@ -182,6 +201,7 @@ def verify_artifacts(record, artifact_root):
     try:
         descriptor = _open_artifact_root(artifact_root)
         try:
+            root_identity = os.fstat(descriptor)
             for locator, expected in sorted(local.items()):
                 identity = _artifact_identity(descriptor, _artifact_parts(locator))
                 total += identity["size_bytes"]
@@ -190,13 +210,26 @@ def verify_artifacts(record, artifact_root):
                 if identity["sha256"] != expected:
                     raise ValueError("artifact digest mismatch")
                 identities.append({"locator": locator, **identity})
+            current_root = _open_artifact_root(artifact_root)
+            try:
+                current_identity = os.fstat(current_root)
+                if (root_identity.st_dev, root_identity.st_ino) != (
+                        current_identity.st_dev, current_identity.st_ino):
+                    raise ValueError("artifact root changed during verification")
+            finally:
+                os.close(current_root)
         finally:
             os.close(descriptor)
     except OSError as exc:
         raise ValueError("artifact unavailable or linked") from exc
     return {
         "schema_version": 1, "envelope_valid": True,
-        "run_id": record["run_id"], "definition_identity_verified": True,
+        "run_id": record["run_id"], "attempt_id": record["attempt"]["id"],
+        "envelope_sha256": hashlib.sha256(json.dumps(
+            record, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+            allow_nan=False).encode("ascii")).hexdigest(),
+        "definition_identity_verified": True, "local_path_identity_verified_at_read": True,
+        "atomic_bundle_snapshot_verified": False,
         "local_artifacts": identities, "local_bytes": total,
         "external_references_unverified": external,
         "unavailable_references": unavailable,
