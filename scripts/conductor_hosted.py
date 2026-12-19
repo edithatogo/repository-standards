@@ -7,6 +7,7 @@ a fixed stdin protocol; each call starts in a fresh disposable container.
 from copy import deepcopy
 import os
 import secrets
+import signal
 import stat
 import subprocess
 import tempfile
@@ -94,21 +95,39 @@ def isolated(image, payload, output, seconds):
     require(seconds <= 300 and type(payload) is bytes and 0 < len(payload) <= runtime.MAX_PROMPT_BYTES,
             "invalid_worker_budget")
     deadline = time.monotonic() + seconds
+    cancelled = False
+
+    def defer(signum, frame):
+        # Do not lose a create reply or interrupt removal. During execution
+        # _process installs its own interrupt-and-stop handlers temporarily.
+        nonlocal cancelled
+        cancelled = True
+
+    handlers = {}
     with tempfile.TemporaryFile() as stream:
         stream.write(payload)
         stream.seek(0)
         try:
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                handlers[sig] = signal.signal(sig, defer)
             identifier = _create(image, seconds)
             try:
                 argv = [DOCKER, "start", "--attach", "--interactive", identifier]
                 remaining = deadline - time.monotonic()
                 require(remaining > 0, "worker_budget_exhausted")
-                return runtime._process(argv, output, output, remaining, stream, environment=ENV)
+                require(not cancelled, "worker_interrupted")
+                result = runtime._process(argv, output, output, remaining, stream, environment=ENV)
             finally:
                 # Killing the CLI alone leaves the daemon's worker running.
                 canary.cleanup(identifier, command=_control)
         except subprocess.TimeoutExpired:
             raise ValueError("container_control_timeout") from None
+        finally:
+            for sig, handler in handlers.items():
+                signal.signal(sig, handler)
+    require(not cancelled, "worker_interrupted")
+    require(result["status"] != "passed" or time.monotonic() <= deadline, "worker_budget_exhausted")
+    return result
 
 
 def sources(root):

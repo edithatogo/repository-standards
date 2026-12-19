@@ -13,7 +13,10 @@ the CI pin null, the coding packet unchanged and all roles held.
   interruption require forced removal and a separate empty Docker inventory
   for that ID. If creation is ambiguous, reconcile by a one-use owner label,
   never run or retry, and discard the runner. Failed cleanup invalidates
-  even a successful result. The sandbox command changes the runtime binding:
+  even a successful result. Defer ordinary cancellation through the create
+  and cleanup controls; if the deadline passes, still finish bounded cleanup
+  but never accept a late success. Forced runner loss is not proof of cleanup.
+  The sandbox command changes the runtime binding:
   do not reuse earlier qualifications. Roll back by protected revert with
   execution disabled.
 - One candidate for **source review only**:
