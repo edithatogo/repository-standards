@@ -619,12 +619,81 @@ with zero jobs on two pinned main workflows. That is not a retry for a failed
 test. [Public failure intake](../scripts/public_ci_failure_intake.py) classifies
 job and step metadata without consuming logs, artifacts or PR code.
 
-Only consider a diagnostic pilot if unresolved failures still cost maintainer
-time. Replay labelled, sanitized cases against that classifier and an admitted
-local model, including stale heads, incomplete jobs and misleading text.
-Require a diagnosis with evidence or an abstention. Compare correct new
-diagnoses, false transient calls, latency and cost. Discard the pilot if it
-adds no useful diagnoses or mislabels a real regression as retryable.
+#### Local CI diagnosis pilot
+
+Use the [local command](../scripts/local_ci_diagnosis.py) to decide **what
+to check next**, not whether to rerun or merge. Run it from a trusted checkout.
+It has no network client, credential, model invocation or writer. There is
+no Actions trigger. Two paths keep actual CI metadata out of model requests:
+
+1. **Historical attempts.** Reuse the public intake classifier and exact
+   step rules. An `inspect` result identifies a probe, not a cause. For a
+   failed Conductor check, compare the same commit's gitlink and lock.
+   Only different pins produce a `finding`. Equal pins do not prove success.
+   An unknown label abstains; incomplete, mismatched or ambiguous attempts
+   hold. Nothing about a past attempt establishes current ref freshness.
+2. **Agent shadow replay.** Run the same rules on fixed synthetic examples.
+   Only unresolved examples become typed questions for the local
+   `ci_diagnosis` role. Score saved responses against author labels. This
+   path cannot receive a historical step name, fetch a model, select a
+   provider, or change the first path's result.
+
+For example, with `jq` and a saved **public** response from
+`GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs?per_page=100`,
+supply the expected repository, head, run and attempt from the failed run,
+not from its jobs. Keep inputs private. Use one complete page, one failed
+job and one failed step. Do not include logs, artifacts or source.
+
+```sh
+jq --arg repository "$REPO" --arg head_sha "$HEAD_SHA" \
+   --argjson run_id "$RUN_ID" --argjson run_attempt "$ATTEMPT" '
+  {$repository, $head_sha, $run_id, $run_attempt, total_count,
+   jobs: [.jobs[] | {id, run_id, run_attempt, head_sha, check_run_url, status,
+     conclusion, steps: [.steps[] | {number, status, conclusion,
+       name: (if .conclusion == "failure" then .name else null end)}]}]}' \
+   < jobs.json | .venv/bin/python -B scripts/local_ci_diagnosis.py
+```
+
+To follow a `conductor` probe, include an additional top-level `pins`
+object with `head_sha`, `gitlink` (mode 160000 at `.repo-tools/conductor`)
+and `locked_commit` (`tooling/conductor-lock.json` → `commit`), all full
+commit IDs observed at the specified revision. The command checks internal
+consistency, not authenticity. It accepts at most 512 KiB on stdin; a
+hold exits 2. Exit 0 means a report was produced, not that CI passed.
+
+**Observed 18 December 2026.** The ten latest failed runs sampled in each of
+this repository and the Typst consumer all yielded `other_step_failed`.
+Local replay found five pin mismatches on five Typst revisions, suggested
+ten inspections and abstained five times. The five mismatches repeated
+the same update, not five independent defects. For example,
+[Typst #45](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177684670/job/154742031408)
+changed only the gitlink. Consult the [rollback rehearsal](enforcement-policy-standard.md)
+and update the lock and gitlink together; do not retry that revision as
+a transient failure. These observations are not a model benchmark.
+
+```sh
+# No model or credentials needed. The empty replay must report missing: 5.
+.venv/bin/python -B scripts/local_ci_diagnosis.py --requests
+printf '{}\n' | .venv/bin/python -B scripts/local_ci_diagnosis.py --replay
+PYTHONPATH=scripts:tests .venv/bin/python -B -m unittest test_local_ci_diagnosis
+```
+
+`--requests` maps SHA-256 to the exact ASCII request string.
+`--replay` reads a JSON object mapping those digests to **strings** containing
+saved [System One](../scripts/decision_systemone.py) response JSON.
+The `d1:3b` alias is a fixture identifier, not admission. Unknown keys
+hold; missing and invalid replies are counted separately. Request digests
+do not authenticate a response. A probe needs a unique winner at ≥90%
+(provisional); any winning transient claim counts against the pilot and
+never authorizes a retry. See [tests](../tests/test_local_ci_diagnosis.py)
+for correct, misleading, low-confidence and forged examples.
+
+The [role registry](../registry/model-roles.json) has no admitted CI model.
+Keep inference off until runtime, rights, resource, isolation and independent
+evaluation gates clear. Compare against rules alone on held-out cases:
+additional correct probes, incorrect probes, false transients, abstention,
+latency, cost and maintainer time. Unmeasured values are unknown, not zero.
+Stop if there is no benefit or if a regression is mislabelled retryable.
 No model-triggered reruns, comments, commits or PRs. The existing controller
 owns any proposed repair; independent checks on the exact revision still decide.
 
