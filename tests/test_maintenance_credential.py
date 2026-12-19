@@ -184,9 +184,14 @@ class CredentialTests(unittest.TestCase):
         session.keys = {"state": "fake", "close": "fake"}
         proof = session.record["state_proof"]
         rules = {r["id"]: dict(r, current_user_can_bypass="never") for r in (proof["branch"], proof["tag"])}
+        meta = dict(id=53, full_name="edithatogo/fixture", owner=dict(id=auth.OWNER_ID),
+                    private=True, visibility="private", archived=False, disabled=False, fork=False,
+                    default_branch="main")
         sent = []
 
         def request(method, path, body=None):
+            if method == "GET" and path == "/repos/edithatogo/fixture":
+                return meta
             if method == "GET":
                 self.assertTrue(path.startswith("/repos/edithatogo/fixture/rulesets/"))
                 return rules[int(path.split("/")[-1])]
@@ -200,9 +205,12 @@ class CredentialTests(unittest.TestCase):
             with session.ledger(11) as ledger, session.api("close", 11) as close:
                 ledger.store.request("PATCH", "/state")
                 close.request("POST", "/close")
-                for bad in (dict(updated_at="later"), dict(current_user_can_bypass="always"),
-                            dict(bypass_actors=[{}]), dict(rules=[])):
-                    with patch.dict(rules[42], bad):
+                for obj, bad in [(rules[42], dict(updated_at="later")),
+                                 (rules[42], dict(current_user_can_bypass="always")),
+                                 (rules[42], dict(bypass_actors=[{}])), (rules[42], dict(rules=[])),
+                                 (meta, dict(private=False, visibility="public")),
+                                 (meta, dict(default_branch="f03-state-v1/11")), (meta, dict(id=54))]:
+                    with patch.dict(obj, bad), self.subTest(bad=bad):
                         with self.assertRaises(ValueError):
                             ledger.store.request("PATCH", "/unsafe")
                         with self.assertRaises(ValueError):

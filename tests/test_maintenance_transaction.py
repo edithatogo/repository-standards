@@ -99,6 +99,8 @@ class TransactionEvidenceTests(unittest.TestCase):
     def test_new_archive_hash_cannot_substitute_for_a_valid_receipt(self):
         for obj, changes in [
             (self.denial, dict(mode="write_canary")), (self.denial["git_discovery"], dict(refused=False)),
+            (self.denial["git_discovery"], dict(github_request_id=None)),
+            (self.denial["git_discovery"], dict(github_request_id="not-a-native-trace")),
             (self.write, dict(write_authorized=True)), (self.write, dict(run_attempt="2")),
             (self.write, dict(source_sha256={})), (self.write, dict(cleanup_verified=1)),
             (self.write["checks"], dict(stale_base_rejected_atomically=False)),
