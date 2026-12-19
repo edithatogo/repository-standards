@@ -304,6 +304,9 @@ class EndToEndTests(unittest.TestCase):
             self.assertEqual(retire()["state"], "retired")
             stamp, = repo.database.cycles()
             self.assertEqual(stamp["producer"], "a"*40)
+            retirement = repo.database.store.read().events[-1]
+            self.assertEqual(stamp["retirement_sha256"], mc.digest(retirement))
+            self.assertNotEqual(stamp["retirement_sha256"], mc.digest(retirement["cycle"]))
 
     def test_docs(self):
         self.exercise("docs")
