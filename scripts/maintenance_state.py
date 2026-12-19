@@ -105,16 +105,19 @@ class PrivateRef:
         check(type(events) is list and document(self.repository_id, parent, events) == raw)
         return parent, events
 
-    def read(self):
-        head = self._head()
-        tags = self._tags()
-        check(head == tags[-1])
-        parent, events = self._load(head)
+    def _checkpoint(self, tags):
+        parent, events = self._load(tags[-1])
         check(len(events) == len(tags) - 1 and parent == (tags[-2] if events else None))
         if events:
-            check(self._load(parent)[1] == events[:-1])
+            check(mc.canonical(self._load(parent)[1]) == mc.canonical(events[:-1]))
+        return Checkpoint(tags[-1], events)
+
+    def read(self):
+        head, tags = self._head(), self._tags()
+        check(head == tags[-1])
+        checkpoint = self._checkpoint(tags)
         check(self._head() == head)
-        return Checkpoint(head, events)
+        return checkpoint
 
     def _seal(self, head, events):
         name = "refs/" + self.tags + str(len(events))
@@ -124,17 +127,22 @@ class PrivateRef:
             pass  # Never retry an ambiguous POST. Independent readback or hold.
         check(self.read() == Checkpoint(head, events))
 
-    def reconcile(self):
-        """Seal one persisted but unacknowledged child. No dispatch or replay."""
+    def reconcile(self, *, expected_head):
+        """Seal at most one persisted transition. Never retry the original operation."""
         head, tags = self._head(), self._tags()
-        if head == tags[-1]:
-            return self.read()
+        check(head == expected_head)
+        previous = self._checkpoint(tags)
+        if head == previous.head:
+            replay(self.repository_id, previous.events)
+            check(self.read() == previous)
+            return previous
         parent, events = self._load(head)
-        check(parent == tags[-1] and len(events) == len(tags) and self._load(parent)[1] == events[:-1])
+        check(parent == previous.head and len(events) == len(tags)
+              and mc.canonical(previous.events) == mc.canonical(events[:-1]))
         replay(self.repository_id, events)
-        check(head == self._head())
+        check(tags == self._tags() and head == self._head())
         self._seal(head, events)
-        return self.read()
+        return Checkpoint(head, events)
 
     def append(self, previous, event):
         events = previous.events + [event]
@@ -183,12 +191,14 @@ def link(record, kind):
 def replay(repository_id, events, pending=None):
     """Replay validated commands, not side effects. SQLite exists only within this call."""
     current = active_issue = None
-    operations, attached, candidates = set(), set(), set()
+    operations, attached, candidates, nonces = set(), set(), set(), set()
     result = None
     with tempfile.TemporaryDirectory() as directory:
         database = Path(directory).resolve() / "claims.db"
         for i, event in enumerate(events + ([pending] if pending else [])):
             check(set(event) - {"cycle"} == {"nonce", "operation", "arguments"} and ledger._digest(event["nonce"]))
+            check(event["nonce"] not in nonces)
+            nonces.add(event["nonce"])
             op, args = event["operation"], event["arguments"]
             if "cycle" in event:
                 from maintenance_rollout import ISSUE_MODULES

@@ -91,7 +91,7 @@ class RecoveryTests(unittest.TestCase):
                     with self.assertRaises(Crash):
                         move(db, record, "implementing")
                     db = state.Hosted(api.store(), work_item=record["work_item"])
-                    db.store.reconcile()
+                    db.store.reconcile(expected_head=api.head)
                     persisted = point == "/git/refs" or point.endswith("/11") and when == "after"
                     self.assertEqual(reserve(db)["record"]["attempts"], int(persisted))
                     self.assertEqual(move(db, record, "implementing")["outcome"],
@@ -167,7 +167,7 @@ class RecoveryTests(unittest.TestCase):
                     events[0]["arguments"]["max_attempts"] = 1
                 api.head = api.commit([parent], api.tree(state.document(11, parent, events)))
                 with self.assertRaises(ValueError):
-                    api.store().reconcile()
+                    api.store().reconcile(expected_head=api.head)
                 self.assertNotIn(tags + "2", api.tags)
 
     def test_kill_before_and_after_every_publication_write(self):

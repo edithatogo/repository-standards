@@ -91,6 +91,30 @@ compatible reviewed pin map together with the declaration, and verify the
 receiving tip. Never force refs, delete the state history or downgrade
 readers to code that cannot recognize the stored version.
 
+### Interrupted private checkpoint
+
+A branch can advance while the runner loses its reply or dies before
+creating the immutable watermark. A normal read must still stop. Do not
+reissue the delivery, restore an earlier branch, infer an unused attempt,
+or use an issue or artifact as state.
+
+Only after independent reconciliation of the incident, the remote effects,
+the sealed parent and the exact child, a **recovery-only** commission may
+include `recovery` with exactly `repository_id` (an enabled numeric target)
+and `head` (the reviewed private child commit). Keep this information private.
+Use the same protected policy digest, current main, App separation, expiry,
+transaction canary and stop checks. Keep agent and closure off. This is not
+an escape from the [open transaction hold](https://github.com/edithatogo/repository-standards/issues/24).
+
+On the existing schedule only, the delivery job checks that exact ref,
+its watermark sequence and the prior event prefix. It reconstructs claims
+and charges without dispatch and may create **one** next watermark with
+the state App. Verify it by fresh readback. Repeating an already sealed
+checkpoint is read-only. Missing access, reused event identities, drift or
+a gap of more than one transition are holds. No ordinary work runs under
+this commission, including on a later invocation. Recheck the checkpoint and
+remote effects independently and review a separate commission to resume.
+
 ## Measuring a promotion
 
 The preview reports inventory eligibility separately from sampled holds
@@ -112,7 +136,12 @@ from verified push receipts, not discovery. A complete window must include
 independently audited reversions and incorrect closures. Capture each failure
 as a redacted regression case. Only aggregate counts and ratios leave this
 reader. Require a strict improvement without regression on comparable
-windows; an empty denominator, missing review or reused jobs cannot qualify.
+windows against the immediately preceding pin revision, not a conveniently
+slower initial pilot. Neither total runner seconds nor time or PRs per
+durable change may regress. A lost eligible/adopted pilot, new hold or
+increased drift cannot be masked by gains on a different pilot. An empty
+denominator, all-skipped window, missing review or reused jobs cannot
+qualify. A successful job is necessary, not proof of complete coverage.
 
 ## Rust v1 bindings
 
