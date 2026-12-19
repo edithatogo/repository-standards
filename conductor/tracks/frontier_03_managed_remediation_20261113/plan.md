@@ -22,6 +22,9 @@ writer or a retry of the unclassified GraphQL transaction.
   pre-send drift to the same commit, a mixed report for an applied change,
   and a refused redirect with stale reads. Do not adopt another writer's
   change, qualify a contradictory report or infer cleanup after a lost POST.
+- [x] Reproduce post-discovery races after the next review: both rejected
+  commands, connection refusal, ambiguous delivery and acknowledgement of
+  only the wrong ref. Keep the competing advance, even at the proposed OID.
 - [ ] Independent review, current protected source and actual main receipt:
   retain exact source, event, attempt, job and artifact evidence on the PR
   and reconcile the result with #24. A PR pass is not a live qualification.

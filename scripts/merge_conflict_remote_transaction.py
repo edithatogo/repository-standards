@@ -149,11 +149,11 @@ def rejection_diagnostic(error, rows, observed):
     return result
 
 
-def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep, uncertain=False, unsent=False):
+def observe_mutation(read_refs, before, target, *, acknowledged, refusal, sleep, uncertain=False, not_applied=False):
     """Allow only bounded observation of a possible before/target projection."""
     after = read_refs()
-    if unsent:
-        # Ref drift before transmission is foreign, even at our exact target.
+    if not_applied:
+        # Never adopt a foreign advance after a pre-send failure or rejection.
         return after, 'rejected' if after == before else 'indeterminate', 1
     observations = 1
     expect_projection = acknowledged or uncertain
@@ -329,7 +329,8 @@ class Session:
         identifier = hashlib.sha256(github.canonical(rows)).hexdigest()
         acknowledged, refusal, refusal_status = False, None, None
         refusal_status_origin, observed_http_status, github_request_id = None, None, None
-        diagnostic, uncertain, unsent = None, False, False
+        diagnostic, uncertain, not_applied = None, False, False
+        git_failure, cleanup_only = False, False
         require(cleanup or (time.monotonic() < self.work_deadline and self.api.calls < 140),
                 'canary_work_budget')
         self.unsettled = True
@@ -353,12 +354,14 @@ class Session:
             # observations; neither supplies a missing rejection predicate.
             refusal_status_origin = 'unavailable'
             if self.transport == 'git_receive_pack_atomic':
-                # Validation, discovery and budget failures precede the POST.
-                # Only the transport can attest an attempted transmission.
-                unsent = not (isinstance(error, receive_pack.ProtocolError)
-                              and error.diagnostic['phase'] in ('post', 'report'))
-                uncertain = (not unsent and all(
-                    row['beforeOid'] == (before[row['name']] or ZERO) for row in rows))
+                git_failure = True
+                sent = (isinstance(error, receive_pack.ProtocolError)
+                        and error.diagnostic['phase'] in ('post', 'report'))
+                if sent and not error.rejected:
+                    uncertain = all(row['beforeOid'] == (before[row['name']] or ZERO) for row in rows)
+                    cleanup_only = uncertain and error.cleanup_only
+                else:
+                    not_applied = True
             if isinstance(error, receive_pack.ProtocolError):
                 diagnostic = error.diagnostic
                 if observed_http_status is not None:
@@ -376,7 +379,12 @@ class Session:
                 diagnostic = rejection_diagnostic(error, rows, before)
         after, outcome, observations = observe_mutation(
             lambda: self.refs(cleanup=cleanup), before, target,
-            acknowledged=acknowledged, refusal=refusal, sleep=time.sleep, uncertain=uncertain, unsent=unsent)
+            acknowledged=acknowledged, refusal=refusal, sleep=time.sleep, uncertain=uncertain, not_applied=not_applied)
+        # Native readback alone cannot distinguish a lost POST from a
+        # concurrent writer moving the ref to the same deterministic OID.
+        # The controlled lost-ack probe discards only a verified success.
+        if git_failure and outcome == 'applied' and not cleanup_only:
+            outcome = 'indeterminate'
         self.operations.append({'operation_sha256': identifier, 'outcome': outcome,
                                 'response_acknowledged': acknowledged,
                                 'refusal': refusal, 'refusal_status': refusal_status,
@@ -390,12 +398,7 @@ class Session:
         require(outcome != 'indeterminate', 'unexpected_remote_refs')
         self.expected_refs = after
         self.unsettled = False
-        # Reconciliation can restore cleanup ownership, not turn a malformed
-        # or contradictory report into a successful atomic transaction. Only
-        # a genuinely lost response permits positive readback in its place.
-        if outcome == 'applied' and diagnostic and self.transport == 'git_receive_pack_atomic':
-            require(uncertain and diagnostic['reason'] == 'api_transport_unavailable'
-                    and observed_http_status is None, 'git_report_unverified')
+        require(not cleanup_only, 'git_report_unverified')
         return outcome, acknowledged
 
     def rejected_precondition(self, base, head, target):

@@ -10,6 +10,8 @@ import base64
 import hashlib
 import http.client
 import re
+import socket
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -32,6 +34,8 @@ class ProtocolError(github.TransportError):
     def __init__(self, phase, code, trace):
         super().__init__(code, trace.get('observed_http_status'), **trace)
         self.diagnostic = {'phase': phase, 'reason': code}
+        self.rejected = False
+        self.cleanup_only = False
 
 
 class Mismatch(ProtocolError):
@@ -40,6 +44,7 @@ class Mismatch(ProtocolError):
     def __init__(self, role, trace):
         super().__init__('report', 'git_expected_oid_mismatch', trace)
         self.diagnostic['stale_ref'] = role
+        self.rejected = True
 
 
 def _require(condition, reason='git_packet_invalid'):
@@ -121,6 +126,16 @@ def check_status(data, rows, before, trace):
         # Shape only, after refusal. No free text, raw packets or credit
         # for mere presence of a ref or OID in an unknown diagnostic.
         failure = ProtocolError('report', str(error), trace)
+        failure.rejected = all(any(line.startswith(b'ng ' + name.encode() + b' ')
+                                   for line in statuses) for name in before)
+        # A mixed response can establish ownership ONLY for cleanup when
+        # each changed ref is explicitly acknowledged and the other command
+        # is our unchanged guard. Never infer success from a missing status.
+        failure.cleanup_only = (not side and all(
+            b'ok ' + row['name'].encode() + b'\n' in statuses
+            if row['afterOid'] != row['beforeOid'] else
+            b'ng ' + row['name'].encode() + b' atomic transaction failed\n' in statuses
+            for row in rows))
         failure.diagnostic['statuses'] = [
             'atomic_ng' if line.startswith(b'ng ') and line.endswith(b' atomic transaction failed\n')
             else 'other_ng' if line.startswith(b'ng ') else 'ok' if line.startswith(b'ok ') else 'other'
@@ -206,7 +221,10 @@ def _exchange(api, data=None):
         # The no-redirect opener can raise before returning a response.
         # On a POST the server may already have changed both refs.
         raise ProtocolError('discovery' if read else 'post', 'git_redirect_refused', trace) from None
-    except (OSError, http.client.HTTPException):
+    except (OSError, http.client.HTTPException) as error:
+        cause = error.reason if isinstance(error, urllib.error.URLError) else error
+        if isinstance(cause, (ConnectionRefusedError, socket.gaierror, ssl.SSLCertVerificationError)):
+            raise ProtocolError('connect', 'git_connection_refused', trace) from None
         raise ProtocolError('discovery' if read else 'post', 'api_transport_unavailable', trace) from None
 
 

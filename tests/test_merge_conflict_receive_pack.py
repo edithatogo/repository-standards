@@ -114,22 +114,22 @@ class AtomicTests(unittest.TestCase):
                 self.assertEqual(diagnostic['mismatch_fields'], ['ref', 'current', 'expected'])
                 self.assertNotIn('private-details', json.dumps(result))
 
-    def test_reconcile_lost_ack_and_never_replay_ambiguous_post(self):
+    def test_unconfirmed_post_holds_even_if_readback_matches_without_replay(self):
         with tempfile.TemporaryDirectory() as directory:
             class LostAck(Receiver):
                 def response(self, data, kind):
                     if kind == 'result':
                         if len(self.posts) == 2:
                             raise TimeoutError('private-details')
-                        if len(self.posts) == 3:
-                            raise urllib.error.HTTPError('url', 502, 'private-details', {}, None)
                     return super().response(data, kind)
             api = LostAck(directory)
             result = exercise(api)
-            self.assertEqual(result['failure'], 'repeat_apply_rejected')
-            self.assertTrue(result['checks']['candidate_applied_atomically'])
-            self.assertTrue(result['cleanup_verified'])
-            self.assertEqual(len(api.posts), 4)
+            self.assertEqual(result['failure'], 'unexpected_remote_refs')
+            self.assertFalse(result['passed'])
+            self.assertFalse(result['cleanup_verified'])
+            self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
+            self.assertIn(result['fixture_commits']['candidate'].encode(), api.git('show-ref'))
+            self.assertEqual(len(api.posts), 2)
             self.assertNotIn('private-details', json.dumps(result))
 
     def test_discovery_drift_to_candidate_is_neither_owned_nor_applied(self):
@@ -154,6 +154,35 @@ class AtomicTests(unittest.TestCase):
             self.assertEqual(len(api.posts), 1)
             self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
             self.assertIn(api.candidate.encode(), api.git('show-ref'))
+
+    def test_post_discovery_foreign_advance_cannot_authorize_cleanup(self):
+        for race in ('server_refusal', 'connection_refused', 'lost_reply', 'mixed_wrong_ref'):
+            with self.subTest(race=race), tempfile.TemporaryDirectory() as directory:
+                class Concurrent(Receiver):
+                    raced = False
+
+                    def open(self, request, timeout):
+                        if request.method == 'POST' and len(self.posts) == 1 and not self.raced:
+                            self.raced = True
+                            base, head = sorted(self.git('for-each-ref', '--format=%(refname)',
+                                                         'refs/heads/automation').splitlines())
+                            candidate = request.data.split(head)[0].split()[-1]
+                            self.git('update-ref', head.decode(), candidate.decode())
+                            if race == 'connection_refused':
+                                raise urllib.error.URLError(ConnectionRefusedError())
+                            if race == 'lost_reply':
+                                raise TimeoutError()
+                            if race == 'mixed_wrong_ref':
+                                return self.response(StatusTests.result(
+                                    b'ok ' + base + b'\n', b'ng ' + head + b' atomic transaction failed\n'), 'result')
+                        return super().open(request, timeout)
+                api = Concurrent(directory)
+                result = exercise(api)
+                self.assertFalse(result['passed'])
+                self.assertFalse(result['cleanup_verified'])
+                self.assertEqual(len(api.posts), 2 if race == 'server_refusal' else 1)
+                self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
+                self.assertIn(result['fixture_commits']['candidate'].encode(), api.git('show-ref'))
 
     def test_mixed_report_after_application_allows_cleanup_but_not_qualification(self):
         class Contradiction(Receiver):

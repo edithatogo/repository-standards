@@ -268,8 +268,11 @@ stale lease locally. Here discovery must match independent provider reads;
 it never substitutes a new lease. New commits are verified children. Only the
 owned, unchanged pair can be deleted. A lost response permits bounded readback,
 never another POST. A changed ref seen before transmission is not ours,
-even if its OID matches the proposed result. An invalid or contradictory report
-cannot qualify by readback; use the reconciled state for owned cleanup only.
+even if its OID matches the proposed result. The controlled response-loss
+test discards a verified acknowledgement. After an actual missing or rejected
+report, matching OIDs alone cannot grant ownership or cleanup. A mixed report
+cannot qualify the operation; cleanup additionally needs explicit acceptance
+of every changed ref and independent exact reads.
 
 For repeat application, stale compensation and a stale base with a fresh head,
 require an exact refusal for **both** commands plus the stale ref, current OID
