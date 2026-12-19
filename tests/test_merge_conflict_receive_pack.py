@@ -62,6 +62,105 @@ def exercise(api):
     return remote.qualify(api.wire, run_id='572', run_attempt='2', nonce='a' * 32)
 
 
+class DirectReceiver(Receiver):
+    """Project real Git lock failures into a plain per-command status fixture."""
+
+    def open(self, request, timeout):
+        if request.method == 'GET':
+            raw = super().open(request, timeout).getvalue()
+            first, *rest = pack._packets(raw[len(pack._SERVICE):])
+            ref, capabilities = first.split(b'\0')
+            tokens = [c for c in capabilities.split() if not c.startswith(b'agent=')]
+            tokens.append(b'agent=github/spokes-receive-pack-' + b'a' * 40)
+            first = ref + b'\0' + b' '.join(tokens) + b'\n'
+            return self.response(pack._SERVICE + b''.join(map(packet, [first, *rest])) + b'0000', 'advertisement')
+
+        assert request.method == 'POST'
+        self.posts.append(request.data)
+        assert b'\0 report-status quiet atomic object-format=sha1' in request.data
+        result = self.git('receive-pack', '--stateless-rpc', '.', data=request.data, required=False)
+        assert result.returncode == 0
+        if not result.stderr:
+            return self.response(result.stdout, 'result')
+        reason = result.stderr.removeprefix(b'error: ').rstrip(b'\n')
+        assert reason.startswith(b"cannot lock ref '")
+        stale = reason.split(b"'")[1]
+        assert b'ng ' + stale + b' atomic transaction failed' in result.stdout
+        statuses = []
+        for command in pack._packets(request.data[:-len(pack._EMPTY)]):
+            old, new, ref = command.partition(b'\0')[0].split()
+            if ref == stale:
+                line = b'ng ' + ref + b' ' + reason
+            elif old == new:
+                line = b'ok ' + ref
+            else:
+                line = b'ng ' + ref + b' failed'
+            statuses.append(packet(line + b'\n'))
+        return self.response(packet(b'unpack ok\n') + b''.join(statuses) + b'0000', 'result')
+
+
+class DirectTests(unittest.TestCase):
+    def test_no_op_guard_is_not_a_write_and_live_head_must_still_be_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            api = DirectReceiver(directory)
+            result = exercise(api)
+            self.assertTrue(result['remote_ref_transaction_verified'], result)
+            self.assertEqual(api.discoveries, len(api.posts))
+            self.assertEqual(len(api.posts), 9)
+            self.assertEqual(api.posts[1], api.posts[2])
+            self.assertEqual(api.git('show-ref').decode().strip(), api.main + ' refs/heads/main')
+            for number, stale, companion in [(3, 'head', 'current_guard_ok'), (6, 'head', 'current_guard_ok'),
+                                              (8, 'base', 'failed_ng')]:
+                op = result['operations'][number - 1]
+                self.assertEqual(op['outcome'], 'rejected')
+                self.assertEqual(op['refusal'], 'git_expected_oid_mismatch')
+                self.assertEqual(op['rejection_diagnostic'], dict(phase='report', reason=op['refusal'],
+                                 stale_ref=stale, companion=companion, protocol='direct'))
+
+    def test_guard_success_does_not_confer_ownership_after_competing_move(self):
+        class Concurrent(DirectReceiver):
+            def response(self, raw, kind):
+                if kind == 'result' and len(self.posts) == 3:
+                    guard = tuple(pack._packets(raw))[1].split()[1].decode()
+                    self.git('update-ref', guard, self.main)
+                return super().response(raw, kind)
+
+        with tempfile.TemporaryDirectory() as directory:
+            api = Concurrent(directory)
+            result = exercise(api)
+            self.assertFalse(result['passed'])
+            self.assertFalse(result['cleanup_verified'])
+            self.assertEqual(len(api.posts), 3)
+            self.assertEqual(result['operations'][-1]['outcome'], 'indeterminate')
+            self.assertEqual(api.git('rev-parse', result['fixture_refs'][0]).decode().strip(), api.main)
+
+    def test_an_applied_or_unknown_head_cannot_be_a_stale_base_proof(self):
+        for status in (b'ok ', b'ng '):
+            with self.subTest(status=status), tempfile.TemporaryDirectory() as directory:
+                class Partial(DirectReceiver):
+                    def response(self, raw, kind):
+                        if kind == 'result' and len(self.posts) == 8:
+                            unpack, base, head = pack._packets(raw)
+                            ref = head.split()[1]
+                            if status == b'ok ':
+                                target = self.posts[-1].split(ref)[0].split()[-1]
+                                self.git('update-ref', ref.decode(), target.decode())
+                            other = status + ref + (b'\n' if status == b'ok ' else b' private-data\n')
+                            raw = packet(unpack) + packet(base) + packet(other) + b'0000'
+                        return super().response(raw, kind)
+                api = Partial(directory)
+                result = exercise(api)
+                self.assertFalse(result['passed'])
+                self.assertNotIn('private-data', json.dumps(result))
+                if status == b'ok ':
+                    self.assertEqual(len(api.posts), 8)
+                    self.assertFalse(result['cleanup_verified'])
+                    self.assertIn(result['fixture_commits']['stale_base_target'].encode(), api.git('show-ref'))
+                else:
+                    self.assertEqual(result['failure'], 'stale_base_rejected_atomically')
+                    self.assertTrue(result['cleanup_verified'])
+
+
 class AtomicTests(unittest.TestCase):
     def test_complete_native_transaction_and_exact_mismatch_proofs(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -376,6 +475,34 @@ class StatusTests(unittest.TestCase):
                 with self.assertRaises(github.TransportError) as error:
                     pack.check_status(bad, self.rows, self.before, {'observed_http_status': 200})
                 self.assertNotIsInstance(error.exception, pack.Mismatch)
+
+    def test_plain_report_requires_exact_command_bound_rejection_and_current_guard(self):
+        trace = dict(observed_http_status=200, github_request_id='1:2:3:4:5')
+        def report(*lines):
+            return packet(b'unpack ok\n') + b''.join(map(packet, lines)) + b'0000'
+
+        guard = b'ok ' + self.base.encode()
+        live = report(guard, self.head_ng)
+        with self.assertRaises(pack.Mismatch):
+            pack.check_status(live, self.rows, self.before, trace, direct=True)
+        for data, rows, metadata in [
+                (live, self.rows, {'observed_http_status': 200}),
+                (live, [dict(self.rows[0], afterOid='e'*40), self.rows[1]], trace),
+                (live, [dict(self.rows[0], beforeOid='f'*40), self.rows[1]], trace),
+                (live.replace(b'b'*40, b'a'*40), self.rows, trace),
+                (live.replace(b'c'*40, b'a'*40), self.rows, trace),
+                (live.replace(b"head'", b"base'"), self.rows, trace),
+                (live.replace(b'cannot lock ref', b'private-details'), self.rows, trace),
+                (report(guard, self.head_ng + b'other'), self.rows, trace),
+                (report(guard, self.base_ng), self.rows, trace),
+                (report(self.head_ng), self.rows, trace),
+                (report(guard, self.head_ng, self.head_ng), self.rows, trace),
+                (report(guard, b'ng ' + self.head.encode() + b' failed'), self.rows, trace),
+                (self.result(guard, self.head_ng), self.rows, trace)]:
+            with self.subTest(data=data), self.assertRaises(github.TransportError) as error:
+                pack.check_status(data, rows, self.before, metadata, direct=True)
+            self.assertNotIsInstance(error.exception, pack.Mismatch)
+            self.assertNotIn('private-details', str(getattr(error.exception, 'diagnostic', None)))
 
     def test_unowned_or_unrepresentable_command_refused(self):
         for field, bad in [('name', 'refs/heads/main'), ('name', self.head + '\n'),

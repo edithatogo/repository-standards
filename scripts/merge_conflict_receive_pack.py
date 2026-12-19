@@ -39,7 +39,7 @@ class ProtocolError(github.TransportError):
 
 
 class Mismatch(ProtocolError):
-    """All addressed refs failed, with one exact stale precondition."""
+    """All writes were refused, with one exact stale precondition."""
 
     def __init__(self, role, trace):
         super().__init__('report', 'git_expected_oid_mismatch', trace)
@@ -70,11 +70,18 @@ def _packets(data):
 def _advertised(data, before):
     _require(data.startswith(_SERVICE), 'git_discovery_invalid')
     refs = {}
+    direct = False
     for index, row in enumerate(_packets(data[len(_SERVICE):])):
         row = row.removesuffix(b'\n')
         if index == 0:
             row, sep, capabilities = row.partition(b'\0')
             caps = capabilities.split()
+            # Spokes can put lock diagnostics in report-status itself. Request
+            # a plain report there, not progress text. Stock Git needs channel
+            # 2 for the lock error. Negotiate before POST, never by retry.
+            agents = [c for c in caps if c.startswith(b'agent=')]
+            _require(len(agents) <= 1, 'git_discovery_invalid')
+            direct = bool(agents and re.fullmatch(rb'agent=github/spokes-receive-pack-[0-9a-f]{40}', agents[0]))
             _require(sep and set(_CAPABILITIES.split() + [b'delete-refs']) <= set(caps)
                      and [c for c in caps if c.startswith(b'object-format=')] == [b'object-format=sha1'],
                      'git_capability_unavailable')
@@ -84,9 +91,10 @@ def _advertised(data, before):
     _require(b'refs/heads/main' in refs and all(
         refs.get(name.encode()) == (sha.encode() if sha else None) for name, sha in before.items()),
         'git_advertised_refs_changed')
+    return direct
 
 
-def commands(rows, before):
+def commands(rows, before, *, direct=False):
     """Encode only the canary's validated pairs. Never derive a lease from discovery."""
     _require(len(rows) == len(before) == 2 and {r['name'] for r in rows} == set(before)
              and all(_REF.fullmatch(name) for name in before)
@@ -98,34 +106,40 @@ def commands(rows, before):
                  and re.fullmatch('[0-9a-f]{40}', new) and not old == new == _ZERO, 'git_command_invalid')
         data = f"{old} {new} {row['name']}".encode('ascii')
         if not body:
-            data += b'\0 ' + _CAPABILITIES
+            data += b'\0 ' + (_CAPABILITIES.replace(b' side-band-64k', b'') if direct else _CAPABILITIES)
         body.extend(f'{len(data) + 4:04x}'.encode() + data)
     # gitprotocol-pack requires an empty pack for existing objects, none for deletion.
     return bytes(body) + b'0000' + (_EMPTY if any(r['afterOid'] != _ZERO for r in rows) else b'')
 
 
-def check_status(data, rows, before, trace):
+def check_status(data, rows, before, trace, *, direct=False):
     """Verify report-status, not a client exit code or unstructured stderr."""
     _require(trace.get('observed_http_status') == 200, 'git_report_unconfirmed')
-    lines, side = bytearray(), bytearray()
-    for packet in _packets(data):
-        _require(packet[0] in (1, 2), 'git_channel_invalid')
-        (lines if packet[0] == 1 else side).extend(packet[1:])
+    side = bytearray()
+    if not direct:
+        lines = bytearray()
+        for packet in _packets(data):
+            _require(packet[0] in (1, 2), 'git_channel_invalid')
+            (lines if packet[0] == 1 else side).extend(packet[1:])
+        data = bytes(lines)
     # pkt-line's final LF is optional on text records.
-    report = [line.removesuffix(b'\n') + b'\n' for line in _packets(bytes(lines))]
+    report = [line.removesuffix(b'\n') + b'\n' for line in _packets(data)]
+    _require(not any(b'\n' in line[:-1] or b'\0' in line for line in report), 'git_report_invalid')
     _require(len(report) == len(rows) + 1 and report[0] == b'unpack ok\n', 'git_report_invalid')
     statuses = report[1:]
     if sorted(statuses) == sorted(b'ok ' + name.encode() + b'\n' for name in before):
         return True
 
     try:
-        _classify_rejection(rows, before, statuses, side, trace)
+        _classify_rejection(rows, before, statuses, side, trace, direct)
     except Mismatch:
         raise
     except github.TransportError as error:
         # Shape only, after refusal. No free text, raw packets or credit
         # for mere presence of a ref or OID in an unknown diagnostic.
         failure = ProtocolError('report', str(error), trace)
+        if direct:
+            failure.diagnostic['protocol'] = 'direct'
         failure.rejected = all(any(line.startswith(b'ng ' + name.encode() + b' ')
                                    for line in statuses) for name in before)
         # A mixed response can establish ownership ONLY for cleanup when
@@ -138,6 +152,8 @@ def check_status(data, rows, before, trace):
             for row in rows))
         failure.diagnostic['statuses'] = [
             'atomic_ng' if line.startswith(b'ng ') and line.endswith(b' atomic transaction failed\n')
+            else 'failed_ng' if line.startswith(b'ng ') and line.endswith(b' failed\n')
+            else 'lock_ng' if line.startswith(b'ng ') and b' cannot lock ref ' in line
             else 'other_ng' if line.startswith(b'ng ') else 'ok' if line.startswith(b'ok ') else 'other'
             for line in statuses]
         reasons = [side, *(line.split(b' ', 2)[-1] for line in statuses)]
@@ -148,7 +164,34 @@ def check_status(data, rows, before, trace):
         raise failure from None
 
 
-def _classify_rejection(rows, before, statuses, side, trace):
+def _direct_rejection(rows, before, statuses, name, reason, trace):
+    """Only a direct, per-ref lock error can identify the stale command."""
+    _require(trace.get('github_request_id') and len(rows) == len(before) == 2,
+             'git_unconfirmed_mismatch')
+    _require(b'ng ' + name.encode() + b' ' + reason + b'\n' in statuses, 'git_mismatch_unproven')
+    _require({r['name'] for r in rows} == set(before), 'git_report_invalid')
+    other, = (r for r in rows if r['name'] != name)
+    ref = other['name']
+    _require(other['beforeOid'] == before[ref], 'git_companion_not_current')
+    prefix = b'ng ' + ref.encode() + b' '
+    # A current, unchanged base guard can report OK: it requested no write.
+    # Never accept OK for the stale ref or for a real write. In particular,
+    # the stale-base probe must reject the separate, otherwise valid head move.
+    if b'ok ' + ref.encode() + b'\n' in statuses:
+        _require(ref.endswith('/base') and name.endswith('/head')
+                 and other['afterOid'] == before[ref], 'git_unexpected_success')
+        companion = 'current_guard_ok'
+    else:
+        allowed = {b'failed': 'failed_ng', b'atomic push failed': 'push_ng',
+                   b'atomic transaction failed': 'atomic_ng', reason: 'mismatch_ng'}
+        companion = next((kind for text, kind in allowed.items() if prefix + text + b'\n' in statuses), None)
+        _require(companion, 'git_unclassified_status')
+    error = Mismatch(name.rsplit('/', 1)[1], trace)
+    error.diagnostic.update(protocol='direct', companion=companion)
+    raise error
+
+
+def _classify_rejection(rows, before, statuses, side, trace, direct):
     # Stock Git sends the exact lock error on channel 2 and an atomic ng
     # for each ref. A server can instead put the reason in its ng line.
     # Neither a bare atomic failure nor a message without report-status counts.
@@ -156,6 +199,8 @@ def _classify_rejection(rows, before, statuses, side, trace):
     _require(len(stale) == 1, 'git_unclassified_refusal')
     name, expected = stale[0]['name'], stale[0]['beforeOid']
     reason = f"cannot lock ref '{name}': is at {before[name]} but expected {expected}".encode()
+    if direct:
+        return _direct_rejection(rows, before, statuses, name, reason, trace)
     detailed = side.removesuffix(b'\n') == b'error: ' + reason
     _require(not side or detailed, 'git_unclassified_sideband')
     for ref in before:
@@ -239,16 +284,16 @@ def discovery_denial(api):
 
 
 def push(api, rows, before, *, deadline, cleanup):
-    body = commands(rows, before)
     advert, trace = _exchange(api)
     try:
-        _advertised(advert, before)
+        direct = _advertised(advert, before)
+        body = commands(rows, before, direct=direct)
     except github.TransportError as error:
         raise ProtocolError('discovery', str(error), trace) from None
     _require(cleanup or (api.calls < 140 and time.monotonic() < deadline), 'canary_work_budget')
     data, trace = _exchange(api, body)
     try:
-        return check_status(data, rows, before, trace)
+        return check_status(data, rows, before, trace, direct=direct)
     except ProtocolError:
         raise
     except github.TransportError as error:

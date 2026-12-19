@@ -28,9 +28,21 @@ writer or a retry of the unclassified GraphQL transaction.
 - [x] Reproduce a competing rollback between discovery and the stale
   request on #592. Hold both refs on accepted or unconfirmed stale writes,
   including the repeated command that can look unchanged after the race.
-- [ ] Independent review, current protected source and actual main receipt:
-  retain exact source, event, attempt, job and artifact evidence on the PR
-  and reconcile the result with #24. A PR pass is not a live qualification.
+- [x] [#592](https://github.com/edithatogo/repository-standards/pull/592)
+  received at `0c6b44e1ec8fc5b1d63d2293ad318c7d4b877440`.
+  [Main push](https://github.com/edithatogo/repository-standards/actions/runs/50444502124)
+  attempt 1: both read-token refusals passed. Verified original artifacts
+  17291592202 and 17292221742 against all 25 sources. The repeat returned
+  one `ok`, one unclassified rejection and an unclassified diagnostic
+  channel. No stale proof. The canary retained both refs for inspection;
+  do not replay or infer ownership from matching OIDs.
+- [x] Test the advertised Spokes service's plain report format separately
+  from stock Git. Require a command-bound stale lock failure and refusal
+  of every write, distinguishing an already-current base guard. Prove
+  that accepting a changed head or losing ownership prevents cleanup.
+- [ ] Independent review and receiving evidence for the direct report
+  must include the stale base with a fresh head, compensation and cleanup.
+  Reconcile native attempts and original artifacts with #24.
 - [!] No App, private provisioning, consumer rollout, model or production
   writer authority. Keep the other F01/F02/F03 gates independent.
 
