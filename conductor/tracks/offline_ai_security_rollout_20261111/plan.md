@@ -169,3 +169,15 @@ both prior pins together on rollback and hold affected builds.
   and the 136 scan targets stay unchanged. The normalized source digest is
   `dfeabd3a664853748dc8d096743c43fd30133c46484583597c70e69ba3d17737`.
   Revert the binding with the corresponding consumer change if necessary.
+
+## Motion Petri-net coverage on 19 December 2026
+
+- [x] Compare Workbench `9cfe51cf71f97534b58779a8747c3bd92f18d9de` with
+  `2b1dc50`. The local conformance report counts matched, model-only and
+  log moves on checked paths. Its coverage section contains transition
+  IDs and counts. Only authorised references and observations belong in
+  the report. Six byte-identical Motion output statements moved down 19
+  lines. The other 16 locations, 136 scan targets and rules are unchanged.
+  The normalized source digest is
+  `fa100ae0b28a84b9d09ab8a8fdb57ba282a084878b3c21199e69550853cd9fda`.
+  Revert this binding and the corresponding consumer change together.
