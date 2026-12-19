@@ -102,6 +102,23 @@ class CredentialTests(unittest.TestCase):
                     grant.request(method, "/side-effect")
             network.assert_called_once_with("POST", "/tree", None)
 
+    def test_a_gate_name_list_does_not_prove_private_state(self):
+        from maintenance_hosted import Session
+        from maintenance_rollout import GATES, STOP_SIGNALS
+        from unittest.mock import patch
+
+        job = Session.__new__(Session)
+        job.env, job.checkout, job.store_id = {}, "a"*40, 53
+        job.now = lambda: 101
+        job.record = dict(risks=dict.fromkeys(STOP_SIGNALS, False), schema_version=1,
+                          producer="a"*40, observed_at=100, expires_at=200, gates=sorted(GATES["propose"]),
+                          apps=APPS, state_repository="edithatogo/fixture",
+                          state_gates=["actions_disabled", "protected_tags", "no_force_or_delete", "zero_cost",
+                                       "state_app_verified", "local_ownership_excluded", "rollback_tested"])
+        job.config = dict(enabled=True, producer="a"*40, commission_sha256=mc.digest(job.record))
+        with patch.object(auth, "trusted"), self.assertRaises(ValueError):
+            job.current()
+
     def test_transaction_requires_all_jobs_including_denial_and_exact_source(self):
         from maintenance_hosted import verify_transaction
         from merge_conflict_remote_transaction import SOURCE_PATHS
@@ -128,7 +145,13 @@ class CredentialTests(unittest.TestCase):
                 return {"sha": "b"*40, "truncated": False, "tree": files}
             return run
 
-        verify_transaction(provider, proof)
+        for event, attempt in (("push", 1), ("workflow_dispatch", 1), ("workflow_dispatch", 2)):
+            run.update(event=event, run_attempt=attempt)
+            proof["attempt"] = attempt
+            for job in jobs:
+                job["run_attempt"] = attempt
+            with self.subTest(event=event, attempt=attempt), self.assertRaises(ValueError):
+                verify_transaction(provider, proof)
         for row, change in [(run, {"event": "pull_request"}), (run, {"workflow_id": 44}),
                             (jobs[2], {"conclusion": "failure"}), (jobs[1], {"conclusion": "skipped"}),
                             (jobs[1], {"run_attempt": 2}), (files[0], {"sha": "3"*40})]:
