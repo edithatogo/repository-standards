@@ -220,3 +220,13 @@ Refs #19/#63/#69 and rcagent #125. PR #401 received at 50b76eca49a459139e2c2e2c9
 ## 10 December AEST — paired performance policy and cross-language propagation
 
 Refs #19/#63/#69 and consumer Voiage #1028/#1450/#1451, rcagent #125/#260/#261, MCHS #428/#435/#436. Add the small advisory paired latency evaluator with nine locally passing synthetic tests (Python 3.13.5); no mandatory workflow, gate or dependency change. Source-bound independent matched-runner cohort and external receipt/provenance verification remain required. Record observed mutation-guidance parity (20/20 identities), distinct Mutmut/Gremlins fault-class inventories and the native ED Julia relations. Voiage checks passed but GitHub reports blocked; rcagent dedicated offline-security still queued; MCHS parent conflict resolved with separate pending security patch. Reconcile using [the updated assurance standard](../../../docs/language-maintenance-assurance.md). Do not mark protected integration or estate-wide qualification complete.
+
+## 19 December — comprehensive performance engineering
+
+The [performance engineering work package](performance-engineering-20261219.md)
+extends the existing profiling, research evidence and advisory paired-budget
+components through actual consumer inheritance and sustained maturity. The
+[shared standard](../../../docs/performance-engineering-standard.md) defines
+measurement, correctness, resource and provenance boundaries. PE01-PE09 remain
+open; this planning increment supplies no benchmark execution, numerical
+acceptance, consumer rollout or frontier certification.
