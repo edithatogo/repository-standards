@@ -100,6 +100,23 @@ green default-branch run cannot replace the merge's push checks. If the
 branch has advanced, verify both revisions and credit only the producer
 and modules proven on the integrated tree.
 
+### Upgrade handoff
+
+For a prequalified producer pin only, the digest-pinned commission's
+`upgrade_reviews[repository_id].required_checks` must list the exact,
+nonempty set of active strict ruleset contexts. Every context must name
+one of the independently verified PR jobs and bind GitHub Actions App
+15368. An extra local requirement is a hold, **not** a reason to remove
+the protection. No reviewed list means no handoff.
+
+Match every selected job (also the optional, non-required ones in the
+verification plan) by its check-run URL to a unique completed success
+from that App at the reviewed SHA. Read all attempts, not just the latest.
+Hold on incomplete evidence, rerun ambiguity or changed protection. Recheck
+after reserving merge intent; an uncertain outcome requires reconciliation,
+never a second mutation. This does not commission a writer, bypass native
+rules or qualify a new change class.
+
 For a bad write, false closure, privacy or cost risk, regression or unknown
 state, set `F03_HOSTED_COMMISSIONED` off, stop outstanding jobs and revoke
 grants. Use the separate `F03_WRITER_ENABLED`, `F03_AGENT_ENABLED` and

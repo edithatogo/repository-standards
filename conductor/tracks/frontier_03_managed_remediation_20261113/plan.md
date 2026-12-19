@@ -1,5 +1,15 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Bind upgrade checks to the actual App and job
+
+F03, [#192](https://github.com/edithatogo/repository-standards/issues/192):
+[verify protection and job identity](../../../docs/cumulative-maintenance.md#upgrade-handoff)
+before and after merge intent. Exercise mismatched App, duplicate or skipped
+check, unreviewed rules, incomplete evidence and post-intent drift on the
+synthetic provider. No new permission, automatic merge class or live proof.
+The [#24](https://github.com/edithatogo/repository-standards/issues/24)
+transaction hold and separate private-state requirements still apply.
+
 ## Scheduled work after both pilots, 19 December 2026
 
 [#603](https://github.com/edithatogo/repository-standards/pull/603) under

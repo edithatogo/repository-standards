@@ -14,9 +14,10 @@ import pr_automerge_guard as guard
 def protected_checks(get, scope, head, expected):
     """Require every strict context in the reviewed inventory, from the Actions App."""
     names = [name for spec in scope.workflows.values() for name in spec["jobs"]["pull_request"]]
-    require(type(expected) is list and expected and len(expected) == len(set(expected))
+    require(type(expected) is list and expected and all(type(item) is str and item for item in expected)
+            and len(expected) == len(set(expected))
             and set(expected) <= set(names) and len(names) == len(set(names)), "unknown_upgrade_context")
-    rules = get(f"{scope.root}/rules/branches/{quote(scope.branch, safe='')}")
+    rules = get(f"{scope.root}/rules/branches/{quote(scope.branch, safe='')}?per_page=100")
     require(type(rules) is list and 0 < len(rules) < 100, "unknown_upgrade_protection")
     contexts = []
     for rule in rules:

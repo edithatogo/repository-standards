@@ -63,7 +63,8 @@ class UpgradeTests(unittest.TestCase):
         self.routes[f"/commits/{receipt.head}/check-runs?filter=all&per_page=100"] = self.listing
         self.protected = {"context": self.jobs[0]["name"], "integration_id": 15368}
         self.parameters = dict(strict_required_status_checks_policy=True, required_status_checks=[self.protected])
-        self.routes["/rules/branches/main"] = [dict(type="required_status_checks", parameters=self.parameters)]
+        self.rules = [dict(type="required_status_checks", parameters=self.parameters)]
+        self.routes["/rules/branches/main?per_page=100"] = self.rules
         self.record["upgrade_reviews"]["11"]["required_checks"] = [self.protected["context"]]
 
     def get(self, path):
@@ -131,6 +132,18 @@ class UpgradeTests(unittest.TestCase):
             (self.jobs[0], {"check_run_url": "https://api.github.com/repos/unrelated/project/check-runs/1"}),
         ]:
             with self.subTest(edit=edit), patch.dict(row, edit), self.assertRaises(ValueError):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_incomplete_or_unreviewed_rules_never_authorize_handoff(self):
+        path = "/rules/branches/main?per_page=100"
+        for rules in ([], self.rules * 2, self.rules + [{"type": "deletion"}] * 99):
+            with self.subTest(count=len(rules)), patch.dict(self.routes, {path: rules}), self.assertRaises(ValueError):
+                self.deliver()
+        review = self.record["upgrade_reviews"]["11"]
+        for contexts in (None, [], ["unknown"], [self.protected["context"]] * 2):
+            with patch.dict(review, required_checks=contexts), self.assertRaises(ValueError):
                 self.deliver()
         self.assertEqual(self.merges, [])
         self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
