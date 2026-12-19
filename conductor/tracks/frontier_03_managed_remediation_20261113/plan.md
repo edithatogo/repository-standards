@@ -1,5 +1,15 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Scheduled work after both pilots, 19 December 2026
+
+[#603](https://github.com/edithatogo/repository-standards/pull/603) under
+[#192](https://github.com/edithatogo/repository-standards/issues/192):
+[bind expansion](../../../docs/cumulative-maintenance.md#evidence-for-widening)
+to reviewed sealed events and successful work steps strictly after pilot
+acceptance. Test earlier runs, skipped steps and substituted retirements.
+Keep policy disabled. No private journal, consumer, deployment or scheduled
+acceptance credit; the transaction hold below is unchanged.
+
 ## Private recovery and promotion controls, 19 December 2026
 
 The F03 integrator owns this [#192](https://github.com/edithatogo/repository-standards/issues/192)

@@ -31,6 +31,31 @@ as untrusted. The separate test executor is disposable, no-secret and has no
 inference service, GPU device, host socket, write credential or arbitrary
 network access. Do not give the model a shell or GitHub token.
 
+## Synthetic changed-line check
+
+[The fixture scorer](../scripts/local_ai_pr_review.py) checks a saved proposal
+against a public synthetic root commit and direct child. The
+[test](../tests/test_local_ai_pr_review.py) uses native Git to build both
+objects and a separate queue contract to reject the broken value and accept
+eight slots. The scorer reconstructs both complete trees from bytes. Only
+regular files (at most 16, each at most 4 KiB) and one line substitution
+are supported. The changed head line must fit `expected_text` (1–4,000
+characters). Unsupported snapshots hold before scoring, even on abstention;
+unchanged context cannot anchor a finding. No checkout, inference or
+execution of a proposed edit occurs.
+
+The evaluator, never the response, supplies the oracle and independent digest.
+The oracle pins both commits, role, simulated coverage and scan heads, and one
+material defect with location, severity, known status and corrected file
+SHA-256. Credit at most one new exact repair. Count wrong repairs separately;
+suppress known or duplicate repairs. Abstention cannot erase a missed defect.
+Only counts and fixed flags leave the scorer. Model prose has no authority.
+
+This is a known-answer test, **not** scanner or coverage evidence, a check
+of the truth of the prose, or eligibility for live inputs. A head identifier
+is not proof a scanner ran. Live use still requires authenticated source,
+complete independently verified check results and protected coordination.
+
 ## Context and routing
 
 Bind each work item to the existing numeric repository/PR/head-repository,
