@@ -42,6 +42,11 @@ def _updates(operation, rows):
             and native.positive(operation["readback_observations"]))
 
 
+def _trace(data, status):
+    trace = remote.github._bounded_http_trace(data["observed_http_status"], data.get("github_request_id"))
+    require(trace["observed_http_status"] == status and trace["github_request_id"] is not None)
+
+
 def _write(receipt, base, head):
     c = receipt["fixture_commits"]
     require(set(c) == {"ancestor", "base", "head", "candidate", "compensation", "later_head",
@@ -65,9 +70,9 @@ def _write(receipt, base, head):
         reason = remote.AtomicSession.mismatch
         diag = op["rejection_diagnostic"]
         other = diag["companion"]
+        _trace(op, 200)
         require(op["outcome"] == "rejected" and op["response_acknowledged"] is False
-                and op["refusal"] == reason and op["observed_http_status"] == 200
-                and re.fullmatch(r"[0-9A-Fa-f]{1,16}(?::[0-9A-Fa-f]{1,16}){4}", op["github_request_id"])
+                and op["refusal"] == reason
                 and diag == dict(phase="report", protocol="spokes_v2", reason=reason,
                                  stale_ref="base" if i == 8 else "head", companion=other)
                 and (other in ("failed_ng", "push_ng", "atomic_ng", "mismatch_ng")
@@ -94,7 +99,8 @@ def _receipt(data, kind, proof, sources):
         _updates(op, [dict(name=head, beforeOid=remote.ZERO, afterOid=proof["revision"], force=False)])
         require(op["outcome"] == "rejected" and op["refusal"] == "graphql_forbidden"
                 and op["refusal_status"] == 403 and op["response_acknowledged"] is False
-                and data["git_discovery"]["refused"] is True and data["git_discovery"]["observed_http_status"] == 403)
+                and data["git_discovery"]["refused"] is True)
+        _trace(data["git_discovery"], 403)
     return base
 
 

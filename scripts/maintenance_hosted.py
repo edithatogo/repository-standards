@@ -102,23 +102,31 @@ class Session:
     @contextmanager
     def api(self, role, repository_id, proposal=None):
         scope = credential.scope_for(self.record["apps"], role, repository_id, self.keys[role])
+
+        attest = getattr(self, "_attest", None)
+        require(attest is not None)
+
         def before_write():
-            if role != "state":
-                verify = getattr(self, "_verify_store", None)
-                require(verify is not None)
-                verify(repository_id)
+            require(getattr(self, "_attest", None) is attest)
+            if role == "state":
+                attest(repository_id, client=client)
+            else:
+                attest(self.store_id, repository_id)
             self.current()
 
         if role != "state":
             before_write()
         with credential.installation(role, scope, admit=self.admit, proposal=proposal) as token:
-            yield GuardedAPI(token, before_write)
+            client = GuardedAPI(token, before_write)
+            yield client
 
     @contextmanager
     def ledger(self, target_id, *, work_item=None):
-        def attest(store, target):
+        def attest(store, target=target_id, *, client=None):
             require(store == self.store_id and target == target_id and self.now() < self.record["expires_at"])
-            gates = protection(lambda path: send("GET", path), self.record)
+            # Do not rotate or revoke a token inside its own pre-send guard.
+            request = client.request if client is not None else send
+            gates = protection(lambda path: request("GET", path), self.record, target_id)
             require(self.now() < self.record["expires_at"])
             return gates
         with ExitStack() as stack:
@@ -141,20 +149,18 @@ class Session:
             def request(method, path, *args):
                 if method == "GET" and any(p in path for p in ("/git/commits/", "/git/trees/", "/git/blobs/")):
                     return immutable(method, path)
-                if method != "GET":
-                    attest(self.store_id, target_id)
                 return send(method, path, *args)
 
             cycle = None
             if self.env["GITHUB_EVENT_NAME"] == "schedule":
                 cycle = {"run_id": int(self.env["GITHUB_RUN_ID"]), "revision": self.checkout}
-            require(not hasattr(self, "_verify_store"))
-            self._verify_store = lambda target: attest(self.store_id, target)
+            require(not hasattr(self, "_attest"))
+            self._attest = attest
             try:
                 yield Hosted(PrivateRef(request, repository=self.record["state_repository"], store_id=self.store_id,
                                         target_id=target_id, attest=attest), work_item=work_item, cycle=cycle)
             finally:
-                del self._verify_store
+                del self._attest
 
 
 def main(argv=None):

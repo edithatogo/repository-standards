@@ -217,6 +217,8 @@ class CredentialTests(unittest.TestCase):
                             close.request("POST", "/unsafe")
                 with patch.dict(rules[41], enforcement="disabled"), self.assertRaises(ValueError):
                     ledger.store.attest(53, 11)
+            with session.ledger(11), self.assertRaises(ValueError):
+                close.request("POST", "/different-grant")
             with self.assertRaises(ValueError):
                 close.request("POST", "/outside")
         self.assertEqual(sent, ["/state", "/close"])

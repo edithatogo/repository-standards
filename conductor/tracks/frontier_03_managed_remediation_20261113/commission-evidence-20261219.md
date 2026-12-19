@@ -57,7 +57,9 @@ private targets in public reports, or an extra key in the worker.
   target, exact conditions, complete rules, enforcement and update timestamps
   using the existing state token. The data reader may not see bypass actors;
   the independent admin observation must show an empty list, and the current
-  caller must report no bypass. A changed or unavailable control stops work.
+  caller must report no bypass. Verify the store is still the same private,
+  non-fork repository before each journal or target write, including after
+  granting a token. A changed or unavailable control stops work.
 
 The protected commission digest is the trust anchor. The job does not
 possess administrative access, independently measure billing or verify the

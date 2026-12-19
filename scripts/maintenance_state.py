@@ -85,7 +85,15 @@ def witness(record):
               and type(rule["updated_at"]) is str and rule["updated_at"])
 
 
-def protection(get, record):
+def private_store(meta, prefix, store_id, branch):
+    check(ledger._positive(meta["id"]) and meta["id"] == store_id
+          and meta["private"] is True and meta["visibility"] == "private"
+          and prefix == "/repos/" + meta["full_name"] and meta["owner"]["id"] == OWNER_ID
+          and meta["fork"] is False and meta["archived"] is False and meta["disabled"] is False
+          and "heads/" + meta["default_branch"] != branch)
+
+
+def protection(get, record, target_id):
     """Compare current metadata with both admin observations; never cache mutable controls."""
     witness(record)
     for target in ("branch", "tag"):
@@ -97,6 +105,8 @@ def protection(get, record):
         check(live.get("current_user_can_bypass") == "never" and live.get("bypass_actors", []) == [])
         check(all(mc.canonical(live.get(key)) == mc.canonical(expected[key]) for key in
                   ("id", "source", "source_type", "target", "enforcement", "conditions", "rules", "updated_at")))
+    prefix = "/repos/" + record["state_repository"]
+    private_store(get(prefix), prefix, record["state_proof"]["repository_id"], f"heads/f03-state-v1/{target_id}")
     return GATES
 
 
@@ -116,11 +126,7 @@ class PrivateRef:
         return self.request("GET", self.prefix + path)
 
     def _head(self):
-        meta = self._get("")
-        check(meta["id"] == self.store_id and meta["private"] is True and meta["visibility"] == "private"
-              and self.prefix == "/repos/" + meta["full_name"] and meta["owner"]["id"] == OWNER_ID
-              and not meta["fork"] and not meta["archived"] and not meta["disabled"]
-              and "heads/" + meta["default_branch"] != self.branch)
+        private_store(self._get(""), self.prefix, self.store_id, self.branch)
         check(self.attest(self.store_id, self.repository_id) == GATES)
         ref = self._get("/git/ref/" + self.branch)
         check(ref["ref"] == "refs/" + self.branch and ref["object"]["type"] == "commit")
