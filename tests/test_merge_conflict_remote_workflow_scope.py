@@ -1,4 +1,4 @@
-"""Only the remote transaction source closure may trigger a live ref canary."""
+"""Automatic checks cannot request a remote ref transaction."""
 import fnmatch
 from pathlib import Path
 import unittest
@@ -33,10 +33,14 @@ class RemoteWorkflowScopeTests(unittest.TestCase):
         self.assertEqual(jobs['synthetic-transaction']['permissions'], {'contents': 'write'})
         self.assertEqual(jobs['synthetic-transaction']['needs'], ['boundaries', 'read-token-denial'])
         for job in ('read-token-denial', 'synthetic-transaction'):
-            guard = jobs[job]['if']
-            self.assertIn("github.repository == 'edithatogo/repository-standards'", guard)
-            self.assertIn("github.ref == 'refs/heads/main'", guard)
-            self.assertIn("(github.event_name == 'push' || github.event_name == 'workflow_dispatch')", guard)
+            with self.subTest(job=job):
+                self.assertEqual(jobs[job]['if'], (
+                    "github.repository == 'edithatogo/repository-standards' && "
+                    "github.repository_id == '1318044577' && github.ref == 'refs/heads/main' && "
+                    "github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && "
+                    "vars.F03_TRANSACTION_PIN == format('{0}:{1}', github.sha, github.run_number)"))
+                self.assertEqual(jobs[job]['steps'][2]['env']['F03_TRANSACTION_PIN'],
+                                 '${{ vars.F03_TRANSACTION_PIN }}')
 
 
 if __name__ == '__main__':

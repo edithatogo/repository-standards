@@ -254,8 +254,21 @@ or model qualification evidence.
 ### Central synthetic transaction
 
 Only the [existing qualification workflow](../.github/workflows/conflict-transaction-qualification.yml)
-can exercise this prerequisite. PRs test disposable local Git repositories
-without write access. On reviewed central main, the read job requires both
+can exercise this prerequisite. PRs and matching main pushes test disposable
+local Git repositories without write access. Both remote jobs must **skip**
+on those events. A green boundary run cannot qualify a transaction.
+
+Keep `F03_TRANSACTION_PIN` absent while [#24](https://github.com/edithatogo/repository-standards/issues/24)
+awaits provider reconciliation of the mixed stale-base report. Do not replay.
+Only after reconciliation and separate authorization may an operator pin
+`<full-main-SHA>:<workflow-run-number>` for a single manual dispatch of this
+workflow (run number, **not** run ID or attempt). Both jobs and the CLI check
+the same pin on attempt one. Each probe rechecks the main tip before starting.
+A competing run can consume the number; never advance the pin automatically.
+Remove the pin after use or cancellation. Removal does not revoke a job
+already started; reconcile any outstanding refs before another decision.
+
+On reviewed central main, the read job requires both
 the GraphQL ref-creation refusal and an explicit authenticated Git push-service
 denial on discovery (GET only). Only then may the write job address two fresh
 `automation/conflict-canary/` branches in this repository with its workflow
@@ -300,7 +313,8 @@ The historical GraphQL and sideband receipts are not reinterpreted.
 Verify the main run, attempts, original denial and write artifacts, source
 digests, forward restoration and cleanup before recording synthetic success.
 An unknown outcome or foreign ref requires inspection, not a replay or forced
-cleanup. Reverting the source restores the earlier hold, not writer authority.
+cleanup. Do not roll back the dispatch gate with a protocol change: the
+earlier workflow would attempt a live write on a matching main push.
 
 ### Primary references
 

@@ -607,6 +607,54 @@ class RemoteTransactionTests(unittest.TestCase):
             self.assertTrue(result['cleanup_verified'])
             self.assertEqual(api.mutations, [])
 
+    @staticmethod
+    def dispatch(revision):
+        return dict(GITHUB_ACTIONS='true', GITHUB_REPOSITORY=remote.REPOSITORY,
+                    GITHUB_REPOSITORY_ID=str(remote.REPOSITORY_ID), GITHUB_REF='refs/heads/main',
+                    GITHUB_WORKFLOW_REF=(remote.REPOSITORY +
+                                        '/.github/workflows/conflict-transaction-qualification.yml@refs/heads/main'),
+                    GITHUB_SHA=revision, GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_RUN_ATTEMPT='1',
+                    GITHUB_RUN_NUMBER='19', F03_TRANSACTION_PIN=revision + ':19')
+
+    def test_one_reviewed_dispatch_only_before_source_or_token_use(self):
+        revision = 'a' * 40
+        env = self.dispatch(revision)
+        with tempfile.TemporaryDirectory() as directory, patch.object(github, 'API') as constructor, \
+                patch.object(remote, 'source_binding', side_effect=remote.RemoteError('stop')) as source, \
+                patch('sys.stdout', new=io.StringIO()):
+            args = ['--revision', revision, '--output', str(Path(directory) / 'receipt.json')]
+            for override in (dict(GITHUB_EVENT_NAME='push'), dict(GITHUB_RUN_ATTEMPT='2'),
+                             dict(GITHUB_RUN_NUMBER='20'), dict(F03_TRANSACTION_PIN=''),
+                             dict(GITHUB_REPOSITORY_ID='1'), dict(GITHUB_WORKFLOW_REF='other'),
+                             dict(F03_TRANSACTION_PIN='b' * 40 + ':19')):
+                with self.subTest(override=override), patch.dict(os.environ, env | override, clear=True):
+                    source.reset_mock()
+                    self.assertEqual(remote.main(args), 2)
+                    self.assertEqual(remote.main(args + ['--denial-only']), 2)
+                    source.assert_not_called()
+            with patch.dict(os.environ, env, clear=True):
+                source.reset_mock()
+                self.assertEqual(remote.main(args), 2)
+                source.assert_called_once_with(revision)
+            constructor.assert_not_called()
+
+    def test_queued_dispatch_checks_current_main_before_either_probe(self):
+        revision = 'a' * 40
+        env = self.dispatch(revision)
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, env, clear=True), \
+                patch.object(github, 'API') as constructor, patch.object(remote, 'source_binding', return_value={}), \
+                patch.object(remote, 'qualify') as write, patch.object(remote, 'qualify_denial') as deny, \
+                patch('sys.stdout', new=io.StringIO()):
+            api = constructor.return_value
+            api.request.return_value = {'ref': 'refs/heads/main', 'object': {'type': 'commit', 'sha': 'b' * 40}}
+            args = ['--revision', revision, '--output', str(Path(directory) / 'receipt.json')]
+            for extra in ([], ['--denial-only']):
+                self.assertEqual(remote.main(args + extra), 2)
+                api.request.assert_called_once_with('GET', '/repos/' + remote.REPOSITORY + '/git/ref/heads/main')
+                api.request.reset_mock()
+            write.assert_not_called()
+            deny.assert_not_called()
+
     def test_untrusted_cli_context_and_existing_output_fail_before_api(self):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory) / 'receipt.json'

@@ -585,13 +585,24 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         prepare_output(args.output)
+        number = os.environ.get('GITHUB_RUN_NUMBER', '')
         require(os.environ.get('GITHUB_ACTIONS') == 'true'
                 and os.environ.get('GITHUB_REPOSITORY') == REPOSITORY
+                and os.environ.get('GITHUB_REPOSITORY_ID') == str(REPOSITORY_ID)
                 and os.environ.get('GITHUB_REF') == 'refs/heads/main'
+                and os.environ.get('GITHUB_WORKFLOW_REF') == REPOSITORY
+                + '/.github/workflows/conflict-transaction-qualification.yml@refs/heads/main'
                 and os.environ.get('GITHUB_SHA') == args.revision
-                and os.environ.get('GITHUB_EVENT_NAME') in ('push', 'workflow_dispatch'), 'trusted_main_required')
+                and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+                and os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
+                and re.fullmatch('[1-9][0-9]*', number)
+                and os.environ.get('F03_TRANSACTION_PIN') == f'{args.revision}:{number}', 'trusted_main_required')
         before = source_binding(args.revision)
         api = github.API(os.environ.get('GH_TOKEN', ''))
+        ref = api.request('GET', '/repos/' + REPOSITORY + '/git/ref/heads/main')
+        require(type(ref) is dict and ref.get('ref') == 'refs/heads/main'
+                and type(ref.get('object')) is dict and ref['object'].get('type') == 'commit'
+                and ref['object'].get('sha') == args.revision, 'trusted_main_required')
         function = qualify_denial if args.denial_only else qualify
         result = function(api, run_id=os.environ.get('GITHUB_RUN_ID'),
                           run_attempt=os.environ.get('GITHUB_RUN_ATTEMPT'), nonce=secrets.token_hex(16))
