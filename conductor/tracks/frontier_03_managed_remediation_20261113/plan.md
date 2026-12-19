@@ -1,5 +1,27 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Private recovery and promotion controls, 19 December 2026
+
+The F03 integrator owns this [#192](https://github.com/edithatogo/repository-standards/issues/192)
+package on `abd55a6af6798dc75c98aa6946c3ec579c5b0dfa`. See the
+[runbook](../../../docs/cumulative-maintenance.md#interrupted-private-checkpoint).
+This is controller qualification against synthetic providers only.
+
+- [x] Reconcile one independently reviewed private checkpoint via the
+  existing schedule without dispatch, publication or duplicate charges.
+  Refuse an ambiguous prefix, duplicate nonce, changed ref or lost access.
+  After the first independent review, extend the test to an older changed
+  watermark: verify every sealed parent and prefix tree back to genesis.
+- [x] Compare the immediately preceding promotion, total runner seconds
+  and per-pilot outcomes as well as aggregate costs per durable change.
+- [!] [#24](https://github.com/edithatogo/repository-standards/issues/24)
+  remains held: [#594](https://github.com/edithatogo/repository-standards/pull/594)
+  proved repeat refusal but [50450265666](https://github.com/edithatogo/repository-standards/actions/runs/50450265666)
+  reported a head update alongside rejection of the stale base. Subsequent
+  readback and separate cleanup do not prove an atomic refusal. Resolve the
+  provider contradiction before any new attempt. No qualification retry,
+  state provisioning, grant, consumer, rollout or model change here.
+
 ## Atomic remote ref evidence, 19 December 2026
 
 The F03 transaction integrator owns this bounded
