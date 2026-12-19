@@ -1,5 +1,28 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — read-only CI role preflight
+
+- [#583](https://github.com/edithatogo/repository-standards/pull/583) under
+  [#192](https://github.com/edithatogo/repository-standards/issues/192).
+  F06 owns the CI task in `scripts/maintenance_benchmark.py`, its tests,
+  workflow mode, trigger tests and an optional null CI pin only. Do not
+  change the coding packet, observation targets or commissioning policy.
+- Check model ID, immutable revision, manifest, rights, runtime and resource
+  receipt digests against a separately expected identity via
+  `model_role_admission.review_candidate`. Bind CI policy, frozen scorer
+  and controls, worker image and limits. This checks consistency only.
+  The coding alias and the saved-response fixture name are not CI models.
+- **Saved responses only.** No CI candidate has independently verified
+  licence and redistribution terms for the exact weights, tokenizer, base
+  and runtime closure. Do not acquire, package, pull or execute a model.
+  Synthetic digests and an unverified claim of rights cannot lift the hold.
+  Independent verification of source, SBOM, provenance, loaded assets,
+  containment and the evaluation protocol is still required.
+- As of 19 December the public repository's [standard Linux compute](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+  and [public package storage and transfer](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
+  are eligible for free use. No new storage or image transfer is needed for
+  preflight. Recheck before any staging. No private inputs or paid fallback.
+
 ## 19 December — measure CI diagnoses separately from probes
 
 - [x] Freeze eight public controls before scoring and exercise both arms
