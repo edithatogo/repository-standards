@@ -1,0 +1,59 @@
+name: OSF privacy review qualification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/osf-privacy-qualification.yml
+      - privacy/reviewed-findings.json
+      - privacy/osf-cli-reviewed-findings.md
+      - scripts/secrets_scan.py
+      - scripts/install_gitleaks.py
+      - tests/test_secrets_osf_reviews.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/osf-privacy-qualification.yml
+      - privacy/reviewed-findings.json
+      - privacy/osf-cli-reviewed-findings.md
+      - scripts/secrets_scan.py
+      - scripts/install_gitleaks.py
+      - tests/test_secrets_osf_reviews.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: osf-privacy-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-source-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: scripts:tests
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Install the checksum-verified Gitleaks binary
+        run: python scripts/install_gitleaks.py --destination "$RUNNER_TEMP/osf-review-tools"
+      - name: Fetch only the immutable public source and its complete ancestry
+        env:
+          OSF_REVIEW_ROOT: ${{ runner.temp }}/osf-review-source
+        run: |
+          git init --quiet "$OSF_REVIEW_ROOT"
+          git -C "$OSF_REVIEW_ROOT" -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/osf-cli-go.git 47db49e1d7b655a5521b3fe17cce49ccb0b2b5ab
+          git -C "$OSF_REVIEW_ROOT" -c core.hooksPath=/dev/null checkout --quiet --detach 47db49e1d7b655a5521b3fe17cce49ccb0b2b5ab
+      - name: Require exact observed identities and retained positive controls
+        env:
+          GITLEAKS_BINARY: ${{ runner.temp }}/osf-review-tools/gitleaks
+          OSF_REVIEW_ROOT: ${{ runner.temp }}/osf-review-source
+        run: python -m unittest test_secrets_osf_reviews -v

@@ -255,3 +255,33 @@ This bounded repair does not close estate rollout or grant release, source-right
 or scientific authority.
 
 The continuation independently recomputed both immutable source digests, verified all 290 prior records remained exact, and received the separate automated review in `evidence/pelican-harness-digests-independent-review-20261215.json`. All 47 focused secrets tests passed. A fresh canonical 2,476-test run retained the same three local AF_UNIX permission failures and 49 capability skips; its full log is `evidence/pelican-harness-digests-policy-attempt2.txt`. Protected hosted policy and actual scanner/canary receiving checks remain required before consumer repinning.
+
+## 19 December 2026 — OSF CLI public-source review candidate
+
+Five provenance-bound Gitleaks candidates address the failed public OSF CLI
+[full audit 50479678036](https://github.com/edithatogo/osf-cli-go/actions/runs/50479678036).
+The [source-role and qualification note](../../../privacy/osf-cli-reviewed-findings.md)
+distinguishes derived candidate coordinates from actual scanner identities.
+The mandatory hosted source canary must reproduce all five exact identities
+and blobs before acceptance; it cannot suppress or disclose unknown matches.
+All 299 prior entries remain intact, with a bounded 224-to-232-KiB registry
+capacity change and exact-limit/one-byte-over tests. Real-scanner controls retain
+staged, merge, coordinate-mismatch and additional-positive rejection.
+
+This candidate starts from central `dde46bf7603c9167ad262a3506234af24c00a4ed`.
+The only inspected open producer PR, #606, owns unrelated Digital Equity
+runtime paths. This work remains one privacy producer package followed by the
+existing OSF consumer integration boundary. After the executor reconnected,
+51 focused tests passed with verified Gitleaks and no skips, the separate
+immutable-source replay observed all five exact identities with zero blocking
+findings, and actionlint passed. The
+[qualification receipt](evidence/osf-public-source-review-20261219.json)
+retains initial capability skips, the corrected workflow-context lint failure
+and the failed direct Git acquisition. Local replay used verified existing
+immutable objects in a fresh detached repository. Actual hosted policy,
+behavioral tests, source replay, shared-action canary, independent review,
+protected producer integration and the separately pinned consumer full audit
+remain required.
+
+Presidio's 34 advisories and two coverage gaps (767/769 files scanned) remain
+open and explicitly incomplete. This increment does not close estate rollout.

@@ -282,3 +282,20 @@ controls. The existing native job now selects the `test_secrets_*.py` family so
 these dedicated exact-review regressions execute with its verified binary.
 Central protection, explicit consumer pin adoption, receiving-main verification
 and immutable Hub publication remain separate gates.
+
+## OSF CLI public-source candidates — 19 December 2026
+
+Five candidate identities cover two repository package paths, two deterministic
+redaction fixtures and one derived copy-idempotency identifier. The
+[source-role and qualification record](osf-cli-reviewed-findings.md) preserves
+the original failed audit. Local verified Gitleaks reproduced all five exact
+identities; hosted scanner-identity verification remains a prerequisite for
+accepting these candidates. The observer cannot change
+admission and emits identities only for independently reviewed public values.
+
+All 299 previous entries remain semantically identical and ordered. The
+304-entry registry occupies 233,513 bytes; its hard cap increases from 224 to
+232 KiB with exact-limit acceptance and one-byte-over rejection tests.
+Protected producer qualification, the explicit consumer pin and actual
+receiving full-history audit remain separate requirements. Presidio advisories
+and incomplete content coverage are unchanged.
