@@ -1,0 +1,8 @@
+{
+  "python":"3.15.1",
+  "runtime":"CPython",
+  "replay":"Python standard library",
+  "f04_validation":"fastjsonschema==2.22.3",
+  "capture":{"gh":"2.107.0","uv":"0.13.16","polite-http":"0.1.5","study_sources":"PubMed and ClinicalTrials.gov connectors, official trial history, publisher Methods and institutional full text"},
+  "F04":{"source":"https://github.com/edithatogo/repository-standards","revision":"85cdeec0ebb44ff8ca50f92a4cae464aba51ee21","cross_checked_earlier_pin":"2806127b19b0f0d50a457586a553cf1b18c72351","same_git_blobs":{"scripts/research_evidence.py":"30895c12141120b407f42a925e98475a9b8499d8","schemas/research-evidence-run.schema.json":"2ff1768199004e1eed3ec912cf796f32fe82ea83"},"scope":"The repository revision supplies the unchanged evidence format and validator. New pilot code lives only in this portable packet. The PR metadata and manually abstracted publications are distinct retained inputs."}
+}

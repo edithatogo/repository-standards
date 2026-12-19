@@ -1,0 +1,60 @@
+{
+  "reports": [
+    {
+      "pmid": "33790901",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33790901/",
+      "common_name_positions": [
+        1
+      ]
+    },
+    {
+      "pmid": "28601268",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28601268/",
+      "common_name_positions": [
+        1
+      ]
+    },
+    {
+      "pmid": "25975429",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/25975429/",
+      "common_name_positions": [
+        2
+      ]
+    },
+    {
+      "pmid": "31834923",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31834923/",
+      "common_name_positions": [
+        19
+      ]
+    },
+    {
+      "pmid": "30835744",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30835744/",
+      "common_name_positions": [
+        1
+      ]
+    },
+    {
+      "pmid": "31482319",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31482319/",
+      "common_name_positions": [
+        18
+      ]
+    }
+  ],
+  "common_name": [
+    "Charles J Gerardo"
+  ],
+  "search": "(\"NCT03170297\" OR \"SC2i-VIPER\" OR (\"Gerardo CJ\"[Author] AND (\"patient-specific functional scale\"[Title/Abstract] OR PSFS[Title/Abstract]))) AND (\"snakebite\" OR \"snakebites\" OR \"envenomation\" OR \"copperhead\")",
+  "matches": [
+    "33790901",
+    "30835744",
+    "31834923",
+    "31482319",
+    "34574532",
+    "25975429",
+    "30175628",
+    "28601268"
+  ]
+}

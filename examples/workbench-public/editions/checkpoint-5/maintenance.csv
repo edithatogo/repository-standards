@@ -1,0 +1,4 @@
+stage,functions_unchanged_since_preceding_stage,functions_new,functions_modified,observation,source
+122,,7,,Introduced the component. First affected version unverified.,https://github.com/edithatogo/repository-standards/pull/122
+125,6,3,1,Modified one original function. Its component identity lasted through the parent of 150.,https://github.com/edithatogo/repository-standards/pull/125
+150,7,0,3,Edited the shared function containing both traced lines from 122 and two functions that together contained eleven traced lines from 125. Mixed scope prevents attributing onset.,https://github.com/edithatogo/repository-standards/pull/150

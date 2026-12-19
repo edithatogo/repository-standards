@@ -1,0 +1,42 @@
+{
+  "steps": [
+    {
+      "id": "PR",
+      "label": "Select unclear follow-ups"
+    },
+    {
+      "id": "DIFF",
+      "label": "Match merge and scope"
+    },
+    {
+      "id": "CLINICAL",
+      "label": "Check US study records"
+    },
+    {
+      "id": "LINK",
+      "label": "Separate timing and enrolment"
+    },
+    {
+      "id": "REVIEW",
+      "label": "Reconcile both assessments"
+    }
+  ],
+  "edges": [
+    {
+      "from": "PR",
+      "to": "DIFF"
+    },
+    {
+      "from": "CLINICAL",
+      "to": "LINK"
+    },
+    {
+      "from": "DIFF",
+      "to": "REVIEW"
+    },
+    {
+      "from": "LINK",
+      "to": "REVIEW"
+    }
+  ]
+}

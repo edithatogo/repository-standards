@@ -1,0 +1,91 @@
+{
+  "selection": "Purposeful, previously seen development examples for testing report linkage. No treatment comparisons. No claim of systematic retrieval.",
+  "accessed_utc": "2026-12-16",
+  "registries": [
+    {
+      "id": "NCT01864200",
+      "source": "https://clinicaltrials.gov/study/NCT01864200",
+      "type": "INTERVENTIONAL",
+      "updated": "2017-11-22",
+      "enrolment": 74,
+      "references": []
+    },
+    {
+      "id": "NCT01651299",
+      "source": "https://clinicaltrials.gov/study/NCT01651299",
+      "type": "OBSERVATIONAL",
+      "updated": "2013-05-13",
+      "enrolment": 20,
+      "references": [
+        "25975429"
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "pmid": "28601268",
+      "doi": "10.1016/j.annemergmed.2017.04.034",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/28601268/",
+      "kind": "Primary trial report",
+      "parents": [
+        "NCT01864200"
+      ],
+      "basis": "Trial registration in the primary article. PLOS ONE e0213077 Methods and reference 28 independently identify this trial.",
+      "support": "https://www.sciencedirect.com/science/article/pii/S0196064417305103"
+    },
+    {
+      "pmid": "31482319",
+      "doi": "10.1007/s13181-019-00733-y",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/31482319/",
+      "kind": "Subgroup analysis",
+      "parents": [
+        "NCT01864200"
+      ],
+      "basis": "The full article, Methods on page 18 (PDF page 2), names NCT01864200 and cites its primary report as reference 17. The analysed subset need not equal total enrolment.",
+      "support": "https://thescholarship.ecu.edu/server/api/core/bitstreams/4045a569-b6a7-47ba-be54-e8aaa89a1e49/content#page=2"
+    },
+    {
+      "pmid": "31834923",
+      "doi": "10.1371/journal.pntd.0007935",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/31834923/",
+      "kind": "Telephone assessment",
+      "parents": [
+        "NCT01864200"
+      ],
+      "basis": "Methods describe reuse of the trial and cite PMID 28601268 as reference 21. Subsets can differ between reports.",
+      "support": "https://journals.plos.org/plosntds/article?id=10.1371/journal.pntd.0007935"
+    },
+    {
+      "pmid": "25975429",
+      "doi": "10.1186/s12873-015-0033-6",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/25975429/",
+      "kind": "Primary observational report",
+      "parents": [
+        "NCT01651299"
+      ],
+      "basis": "ClinicalTrials.gov references PMID 25975429. PLOS ONE e0213077 Methods and reference 27 identify the observational source.",
+      "support": "https://clinicaltrials.gov/study/NCT01651299"
+    },
+    {
+      "pmid": "30835744",
+      "doi": "10.1371/journal.pone.0213077",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/30835744/",
+      "kind": "Pooled measurement analysis",
+      "parents": [
+        "NCT01651299",
+        "NCT01864200"
+      ],
+      "basis": "Methods explicitly identify both registrations. References 27 and 28 name both primary reports. Keep both links and never count this as a third source cohort.",
+      "support": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0213077"
+    }
+  ],
+  "history": [
+    {
+      "pmid": "31482319",
+      "stage": "abstract_only",
+      "status": "unresolved",
+      "support": "https://link.springer.com/article/10.1007/s13181-019-00733-y",
+      "basis": "Abstract Methods describe a secondary analysis with compatible design and timing. No explicit parent identifier verified in the material inspected. Hold outside all validation sets."
+    }
+  ]
+}

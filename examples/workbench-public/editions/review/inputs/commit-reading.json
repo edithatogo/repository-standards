@@ -1,0 +1,218 @@
+{
+  "9dc83420e4e374c73cf7c8bcfa3a3f5e7a178672": [
+    "36",
+    "same_scope_correction"
+  ],
+  "974af304a2b1e953043231faabbb6cd400057752": [
+    "37",
+    "dependency_or_runtime"
+  ],
+  "3be67b1ca44eb3138bf3edff3a8fbb3b59013a02": [
+    "38",
+    "same_scope_correction"
+  ],
+  "1bc9f5e39cfb07297913c467366c3f96c09d0453": [
+    "116",
+    "new_or_extended_scope"
+  ],
+  "7874f05132447c77f681fbca7ad5394066564aaf": [
+    "117",
+    "status_or_evidence"
+  ],
+  "899c2e9af42588373ed7820810050f47e48ca8a2": [
+    "120",
+    "new_or_extended_scope"
+  ],
+  "5fd6efc1953ad18ff01a29e3da7597387253f114": [
+    "123",
+    "new_or_extended_scope"
+  ],
+  "4a47b307107d5e741ddb05779fdc692ad7945578": [
+    "124",
+    "status_or_evidence"
+  ],
+  "18b2eea874134cb1b60b4b4badf6b0def2795a7f": [
+    "125",
+    "unclear"
+  ],
+  "74f2babba6b6baad94afa2537c5b37a49fb73437": [
+    "128",
+    "unclear"
+  ],
+  "e449b7e27a6090801b87175804180d918fab7e52": [
+    "133",
+    "status_or_evidence"
+  ],
+  "aeb8abbb203f0de52371dce579054106179a47ac": [
+    "132",
+    "unclear"
+  ],
+  "a5e25796939e43b81141f5cd0b55400377421a58": [
+    "134",
+    "dependency_or_runtime"
+  ],
+  "10e59936e132f28597cb7d2f10efa27629dc4837": [
+    "139",
+    "status_or_evidence"
+  ],
+  "1c6689640bd6c2af1f2adf4b24e7b05a9ab613a3": [
+    "144",
+    "new_or_extended_scope"
+  ],
+  "bef6721531ae014e583ca420b2e27e66475fe5d5": [
+    "146",
+    "status_or_evidence"
+  ],
+  "ed8070a3d95364b00d197471378febc46ff1ec87": [
+    "148",
+    "unclear"
+  ],
+  "dd3a6d89a89a59fd1fcb231382a0dddbb868d363": [
+    "150",
+    "unclear"
+  ],
+  "5b6741ac12f3720834ff8605eeb603fc15f7e683": [
+    "168",
+    "new_or_extended_scope"
+  ],
+  "0be4668d17ac3b6d902d4354bd01f420c7c29272": [
+    "175",
+    "unclear"
+  ],
+  "af84c5a0e32fae5632b162fa21d482e837c6ca23": [
+    "199",
+    "status_or_evidence"
+  ],
+  "e2c96c2da46e7f0804a50711f82ff1b9889ad053": [
+    "200",
+    "status_or_evidence"
+  ],
+  "b99a2cdc74a0159e95b379563db99e2cae9e3f5a": [
+    "202",
+    "status_or_evidence"
+  ],
+  "646da36b54d0520cc30d6ea3f0d899972f6e7e74": [
+    "226",
+    "unclear"
+  ],
+  "c37032841ad1a1ccc91b501ded6ca84e272492ab": [
+    "230",
+    "dependency_or_runtime"
+  ],
+  "2fe390d30e684393f1ffa5982786c9a9365c8542": [
+    "111",
+    "maintenance_or_cleanup"
+  ],
+  "c187530f870332887588e708a2ba846d3921337c": [
+    "91",
+    "maintenance_or_cleanup"
+  ],
+  "5b4fa244b05d360c569dcef9ade8166937ee94d7": [
+    "89",
+    "maintenance_or_cleanup"
+  ],
+  "6ddecb17fe1d1287e3bb48a23fac864228ba9214": [
+    "126",
+    "new_or_extended_scope"
+  ],
+  "e3ff1926406d798fab044017b216db9d362f7d89": [
+    "231",
+    "dependency_or_runtime"
+  ],
+  "66f72c18a1b9f6f064ef0bfa812af8d8fbc9bbdf": [
+    "224",
+    "status_or_evidence"
+  ],
+  "cadb01d0743b28f30b3ed19d98e31fd3ffbd217b": [
+    "247",
+    "status_or_evidence"
+  ],
+  "a40eb77d1ba2a36f4751471b22c25cbba469c16f": [
+    "327",
+    "dependency_or_runtime"
+  ],
+  "c7b12a8ffbbba167188d543daf16968656f4c4ed": [
+    "356",
+    "status_or_evidence"
+  ],
+  "361fb3adac4ca59bcae0f2117cd625e30d3d6186": [
+    "360",
+    "status_or_evidence"
+  ],
+  "42b4ca47f8d8517c978ff1c6cfa823dccb50dbac": [
+    "411",
+    "new_or_extended_scope"
+  ],
+  "fa9b15ccae117b03b8c82de28db6838442d5ac15": [
+    "432",
+    "unclear"
+  ],
+  "c8ca38b069c7388303863fdc2d80080303dca2f9": [
+    "437",
+    "new_or_extended_scope"
+  ],
+  "82089af2e66f5150edd1355f390f7b5e4028aeff": [
+    "2825",
+    "unclear"
+  ],
+  "8fcf9b0c5bbfcc9231298d76cde29ae8b0fc50d0": [
+    "8fcf9b0",
+    "editorial_or_spacing"
+  ],
+  "f84395c517c3c3c9e793f7988fd3f954da293ec6": [
+    "2884",
+    "editorial_or_spacing"
+  ],
+  "ab21233fc8f9e29d4194956d643af8bc180c7153": [
+    "2848",
+    "documentation_restructure"
+  ],
+  "b7c0ab471c339488766d9413349947b2a7b21543": [
+    "2873",
+    "unclear"
+  ],
+  "f14b75063fb36b9208b13a920326926363616b39": [
+    "f14b750",
+    "dependency_or_runtime"
+  ],
+  "041aa81bf11f2dfeb74a3bc01c4bef4d60508da8": [
+    "041aa81",
+    "release_bookkeeping"
+  ],
+  "e3abce688d2ee999196a459442a8a0f2a3725ddf": [
+    "e3abce6",
+    "release_bookkeeping"
+  ],
+  "2e1c74264b8f8966b31a3d713358f753d6ea1b13": [
+    "2e1c742",
+    "dependency_or_runtime"
+  ],
+  "937c68dd15130c4ca85011cb72fdb0a7d18fc77e": [
+    "937c68d",
+    "documentation_restructure"
+  ],
+  "2aecb2d71084ef724b7ee61d7dae1b46540b288c": [
+    "2aecb2d",
+    "documentation_restructure"
+  ],
+  "a6cc378f26f81a76f8aee82bc35c1416dd33040f": [
+    "a6cc378",
+    "documentation_restructure"
+  ],
+  "c1a8939757b2415e71c25a79426631c38b9a8613": [
+    "c1a8939",
+    "documentation_restructure"
+  ],
+  "565f36d5bc4a15d304337b749e113fb4477b1843": [
+    "565f36d",
+    "unclear"
+  ],
+  "fa6a2ff6888f27648c703688f1a973588406d92a": [
+    "fa6a2ff",
+    "maintenance_or_cleanup"
+  ],
+  "8ba03f788f28cadeab7de7111d13add88b400d0b": [
+    "8ba03f7",
+    "maintenance_or_cleanup"
+  ]
+}

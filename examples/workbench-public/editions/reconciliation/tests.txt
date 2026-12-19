@@ -1,0 +1,12 @@
+test_click (__main__.Checkpoint.test_click) ... ok
+test_counts_and_causation (__main__.Checkpoint.test_counts_and_causation) ... ok
+test_distinct (__main__.Checkpoint.test_distinct) ... ok
+test_horizons (__main__.Checkpoint.test_horizons) ... ok
+test_incomplete_window_rejected (__main__.Checkpoint.test_incomplete_window_rejected) ... ok
+test_study_record_separation (__main__.Checkpoint.test_study_record_separation) ... ok
+test_supplementary_search (__main__.Checkpoint.test_supplementary_search) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.018s
+
+OK

@@ -1,0 +1,6 @@
+{
+  "observed": "2026-12-16T20:11:45.758110+00:00",
+  "question": "After observing high-degree references, can shared file paths help prioritise review?",
+  "design": "Exploratory only. For each 30-day reference from a subsequent main merge, compare distinct changed paths across both pull requests, including any previous filename. Use equality only. Store opaque path indices in the packet. Treat a shared path or absence of one as a lead only. Documentation and version manifests may concentrate overlap. No repair labels inferred.",
+  "source": "GitHub REST pulls/{number}/files, all pages, 100 per page for each selected public PR, well below the 3000-file endpoint limit."
+}

@@ -1,0 +1,117 @@
+{
+  "brief_pairs": {
+    "AB": "H",
+    "AC": "D",
+    "AD": "H",
+    "AE": "H",
+    "BC": "D",
+    "BD": "H",
+    "BE": "H",
+    "CD": "H",
+    "CE": "D",
+    "DE": "H"
+  },
+  "codes": "S same sample, H hold, D distinct on brief. Full source separates strict eligibility from plausible separation. Both readers saw the same selected summaries. Neither is an independent human.",
+  "maintenance": [
+    [
+      "M1",
+      "repository-standards",
+      35,
+      36,
+      "R",
+      "R",
+      "corrective",
+      "Removed malformed title from line 1 of the new workflow. A concrete configuration correction.",
+      "9dc83420e4e374c73cf7c8bcfa3a3f5e7a178672"
+    ],
+    [
+      "M2",
+      "repository-standards",
+      28,
+      32,
+      "U",
+      "O",
+      "other",
+      "Adds a separate partial-inventory test in a common suite, without replacing introduced lines.",
+      "dade9ccca3ecec90980c2996d0465d3e32f817c5"
+    ],
+    [
+      "M3",
+      "repository-standards",
+      35,
+      38,
+      "R",
+      "R",
+      "corrective",
+      "Revised error handling and required a nonempty result in the new collection step. Same index as M1.",
+      "3be67b1ca44eb3138bf3edff3a8fbb3b59013a02"
+    ],
+    [
+      "M4",
+      "click",
+      2796,
+      2825,
+      "U",
+      "U",
+      "uncertain",
+      "Options documentation rewrite changed 13 introduced lines. Specific error attribution remains unresolved.",
+      "82089af2e66f5150edd1355f390f7b5e4028aeff"
+    ],
+    [
+      "M5",
+      "click",
+      2840,
+      2884,
+      "U",
+      "R",
+      "format_only",
+      "One extra space before a type comment. Workbench counted a correction. Excluded from functional repairs.",
+      "f84395c517c3c3c9e793f7988fd3f954da293ec6"
+    ],
+    [
+      "M6",
+      "jq",
+      3239,
+      3240,
+      "O",
+      "O",
+      "other",
+      "Different manual example, no original lines replaced.",
+      "ce54621904a1bf4febc339da32ec6d8aba68f76d"
+    ],
+    [
+      "M7",
+      "jq",
+      3243,
+      3248,
+      "R",
+      "O",
+      "other",
+      "Removal of an unused build argument. Cleanup with no demonstrated broken behaviour.",
+      "fa6a2ff6888f27648c703688f1a973588406d92a"
+    ],
+    [
+      "M8",
+      "repository-standards",
+      29,
+      34,
+      "O",
+      "O",
+      "other",
+      "A different workflow was added to a shared catalogue.",
+      "0db390d4e5dd511099c489ff13ab8f895f3ee7e4"
+    ],
+    [
+      "extra",
+      "click",
+      2796,
+      "8fcf9b0c5bbfcc9231298d76cde29ae8b0fc50d0",
+      "",
+      "",
+      "editorial",
+      "CHANGES.rst line 98 corrected Choice markup in a commit with no GitHub associated PR at readback. Exclude from functional repairs.",
+      "8fcf9b0c5bbfcc9231298d76cde29ae8b0fc50d0"
+    ]
+  ],
+  "registry_check": "Bounded ClinicalTrials.gov API v2 search for snakebite and one of Patient-Specific Functional Scale, WHODAS, functional disability or musculoskeletal disability. Five records. Development NCT01864200 and NCT01651299 excluded. NCT05717062 lists PSFS on days 3 and 7, NCT04996264 on day 7. NCT07500233 was not yet recruiting at readback. An additional PubMed screen surfaced PMID 33790901 reporting day 14. Do not use as a verified independent group without complete source and independence checks. This is not an exhaustive search."
+}

@@ -1,0 +1,12 @@
+{
+  "edition":"1.0", "checkpoint":"2026-12-16T19:59:31Z",
+  "design":"Retrospective public metadata feasibility plus an unopened prospective cohort. Decisions and known examples were already seen before drafting this design.",
+  "repositories":["repository-standards","rare-venomics"],
+  "population":"Public pull requests targeting main created by checkpoint. Treat each PR as one episode. Use UTC timestamps. Follow-up runs from merge. Exclude open and unmerged requests from the post-merge denominator, retain them as intake.",
+  "timepoints_days":[30,90],
+  "first_pass":"A later merged PR whose title explicitly names a revert or rollback with a PR number can flag a possible reversal. Require independent adjudication of the relationship, scope and date. Absence of a matching title gives unknown outcome.",
+  "interpretation":"Describe intake, elapsed times and observation maturity. Do not infer automation from author or branch. Hold exposure, effort, costs, linked repairs and durable success unknown until measured. No causal contrast.",
+  "prospective":"First main-targeted PRs created strictly after 2026-12-16T20:15:00Z are eligible for prospective recording. Lock attribution from contemporaneous evidence before outcome review. Record policy version, paired review, verified resolution, repairs, reversals, reopenings, minutes and cost at both windows. Keep exclusions and censoring. No scheduled collection.",
+  "clinical":"Purpose-selected public study-family pilot. Sources in earlier discussion stay development-only. Keep links uncertain until supported by explicit study references. Reports sharing any participant cohort belong to one validation group. Never pool effects, impute outcomes or promote clinical use.",
+  "acceptance":"Comparison requires adjudicated linked outcomes, no split contamination and independent family-level validation. A pilot with a single confirmed trial family cannot give generalisation estimates."
+}

@@ -1,0 +1,6 @@
+{
+  "version": "1.0.2",
+  "recorded": "2026-12-16T20:09:14.715219+00:00",
+  "rationale": "After seeing that all 14 references from the older set were out of window, extend day 30 exploration to the remaining 40 mature requests. Separate from the initial experiment. Do not expand the outcome window or classify a reference as a repair.",
+  "capture": "Retain timestamp and referencing PR only. A within-window reference is a review lead. Record separately whether a later PR targeting main merged in-window."
+}
