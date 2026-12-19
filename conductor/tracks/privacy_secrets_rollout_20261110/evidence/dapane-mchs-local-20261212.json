@@ -1,0 +1,114 @@
+{
+  "central_base": "ea335c0cead1a710bd6696f468538c7509ad277c",
+  "consumer_base": "d291ef20e48938692ef0712df04d8d69211e16a4",
+  "consumer_head": "11457701a8d422659deadae8881d74ff819b147b",
+  "owned_files": {
+    "scripts/privacy_scan.py": "de38d36f1af8cccc31d2c105f2d6fef30c36c16dda24a246115db66ac8f17fd9",
+    "privacy/reviewed-privacy-findings.json": "ae137a10d66a292e1f05a672c691d1b9049edb13089112225245070bc403b41b",
+    "privacy/reviewed-privacy-findings.md": "3951521ad8f59eff43fff5308dbe05bdbe8956f80b9a15df8615d097217c5587",
+    "privacy/reviewed-findings.json": "3ff07f0108c06f3a5f2c67ab0c1bae8bc81123a208aa664a329ac7bde5081111",
+    "privacy/reviewed-findings.md": "5507dc878e064e05e29078db0fa51a888186edcba05fd8124d3df491e98fb235",
+    "privacy/dapane-numeric-review.md": "09d66cc63e60ac487aac1b8b4bd97ebda1d1c458ba8f6470082635fd57737d5a",
+    "tests/test_privacy_dapane_numeric.py": "24866765654fa00df32e62a1ba0e71b0f7a4c2cabd21bc03d6e8423d83c9caee",
+    "tests/test_privacy_scan.py": "3393515d4091467589ba599a0e84aefa60f91ea2a8eb144fa635effaebb4cb4a"
+  },
+  "existing_registry_records": {
+    "privacy/reviewed-privacy-findings.json": {
+      "previous_records": 147,
+      "new_records": 201,
+      "previous_unchanged": true
+    },
+    "privacy/reviewed-findings.json": {
+      "previous_records": 161,
+      "new_records": 162,
+      "previous_unchanged": true
+    }
+  },
+  "tests": {
+    "focused": {
+      "tests": 10,
+      "passed": 10,
+      "skipped": 0,
+      "log": "dapane-privacy-focused.log"
+    },
+    "privacy_suite": {
+      "tests": 60,
+      "passed": 60,
+      "skipped": 0,
+      "log": "dapane-central-privacy-suite.log"
+    },
+    "secrets_suite": {
+      "tests": 43,
+      "passed": 43,
+      "skipped": 0,
+      "log": "dapane-central-secrets-suite.log"
+    }
+  },
+  "consumer_replay": {
+    "exit_code": 0,
+    "reports": [
+      {
+        "counts_by_rule": {},
+        "detected_finding_count": 1,
+        "finding_count": 0,
+        "mode": "commit_range",
+        "reviewed_nonsecret_count": 1,
+        "scanner": "gitleaks",
+        "status": "reviewed_nonsecret",
+        "summary_truncated": false
+      },
+      {
+        "advisory_findings": 1148,
+        "blocking_findings": 0,
+        "coverage_complete": false,
+        "engine": "presidio",
+        "files_scanned": 1821,
+        "files_selected": 1827,
+        "findings_omitted": 180,
+        "profile": "repository",
+        "reviewed_nonidentifier_count": 54,
+        "schema_version": 1,
+        "scope": "changed",
+        "skipped": [
+          {
+            "path": "providers/mchs/bindings/matlab/mchs-matlab-interop-0.1.0.zip",
+            "reason": "binary"
+          },
+          {
+            "path": "providers/mchs/bindings/stata/mchs-stata-interop-0.1.0-ssc.zip",
+            "reason": "binary"
+          },
+          {
+            "path": "providers/mchs/bindings/stata/mchs-stata-interop-0.1.0.zip",
+            "reason": "binary"
+          },
+          {
+            "path": "providers/mchs/contracts/mcp/registry/smithery/mchs-0.2.2-smithery-20260525.mcpb",
+            "reason": "binary"
+          },
+          {
+            "path": "providers/mchs/tests/fixtures/bundles/acute_2025/expected_output.parquet",
+            "reason": "binary"
+          },
+          {
+            "path": "providers/mchs/tests/fixtures/bundles/acute_2025/input.parquet",
+            "reason": "binary"
+          }
+        ],
+        "skipped_count": 6,
+        "skipped_counts_by_reason": {
+          "binary": 6
+        },
+        "skipped_omitted": 0,
+        "status": "incomplete"
+      }
+    ],
+    "log": "dapane-privacy-candidate-replay.log"
+  },
+  "gitleaks": {
+    "version": "8.30.1",
+    "sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509"
+  },
+  "status": "local_source_qualified_pending_full_policy_independent_and_hosted_receiving",
+  "remote_mutations": false
+}

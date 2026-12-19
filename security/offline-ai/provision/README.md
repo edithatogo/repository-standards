@@ -10,11 +10,35 @@ control plane.
 `base-images.json` fixes the Linux amd64 Docker Official Images by digest. Its
 source URLs record the metadata used to select those immutable manifests.
 `Base.Dockerfile` combines the Python 3.15.2 slim image with Node 24, upstream
-Git 2.56.1 and two pinned Debian runtime libraries. The base checks the exact
-dpkg database, installs the libraries from a read-only mount with no network
-access, and verifies their installed versions and `dpkg --audit`. The final
-image carries the Debian package records and notices. The scanner uses the
-separate reviewed Promptfoo installation.
+Git 2.56.1, two pinned Debian runtime libraries and six approved Debian
+security updates. Schema 4 of `os-packages.json` preserves the original image's
+exact dpkg database hash and complete 88-package inventory. Its `base_upgrades`
+map names each permitted replacement and its exact original version; its keys
+must equal the overlap between the supplied packages and that original
+inventory. The declared package count must also match the original inventory.
+Preparation and installation both require each replacement to be strictly newer
+under Debian's version ordering. Schemas 1–3 retain their disjoint package rule.
+
+Before installation, the base verifies the entire original package inventory,
+configured status and `dpkg --audit`. It installs the eight locked archives from
+a read-only mount with no network access, then checks the entire expected
+90-package inventory, configured status and audit again. Extra packages,
+unapproved replacements and downgrades fail closed. The preparation and
+installation receipts bind the same upgrade map as well as the catalog and
+preparer bytes. The final image carries Debian's package records and notices.
+The scanner uses the separate reviewed Promptfoo installation.
+
+The updates include `libzstd1` to `1.5.7+dfsg-1+deb13u1`, `login.defs` and
+`passwd` to `1:4.17.4-2+deb13u1`, and `libssl3t64`, `openssl`, and
+`openssl-provider-legacy` to `3.5.10-1~deb13u1`. Their bytes and metadata were
+checked against the signed trixie-security index. The
+[dated input verification and vulnerability triage](../../../conductor/tracks/offline_ai_security_rollout_20261111/debian-security-upgrades-20261202.md)
+records the signature chain, exact archive identities and limited expected
+finding reduction. The [OpenSSL update evidence](../../../conductor/tracks/offline_ai_security_rollout_20261111/debian-openssl-update-20261206.md)
+records the newer index and diagnostic scan. The runtime image copies the
+verified final filesystem into a fresh layer so the replaced package bytes are
+not retained; the final image still requires the complete all-layer scan and
+the hosted qualification below.
 
 The Git archive was verified with the release maintainer's signing subkey
 `E1F036B1FEE7221FC778ECEFB0B5E88696AFE6CB`. `os-packages.json` pins the signed
@@ -152,9 +176,9 @@ This directory separates online acquisition of pinned public assets from offline
 
 ## Dependency review gate
 
-The committed locks have `lock_status: reviewed`. Their exact byte hashes and automated review evidence are bound by `sources.json` and `dependency-review.json`. The review retains all 21 shared Python versions and complete hash sets from the existing privacy lock, verifies the 18 added releases against PyPI metadata, and verifies all 603 unique npm releases against their exact registry versions, archive URLs and SHA512 integrities. No large runtime wheels or models were downloaded during that review.
+The committed locks have `lock_status: reviewed`. Their exact byte hashes and automated review evidence are bound by `sources.json` and `dependency-review.json`. The npm review dated 2 December 2026 accounts for 602 unique releases: 598 exact name/version/archive/SHA512 identities retained from the previous hash-bound review and four newly verified releases. The retained `ws` 8.23.0 release was also checked again against its exact registry metadata. The original Python review retains all 21 shared privacy versions and hash sets and records its historical checks of 18 added releases; the new npm review does not relabel those observations as fresh Python evidence. No large runtime wheels or models were downloaded during this dependency review.
 
-Four exact npm overrides address the advisories reported for `@hono/node-server`, `basic-ftp`, `glob` and `minimatch`, while retaining Promptfoo 0.125.1. The committed review records each advisory and fixed version. The final `npm audit --omit=dev` reports zero known advisories; `npm ci --dry-run --ignore-scripts --omit=dev` passes. PyPI reports no advisories for the 18 added Python releases. These observations are time-bound source checks; the real dependency installation and offline scanner qualification still have to pass. In particular, the major glob/minimatch overrides remain subject to the real Promptfoo evaluation gate.
+Six exact npm overrides cover `@hono/node-server`, `basic-ftp`, `cross-spawn`, `glob`, `minimatch` and `ws`, while retaining Promptfoo 0.125.1. The refreshed lock incorporates the reviewed glob, minimatch and engine.io update proposals, pins cross-spawn 7.1.0, and removes the remaining nested ws 8.21.3 copies in favour of ws 8.23.0. The new review preserves the initial failing audit and records the additional fixes. Its final `npm audit --omit=dev` reports zero known advisories; `npm ci --dry-run --ignore-scripts --omit=dev` passes for 598 selected Linux packages without creating `node_modules` or changing the lock. These are dated source observations, not a general security guarantee. Real dependency installation and offline scanner qualification must still pass, including the existing Promptfoo evaluation gate for the glob/minimatch overrides.
 
 For future updates, the separate candidate workflow uses Python 3.15.2, Node 24.22.1 and uv 0.13.8 to resolve public metadata from fixed Python version inputs and the exact Promptfoo package. Torch and PyYAML are deliberately excluded from candidate resolution: the CPU Torch wheel has a separately verified upstream digest, and PyYAML is built using the existing source-pinned privacy builder. Set `lock_status` to `candidate_required` while updating inputs; `prepare_vendor.py` fails before downloads in that state.
 
@@ -239,4 +263,4 @@ build to vendor preparation. No candidate output is automatically promoted, and
 all image, release and runner qualification flags remain false.
 
 
-Vendor preparation rebuilds the scanner against the checked-in `gitleaks-reviewed/go.mod` and `go.sum`. The source archive, toolchain, projected upstream changes, full downloaded module closure, clean/canary result, and final binary digest must match the Linux x64 build from [run 44642688040](https://github.com/edithatogo/repository-standards/actions/runs/44642688040). The vendor path performs no dependency updates. The reviewed digest covers this binary only. The image and isolated runner retain their qualification controls.
+Vendor preparation rebuilds the scanner against the checked-in `gitleaks-reviewed/go.mod` and `go.sum`. The source archive, toolchain, projected upstream changes, full downloaded module closure, clean/canary result, and final binary digest must match the Linux x64 build from [run 49732223473](https://github.com/edithatogo/repository-standards/actions/runs/49732223473), received through [PR #446](https://github.com/edithatogo/repository-standards/pull/446). The vendor path performs no dependency updates. The reviewed digest covers this binary only. The image and isolated runner retain their qualification controls.

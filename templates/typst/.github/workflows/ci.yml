@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: typst-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install verified compiler and formatter
+        env:
+          TYPST_SHA256: a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c
+          TYPSTYLE_SHA256: 3a07eccb9e7153354015b13911a50cbcc07c2b10afaf753e1f41e54076793537
+        run: |
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/typst.tar.xz" \
+            https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+          echo "$TYPST_SHA256  $RUNNER_TEMP/typst.tar.xz" | sha256sum --check -
+          tar -xf "$RUNNER_TEMP/typst.tar.xz" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/typst-x86_64-unknown-linux-musl/typst" /usr/local/bin/typst
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/typstyle" \
+            https://github.com/typstyle-rs/typstyle/releases/download/v0.15.4/typstyle-x86_64-unknown-linux-musl
+          echo "$TYPSTYLE_SHA256  $RUNNER_TEMP/typstyle" | sha256sum --check -
+          sudo install -m 0755 "$RUNNER_TEMP/typstyle" /usr/local/bin/typstyle
+          sudo apt-get update
+          sudo apt-get install --yes qpdf poppler-utils
+          typst --version
+          typstyle --version
+          qpdf --version
+      - name: Verify document
+        run: make verify
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: typst-pdf
+          path: build/main.pdf
+          if-no-files-found: error
+          retention-days: 14

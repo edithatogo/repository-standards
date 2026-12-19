@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "scope": "engineering work-package contract; no scientific, provider or estate activation acceptance",
+  "repository": "edithatogo/repository-standards",
+  "base_revision": "2609adaa8c5062d36cc1eb71d189294749e9aa18",
+  "candidate_kind": "uncommitted reviewed source; exact committed/hosted identities must be recorded by receiving integration",
+  "runtime": "Python 3.15.2",
+  "focused_tests": {
+    "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_work_packages.py -v",
+    "tests": 36,
+    "status": "passed"
+  },
+  "independent_review": {
+    "reviewer": "policy contributor in separate agent context; no core edits",
+    "status": "no remaining blocking defect in reviewed scope",
+    "findings_repaired": [
+      "reconcile discarded invalid graph/context/ownership errors",
+      "Git branch component rules",
+      "blank-path schema/runtime mismatch"
+    ],
+    "reviewed_sources": {
+      "scripts/work_packages.py": "ba01981263bf4aa628922dd8a6ed38fc277200697c5b13a73ee5aa9f63e60231",
+      "schemas/work-package-v1.schema.json": "ff30d6faed52df5116e222eb2e881114c8a3096ddcdadc3ad237a15b78dd2288",
+      "tests/test_work_packages.py": "f25718e21e8eafcc70915b3aed1ef40e761574d10cf43833e41aecc9cc074403"
+    }
+  },
+  "full_suite": {
+    "status": "failed_in_local_runtime",
+    "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+    "tests_run": 2108,
+    "failures": 2,
+    "errors": 1,
+    "skips": 42,
+    "seconds": 140.356,
+    "cause": "Three existing offline-DLP socket tests cannot create Unix sockets in this environment (PermissionError). The same limitation was reproduced in the unchanged socket-specific suite. No gate or test was waived.",
+    "log_sha256": "7cbd3e78506815fee814f092ee370f622b8bbf3c2a43a18fb0ac75c34cd5f9f0",
+    "hosted_status": "required_pending"
+  },
+  "consumer_pilot": {
+    "repository": "edithatogo/rare-venomics",
+    "package": "WP-MAINT-01",
+    "status": "implementation and independent review; hosted/receiving pending"
+  },
+  "sustained_pr_reduction": null,
+  "ci_minutes_per_accepted_capability": null,
+  "no_new_authority": [
+    "writer",
+    "merge",
+    "scientific acceptance",
+    "publication",
+    "provider activation"
+  ],
+  "remaining": [
+    "current-head hosted policy gates",
+    "exact receiving-main confirmation",
+    "qualified consumer adoption",
+    "longitudinal outcome measurement"
+  ]
+}

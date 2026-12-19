@@ -31,6 +31,28 @@ jobs:
             push) [[ "$GITHUB_REF" = refs/heads/main ]] ;;
             *) exit 2 ;;
           esac
+      - name: Verify immutable central policy identity
+        id: policy_identity
+        shell: bash
+        env:
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+        run: |
+          set -euo pipefail
+          LC_ALL=C
+          expected_repo=edithatogo/repository-standards
+          expected_file=.github/workflows/reusable-ai-sec-pipeline.yml
+          expected_path="${expected_repo}/${expected_file}"
+          [[ "$WORKFLOW_REPOSITORY" = "$expected_repo" ]] || exit 2
+          [[ "$WORKFLOW_FILE_PATH" = "$expected_file" ]] || exit 2
+          [[ "${#WORKFLOW_SHA}" -eq 40 && "$WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          case "$WORKFLOW_REF" in
+            "${expected_path}@${WORKFLOW_SHA}"|"${expected_path}@"|"${expected_path}") ;;
+            *) exit 2 ;;
+          esac
+          printf 'sha=%s\n' "$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
       - name: Checkout consumer without credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -43,11 +65,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: edithatogo/repository-standards
-          # Immutable snapshot containing the offline scanner rules and replay controls.
-          ref: 828dd48d40510893376e3231fe5449c21c3901ba
+          # Immutable snapshot self-bound to the caller's pinned 40-hex reusable workflow SHA.
+          ref: ${{ steps.policy_identity.outputs.sha }}
           persist-credentials: false
           submodules: false
           path: policy
+      - name: Verify checked-out policy identity
+        shell: bash
+        env:
+          POLICY_SHA: ${{ steps.policy_identity.outputs.sha }}
+        run: |
+          set -euo pipefail
+          LC_ALL=C
+          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"
+          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         if: inputs.qualify_archive
         with:
@@ -101,16 +133,21 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
           QUALIFY_ARCHIVE: ${{ inputs.qualify_archive }}
+          POLICY_SHA: ${{ steps.policy_identity.outputs.sha }}
           CANDIDATE_IMAGE: ${{ steps.candidate.outputs.image }}
           VERIFIED_POLICY_SHA: ${{ steps.candidate.outputs.policy_sha }}
         run: |
           set -euo pipefail
+          LC_ALL=C
+          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2
+          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"
           archive_mount=()
           policy_mount="$GITHUB_WORKSPACE/policy"
           if [[ "$QUALIFY_ARCHIVE" = true ]]; then
             [[ "$CANDIDATE_IMAGE" =~ ^localhost/offline-ai-security@sha256:[0-9a-f]{64}$ ]]
             test -f "$RUNNER_TEMP/aegis-search/manifest.json"
             [[ "$VERIFIED_POLICY_SHA" =~ ^[0-9a-f]{40}$ ]]
+            test "$VERIFIED_POLICY_SHA" = "$POLICY_SHA"
             test "$(git --no-replace-objects -C policy rev-parse HEAD)" = "$VERIFIED_POLICY_SHA"
             policy_mount="$RUNNER_TEMP/archive-policy-snapshot"
             python -I - "$GITHUB_WORKSPACE/policy" "$VERIFIED_POLICY_SHA" "$policy_mount" <<'PY'
@@ -148,7 +185,7 @@ jobs:
             /policy/security/offline-ai/run.sh
           if [[ "$QUALIFY_ARCHIVE" = true ]]; then
             python -I - "$RUNNER_TEMP/offline-runtime/evidence/archive-caller.json" "$image" \
-              "$(git -C consumer rev-parse HEAD)" "$(git -C policy rev-parse HEAD)" <<'PY'
+              "$(git --no-replace-objects -C consumer rev-parse HEAD)" "$(git --no-replace-objects -C policy rev-parse HEAD)" <<'PY'
           import json
           from pathlib import Path
           import sys

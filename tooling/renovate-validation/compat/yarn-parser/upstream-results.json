@@ -1,0 +1,1762 @@
+{
+  "schema_version": 1,
+  "upstream": "@yarnpkg/core@4.9.3",
+  "cases": [
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        ""
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor ()"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor ()"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "196e9a393d8aa60d3e363cd91f5b242cb3edd67d5df099e623e8db68e454b297014e0becbe97fe9ec8799c06b7acb6171ccf5d4bfaa2187a708a57b44f549d62",
+          "range": "unknown"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@^1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "2713b95a7c85e4bb10c601fbd33463f23c506c23eb82f7229061dafd31407cc0d3747d8e62779484dc1ececf71bb9ead082ae4e0ea148c8675ccf56bf9a5a149",
+          "range": "^1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@^1.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "2713b95a7c85e4bb10c601fbd33463f23c506c23eb82f7229061dafd31407cc0d3747d8e62779484dc1ececf71bb9ead082ae4e0ea148c8675ccf56bf9a5a149",
+          "range": "^1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "01ad8c31954aa8cde99702bc01c67e365614026232788b0e57ff6b03300a8c367f0e4213e21fe08d5af97424656ae8acc4c0d064c1332d14d8f08f9f600fe137",
+          "scope": "scope",
+          "name": "pkg",
+          "descriptorHash": "f4cd812c16fb0d40608312ba93a07b4f0af30cac07bc109caed60b962fd584eddcc266160cb4b1fab1b5905ef4ff9757d55ba66e4ab40d9b6516488b7031c923",
+          "range": "unknown"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/pkg)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg@npm:^1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "01ad8c31954aa8cde99702bc01c67e365614026232788b0e57ff6b03300a8c367f0e4213e21fe08d5af97424656ae8acc4c0d064c1332d14d8f08f9f600fe137",
+          "scope": "scope",
+          "name": "pkg",
+          "descriptorHash": "6f42599eccf645ece4ccdb9a5afa20e6e4232ed571ea9eaf27084e431f76aa5c6c7cb79856f4f30e62487019f014eb073a32370a3e47e478af152f8b4fbf8cfd",
+          "range": "npm:^1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg@npm:^1.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "01ad8c31954aa8cde99702bc01c67e365614026232788b0e57ff6b03300a8c367f0e4213e21fe08d5af97424656ae8acc4c0d064c1332d14d8f08f9f600fe137",
+          "scope": "scope",
+          "name": "pkg",
+          "descriptorHash": "6f42599eccf645ece4ccdb9a5afa20e6e4232ed571ea9eaf27084e431f76aa5c6c7cb79856f4f30e62487019f014eb073a32370a3e47e478af152f8b4fbf8cfd",
+          "range": "npm:^1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "alias@npm:real@^2.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "155e7b0910cd72f12cd96b9bcaf47cdb46faa5b286e53d2f8e61282bd5433bcfc9c1d49e312406d2f83499140b8376862cc57c7b3f46a53657f7c7c3b97e2ac6",
+          "scope": null,
+          "name": "alias",
+          "descriptorHash": "e21e935bc9b6fbd3dae2725e6046aadfe26afd08ba2f5f80bdb429c8e10ebcee51526cbe1f0e841a989a8daed32f619f3a95026c111ca49235c6bfc3ed28a721",
+          "range": "npm:real@^2.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "alias@npm:real@^2.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "155e7b0910cd72f12cd96b9bcaf47cdb46faa5b286e53d2f8e61282bd5433bcfc9c1d49e312406d2f83499140b8376862cc57c7b3f46a53657f7c7c3b97e2ac6",
+          "scope": null,
+          "name": "alias",
+          "descriptorHash": "e21e935bc9b6fbd3dae2725e6046aadfe26afd08ba2f5f80bdb429c8e10ebcee51526cbe1f0e841a989a8daed32f619f3a95026c111ca49235c6bfc3ed28a721",
+          "range": "npm:real@^2.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@unknown"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid range (pkg@unknown)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@unknown",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid range (pkg@unknown)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@@scope/pkg@1.0.0"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid scope: don't prefix it with '@'"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@@scope/pkg@1.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid scope: don't prefix it with '@'"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "not/valid@1.0.0"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (not/valid@1.0.0)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "not/valid@1.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (not/valid@1.0.0)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/@1"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/@1)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/@1",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/@1)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@/pkg@1"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@/pkg@1)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@/pkg@1",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@/pkg@1)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "/"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (/)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "/",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (/)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "."
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "0b61241d7c17bcbb1baee7094d14b7c451efecc7ffcbd92598a0f13d313cc9ebc2a07e61f007baf58fbf94ff9a8695bdd5cae7ce03bbf1e94e93613a00f25f21",
+          "scope": null,
+          "name": ".",
+          "descriptorHash": "d157d59753371ca6e1b667f082bdc9f502568b002ab880eec469e2bc9b7102887a85166c353f0f6424504ad2f8ed350618eb9eb47edb32917bf49160e0b5fac6",
+          "range": "unknown"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        ".",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (.)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        ".."
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "461fcdaa59507d589d66c05625ab544c7b75bbf46e0427982e135b6b9f63b4c7b4bb5ac3ed036da7640ac5d3773a1cf513556727fc9f14c7af39459e4abb71c7",
+          "scope": null,
+          "name": "..",
+          "descriptorHash": "5a5bc4114794ce3d952c9006dbe4a0a526dce1db4a673208bc32f0e4871fbcb9a358f99f098dcca34ce1d8e6bf3d128ccb1a94738fdd888406b55b1a25acf312",
+          "range": "unknown"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "..",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (..)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:%5E1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "44bd1359331d6a31ac4ea53436b4d295e1178f7467f8c6148220128dd0e8549404f69d35cfff49b662f8236fe1000d5ac27103f123457d41fb8700690319a7ff",
+          "range": "npm:%5E1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:%5E1.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "44bd1359331d6a31ac4ea53436b4d295e1178f7467f8c6148220128dd0e8549404f69d35cfff49b662f8236fe1000d5ac27103f123457d41fb8700690319a7ff",
+          "range": "npm:%5E1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@workspace:packages/a"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "65ee4e22a8162e98fec55203a81e24afca939ba72d5916a5366a1c93aa2423f60e0cb5b0671951c29eaef138801ed9bd0d791a64fa0c0c3298c055969446a488",
+          "range": "workspace:packages/a"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@workspace:packages/a",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "65ee4e22a8162e98fec55203a81e24afca939ba72d5916a5366a1c93aa2423f60e0cb5b0671951c29eaef138801ed9bd0d791a64fa0c0c3298c055969446a488",
+          "range": "workspace:packages/a"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "fsevents@patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "148a72487436c0d8cca625dedd54ebb2e3f2e005827e99790ea15c2d2b72cb691c1183c53bede2b6375348d6a2be8110dac51f47c9fe863db8be47828a9a4433",
+          "scope": null,
+          "name": "fsevents",
+          "descriptorHash": "6b67494872c200fa1ace2d3c9a9c45a49ed2b39031a339017883d20a51b1f7b9810ea6c1cce50bd8a7e02848c5198d8c8bd8702fc8ce19b8e3afc230dc715aca",
+          "range": "patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "fsevents@patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "148a72487436c0d8cca625dedd54ebb2e3f2e005827e99790ea15c2d2b72cb691c1183c53bede2b6375348d6a2be8110dac51f47c9fe863db8be47828a9a4433",
+          "scope": null,
+          "name": "fsevents",
+          "descriptorHash": "6b67494872c200fa1ace2d3c9a9c45a49ed2b39031a339017883d20a51b1f7b9810ea6c1cce50bd8a7e02848c5198d8c8bd8702fc8ce19b8e3afc230dc715aca",
+          "range": "patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@https://example.com/a.tgz#abc::hash=1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "fd09a5b2118245c507bbe62b00609701286e39db7507ad63abdfa93298cb9ef99075726097729bbc975cfc48f2096cf05247140a0747dd2e4e46336280880b04",
+          "range": "https://example.com/a.tgz#abc::hash=1"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@https://example.com/a.tgz#abc::hash=1",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "fd09a5b2118245c507bbe62b00609701286e39db7507ad63abdfa93298cb9ef99075726097729bbc975cfc48f2096cf05247140a0747dd2e4e46336280880b04",
+          "range": "https://example.com/a.tgz#abc::hash=1"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@git@github.com:a/c.git#commit=abc"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "5aa4208ea9e4904bece72969d01c84e16f48c850952376b69179870e64ffad4c5fb57b51e0cab620ea74dbe7e01b20c94c691fe03e285816f8f3994abcdcd8bb",
+          "range": "git@github.com:a/c.git#commit=abc"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@git@github.com:a/c.git#commit=abc",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "5aa4208ea9e4904bece72969d01c84e16f48c850952376b69179870e64ffad4c5fb57b51e0cab620ea74dbe7e01b20c94c691fe03e285816f8f3994abcdcd8bb",
+          "range": "git@github.com:a/c.git#commit=abc"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@x#a#b"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "216681b0e10dc74587596a598c0f17a787bbdc0406bb767426470b5a1bf0276ed2018ed2878de963c5bb4fe7de1dd5d7f2c6f6fdde3a3a3f1c98e9726ee46bf4",
+          "range": "x#a#b"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@x#a#b",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "216681b0e10dc74587596a598c0f17a787bbdc0406bb767426470b5a1bf0276ed2018ed2878de963c5bb4fe7de1dd5d7f2c6f6fdde3a3a3f1c98e9726ee46bf4",
+          "range": "x#a#b"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@x::a=1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "59c787e0ad4da84f75f141d71a2fda0eb57413d61a21e2d4309873a43951bc8feb98b830d7e66c4def4855a07633e440cf2336e17f99c08c4f176d74a30ffdf4",
+          "range": "x::a=1"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@x::a=1",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "59c787e0ad4da84f75f141d71a2fda0eb57413d61a21e2d4309873a43951bc8feb98b830d7e66c4def4855a07633e440cf2336e17f99c08c4f176d74a30ffdf4",
+          "range": "x::a=1"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@x#"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "5aa9a268b21bd0c52d51c3a580cb7c4bcb1e4aaeb9e869fb73478d969fb56f3bc283424fe07326352dcb07295203adc2c94726fac07dabcecd19efb3bab753b7",
+          "range": "x#"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@x#",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "5aa9a268b21bd0c52d51c3a580cb7c4bcb1e4aaeb9e869fb73478d969fb56f3bc283424fe07326352dcb07295203adc2c94726fac07dabcecd19efb3bab753b7",
+          "range": "x#"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@%E0%A4%A"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "822f116ef0deedf804cc9db8e22e8f0ec7fbdd6260a6cea5fc9921eac286c30d58352a733868ab86874c42b1cd47a65a525b6975fe8eb7539c8856e7014c763b",
+          "range": "%E0%A4%A"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@%E0%A4%A",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "d49a4e331cdc2cbde9fc05052a054d272709fb03b868ebbe817a2171120e61274fa820b5e8035c321e51e77d8c2596c6b1a11792c5a8c1a84e4620d0ec76f54b",
+          "scope": null,
+          "name": "pkg",
+          "descriptorHash": "822f116ef0deedf804cc9db8e22e8f0ec7fbdd6260a6cea5fc9921eac286c30d58352a733868ab86874c42b1cd47a65a525b6975fe8eb7539c8856e7014c763b",
+          "range": "%E0%A4%A"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a\nb"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a\nb)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a\nb",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a\nb)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a\rb"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a\rb)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a\rb",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a\rb)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a b"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a b)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a b",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a b)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a b"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a b)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg@npm:a b",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg@npm:a b)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg\n"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "e26a333eae1491afda24e29471766486538790c62eeb0797e2b19ffa6e8c6a7bd98ecceec577532823e81812cd3346a0a158e39d1b1538864905c1ac78e1d440",
+          "scope": null,
+          "name": "pkg\n",
+          "descriptorHash": "bb9ce859474f8c6e72e37ba6c1f8ac7059602ee8cdd0628c0917ea98ccacb1b7be2fae861e6f092676d1d6b199b1a24e65f77ea1a3b9c276d782c6e72c8f15a0",
+          "range": "unknown"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "pkg\n",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (pkg\n)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg@npm:a\n"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/pkg@npm:a\n)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg@npm:a\n",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/pkg@npm:a\n)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg@npm:a\r"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/pkg@npm:a\r)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "@scope/pkg@npm:a\r",
+        true
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid descriptor (@scope/pkg@npm:a\r)"
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "naïve@npm:^1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "5f79bcf25b6f274ec2af8d346cf5d64a7088b2a0a10b6728dcafeb1100f18d740fb3335666751b7d0714bfddb82b0738302a1ae6ee772d7526001095666c74b7",
+          "scope": null,
+          "name": "naïve",
+          "descriptorHash": "98a9db50db65ac238727a144f2663344573e59a0583e8870e5397257f6d1b33b31151aaa2602c1db1c2651a6b5c920aa6a9d4121f509772cfff77e648e15cbca",
+          "range": "npm:^1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseDescriptor",
+      "args": [
+        "naïve@npm:^1.0.0",
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "identHash": "5f79bcf25b6f274ec2af8d346cf5d64a7088b2a0a10b6728dcafeb1100f18d740fb3335666751b7d0714bfddb82b0738302a1ae6ee772d7526001095666c74b7",
+          "scope": null,
+          "name": "naïve",
+          "descriptorHash": "98a9db50db65ac238727a144f2663344573e59a0583e8870e5397257f6d1b33b31151aaa2602c1db1c2651a6b5c920aa6a9d4121f509772cfff77e648e15cbca",
+          "range": "npm:^1.0.0"
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "^1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:^1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:real@^2.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "real@^2.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "workspace:packages/a"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "workspace:",
+          "source": null,
+          "selector": "packages/a",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "patch:fsevents@npm%3A2.3.3#optional!builtin<compat/fsevents>::version=2.3.3&hash=df0bf1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "patch:",
+          "source": "fsevents@npm:2.3.3",
+          "selector": "optional!builtin<compat/fsevents>",
+          "params": {
+            "version": "2.3.3",
+            "hash": "df0bf1"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "https://example.com/a.tgz#abc::hash=1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "https:",
+          "source": "//example.com/a.tgz",
+          "selector": "abc",
+          "params": {
+            "hash": "1"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "git@github.com:a/c.git#commit=abc"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "git@github.com:",
+          "source": "a/c.git",
+          "selector": "commit=abc",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:%5E1.0.0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:a::b::c"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "a",
+          "params": {
+            "b::c": ""
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "x#a#b"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": "x",
+          "selector": "a#b",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        ""
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": null,
+          "selector": "",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "unknown"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": null,
+          "selector": "unknown",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        ":"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": ":",
+          "source": null,
+          "selector": "",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "::"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": ":",
+          "source": null,
+          "selector": ":",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        ":::"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": ":",
+          "source": null,
+          "selector": "",
+          "params": {}
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "x#"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": "x",
+          "selector": "",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "x::"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "x:",
+          "source": null,
+          "selector": ":",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "x#y::a=1&a=2&x="
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": "x",
+          "selector": "y",
+          "params": {
+            "a": [
+              "1",
+              "2"
+            ],
+            "x": ""
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "%"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "URIError",
+        "message": "URI malformed"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "%E0%A4%A"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "URIError",
+        "message": "URI malformed"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "abc#%ZZ"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "URIError",
+        "message": "URI malformed"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "%ZZ#fine"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "URIError",
+        "message": "URI malformed"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:a\nb"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "a\nb",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:a#b\nc"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid range (npm:a#b\nc)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:a::b\nc"
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid range (npm:a::b\nc)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "x#a=1&b=2::x=1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": "x",
+          "selector": "a=1&b=2",
+          "params": {
+            "x": "1"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:one%23two::p=x%2Fy"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "one#two",
+          "params": {
+            "p": "x/y"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "^1.0.0",
+        {
+          "requireProtocol": true
+        }
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Missing protocol (null)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "^1.0.0",
+        {
+          "requireProtocol": "npm:"
+        }
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid protocol (null)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "^1.0.0",
+        {
+          "requireSource": true
+        }
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Missing source (^1.0.0)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "^1.0.0",
+        {
+          "parseSelector": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": null,
+          "selector": {
+            "^1.0.0": ""
+          },
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "^1.0.0",
+        {
+          "requireBindings": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": null,
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:^1.0.0",
+        {
+          "requireProtocol": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:^1.0.0",
+        {
+          "requireProtocol": "npm:"
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:^1.0.0",
+        {
+          "requireSource": true
+        }
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Missing source (npm:^1.0.0)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:^1.0.0",
+        {
+          "parseSelector": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": {
+            "^1.0.0": ""
+          },
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "npm:^1.0.0",
+        {
+          "requireBindings": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "npm:",
+          "source": null,
+          "selector": "^1.0.0",
+          "params": null
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "git:source#selector::key=value",
+        {
+          "requireProtocol": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "git:",
+          "source": "source",
+          "selector": "selector",
+          "params": {
+            "key": "value"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "git:source#selector::key=value",
+        {
+          "requireProtocol": "npm:"
+        }
+      ],
+      "expected": {
+        "kind": "throw",
+        "name": "Error",
+        "message": "Invalid protocol (git:)"
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "git:source#selector::key=value",
+        {
+          "requireSource": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "git:",
+          "source": "source",
+          "selector": "selector",
+          "params": {
+            "key": "value"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "git:source#selector::key=value",
+        {
+          "parseSelector": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "git:",
+          "source": "source",
+          "selector": {
+            "selector": ""
+          },
+          "params": {
+            "key": "value"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "git:source#selector::key=value",
+        {
+          "requireBindings": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "git:",
+          "source": "source",
+          "selector": "selector",
+          "params": {
+            "key": "value"
+          }
+        }
+      }
+    },
+    {
+      "api": "structUtils.parseRange",
+      "args": [
+        "proto:source#x=1&x=2&__proto__=safe::a=1",
+        {
+          "parseSelector": true
+        }
+      ],
+      "expected": {
+        "kind": "return",
+        "value": {
+          "protocol": "proto:",
+          "source": "source",
+          "selector": {
+            "x": [
+              "1",
+              "2"
+            ],
+            "__proto__": "safe"
+          },
+          "params": {
+            "a": "1"
+          }
+        }
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "true"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": true
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "1"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": true
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        1
+      ],
+      "expected": {
+        "kind": "return",
+        "value": true
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        true
+      ],
+      "expected": {
+        "kind": "return",
+        "value": true
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "false"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": false
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "0"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": false
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        0
+      ],
+      "expected": {
+        "kind": "return",
+        "value": false
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        false
+      ],
+      "expected": {
+        "kind": "return",
+        "value": false
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "TRUE"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "FALSE"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "yes"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        "no"
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        ""
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        2
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        null
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        {}
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [
+        []
+      ],
+      "expected": {
+        "kind": "return",
+        "value": null
+      }
+    },
+    {
+      "api": "miscUtils.tryParseOptionalBoolean",
+      "args": [],
+      "expected": {
+        "kind": "undefined"
+      }
+    }
+  ]
+}

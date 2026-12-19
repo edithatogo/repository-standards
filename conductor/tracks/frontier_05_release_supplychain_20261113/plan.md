@@ -10,7 +10,15 @@
 ## Implementation loop and review
 For every numbered increment: define fixtures and negative controls, demonstrate failing tests, implement the minimum coherent change, run focused and full policy checks, perform independent automated security/behavioral review, fix findings, then verify hosted canary and exact-commit evidence. Update track status only after evidence; archive only after documented acceptance. Use scoped PRs, never force-push or bypass required checks.
 
-## Owned paths (initial candidates; reconcile before edits)
+## Owned paths (reconciled implementation)
+- `schemas/release-supply-chain-v1.schema.json`
+- `scripts/release_supply_chain.py`
+- `tests/test_release_supply_chain.py`
+- `tests/fixtures/release-supply-chain-v1.json`
+- `docs/release-supply-chain-standard.md`
+- `conductor/tracks/frontier_05_release_supplychain_20261113/`
+
+Workflow-wiring increment (reconciled):
 - `.github/workflows/supply-chain-evidence.yml`
 - `managed-files/templates/slsa-verification.yml`
 - `docs/assurance-scorecards.md`
@@ -18,5 +26,25 @@ For every numbered increment: define fixtures and negative controls, demonstrate
 ## Release gate
 Canary verifier rejects mismatched provenance/artifacts; publication stays separate from validation; evidence bound to exact source and output digest; no unsupported SLSA-level claims.
 
+## Acceptance checkpoint — 2026-12-16 (local contract, verifier, and workflow-wiring increments)
+
+- [x] Define versioned v1 publication and release supply-chain contract (`schemas/release-supply-chain-v1.schema.json`) covering source SHA, immutable toolchain, CycloneDX/SPDX/Syft SBOM, Grype audit, provenance envelope, reproducibility accounting, publication separation, pinned action monitoring, and rollback instructions across all six archetypes (`python_wheel`, `rust_crate`, `node_package`, `container_image`, `data_release`, `documentation`).
+- [x] Implement offline evidence assembler and fail-closed contract verifier (`scripts/release_supply_chain.py`) reusing `grype_scan.py`, `released_sbom.py`, `attested_evidence.py`, `verify_receipt.py`, and `action_dependency_update.py`.
+- [x] Add TDD fixture and adversarial negative-control suite (`tests/test_release_supply_chain.py`, `tests/fixtures/release-supply-chain-v1.json`) proving rejection of artifact substitution, wrong source URI/digest, mismatched builder ID, unsigned/tampered provenance, expired/revoked signing trust, unsupported offline SLSA-level claims, undocumented build nondeterminism, untrusted PR publication, missing explicit release/DOI authorization, mutable toolchain refs, and spoofed audit outcomes.
+- [x] Document central contract, reuse boundaries, and deferred workflow wiring (`docs/release-supply-chain-standard.md`).
+- [x] Wire `scripts/release_supply_chain.py` into `.github/workflows/supply-chain-evidence.yml` and reconcile `managed-files/templates/slsa-verification.yml` under workflow-owning review (with `docs/assurance-scorecards.md` and executable workflow/template negative-control tests in `tests/test_release_supply_chain.py`).
+- [ ] Run full hosted policy suite and independent code/security review on the exact receiving commit.
+- [ ] Execute live canary release tag/build and hosted Sigstore/OIDC attestation verification (`gh attestation verify` / `slsa-verifier`) against actual release artifacts.
+- [ ] Execute hosted Grype release-SBOM rescan (`grype-release-rescan.yml`) on a published immutable release SBOM asset.
+- [ ] Verify downstream consumer canary consumption, record full acceptance evidence, and archive track only after all preceding gates pass.
+
+## 18 December — action pin coverage (increment 5)
+
+Extend the existing workflow checks to composite action steps and route
+manifest edits through preflight (`tests/test_workflow_pin_coherence.py`,
+`scripts/agent_preflight.py` and `tests/test_agent_preflight.py`). Include
+mutable references, linked manifests and directory links as negative controls. [Lockfile adoption](../../../docs/release-supply-chain-standard.md#workflow-and-composite-action-pins)
+remains a separate experiment, not a change in updater or release authority.
+
 ## Blockers and recovery
-API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
+API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment or SLSA certification when only local contract checks pass.

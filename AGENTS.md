@@ -4,6 +4,28 @@
 
 This repository is maintained by one developer. Automated review, tests, and security gates replace mandatory human approvals. Do not add CODEOWNERS approval requirements, team assignments, or a second-maintainer dependency.
 
+## Work-package delivery
+
+Use a coherent, independently receivable work package as the delivery unit.
+Tasks, findings, execution attempts and receipts do not each require a PR.
+Inspect current main, open candidates and path ownership; extend a compatible
+candidate and repair findings on its branch. Split only for a distinct
+acceptance, access, ownership or rollback boundary. A producer that must first
+be received by a consumer retains that integration boundary.
+
+Assign one integrator and one writer per overlapping path. Contributors return
+bounded changes and actual verification evidence to that integrator; reviewers
+are read-only. Preserve the receiving repository's existing Conductor, scientific
+and protection rules. Keep one mutable readiness record and generate derived
+views. Historical decisions belong in linked history, not repeated default
+context. See the [central work-package contract](docs/work-package-standard.md).
+
+Context resolution and evidence reconciliation are deterministic inspections.
+They grant no writer, merge, release or scientific authority. Missing/stale
+provider observations stay unknown. Measure observed context size, PRs and CI
+effort per accepted capability; do not infer sustained savings from a smaller
+packet or a successful source check.
+
 ## Required evidence
 
 Before proposing a merge, run the documented one-command validation target, preserve deterministic failure artefacts, and identify any release, data, credential, or human-review gate that remains open.
@@ -20,26 +42,43 @@ Never commit credentials or sensitive data. Keep generated files reproducible. P
 - `managed-files/` describes delivery ownership; consumer-specific content is preserved.
 - `conductor/` records scope, acceptance evidence, open gates and concurrent work.
 - Shared community defaults belong to `edithatogo/.github`; runtime and build
-  guidance belongs to each `template-solo-*` starter.
+  guidance belongs to the seven maintained starter profiles under `templates/`.
 
 Read the relevant track before editing owned paths. Use one writer for each path,
 reconcile the actual current base, and never overwrite another active branch's
 changes. Keep private inputs and reports out of public artifacts.
 
+For local AI PR review use the [proposed lane contract](docs/local-ai-pr-review-standard.md).
+It is shadow-only: no cloud inference, model self-approval, admission shortcut,
+new writer or autonomous merge authority is granted. Existing gates prevail.
+
 ## Development and validation
 
-Install the hash-verified policy tooling using the Python 3.15.2 commands in
+Install the hash-verified policy tooling using the Python 3.15.3 commands in
 [README.md](README.md#installation-and-development). From the repository root run:
 
 ```sh
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 ```
 
-For evidence schema changes also run:
+Full discovery includes schema acceptance. To run just that module:
 
 ```sh
-PYTHONPATH=scripts:tests .venv/bin/python tests/evidence_schema_acceptance.py -v
+PYTHONPATH=scripts:tests .venv/bin/python tests/test_evidence_schema_acceptance.py -v
 ```
+
+For a fast deterministic pre-push preflight across changed paths (isolated
+stdlib test execution, `PRODUCER_PINS` blob integrity, workflow action SHA
+hygiene, Conductor coherence, `compileall`, and `git diff --check`) run:
+
+```sh
+python3 scripts/agent_preflight.py --changed-only
+```
+
+Use `--full` for a full baseline preflight and `--json <path>` to emit a
+structured receipt. Tool-specific instruction files under
+`.github/copilot-instructions.md`, `.github/instructions/`, and
+`.github/agents/` are thin pointers that defer to this file.
 
 Record failures, capability skips, runtime, source commit and hosted check URLs.
 After source reconstruction or a changed head, rerun the applicable qualification;
@@ -58,3 +97,20 @@ symlinks outside the declared root, overwrite source with reports, or treat
 unknown settings as success. Retain the Renovate provider and zero mandatory
 human approvals. Keep F01 live acceptance, F03 apply mode and unrelated
 offline-security drafts gated until their own evidence is complete.
+
+## Agentic development and Conductor
+
+Use [the agentic workflow](docs/agentic-development.md) and the pinned official
+Conductor protocols under `.repo-tools/conductor`. Existing user authorization
+continues to apply. Read `conductor/index.md`, select the owning track and keep
+its plan reconciled. `python3.15 scripts/conductor_runtime.py check --track ID`
+validates the installation and selected context; `prompt implement` exposes
+the upstream protocol to agents without Gemini CLI. Readiness checks do not
+replace actual receiving CI or grant operational authority.
+
+For bounded phase/track execution use the [Conductor cycle](docs/conductor-cycle.md).
+One invocation handles one selected unit; related units share the existing work
+package. Use fresh read-only reviews and repair on the same candidate branch.
+Preserve private durable attempt state and all consumer receiving requirements.
+The controller records candidate readiness; it does not complete external gates,
+publish a branch, close an issue or activate the shadow PR-review lane.

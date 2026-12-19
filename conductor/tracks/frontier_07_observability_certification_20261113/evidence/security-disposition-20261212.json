@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "record_id": "central-security-disposition-20261212",
+  "observed_date": "2026-12-12",
+  "timezone": "Australia/Brisbane",
+  "repository": "edithatogo/repository-standards",
+  "observer": "root",
+  "method": "Authenticated GitHub UI readback because the connector does not expose code-scanning alert endpoints.",
+  "code_scanning": {
+    "url": "https://github.com/edithatogo/repository-standards/security/code-scanning",
+    "query": "is:open branch:main",
+    "open": 1,
+    "closed": 45,
+    "remaining": [
+      {
+        "number": 9,
+        "rule": "CII-Best-Practices",
+        "severity": "Low",
+        "tool": "Scorecard",
+        "state": "open"
+      }
+    ]
+  },
+  "review_exception": {
+    "number": 7,
+    "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/7",
+    "state": "dismissed",
+    "reason": "wont_fix",
+    "action_by_this_work_package": true,
+    "basis": "Existing single-maintainer exception in issue54 and AGENTS.md; zero mandatory human approvals.",
+    "actual_approved_changesets": 0,
+    "actual_sampled_changesets": 24,
+    "required_policy_and_codeql_preserved": true,
+    "detector_filter_or_source_changed": false,
+    "comment": "Accepted single-maintainer exception under #54 and AGENTS.md. Independent human approval remains absent. Required policy-gate and CodeQL actions/python checks stay enforced. Scorecard reporting and branch protections are unchanged."
+  },
+  "prior_workflow_mitigation": {
+    "number": 58,
+    "url": "https://github.com/edithatogo/repository-standards/security/code-scanning/58",
+    "rule": "zizmor/dangerous-triggers",
+    "state": "dismissed",
+    "reason": "mitigated",
+    "disposition_date": "2026-11-29",
+    "source_revision_visible": "541e250acadb8040440402437caab172b555a979",
+    "path": ".github/workflows/inventory-snapshot-canary.yml",
+    "raw_sarif_finding_still_present": true,
+    "action_by_this_work_package": false,
+    "comment": "Reviewed at 041a506/c370328; PR #233 records evidence. Read-only token; trusted main verifier; no secrets/OIDC or producer-code execution. Repository, workflow, source, digest and signature checks bind the completed run/attempt. Reopen if these boundaries change."
+  },
+  "private_reporting": {
+    "url": "https://github.com/edithatogo/repository-standards/security",
+    "observed_label": "Private vulnerability reporting • Enabled",
+    "private_report_contents_inspected": false
+  },
+  "owner_attestations": {
+    "source": "Owner replies in this task on 12 December 2026",
+    "secure_design_and_common_vulnerability_knowledge_confirmed": true,
+    "private_vulnerability_reports": {
+      "interval_start": "2026-06-12",
+      "interval_end": "2026-12-12",
+      "count": 0
+    },
+    "public_report_response_history_inferred": false
+  },
+  "limits": [
+    "A green scanner job does not mean zero raw findings.",
+    "UI alert disposition is distinct from raw SARIF output.",
+    "The Code Review exception records absent independent human approval; it does not create such approval.",
+    "No badge, external enrollment, complete security coverage or private report response time is claimed."
+  ],
+  "advisory_summary": {
+    "url": "https://github.com/edithatogo/repository-standards/security/advisories",
+    "observed_date": "2026-12-12",
+    "triage": 0,
+    "draft": 0,
+    "published": 0,
+    "closed": 0,
+    "provider_message": "There aren't any published security advisories",
+    "individual_private_advisories_opened": false
+  }
+}

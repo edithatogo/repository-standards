@@ -1,0 +1,22 @@
+{
+  "npm_version": "12.2.3",
+  "node_version": "26.15.0",
+  "lock_generated_by": "bundled npm11.21.3",
+  "validation": [
+    "npm12.2.3 ci --ignore-scripts --no-audit --no-fund passed",
+    "installed node_modules/.bin/npm --version returned12.2.3",
+    "root npm archive integrity equals official registry metadata"
+  ],
+  "files": [
+    {
+      "path": "tooling/npm-cli/package.json",
+      "sha256": "8fe6042933286509c174cac8529cc3d8033bc11fc014bf3d474abc3b033dad78",
+      "bytes": 258
+    },
+    {
+      "path": "tooling/npm-cli/package-lock.json",
+      "sha256": "55537279a61d526ce861ab9c43dab9ca734e9d6b8d6398b9710fe48a9d21cc40",
+      "bytes": 48745
+    }
+  ]
+}

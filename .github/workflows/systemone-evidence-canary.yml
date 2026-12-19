@@ -1,0 +1,96 @@
+name: System One synthetic evidence provenance canary
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/systemone-evidence-canary.yml'
+      - 'scripts/systemone_evidence_canary.py'
+      - 'scripts/systemone_trial_evidence.py'
+      - 'scripts/systemone_hosted_probe.py'
+      - 'scripts/systemone_probe_campaign.py'
+      - 'scripts/decision_systemone.py'
+      - 'scripts/attested_evidence.py'
+      - 'scripts/bounded_process.py'
+      - 'tests/test_systemone_evidence_canary.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: systemone-evidence-canary
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      bundle-digest: ${{ steps.bundle.outputs.bundle-digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Produce fixed synthetic evidence digest
+        id: bundle
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          digest="$(python -B scripts/systemone_evidence_canary.py produce)"
+          [[ "$digest" =~ ^[0-9a-f]{64}$ ]]
+          printf 'bundle-digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+
+  attest:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-digest: sha256:${{ needs.prepare.outputs.bundle-digest }}
+          subject-name: systemone-evidence-canary-${{ github.run_id }}-${{ github.run_attempt }}.json
+          create-storage-record: false
+
+  verify:
+    if: github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    needs: [prepare, attest]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Verify exact synthetic bundle and run binding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_BUNDLE_SHA256: ${{ needs.prepare.outputs.bundle-digest }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -B scripts/systemone_evidence_canary.py verify > "$RUNNER_TEMP/systemone-evidence-canary.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: systemone-evidence-canary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/systemone-evidence-canary.json
+          retention-days: 30
+          if-no-files-found: error

@@ -1,4 +1,200 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>edithatogo/renovate-config"]
+  "extends": [
+    "github>edithatogo/renovate-config"
+  ],
+  "pip-compile": {
+    "managerFilePatterns": ["/^tooling/agent-skills-apm/requirements\\.txt$/"]
+  },
+  "pip_requirements": {
+    "ignorePaths": [
+      "**/node_modules/**",
+      "**/bower_components/**",
+      "**/vendor/**",
+      "**/examples/**",
+      "**/__tests__/**",
+      "**/test/**",
+      "**/tests/**",
+      "**/__fixtures__/**",
+      "**/.mise/locks/**",
+      "**/.config/mise/locks/**",
+      "tooling/agent-skills-apm/requirements.txt"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^tooling/conductor-lock\\.json$/"],
+      "matchStrings": ["\"release\"\\s*:\\s*\"conductor-v(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "gemini-cli-extensions/conductor",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^conductor-v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^tooling/npm-cli/upstream-release\\.json$/"],
+      "matchStrings": ["\"npm\"\\s*:\\s*\"(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "npm",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^templates/typst/\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["https://github\\.com/typst/typst/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/"],
+      "depNameTemplate": "typst/typst",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^templates/typst/\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["https://github\\.com/typstyle-rs/typstyle/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/"],
+      "depNameTemplate": "typstyle-rs/typstyle",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^templates/latex/\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["docker_image:\\s*(?<depName>ghcr\\.io/xu-cheng/texlive-debian)@(?<currentDigest>sha256:[0-9a-f]{64})"],
+      "datasourceTemplate": "docker",
+      "currentValueTemplate": "latest"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group GitHub Actions updates into one atomic PR to preserve cross-workflow SHA pin coherence",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "Keep Conductor gitlink updates with the qualified release lock and runtime checks",
+      "matchManagers": ["git-submodules"],
+      "matchDepNames": [".repo-tools/conductor"],
+      "enabled": false,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Propose published Conductor releases for coherent lock and gitlink preparation",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["gemini-cli-extensions/conductor"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["On this PR branch run `python scripts/conductor_runtime.py prepare-update`, review the upstream diff, then run the Conductor and policy checks. Commit the updated lock and gitlink together."]
+    },
+    {
+      "description": "Track upstream npm releases while the qualified CLI uses local dependency repairs",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["npm"],
+      "matchFileNames": ["tooling/npm-cli/upstream-release.json"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["This file selects the desired upstream release. Rebuild and independently qualify tooling/npm-cli's distributions, native lock, provenance and original-identity advisory coverage together. Retire the tar compatibility backport when the supported npm dependency graph no longer needs it; a version-only change must not pass qualification."]
+    },
+    {
+      "description": "Keep npm distribution and reconstruction changes behind coherent artifact qualification",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["tooling/npm-cli/package.json", "tooling/npm-cli/build-tools/package.json"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Qualify the changed runtime or build graph with the local distribution's source, archive hashes, native locks and advisory evidence. Run the reproducible rebuild and ordinary npm checks before receiving this change."]
+    },
+    {
+      "description": "Qualify Renovate releases against the reviewed parser and literal-mover contracts",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["tooling/renovate-validation/package.json"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Run the native Renovate manager, parser and mover contract checks and review changed caller bytes. Retire local replacements when the supported upstream dependency graph no longer needs them."]
+    },
+    {
+      "description": "Keep the native agent skill pilot pinned and qualified with its APM CLI",
+      "matchManagers": ["apm"],
+      "matchFileNames": ["tooling/agent-skills-apm/apm.yml"],
+      "pinDigests": true,
+      "constraints": {"apm": "0.42.0"},
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Qualify pilot CLI changes with its hashed requirements and frozen-install checks",
+      "matchManagers": ["pip-compile"],
+      "matchPackageNames": ["apm-cli"],
+      "matchFileNames": ["tooling/agent-skills-apm/requirements.in"],
+      "groupName": "apm-cli",
+      "minimumGroupSize": 2,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Update the native APM tool constraint with the pilot CLI and generated Python lock",
+      "matchManagers": ["renovate-config"],
+      "matchDepNames": ["apm"],
+      "matchDepTypes": ["tool-constraint"],
+      "matchFileNames": ["renovate.json"],
+      "groupName": "apm-cli",
+      "minimumGroupSize": 2,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Keep reviewed Gitleaks build inputs behind coherent source and binary qualification",
+      "matchFileNames": [
+        "security/offline-ai/provision/gitleaks-reviewed/**"
+      ],
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Keep reviewed Promptfoo npm inputs behind coherent dependency and image qualification",
+      "matchFileNames": [
+        "security/offline-ai/provision/promptfoo/**"
+      ],
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Typst and LaTeX starter custom-manager updates behind coherent hash and catalog checks",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["templates/typst/**", "templates/latex/**"],
+      "groupName": "templates-typst-latex",
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Update `TYPST_SHA256` and `TYPSTYLE_SHA256` coherently in `templates/typst/.github/workflows/ci.yml` in the same PR when bumping Typst or Typstyle, and run `template-catalog.yml` before merging."]
+    },
+    {
+      "description": "Group Python and Data starter lockfile and tool updates",
+      "matchManagers": ["pep621", "pip_requirements"],
+      "matchFileNames": ["templates/python/**", "templates/data/**"],
+      "groupName": "templates-python-data",
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Node and Docs starter npm updates",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["templates/node/**", "templates/docs/**"],
+      "groupName": "templates-node-docs",
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Track upstream KaTeX compatibility for micromark-extension-math in the Docs starter",
+      "matchManagers": ["npm"],
+      "matchFileNames": ["templates/docs/package.json"],
+      "matchPackageNames": ["micromark-extension-math", "markdownlint-cli2", "katex"],
+      "automerge": false,
+      "platformAutomerge": false,
+      "prBodyNotes": ["Check whether `micromark-extension-math` upstream natively accepts `katex >= 0.18.2` so the PR #508 scoped KaTeX override in `templates/docs/package.json` can be retired cleanly."]
+    },
+    {
+      "description": "Group Rust starter Cargo updates",
+      "matchManagers": ["cargo"],
+      "matchFileNames": ["templates/rust/**"],
+      "groupName": "templates-rust",
+      "automerge": false,
+      "platformAutomerge": false
+    }
+  ]
 }

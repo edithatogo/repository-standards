@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from unittest import mock
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "security/offline-ai/provision"
 
@@ -41,6 +43,21 @@ class VendorPreparationTests(unittest.TestCase):
         for relative, expected in catalog["policy_inputs"].items():
             with self.subTest(relative=relative):
                 self.assertEqual(PREP.digest(ROOT / relative), expected)
+
+    def test_reviewed_npm_runtime_matches_both_qualification_paths(self):
+        review = PREP.read_json(HERE / "dependency-review.json")
+        expected = review["npm"]["node"]
+        # These jobs consume main's dependency-review.json. The independent
+        # Dapane image job receives a separately pinned producer and is tested
+        # against that producer's runtime in test_dapane_hosted_workflow.py.
+        for name, job_name in (("offline-image-qualification.yml", "image-controls"),
+                               ("reusable-ai-sec-pipeline.yml", "offline-security")):
+            with self.subTest(workflow=name):
+                workflow = yaml.safe_load((ROOT / ".github/workflows" / name).read_text(encoding="utf-8"))
+                versions = [step["with"]["node-version"]
+                            for step in workflow["jobs"][job_name].get("steps", ())
+                            if step.get("uses", "").startswith("actions/setup-node@")]
+                self.assertEqual(versions, [expected])
 
     def test_unqualified_python_patch_is_rejected_before_acquisition(self):
         for version in ((3, 15, 1), (3, 15, 3)):

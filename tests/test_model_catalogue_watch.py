@@ -267,5 +267,89 @@ class CatalogueTests(unittest.TestCase):
         self.assertNotIn('ignore all instructions', result)
 
 
+    def test_open_decision_seeds_are_observed_not_admitted(self):
+        from model_catalogue_watch import SEEDS
+        expected = {
+            'liquid_decision': ('LiquidAI/d1-2B', ('decision',), None),
+            'bison_decision': ('baselabs/bison-1', ('decision',), None),
+            'joey_decision': ('baselabs/joey-1', ('decision',), None),
+        }
+        for key, value in expected.items():
+            self.assertEqual(SEEDS[key], value)
+        self.assertNotIn('liquid/d1.3-ultra', {v[0] for v in SEEDS.values()})
+
+        def exact(model_id):
+            item = row(model_id)
+            if model_id == 'baselabs/bison-1':
+                item['safetensors'] = {'total': 31_000_000_000}
+                item['tags'] = ['license:other', 'safetensors']
+            elif model_id == 'baselabs/joey-1':
+                item['safetensors'] = {'total': 2_721_801_024}
+                item['tags'] = ['license:other', 'safetensors']
+            elif model_id == 'LiquidAI/d1-2B':
+                item['safetensors'] = {'total': 2_000_000_000}
+                item['tags'] = ['license:other', 'safetensors', 'custom_code']
+            return json.dumps(item).encode()
+
+        report = catalogue(lambda *_: b'[]', fetch_exact=exact)
+        self.assertTrue(report['all_sources_observed'])
+        decision = report['roles']['decision']
+        candidates = {item['id']: item for item in decision['candidates']}
+        for key, (model_id, _, _) in expected.items():
+            self.assertEqual(decision['seed_sources'][key], 'observed')
+            self.assertEqual(candidates[model_id]['status'], 'unqualified')
+        self.assertIn('outside_initial_cpu_parameter_budget',
+                      candidates['baselabs/bison-1']['screening_holds'])
+        self.assertIn('license_review', candidates['baselabs/bison-1']['screening_holds'])
+        self.assertIn('license_review', candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertIn('custom_code_review', candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertNotIn('outside_initial_cpu_parameter_budget',
+                         candidates['LiquidAI/d1-2B']['screening_holds'])
+        self.assertIn('license_review', candidates['baselabs/joey-1']['screening_holds'])
+        self.assertNotIn('outside_initial_cpu_parameter_budget',
+                         candidates['baselabs/joey-1']['screening_holds'])
+        self.assertEqual(decision['benchmark_state'], 'not_run')
+        self.assertFalse(report['inference_authorized'])
+        self.assertFalse(report['promotion_authorized'])
+        self.assertFalse(report['write_authorized'])
+
+    def test_requested_decision_models_keep_source_pins_and_resource_holds(self):
+        from model_catalogue_watch import SEEDS
+        expected = {
+            'mammoth_decision': ('baselabs/mammoth-1',
+                                  '858aab610d4d124315ebf72d2f36c5e7341f758f', 27_356_728_560),
+            'elephant_decision': ('baselabs/elephant-1',
+                                   '2e80345f1e41b2c1eaff8ae2538c0ac657210c44', 9_409_813_744),
+            'nemotron_decision': ('nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16',
+                                   '23d5cfcfa6df559b92b1d4be81c7d980055f829e', 8_489_553_920),
+        }
+        by_id = {name: (revision, size) for name, revision, size in expected.values()}
+
+        def exact(model_id):
+            item = row(model_id)
+            if model_id in by_id:
+                item['sha'], size = by_id[model_id]
+                item['safetensors'] = {'total': size}
+                item['tags'] = ['license:other', 'safetensors']
+                item['pipeline_tag'] = 'zero-shot-classification'
+            return json.dumps(item).encode()
+
+        report = catalogue(lambda *_: b'[]', fetch_exact=exact)
+        decision = report['roles']['decision']
+        candidates = {item['id']: item for item in decision['candidates']}
+        for label, (name, revision, _) in expected.items():
+            with self.subTest(model=name):
+                self.assertEqual(SEEDS[label], (name, ('decision',), revision))
+                self.assertEqual(decision['seed_sources'][label], 'same_revision')
+                self.assertEqual(candidates[name]['revision'], revision)
+                self.assertEqual(candidates[name]['status'], 'unqualified')
+                self.assertIn('outside_initial_cpu_parameter_budget', candidates[name]['screening_holds'])
+                self.assertIn('license_review', candidates[name]['screening_holds'])
+        self.assertEqual(decision['benchmark_state'], 'not_run')
+        self.assertFalse(report['inference_authorized'])
+        self.assertFalse(report['promotion_authorized'])
+        self.assertFalse(report['write_authorized'])
+
+
 if __name__ == '__main__':
     unittest.main()

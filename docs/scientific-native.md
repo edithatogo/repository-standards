@@ -29,7 +29,7 @@ Repository owners must declare affected test selectors and preserve full milesto
 
 For repositories declaring a native Polars boundary, distinguish production source, test oracles and legacy scripts. Enforce imports and conversion boundaries with regression checks and a pandas-absent installed-package replay. Do not claim the whole repository is pandas-free while development or script consumers remain. Preserve numerical predicates, error/presence semantics and immutable oracles during migration.
 
-Qualify optional test tools on each repository's declared supported interpreter. This repository's policy-tooling runtime is Python 3.15.2. Hypothesis requires meaningful invariants; mutation reports require exact targets and surviving/killed/error dispositions. Dead-code findings require review of public keyword and dynamic entry-point compatibility. Network denial and bounded timeouts belong to qualified local unit workloads; they must not silently interrupt native mutations. Parallelism and randomized order require fixture isolation and reproducible RNG contracts before adoption. Prefer one authoritative development dependency group, with separate optional consumer roles, rather than overlapping tool lists.
+Qualify optional test tools on each repository's declared supported interpreter. This repository's policy-tooling runtime is [Python 3.15.3](../README.md#installation-and-development). Hypothesis requires meaningful invariants; mutation reports require exact targets and surviving/killed/error dispositions. Dead-code findings require review of public keyword and dynamic entry-point compatibility. Network denial and bounded timeouts belong to qualified local unit workloads; they must not silently interrupt native mutations. Parallelism and randomized order require fixture isolation and reproducible RNG contracts before adoption. Prefer one authoritative development dependency group, with separate optional consumer roles, rather than overlapping tool lists.
 
 Distinguish an explicit performance requirement, a hang timeout and a property-generator timing heuristic. Retain correctness predicates and explicit hang bounds under coverage/mutation instrumentation. Preserve heuristic timing failures and their explanation; do not conceal them with retries or describe them as numerical defects. A small mutation target proves only the generated operators and exercised consumers recorded in its receipt.
 
@@ -44,3 +44,13 @@ Pin automation actions/hooks to reviewed immutable revisions and retain updater 
 ## Logging and security boundaries
 
 Library diagnostics use module logging; application entry points own root logging configuration. Do not log credentials or raw secret configuration/validation payloads. Authentication adapters must deny when no trusted credential verifier is supplied, revoke stale principals on failed switches and retain separate web/session integration qualification. Sensitive configuration needs authenticated encryption and explicit key custody/migration; a reversible encoding is not encryption. Preserve existing files and keys until migration is authorized and verified.
+
+## Research experiment evidence and dataset preservation
+
+For substantive research and method-qualification runs, apply the single
+[research experiment evidence standard](research-experiment-evidence-standard.md),
+coordinated in [#370](https://github.com/edithatogo/repository-standards/issues/370).
+Reuse local manifests and verification receipts; preserve eligible inputs and
+outputs with immutable Hugging Face dataset references and independently
+verified transfer receipts. Retain source rights, privacy, scientific and
+consumer acceptance gates. No automatic publication or replacement schema.

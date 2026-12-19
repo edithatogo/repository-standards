@@ -1,5 +1,132 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Public maintenance observation, 19 December 2026
+
+The F03 integrator owns this follow-up on `4eae5b37a250773a3bdb20fc351e54d5c8065598`.
+Keep the existing estate schedule and disabled delivery controls. No change
+to transaction qualification, the F01 audit credential or coverage evidence.
+
+- [x] Reconcile [#576](https://github.com/edithatogo/repository-standards/pull/576)
+  at `bd4f12063892058e4bc63659329c8db8a5d13fd8` against the
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50432345993)
+  and [estate](https://github.com/edithatogo/repository-standards/actions/runs/50432345698)
+  receiving push. Pin that producer for observation only.
+- [x] [Initial public preview](https://github.com/edithatogo/repository-standards/actions/runs/50433636563)
+  found 168 public repositories and zero inventory-eligible targets.
+  [Mixed render](https://github.com/edithatogo/repository-standards/actions/runs/50433923883)
+  failed with `parameter_mismatch`. Bind public IDs, explicit `thesis.typ`,
+  existing local workflows and Renovate blobs. No inferred build command.
+- [x] Read-only preflight with the candidate registry: 168 public, one
+  inventory-eligible, two observed, both held. At thesis revision
+  `aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3`, observed push attempt 1:
+  [template](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491974),
+  [Python](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491222)
+  and [privacy](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50177491229).
+  These eight local job checks are not pilot, release or scientific acceptance.
+  [Docs revision](https://github.com/edithatogo/scholarly-publishing-agents/commit/24da93cde9aba69d0a0f0354fbce689d8bb2f6d7)
+  needs governance, protection and duplicate updater review. Preserve both files.
+- [x] Reproduce the first review's local claim refusal for both IDs. Keep
+  preview rules outside the hosted target list. Pausing a commissioned
+  target still excludes local writers; existing ledger routing is unchanged.
+- [ ] Require independent review, protected PR and receiving inventory readback;
+  keep exact source, attempts and outcomes on the integrating PR.
+- [!] #24 and #192 remain open. No new discriminating evidence for the
+  transaction failure below. No replay, App installation, store provisioning,
+  consumer writes, agent execution or issue closure.
+
+## Modular maintenance on GitHub Actions, 18 December 2026
+
+One F03 integrator owns the central candidate, including the
+[Conductor adapter](../conductor_cycle_20261216/plan.md). This is the
+readiness record for the increment; keep the Rust binding intact. Base
+`49d8a47ce68ba703d32e8e31fb812985a84432d2` includes #572, #574 and #573.
+Use the renamed `tests/test_evidence_schema_acceptance.py` from #574.
+The separate F06 diagnosis candidate (#575) does not share these paths.
+
+- [x] Exercise read-only resolution, public inventory, inert previews, managed
+  upgrades and event receipts locally. The public inventory observed 168
+  repositories and no eligible targets. This is not receiving evidence.
+- [x] Verify fenced private recovery, App separation and F03 publication with
+  simulated providers. No consumer writes or changes to additive-only apply.
+- [!] CPU qualification held: `python scripts/maintenance_benchmark.py` ran
+  the deterministic comparator (1/4 repairs). No rights/runtime receipts;
+  Qwen Coder 1.5B not invoked or scored, including on the four refusal cases.
+- [x] Simulate portable candidate handoff, separate acceptance PR and
+  target-specific whole-issue verification (including ambiguous PATCH).
+  No hosted containment claim.
+- [x] Exercise disposable docs and mixed repositories: adoption, readback,
+  no-op, scoped pin change and rollback. Freeze a synthetic charged checkpoint
+  for independent restoration on the PR. No live pilot or recovery credit.
+- [x] Repair the first two read-only reviews on this candidate: verify local
+  workflows, central authority at mutation, package and issue ownership,
+  interrupted publication, waiting claims, post-intent CI/guard changes and
+  reviewed local Renovate configuration. These reviews were blocking.
+- [x] Repair the third blocking review: match the run's tested base SHA
+  and prove the integration push independently of any later green tip.
+  Regression fixtures reproduced both gaps before the fixes.
+- [x] Central source received via #576 (see receiving links above). Source
+  and main push qualification do not grant deployment authority.
+- [!] #24 and #192 open. [Canary 49895769486](https://github.com/edithatogo/repository-standards/actions/runs/49895769486)
+  main push attempt 1: downloaded and digest-checked artifacts 17045265572
+  (read-token denial passed) and 17046285119 (`repeat_apply_rejected=false`).
+  Keep the strict classifier. Hold private provisioning, scoped installations,
+  hosted operation and both pilots; no replay or consumer writes.
+
+## Cumulative maintenance profile, 18 December 2026
+
+- [x] Implement the owner's cumulative maintenance request in this F03 work
+  package. Assemble the existing controllers, actions and estate patterns in
+  one centrally tested Rust profile. Verify generated caller drift and report
+  each job separately. Keep writer, private runner and publication gates.
+- [~] Qualify the central producer, then the pinned Track 15 consumer.
+  Check the actual receiving jobs and record outstanding evidence separately.
+
+The [profile guide](../../../docs/cumulative-maintenance.md) maps source
+ownership, generation, trigger scopes, evidence and rollback. Local tests
+exercise exact managed bytes, trigger isolation, incomplete receipts, jobless
+retry refusal, ambiguous readback and public metadata limits. The initial
+consumer killed all three reviewed mutations. Hosted policy, receiving
+checks and the separate writer qualification remain independent gates.
+
+## Security and community automation — 16 December 2026
+
+The owner's instruction to proceed with the security/community recommendations
+using Ponytail is implemented in the
+[security and community work package](security-community-20261216.md). Its
+checklist is authoritative for this increment. Reuse native GitHub evidence,
+the existing transport, Conductor handoff and estate workflow; preserve the
+existing issue-worker and remote-writer qualification boundaries.
+
+## Issue lifecycle — 16 December 2026
+
+Implement the owner's requested [issue lifecycle](issue-lifecycle-20261216.md)
+under F03/#192: assessment, existing Conductor package selection, durable claims,
+bounded implement/review/repair, receiving verification and whole-issue closure.
+The linked IL01–IL04 checklist is authoritative for this increment. Preserve the
+existing scheduler, writer, private persistence and runtime admission boundaries.
+
+## Scoped updater observation — 13 December 2026
+
+[Scheduled run 49016360846](https://github.com/edithatogo/repository-standards/actions/runs/49016360846)
+stopped before discovery because `GH_PAT` was absent. With commissioning unset,
+limit the updater's schedule and explicitly selected home dry-runs to this
+repository using the read-only job token. Keep all other requests gated. Own
+`auto-update-prs.yml`, its offline workflow tests and the README instructions.
+Verify eligibility without writes, reject scope expansion and incomplete reads,
+and retain the pre-existing canary checks. Reverting this change restores the
+missing-credential stop. Neither this source change nor the separate
+[read-only audit](https://github.com/edithatogo/repository-standards/actions/runs/49069701201)
+qualifies the estate writer. Require distinct manual and scheduled receipts.
+
+## Current extension: live conflict reconciliation
+
+The newer user instruction authorises public-estate scheduled discovery and
+scoped per-repository detector rollout, beginning with active conflicts. The
+[2 December extension](live-conflict-reconciliation-20261202.md) defines the
+new implementation and evidence boundaries. Earlier synthetic-only notes below
+remain historical; remote PR publication, consumer verification and model
+admission still require their own observed qualification.
+
 ## Incremental deliverables
 1. Formalise an immutable plan schema: source tree SHA, destination head SHA, allowlisted paths, owners, materiality tier, expected diff, TTL and idempotency key.
 2. Implement preflight conflict detection, diff/collision tests, dry run as default, rate limits, bounded batches and per-repo locks.
@@ -148,3 +275,60 @@ one installation, separate isolated object stores, exact revisions, private
 per-target receipts and complete aggregate accounting. Native verification,
 remote App transactions and model admission retain their existing owners and
 requirements; this coordinator prepares local proposals only.
+
+### Pinned central installation
+
+The [installation increment](central-conflict-installation-20261202.md) packages
+the fixed local tool closure into a new private directory and verifies its
+manifest, runtime identities and isolated dispatch before executing the existing
+commands. The existing canary qualifies the installed form with its independent
+synthetic oracles. Installation is explicit and local; source identity grants no
+repository enrollment, authenticated provenance, model or remote-write authority.
+
+## 3 December 2026 — candidate assembly and declared checks
+
+The [current increment](candidate-verification-20261203.md), based on
+`abac676bf3e884229cf8ff421227af28bef98108`, keeps the existing proposal and
+installation paths. Reject nondefault conflict-marker widths; permit oversized
+regular files only when exact path/mode/object identity is unchanged across all
+three inputs and the result. Preserve changed-content and complete-inventory
+bounds.
+
+Assemble the complete candidate tree using a private native index, binding the
+exact candidate receipt bytes and recomputed source/native tree identities.
+Expose assembly alone through the CLI and installed launcher. The separate API
+accepts only an explicitly supplied trusted Python callable with exact named
+boolean checks; it does not load consumer commands or modules. The caller must
+provide process isolation and a deadline. Declared check identity remains
+documentary, and passing checks grants no full-suite, sandbox, remote or writer
+acceptance.
+
+The increment record contains 157 passing focused tests, the installed-form
+canary, independent automated review and the full suite's reproduced local
+environment limitations. Record exact-commit hosted/receiving evidence before
+source acceptance; those outcomes remain pending. Qualifying
+the consumer-suite supervisor and then #24's existing remote writer remains the
+next operational work; do not introduce a second coordinator, admit models or
+activate managed-remediation apply mode in this increment.
+
+## 4 December — free-router fallback extension (F06)
+
+See [F06 free hosted inference and runner-local fallback](../frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md), issue #192. Retain deterministic remediation first, independent candidate validation, reservations, protected writes and exact-head gates. The initial source increment is synthetic planning and public metadata discovery only; no live inference, App writer, new queue, consumer rollout or authorization change.
+
+## 4 December — issue reconciliation and observer wakeup reduction
+
+After #282 and #284, #19/#192 track the redundant Actions wakeups. The central
+caller and future generated consumers use `workflow_run: completed` instead of
+both requested and completed events, retaining immediate PR lifecycle/default
+branch push, schedule and manual triggers. The shared workflow regression guard
+rejects reintroducing both events. Existing consumers remain SHA-pinned; measure
+actual run reduction after reviewed adoption. No required check, permission,
+writer, inference or merge gate is removed. Hosted validation remains required.
+
+## 4 December — receiving-main and bounded native recovery
+
+[#285](https://github.com/edithatogo/repository-standards/pull/285) received at `fa5fe5ca69d4746cdd3d2d6577b07d4d7881f33b` after six successful workflows and independent reviews. See [native CI recovery and current receipts](native-ci-recovery-20261204.md). Implement the first real, opt-in A02 retry adapter using native Actions run attempts and one approved action, not a second scheduler. Existing F01/F02/F04/F06, remote transaction and App writer holds are unchanged. Progress toward verified issue/Conductor completion must use exact receiving evidence, not source merge alone.
+
+## 9 December — evidence-triggered documentation and GitHub/Hub alignment
+
+Owner-directed extension: [document alignment maintenance](../../../docs/document-alignment-maintenance.md). Reuse F01 observation, existing product-metadata audit and F03 reservations/writer. First read-only detector implements exact declared card release inventory discrepancy and typed hold/semantic residual. No new scheduler, model or writer. Add authenticated observation and bounded deterministic proposals first; qualify exact head/base/Hub revisions, independent adversarial and simulated peer review in F06/F04, receiving and F07 follow-up before enabling existing writer. All existing #24/#192/F01/F02 remote gates remain.

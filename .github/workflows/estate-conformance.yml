@@ -10,8 +10,15 @@ on:
       - "schemas/**"
       - "scripts/audit_estate_conformance.py"
       - "scripts/estate_evidence.py"
+      - "scripts/estate_registry_reconciliation.py"
+      - "scripts/estate_evidence_freshness.py"
+      - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
+      - "scripts/install_verified_local_package.py"
+      - "tests/test_install_verified_local_package.py"
       - "tests/*evidence*.py"
+      - "tests/test_estate_registry*.py"
+      - "tests/test_estate_audit_credential.py"
       - "tooling/estate-evidence-requirements.txt"
       - "tooling/community-bootstrap*.txt"
       - "scripts/audit_community_bootstrap.py"
@@ -21,9 +28,14 @@ on:
     paths:
       - ".github/workflows/estate-conformance.yml"
       - "scripts/estate_evidence.py"
+      - "scripts/estate_registry_reconciliation.py"
+      - "scripts/estate_evidence_freshness.py"
+      - "scripts/estate_audit_credential.py"
       - "scripts/publish_estate_evidence.py"
+      - "scripts/install_verified_local_package.py"
       - "schemas/estate-evidence*.json"
       - "tooling/estate-evidence-requirements.txt"
+      - "tooling/community-bootstrap*.txt"
   schedule:
     - cron: "17 18 * * *"
   workflow_dispatch:
@@ -41,7 +53,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -50,11 +62,30 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
+      - name: Prepare a private copied test interpreter
+        run: python -I -S -B scripts/prepare_ci_python.py --with-pip
       - name: Install hash-verified schema tooling
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
           PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Check out the pinned shared native decision contract
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/models_lang
+          ref: ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          path: .generated/native-decision-runtime
+          persist-credentials: false
+          submodules: false
+      - name: Install the shared stdlib contract for offline regressions
+        run: |
+          test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" = ae72bcc2c39e2ea91319af5b11e29d69547ec987
+          python -I -B scripts/install_verified_local_package.py \
+            --source .generated/native-decision-runtime \
+            --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \
+            --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \
+            --expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa
+          python -m pip check
       - name: Validate policy and adversarial evidence fixtures
         run: |
           python -m json.tool profiles/archetype-profiles.json >/dev/null
@@ -65,8 +96,18 @@ jobs:
           python -m json.tool schemas/estate-evidence.schema.json >/dev/null
           python -m json.tool schemas/estate-evidence-public.schema.json >/dev/null
           python -m compileall -q scripts tests
-          PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
-          PYTHONPATH=scripts:tests python tests/evidence_schema_acceptance.py -v
+      # On PRs the required, unfiltered policy-gate runs full discovery on the same merge ref.
+      - name: Qualify estate schemas independently on pull requests
+        if: github.event_name == 'pull_request'
+        run: PYTHONPATH=scripts:tests python tests/test_evidence_schema_acceptance.py -v
+      # A second fresh hosted runner restores only the checked-in synthetic vector.
+      # policy-gate independently regenerates it and tests every interrupted write.
+      - name: Restore a charged synthetic F03 checkpoint without dispatch
+        if: github.event_name == 'pull_request'
+        run: PYTHONPATH=scripts:tests python -B -c 'from test_maintenance_recovery import restore; restore()'
+      - name: Run the full suite before credentialed collection
+        if: github.event_name != 'pull_request'
+        run: PYTHONPATH=scripts python -m unittest discover -s tests -p 'test_*.py' -v
 
   reconcile-estate:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -79,7 +120,7 @@ jobs:
       attestations: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -88,16 +129,24 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Install hash-verified schema tooling
         run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
       - name: Collect and validate live evidence
         env:
           ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
+          ESTATE_AUDIT_AUTH_MODE: ${{ vars.ESTATE_AUDIT_AUTH_MODE }}
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_INSTALLATION_SELECTION: ${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}
+          ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
+          ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
         run: |
           umask 077
-          python -I scripts/estate_evidence.py \
+          python -I scripts/estate_audit_credential.py \
             --private-output "$RUNNER_TEMP/f01-private/estate-evidence.json" \
             --public-dir "$RUNNER_TEMP/f01-public" \
             --registry registry/repositories.json
@@ -130,7 +179,7 @@ jobs:
       issues: write
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -139,7 +188,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Install hash-verified schema tooling
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
@@ -152,6 +201,14 @@ jobs:
           gh run download "$RUN_ID" \
             --name "estate-evidence-$RUN_ID-$RUN_ATTEMPT" \
             --dir "$RUNNER_TEMP/f01-public"
+      - name: Report receipt freshness at publication time
+        run: |
+          receipt_status=0
+          python -I scripts/estate_evidence_freshness.py \
+            --report "$RUNNER_TEMP/f01-public/estate-evidence.json" \
+            --format markdown --output "$RUNNER_TEMP/f01-freshness.md" || receipt_status=$?
+          cat "$RUNNER_TEMP/f01-freshness.md" >> "$GITHUB_STEP_SUMMARY"
+          exit "$receipt_status"
       - name: Reconcile the existing aggregate issue section
         env:
           ISSUE_TOKEN: ${{ github.token }}
@@ -160,3 +217,46 @@ jobs:
           python -I scripts/publish_estate_evidence.py \
             --report "$RUNNER_TEMP/f01-public/estate-evidence.json" \
             --issue-number "$ISSUE_NUMBER"
+
+  maintenance-inventory:
+    if: github.event_name != 'pull_request' && github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Install hash-verified preview dependencies
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt -r tooling/community-bootstrap-build-requirements.txt
+          PYYAML_FORCE_LIBYAML=0 python -m pip install --disable-pip-version-check --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes -r tooling/community-bootstrap-requirements.txt
+      - name: Compare public workflow metadata with the canonical source inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -B scripts/maintenance_inventory.py > "$RUNNER_TEMP/maintenance-inventory.json"
+          jq -r '"Public maintenance inventory — \(.review_changes) reference changes, \(.unknown) unknown observations"' \
+            "$RUNNER_TEMP/maintenance-inventory.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Preview the public rotation without enrollment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/maintenance_adoption.py plan > "$RUNNER_TEMP/maintenance-preview.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - name: Observe configured public targets and their existing push checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B scripts/maintenance_adoption.py plan --target configured > "$RUNNER_TEMP/maintenance-configured.json" 2>> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-inventory-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/maintenance-inventory.json
+            ${{ runner.temp }}/maintenance-preview.json
+            ${{ runner.temp }}/maintenance-configured.json
+          retention-days: 30
+          if-no-files-found: error

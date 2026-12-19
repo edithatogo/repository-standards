@@ -1,0 +1,31 @@
+{
+  "node": "v26.15.0",
+  "sources": {
+    "tar": {
+      "url": "https://deb.debian.org/debian/pool/main/n/node-tar/node-tar_7.5.24+~4.0.1.orig.tar.gz",
+      "sha256": "7e8358ee1f8fdaeaec5d7d37e77d1bd0dc4dd3a4fa3dd7c42b0c0413f6c57197"
+    },
+    "npm": {
+      "url": "https://registry.npmjs.org/npm/-/npm-12.2.3.tgz",
+      "sha256": "fa0711dd513fa1386bbad3962a292cb813461cb57dedf07d6eb7efe76dffe897"
+    }
+  },
+  "tar_patches": [
+    "vendor/patches/security-parser-match-other-tar-programs.patch",
+    "vendor/patches/security-symlink-linkpath-containment.patch",
+    "vendor/patches/security-resource-limits.patch",
+    "vendor/patches/security-path-reservation-memory.patch",
+    "vendor/patches/security-decompression-ratio-backpressure.patch",
+    "vendor/patches/ordinary-end-backpressure.patch"
+  ],
+  "tar_overlay": {
+    "README.md": "vendor/tar-distribution-README.md",
+    "security-backport/provenance.json": "vendor/tar-distribution-provenance.json",
+    "security-backport/patches/security-parser-match-other-tar-programs.patch": "vendor/patches/security-parser-match-other-tar-programs.patch",
+    "security-backport/patches/security-path-reservation-memory.patch": "vendor/patches/security-path-reservation-memory.patch",
+    "security-backport/patches/security-decompression-ratio-backpressure.patch": "vendor/patches/security-decompression-ratio-backpressure.patch",
+    "security-backport/patches/security-resource-limits.patch": "vendor/patches/security-resource-limits.patch",
+    "security-backport/patches/ordinary-end-backpressure.patch": "vendor/patches/ordinary-end-backpressure.patch",
+    "security-backport/patches/security-symlink-linkpath-containment.patch": "vendor/patches/security-symlink-linkpath-containment.patch"
+  }
+}

@@ -41,7 +41,52 @@ class IntegrationModelHoldTests(unittest.TestCase):
             index for index, step in enumerate(policy_steps)
             if step.get('name') == 'Validate policy control plane'
         )
-        self.policy_setup = policy_steps[:validation_index]
+        setup = policy_steps[:validation_index]
+        # Only full/installed-tool qualification needs the private copied
+        # interpreter. This held job runs the three model test modules below.
+        # Exclude exactly that reviewed preparation, retaining exact equality
+        # for every shared action, dependency command and other step.
+        private_runtime = {
+            'name': 'Prepare a private copied test interpreter',
+            'run': 'python -I -S -B scripts/prepare_ci_python.py --with-pip',
+        }
+        # The full policy suite also tests the separate native bundle adapter.
+        # This held integration-model job has no native-contract dependency.
+        # Exclude only these exact reviewed source preparations, without adding
+        # downloads, dependencies or execution to the held job itself.
+        native_contract = [
+            {
+                'name': 'Check out the pinned shared native decision contract',
+                'uses': next(step['uses'] for step in setup
+                             if step.get('uses', '').startswith('actions/checkout@')),
+                'with': {
+                    'repository': 'edithatogo/models_lang',
+                    'ref': 'ae72bcc2c39e2ea91319af5b11e29d69547ec987',
+                    'path': '.generated/native-decision-runtime',
+                    'persist-credentials': False,
+                    'submodules': False,
+                },
+            },
+            {
+                'name': 'Install the shared stdlib contract for offline regressions',
+                'run': (
+                    'test "$(git -C .generated/native-decision-runtime rev-parse HEAD)" '
+                    '= ae72bcc2c39e2ea91319af5b11e29d69547ec987\n'
+                    'python -I -B scripts/install_verified_local_package.py \\\n'
+                    '  --source .generated/native-decision-runtime \\\n'
+                    '  --expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987 \\\n'
+                    '  --expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0 \\\n'
+                    '  --expected-package-sha256 '
+                    'eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa\n'
+                    'python -m pip check\n'
+                ),
+            },
+        ]
+        full_suite_only = [private_runtime, *native_contract]
+        for step in full_suite_only:
+            self.assertEqual(setup.count(step), 1)
+        self.native_contract = native_contract
+        self.policy_setup = [step for step in setup if step not in full_suite_only]
 
     def _assert_hold(self, workflow):
         benchmark = workflow['jobs']['cpu-benchmark']
@@ -87,6 +132,14 @@ class IntegrationModelHoldTests(unittest.TestCase):
         # The same literal false guard applies to every event. No event is
         # dispatched or emulated here; refreshing a PR cannot override it.
         self._assert_hold(self.workflow)
+
+    def test_native_contract_preparation_does_not_expand_held_job(self):
+        for step in self.native_contract:
+            with self.subTest(step=step['name']):
+                workflow = self._mutation()
+                workflow['jobs']['validation-only']['steps'].append(deepcopy(step))
+                with self.assertRaises(AssertionError):
+                    self._assert_hold(workflow)
 
     def test_missing_true_and_event_dependent_guards_are_rejected(self):
         for guard in (None, True, 0, '', '${{ true }}',

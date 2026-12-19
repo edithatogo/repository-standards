@@ -1,0 +1,13 @@
+{
+  "reproducible": true,
+  "artifacts": [
+    {
+      "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+      "sha256": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+    },
+    {
+      "archive": "vendor/npm-12.2.3-unbundled.tgz",
+      "sha256": "d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+    }
+  ]
+}

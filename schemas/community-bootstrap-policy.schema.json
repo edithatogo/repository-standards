@@ -27,6 +27,7 @@
           "contributing",
           "code_of_conduct",
           "security",
+          "accessibility",
           "support",
           "issue_templates",
           "issue_chooser",
@@ -52,6 +53,7 @@
           "contributing",
           "code_of_conduct",
           "security",
+          "accessibility",
           "support",
           "issue_templates",
           "issue_chooser",
@@ -110,7 +112,7 @@
         "properties": {
           "required": {
             "const": [
-              "readme", "contributing", "code_of_conduct", "security",
+              "readme", "contributing", "code_of_conduct", "security", "accessibility",
               "issue_templates", "pull_request_template"
             ]
           },

@@ -559,3 +559,236 @@ class InventoryWindowTests(unittest.TestCase):
         self.assertEqual(result['run_listing']['windows'][0]['status'], 'incomplete')
         self.assertNotIn('provider_runs', result)
         self.assertNotIn('head_sha', output.getvalue())
+
+
+class TargetWorkflowCoverageTests(unittest.TestCase):
+    """The 2,500-run aggregate must not force a narrow observation to enumerate it."""
+
+    def provider(self, rows, *, identity=None):
+        calls = []
+        def get(path, query):
+            calls.append(path)
+            prefix = f'repos/{REPO}/actions'
+            if path == f'{prefix}/workflows/{WID}':
+                return {'id': WID, 'path': PATH} if identity is None else identity
+            if path == f'{prefix}/workflows/{WID}/runs':
+                offset = (query['page'] - 1) * 100
+                return {'total_count': len(rows), 'workflow_runs': rows[offset:offset + 100]}
+            if path == f'{prefix}/runs':
+                return {'total_count': 2500, 'workflow_runs': [
+                    run(i + 100, workflow_id=99, path='.github/workflows/other.yml')
+                    for i in range(100)]}
+            if path.endswith('/artifacts'):
+                row = next(r for r in rows if str(r['id']) == path.split('/')[-2])
+                return {'total_count': 1, 'artifacts': [artifact(row)]}
+            raise AssertionError(path)
+        return get, calls
+
+    def collect_target(self, get):
+        return collect(get, repository=REPO, repository_id=RID, workflow_id=WID,
+                       start=START, end=END, target_workflow_only=True)
+
+    def test_narrow_observation_is_complete_without_repository_denominator(self):
+        get, calls = self.provider([run(1), run(2)])
+        with self.assertRaisesRegex(CoverageError, '^run_row_budget$'):
+            collect(get, repository=REPO, repository_id=RID, workflow_id=WID,
+                    start=START, end=END)
+        calls.clear()
+        result = self.collect_target(get)
+        self.assertEqual(result['schema_version'], 2)
+        self.assertEqual(result['run_listing_scope'], 'target_workflow')
+        self.assertIsNone(result['provider_runs'])
+        self.assertEqual(result['target_runs'], 2)
+        self.assertTrue(result['run_listing_complete'])
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(result['archive_bytes_verified'])
+        self.assertNotIn(f'repos/{REPO}/actions/runs', calls)
+        self.assertEqual(result['run_listing']['requests'], 2)
+        self.assertEqual(result['run_listing']['max_requests'], 20)
+        self.assertEqual(result['run_listing']['max_rows'], 2000)
+
+    def test_identity_must_be_verified_even_for_empty_listing(self):
+        for identity in ({'id': WID + 1, 'path': PATH},
+                         {'id': WID, 'path': '.github/workflows/other.yml'}):
+            with self.subTest(identity=identity):
+                get, calls = self.provider([], identity=identity)
+                with self.assertRaisesRegex(CoverageError, '^workflow_identity_drift$'):
+                    self.collect_target(get)
+                self.assertEqual(len(calls), 1)
+
+    def test_other_workflow_rows_are_not_silently_filtered(self):
+        get, calls = self.provider([run(1, workflow_id=99,
+                                       path='.github/workflows/other.yml')])
+        with self.assertRaisesRegex(CoverageError, '^workflow_identity_drift$') as caught:
+            self.collect_target(get)
+        self.assertFalse(caught.exception.run_listing['complete'])
+        self.assertEqual(len(calls), 2)
+
+    def test_empty_target_observation_is_not_artifact_acceptance(self):
+        get, calls = self.provider([])
+        result = self.collect_target(get)
+        self.assertEqual(result['target_runs'], 0)
+        self.assertIsNone(result['provider_runs'])
+        self.assertFalse(result['all_target_runs_have_available_artifact'])
+        self.assertEqual(len(calls), 2)
+
+    def test_identity_request_counts_against_existing_hard_budget(self):
+        get, calls = self.provider([run(1)])
+        with patch.object(coverage, 'MAX_RUN_REQUESTS', 1):
+            with self.assertRaisesRegex(CoverageError, '^run_request_budget$') as caught:
+                self.collect_target(get)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(caught.exception.run_listing['requests'], 1)
+
+    def test_cli_failure_preserves_narrow_scope_and_no_false_green(self):
+        get, calls = self.provider([], identity={'id': WID + 1, 'path': PATH})
+        output = io.StringIO()
+        with patch.object(coverage, 'gh_get', get), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--start', START, '--end', END,
+                                  '--target-workflow-only'])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 2)
+        self.assertEqual(result['schema_version'], 2)
+        self.assertEqual(result['run_listing_scope'], 'target_workflow')
+        self.assertFalse(result['run_listing_complete'])
+        self.assertFalse(result['write_authorized'])
+        self.assertNotIn('provider_runs', result)
+
+
+class ClosedInventoryIntervalTests(unittest.TestCase):
+    def test_completed_utc_windows_cover_boundary_seconds_once(self):
+        first = coverage.closed_six_hour_window(coverage._time('2026-12-06T08:13:59Z'))
+        second = coverage.closed_six_hour_window(coverage._time('2026-12-06T12:00:00Z'))
+        midnight = coverage.closed_six_hour_window(coverage._time('2026-12-06T00:00:00Z'))
+        self.assertEqual(first, ('2026-12-06T00:00:00Z', '2026-12-06T05:59:59Z'))
+        self.assertEqual(second, ('2026-12-06T06:00:00Z', '2026-12-06T11:59:59Z'))
+        self.assertEqual(midnight, ('2026-12-05T18:00:00Z', '2026-12-05T23:59:59Z'))
+        self.assertEqual(coverage._time(first[1]) + timedelta(seconds=1),
+                         coverage._time(second[0]))
+        self.assertEqual(coverage.closed_six_hour_window(
+            coverage._time('2026-12-06T11:59:59Z')), first)
+
+    def test_window_selection_must_not_override_explicit_backfill(self):
+        for flags in (['--target-workflow-only', '--closed-six-hour-window',
+                       '--start', START, '--end', END],
+                      ['--closed-six-hour-window']):
+            output = io.StringIO()
+            with patch.object(coverage, 'gh_get', side_effect=AssertionError('provider called')), redirect_stdout(output):
+                code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                      '--workflow-id', str(WID), *flags])
+            self.assertEqual(code, 2)
+            result = json.loads(output.getvalue())
+            self.assertFalse(result['run_listing_complete'])
+            self.assertFalse(result['write_authorized'])
+
+    def test_closed_interval_cli_collects_only_selected_window(self):
+        start, end = '2026-11-26T00:00:00Z', '2026-11-26T05:59:59Z'
+        row = run(1, at='2026-11-26T01:00:00Z')
+        paths = []
+        def get(path, query):
+            paths.append(path)
+            if path.endswith(f'/workflows/{WID}'):
+                return {'id': WID, 'path': PATH}
+            if path.endswith(f'/workflows/{WID}/runs'):
+                self.assertEqual(query['created'], f'{start}..{end}')
+                return {'total_count': 1, 'workflow_runs': [row]}
+            if path.endswith('/runs/1/artifacts'):
+                return {'total_count': 1, 'artifacts': [artifact(row)]}
+            raise AssertionError(path)
+        output = io.StringIO()
+        with patch.object(coverage, 'closed_six_hour_window', return_value=(start, end)), patch.object(
+                coverage, 'gh_get', get), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--target-workflow-only',
+                                  '--closed-six-hour-window'])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual((result['window_start'], result['window_end']), (start, end))
+        self.assertIsNone(result['provider_runs'])
+        self.assertTrue(result['run_listing_complete'])
+        self.assertEqual(result['target_runs'], 1)
+        self.assertEqual(len(paths), 3)
+
+    def test_over_target_budget_retains_aggregate_diagnostic_and_window(self):
+        rows = [run(i + 1) for i in range(51)]
+        get, calls = TargetWorkflowCoverageTests().provider(rows)
+        output = io.StringIO()
+        with patch.object(coverage, 'gh_get', get), redirect_stdout(output):
+            code = coverage.main(['--repository', REPO, '--repository-id', str(RID),
+                                  '--workflow-id', str(WID), '--target-workflow-only',
+                                  '--start', START, '--end', END])
+        result = json.loads(output.getvalue())
+        self.assertEqual(code, 2)
+        self.assertFalse(result['run_listing_complete'])
+        self.assertEqual(result['reason'], 'target_run_budget')
+        self.assertEqual((result['window_start'], result['window_end']), (START, END))
+        self.assertEqual(result['budget_diagnostic'],
+                         {'target_runs_observed': 51, 'max_target_runs': 50})
+        self.assertNotIn('provider_runs', result)
+        self.assertFalse(result['write_authorized'])
+        self.assertFalse(any(path.endswith('/artifacts') for path in calls))
+
+
+class ArtifactListingDiagnosticsTests(unittest.TestCase):
+    def test_narrow_report_reconciles_aggregate_unavailable_reasons(self):
+        # Model the observed fifteen-run receiving report using fictional rows.
+        rows = [run(i) for i in range(1, 16)]
+        reasons = ["provider_unavailable"] * 4 + ["listing_changed_or_budget"] * 3 + [
+            "incomplete_listing", "invalid_or_duplicate_identity", "PRIVATE_MARKER"]
+        get, calls = TargetWorkflowCoverageTests().provider(rows)
+
+        def provider(path, query):
+            if path.endswith("/artifacts"):
+                identifier = int(path.split("/")[-2])
+                if identifier > 5:
+                    calls.append(path)
+                    raise CoverageError(reasons[identifier - 6])
+            return get(path, query)
+
+        result = collect(provider, repository=REPO, repository_id=RID, workflow_id=WID,
+                         start=START, end=END, target_workflow_only=True)
+        self.assertTrue(result["run_listing_complete"])
+        self.assertFalse(result["artifact_listing_complete"])
+        self.assertEqual(result["states"]["artifact_unavailable"], 10)
+        self.assertEqual(result["states"]["artifact_available"], 5)
+        self.assertEqual(result["artifact_unavailable_reasons"], {
+            "provider_unavailable": 4, "listing_changed_or_budget": 3,
+            "incomplete_listing": 1, "invalid_or_duplicate_identity": 1,
+            "other": 1})
+        self.assertNotIn("PRIVATE_MARKER", repr(result))
+        self.assertEqual(sum(result["artifact_unavailable_reasons"].values()), 10)
+        self.assertEqual(len(calls), 17)
+        self.assertFalse(result["write_authorized"])
+
+    def test_actual_malformed_artifact_listing_classified_without_raw_values(self):
+        rows = [run(1), run(2), run(3)]
+        get, _ = TargetWorkflowCoverageTests().provider(rows)
+
+        def provider(path, query):
+            if path.endswith("/runs/1/artifacts"):
+                return {"total_count": 101, "artifacts": []}
+            if path.endswith("/runs/2/artifacts"):
+                return {"total_count": 2, "artifacts": [artifact(rows[1])]}
+            if path.endswith("/runs/3/artifacts"):
+                return {"total_count": 2, "artifacts": [
+                    artifact(rows[2]), artifact(rows[2], name="PRIVATE_MARKER")]}
+            return get(path, query)
+
+        result = collect(provider, repository=REPO, repository_id=RID, workflow_id=WID,
+                         start=START, end=END, target_workflow_only=True)
+        self.assertEqual(result["artifact_unavailable_reasons"], {
+            "listing_changed_or_budget": 1, "incomplete_listing": 1,
+            "invalid_or_duplicate_identity": 1})
+        self.assertNotIn("PRIVATE_MARKER", repr(result))
+
+    def test_narrow_success_and_legacy_contract_preserve_distinctions(self):
+        get, _ = TargetWorkflowCoverageTests().provider([run(1)])
+        result = collect(get, repository=REPO, repository_id=RID, workflow_id=WID,
+                         start=START, end=END, target_workflow_only=True)
+        self.assertEqual(result["artifact_unavailable_reasons"], {})
+        self.assertTrue(result["artifact_listing_complete"])
+        legacy = report([run(1)], {1: CoverageError("provider_unavailable")})
+        self.assertNotIn("artifact_unavailable_reasons", legacy)
+        self.assertEqual(legacy["states"]["artifact_unavailable"], 1)
+        self.assertFalse(legacy["artifact_listing_complete"])

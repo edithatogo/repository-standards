@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/repository-standards",
+  "repository_id": 1318044577,
+  "max_attempts": 2,
+  "max_comments": 500,
+  "max_issue_bytes": 131072,
+  "blocked_labels": ["agent:hold", "security", "umbrella"],
+  "execution_enabled": true,
+  "closure_enabled": true
+}

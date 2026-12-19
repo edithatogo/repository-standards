@@ -8,19 +8,20 @@ import textwrap
 from types import SimpleNamespace
 import unittest
 
-import yaml
-
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/opengrep-explicit-targets-canary.yml"
 
 
 class CanaryReceiptTests(unittest.TestCase):
     def test_preserves_transform_identities_and_qualification_limits(self):
-        workflow = yaml.safe_load(WORKFLOW.read_text())
-        step = next(step for step in workflow["jobs"]["explicit-targets"]["steps"]
-                    if step.get("name") == "Qualify both entry points on benign tracked Python only")
-        script = step["run"].split("python - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
-        lines = script.splitlines()
+        workflow = WORKFLOW.read_text(encoding="utf-8").splitlines()
+        step = next(i for i, line in enumerate(workflow)
+                    if line.strip() == "- name: Qualify both entry points on benign tracked Python only")
+        script_start = next(i for i in range(step + 1, len(workflow))
+                            if workflow[i].strip() == "python - <<'PY'")
+        script_end = next(i for i in range(script_start + 1, len(workflow))
+                          if workflow[i].strip() == "PY")
+        lines = workflow[script_start + 1:script_end]
         start = next(i for i, line in enumerate(lines)
                      if line.strip() == "receipt = json.loads(result.stdout)")
         # Run only validation/publication, never acquisition, Git or the scanner.

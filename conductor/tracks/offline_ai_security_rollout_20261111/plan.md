@@ -1,0 +1,137 @@
+# Offline AI security plan
+
+Follow the [rollout tasks](index.md#executable-tracks) and retain each
+receiving result with its revision. The Workbench review contributes to
+tasks 03 and 08.
+
+- [x] Reconcile the Workbench terminal, loopback and local model flows
+  against the 18 reported locations. Correct the ActivityWatch retention
+  description using the collector and its synthetic privacy check.
+- [x] Reconcile all 19 locations after Workbench #147. Confirm the same
+  reviewed code spans and reject changed sources, rules, targets and results.
+- [x] Review the combined Dictate Actions source against the latest beta
+  dispositions: 131 targets, 20 retained local flows, including the explicit
+  standard-user readiness output. Preserve original execution failures and G2.
+- [x] Review the combined [Dictate G2 preparation source](workbench-dictation-g2-review-20261215.md): fresh strict scan of 381abc2 after actual keyboard-correction reception retains 133 targets and 20 explicit local flows. Review both changed inputs and the browser summary at lines 219–222, preserve all prior source/package evidence, and keep fresh central/consumer receiving, engineering closure and G2 open.
+- [x] Review the [Motion bridge preparation](workbench-motion-bridge-20261216.md) and verify the single additional target and 20 unchanged flows.
+- [x] Qualify the [#446 Go dependency update](go-446-candidate-20261216.md)
+  with independent native resolution, hosted source build and clean/canary
+  fixtures; bind the actual generated locks and preparation catalog.
+- [x] Verify receipt of the #446 repair with fresh policy, candidate and image checks;
+  retain the separate vulnerability, release, runner and consumer gates.
+- [ ] Verify each consumer against the permanent policy and workflow pins
+  after the corresponding central changes pass receiving checks.
+- [ ] Complete the remaining vulnerability dispositions, isolated runner
+  and consumer qualifications in the rollout record.
+
+- [x] Bind the [Workbench signed release selection](workbench-signed-release-20261216.md) to 135 targets and the same 20 reviewed identities.
+
+- [x] Verify Workbench console recovery and narrow-screen changes against
+  the same 135 targets. The review covers source 7b13421c46a402ded1570d31690ffd999af7b99d
+  with normalized digest `e40640af8cde9c18ab57675a1e3aec44d69446a9f7198a49c3e8e1553924f2a3`.
+  The browser test's fixed status output moved from lines 219–222 to 243–246.
+  Its bytes and the other 19 reviewed locations are unchanged. The portal
+  reset removes the previous destination while checking the workspace.
+  The fictional error and reflow checks add no external destination.
+  Strict OpenGrep 2.0.0 reported zero blockers after the review.
+  Mismatches in source, targets and rules, incomplete, duplicate or new
+  results and scanner errors still block. Receiving and the consumer pin
+  are separate. Revert the binding with its consumer change if needed.
+
+- [x] Verify the Workbench release documentation in
+  `8d7c0cf7cbe112f59e812128b4b8499115915d41`. The instructions now
+  protect an existing Archive source and checksum inventory. The only
+  consumer edits are in three guides. Strict OpenGrep 2.0.0 scanned the
+  same 135 targets and matched all 20 reviewed locations at the same
+  lines. The normalized source digest is
+  `dba73ab32294d613c982c9fc2d738b65ed0b891fa0a086d93df30957d5e5c685`.
+  The old digest blocked. The current review passed. Changed digests,
+  incomplete or duplicate results, new findings and scanner errors still
+  block. Revert this binding with the consumer documentation and pin if
+  needed. Release approval remains separate.
+
+- [x] Review Workbench functional follow-up `d5de9eb4c691b561b3c0a0b03c99f7390d6ce8c8`.
+  Strict OpenGrep 2.0.0 retained the same rules and 135 targets. Eighteen
+  output sites match the earlier snippets. Two Motion terminal responses
+  include optional reviewed activity suggestions. The SciFact passage command
+  prints a report digest and two counts. The prior binding blocked all 21.
+  The reviewed source digest is
+  `3855985fd66c5042c5f7212ae7a77ee83a28e77ab7f229ddc3aaff67dadf2b07`.
+  Wrong source, rules or targets, missing, duplicate or extra results and
+  scanner errors all blocked. This change grants no release authority.
+  Revert the binding and consumer pin together if the consumer is rolled back.
+
+### Dapane image update for the Workbench policy handoff
+
+The [first rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50249435733)
+removed the Node matches. One of the four glibc findings still lacked a fix.
+The [second rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50251067760)
+rebuilt the library and loader. Their digests matched an independent offline
+build. Both hosted Dapane callers now select producer `1b5017e9f1659f77e1fb1d679908b1f2cc27b353`.
+Keep the consumer policy identities, all eight controls, and byte-bound
+all-layer review. Verify the result in the central workflow before merging.
+Revert both pins and host runtimes together if the producer is withdrawn.
+
+### Workbench offline dictation verifier
+
+- [x] Review the verifier and receiving evidence at `ec5cce98b74f7aea8f1ba3701e6981e5af501dd6`.
+  Strict OpenGrep scanned the same 135 files. All 21 reviewed locations
+  are in unchanged files. The earlier digest blocked the new tree.
+  The updated normalized source digest is
+  `f34c8feee9d57003a93428342d2d52674853e5aa6dc5436ff8e83bd8dc5ada66`. Only the source binding changes.
+  The verifier checks a retained Windows pair without running either
+  application. Device acceptance and publication remain separate.
+  Roll back this binding with the consumer pin and verifier if needed.
+
+### Workbench passage evaluation
+
+- [x] Review Workbench `965be145a01af09f169c9b6179ce670439c54d13`.
+  The new offline SQuAD reader adds one scan target. It emits aggregate
+  counts and provenance for a pinned public input. Four SciFact statements
+  moved without changing their output or destination. The other 17 reviewed
+  locations and all rules and reasons are unchanged. Strict OpenGrep found
+  21 reviewed locations across 136 files. The previous binding rejected
+  this tree. The new normalized source digest is
+  `9bb3cf276902f1a41b01ae678b7dde9f492eb85e47805d0eeaad4a05d53b18af`.
+  Revert the binding with the consumer pin and evaluation changes if needed.
+  The review grants no model promotion or release authority.
+
+### Workbench abstention trial
+
+- [x] Review Workbench `1ba5c614dfa7de9a48a3ff01780f2f7c00f24011`.
+  The optional coverage threshold filters summaries and keeps source
+  references available. The offline benchmark emits aggregate counts.
+  Two Workbench output statements moved three lines, with identical
+  contents and destinations. The other 19 reviewed locations, all rules
+  and reasons and the set of 136 scan targets are unchanged. The previous
+  binding rejected the changed source. Strict OpenGrep matched all 21
+  reviewed locations at normalized source digest
+  `af32d9d7dd076172fa15be5d477d4ec2d7f55e37a88d4f6f8a021193d3ea6d7d`.
+  Revert the binding with the matching consumer pin and changes if needed.
+  The default stays unchanged. No trial promotion or release is approved.
+
+### Motion task label evaluation
+
+- [x] Review Workbench `efbe9ac2624ce94d7f1d936609f2096e79dc3bb0`.
+  The operator selects one actor, a current recording revision, a complete
+  review of the unlabelled proposal and a separate activity map. The new
+  terminal report contains counts, digests and scope flags. It omits label
+  text, event IDs and reviewer identifiers. Five existing outputs moved
+  verbatim. Sixteen locations and all 136 scan targets remain unchanged.
+  The new normalized source digest is
+  `56203153f67acb1f56af156e30f36403406f5010c21385a76b0ec7f00c71eb8c`.
+  Revert this review with the corresponding consumer changes if needed.
+  Reviewer independence and multi-person accuracy remain unverified.
+
+## Paired Motion task labels on 19 December 2026
+
+- [x] Review Workbench `0814558649be8b937827cd0e97745c45aaa86d91`.
+  The operator can compare a second reviewed activity map against the same
+  complete reference and recording revision. The terminal receives counts
+  of changes between outcomes, losses and digests. No task labels, source
+  identifiers or reviewer names appear in that report. Five other outputs
+  moved verbatim and 16 locations are unchanged. The rules and all 136 scan
+  targets stay unchanged. The normalized source digest is
+  `99f715a7e17fcc29034c55500badf128e09d8860388ee75862c0a270b401d3ba`.
+  Revert the binding with its corresponding consumer change if necessary.
+  The comparison cannot verify independent labels or real-world accuracy.

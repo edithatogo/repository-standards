@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import copy
-import io
+import base64
+import hashlib
 import json
 import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from unittest.mock import patch
 
 import estate_evidence as e
 
@@ -32,6 +32,15 @@ def run(**changes):
                   created_at='2026-11-14T00:00:00Z', updated_at='2026-11-14T00:01:00Z')
     result.update(changes)
     return result
+
+
+def workflow_tree_replies(blob):
+    return [e.Reply(200, {'sha': 'c' * 40, 'truncated': False, 'tree': [
+                {'path': '.github', 'mode': '040000', 'type': 'tree', 'sha': 'd' * 40}]}),
+            e.Reply(200, {'sha': 'd' * 40, 'truncated': False, 'tree': [
+                {'path': 'workflows', 'mode': '040000', 'type': 'tree', 'sha': 'e' * 40}]}),
+            e.Reply(200, {'sha': 'e' * 40, 'truncated': False, 'tree': [
+                {'path': 'maintenance.yml', 'mode': '100644', 'type': 'blob', 'sha': blob}]})]
 
 
 class FakeAPI:
@@ -211,13 +220,13 @@ class ObservationTests(unittest.TestCase):
     def test_latest_run_not_latest_completed_success(self):
         items = [run(id=9), run(id=10, status='queued', conclusion=None,
                                 created_at='2026-11-14T01:00:00Z')]
-        obs = e.latest_schedule(items, NOW, workflow_id=20, branch='main')
+        obs = e.latest_schedule(items, NOW, workflow_id=20, branch='main', crons=['0 0 * * *'])
         self.assertEqual(obs['state'], 'unknown')
         self.assertEqual(obs['run_id'], 10)
 
     def test_wrong_event_or_branch_cannot_prove_schedule_execution(self):
         for item in (run(event='push'), run(head_branch='feature')):
-            self.assertEqual(e.latest_schedule([item], NOW, 20, 'main')['state'], 'unknown')
+            self.assertEqual(e.latest_schedule([item], NOW, 20, 'main', ['0 0 * * *'])['state'], 'unknown')
 
     def test_protection_requires_conclusive_reads_and_active_configuration(self):
         empty = e.Collection([], True, [])
@@ -355,10 +364,18 @@ class CollectorTests(unittest.TestCase):
         check = {'id': 90, 'name': 'policy', 'app': {'id': 1}, 'head_sha': SHA,
                  'status': 'completed', 'conclusion': 'success',
                  'completed_at': '2026-11-14T00:00:00Z'}
+        source = b"on:\n  schedule:\n    - cron: '0 0 * * *'\njobs: {}\n"
+        blob = hashlib.sha1(b'blob ' + str(len(source)).encode() + b'\0' + source,
+                            usedforsecurity=False).hexdigest()
         return [e.Reply(200, {'object': {'sha': SHA}}), e.Reply(200, []),
                 protection or e.Reply(403, None),
                 e.Reply(200, {'total_count': 1, 'check_runs': [check]}), e.Reply(200, []),
-                e.Reply(200, {'total_count': 1, 'workflows': [{'id': 20, 'state': 'active'}]}),
+                e.Reply(200, {'total_count': 1, 'workflows': [{'id': 20, 'state': 'active',
+                    'path': '.github/workflows/maintenance.yml'}]}),
+                *workflow_tree_replies(blob),
+                e.Reply(200, {'type': 'file', 'path': '.github/workflows/maintenance.yml',
+                    'encoding': 'base64', 'size': len(source), 'sha': blob,
+                    'content': base64.b64encode(source).decode()}),
                 e.Reply(200, {'total_count': 1, 'workflow_runs': [run()]}),
                 e.Reply(200, {'object': {'sha': final_sha}})]
 

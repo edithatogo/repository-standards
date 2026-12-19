@@ -2,6 +2,24 @@
 
 Status: **central source received; bounded hosted image controls passed; residual vulnerability, isolated runner and consumer qualification open**.
 
+Current Go dependency preparation: [#446 verified native resolution and hosted build](go-446-candidate-20261216.md).
+The exact generated inputs are bound for preparation; current promotion and
+receiving checks remain required. Existing operational gates remain open.
+
+Current Dictate preparation source review: [G2 preparation — 15 December 2026](workbench-dictation-g2-review-20261215.md). Combined receiving source 381abc2 includes the actual received keyboard correction. Its fresh strict scan covers 133 targets and 20 reviewed local flows; the browser summary moves to lines 219–222 with unchanged span bytes. Prior 27e package evidence keeps its original source identity. Central and consumer qualification remain pending. Engineering closure and G2 remain open.
+
+Current bounded Dictate follow-up: [Actions qualification source review — 15 December 2026](workbench-dictation-actions-review-20261215.md). Retains the received beta review and adds one explicitly local readiness flow; final source and receiving identities remain required.
+
+Latest bounded receiving work: [Dapane/MCHS hosted scanner integration — 12 December 2026](dapane-hosted-receiving-20261212.md).
+
+Earlier consumer review at #464 and #466: [Workbench attended dictation — 15 December 2026](workbench-dictation-review-20261215.md). Source-bound local-flow review only; hosted policy/image and consumer receiving gates remain required.
+
+[Specification](spec.md) · [Implementation plan](plan.md)
+
+Workbench #147 merged after the review of `836d0bc` in #465 and #467. The combined source at `5bafe08` has 19 reviewed locations in 130 scanned files. The additional location is the attended same-origin Dictate request from #464 and #466. Three terminal locations moved without a change to their matched code. Only the caller's policy SHA is normalized. Any other source change requires another review.
+
+The [Windows standard-user run](https://github.com/edithatogo/aegisworkbench/actions/runs/49488078883) on Workbench #149 could not read the private export. The [focused check](https://github.com/edithatogo/aegisworkbench/actions/runs/49490117908) at `e528d26` exercised the staged copy with read and execute access for the disposable account. This changes the reviewed source digest only. The 130 targets, rules and all 19 reviewed locations are unchanged.
+
 ## Estate discovery and rollout receipts
 
 GitHub search `user:edithatogo archived:false fork:false` returned 177 repositories on 2026-11-11, including `repository-standards`. An additional accessible repository (`academic-research-skills`) was included via owner-affiliation discovery. Search `is:pr is:open head:security/offline-ai-security-rollout-20261111` reported **175 open consumer PRs**. These are proposals, **not** active controls.
@@ -391,3 +409,130 @@ pin changed.
 ## 30 November 2026 — receiving checkpoint
 
 #126/#246 received source; #152/#159 received historical dispositions rather than older runtime overlays. #244's image controls, SBOM and all-layer scan completed in [run 46423294515](https://github.com/edithatogo/repository-standards/actions/runs/46423294515). See the [Debian reconciliation](debian13-reconciliation-20261130.md) and [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md). Do not infer vulnerability acceptance or runner registration.
+
+## 5 December — combined Promptfoo npm security candidate
+
+Refs #180, #72, #291–#293. [Native generation and metadata review](https://github.com/edithatogo/repository-standards/actions/runs/47493095527) passed; artifact 15920678734 independently SHA-256 verified (`ae6dafd09202a4e272008ab2964af7c79dcf89695350fc8d0452cea50d2b8752`). Exact generated manifest and lock bytes match downloaded Git blobs and SHA-256 values. Native lock validator, script-disabled npm dry run (598 packages), eight changed release metadata checks and audit (exit 0, zero reported vulnerabilities) passed; 594 retained identities, 602 total. Three transitive major updates require runtime testing. Reviewed preparation inputs and immutable policy pin are separate commits. No Python lock change or security suppression; actual offline image/SBOM/Grype, vulnerability disposition, runner, model and consumer qualification remain held. Original bot PRs remain open pending receiving evidence; snapshot their observed source identities without relying on moving branches. Disposable candidate workflow/helper/test preserved at f8cb95d2951a692059b6e58a02e28e8dda7f57d9, not included in production PR.
+
+### Exact target runtime reconciliation — 5 December
+
+Refs #302 #180 #72. The earlier sibling-pin review finding was already corrected: `a1ada42f57d9b9c6ed65253f8eaf897140d75a00` has sole parent `ef139390fb70161e460f79a201af911057da6984`, the immutable workflow pin. [Actual image-controls job 145593814541](https://github.com/edithatogo/repository-standards/actions/runs/47494294121/job/145593814541) passed policy selection, preparation, inventory and vulnerability collection on Node 24.22.1. This is historical source/image evidence, not acceptance of the reusable pipeline's Node 24.22.3 target or all vulnerabilities. The first exact target probe 47513883473 failed at npm version resolution because the two empty config paths coincided; independently checksum-verified artifact 15930381015 preserves the failure and unchanged lock. No dependency check occurred. Correct only that configuration defect. [Corrected target probe 47514030006/job 145655446368](https://github.com/edithatogo/repository-standards/actions/runs/47514030006/job/145655446368) succeeded: Node 24.22.3/npm 11.19.1, 598 selected Linux packages, no node_modules or lifecycle scripts, exact unchanged manifest/lock SHA256, audit exit 0 and zero reported advisories. Downloaded artifact 15929508840 matched SHA256 935c071cf5a294ea829b56ca8eb39a6a599ac6b96ca84f502e34d3d42cc10654; receipt SHA256 6603062c6db7602eba59e81bd741df218b96bcb9f747efb761645a4b64556498. Preserve prior source review on 24.22.1; do not relabel its metadata observations. Bind the new target check and source review hash; align the image qualification workflow with existing reusable Node pin. Add a structural regression ensuring the two image preparation paths match the reviewed target. No new permanent workflow or schedule; the disposable probe branch is not integrated. The required current-source full image and vulnerability evidence must be collected again on Node 24.22.3. No suppression, release or consumer activation. Reconcile current main 76e91844da9eeeacd773c045b7b27b0989528cd6, construct the immutable source commit, then a separate descendant changing only its workflow pin; retain the strict existing policy selector.
+
+
+## Reviewed Go dependency hold — 6 December 2026
+
+Renovate [#368](https://github.com/edithatogo/repository-standards/pull/368)
+proposes `golang.org/x/exp v0.0.0-20261204235906-32bfc6760be1` in
+the reviewed Gitleaks inputs. Exact failed head
+`95a67b72d4893ca9087dea13e517b574b2a17399` on main
+`2ef661a26849c8eef0df808146a448542cf9cc32` failed
+[policy 146092795590](https://github.com/edithatogo/repository-standards/actions/runs/47652926293/job/146092795590)
+(two errors and one failed assertion in reviewed-build/catalog
+binding; 2,009 selected, 40 existing skips) and
+[image 146092795637](https://github.com/edithatogo/repository-standards/actions/runs/47652926322/job/146092795637)
+at immutable runtime policy selection. This is intended fail-closed
+behavior, not a reason to weaken the policy or rerun it unchanged.
+
+The successful [unreviewed candidate workflow 47652926310](https://github.com/edithatogo/repository-standards/actions/runs/47652926310)
+produced artifact 15989296459 (99,427 bytes), ZIP CRC checked and
+SHA-256 `9674c1c6149a56110b639ecd806975c1c17af07c72d3423cd1846eb26a73007e`
+independently verified. Its actual closure and binary still use
+`golang.org/x/exp v0.0.0-20250218142911-aa4b98e5adaa`,
+binary SHA-256 `c992bf7f0803564cc124ad8e1761f9ed67f5bc2b7587ff9cddf1338c83cb688f`.
+The existing builder consumes its source catalog rather than the edited
+reviewed go.mod. The unrelated Python/npm candidate archive 15989057038
+also matched its API digest, but cannot qualify the Go update.
+The bot change only adds a new go.mod checksum, not the module ZIP sum.
+
+The [exact upstream revision](https://github.com/golang/exp/commit/32bfc6760be1e31a807892a8b1b87f87ce282a17)
+is independently confirmed. Its [go.mod](https://github.com/golang/exp/blob/32bfc6760be1e31a807892a8b1b87f87ce282a17/go.mod)
+requires Go 1.26, x/mod v0.43.0, x/tools
+v0.53.1-0.20261126161324-9b1bd87ef490, and x/sync v0.25.0.
+Exact module content checksum acquisition from the Go checksum database
+was unavailable in the current environment. These requirements are
+not a resolved Gitleaks module closure or a vulnerability disposition.
+Retain #368 as a lead, not a qualified update. See its
+[review note](https://github.com/edithatogo/repository-standards/pull/368#issuecomment-7458118645).
+Use the existing source-catalog candidate process: independently
+acquire exact module and go.mod sums, resolve the full selected
+closure, review changed versions and dependency/source metadata,
+verify the resulting binary and fixtures, and only then promote
+the reviewed locks, catalog hashes, and immutable image source together
+through protected CI. No broad Renovate policy change, exception,
+or release authorization. The prior 200 vulnerability matches and
+runner acceptance remain separate #180 holds.
+
+## Reviewed npm updates — 7 December 2026
+
+[#376 recovery and receiving evidence](reviewed-npm-recovery-20261207.md); [#378 exact cross-spawn review](reviewed-cross-spawn-20261207.md). No automatic admission or release. Go candidate remains separately held.
+
+## Reviewed Go candidate — 7 December 2026
+
+[Exact #377 resolution/build and proposed reception](reviewed-go-candidate-20261207.md). Separate from the npm update; no image or release admission.
+
+## Received Go scanner and image applicability — 7 December 2026
+
+[#379 receiving evidence](reviewed-go-candidate-20261207.md); [image vulnerability triage and static file inventory](image-vulnerability-triage-20261207.md). Runtime observation separate; all vulnerability dispositions, release and runner registration remain held.
+
+## Runtime applicability and receiving ancestry — 7 December 2026
+
+[Actual SQLite runtime observation and #380 receiving correction](sqlite-runtime-applicability-20261207.md). No release or VEX authorization.
+
+## Workbench PRs 139 through 144 on 15 December 2026
+
+The combined candidate 16d7373d7a696987a7981fea98362d9c1c4bd966 integrates support guidance, the read-only observer,
+builder and dependency updates after Workbench #148. Its normalized source
+fingerprint is d704ab2f6332518bddf7e366321178bd613d82f0b3020a0f1a67a7d0113a3a0f.
+Strict OpenGrep 2.0.0 checked the same 131 targets. All 20 reviewed flows
+matched their original code spans, locations and rules. The previous receipt
+blocked all 20. Seven negative controls rejected mismatched source, targets
+and rules, missing, duplicated and additional results, and scanner errors.
+Keep earlier consumers pinned. Receive the policy and verify its permanent
+source before the Workbench caller advances. No release or deployment.
+
+## Workbench PRs 139 through 144 and 150 on 15 December 2026
+
+The combined candidate 8043040d99e357d022cccc79e974352683473e4e integrates support guidance, the read-only observer,
+builder, dependency updates and the Dictate engineering archive after #148.
+Deployment acceptance remains open. The archive-only proposal in #474 and
+the #476 receipt are both superseded for this candidate. Its normalized source
+fingerprint is 420d8aaeeb05235a7afa1085efb0b45b5e1da047d0e2307fbb1639a69fbcaa71.
+Strict OpenGrep 2.0.0 checked the same 131 targets. All 20 reviewed flows
+matched their original code spans, locations and rules. The previous receipt
+blocked all 20. Seven negative controls rejected mismatched source, targets
+and rules, missing, duplicated and additional results, and scanner errors.
+Keep earlier consumers pinned. Receive the policy and verify its permanent
+source before the Workbench caller advances. No release or deployment.
+
+## Workbench beta export review, 15 December 2026
+
+Candidate 35617f2a3bfb2804fdd6fd98074ac135ad7972b8 removes local identifiers from
+handoff text, labels Git-only evidence, excludes machine records in both
+Git export roots and checks
+the frozen evaluation inputs. The normalized source digest is
+a20c4bfbe1ab57f5ff699f5ffcb21579a4c30829d1bb3b1f66ea0807f8bd7e1f.
+Strict OpenGrep 2.0.0 scanned the same 131 targets. All 20 reviewed spans,
+locations and rules matched the prior assessment. The old receipt blocked
+the new tree. Seven controls rejected changes to source, rules, targets,
+result coverage or scanner status. Existing consumers keep their pins
+until this policy is received. No publication or provider promotion.
+
+## Windows export correction, 15 December 2026
+
+[Workbench #153](https://github.com/edithatogo/aegisworkbench/pull/153)
+caught byte changes in the Archive subtree with Windows line endings.
+Commit 395f9e352011ab9cdda54ef399cce761b7a82901 adds Archive-local LF rules
+and compares the licence, lock and two frozen inputs against Git blobs.
+All 24 comparisons passed across both roots and three Git modes.
+
+The normalized source digest is
+2c20bd00a4a04d0b161e07ef94a4fea5820a8a7dc0fde68b205421a66a71528b.
+The old receipt rejected the tree. OpenGrep 2.0.0 matched all 20 reviewed
+spans on the same 131 targets. Seven negative controls rejected changes.
+Only the source digest changed. Publication remains on hold.
+
+The initial policy tests also exposed five failed identity checks under
+macOS Bash 3.2.57. A false standalone double-bracket comparison continued
+despite errexit. Explicitly reject a wrong repository, path or digest before
+emitting or using the policy revision. Keep the selector tied to these exact
+commands. Exercise a malformed digest even when the workflow ref matches it.

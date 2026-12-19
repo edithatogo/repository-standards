@@ -1,5 +1,231 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — read-only CI role preflight
+
+- [#583](https://github.com/edithatogo/repository-standards/pull/583) under
+  [#192](https://github.com/edithatogo/repository-standards/issues/192).
+  F06 owns the CI task in `scripts/maintenance_benchmark.py`, its tests,
+  workflow mode, trigger tests and an optional null CI pin only. Do not
+  change the coding packet, observation targets or commissioning policy.
+- Check model ID, immutable revision, manifest, rights, runtime and resource
+  receipt digests against a separately expected identity via
+  `model_role_admission.review_candidate`. Bind CI policy, frozen scorer
+  and controls, worker image and limits. This checks consistency only.
+  The coding alias and the saved-response fixture name are not CI models.
+- **Saved responses only.** No CI candidate has independently verified
+  licence and redistribution terms for the exact weights, tokenizer, base
+  and runtime closure. Do not acquire, package, pull or execute a model.
+  Synthetic digests and an unverified claim of rights cannot lift the hold.
+  Independent verification of source, SBOM, provenance, loaded assets,
+  containment and the evaluation protocol is still required.
+- As of 19 December the public repository's [standard Linux compute](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+  and [public package storage and transfer](https://docs.github.com/en/billing/concepts/product-billing/github-packages)
+  are eligible for free use. No new storage or image transfer is needed for
+  preflight. Recheck before any staging. No private inputs or paid fallback.
+- Manual `ci_diagnosis` mode in the estate merge-conflict workflow has its
+  own concurrency group so a preview cannot replace pending reconciliation.
+  Three lifecycle tests still require the original group for all other modes.
+  No schedule, PR or push can invoke the new job. Only read permissions;
+  no upload, runner cache, PR data, model, app key or persistent token.
+- `ci_diagnosis_sha256` is a separate optional canonical packet digest.
+  Missing or null means held, even with the coding benchmark configured.
+  A reviewed `F06_CI_PACKET` would bind version 1, task, image, limits, total
+  seconds, expected role evidence and integer issuance/expiry (≤24 h).
+  Check the separate `F06_CI_EVIDENCE` identity against it. Use only public
+  synthetic digests. Check live central repository, workflow, first-attempt
+  run, main ref and checkout before and after comparison. Even a match
+  exits nonzero: this verifies consistency, not rights or qualification.
+  No call boundary exists yet. Revalidate trust and expiry on every call
+  before introducing any worker in a later reviewed increment.
+- Rollback: retain the null pin and revert the package by protected PR.
+  Default-off dispatch is not activation. Keep the unrelated integration
+  model and managed remediation holds in place.
+
+## 19 December — measure CI diagnoses separately from probes
+
+- [x] Freeze eight public controls before scoring and exercise both arms
+  against the same inputs. See the [protocol](../../../docs/language-maintenance-assurance.md#frozen-ci-comparison-v1)
+  and [#581](https://github.com/edithatogo/repository-standards/pull/581).
+  A malformed probe cannot erase a bound transient claim. This is a
+  measurement-only increment. Revert it to retain the original three modes.
+- [x] Preregister paired incident scoring and power for separate 400-incident
+  evaluation and replication cohorts. Neither cohort has been collected.
+- [x] [#581](https://github.com/edithatogo/repository-standards/pull/581)
+  received as `51d0fb2f5931f3a8b2e637b5e85223b9266ad8cd`, same tree as
+  reviewed head: `afef91b5177ff73cae48e2fb0d2a3a5f8e46b95b`. Push attempt 1
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50436561694/job/155622487236)
+  ran 3,519 tests (79 skipped, no errors or failures). Verified artifact
+  17288257475 SHA-256
+  `da04cca74314731977d851f4eed21d99dd4bfbbcdb096a6b69d44a0fe6728e3e`.
+  [CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/50436561625)
+  actually analyzed Python and Actions (jobs 155622897852 and 155622897965).
+  Receipt and independent holds:
+  [#192](https://github.com/edithatogo/repository-standards/issues/192).
+  Do not count the controls, scope checks or missing responses as worker
+  results. Independent labels, resource receipts, powered replication,
+  runtime rights and commissioning remain open.
+
+## 18 December — local CI diagnosis alongside deterministic recovery
+
+- [x] Reuse public CI intake for saved attempt metadata in
+  `scripts/local_ci_diagnosis.py`. Exercise exact-head pin comparison and
+  separate residual-only response replay in `tests/test_local_ci_diagnosis.py`.
+  [Pilot instructions and historical evidence](../../../docs/language-maintenance-assurance.md#local-ci-diagnosis-pilot)
+  describe the two inputs. No controller, retry, workflow or registry changes.
+- [x] [#575](https://github.com/edithatogo/repository-standards/pull/575)
+  received as `7ad5d7ac3c6093c22b3a8a2074eb975bce994757`, tree
+  `35954bd76d354966b156aaa43fc44a8c3fa7f7d5`. All four package blobs
+  match independently reviewed `82b92eb`. Receiving push, attempt 1:
+  [policy](https://github.com/edithatogo/repository-standards/actions/runs/50431426198/job/155605626742)
+  ran 3,435 tests (79 skipped, no failures or errors); verified artifact
+  17286636081 SHA-256
+  `cdf62715cc1ba530461d8cf21b8889d343ddfc3513a20172c91d9dccc42840d3`.
+  [CodeQL](https://github.com/edithatogo/repository-standards/actions/runs/50431426251)
+  analyzed Actions and Python (jobs 155605727557 and 155605727575).
+  Revert the increment to remove the local command.
+- [ ] Keep inference held. Before any operational use require separate role
+  and runtime qualification, independently labelled paired evidence of
+  additional useful diagnoses and no incorrect retries. Synthetic replay
+  does not prove model performance, identity or consumer acceptance.
+
+## 16 December — requested decision model trials
+
+The [candidate increment](decision-candidates-20261216.md) adds source-pinned
+Mammoth, Elephant and Nemotron Decision seeds to the existing surveillance and
+review queue. Preserve every declared comparator rather than truncating the
+decision queue after three entries. Candidate enrollment and passing source
+tests do not clear the existing runtime, evaluation or admission gates.
+
+The [current execution restriction](decision-candidates-20261216.md#current-execution-policy-free-public-runners-only)
+sets a USD 0 ceiling and cancels the paid A100 proposal. Only standard public
+GitHub runners for offline checks and anonymous public ZeroGPU within its actual
+free quota are eligible. Existing exact-checkpoint, runtime and admission holds
+still apply; no paid fallback, credential use or workflow activation is authorized.
+Frozen experiment bytes and the held integration-model job remain unchanged.
+
+This documentation-only overlay starts from main
+`a8f3660ae8c8049448de64b3108d74573259f0b8`. Changed-only preflight passed after
+initializing the existing pinned Conductor submodule: all four context checks
+and all four compile/diff checks passed. Exact-head hosted policy checks remain
+the receiving requirement; no inference, model download or paid job was launched.
+
+## 16 December — F03 issue worker assurance
+
+The [F03 issue lifecycle package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+adds exact pinned Conductor handoffs, strict typed backend responses and separate
+implementation/review invocations. F06 verifies inert issue text, bounded
+execution, regular-file patch scope, independent backend resolution and
+rejection of test/reviewer source mutations. This package admits no model and
+does not satisfy the operational gates below.
+
+## Open track-level gates — reconciled 15 December 2026
+
+The nine `[x]` items in the dated 15 December sub-increment sections below record
+scoped `#458` and `#451` milestones only. Track-level F06 completion remains open
+(`implementation_complete: false` in `metadata.json`), all 14 canonical model roles
+in `registry/model-roles.json` remain on `hold_missing_admission` (zero admitted
+champions), and [#460](https://github.com/edithatogo/repository-standards/issues/460)
+remains open.
+
+- [ ] Complete [#460](https://github.com/edithatogo/repository-standards/issues/460) boundary and distribution continuation (hosted rcagent wheel/archive parity qualification, Iatonoesis PR #147 external replay receipts, and fresh hosted rcagent scanner receiving scans; see [reasoning qualification](reasoning-qualification-20261215.md#boundary-and-distribution-continuation--460)).
+- [ ] Qualify and admit candidates across the 14 model roles in `registry/model-roles.json` (currently 0/14 admitted; all 14 roles remain on `hold_missing_admission` pending rights, asset/runtime closure, isolated execution, and independent paired evaluation).
+- [ ] Complete track-level incremental deliverables 1–5 (testable instruction hierarchy/context-pack format, adversarial benign/malicious injection and forged-receipt corpus, bounded token/tool budgets, semantic-diff review, and repeated seeded canary false-pass/rework metrics).
+- [ ] Clear System One D02–D10 staged acceptance, independent egress/spend/rights/runtime/admission gates, and F06 release-gate certification before marking `implementation_complete` or archiving this track.
+
+## 15 December 2026 — remaining runtime and research qualification
+
+Owner direction: proceed with the remaining work after #451/#455. The coherent
+[continuation package #458](https://github.com/edithatogo/repository-standards/issues/458)
+retains this F06 owner and the existing consumer tracks. One central integrator
+owns these records and publication; the rcagent writer owns its existing native
+parity workflow, and the experiment writer owns only the separate
+`experiments/lemmalog-recompute-conformance/` profile. Any Iatonoesis research
+increment must first reconcile T03, the existing public MONDO contract and its
+immutable pre-execution evidence requirements. The [qualification receipt](reasoning-qualification-20261215.md)
+retains actual local results, received consumer commits and separate scientific
+execution identities. The central PR's exact-source and receiving checks are
+recorded separately on #458; this document does not predeclare those results.
+
+- [x] Qualify the existing Rust gate and actual adapter on hosted Linux, macOS
+  and Windows, preserving the frozen oracle, protocols, provider pin and defaults.
+- [x] Challenge fresh-rebuild source attribution with a bounded recursive graph
+  and independent oracle: 2 passes / 2 source-union failures, exit 101. Retain
+  those failures and reject the pinned profile for complete source attribution.
+- [x] Advance a concrete existing research bottleneck before introducing a
+  differentiable challenger; preserve fixed splits, reference labels and history.
+- [x] Observe the queued offline scanner's unassigned self-hosted runner and
+  verified-image requirements; retain those requirements and the explicit queue.
+- [x] Receive reviewed consumer source through its existing gates and reconcile
+  actual source/experiment/receiving results in the current central records.
+
+The original incremental Lemmalog failure evidence remains unchanged. No new
+general engine, model admission, clinical rule, device deployment, paid resource
+or archived repository mutation is authorised by a successful source check.
+
+## 15 December 2026 — explanatory and source-aware capability increment
+
+Owner direction: proceed with the accepted capability recommendations. Reuse the
+existing modular-reasoning owner and [work package #451](https://github.com/edithatogo/repository-standards/issues/451).
+The central writer owns `crates/evidence-gate`, its existing guidance and this
+track. Separate consumer writers own rcagent explanations/read-only hypothetical
+comparisons, Sourceright source-revision assessments and oncoreg T24 scoped
+synthetic validation. Each consumer retains its own receiving boundary.
+
+- [x] Add stable, selected-precedence explanations without changing the v1 gate.
+- [x] Verify the Rust provider and retain the independent consumer oracle.
+- [x] Receive provider and consumer source through their existing machine checks.
+- [x] Reconcile capability/adoption records with actual receiving evidence.
+
+The observable gap is that the shared gate returns a disposition without the
+conditions that decided it. Explanations must distinguish a veto, required review,
+invalid evidence, missing calibration and uncertainty. A hypothetical comparison
+is read-only and cannot grant action authority. Retain all 256 original outcomes,
+frozen consumer references and the unchanged Lemmalog rejection evidence. No new
+general solver, model admission or wider F06 completion is implied.
+
+Provider candidate based on `fb0f98ee3e5a05b8f0f762d72712c2d485f1acdd`:
+Rust 1.100.1 native tests passed (three tests, including all 256 original flag
+combinations and twelve explicit explanation cases); Clippy with warnings denied
+passed. Independent consumer-writer review confirmed the unchanged v1 function,
+ordered decisive-tier reasons and absence of new action authority. The required
+Python 3.15.2 policy run took 149.300 seconds: 2,382 tests, 2,318 passed, 61 capability
+skips, two failures and one error. All three local failures are the unchanged
+`test_offline_dlp_socket_contract` cases where this workspace rejects AF_UNIX socket
+creation with EPERM. No assertion or capability gate was relaxed; the normal
+hosted policy checks must qualify the submitted commit before receipt.
+
+Provider #452 subsequently passed its exact-head hosted policy suite (2,321
+passed and 61 capability skips) and all eight receiving workflows. The
+[15 December capability receipt](reasoning-capabilities-20261215.md) records
+provider and consumer commits, independent review, actual native/hosted tests,
+retained automation limits and the unchanged wider qualification holds.
+
+## 14 December 2026 — modular reuse received; provenance challenger rejected
+
+See the [existing modular-reasoning increment](neurosymbolic-standardisation-20261214.md)
+for the received central provider and six scoped consumer changes, with exact
+qualification links. Wider capability proposals retain their own gates. The single Lemmalog experiment records 8 passes
+and 4 source-freshness failures; default incremental provenance is rejected as
+authority. Full invalidation repaired selected fixtures only, without engine
+admission, deployment or a new ordinary CI gate. F06 inference/admission remains held.
+
+## 6 December 2026 — System One frontier increment
+
+See [System One frontier extension](systemone-frontier-20261206.md).
+Prefer d1.3-ultra as the hosted candidate, with predecessor and deterministic
+comparators; retain the existing local-only PR contract and all admission,
+egress, spend, evidence and writer gates. D01 is offline contract source only;
+D02–D10 remain staged acceptance increments, not operational activation.
+See [native HTTP transport rehearsal](systemone-http-transport-20261206.md)
+for the fixed loopback exchange, observed provider/credential blockers and
+stop rule against further offline expansion instead of actual qualification.
+
+## 5 December 2026 — proposed local PR automation increment
+
+See the [local PR automation handoff](local-ai-pr-review-20261205.md). It extends
+F03/F04/F06/F07 contracts without adding a competing writer or enabling inference.
+The local-only PR lane does not use the separately scoped hosted research routes.
+
 ## 2 December 2026 — current conflict-model implementation increment
 
 The [F03/F06 increment](../frontier_03_managed_remediation_20261113/merge-conflict-workflow-20261202.md)
@@ -47,6 +273,22 @@ complete seven-file runtime bundle. This is technical loading evidence, not
 inference, task evaluation, model promotion or a replacement security-service
 receipt. The legacy inference hold and all six model-authority gates remain.
 
+PR #267's [receiving-main run](https://github.com/edithatogo/repository-standards/actions/runs/46825435945)
+subsequently passed acquisition, native CPU loading, resource/cleanup checks,
+signing and receipt authentication at `7e2fa540ac3fd41921967a1b696fc2f98dce70f9`.
+The [receiving checkpoint](index.md#subsequent-reception-and-scheduled-readiness)
+records exact artifact hashes and measured resources; this closes the technical
+MiniLM load-only gap without enabling inference or admission.
+
+The [Granite source inventory](granite-runtime-source-closure-20261202.md)
+enumerates the remaining Docling 2B, Vision 4B and Embedding R2 repository
+bundles and hashes their complete small metadata/custom-source files. It
+separates unread payload expectations and unauthenticated publisher manifests
+from measured source bytes. The Vision prompt transformation and Embedding
+fallback/inference helpers are explicit future adapter constraints. Compatible
+frozen package/image closures, native asset acceptance and model/task/security
+qualification remain outstanding; reuse the existing lane for those steps.
+
 ## Incremental deliverables
 1. Evolve AGENTS.md into testable instruction hierarchy and context-pack format: architecture, risk, owned paths, permissions, out-of-scope actions, local validation, rollback and evidence links.
 2. Build benign/malicious corpus for prompt injection, tool-output laundering, secret exfiltration attempts, fake CI statuses, forged policy exceptions and unsafe auto-merge instructions.
@@ -87,8 +329,7 @@ Candidate sequence (not yet qualified):
    counterexample generation is preferred to model voting; visual models only for
    actual rendering failures.
 
-All inference runs locally from Hugging Face Hub weight snapshots (no Gemini,
-Copilot, hosted model endpoints or proprietary inference APIs). Pin exact revision,
+The historical local-only design below is amended by the [4 December free-router extension](free-router-fallback-20261204.md): approved synthetic hosted trials may be qualified before runner-local fallback. Until the independent egress, zero-spend, rights, runtime and admission gates clear, no actual inference is authorized. Local inference runs from Hugging Face Hub weight snapshots. Pin exact revision,
 weight/tokenizer/config hashes, runtime and licence; prefer ONNX/safetensors/GGUF
 without remote executable code. Download separately, verify assets, disable network
 and telemetry for inference, limit resources, use typed output validated by trusted
@@ -186,3 +427,29 @@ writes, automatic merges, or estate rollout.
 The replacement benchmark #196 merged at 33849dab733aa5826ec64d0e52ef13e300c1d866, and #195 closed superseded. The original plain timeout and enabled acquisition/inference job are still present; the canonical held correction 2572c7b22b9fbd02a5c758e0bf90e59b5ce217c9 was not received. Restore the validation-only hold and native timeout/cleanup under the existing owner; no new inference or promotion before separate security/runtime/rights gates.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## 5 December 2026 — specialist decision model comparison and consumer handoff
+
+Owner direction: evaluate Liquid d1.3-ultra against Base Labs Bison 31B and
+incorporate specialist decisions into shared self-maintenance. This is an
+F03/F04/F06/F07 extension of [#192](https://github.com/edithatogo/repository-standards/issues/192),
+not a new service, scheduler, registry or writer. See
+[comparison and qualification plan](decision-model-comparison-20261205.md).
+The [4 December free-router policy](free-router-fallback-20261204.md) remains
+authoritative: zero-spend default, synthetic-only, #260 containment and
+independent rights, runtime, egress, admission and mutation gates unchanged.
+No champion, paid call, new credential, live PR input or execution is approved
+by this planning increment.
+
+The [16 December native candidate adapter](decision-candidates-20261216.md#offline-native-maintenance-adapter--16-december-2026)
+extends this existing F06/#192 scope with offline export and saved-response
+evaluation of the frozen 16-case, two-order maintenance diagnostic. Owned paths:
+the new adapter, protocol and regressions; the existing policy workflow,
+preflight import guard, held-workflow setup regression and README dependency
+instructions; this plan and candidate receipt. Reuse the
+shared parser and current metrics. No existing runtime allowlist or role gate
+changes; independent reference and operational acceptance remain open.
+
+## 9 December — local document review and cross-provider alignment
+
+See [evidence-triggered document maintenance](../../../docs/document-alignment-maintenance.md). Deterministic comparisons precede local inference. Reuse the existing language, reasoning, coding, security_review and verification roles; separately scoped adversarial falsification and simulated peer review with exact candidate, evidence IDs, dissent and independent F04 verification. No model self-approval, cloud fallback, local device activation or authority. Qualify a frozen drift/false-history/abstention/injection corpus and actual admitted local runtime before dispatch. Existing F03 ledger and writer, #260 containment and role admission are unchanged.

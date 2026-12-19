@@ -1,0 +1,5 @@
+.agents/
+.apm/
+.codex/
+apm_modules/
+.venv/

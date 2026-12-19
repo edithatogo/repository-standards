@@ -56,16 +56,20 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def matches(pattern, value):
+    return isinstance(value, str) and pattern.fullmatch(value)
+
+
 def check_git_source(source):
     version = source.get("version", "")
     filename = f"git-{version}.tar.xz"
-    if (not UPSTREAM_VERSION.fullmatch(version)
+    if (not matches(UPSTREAM_VERSION, version)
             or source.get("filename") != filename
             or source.get("url") != "https://www.kernel.org/pub/software/scm/git/" + filename
-            or not HASH.fullmatch(source.get("sha256", ""))
-            or not HASH.fullmatch(source.get("signature_sha256", ""))
-            or not re.fullmatch(r"[0-9A-F]{40}", source.get("signer_fingerprint", ""))
-            or not re.fullmatch(r"[0-9a-f]{40}", source.get("tag_commit", ""))
+            or not matches(HASH, source.get("sha256"))
+            or not matches(HASH, source.get("signature_sha256"))
+            or not matches(re.compile(r"[0-9A-F]{40}"), source.get("signer_fingerprint"))
+            or not matches(re.compile(r"[0-9a-f]{40}"), source.get("tag_commit"))
             or type(source.get("size_bytes")) is not int
             or not 0 < source["size_bytes"] <= 16 * 1024 * 1024):
         raise PreparationError("git-source")
@@ -74,25 +78,43 @@ def check_git_source(source):
 def read_catalog(path):
     digest(path)
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
+    if not isinstance(data, dict):
+        raise PreparationError("catalog")
     schema = data.get("schema_version")
-    if ((schema, data.get("distribution")) not in ((1, "bookworm"), (2, "trixie"), (3, "trixie"))
+    if (type(schema) is not int
+            or (schema, data.get("distribution")) not in (
+                (1, "bookworm"), (2, "trixie"), (3, "trixie"), (4, "trixie"))
             or data.get("architecture") != "amd64"
-            or not re.fullmatch(r"docker.io/library/python@sha256:[0-9a-f]{64}",
-                                data.get("base_image", ""))
-            or not HASH.fullmatch(data.get("base_status_sha256", ""))):
+            or not matches(re.compile(r"docker.io/library/python@sha256:[0-9a-f]{64}"),
+                           data.get("base_image"))
+            or not matches(HASH, data.get("base_status_sha256"))):
         raise PreparationError("catalog")
     packages, baseline = data.get("packages"), data.get("required_base")
     if (not isinstance(packages, list) or not 1 <= len(packages) <= 64
             or not isinstance(baseline, dict) or not 1 <= len(baseline) <= 128):
         raise PreparationError("catalog")
     for name, version in baseline.items():
-        if not NAME.fullmatch(name) or not VERSION.fullmatch(version):
+        if not matches(NAME, name) or not matches(VERSION, version):
             raise PreparationError("catalog")
+    upgrades = data.get("base_upgrades")
+    if schema == 4:
+        if (not isinstance(upgrades, dict) or len(upgrades) > 64
+                or type(data.get("base_installed_package_count")) is not int
+                or data["base_installed_package_count"] != len(baseline)
+                or any(name not in baseline or not matches(VERSION, old)
+                       or old != baseline[name] for name, old in upgrades.items())):
+            raise PreparationError("base-upgrades")
+    elif "base_upgrades" in data:
+        raise PreparationError("base-upgrades")
     names, filenames, total = set(), set(), 0
     for package in packages:
+        if not isinstance(package, dict):
+            raise PreparationError("catalog")
         name, version = package.get("name", ""), package.get("version", "")
         architecture = package.get("architecture")
         filename, url = package.get("filename", ""), package.get("url", "")
+        if not all(isinstance(value, str) for value in (name, version, filename, url)):
+            raise PreparationError("catalog")
         parsed = urllib.parse.urlsplit(url)
         if (not NAME.fullmatch(name) or not VERSION.fullmatch(version)
                 or architecture not in ("amd64", "all")
@@ -102,17 +124,19 @@ def read_catalog(path):
                 or not re.fullmatch(
                     r"/(?:debian/pool/main|debian-security/pool/updates/main)"
                     r"/[a-z0-9]+/[a-z0-9+.-]+/" + re.escape(filename), parsed.path)
-                or not HASH.fullmatch(package.get("sha256", ""))
+                or not matches(HASH, package.get("sha256"))
                 or type(package.get("size_bytes")) is not int
                 or not 0 < package["size_bytes"] <= 16 * 1024 * 1024
-                or name in names or filename in filenames or name in baseline):
+                or name in names or filename in filenames or (schema != 4 and name in baseline)):
             raise PreparationError("catalog")
         names.add(name)
         filenames.add(filename)
         total += package["size_bytes"]
     if total > 64 * 1024 * 1024 or not ROOTS <= names | set(baseline):
         raise PreparationError("catalog")
-    if schema != 3 and ("git" not in names | set(baseline) or "git_source" in data):
+    if schema == 4 and set(upgrades) != names & set(baseline):
+        raise PreparationError("base-upgrades")
+    if schema in (1, 2) and ("git" not in names | set(baseline) or "git_source" in data):
         raise PreparationError("git-source")
     if schema == 1 and "git_executable" in data:
         raise PreparationError("git-executable")
@@ -124,7 +148,7 @@ def read_catalog(path):
                 or "git" not in names or any(name == "curl" or name.startswith("libcurl")
                                              for name in names | set(baseline))):
             raise PreparationError("git-executable")
-    if schema == 3:
+    if schema in (3, 4):
         if ("git_executable" in data or not isinstance(data.get("git_source"), dict)
                 or any(name == "git" or name == "curl" or name.startswith("libcurl")
                        for name in names | set(baseline))):
@@ -144,6 +168,15 @@ def command(arguments, *, capture=False):
     if len(value) > 65536:
         raise PreparationError("command-output")
     return value
+
+
+def check_base_upgrades(catalog):
+    """Use Debian's version ordering, including epochs and pre-release suffixes."""
+    upgrades = catalog.get("base_upgrades", {})
+    for package in catalog["packages"]:
+        if package["name"] in upgrades:
+            command(["dpkg", "--compare-versions", package["version"],
+                     "gt", upgrades[package["name"]]])
 
 
 def download(package, path):
@@ -196,12 +229,9 @@ def verify_packages(directory, catalog):
     return paths
 
 
-def installed_versions(catalog):
-    expected = dict(catalog["required_base"])
-    expected.update({p["name"]: p["version"] for p in catalog["packages"]
-                     if not (p["name"] == "git" and "git_executable" in catalog)})
-    raw = command(["dpkg-query", "--show", "--showformat=" + QUERY, *sorted(expected)],
-                  capture=True)
+def verify_installed_versions(expected, *, complete):
+    selected = [] if complete else sorted(expected)
+    raw = command(["dpkg-query", "--show", "--showformat=" + QUERY, *selected], capture=True)
     actual = {}
     for line in raw.decode().splitlines():
         name, version, architecture, status = line.split("\t")
@@ -211,6 +241,13 @@ def installed_versions(catalog):
     if actual != expected or command(["dpkg", "--audit"], capture=True):
         raise PreparationError("installed-versions")
     return actual
+
+
+def installed_versions(catalog):
+    expected = dict(catalog["required_base"])
+    expected.update({p["name"]: p["version"] for p in catalog["packages"]
+                     if not (p["name"] == "git" and "git_executable" in catalog)})
+    return verify_installed_versions(expected, complete=catalog["schema_version"] == 4)
 
 
 def local_git(package_path, record):
@@ -310,7 +347,11 @@ def main(argv=None):
                        "base_status_sha256": catalog["base_status_sha256"],
                        "catalog_sha256": digest(directory / CATALOG),
                        "preparer_sha256": digest(HERE / "prepare_os_packages.py"),
+                       "base_upgrades": catalog.get("base_upgrades", {}),
                        "package_count": len(catalog["packages"])})
+        if catalog["schema_version"] == 4:
+            record["last_stage"] = "base-upgrades"
+            check_base_upgrades(catalog)
         local_git_package = None
         if "git_executable" in catalog:
             local_git_package = next(p for p in catalog["packages"] if p["name"] == "git")
@@ -352,6 +393,9 @@ def main(argv=None):
             if (digest(BASE_STATUS) != catalog["base_status_sha256"]
                     or command(["dpkg", "--print-architecture"], capture=True) != b"amd64\n"):
                 raise PreparationError("base-status")
+            if catalog["schema_version"] == 4:
+                record["last_stage"] = "base-versions"
+                verify_installed_versions(catalog["required_base"], complete=True)
             record["last_stage"] = "package-verification"
             paths = verify_packages(directory, catalog)
             record["last_stage"] = "offline-install"

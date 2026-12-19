@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-18T10:42:34.165831+00:00",
+  "status": "local_native_cases_passed_hosted_policy_required",
+  "base_revision": "f2a28b091a850750aca2be904dbf958fea4ffb8a",
+  "integrator": "root",
+  "branch": "fix/rare-venomics-catalogue-receipt-digest-20261218",
+  "exact_finding": {
+    "commit": "cb37131b1daad796d1e028c5967430b6e26d327e",
+    "path": "research/qualification/searchright-catalogue-2026-12-18/shared-history-review-receiving.json",
+    "rule_id": "generic-api-key",
+    "line": 61,
+    "value_sha256": "0d360461c51c57c62946e1b941c358ba1656303243b20084b3210bbd9e53855d"
+  },
+  "immutable_evidence": {
+    "receipt_object": "git-blob:12337657141fa2d495786c3ab328ef7e02d46f2b",
+    "receipt_length": 4796,
+    "receipt_content_id": "sha256:39ffbad2d5e27ada8cf7d8e9ad4ce94bc701bfa943217adc3684ad0d844d1c2b",
+    "source_object": "git-blob:a72fa1cfdfbf44b662e500b1fc4bc4a011814078",
+    "source_path": "scripts/tests/test_history_secrets.py",
+    "source_length": 9074,
+    "source_content_id": "sha256:d737435a60b3dc50535fa77588d841866bc0d8dee818cf2f6e220a7a6a75c26c",
+    "source_sha256_and_both_git_blob_identities_recomputed": true,
+    "receipt_absent_in_parent": "6480072b4ee8efae5011fe7271b5f9586fa1c357",
+    "independent_reviewer": "source_fact_check",
+    "classification": "Exact public test source checksum, not an authentication value."
+  },
+  "registry": {
+    "old_entries": 298,
+    "new_entries": 299,
+    "all_previous_semantic_entries_and_order_preserved": true,
+    "only_last_existing_entry_whitespace_compacted": true,
+    "bytes": 229267,
+    "unchanged_size_limit_bytes": 229376,
+    "no_matching_rule_or_staged_semantics_changed": true
+  },
+  "failed_consumer_attempt": {
+    "pr": 393,
+    "revision": "cb37131b1daad796d1e028c5967430b6e26d327e",
+    "synthetic_revision": "327c9d336c4c88cf4385b9fb6d1e793c3d608f4f",
+    "run": 50276059936,
+    "strict_job": 155070164020,
+    "privacy_job": 155070163782,
+    "staged_findings": 1,
+    "commit_range_findings": 2,
+    "admitted_findings": 0,
+    "artifact": 17216999503,
+    "artifact_api_content_id": "sha256:5ce294d6a336480b3436a9347195a6a66a554bb3385af9a07befc77382fdbf46",
+    "temporary_merge_occurrence_not_admitted": true
+  },
+  "current_representation": {
+    "format": "array of path and algorithm-qualified content_id fields",
+    "actual_consumer_staged_gitleaks_exit": 0,
+    "actual_consumer_staged_detected_findings": 0,
+    "historical_occurrence_remains_detectable": true
+  },
+  "native_case": {
+    "python": "3.15.3",
+    "gitleaks": "8.30.1",
+    "gitleaks_content_id": "sha256:88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+    "test_content_id": "sha256:6774d451ed8ccae6594cd97ee8c24ece7dfa5983f5db16f86280ea9d4de4e170",
+    "methods": 2,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "elapsed_seconds": 8.779,
+    "actual_wrapper_scans": 12,
+    "controls": [
+      "exact identity",
+      "all five mismatches",
+      "distinct merge occurrence",
+      "staged rejection",
+      "explicit content representation clean",
+      "history retained",
+      "unreviewed neighbor blocks"
+    ]
+  },
+  "hosted_selection": "Existing verified-binary job retains test_privacy*.py (including the accepted PR568 native-review rename), and selects test_secrets_*.py for the existing core scanner suite and these two new catalogue-review methods; both PR and main triggers select the same families.",
+  "checks": [
+    {
+      "name": "canonical-full-policy",
+      "result": {
+        "exit_code": 1,
+        "python": "3.15.3",
+        "elapsed_seconds": 364.242,
+        "command": "/workspace/scratch/08a88e65761d/repository-standards-review/.venv/bin/python -m unittest discover -s tests -v",
+        "environment": {
+          "PYTHONPATH": "scripts",
+          "GITLEAKS_BINARY": "verified8.30.1",
+          "TMPDIR": "/dev/shm"
+        },
+        "log_content_id": "sha256:2dfa5af985f109613b49c94080b364c9e6ca93340a3887390cdf38965c911749",
+        "log_bytes": 586829,
+        "native_secret_test_lines": 53,
+        "native_secret_skips": 0,
+        "native_secret_failure_lines": 0,
+        "tests": 3351,
+        "failures": 2,
+        "errors": 1,
+        "skips": 56,
+        "limitation": "Three AF_UNIX socket tests cannot create a socket in this execution environment. The same two failures and one error occur on the unchanged accepted baseline. This local result is not a passing full-policy qualification.",
+        "baseline_revision": "417df90b33965a72e6179be3774d6b29d3033621",
+        "baseline_log_content_id": "sha256:bb693715a1dfd64c38dffc8c839b7efc7874eebf4896d54b0169a01cfda533ba",
+        "all_new_native_review_methods_passed_without_skips": true
+      }
+    },
+    {
+      "name": "changed-path-agent-preflight",
+      "result": {
+        "schema_version": "1.0",
+        "tool": "agent_preflight",
+        "mode": "changed-only",
+        "base_ref": "f2a28b091a850750aca2be904dbf958fea4ffb8a",
+        "effective_base_ref": "f2a28b091a850750aca2be904dbf958fea4ffb8a",
+        "generated_at": "2026-12-18T10:33:50+00:00",
+        "python_executable": "/workspace/scratch/08a88e65761d/repository-standards-review/.venv/bin/python",
+        "python_version": "3.15.3",
+        "changed_files": [
+          ".github/workflows/privacy-guard-tests.yml",
+          "conductor/tracks/privacy_secrets_rollout_20261110/evidence/rare-venomics-catalogue-checksum-20261218.json",
+          "conductor/tracks/privacy_secrets_rollout_20261110/reviewed-findings.md",
+          "privacy/reviewed-findings.json",
+          "privacy/reviewed-findings.md",
+          "tests/test_secrets_rare_venomics_catalogue_review.py"
+        ],
+        "routing": {
+          "clean_stdlib_tests": true,
+          "blob_pin_integrity": false,
+          "workflow_hygiene": true,
+          "conductor_coherence": true,
+          "compileall_and_diff": true,
+          "modified_pinned_files": []
+        },
+        "overall_status": "pass",
+        "passed": true,
+        "total_duration_s": 4.5958,
+        "checks": [
+          {
+            "name": "clean_stdlib_tests",
+            "status": "pass",
+            "applicable": true,
+            "duration_s": 0.3487,
+            "detail": "1/1 isolated test module(s) passed",
+            "items": [
+              {
+                "target": "tests/test_secrets_rare_venomics_catalogue_review.py",
+                "module": "test_secrets_rare_venomics_catalogue_review",
+                "isolation_mode": "stdlib_only",
+                "approved_deps": [],
+                "status": "pass",
+                "returncode": 0,
+                "tests_run": 2,
+                "duration_s": 0.3024,
+                "detail": "Ran 2 tests under isolated stdlib Python (-I -S -W error)"
+              }
+            ]
+          },
+          {
+            "name": "blob_pin_integrity",
+            "status": "not_applicable",
+            "applicable": false,
+            "duration_s": 0.0,
+            "detail": "No scripts/, registry/, profiles/, schemas/, or pinned files touched",
+            "items": []
+          },
+          {
+            "name": "workflow_hygiene",
+            "status": "pass",
+            "applicable": true,
+            "duration_s": 2.604,
+            "detail": "3/3 workflow hygiene check(s) passed",
+            "items": [
+              {
+                "kind": "action_sha_syntax",
+                "target": ".github/workflows/privacy-guard-tests.yml",
+                "status": "pass",
+                "external_uses": 6,
+                "detail": "All 6 external uses pinned to 40-char lowercase SHA"
+              },
+              {
+                "target": "tests/test_ci_trigger_hygiene.py",
+                "module": "test_ci_trigger_hygiene",
+                "status": "pass",
+                "returncode": 0,
+                "tests_run": 6,
+                "duration_s": 1.6511,
+                "detail": "Ran 6 tests (-W error)",
+                "kind": "workflow_test"
+              },
+              {
+                "target": "tests/test_workflow_pin_coherence.py",
+                "module": "test_workflow_pin_coherence",
+                "status": "pass",
+                "returncode": 0,
+                "tests_run": 5,
+                "duration_s": 0.9523,
+                "detail": "Ran 5 tests (-W error)",
+                "kind": "workflow_test"
+              }
+            ]
+          },
+          {
+            "name": "conductor_coherence",
+            "status": "pass",
+            "applicable": true,
+            "duration_s": 1.527,
+            "detail": "4/4 Conductor coherence check(s) passed",
+            "items": [
+              {
+                "kind": "conductor_views_audit",
+                "target": "scripts/sync_conductor_views.py",
+                "status": "pass",
+                "returncode": 0,
+                "duration_s": 0.118,
+                "findings": [],
+                "detail": "audit_conductor clean (0 findings across 21 track(s))"
+              },
+              {
+                "kind": "conductor_runtime_audit",
+                "target": "scripts/conductor_runtime.py",
+                "status": "pass",
+                "returncode": 0,
+                "duration_s": 0.1191,
+                "errors": [],
+                "detail": "conductor_runtime.audit clean (0 errors)"
+              },
+              {
+                "target": "tests/test_conductor_runtime.py",
+                "module": "test_conductor_runtime",
+                "status": "pass",
+                "returncode": 0,
+                "tests_run": 14,
+                "duration_s": 1.0641,
+                "detail": "Ran 14 tests (-W error)",
+                "kind": "conductor_test"
+              },
+              {
+                "target": "tests/test_sync_conductor_views.py",
+                "module": "test_sync_conductor_views",
+                "status": "pass",
+                "returncode": 0,
+                "tests_run": 11,
+                "duration_s": 0.2253,
+                "detail": "Ran 11 tests (-W error)",
+                "kind": "conductor_test"
+              }
+            ]
+          },
+          {
+            "name": "compileall_and_diff",
+            "status": "pass",
+            "applicable": true,
+            "duration_s": 0.0884,
+            "detail": "4/4 compileall/diff check(s) passed",
+            "items": [
+              {
+                "kind": "compileall",
+                "targets": [
+                  "tests/test_secrets_rare_venomics_catalogue_review.py"
+                ],
+                "status": "pass",
+                "returncode": 0,
+                "duration_s": 0.0659,
+                "detail": "Compiled 1 Python target(s) cleanly"
+              },
+              {
+                "kind": "git_diff_check_worktree",
+                "status": "pass",
+                "returncode": 0,
+                "duration_s": 0.0062,
+                "detail": "Clean whitespace check"
+              },
+              {
+                "kind": "git_diff_check_cached",
+                "status": "pass",
+                "returncode": 0,
+                "duration_s": 0.0086,
+                "detail": "Clean whitespace check"
+              },
+              {
+                "kind": "git_diff_check_branch",
+                "status": "pass",
+                "returncode": 0,
+                "duration_s": 0.0027,
+                "detail": "Clean whitespace check"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "independent-final-source-review",
+      "reviewer": "source_fact_check",
+      "status": "pass",
+      "scope": "Six authored files before receiving unchanged PR568 rename; exact tuple, immutable source evidence, preservation, native controls and hosted selection."
+    }
+  ],
+  "remaining_gates": [
+    "Hosted canonical policy and all applicable checks on final candidate including accepted PR568 rename",
+    "Ordinary protected source merge and applicable receiving checks",
+    "Explicit Rare Venomics pin adoption and complete current-base installed-hook replay",
+    "Receiving-main Strict and trusted immutable Hub publication"
+  ],
+  "scientific_admission": false,
+  "publication": false,
+  "receiving_base_revision": "ce78a3992d9ed2c4f62d20fce4a1607152f151a4",
+  "accepted_base_delta": {
+    "pr": 568,
+    "change": "Rename the unchanged prior native review into the existing privacy test family",
+    "content_id": "sha256:6090bf6d00a911b073d75409a154435e55b1f72d47351a40d9d1b5e7ac30567d",
+    "behavior_unchanged": true
+  }
+}

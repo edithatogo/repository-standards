@@ -64,3 +64,113 @@ that throws if executed; it must remain inert. Central default Markdown rules
 apply; repository-specific config is not silently executed. Consumer-specific
 exceptions still need a separately validated data-only policy. Requalify the
 changed head, including the actual positive/negative canary.
+
+## 9 December — exact external gitlink applicability
+
+Rare Venomics #170 first [health run 48102398024 job 147604942436](https://github.com/edithatogo/rare-venomics/actions/runs/48102398024/job/147604942436) installed all six tools successfully, then failed at tracked directory: review submodule applicability. The complete Git tree shows exactly one external gitlink .agents/plugins/conductor at 6e8f9a860bcdd6a2c423473c12e745200688c633, no tracked symlinks. Default remains fail closed; the caller may explicitly supply one reviewed gitlink path@40-hex-index-object via reviewed-gitlink. Scan only regular stage-zero tracked source, log the exact unscanned external object, reject unmerged/unknown index entries, missing/extra/wrong declarations, symlinks and arbitrary directories. No submodule content is opened, cloned, scanned or executed. This is a scope disposition, not full third-party scan coverage or a security gate waiver. Keep original source and failed provider evidence. Adopt in consumer only after central actual qualification and independent review; no existing gate change.
+
+Local RED on exact prior check.sh blob 1e9becef842d9e908fed11054b82a097d8d376d1: expected exact reviewed link still failed, exit 1 (test log SHA256 adad6621fc3e19b301c6f019b0866f61fda525708da8894999df6754931e4648). GREEN one focused method covering default refusal, exact pin acceptance/regular source scanned, extra/wrong/absent pin rejection and existing symlink refusal, using actual Git index and stub linters, exit 0 (SHA256 b0a98498c65c96fae015542c5e41bd1aa85a5262e14c623240ad70d05b99081d); bash -n passed. Tested shell blob a6020ce0547ee8f0dff491571a5e134efe1c1ab6, tests blob 74a8874dc168a8f02deddc04e32f7fb8f3644b16. Full hosted policy and actual six-tool positive/negative canary still required. No new dependency, permission, waiver, or automatic consumer adoption.
+
+## 10 December — proposed immutable Markdown applicability
+
+Rare Venomics #185's actual health run 48324175465, job 148374614046,
+reached Markdown after the reviewed gitlink and actionlint passed. The pinned
+Markdown CLI reported 5,058 findings across 227 of 258 Markdown files.
+Independent source readback found 22 failing release Markdown objects whose
+current sizes and SHA256 values match existing immutable release manifests;
+they account for 191 findings. Reformatting those objects would change the
+published or retained bytes. The remaining findings still need their own
+source correction or reviewed applicability evidence; an archived directory
+name alone does not establish an exception.
+
+This candidate adds the optional `reviewed-immutable-markdown` action input.
+It names one regular tracked JSON data file conforming to
+[the versioned contract](../schemas/health-immutable-markdown.schema.json):
+
+```json
+{
+  "schema_version": 1,
+  "files": [
+    {"path": "release/NOTICE.md", "sha256": "64 lowercase hex characters"}
+  ]
+}
+```
+
+The example's digest is explanatory, not a valid declaration. A consumer must
+independently review the immutable-artifact classification and retain its
+manifest/release evidence before supplying the input. No file is discovered
+or excluded automatically. Every path is an exact canonical relative literal.
+The declaration and each object must be a stage-zero regular tracked file,
+with no symlink components and identical current/index bytes. Each object's
+SHA256 must match. Duplicate keys/paths, unknown fields or schema versions,
+missing/untracked/non-Markdown files, malformed digests, patterns and changed
+bytes fail closed. The helper uses Python's standard library; no repository
+configuration is loaded or executed and no rule overrides are accepted.
+
+Only Markdown style lint omits those reviewed bytes. The log identifies every
+retained path/hash and reports scanned and immutable counts separately;
+immutable means not linted, never passed. All other applicable tools continue
+to receive these files. Current source documentation remains subject to the
+unchanged central rules. Default behavior without the input is unchanged.
+
+The local regression fails against accepted `check.sh` blob
+`a6020ce0547ee8f0dff491571a5e134efe1c1ab6` before this implementation.
+Tests cover exact acceptance, undeclared invalid active Markdown, stale
+digests, staged/worktree disagreement and malformed/duplicate/unsafe paths.
+The canary adds actual installed-tool correct-object, undeclared-object and
+wrong-current-hash controls. Full current-source policy, native privacy hook,
+independent review and actual hosted canary/receiving remain required before
+central acceptance. No consumer input, #185 source, release object or
+required-check setting is changed by this proposal.
+
+## 10 December — native spelling inventory and binary applicability
+
+The Rare Venomics receiving run still found 21 spelling matches in JPEG bytes.
+The pinned native tool normally classifies those bytes as binary, but explicit
+file arguments override that behavior. The proposed invocation uses
+`--force-exclude --no-ignore --hidden` so native binary classification applies
+while tracked hidden and VCS-ignored source remains in scope.
+
+Before spelling, the same executable and flags produce a JSON file census.
+The central standard-library helper compares it with the entrypoint's exact
+stage-zero Git inventory. Missing, extra, duplicate, malformed or unknown
+native records fail. Thus a repository exclusion cannot silently remove a
+tracked source from the spelling command. Binary bodies are reported as not
+spellchecked; the actual native tool still checks their filenames.
+
+The native tool itself deliberately skips its five potential configuration
+basenames: `typos.toml`, `_typos.toml`, `.typos.toml`, `Cargo.toml` and
+`pyproject.toml`. The census accounts for those exact basenames as explicit
+unscanned configuration bodies. It does not report them as spelling passes.
+Both the old and proposed Rare Venomics censuses omitted the same seven such
+paths; both enumerated 857 other paths. The only native classification change
+was the JPEG becoming a binary record. Other native policy limits, including
+lockfile body applicability, remain separate from a file-selection count.
+
+Primary implementation references are the pinned upstream
+[file walker and binary check][typos-file] and
+[configuration contract][typos-config]. No native rule, source dictionary,
+required security check or tool version is changed centrally. The consumer
+separately reviews finite filename-specific identifier dictionaries for
+retained source literals; they do not exclude file bodies.
+
+The new test failed before implementation. Five focused methods now pass,
+including the actual pinned executable: an inert binary body is classified,
+a misspelled binary filename still fails, and a configured source exclusion
+fails the tracked census. The existing gitlink and immutable-Markdown tests
+retain their rejection cases and pass with the new scope-recording stubs.
+The combined focused set is 15 passing tests. Stubs establish routing only;
+the hosted health canary runs the real native control. The accompanying exact
+SAST disposition contract passed 12 tests with the pinned native engine.
+
+The full Python 3.15.2 policy attempt ran 2,120 tests in 170.412 seconds, with
+41 capability skips. It failed with two failures and one error, all in the
+existing local Unix-socket contract because this environment rejects socket
+creation with `EPERM`. No test was removed, skipped or changed for that result.
+The retained full log has SHA-256
+`322e8572aee4be66a5e779eb6dca03e5ab9a8f1d92a6767bf9335c33f3413b11`.
+This is a failed local full-suite attempt. Independent review, full hosted
+policy, native canaries and receiving remain required before adoption.
+
+[typos-file]: https://github.com/crate-ci/typos/blob/v1.36.2/crates/typos-cli/src/file.rs
+[typos-config]: https://github.com/crate-ci/typos/blob/v1.36.2/docs/reference.md

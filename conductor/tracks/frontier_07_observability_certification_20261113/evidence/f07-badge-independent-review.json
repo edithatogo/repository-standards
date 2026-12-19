@@ -1,0 +1,440 @@
+{
+  "schema_version": 2,
+  "review_id": "repository-standards-f07-badge-integration-independent-20261212",
+  "candidate_revision": "ea335c0cead1a710bd6696f468538c7509ad277c",
+  "observed_at_utc": "2026-12-12T07:34:14Z",
+  "scope": {
+    "description": "Independent review of root-authored F07 receiving/status integration and the current 41-Met/23-unknown/3-suggested-Unmet in-progress Best Practices application.",
+    "subjects": [
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/index.md",
+        "bytes": 6667,
+        "sha256": "90705491f7d26c87ad23e80db9c26ea3e9a32c5497a36f9489d334bd7c00a147"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/plan.md",
+        "bytes": 7003,
+        "sha256": "4a023ae529c0b40b7de212ad6af25b4cc87bd7491a99a37c01e5b58a09b40f5c"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/metadata.json",
+        "bytes": 635,
+        "sha256": "564306b3874b6d4df64758d0331931d1f8238ac6cbe733b2a52d0d0272e6d059"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/receiving-20261212.md",
+        "bytes": 5416,
+        "sha256": "ed7bfaf7550f762f1cebb7d19f3ae5cf92d182940ea29d786f45a5752b7a5406"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json",
+        "bytes": 7218,
+        "sha256": "428fb1830abf6ee8c02a2f5a5bdd2881509b273b0ecc2014fe1868252304c9fb"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-fuzz-packaged-source-check.json",
+        "bytes": 2287,
+        "sha256": "edc4289b9cf3cfdfd34d4dff5af316f85d63888cd33c798f8164cff20d4d9f36"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+        "bytes": 81041,
+        "sha256": "6fda98fa5e954b49d2b103c018a26ff6a3e676556a75dfddd3a18dea1b333235"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/coverage-48818205306.json",
+        "bytes": 1323,
+        "sha256": "4a324aca657fc708554cf3405e0b32657ecbc6a5d1f415e83107a5d56a411585"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json",
+        "bytes": 76782,
+        "sha256": "1d173864f914a20161c5416c91741f6d3cecf5882813a96db0b0d6c18a2630ca"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/receiving-20261212.json",
+        "bytes": 24940,
+        "sha256": "3ffca449a7bb1b6f46ac7dc1944b67e3c9d503943b17dfa243cb71b751693a70"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/security-disposition-20261212.json",
+        "bytes": 3530,
+        "sha256": "e8731996e834d5e0bd13a88bd3a463b38554bfb4a35d8bdfd98d5f29da4cd882"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/snapshot-48941882591.json",
+        "bytes": 745,
+        "sha256": "a917c51f28dcb1b96c84db5ad6774e51c6c6d5e7378824f6cf7e09ef70a6b3e8"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json",
+        "bytes": 126911,
+        "sha256": "0861bf30f0a79cf4ea99f1002342dd8e774dcf9af27229f44be32ea3a8a8924d"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.md",
+        "bytes": 7402,
+        "sha256": "a1f807e00c82a320bb2a0657c01834d95f8fa3f1b059c9084e83b11c81ad2982"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/source-inventory.json",
+        "bytes": 15536,
+        "sha256": "6e28a2ae1f96dfcb2a701f4bac350ddf155a2828dd8ba0ce804f228dee2f1395"
+      }
+    ],
+    "excluded": [
+      "The reviewer-authored fuzz-builder repair, independently reviewed by venom_scope.",
+      "Whole-project security or release qualification, operational estate admission, external enrollment and final combined-tree/hosted receiving.",
+      "The generated applicationMarkdown/interface/build documentation has a separate independent review. Further unseen documentation or answer changes are outside this receipt."
+    ]
+  },
+  "execution_mode": "Read-only candidate/source/artifact inspection and deterministic projection comparisons; reports written only outside Git.",
+  "reviewers": [
+    {
+      "agent": "/root/source_opportunities",
+      "role": "root-integration, source-accounting and criterion-applicability reviewer",
+      "independence": "Did not author the root F07 projections, public request classifications or current derived application. Previously acquired the issue69 provider captures and badge source follow-up reused here; this is not an independent second provider acquisition. Does not self-approve the fuzz implementation."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F07-01",
+      "decision": "accept",
+      "finding": "Both public F07 aggregate receipt files exactly match the received provider ZIP members, including lengths and SHA256. All 46 application/F07 base-source bindings match ea335. All retained schedule/target/job fields reproduce; the failed-producer projection now preserves four real jobs in two run groups.",
+      "evidence": "f07-badge-checks.json"
+    },
+    {
+      "id": "F07-02",
+      "decision": "accept_with_retained_limits",
+      "finding": "Eight observed recent scheduled successes do not establish intended-slot completeness. Latest interval has six targets, one available artifact and five failed producers; the snapshot establishes one observation and ephemeral local recovery. Persistent placement, independent anchors, off-host recovery, full recurrence/backfill and real operational outcomes remain open. All four track completion flags stay false.",
+      "evidence": "reviewed root receiving/index/plan/metadata subjects"
+    },
+    {
+      "id": "BADGE-01",
+      "decision": "accept",
+      "finding": "The complete bounded 73-issue capture contains 72 maintainer-owned non-dashboard submissions and one Renovate dashboard. All 50 first comments expected from the commented non-dashboard issues are received, substantive acknowledgements or explicit duplicate dispositions. All issue/body/comment identities and excerpts reproduce exactly.",
+      "evidence": "f07-badge-checks.json"
+    },
+    {
+      "id": "BADGE-02",
+      "decision": "accept_scoped_met",
+      "finding": "report_responses is supported for the literal submitted-report unit: four of four functional defects acknowledged; including all control reports gives 18/27. Duplicate dispositions count as acknowledgement of submissions. The 7/16 distinct-topic sensitivity fails the majority criterion and remains explicit; no distinct-topic majority or independent customer-response claim is supported.",
+      "evidence": "public-request-response-20261212.json and official report_responses definition"
+    },
+    {
+      "id": "BADGE-03",
+      "decision": "accept_scoped_met",
+      "finding": "enhancement_responses is supported by 32/45 acknowledged enhancement/adoption requests. Scope is maintainer-owned public submissions, not fix completion, latency or external customer satisfaction.",
+      "evidence": "public-request-response-20261212.json and official enhancement_responses definition"
+    },
+    {
+      "id": "BADGE-04",
+      "decision": "retain_unknown",
+      "finding": "The later public timeline receives325 complete comments in51 issue threads,56 keyword-selectedPRs and five complete August timelines. Immediate owner-attributed review requests coexist with later substantive handling after83days. Initial-response applicability and remaining public-channel coverage are unresolved; response-time,60-day and critical-remediation answers correctly remainunknown. Zero private reports/advisory counters do not justifyN/A.",
+      "evidence": "public-request-evidence.json; root security-disposition and application"
+    },
+    {
+      "id": "BADGE-05",
+      "decision": "accept_in_progress_application",
+      "finding": "All67 criteria and41/23/3 counts remain. The in-progress hosted project18037 was created according to attributed integrator observation. Reviewed answers have not been received as saved, and no passing badge is claimed. Three vulnerability rationales now reflect the received timeline without changing their unknown answers.",
+      "evidence": "f07-badge-checks.json; original frozen draft; official criterion definitions"
+    }
+  ],
+  "decision": {
+    "result": "accept_current_root_integration_and_in_progress_answers",
+    "counts": {
+      "Met": 41,
+      "?": 23,
+      "Unmet": 3
+    },
+    "vulnerability_report_response": "?",
+    "passing_badge_approved": false,
+    "f07_operational_completion_approved": false,
+    "external_enrollment_performed_by_reviewer": false,
+    "required_repairs_remaining": [],
+    "later_changes": "The three received timeline rationales and explicit project-creation/unsaved-answer state are included by amendment2; further subject or answer changes need a new affected-source review.",
+    "external_application": {
+      "project_id": 18037,
+      "url": "https://www.bestpractices.dev/en/projects/18037",
+      "edit_url": "https://www.bestpractices.dev/en/projects/18037/passing/edit",
+      "enrollment_observed": true,
+      "reviewed_answers_saved": false,
+      "passing_badge_claimed": false,
+      "provenance": "Integrator-observed project creation; no browser read or submission by this reviewer."
+    }
+  },
+  "limitations": [
+    "No new provider acquisitions in this integration review; retained provider captures and exact artifact bytes used.",
+    "No Docker build, image pull, fuzz campaign, full combined-tree test run, remote mutation or enrollment performed by this reviewer.",
+    "Fuzz source is authored by this reviewer and excluded from independent approval; venom_scope owns that independent review.",
+    "Owner attestations and authenticated security UI observations are attributed to root; this reviewer did not independently open private reporting UI.",
+    "The official response criteria count submissions; the more adverse deduplicated-topic unit is separately reported and not relabelled as a pass.",
+    "Retained native artifact CRC and provider hashes were checked; no new native signature verification or container campaign occurred in this integration review.",
+    "No independent customer submissions are present in the selected non-dashboard issue population; the evidence measures the maintainer response process on owned work.",
+    "Full combined-tree installed-hook/hosted receiving and actual enrollment are outside this receipt and remain with the integrator.",
+    "The full received public timeline improves the earlier first-comment census but does not establish all edited-issue, inline-review or other-channel history, or an unambiguous initial-response definition for owner-commissioned automated proposals. Underlying source collection remains attributed to verification_setup."
+  ],
+  "evidence": {
+    "checks": {
+      "path": "repository-standards-assurance-review/f07-badge-checks.json",
+      "bytes": 9900,
+      "sha256": "b0bb190fedeed0953b372d3c9927a43b0c6f676d9bb0c354ec8644f553fda8f5"
+    },
+    "raw_public_request_capture": {
+      "path": "repository-standards-badge-review/public-request-evidence.json",
+      "bytes": 348568,
+      "sha256": "803b01c31846f08727d438daeeebc1f1a0e7b12016eb157b4c859c36a42bf564"
+    },
+    "original_draft": {
+      "path": "repository-standards-badge-review/application-draft.json",
+      "bytes": 76146,
+      "sha256": "34c74f07bb7786416bd6eeaa25793fffbe5e0975413703722fc208d98c743761"
+    },
+    "original_issue69_provider_capture": {
+      "path": "repository-standards-issue69-review/provider-observations.json",
+      "bytes": 50854,
+      "sha256": "46ee5b85cd074fecfd8ad582d0fb63bde743666c01cdf4a78b338ed0699e8cb3"
+    },
+    "original_issue69_findings": {
+      "path": "repository-standards-issue69-review/findings.json",
+      "bytes": 6468,
+      "sha256": "f7caab0fb8342727a18676ebe09d0f252c316d1df6cf385cd469ac797056a778"
+    },
+    "native_artifact_checks": [
+      {
+        "name": "coverage-48818205306",
+        "zip_bytes": 655,
+        "zip_sha256": "ed0701497ac7435bff12b484d358dc278de2a41f375e43b2d5a6aa6dca89be86",
+        "crc_pass": true,
+        "members": [
+          "inventory-coverage.json"
+        ],
+        "member_bytes": 1323,
+        "member_sha256": "4a324aca657fc708554cf3405e0b32657ecbc6a5d1f415e83107a5d56a411585",
+        "projected_bytes_exact": true
+      },
+      {
+        "name": "snapshot-48941882591",
+        "zip_bytes": 485,
+        "zip_sha256": "89dd716c846a5bc1c40c6f33423108eb4cc69be2d74f25e18a90dbf5466882c1",
+        "crc_pass": true,
+        "members": [
+          "inventory-ingestion.json"
+        ],
+        "member_bytes": 745,
+        "member_sha256": "a917c51f28dcb1b96c84db5ad6774e51c6c6d5e7378824f6cf7e09ef70a6b3e8",
+        "projected_bytes_exact": true
+      }
+    ],
+    "official_criteria_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true",
+    "snapshot_directory": "f07-badge-subjects-41-23-3",
+    "inspection_harness_failures": [
+      {
+        "stage": "initial application comparison helper",
+        "outcome": "KeyError criterion before comparisons; corrected to actual criterion_id; no candidate mutation",
+        "credited_verification": false
+      }
+    ],
+    "public_vulnerability_timeline_integration_review": {
+      "path": "repository-standards-badge-review/public-vulnerability-timeline-integration-review.json",
+      "bytes": 5582,
+      "sha256": "e967ded8ae9985d1da19d433d5db4917cbc6d1e5288bf9cf72f5821a4194727d"
+    },
+    "received_timeline_subjects": [
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json",
+        "bytes": 126911,
+        "sha256": "0861bf30f0a79cf4ea99f1002342dd8e774dcf9af27229f44be32ea3a8a8924d"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.md",
+        "bytes": 7402,
+        "sha256": "a1f807e00c82a320bb2a0657c01834d95f8fa3f1b059c9084e83b11c81ad2982"
+      },
+      {
+        "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/source-inventory.json",
+        "bytes": 15536,
+        "sha256": "6e28a2ae1f96dfcb2a701f4bac350ddf155a2828dd8ba0ce804f228dee2f1395"
+      }
+    ]
+  },
+  "adversarial_findings": [
+    {
+      "finding": "The initial method sentence attributed every included issue to the owner, overlooking the Renovate dashboard.",
+      "impact": "Required correction before approval; now explicitly 72 non-dashboard owner reports and one bot dashboard. Counts were unchanged."
+    },
+    {
+      "finding": "Initial failed-producer job projection contained two empty dictionaries because its source was two lists of jobs.",
+      "impact": "Required correction before approval; now four exact job records grouped into the two actual runs."
+    },
+    {
+      "finding": "Removing 11 legacy duplicate control submissions leaves 7/16 acknowledged distinct topics, below 50 percent.",
+      "impact": "Retained counterexample prevents any unqualified majority-of-distinct-control-topics claim; does not erase acknowledged submitted reports."
+    },
+    {
+      "finding": "Zero advisory records could be confused with zero vulnerability reports, despite public dependency/image findings.",
+      "impact": "N/A not supported by this census; keep response-time answer unknown pending actual complete chronology."
+    },
+    {
+      "finding": "Copied application/precondition wording still described knowledge and denominators as unknown; a copied issue69 limitation still required already-received PR397.",
+      "impact": "Repaired to attributed owner evidence, complete request counts, truthful in-progress enrollment and actual ea335 integration base."
+    }
+  ],
+  "strongest_alternative_explanation": "Self-authored tracker maintenance and duplicate dispositions can raise the reported acknowledgement rate without showing responsive service to outside users or progress across distinct unresolved control topics. The literal submission counts are valid, but the current application must retain the population and 7/16 sensitivity limitations, as it does.",
+  "attempted_falsification": [
+    {
+      "check": "Recompute all 73 issue projection identities/body hashes, all 50 first-comment identities/body hashes/excerpts and expected commented-issue coverage.",
+      "outcome": "No discrepancy after the reporter-scope correction."
+    },
+    {
+      "check": "Broaden bug-report definition to all 23 control reports and then remove 11 legacy duplicates.",
+      "outcome": "18/27 submitted reports acknowledged;7/16 deduplicated topics acknowledged. The failed sensitivity remainspublic."
+    },
+    {
+      "check": "Seek counterexamples to no-public-vulnerability inference within functional and central Scorecard issue bodies.",
+      "outcome": "Found explicit dependency/image findings in72/180 and affected upstream candidates in309; N/A rejected without claiming response lateness."
+    },
+    {
+      "check": "Compare nativeZIP members/CRC and root projections to retained actual bytes, plus all 46 source identities against the final integration base.",
+      "outcome": "All match; source/accounting acceptance remains separate from operational/scientific qualification."
+    },
+    {
+      "check": "Undo only root dated additions and heading/date changes in F07 index/plan/metadata.",
+      "outcome": "Original index and plan restored byte-for-byte; metadata differs only in updated_at."
+    }
+  ],
+  "decision_impact": "The root can integrate the bounded F07 reconciliation and a truthful 41/23/3 in-progress application. This creates no passing badge, no new vulnerability timing claim, no estate writer/credential permission and no F07 durability or outcome acceptance.",
+  "amendments": [
+    {
+      "reason": "Root added the application link and package-ownership paragraphs, and clarified historical versus new Unreleased change-summary scope.",
+      "prior_review_files": [
+        {
+          "path": "f07-badge-independent.json",
+          "bytes": 16001,
+          "sha256": "8c6f7da276aa6af1a4ad5c996ef8e0e59d8923245cfa3c53583b63d16a623318"
+        },
+        {
+          "path": "f07-badge-independent.md",
+          "bytes": 6674,
+          "sha256": "9488ec55910cd185313a2844ec2dee9a697fd4aa24e8add841d8b17f77bc3e81"
+        },
+        {
+          "path": "f07-badge-checks.json",
+          "bytes": 8174,
+          "sha256": "385b80afe644e0eb7dec220e5d8c37c5205052114be18daca69fd5f251d0400a"
+        }
+      ],
+      "changed_subjects": [
+        {
+          "before": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/index.md",
+            "bytes": 6225,
+            "sha256": "710e4549346230388993c0cd0b474493a3032be4ad4aa1800adb10d82c39cfc2"
+          },
+          "after": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/index.md",
+            "bytes": 6667,
+            "sha256": "90705491f7d26c87ad23e80db9c26ea3e9a32c5497a36f9489d334bd7c00a147"
+          }
+        },
+        {
+          "before": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/plan.md",
+            "bytes": 6628,
+            "sha256": "26e81148270baa7ad7d62ba1dcea83529ff054e2fe7a97f2056fe6d77846f355"
+          },
+          "after": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/plan.md",
+            "bytes": 7003,
+            "sha256": "4a023ae529c0b40b7de212ad6af25b4cc87bd7491a99a37c01e5b58a09b40f5c"
+          }
+        },
+        {
+          "before": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+            "bytes": 79181,
+            "sha256": "d1e24df5848af016c1398d6dca05c34607283212c528f0975e4ddcf19a6c4558"
+          },
+          "after": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+            "bytes": 79263,
+            "sha256": "52062ff6f7f4c82854f311d3dd0f4e4ba3e3bfe22f09b753a96ee58a86312d4c"
+          }
+        }
+      ],
+      "verification": "Read the exact three subject deltas. Index and plan change only their new12December sections and restore the old documents exactly when those sections are removed. Canonical application changes only release_notes rationale after the frozen snapshot; the answer remainsunknown and counts remain41/23/3. The current CHANGELOG actually contains the new Unreleased12December entry. Selected campaign counts and unchanged unknown dynamic-analysis answers were checked against retained follow-up evidence.",
+      "decision": "accept_affected_subject_amendment",
+      "unchanged_checks": "All other nine subject bytes and all prior issue/provider/source checks remain bound; no reacquisition, test rerun or enrollment.",
+      "separate_review": "venom_scope owns newly generated applicationMarkdown/interface/build documentation and their projection links."
+    },
+    {
+      "reason": "Receive three exact public timeline files, three revised unknown rationales and the integrator-observed hosted project creation while reviewed answer saving remains unreceived.",
+      "prior_review_files": [
+        {
+          "path": "f07-badge-independent.json",
+          "bytes": 19311,
+          "sha256": "23552be73241478c74f83c18e9383a1c299d18e8102733e6ed2f637f82c72303"
+        },
+        {
+          "path": "f07-badge-independent.md",
+          "bytes": 7621,
+          "sha256": "60e7c23869bf580d947f1ca13cbfa7bc276a8330c6c63ba12fc4e4eda0f06c5a"
+        },
+        {
+          "path": "f07-badge-checks.json",
+          "bytes": 8362,
+          "sha256": "98a47d72b327fb9d7f3a4ab4f09060cd13fd0e41718eeb1cfb7feb98f6e66272"
+        }
+      ],
+      "changed_subjects": [
+        {
+          "before": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+            "bytes": 79263,
+            "sha256": "52062ff6f7f4c82854f311d3dd0f4e4ba3e3bfe22f09b753a96ee58a86312d4c"
+          },
+          "after": {
+            "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+            "bytes": 81041,
+            "sha256": "6fda98fa5e954b49d2b103c018a26ff6a3e676556a75dfddd3a18dea1b333235"
+          }
+        }
+      ],
+      "added_received_subjects": [
+        {
+          "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json",
+          "bytes": 126911,
+          "sha256": "0861bf30f0a79cf4ea99f1002342dd8e774dcf9af27229f44be32ea3a8a8924d"
+        },
+        {
+          "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.md",
+          "bytes": 7402,
+          "sha256": "a1f807e00c82a320bb2a0657c01834d95f8fa3f1b059c9084e83b11c81ad2982"
+        },
+        {
+          "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/source-inventory.json",
+          "bytes": 15536,
+          "sha256": "6e28a2ae1f96dfcb2a701f4bac350ddf155a2828dd8ba0ce804f228dee2f1395"
+        }
+      ],
+      "answer_changes": false,
+      "counts_unchanged": true,
+      "affected_criteria": [
+        "vulnerability_report_response",
+        "vulnerabilities_fixed_60_days",
+        "vulnerabilities_critical_fixed"
+      ],
+      "external_application": {
+        "project_id": 18037,
+        "url": "https://www.bestpractices.dev/en/projects/18037",
+        "edit_url": "https://www.bestpractices.dev/en/projects/18037/passing/edit",
+        "enrollment_observed": true,
+        "reviewed_answers_saved": false,
+        "passing_badge_claimed": false
+      },
+      "verification": "Compared every answer with the prior application; only the three vulnerability rationale/evidence records changed. All three copied timeline files equal their received originals. The independent root-projection review e967ded8ae9985d1da19d433d5db4917cbc6d1e5288bf9cf72f5821a4194727d binds the exact application/projection and remains explicit about source-author independence and browser limitations. No broad source acquisition or full timeline rediscovery repeated.",
+      "decision": "accept_current_root_source_delta_with_unknowns_and_unsaved_answer_boundary",
+      "historical_scope": "Earlier no-enrollment and first-comment-only statements describe their dated earlier observations. Original review bytes remain in this amendment history and original source summaries are unchanged."
+    }
+  ]
+}

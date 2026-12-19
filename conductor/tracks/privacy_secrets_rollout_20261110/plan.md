@@ -148,3 +148,110 @@ rollout track open. See [its qualification record](limma-numeric-review-2026-11-
   repository checks before integrating or adopting the consumer pin.
 - [ ] Replay Limma's complete receiving scan and strict CI, retaining advisory
   findings and submodule coverage limits in the acceptance evidence.
+
+
+## 6 December 2026 — exact institutional ABN review (#6)
+
+[PR #353](https://github.com/edithatogo/repository-standards/pull/353)
+adds one reviewed nonidentifier for the exact public University of
+Melbourne ABN fragment in the immutable Typst source. See the
+[registry provenance note](../../../privacy/reviewed-privacy-findings.md)
+and [native test-first result](https://github.com/edithatogo/repository-standards/actions/runs/47639049706/job/146048949376).
+The actual recognizer fixture passed before the missing registry assertion;
+the existing 146 entries, 128 KiB bound, scanner and staged/sensitive
+profile controls are unchanged. Keep actual consumer action repin, exact
+receiving scan, full CI and wider estate acceptance open until observed.
+
+
+## 6 December — receiving central policy and Typst migration
+
+[#353](https://github.com/edithatogo/repository-standards/pull/353)
+received at `d74b16bf4572bfd4e2bed7d81bb304e2a2ad813d`; all five
+owned blobs read back unchanged. Hosted 2,001 tests (1,961 passes,
+40 capability skips), 13 observed checks and independent review
+passed. Receiving standalone privacy and behavior workflows passed.
+The exact image artifact 15987222469 independently matches SHA-256
+`42b95c3251ce6fa052444be048440a0d2780c4ab0105d2ad21fb3e59099cc9c0`;
+eight runtime controls passed, but 921 SBOM packages and 200
+vulnerability matches (59 High, 71 Medium, 14 Low, 56 Negligible;
+zero Critical/ignored) remain unreviewed; release/runner qualification
+false. The standalone action is not an offline image promotion.
+
+[Typst #42](https://github.com/edithatogo/unimelb-thesis-template-typst/pull/42)
+received `0f134304e93a3d11b28d61dd8f4eeddeef990543` with the exact
+central action pin and explicit full-history mode. The candidate
+[privacy job 146080464460](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47648996640/job/146080464460)
+passed: 0 blocking, 28 advisory, one reviewed nonidentifier, 416/633
+scanned, 217 skips, coverage_complete=false. Both owned blobs matched
+receiving main; all applicable PR checks and independent review passed.
+Receiving privacy, compilation, verification and coverage remain
+separate actual execution gates. No closure of #6 or estate-wide privacy
+rollout until the relevant receiving evidence is reconciled.
+
+## Actual receiving template closure — 6 December 2026
+
+Typst receiving main `0f134304e93a3d11b28d61dd8f4eeddeef990543`
+passed all three push workflows: [quality gates 47649341446](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341446),
+[maintenance and coverage 47649341088](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341088)
+and [privacy 47649341073](https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/47649341073).
+Eleven observed check records succeeded, two event-dependent checks
+were skipped (not counted as executed). Actual receiving full-history
+privacy repeated the candidate's 0 blocking, 28 advisory, 1 reviewed
+nonidentifier, 416/633 scanned, 217 skipped, coverage incomplete.
+All four compile profiles and repository verification passed.
+The exact central action pin and full-history mode were read back.
+
+LaTeX current main `7b074b88a2aaab1a67a77cfd1cbed9dbee2c34fd`
+has 12 successful observed check records and current scheduled
+[privacy 47645283930](https://github.com/edithatogo/unimelb-thesis-template-latex/actions/runs/47645283930)
+passed. All six bounded workflow verification acceptance criteria
+are now marked complete and [central #6](https://github.com/edithatogo/repository-standards/issues/6#issuecomment-7457436871)
+closed as completed. This does not close broader document, privacy
+coverage, offline release or estate rollout requirements.
+
+## 13 December 2026 — rcagent blood-gas OCR layout review
+
+The bounded [source review and receiving record](../../../privacy/rcagent-blood-gas-review.md)
+owns the 19 exact `AU_TFN` matches across synthetic Tesseract layout columns.
+The branch `fix/rcagent-blood-gas-privacy-review-20261213` starts from
+`a23be110d7fe8212a118db76b70dabf4d39707e7`; the two open candidates inspected
+(#437 and #438) own unrelated paths. Existing scanner semantics and 201 prior
+records remain intact. Actual producer qualification and rcagent PR 267 receiving
+are separate gates. This increment leaves the estate rollout open.
+
+## 15 December 2026 — PelicanBench numeric-span review candidate
+
+The isolated branch `codex/pelican-privacy-spans-20261215` starts from
+`43733316ea9aeca0e4226be31c7ddca5e1747589` and was fast-forwarded to
+`ab462f8c17a3ec69f2e5f7ad215ba8673ad80c3e` after unrelated PR #461 landed.
+The current open candidates, the hosted-policy pin in PR #462 and the Go
+dependency update in PR #446, own different paths.
+This increment owns five exact registry entries, their
+[source review note](../../../privacy/reviewed-privacy-findings.md#pelicanbench-artwork-geometry-and-acquisition-size--15-december-2026)
+and focused real-recognizer tests. Four spans are SVG drawing coordinates;
+one is an archive-page payload size. The exact original source blobs and all
+220 prior registry entries remain unchanged. Local scanner controls pass;
+current producer policy and hosted qualification, independent review, then the
+PelicanBench action repin and receiving scan remain separate gates. No scanner
+policy, consumer override, empirical acceptance or estate closure is granted.
+
+## 15 December 2026 — PelicanBench harness digest review
+
+The isolated `codex/pelican-harness-digest-review-20261215` branch starts from
+`262e21910c84712a7caf40861e4c614ab584b3f6`. The two open candidates inspected,
+#490 (Dictate offline privacy flow review) and #446 (Go dependency), own different
+paths. Unrelated workflow consolidation #491 was then received at `57ae9bfe`;
+all owned paths and scanner sources remained unchanged. This increment reviews
+two exact original-commit Gitleaks identities
+against immutable PelicanBench source bytes. It preserves all 290 prior secret
+registry entries, the scanner implementation, its 224 KiB bound and staged
+handling. The dedicated regression initially failed because both identities
+were absent, then passed after only those identities were added.
+
+See [the qualification record](evidence/pelican-harness-digests-20261215.json).
+Independent review, real-scanner controls, complete policy validation, protected
+producer publication and the separate consumer pin/receiving scan are required.
+This bounded repair does not close estate rollout or grant release, source-rights
+or scientific authority.
+
+The continuation independently recomputed both immutable source digests, verified all 290 prior records remained exact, and received the separate automated review in `evidence/pelican-harness-digests-independent-review-20261215.json`. All 47 focused secrets tests passed. A fresh canonical 2,476-test run retained the same three local AF_UNIX permission failures and 49 capability skips; its full log is `evidence/pelican-harness-digests-policy-attempt2.txt`. Protected hosted policy and actual scanner/canary receiving checks remain required before consumer repinning.

@@ -18,6 +18,7 @@ on:
       - 'scripts/nli_asset_evidence.py'
       - 'scripts/integration_model_benchmark.py'
       - 'scripts/runtime_isolation_canary.py'
+      - 'tests/test_runtime_isolation_canary.py'
       - 'scripts/attested_evidence.py'
       - 'scripts/inventory_coverage.py'
       - 'scripts/bounded_process.py'
@@ -46,6 +47,7 @@ on:
       - 'scripts/nli_asset_evidence.py'
       - 'scripts/integration_model_benchmark.py'
       - 'scripts/runtime_isolation_canary.py'
+      - 'tests/test_runtime_isolation_canary.py'
       - 'scripts/attested_evidence.py'
       - 'scripts/inventory_coverage.py'
       - 'scripts/bounded_process.py'
@@ -83,7 +85,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.2'
+          python-version: '3.15.3'
       - name: Run focused lock checks
         run: |
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_wheel_lock_candidate.py -v
@@ -92,6 +94,7 @@ jobs:
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_probe.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_canary.py -v
           PYTHONPATH=scripts python -m unittest discover -s tests -p test_nli_model_load_evidence.py -v
+          PYTHONPATH=scripts python -m unittest discover -s tests -p test_runtime_isolation_canary.py -v
       - name: Acquire exact CPU image and public binary wheels
         run: |
           set -euo pipefail
@@ -99,7 +102,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/nli-input/wheels" "$RUNNER_TEMP/nli-evidence"
           cp tooling/nli-runtime-candidate.lock "$RUNNER_TEMP/nli-input/candidate.lock"
           chmod 644 "$RUNNER_TEMP/nli-input/candidate.lock"
-          timeout 150 docker pull --platform linux/amd64 "$IMAGE"
+          # Use the public image without inheriting a runner login or Docker context.
+          mkdir -m 700 "$RUNNER_TEMP/nli-docker"
+          timeout --kill-after=5 150 env -i PATH="$PATH" HOME="$RUNNER_TEMP/nli-docker" LC_ALL=C \
+            docker --config "$RUNNER_TEMP/nli-docker" pull --platform=linux/amd64 "$IMAGE"
           test "$(docker image inspect --format '{{.Id}} {{.Os}} {{.Architecture}}' "$IMAGE")" = 'sha256:f4a31709c79ea38eafccf1234211e87d36625b5f9752d3df28319b43b48c0f23 linux amd64'
           name="nli-acquire-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           test -z "$(docker ps -aq --filter "name=^/$name$")"
@@ -115,6 +121,12 @@ jobs:
             --no-cache-dir --require-hashes --index-url https://pypi.org/simple --dest /wheels -r /candidate.lock
           test -z "$(docker ps -aq --filter "name=^/$name$")"
           chmod -R a+rX "$RUNNER_TEMP/nli-input"
+      - name: Exercise native isolation and synthetic offline wheel closure
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'Tested source: %s\n' "$(git rev-parse HEAD)"
+          python -I scripts/runtime_isolation_canary.py > "$RUNNER_TEMP/nli-evidence/runtime-isolation.json"
       - name: Match downloaded wheels to release metadata and create candidate lock
         run: |
           set -euo pipefail
@@ -263,7 +275,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.15.2'
+          python-version: '3.15.3'
       - name: Authenticate the exact producer and load-only receipt
         env:
           GH_TOKEN: ${{ github.token }}

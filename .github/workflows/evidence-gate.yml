@@ -1,0 +1,36 @@
+name: Evidence gate
+on:
+  pull_request:
+    paths:
+      - "crates/evidence-gate/**"
+      - "schemas/evidence-gate-input-v1.schema.json"
+      - ".github/workflows/evidence-gate.yml"
+  push:
+    branches: [main]
+    paths:
+      - "crates/evidence-gate/**"
+      - "schemas/evidence-gate-input-v1.schema.json"
+      - ".github/workflows/evidence-gate.yml"
+permissions:
+  contents: read
+concurrency:
+  group: evidence-gate-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt, clippy
+      - name: Formatting
+        run: cargo fmt --manifest-path crates/evidence-gate/Cargo.toml --check
+      - name: Offline native contract
+        run: cargo test --manifest-path crates/evidence-gate/Cargo.toml --offline
+      - name: Lint
+        run: cargo clippy --manifest-path crates/evidence-gate/Cargo.toml --all-targets --offline -- -D warnings

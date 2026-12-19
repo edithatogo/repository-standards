@@ -1,0 +1,401 @@
+name: Estate merge conflict reconciliation
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Reconciliation, CI checkpoint, selected issue observation/execution or security observation'
+        type: choice
+        options: [reconcile, public_ci_continuation, issue_observe, issue_execute, security_observe, maintenance, maintenance_benchmark, ci_diagnosis]
+        default: reconcile
+      expected_queue_head:
+        description: 'Exact existing queue head; required only for continuation qualification'
+        type: string
+        default: ''
+      issue_number:
+        description: 'Required for issue_observe; optional matching enrolled issue for issue_execute'
+        type: string
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/estate-merge-conflicts.yml'
+      - 'scripts/merge_conflict_controller.py'
+      - 'scripts/merge_conflict_github.py'
+      - 'scripts/merge_conflict_tree.py'
+      - 'scripts/merge_conflict_candidate.py'
+      - 'scripts/merge_conflict_repair.py'
+      - 'scripts/maintenance_completion.py'
+      - 'scripts/maintenance_track_patch.py'
+      - 'scripts/issue_lifecycle.py'
+      - 'scripts/issue_lifecycle_github.py'
+      - 'scripts/issue_lifecycle_coordinator.py'
+      - 'scripts/issue_lifecycle_workflow.py'
+      - 'profiles/issue-lifecycle.json'
+      - 'profiles/issue-lifecycle-acceptance.json'
+      - 'scripts/security_alerts.py'
+      - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-criteria.json'
+      - 'conductor/tracks/frontier_03_managed_remediation_20261113/completion-acceptance.md'
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ${{ inputs.mode == 'ci_diagnosis' && 'ci-diagnosis-preflight' || 'estate-merge-conflict-reconciliation' }}
+  cancel-in-progress: false
+
+jobs:
+  ci-diagnosis:
+    if: >-
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      github.event_name == 'workflow_dispatch' && inputs.mode == 'ci_diagnosis'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Check CI role consistency without staging or executing an image
+        env:
+          CI_TASK: ${{ inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
+          F06_CI_PACKET: ${{ vars.F06_CI_PACKET }}
+          F06_CI_EVIDENCE: ${{ vars.F06_CI_EVIDENCE }}
+        run: python -I -S -B scripts/maintenance_benchmark.py --ci-preflight
+
+  coding-comparison:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      github.event_name == 'workflow_dispatch' && inputs.mode == 'maintenance_benchmark'
+      )
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Compare a separately qualified CPU image on synthetic inputs only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          F03_BENCHMARK: ${{ vars.F03_BENCHMARK }}
+        run: python -I -S -B scripts/maintenance_benchmark.py --hosted
+
+  modular-maintenance:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' && github.repository_id == '1318044577' &&
+      github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      vars.F03_HOSTED_COMMISSIONED == 'true' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'maintenance'))
+      )
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/maintenance-hosted.yml
+
+  public-estate:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' && inputs.mode != 'maintenance' && inputs.mode != 'maintenance_benchmark'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # Only the dedicated public metadata queue branch is written.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Reconcile public repositories and persist the proposal queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_github.py \
+            --public-owner edithatogo \
+            --persist-public-queue \
+            --prepare-limit 4 \
+            --output "$RUNNER_TEMP/estate-conflicts"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: public-conflict-reconciliation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/estate-conflicts/
+          if-no-files-found: error
+          retention-days: 30
+
+  completion:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' && inputs.mode != 'maintenance' && inputs.mode != 'maintenance_benchmark'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Observe native completion evidence and prepare checklist proposals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/maintenance_completion.py > "$RUNNER_TEMP/maintenance-completion.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-completion-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-completion.json
+          if-no-files-found: error
+          retention-days: 30
+
+  completion-publish:
+    needs: completion
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.mode != 'public_ci_continuation' && inputs.mode != 'issue_observe' && inputs.mode != 'issue_execute' && inputs.mode != 'security_observe' && inputs.mode != 'maintenance' && inputs.mode != 'maintenance_benchmark' &&
+      github.run_attempt == 1 &&
+      vars.MAINTENANCE_COMPLETION_RECEIPTS_ENABLED == 'true'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      issues: write # Append one evidence comment; no issue body or source mutation.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Revalidate native evidence and append at most one receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAINTENANCE_COMPLETION_RECEIPTS_ENABLED: ${{ vars.MAINTENANCE_COMPLETION_RECEIPTS_ENABLED }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/maintenance_completion.py --publish-receipt > "$RUNNER_TEMP/maintenance-completion-publication.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: maintenance-completion-publication-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-completion-publication.json
+          if-no-files-found: error
+          retention-days: 30
+
+  issue-observe:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      inputs.mode == 'issue_observe'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Observe a selected public issue without executing or writing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/issue_lifecycle.py observe --issue "$ISSUE_NUMBER" > "$RUNNER_TEMP/issue-observation.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: issue-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/issue-observation.json
+          if-no-files-found: error
+          retention-days: 30
+
+  issue-execute:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' && github.ref == 'refs/heads/main' &&
+      vars.ISSUE_LIFECYCLE_ENABLED == 'true' && vars.ISSUE_LIFECYCLE_CONFIG_PATH != '' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_dispatch' && inputs.mode == 'issue_execute'))
+      )
+    runs-on: [self-hosted, linux, conductor-cycle]
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      issues: write # Existing verifier permits only the enrolled issue's completed closure.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .issue-tooling
+          submodules: true
+          persist-credentials: false
+      - name: Continue the enrolled issue from private durable state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_LIFECYCLE_ENABLED: ${{ vars.ISSUE_LIFECYCLE_ENABLED }}
+          ISSUE_LIFECYCLE_CONFIG_PATH: ${{ vars.ISSUE_LIFECYCLE_CONFIG_PATH }}
+          ISSUE_LIFECYCLE_MODE: ${{ inputs.mode }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          ISSUE_LIFECYCLE_EXPECTED_STANDARDS_REF: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3.15 -I -B .issue-tooling/scripts/issue_lifecycle_workflow.py
+
+  security-observe:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'security_observe' ||
+       github.event_name == 'schedule' && vars.SECURITY_ALERT_OBSERVATION_ENABLED == 'true')
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Observe native security alerts with the scoped audit credential
+        env:
+          ESTATE_AUDIT_TOKEN: ${{ secrets.ESTATE_AUDIT_TOKEN }}
+          ESTATE_AUDIT_AUTH_MODE: ${{ vars.ESTATE_AUDIT_AUTH_MODE }}
+          ESTATE_AUDIT_APP_ID: ${{ vars.ESTATE_AUDIT_APP_ID }}
+          ESTATE_AUDIT_INSTALLATION_ID: ${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}
+          ESTATE_AUDIT_INSTALLATION_SELECTION: ${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}
+          ESTATE_AUDIT_OWNER: ${{ github.repository_owner }}
+          ESTATE_AUDIT_APP_PRIVATE_KEY: ${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}
+          ESTATE_AUDIT_REPOSITORY_IDS: ${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python -I scripts/estate_audit_credential.py security-observe > "$RUNNER_TEMP/security-observation.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security-observation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/security-observation.json
+          if-no-files-found: error
+          retention-days: 14
+
+  public-ci-continuation:
+    if: >-
+      inputs.mode != 'ci_diagnosis' && (
+      github.repository == 'edithatogo/repository-standards' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' &&
+      github.run_attempt == 1 && inputs.mode == 'public_ci_continuation'
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Same queue-only permission as the existing estate writer.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.2'
+      - name: Persist one bounded central CI continuation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_QUEUE_HEAD: ${{ inputs.expected_queue_head }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/merge_conflict_github.py \
+            --public-owner edithatogo --persist-public-queue --prepare-limit 0 \
+            --publish-central-ci-continuation --expected-queue-head "$EXPECTED_QUEUE_HEAD" \
+            --output "$RUNNER_TEMP/public-ci-continuation"
+      - name: Verify the receiving checkpoint in a fresh read-only process
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PYTHONPATH=scripts python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from merge_conflict_github import API, decode, verify_continuation_receipt
+
+          directory = Path(os.environ['RUNNER_TEMP']) / 'public-ci-continuation'
+          receipt = decode((directory / 'continuation.json').read_bytes())
+          result = verify_continuation_receipt(receipt, API(os.environ['GH_TOKEN']))
+          with (directory / 'readback.json').open('x', encoding='utf-8') as stream:
+              json.dump(result, stream, sort_keys=True)
+              stream.write('\n')
+          print(json.dumps(result, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: public-ci-continuation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-ci-continuation/
+          if-no-files-found: error
+          retention-days: 30

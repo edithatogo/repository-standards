@@ -1,0 +1,292 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Local AI PR review response (untrusted proposal)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role",
+    "status",
+    "findings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "role": {
+      "enum": [
+        "security",
+        "test_coverage",
+        "architecture"
+      ]
+    },
+    "status": {
+      "enum": [
+        "reviewed",
+        "abstain"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/definitions/finding"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "abstain"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "findings": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "path",
+        "start_line",
+        "end_line",
+        "impact",
+        "evidence",
+        "expected_text",
+        "replacement_text"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\x00-\\x1f\\x7f\\\\:]+$"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "impact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "expected_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "replacement_text": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "complexity",
+        "reason",
+        "evidence_ids"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "status": {
+          "enum": [
+            "scored",
+            "abstain"
+          ]
+        },
+        "complexity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "evidence_ids": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "abstain"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "complexity": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "complexity": {
+                "type": "integer"
+              },
+              "evidence_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "claims"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "claims": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "section",
+              "statement",
+              "evidence_ids"
+            ],
+            "properties": {
+              "section": {
+                "enum": [
+                  "purpose",
+                  "components",
+                  "behavior",
+                  "checks",
+                  "risks",
+                  "limitations"
+                ]
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "evidence_ids": {
+                "type": "array",
+                "maxItems": 8,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+                },
+                "minItems": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "tool_request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "path",
+            "start_line",
+            "end_line"
+          ],
+          "properties": {
+            "operation": {
+              "const": "read_range"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "pattern": "^[^\\x00-\\x1f\\x7f\\\\:]+$"
+            },
+            "start_line": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            "end_line": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "check_id"
+          ],
+          "properties": {
+            "operation": {
+              "const": "run_declared_check"
+            },
+            "check_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

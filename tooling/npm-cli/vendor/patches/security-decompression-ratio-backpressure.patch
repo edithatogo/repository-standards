@@ -1,0 +1,436 @@
+Description: bound decompression and apply backpressure to the decompressor
+ Backport of the guarantees of upstream commit da66090 (8.0) to the
+ minizlib-based parser. minizlib decompresses each write synchronously and
+ returns its whole output, and the ratio was only checked once a whole input
+ chunk had been inflated: 65 kB of zstd could allocate 2 GiB. Feed the
+ decompressor bounded pieces, give it the output limit that
+ maxDecompressionRatio still allows, and stop feeding while the parser is
+ blocked. The regression test is included.
+Author: Yadd <yadd@debian.org>
+Bug: https://github.com/advisories/GHSA-9239-v992-p74f
+Bug: https://github.com/advisories/GHSA-9hmx-4f52-v64x
+Bug: https://bugs.debian.org/1156269
+Origin: upstream, https://github.com/isaacs/node-tar/commit/da66090c7a44b2140bd4a6343c478a8e411e1aa7
+Forwarded: not-needed
+Applied-Upstream: 8.0.0
+Last-Update: 2026-12-03
+
+diff --git a/src/parse.ts b/src/parse.ts
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -65,6 +65,28 @@
+ const COMPRESSEDBYTESREAD = Symbol('compressedBytesRead')
+ const DECOMPRESSEDBYTESREAD = Symbol('decompressedBytesRead')
+ const CHECKDECOMPRESSIONRATIO = Symbol('checkDecompressionRatio')
++const UNZIPPENDING = Symbol('unzipPending')
++const UNZIPENDED = Symbol('unzipEnded')
++const UNZIPENDFED = Symbol('unzipEndFed')
++const UNZIPLIMIT = Symbol('unzipLimit')
++const UNZIPFEEDING = Symbol('unzipFeeding')
++const SETUNZIPLIMIT = Symbol('setUnzipLimit')
++const PUMPUNZIP = Symbol('pumpUnzip')
++const MAYBEDRAIN = Symbol('maybeDrain')
++const BLOCKED = Symbol('blocked')
++
++// minizlib decompresses each write synchronously and returns its whole
++// output, so input is fed in bounded pieces. The piece size keeps one
++// write from making more than about 64 MiB of output even at the
++// highest expansion ratio of the codec: deflate ~1032:1, zstd ~32700:1
++// and brotli ~1230000:1 (GHSA-9239-v992-p74f, GHSA-9hmx-4f52-v64x).
++const UNZIP_PIECE = 60 * 1024
++const ZSTD_PIECE = 2 * 1024
++const BROTLI_PIECE = 54
++
++// The most output that one decompressor write can produce at these
++// piece sizes and the highest expansion ratio of each codec.
++const UNZIP_MAX_OUTPUT = 68 * 1024 * 1024
+ 
+ const noop = () => true
+ 
+@@ -100,7 +122,12 @@
+   [CONSUMING]: boolean = false;
+   [EMITTEDEND]: boolean = false;
+   [COMPRESSEDBYTESREAD]: number = 0;
+-  [DECOMPRESSEDBYTESREAD]: number = 0
++  [DECOMPRESSEDBYTESREAD]: number = 0;
++  [UNZIPPENDING]?: Buffer;
++  [UNZIPENDED]: boolean = false;
++  [UNZIPENDFED]: boolean = false;
++  [UNZIPLIMIT]: number = 0;
++  [UNZIPFEEDING]: boolean = false
+ 
+   constructor(opt: TarOptions = {}) {
+     super()
+@@ -311,24 +338,138 @@
+ 
+   [NEXTENTRY]() {
+     do {} while (this[PROCESSENTRY](this[QUEUE].shift()))
++    this[MAYBEDRAIN]()
++  }
++
++  // True while the parser has nowhere to put more decompressed data:
++  // entries are waiting, or the current entry buffers data for a reader
++  // that has not taken it yet. An entry that has received no body data
++  // is not blocking; it is waiting for the parser to fill it.
++  [BLOCKED](): boolean {
++    const entry = this[READENTRY]
++    return (
++      this[QUEUE].length > 0 ||
++      (entry !== undefined &&
++        !entry.flowing &&
++        entry.size !== entry.remain)
++    )
++  }
++
++  // Give the decompressor the most output that the ratio still allows
++  // for the input received so far, capped at what one piece can make.
++  // minizlib decompresses synchronously, and zlib refuses to grow a
++  // buffer past this instead of inflating everything first. The error
++  // handler turns that into TAR_ABORT.
++  [SETUNZIPLIMIT](u: Unzip | BrotliDecompress | ZstdDecompress) {
++    const remaining =
++      this.maxDecompressionRatio * this[COMPRESSEDBYTESREAD] -
++      this[DECOMPRESSEDBYTESREAD]
++    this[UNZIPLIMIT] = Math.max(
++      1,
++      Math.min(UNZIP_MAX_OUTPUT, Math.floor(remaining)),
++    )
++    const handle = u.handle as
++      | (typeof u.handle & { _maxOutputLength?: number })
++      | undefined
++    if (handle) {
++      handle._maxOutputLength = this[UNZIPLIMIT]
++    }
++  }
+ 
+-    if (this[QUEUE].length === 0) {
+-      // At this point, there's nothing in the queue, but we may have an
+-      // entry which is being consumed (readEntry).
+-      // If we don't, then we definitely can handle more data.
+-      // If we do, and either it's flowing, or it has never had any data
+-      // written to it, then it needs more.
+-      // The only other possibility is that it has returned false from a
+-      // write() call, so we wait for the next drain to continue.
+-      const re = this[READENTRY]
+-      const drainNow = !re || re.flowing || re.size === re.remain
+-      if (drainNow) {
+-        if (!this[WRITING]) {
+-          this.emit('drain')
++  // Feed queued compressed input to the decompressor one bounded piece
++  // at a time, and stop while the parser is blocked. A ratio limit is
++  // given to the decompressor before each piece, so that it refuses to
++  // allocate more than the limit allows instead of inflating the whole
++  // piece first.
++  [PUMPUNZIP]() {
++    const u = this[UNZIP]
++    if (!u || this[ABORTED] || this[UNZIPFEEDING]) {
++      return
++    }
++    this[UNZIPFEEDING] = true
++    const writing = this[WRITING]
++    this[WRITING] = true
++    try {
++      const pieceSize =
++        u instanceof ZstdDecompress ? ZSTD_PIECE
++        : u instanceof BrotliDecompress ? BROTLI_PIECE
++        : UNZIP_PIECE
++      // Once the input has ended, all of it is fed even if a reader is
++      // slow: there is no more input to apply backpressure to.
++      while (
++        this[UNZIPPENDING] &&
++        !this[ABORTED] &&
++        (this[UNZIPENDED] || !this[BLOCKED]())
++      ) {
++        const pending = this[UNZIPPENDING]
++        const piece =
++          pending.length > pieceSize ?
++            pending.subarray(0, pieceSize)
++          : pending
++        this[UNZIPPENDING] =
++          piece.length === pending.length ?
++            undefined
++          : pending.subarray(piece.length)
++        try {
++          this[SETUNZIPLIMIT](u)
++          u.write(piece)
++        } finally {
++          this[UNZIPLIMIT] = 0
++        }
++      }
++      if (!this[UNZIPPENDING] && this[UNZIPENDED] && !this[UNZIPENDFED]) {
++        this[UNZIPENDFED] = true
++        try {
++          this[SETUNZIPLIMIT](u)
++          u.end()
++        } finally {
++          this[UNZIPLIMIT] = 0
+         }
+-      } else {
+-        re.once('drain', () => this.emit('drain'))
+       }
++    } finally {
++      this[WRITING] = writing
++      this[UNZIPFEEDING] = false
++    }
++    if (!this[UNZIPPENDING] && (!this[UNZIPENDED] || this[UNZIPENDFED])) {
++      this[MAYBEDRAIN]()
++    }
++  }
++
++  // Tell the writer that the parser can take more input, unless there is
++  // still compressed input to feed or the parser is blocked.
++  [MAYBEDRAIN]() {
++    if (this[WRITING]) {
++      return
++    }
++    if (this[UNZIPPENDING]) {
++      this[PUMPUNZIP]()
++      // Stopped again: wait for the entry that blocks the parser.
++      const pending = this[READENTRY]
++      if (
++        this[UNZIPPENDING] &&
++        pending &&
++        !pending.flowing &&
++        pending.size !== pending.remain
++      ) {
++        pending.once('drain', () => this[MAYBEDRAIN]())
++      }
++      return
++    }
++    if (this[QUEUE].length !== 0) {
++      return
++    }
++    // At this point, there's nothing in the queue, but we may have an
++    // entry which is being consumed (readEntry).
++    // If we don't, then we definitely can handle more data.
++    // If we do, and either it's flowing, or it has never had any data
++    // written to it, then it needs more.
++    // The only other possibility is that it has returned false from a
++    // write() call, so we wait for the next drain to continue.
++    const re = this[READENTRY]
++    if (!re || re.flowing || re.size === re.remain) {
++      this.emit('drain')
++    } else {
++      re.once('drain', () => this[MAYBEDRAIN]())
+     }
+   }
+ 
+@@ -568,40 +709,55 @@
+         })
+         this[UNZIP].on('error', er => {
+           if (!this[ABORTED]) {
+-            this.abort(er as Error)
++            // The decompressor refused to grow a piece past the ratio
++            // limit. Report the same error as the chunk check below.
++            if (
++              this[UNZIPLIMIT] &&
++              (er as { code?: string }).code === 'ERR_BUFFER_TOO_LARGE'
++            ) {
++              this.abort(
++                new Error(
++                  `max decompression ratio exceeded: the output is larger than ${this[UNZIPLIMIT]} bytes`,
++                ),
++              )
++            } else {
++              this.abort(er as Error)
++            }
+           }
+         })
+         this[UNZIP].on('end', () => {
+           this[ENDED] = true
+           this[CONSUMECHUNK]()
+         })
+-        this[WRITING] = true
+-        this[COMPRESSEDBYTESREAD] += chunk.length
+-        const ret = !!this[UNZIP][ended ? 'end' : 'write'](chunk)
+-        this[WRITING] = false
+-        cb?.()
+-        return ret
++        this[UNZIPENDED] = ended
+       }
+     }
+ 
+     this[WRITING] = true
+-    if (this[UNZIP]) {
+-      this[COMPRESSEDBYTESREAD] += chunk.length
+-      this[UNZIP].write(chunk)
+-    } else {
+-      this[CONSUMECHUNK](chunk)
++    try {
++      if (this[UNZIP]) {
++        this[COMPRESSEDBYTESREAD] += chunk.length
++        this[UNZIPPENDING] =
++          this[UNZIPPENDING] ? Buffer.concat([this[UNZIPPENDING], chunk]) : chunk
++        this[PUMPUNZIP]()
++      } else {
++        this[CONSUMECHUNK](chunk)
++      }
++    } finally {
++      this[WRITING] = false
+     }
+-    this[WRITING] = false
+ 
+-    // return false if there's a queue, or if the current entry isn't flowing
++    // return false if there is input left to feed, a queue, or if the
++    // current entry isn't flowing
+     const ret =
+-      this[QUEUE].length > 0 ? false
++      this[UNZIPPENDING] || this[QUEUE].length > 0 ? false
+       : this[READENTRY] ? this[READENTRY].flowing
+       : true
+ 
+-    // if we have no queue, then that means a clogged READENTRY
++    // if we have no queue, then that means a clogged READENTRY, or
++    // compressed input waiting for the entry to drain
+     if (!ret && this[QUEUE].length === 0) {
+-      this[READENTRY]?.once('drain', () => this.emit('drain'))
++      this[READENTRY]?.once('drain', () => this[MAYBEDRAIN]())
+     }
+ 
+     /* c8 ignore next */
+@@ -740,13 +896,20 @@
+     if (cb) this.once('finish', cb)
+     if (!this[ABORTED]) {
+       if (this[UNZIP]) {
+-        /* c8 ignore start */
+         if (chunk) {
+           this[COMPRESSEDBYTESREAD] += chunk.length
+-          this[UNZIP].write(chunk)
++          this[UNZIPPENDING] =
++            this[UNZIPPENDING] ?
++              Buffer.concat([this[UNZIPPENDING], chunk])
++            : chunk
++        }
++        this[UNZIPENDED] = true
++        this[WRITING] = true
++        try {
++          this[PUMPUNZIP]()
++        } finally {
++          this[WRITING] = false
+         }
+-        /* c8 ignore stop */
+-        this[UNZIP].end()
+       } else {
+         this[ENDED] = true
+         if (this.brotli === undefined || this.zstd === undefined)
+diff --git a/test/security-decompression-ratio.js b/test/security-decompression-ratio.js
+new file mode 100644
+--- /dev/null
++++ b/test/security-decompression-ratio.js
+@@ -0,0 +1,116 @@
++import t from 'tap'
++import zlib from 'zlib'
++import { randomFillSync } from 'crypto'
++import { Parser } from '../dist/esm/parse.js'
++import { Header } from '../dist/esm/header.js'
++
++// A tar containing files of the given contents.
++const makeTar = files => {
++  const blocks = []
++  for (const [path, data] of files) {
++    const header = new Header({
++      path,
++      size: data.length,
++      type: 'File',
++      mode: 0o644,
++    })
++    const block = Buffer.alloc(512)
++    header.encode(block)
++    blocks.push(
++      block,
++      data,
++      Buffer.alloc(512 * Math.ceil(data.length / 512) - data.length),
++    )
++  }
++  blocks.push(Buffer.alloc(1024))
++  return Buffer.concat(blocks)
++}
++
++const zerosTar = (size, path = 'zeros') =>
++  makeTar([[path, Buffer.alloc(size)]])
++
++// Parse a whole buffer and resolve with the error, or null on success.
++const parse = (data, opt = {}) =>
++  new Promise(resolve => {
++    const p = new Parser(opt)
++    p.on('error', er => resolve(er))
++    p.on('end', () => resolve(null))
++    p.end(data)
++  })
++
++// Incompressible data, so that the parser's output does not grow the
++// ratio, and leaves budget for a highly compressed file after it.
++const random = size => {
++  const buff = Buffer.alloc(size)
++  randomFillSync(buff)
++  return buff
++}
++
++const codecs = [
++  ['gzip', data => zlib.gzipSync(data)],
++  ['brotli', data => zlib.brotliCompressSync(data)],
++  ['zstd', data => zlib.zstdCompressSync(data)],
++]
++
++for (const [name, compress] of codecs) {
++  t.test(`${name} bomb aborts on the piece that exceeds the ratio`, async t => {
++    const size = 16 * 1024 * 1024
++    const compressed = compress(zerosTar(size))
++    const ratio = 10
++    const er = await parse(compressed, {
++      [name]: true,
++      maxDecompressionRatio: ratio,
++    })
++    t.ok(er, 'aborted')
++    t.match(
++      er.message,
++      /^max decompression ratio exceeded: the output is larger than \d+ bytes$/,
++      'reports the output limit of the piece',
++    )
++    const limit = Number(er.message.match(/(\d+) bytes$/)[1])
++    t.ok(
++      limit <= ratio * compressed.length,
++      'the limit stays within the ratio of the compressed input',
++    )
++    t.ok(limit < size, 'the archive is never inflated in full')
++  })
++
++  t.test(`${name} data within the ratio is accepted`, async t => {
++    const size = 4 * 1024 * 1024
++    const compressed = compress(makeTar([['random', random(size)]]))
++    const p = new Parser({ [name]: true, maxDecompressionRatio: 10 })
++    let read = 0
++    p.on('entry', entry => {
++      entry.on('data', chunk => (read += chunk.length))
++      entry.resume()
++    })
++    await new Promise(resolve => {
++      p.on('end', resolve)
++      p.end(compressed)
++    })
++    t.equal(read, size, 'the whole file was decompressed')
++  })
++}
++
++t.test('a compressed file within the budget is accepted', async t => {
++  const size = 4 * 1024 * 1024
++  const tar = makeTar([
++    ['random', random(size)],
++    ['zeros', Buffer.alloc(size)],
++  ])
++  for (const [name, compress] of codecs) {
++    const compressed = compress(tar)
++    const p = new Parser({ [name]: true, maxDecompressionRatio: 10 })
++    let read = 0
++    p.on('entry', entry => {
++      entry.on('data', chunk => (read += chunk.length))
++      entry.resume()
++    })
++    await new Promise((resolve, reject) => {
++      p.on('error', reject)
++      p.on('end', resolve)
++      p.end(compressed)
++    })
++    t.equal(read, 2 * size, `${name}: the whole archive was decompressed`)
++  }
++})

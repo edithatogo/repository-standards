@@ -7,6 +7,9 @@ an explicitly private file, not the public artifact directory or console output.
 from __future__ import annotations
 
 import argparse
+import base64
+import binascii
+import copy
 import hashlib
 import json
 import os
@@ -23,6 +26,14 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 
+# The credential wrapper starts this trusted collector in Python isolated mode.
+# Admit only its own reviewed sibling module, never the caller's working path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from estate_registry_reconciliation import (
+    classify_registry_reconciliation,
+    validate_scope_classification,
+)
+
 API_ROOT = 'https://api.github.com'
 SHA = re.compile(r'^[0-9a-f]{40}$')
 NAME = re.compile(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
@@ -33,6 +44,9 @@ END = '<!-- estate-evidence-v1:end -->'
 MAX_BYTES = 16 * 1024 * 1024
 EVIDENCE_TTL = timedelta(hours=24)
 RUN_TTL = timedelta(days=8)
+SCHEDULE_GRACE = timedelta(hours=1)
+MAX_WORKFLOW_BYTES = 256 * 1024
+WORKFLOW_PATH = re.compile(r'^\.github/workflows/[^/\x00-\x1f]+\.ya?ml$')
 SOURCE_REPOSITORY = 'edithatogo/repository-standards'
 
 
@@ -100,8 +114,13 @@ class API:
             self._headers['Authorization'] = 'Bearer ' + token
         self._opener = urllib.request.build_opener(NoRedirect())
         self._lock = Lock()
+        self._rate_limit_hold = False
         self.max_requests = max_requests
         self.requests = 0
+
+    def _hold_rate_limited_capture(self) -> None:
+        with self._lock:
+            self._rate_limit_hold = True
 
     def get(self, path: str) -> Reply:
         return self.request('GET', path)
@@ -116,12 +135,16 @@ class API:
             headers['Content-Type'] = 'application/json'
         for attempt in range(4):
             with self._lock:
+                if self._rate_limit_hold:
+                    return Reply(0, None, reason='rate_limited')
                 if self.requests >= self.max_requests:
                     return Reply(0, None, reason='request_budget')
                 self.requests += 1
             request = urllib.request.Request(API_ROOT + path, headers=headers, data=data, method=method)
             try:
                 with self._opener.open(request, timeout=25) as response:
+                    if response.headers.get('X-RateLimit-Remaining') == '0':
+                        self._hold_rate_limited_capture()
                     raw = response.read(MAX_BYTES + 1)
                     if len(raw) > MAX_BYTES:
                         return Reply(0, None, reason='response_size_budget')
@@ -131,18 +154,27 @@ class API:
             except urllib.error.HTTPError as error:
                 status = error.code
                 location = error.headers.get('Location', '')
-                rate_limited = status == 429 or error.headers.get('X-RateLimit-Remaining') == '0'
+                rate_limited = (status == 429 or error.headers.get('X-RateLimit-Remaining') == '0'
+                                or (status == 403 and error.headers.get('Retry-After') is not None))
                 # Preserve only the exact documented absence discriminator; no raw errors.
                 value = None
-                if status in {404, 409}:
+                if status in {404, 409} or (status == 403 and not rate_limited):
                     try:
                         body = json.loads(error.read(4096))
-                        if isinstance(body, dict) and body.get('message') in {
+                        message = body.get('message') if isinstance(body, dict) else None
+                        if status == 403 and isinstance(message, str):
+                            rate_limited = any(marker in message.casefold() for marker in
+                                               ('secondary rate limit', 'api rate limit exceeded'))
+                        if status in {404, 409} and isinstance(message, str) and message in {
                                 'Branch not protected', 'Git Repository is empty.'}:
-                            value = {'message': body['message']}
+                            value = {'message': message}
                     except (ValueError, OSError):
                         pass
+                if rate_limited:
+                    self._hold_rate_limited_capture()
                 error.close()
+                if rate_limited:
+                    return Reply(status, None, reason='rate_limited')
                 if status in {301, 302, 307, 308}:
                     parsed = urllib.parse.urlsplit(location)
                     if (method != 'GET' or parsed.scheme != 'https' or parsed.netloc != 'api.github.com'
@@ -150,15 +182,18 @@ class API:
                         return Reply(status, None, reason='unsafe_redirect')
                     path = parsed.path + ('?' + parsed.query if parsed.query else '')
                     continue
-                if not rate_limited and status not in {500, 502, 503, 504}:
+                if status not in {500, 502, 503, 504}:
                     return Reply(status, value, reason=f'http_{status}')
                 if attempt == 3:
-                    return Reply(status, None, reason='rate_limited' if rate_limited else f'http_{status}')
+                    return Reply(status, None, reason=f'http_{status}')
             except (ValueError, UnicodeError):
                 return Reply(0, None, reason='invalid_json')
             except (OSError, urllib.error.URLError):
                 if attempt == 3:
                     return Reply(0, None, reason='transport_unavailable')
+            with self._lock:
+                if self._rate_limit_hold:
+                    return Reply(0, None, reason='rate_limited')
             time.sleep(min(2 ** attempt, 4))
         return Reply(0, None, reason='redirect_budget')
 
@@ -355,7 +390,212 @@ def run_observation(item: Any, now: datetime, expected_sha: str | None = None) -
     return observation('unknown', 'observed', now, 'run_not_successful', **base)
 
 
-def latest_schedule(items: Any, now: datetime, workflow_id: int, branch: str) -> dict[str, Any]:
+def cron_fields(expression: str) -> tuple[set[int], ...]:
+    """Bounded UTC cron subset; ambiguous day-of-month/day-of-week stays unknown."""
+    if not isinstance(expression, str) or len(expression) > 256:
+        raise EvidenceError('unsupported_schedule_cron')
+    fields = expression.upper().split()
+    if len(fields) != 5 or (fields[2] != '*' and fields[4] != '*'):
+        raise EvidenceError('unsupported_schedule_cron')
+    limits = ((0, 59), (0, 23), (1, 31), (1, 12), (0, 7))
+    names = ({}, {}, {}, dict(zip(('JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+        'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'), range(1, 13))),
+        dict(zip(('SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'), range(7))))
+    result = []
+    for cron_field, (low, high), aliases in zip(fields, limits, names):
+        if not re.fullmatch(r'[A-Z0-9*,/\-]+', cron_field):
+            raise EvidenceError('unsupported_schedule_cron')
+
+        def number(value):
+            if value in aliases:
+                return aliases[value]
+            if value.isdecimal() and len(value) <= 2 and low <= int(value) <= high:
+                return int(value)
+            raise EvidenceError('unsupported_schedule_cron')
+
+        values = set()
+        for part in cron_field.split(','):
+            interval, separator, step_text = part.partition('/')
+            if separator and (not step_text.isdecimal() or len(step_text) > 2 or
+                              not 1 <= int(step_text) <= high - low + 1):
+                raise EvidenceError('unsupported_schedule_cron')
+            step = int(step_text) if separator else 1
+            if interval == '*':
+                start, end = low, high
+            elif '-' in interval:
+                start_text, end_text = interval.split('-', 1)
+                start, end = number(start_text), number(end_text)
+            elif not separator:
+                start = end = number(interval)
+            else:
+                raise EvidenceError('unsupported_schedule_cron')
+            if start > end:
+                raise EvidenceError('unsupported_schedule_cron')
+            values.update(range(start, end + 1, step))
+        result.append(values)
+    result[4] = {day % 7 for day in result[4]}
+    return tuple(result)
+
+
+def next_schedule_at(crons: list[str], after: datetime) -> datetime:
+    """Next configured opportunity, never a count of allegedly missed runs."""
+    if not isinstance(crons, list) or not 1 <= len(crons) <= 32:
+        raise EvidenceError('invalid_schedule_configuration')
+    parsed = [cron_fields(cron) for cron in crons]
+    day = after.replace(hour=0, minute=0, second=0, microsecond=0)
+    try:
+        for offset in range(367):
+            current = day + timedelta(days=offset)
+            candidates = []
+            for minutes, hours, days, months, weekdays in parsed:
+                if current.month not in months or current.day not in days or (current.weekday() + 1) % 7 not in weekdays:
+                    continue
+                found = None
+                for hour in sorted(hours):
+                    for minute in sorted(minutes):
+                        candidate = current.replace(hour=hour, minute=minute)
+                        if candidate > after:
+                            found = candidate
+                            break
+                    if found is not None:
+                        break
+                if found is not None:
+                    candidates.append(found)
+            if candidates:
+                return min(candidates)
+    except OverflowError:
+        pass
+    raise EvidenceError('schedule_horizon_unresolved')
+
+
+def workflow_crons(raw: bytes) -> list[str]:
+    """Parse data only, rejecting aliases/tags/duplicate keys and bounded by size/depth."""
+    try:
+        import yaml
+    except ImportError:
+        raise EvidenceError('yaml_parser_unavailable') from None
+    if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_WORKFLOW_BYTES:
+        raise EvidenceError('workflow_source_size')
+
+    class Loader(yaml.BaseLoader):
+        pass
+
+    def mapping(loader, node):
+        value = {}
+        for key, item in node.value:
+            if not isinstance(key, yaml.ScalarNode) or key.value == '<<' or key.value in value:
+                raise EvidenceError('ambiguous_workflow_yaml')
+            value[key.value] = loader.construct_object(item)
+        return value
+
+    Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, mapping)
+    try:
+        text = raw.decode('utf-8')
+        depth = 0
+        for count, event in enumerate(yaml.parse(text, Loader=Loader), 1):
+            if (count > 20_000 or getattr(event, 'anchor', None) is not None
+                    or getattr(event, 'tag', None) is not None or isinstance(event, yaml.events.AliasEvent)):
+                raise EvidenceError('unsupported_workflow_yaml')
+            if isinstance(event, yaml.events.DocumentStartEvent) and (event.version or event.tags):
+                raise EvidenceError('unsupported_workflow_yaml')
+            if isinstance(event, (yaml.events.MappingStartEvent, yaml.events.SequenceStartEvent)):
+                depth += 1
+            elif isinstance(event, (yaml.events.MappingEndEvent, yaml.events.SequenceEndEvent)):
+                depth -= 1
+            if depth > 40:
+                raise EvidenceError('workflow_yaml_depth_budget')
+        document = yaml.load(text, Loader=Loader)
+    except (UnicodeError, yaml.YAMLError, RecursionError):
+        raise EvidenceError('invalid_workflow_yaml') from None
+    triggers = document.get('on') if isinstance(document, dict) else None
+    if isinstance(triggers, str) and triggers and triggers != 'schedule':
+        return []
+    if (isinstance(triggers, list) and triggers and all(isinstance(item, str) and item for item in triggers)
+            and 'schedule' not in triggers):
+        return []
+    if not isinstance(triggers, dict) or not triggers:
+        raise EvidenceError('invalid_workflow_triggers')
+    if 'schedule' not in triggers:
+        return []
+    schedules = triggers['schedule']
+    if (not isinstance(schedules, list) or not 1 <= len(schedules) <= 32
+            or any(not isinstance(item, dict) or set(item) != {'cron'} for item in schedules)):
+        raise EvidenceError('invalid_schedule_configuration')
+    crons = [item['cron'] for item in schedules]
+    for cron in crons:
+        cron_fields(cron)
+    return crons
+
+
+def workflow_tree_entry(api: Any, root: str, path: str, sha: str, cache: dict[str, Any]) -> dict[str, Any]:
+    """Witness the regular file entry, since Contents can dereference symlinks."""
+    if sha not in cache:
+        if len(cache) >= 128:
+            raise EvidenceError('workflow_source_commit_budget')
+        try:
+            tree_sha = sha
+            for component in ('.github', 'workflows', None):
+                reply = api.get(root + '/git/trees/' + tree_sha)
+                value = reply.value
+                if (reply.status != 200 or reply.reason or reply.more or not isinstance(value, dict)
+                        or value.get('truncated') is not False or not isinstance(value.get('tree'), list)
+                        or len(value['tree']) > 10_000 or not isinstance(value.get('sha'), str)
+                        or not SHA.fullmatch(value['sha']) or (component != '.github' and value['sha'] != tree_sha)):
+                    raise EvidenceError('workflow_tree_unavailable')
+                entries = {}
+                for item in value['tree']:
+                    name = item.get('path') if isinstance(item, dict) else None
+                    if not isinstance(name, str) or not name or len(name) > 512 or '/' in name or name in entries:
+                        raise EvidenceError('workflow_tree_ambiguous')
+                    entries[name] = item
+                if component is None:
+                    cache[sha] = entries
+                    break
+                entry = entries.get(component, {})
+                if (entry.get('type') != 'tree' or entry.get('mode') != '040000'
+                        or not isinstance(entry.get('sha'), str) or not SHA.fullmatch(entry['sha'])):
+                    raise EvidenceError('workflow_tree_path_unverified')
+                tree_sha = entry['sha']
+        except EvidenceError as exc:
+            cache[sha] = str(exc)
+    witness = cache[sha]
+    if isinstance(witness, str):
+        raise EvidenceError(witness)
+    entry = witness.get(path.rsplit('/', 1)[1], {})
+    if (entry.get('type') != 'blob' or entry.get('mode') not in ('100644', '100755')
+            or not isinstance(entry.get('sha'), str) or not SHA.fullmatch(entry['sha'])):
+        raise EvidenceError('workflow_tree_entry_unverified')
+    return entry
+
+
+def workflow_source(api: Any, root: str, path: str, sha: str,
+                    cache: dict[str, Any]) -> tuple[bytes, str, str]:
+    if not isinstance(path, str) or len(path) > 512 or not WORKFLOW_PATH.fullmatch(path):
+        raise EvidenceError('unsupported_workflow_path')
+    expected = workflow_tree_entry(api, root, path, sha, cache)
+    reply = api.get(root + '/contents/' + urllib.parse.quote(path, safe='/') + '?ref=' + sha)
+    value = reply.value
+    if reply.status != 200 or reply.reason or not isinstance(value, dict):
+        raise EvidenceError('workflow_source_unavailable')
+    blob, content = value.get('sha'), value.get('content')
+    if (value.get('type') != 'file' or value.get('path') != path or value.get('encoding') != 'base64'
+            or 'target' in value or 'submodule_git_url' in value or not isinstance(blob, str)
+            or not SHA.fullmatch(blob) or not isinstance(content, str) or len(content) > 2 * MAX_WORKFLOW_BYTES
+            or type(value.get('size')) is not int or not 0 < value['size'] <= MAX_WORKFLOW_BYTES):
+        raise EvidenceError('unverified_workflow_source')
+    try:
+        raw = base64.b64decode(''.join(content.splitlines()), validate=True)
+    except (ValueError, binascii.Error):
+        raise EvidenceError('unverified_workflow_source') from None
+    actual = hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw,
+                          usedforsecurity=False).hexdigest()
+    if len(raw) != value['size'] or actual != blob or blob != expected['sha']:
+        raise EvidenceError('unverified_workflow_source')
+    return raw, blob, expected['mode']
+
+
+def latest_schedule(items: Any, now: datetime, workflow_id: int, branch: str,
+                    crons: list[str]) -> dict[str, Any]:
     if not isinstance(items, list) or not items:
         return observation('unknown', 'observed', now, 'no_schedule_execution_evidence')
     try:
@@ -366,7 +606,66 @@ def latest_schedule(items: Any, now: datetime, workflow_id: int, branch: str) ->
         return observation('unknown', 'observed', now, 'invalid_schedule_history')
     if latest.get('workflow_id') != workflow_id or latest.get('head_branch') != branch or latest.get('event') != 'schedule':
         return observation('unknown', 'observed', now, 'schedule_scope_mismatch')
-    return run_observation(latest, now)
+    result = run_observation(latest, now)
+    try:
+        created = stamp(latest.get('created_at'))
+        if created > now + timedelta(minutes=5) or (result['evidence_at'] and created > stamp(result['evidence_at'])):
+            raise EvidenceError('invalid_schedule_timestamp')
+        due = next_schedule_at(crons, created)
+        deadline = min(created + RUN_TTL, due + SCHEDULE_GRACE)
+    except EvidenceError as exc:
+        result.update(state='unknown', level='observed', reason=str(exc))
+        return result
+    result['details'].update(run_created_at=created.isoformat(), next_schedule_at=due.isoformat(),
+                             fresh_until=deadline.isoformat(), schedule_grace_seconds=int(SCHEDULE_GRACE.total_seconds()))
+    if now >= deadline and result['reason'] in {'run_not_completed', 'observed_run_success', 'run_failed',
+                                              'run_not_successful', 'run_evidence_expired'}:
+        result.update(state='stale', level='observed', reason='schedule_evidence_expired')
+    return result
+
+
+def schedule_observation(api: Any, root: str, workflow: dict[str, Any], sha: str,
+                         branch: str, now: datetime, source_cache: dict[str, Any]) -> dict[str, Any]:
+    details = {'workflow_id': workflow['id'], 'configuration_sha': sha}
+    try:
+        path = workflow.get('path')
+        raw, blob, mode = workflow_source(api, root, path, sha, source_cache)
+        details.update(workflow_path=path, workflow_blob_sha=blob, workflow_file_mode=mode)
+        crons = workflow_crons(raw)
+        details.update(schedule_expected=bool(crons), schedule_crons=crons)
+        if not crons:
+            return observation('not_applicable', 'configured', now, 'no_schedule_configured', sha, details=details)
+        next_schedule_at(crons, now)  # Unsupported or out-of-horizon calendars remain unknown.
+        state = workflow.get('state')
+        if state in {'disabled_manually', 'disabled_inactivity', 'disabled_fork'}:
+            details['workflow_state'] = state
+            return observation('fail', 'configured', now, 'configured_schedule_disabled', sha, details=details)
+        if state != 'active':
+            raise EvidenceError('workflow_state_unavailable')
+        details['workflow_state'] = state
+    except EvidenceError as exc:
+        return observation('unknown', 'observed', now, str(exc), sha, details=details)
+    query = urllib.parse.urlencode({'event': 'schedule', 'branch': branch, 'per_page': 1})
+    reply = api.get(root + f'/actions/workflows/{workflow["id"]}/runs?' + query)
+    payload = reply.value
+    if (reply.status != 200 or reply.reason or not isinstance(payload, dict)
+            or type(payload.get('total_count')) is not int or payload['total_count'] < 0
+            or not isinstance(payload.get('workflow_runs'), list) or len(payload['workflow_runs']) > 1
+            or bool(payload['workflow_runs']) != bool(payload['total_count'])):
+        result = observation('unknown', 'observed', now, 'schedule_api_unavailable')
+    else:
+        result = latest_schedule(payload['workflow_runs'], now, workflow['id'], branch, crons)
+    result['details'].update(details)
+    if result['source_sha']:
+        try:
+            run_blob = (blob if result['source_sha'] == sha else
+                        workflow_source(api, root, path, result['source_sha'], source_cache)[1])
+            result['details']['run_workflow_blob_sha'] = run_blob
+            if run_blob != blob:
+                raise EvidenceError('workflow_definition_changed_since_run')
+        except EvidenceError as exc:
+            result.update(state='unknown', level='observed', reason=str(exc))
+    return result
 
 
 def protection_observation(rules: Collection, protection: Reply, now: datetime, sha: str) -> dict[str, Any]:
@@ -407,9 +706,9 @@ def exception_observation(entries: Any, now: datetime) -> dict[str, Any]:
 
 
 def combine(items: list[dict[str, Any]], now: datetime, reason: str, sha: str | None = None) -> dict[str, Any]:
-    states = {item['state'] for item in items}
+    states = {item['state'] for item in items if item['state'] != 'not_applicable'}
     state = next((x for x in ('fail', 'unknown', 'stale') if x in states),
-                 'pass' if items and states == {'pass'} else 'unknown')
+                 'pass' if states == {'pass'} else 'not_applicable' if items and not states else 'unknown')
     return observation(state, 'executed' if state == 'pass' else 'observed', now, reason,
                        sha, details={'observations': items})
 
@@ -497,47 +796,141 @@ def collect_repo(api: Any, repo: dict[str, Any], entry: dict[str, Any], now: dat
     statuses = pages(api, root + f'/commits/{sha}/statuses')
     row['observations']['current_ci'] = check_observation(checks, statuses, now, sha, required)
     workflows = pages(api, root + '/actions/workflows', 'workflows', max_pages=20)
-    scheduled = []
-    for workflow in workflows.items:
-        if workflow.get('state') != 'active':
-            continue
-        query = urllib.parse.urlencode({'event': 'schedule', 'branch': branch, 'per_page': 1})
-        reply = api.get(root + f'/actions/workflows/{workflow["id"]}/runs?' + query)
-        payload = reply.value
-        if reply.status != 200 or reply.reason or not isinstance(payload, dict):
-            result = observation('unknown', 'observed', now, 'schedule_api_unavailable')
-        else:
-            result = latest_schedule(payload.get('workflow_runs'), now, workflow['id'], branch)
-        result['details']['workflow_id'] = workflow['id']
-        scheduled.append(result)
+    source_cache: dict[str, Any] = {}
+    scheduled = [schedule_observation(api, root, workflow, sha, branch, now, source_cache) for workflow in workflows.items]
     if not workflows.complete:
         scheduled.append(observation('unknown', 'observed', now, 'workflow_list_incomplete'))
-    row['observations']['schedule_history'] = combine(scheduled, now, 'schedule_history_not_schedule_configuration')
-    # No record is not treated as an absent cron: F01 makes no YAML-parsing claim.
+    row['observations']['schedule_history'] = combine(scheduled, now, 'schedule_configuration_and_history', sha)
     last = api.get(ref_path)
     last_sha = last.value.get('object', {}).get('sha') if isinstance(last.value, dict) else None
     row['head_stable'] = last.status == 200 and last_sha == sha
     if not row['head_stable']:
-        for key in ('current_ci', 'protection'):
+        for key in ('current_ci', 'protection', 'schedule_history'):
             row['observations'][key] = observation('unknown', 'observed', now, 'head_changed_or_unreadable', sha)
     return row
 
 
+def snapshot_deadline(rows: list[dict[str, Any]], generated: datetime, now: datetime) -> datetime:
+    """Bound surviving claims by their original clocks, never by collection end."""
+    expirations = [generated + EVIDENCE_TTL]
+    for row in rows:
+        exceptions = row['observations']['exceptions']
+        expiry = exceptions['details'].get('next_expiry')
+        if expiry:
+            deadline = stamp(expiry)
+            if now < deadline or exceptions['state'] == 'pass':
+                expirations.append(deadline)
+        for key in ('current_ci', 'schedule_history'):
+            for item in row['observations'][key]['details'].get('observations', []):
+                if item['state'] == 'pass':
+                    expirations.append(stamp(item['details']['fresh_until']) if key == 'schedule_history'
+                                       else stamp(item['evidence_at']) + RUN_TTL)
+    return min(expirations)
+
+
 def make_snapshot(rows: list[dict[str, Any]], discovery: dict[str, Any], reconciliation: dict[str, Any],
                   now: datetime, source_sha: str, run_id: int, baselines: list[dict[str, Any]]) -> dict[str, Any]:
-    expirations = [now + EVIDENCE_TTL]
-    for row in rows:
-        expiry = row['observations']['exceptions']['details'].get('next_expiry')
-        if expiry:
-            expirations.append(stamp(expiry))
+    private_reconciliation = {key: reconciliation[key] for key in
+                              ('counts', 'unavailable', 'scope_classification', 'identity_bindings')
+                              if key in reconciliation}
+    if 'scope_classification' in reconciliation and 'entries' in reconciliation:
+        private_reconciliation['identity_bindings'] = [
+            {'repository_id': repo_id, 'binding': 'stable_id' if positive_id(entry.get('repository_id'))
+             else 'name_or_alias'} for repo_id, entry in sorted(reconciliation['entries'].items())]
     return {'schema_version': 1, 'generated_at': now.isoformat(),
-            'expires_at': min(expirations).isoformat(), 'source_repository': SOURCE_REPOSITORY,
+            'expires_at': snapshot_deadline(rows, now, now).isoformat(), 'source_repository': SOURCE_REPOSITORY,
             'source_sha': source_sha, 'source_run_id': run_id, 'python_version': sys.version.split()[0],
             'scope': 'credential_accessible_owned_including_forks_archived_disabled',
             'discovery': {key: discovery[key] for key in ('source', 'complete', 'problems', 'unobservable_owned_total')},
-            'reconciliation': {key: reconciliation[key] for key in ('counts', 'unavailable')},
+            'reconciliation': private_reconciliation,
             'baselines': baselines, 'repositories': sorted(rows, key=lambda row: row['repository']['id']),
             'input_hashes': {}, 'assurance': 'not_certified'}
+
+
+def snapshot_registry_scope(snapshot: dict[str, Any]) -> dict[str, Any] | None:
+    """Validate the optional v1 extension against its original observation totals."""
+    scope = snapshot['reconciliation'].get('scope_classification')
+    if 'scope_classification' not in snapshot['reconciliation']:
+        if 'identity_bindings' in snapshot['reconciliation']:
+            raise EvidenceError('invalid_registry_scope')
+        return None
+    rows = snapshot['repositories']
+    counts = snapshot['reconciliation']['counts']
+    try:
+        validate_scope_classification(
+            scope, observed_total=len(rows),
+            eligible_total=sum(not any(row['repository'][key] for key in
+                                       ('archived', 'disabled', 'fork')) for row in rows),
+            matched_total=counts['matched'], unregistered_total=counts['unregistered'],
+            private_total=sum(row['repository']['private'] for row in rows),
+            discovery_complete=snapshot['discovery']['complete'],
+            known_unavailable=counts['known_unavailable'],
+            duplicate_registry_entries=counts['duplicate_registry_entries'])
+        metadata = {row['repository']['id']: row['repository'] for row in rows}
+        if len(metadata) != len(rows):
+            raise ValueError('duplicate_identity')
+        bindings = snapshot['reconciliation']['identity_bindings']
+        if type(bindings) is not list:
+            raise ValueError('invalid_bindings')
+        entries = {}
+        for item in bindings:
+            if (type(item) is not dict or set(item) != {'repository_id', 'binding'}
+                    or not positive_id(item['repository_id']) or item['repository_id'] not in metadata
+                    or item['repository_id'] in entries or item['binding'] not in {'stable_id', 'name_or_alias'}):
+                raise ValueError('invalid_binding')
+            repo_id = item['repository_id']
+            entries[repo_id] = {'repository': metadata[repo_id]['full_name']}
+            if item['binding'] == 'stable_id':
+                entries[repo_id]['repository_id'] = repo_id
+        # Recompute cells from private repository metadata and match witnesses.
+        # Consistent totals alone cannot establish the enrollment intersection.
+        discovery = {**snapshot['discovery'], 'repositories': list(metadata.values())}
+        reconciliation = {**snapshot['reconciliation'], 'entries': entries}
+        if classify_registry_reconciliation(discovery, reconciliation) != scope:
+            raise ValueError('scope_witness_mismatch')
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise EvidenceError('invalid_registry_scope') from None
+    # The validator rejects every unallowlisted key; copy only the validated
+    # count tree, so the public projection cannot mutate the private snapshot.
+    return json.loads(canonical(scope))
+
+
+def validate_schedule_claim(item: dict[str, Any], sha: str, now: datetime, expires: datetime) -> None:
+    details = item['details']
+    if (details.get('configuration_sha') != sha or not positive_id(details.get('workflow_id'))
+            or details.get('workflow_file_mode') not in ('100644', '100755')
+            or not isinstance(details.get('workflow_path'), str)
+            or not WORKFLOW_PATH.fullmatch(details['workflow_path'])
+            or not isinstance(details.get('workflow_blob_sha'), str)
+            or not SHA.fullmatch(details['workflow_blob_sha'])):
+        raise EvidenceError('unsupported_schedule_source_claim')
+    if item['state'] == 'not_applicable':
+        if (item['level'] != 'configured' or item['source_sha'] != sha or item['run_id'] is not None
+                or details.get('schedule_expected') is not False or details.get('schedule_crons') != []):
+            raise EvidenceError('unsupported_schedule_absence_claim')
+        return
+    if (details.get('schedule_expected') is not True or details.get('workflow_state') != 'active'
+            or details.get('run_workflow_blob_sha') != details['workflow_blob_sha']):
+        raise EvidenceError('unsupported_schedule_execution_claim')
+    created = stamp(details['run_created_at'])
+    if created > stamp(item['evidence_at']):
+        raise EvidenceError('unsupported_schedule_freshness_claim')
+    due = next_schedule_at(details['schedule_crons'], created)
+    deadline = min(created + RUN_TTL, due + SCHEDULE_GRACE)
+    if (stamp(details['next_schedule_at']) != due
+            or details.get('schedule_grace_seconds') != int(SCHEDULE_GRACE.total_seconds())
+            or stamp(details['fresh_until']) != deadline or now >= deadline or expires > deadline):
+        raise EvidenceError('unsupported_schedule_freshness_claim')
+
+
+def validate_run_claim(item: dict[str, Any], now: datetime, expires: datetime) -> None:
+    if (not positive_id(item['run_id']) or not SHA.fullmatch(item['source_sha'])
+            or item['level'] != 'executed' or item['details'].get('conclusion') != 'success'
+            or item['details'].get('status') != 'completed'
+            or now - stamp(item['evidence_at']) > RUN_TTL
+            or stamp(item['evidence_at']) > now + timedelta(minutes=5)
+            or expires > stamp(item['evidence_at']) + RUN_TTL):
+        raise EvidenceError('unsupported_execution_claim')
 
 
 def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
@@ -558,19 +951,46 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
             for key, obs in row['observations'].items():
                 if obs['state'] not in STATES or obs['level'] not in {'observed', 'configured', 'executed'}:
                     raise EvidenceError('invalid_observation_state')
+                if not isinstance(obs['reason'], str) or len(obs['reason']) > 100:
+                    raise EvidenceError('invalid_observation_reason')
                 if not now - EVIDENCE_TTL <= stamp(obs['observed_at']) <= now + timedelta(minutes=5):
                     raise EvidenceError('future_observation')
+                if key in {'current_ci', 'schedule_history'}:
+                    nested = obs['details'].get('observations', [])
+                    if not isinstance(nested, list):
+                        raise EvidenceError('invalid_snapshot_structure')
+                    for item in nested:
+                        if item['state'] not in STATES or item['level'] not in {'observed', 'configured', 'executed'}:
+                            raise EvidenceError('invalid_observation_state')
+                        if not isinstance(item['reason'], str) or len(item['reason']) > 100:
+                            raise EvidenceError('invalid_observation_reason')
+                        if not now - EVIDENCE_TTL <= stamp(item['observed_at']) <= now + timedelta(minutes=5):
+                            raise EvidenceError('future_observation')
+                        # A failed/unknown sibling cannot hide an affirmative claim.
+                        if item['state'] == 'pass':
+                            validate_run_claim(item, now, expires)
+                            if row['head_stable'] is not True or obs['source_sha'] != row['source_sha']:
+                                raise EvidenceError('unsupported_commit_claim')
+                            if key == 'current_ci' and item['source_sha'] != row['source_sha']:
+                                raise EvidenceError('unsupported_commit_claim')
+                        if key == 'schedule_history' and item['state'] in {'pass', 'not_applicable'}:
+                            if row['head_stable'] is not True or obs['source_sha'] != row['source_sha']:
+                                raise EvidenceError('unsupported_schedule_configuration_claim')
+                            validate_schedule_claim(item, row['source_sha'], now, expires)
+                    if nested and obs['state'] != combine(nested, now, obs['reason'], obs['source_sha'])['state']:
+                        raise EvidenceError('inconsistent_composite_observation')
+                if key == 'schedule_history' and obs['state'] in {'pass', 'not_applicable'} and obs['reason'] not in {
+                        'inactive_repository', 'empty_repository'}:
+                    nested = obs['details'].get('observations', [])
+                    if (row['head_stable'] is not True or obs['source_sha'] != row['source_sha'] or not nested
+                            or any(item['state'] not in {'pass', 'not_applicable'} for item in nested)
+                            or (obs['state'] == 'not_applicable' and any(item['state'] != 'not_applicable' for item in nested))):
+                        raise EvidenceError('unsupported_schedule_configuration_claim')
                 if obs['state'] == 'pass' and key in {'current_ci', 'schedule_history'}:
                     nested = obs['details'].get('observations', [])
-                    if obs['level'] != 'executed' or not nested or any(item['state'] != 'pass' for item in nested):
+                    applicable = [item for item in nested if key != 'schedule_history' or item['state'] != 'not_applicable']
+                    if obs['level'] != 'executed' or not applicable or any(item['state'] != 'pass' for item in applicable):
                         raise EvidenceError('unsupported_execution_claim')
-                    for item in nested:
-                        if (not positive_id(item['run_id']) or not SHA.fullmatch(item['source_sha'])
-                                or item['level'] != 'executed' or item['details'].get('conclusion') != 'success'
-                                or item['details'].get('status') != 'completed'
-                                or now - stamp(item['evidence_at']) > RUN_TTL
-                                or stamp(item['evidence_at']) > now + timedelta(minutes=5)):
-                            raise EvidenceError('unsupported_execution_claim')
                     if key == 'current_ci' and (row['head_stable'] is not True or
                             any(item['source_sha'] != row['source_sha'] for item in nested)):
                         raise EvidenceError('unsupported_commit_claim')
@@ -582,19 +1002,69 @@ def validate_snapshot(snapshot: dict[str, Any], now: datetime) -> None:
                 if key == 'enforcement' and obs['state'] == 'pass':
                     raise EvidenceError('enforcement_not_tested')
         for row in snapshot['repositories']:
-            expiry = row['observations']['exceptions']['details'].get('next_expiry')
-            if expiry and expires > stamp(expiry):
-                raise EvidenceError('exception_expiry_exceeded')
+            exceptions = row['observations']['exceptions']
+            expiry = exceptions['details'].get('next_expiry')
+            if expiry:
+                deadline = stamp(expiry)
+                if ((now >= deadline and exceptions['state'] == 'pass')
+                        or (now < deadline and expires > deadline)):
+                    raise EvidenceError('exception_expiry_exceeded')
+        snapshot_registry_scope(snapshot)
     except (KeyError, TypeError, AttributeError):
         raise EvidenceError('invalid_snapshot_structure') from None
+
+
+def finalize_snapshot(snapshot: dict[str, Any], collection_start: datetime,
+                      collection_end: datetime) -> dict[str, Any]:
+    """Age a newly collected snapshot only after its original claims validate."""
+    try:
+        start, end = stamp(collection_start.isoformat()), stamp(collection_end.isoformat())
+        if start != stamp(snapshot['generated_at']) or end < start:
+            raise EvidenceError('invalid_collection_clock')
+    except (KeyError, TypeError, AttributeError):
+        raise EvidenceError('invalid_collection_clock') from None
+    # Validate before any copy/downgrade: elapsed time cannot launder a forged,
+    # malformed, future-dated or already-expired affirmative claim into unknown.
+    validate_snapshot(snapshot, start)
+    result = copy.deepcopy(snapshot)
+    for row in result['repositories']:
+        for key in ('current_ci', 'schedule_history'):
+            obs = row['observations'][key]
+            nested = obs['details'].get('observations', [])
+            changed = False
+            for item in nested:
+                if item['state'] != 'pass':
+                    continue
+                expired = (end >= stamp(item['details']['fresh_until']) if key == 'schedule_history'
+                           else end - stamp(item['evidence_at']) > RUN_TTL)
+                if expired:
+                    item.update(state='stale', level='observed',
+                                reason='schedule_evidence_expired' if key == 'schedule_history' else 'run_evidence_expired')
+                    changed = True
+            if changed:
+                combined = combine(nested, stamp(obs['observed_at']), obs['reason'], obs['source_sha'])
+                obs.update(state=combined['state'], level=combined['level'])
+        exceptions = row['observations']['exceptions']
+        expiry = exceptions['details'].get('next_expiry')
+        if expiry and end >= stamp(expiry) and exceptions['state'] == 'pass':
+            # Counts describe the original observation; individual review dates
+            # are unavailable here, so do not invent new active/expired counts.
+            exceptions.update(state='stale', level='observed', reason='exception_dates_expired_during_collection')
+    result['expires_at'] = snapshot_deadline(result['repositories'], start, end).isoformat()
+    validate_snapshot(result, end)
+    return result
 
 
 def drift_key(snapshot: dict[str, Any]) -> str:
     material = [{'id': row['repository']['id'], 'metadata': row['repository'],
                  'sha': row['source_sha'], 'states': {key: value['state'] for key, value in row['observations'].items()}}
                 for row in snapshot['repositories']]
-    return digest({'repositories': sorted(material, key=lambda row: row['id']),
-                   'reconciliation': snapshot['reconciliation']['counts']})
+    drift = {'repositories': sorted(material, key=lambda row: row['id']),
+             'reconciliation': snapshot['reconciliation']['counts']}
+    scope = snapshot_registry_scope(snapshot)
+    if scope is not None:
+        drift['registry_scope'] = scope
+    return digest(drift)
 
 
 def public_report(snapshot: dict[str, Any]) -> dict[str, Any]:
@@ -609,7 +1079,7 @@ def public_report(snapshot: dict[str, Any]) -> dict[str, Any]:
     count_names = ('matched', 'renamed', 'unregistered', 'known_unavailable',
                    'duplicate_registry_entries', 'new_since_privacy_baseline')
     reconciliation = {name: snapshot['reconciliation']['counts'][name] for name in count_names}
-    return {'schema_version': 1, 'visibility': 'aggregate_only', 'assurance': 'not_certified',
+    report = {'schema_version': 1, 'visibility': 'aggregate_only', 'assurance': 'not_certified',
             'generated_at': snapshot['generated_at'], 'expires_at': snapshot['expires_at'],
             'source_repository': SOURCE_REPOSITORY, 'source_sha': snapshot['source_sha'],
             'source_run_id': snapshot['source_run_id'], 'python_version': snapshot['python_version'],
@@ -623,6 +1093,10 @@ def public_report(snapshot: dict[str, Any]) -> dict[str, Any]:
                             'source_sha256', 'compliance_trend_comparable')}
                           for item in snapshot['baselines']], 'evidence_sha256': digest(snapshot),
             'drift_key': drift_key(snapshot), 'input_hashes': snapshot.get('input_hashes', {})}
+    scope = snapshot_registry_scope(snapshot)
+    if scope is not None:
+        report['registry_scope'] = scope
+    return report
 
 
 
@@ -646,6 +1120,19 @@ def validate_public(report: dict[str, Any], now: datetime, require_complete: boo
                 raise EvidenceError('aggregate_count_mismatch')
         if report['controls']['enforcement']['pass']:
             raise EvidenceError('enforcement_not_tested')
+        if 'registry_scope' in report:
+            try:
+                validate_scope_classification(
+                    report['registry_scope'], observed_total=count,
+                    eligible_total=report['counts']['legacy_eligible'],
+                    matched_total=report['reconciliation']['matched'],
+                    unregistered_total=report['reconciliation']['unregistered'],
+                    private_total=report['counts']['private'],
+                    discovery_complete=report['inventory_complete_for_declared_scope'],
+                    known_unavailable=report['reconciliation']['known_unavailable'],
+                    duplicate_registry_entries=report['reconciliation']['duplicate_registry_entries'])
+            except ValueError:
+                raise EvidenceError('invalid_registry_scope') from None
     except (KeyError, TypeError, AttributeError):
         raise EvidenceError('invalid_public_structure') from None
 
@@ -658,8 +1145,24 @@ def markdown(report: dict[str, Any]) -> str:
              '| Control | Pass | Fail | Unknown | Stale | Not applicable |', '| --- | ---: | ---: | ---: | ---: | ---: |']
     for key in CONTROLS:
         lines.append('| ' + key + ' | ' + ' | '.join(str(report['controls'][key][state]) for state in STATES) + ' |')
+    if 'registry_scope' in report:
+        scope = report['registry_scope']
+        lines += ['', '### Registry eligibility and matching', '',
+                  'Unmatched repositories are classified below; only eligible active non-forks are enrollment candidates.',
+                  'These counts do not accept a policy, change control results or enroll a repository.', '',
+                  '| Scope | Registered public | Registered private | Unmatched public | Unmatched private |',
+                  '| --- | ---: | ---: | ---: | ---: |']
+        for key, label in (('active_nonfork', 'Eligible active non-fork'), ('active_fork', 'Active fork'),
+                           ('archived', 'Archived'), ('disabled', 'Disabled')):
+            bucket = scope['by_scope'][key]
+            values = [bucket[registration][visibility] for registration in ('registered', 'unregistered')
+                      for visibility in ('public', 'private')]
+            lines.append('| ' + label + ' | ' + ' | '.join(map(str, values)) + ' |')
+        lines += ['', 'Overlapping flags are counted once: disabled, then archived, then active fork, then active non-fork.',
+                  f"Matched identities: {scope['identity_binding']['stable_id']} bound to a registry ID; "
+                  f"{scope['identity_binding']['name_or_alias']} currently resolved by name or alias."]
     lines += ['', 'Protection passes mean observed configuration only. CI passes cover observed exact-commit checks, not proven merge enforcement.',
-              'Schedule history does not infer cron configuration; a workflow with no scheduled run remains unknown.',
+              'Schedule history uses exact-source cron configuration and bounded execution freshness; missing source or scheduled runs remain unknown.',
               f"Generated: {report['generated_at']}; expires: {report['expires_at']}.",
               f"Source: `{report['source_sha']}`; audit run: `{report['source_run_id']}`.", END]
     return '\n'.join(lines)
@@ -768,7 +1271,8 @@ def main(argv: list[str] | None = None) -> int:
         registry = json.loads(args.registry.read_text(encoding='utf-8-sig'))['repositories']
         inventory = discover(api, args.owner)
         reconciliation = reconcile(api, registry, inventory['repositories'], args.owner, now)
-        entries = reconciliation.pop('entries')
+        reconciliation['scope_classification'] = classify_registry_reconciliation(inventory, reconciliation)
+        entries = reconciliation['entries']
         def collect(repo):
             try:
                 return collect_repo(api, repo, entries.get(repo['id'], {}), now)
@@ -779,8 +1283,11 @@ def main(argv: list[str] | None = None) -> int:
         snapshot = make_snapshot(rows, inventory, reconciliation, now, args.source_sha, args.run_id, baselines(root))
         snapshot['input_hashes'] = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in {
             'registry': args.registry, 'collector': Path(__file__),
+            'registry_classifier': root / 'scripts/estate_registry_reconciliation.py',
             'private_schema': root / 'schemas/estate-evidence.schema.json',
             'public_schema': root / 'schemas/estate-evidence-public.schema.json'}.items()}
+        schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')
+        snapshot = finalize_snapshot(snapshot, now, datetime.now(UTC))
         schema_check(snapshot, root / 'schemas/estate-evidence.schema.json')
         schema_check(public_report(snapshot), root / 'schemas/estate-evidence-public.schema.json')
         report = write_outputs(snapshot, args.private_output, args.public_dir, datetime.now(UTC))

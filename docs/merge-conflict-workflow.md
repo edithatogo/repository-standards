@@ -2,8 +2,15 @@
 
 The integration lane belongs to F03/F06 and [issue #192](https://github.com/edithatogo/repository-standards/issues/192).
 The live inventory reports what needs attention. The offline candidate tool
-constructs proposals from exact Git objects. Independent verification and native
-repository protection remain the authority for accepting a change.
+constructs proposals from exact Git objects. The assembly command creates a full
+candidate tree; a separate trusted-callable API can check that tree against
+explicitly declared checks. Consumer-suite qualification and native repository
+protection remain necessary before accepting a change.
+
+The [scheduled and event-driven controller](merge-conflict-automation.md) adds
+public-estate discovery, per-repository wakeups, bounded recursive preparation
+and a durable public proposal queue. Its remote writer and model execution remain
+separate qualification gates.
 
 ## Scope and central installation
 
@@ -15,18 +22,18 @@ not need separate copies of the policy code or its tooling dependencies.
 
 | Surface | Current scope and adoption |
 | --- | --- |
-| GitHub automation | The integration scanner queries only `$GITHUB_REPOSITORY`, currently `edithatogo/repository-standards`. Its schedule does not scan other repositories or a local computer. |
-| Central local tooling | Single-target and batch commands run by absolute path from one verified installation. Each target uses its own caller-provisioned isolated bare object store; the commands do not enroll repositories or modify working clones. |
-| Consumer GitHub repositories | Adoption requires repository-specific configuration and qualification. The current [managed-file manifest](../managed-files/manifest.json) does not distribute this merge-conflict workflow, and [managed remediation](../.github/workflows/managed-remediation.yml) still refuses apply mode. |
+| GitHub automation | The signed integration scanner retains its single-repository contract. The separate conflict controller discovers public owned repositories every six hours; consumer callers observe their own repositories. Neither scans a local computer. |
+| Central local tooling | A pinned local installer creates one private directory and a launcher for candidate, batch and assembly commands. Each target uses its own caller-provisioned isolated bare object store; the commands do not enroll repositories or modify working clones. |
+| Consumer GitHub repositories | A small SHA-pinned caller is rendered by `merge_conflict_enroll.py` and adopted through scoped consumer PRs in conflict/open-PR/rest order. It is separate from the additive managed-file manifest; managed-remediation apply mode remains refused. |
 | Local Git hooks | A hook is a separate per-clone integration. No merge-conflict hook installer is supplied. Preserve existing hooks and `core.hooksPath`; installing central tooling alone does not register a hook. |
 
 ### Recommended shared installation
 
-Keep the verified source checkout and qualified policy environment in one central
-directory outside consumer product environments. Invoke the existing commands
-from that directory by absolute path, as in the example below. Record the exact
-tooling revision used for each proposal so an installation update cannot silently
-relabel earlier evidence. Different qualified model runtimes may require separate
+Keep the trusted source checkout and qualified policy environment outside consumer
+product environments. The [pinned installer](#pinned-local-installation) copies the
+fixed offline tooling into one new private directory, records its exact source
+revision and verifies it before dispatch. A new version uses a new directory;
+installation never replaces an earlier version. Different qualified model runtimes may require separate
 environments within the central installation; sharing tooling does not require
 changing consumer dependencies or combining incompatible runtimes.
 
@@ -38,6 +45,102 @@ tokenizers, configuration or runtime code. Keep repository source, prompts,
 generated candidates and private receipts outside the shared asset cache.
 The current model planner does not create this cache, download assets or enable
 inference; model execution remains held.
+
+### Pinned local installation
+
+Use a trusted `repository-standards` checkout, the qualified CPython 3.15.3
+interpreter and an explicitly selected native Git executable. Git 2.38.0 or newer
+is required for the existing
+[`merge-tree --write-tree` interface](https://git-scm.com/docs/git-merge-tree/2.38.0).
+This version floor is a compatibility check; qualification is evidence for the
+actual tested runtime, not every OS or Git release meeting the floor.
+
+The destination's parent must already exist, belong to the invoking user and
+prohibit group/other writes. All source and installation directory components
+must be real directories. The destination must be new and outside the source
+checkout. Replace the example paths and revision with the explicitly selected
+values; these commands do not search a computer for repositories.
+
+```sh
+STANDARDS_SOURCE=/absolute/path/to/trusted/repository-standards
+STANDARDS_PYTHON=/absolute/path/to/qualified/python3.15
+STANDARDS_GIT=/absolute/path/to/git
+STANDARDS_REVISION=FULL_VERIFIED_TOOLING_COMMIT_SHA
+STANDARDS_INSTALL=/private/standards-tools/version-001
+
+"$STANDARDS_PYTHON" -I -S -B \
+  "$STANDARDS_SOURCE/scripts/merge_conflict_install.py" \
+  --source-root "$STANDARDS_SOURCE" \
+  --revision "$STANDARDS_REVISION" \
+  --destination "$STANDARDS_INSTALL" \
+  --git "$STANDARDS_GIT"
+```
+
+The installer compares eight fixed source files with their Git blobs at the
+selected full commit. The source checkout may contain unrelated changes; the
+selected implementation and bootstrap bytes must match. Seven files are copied
+under `scripts/`: the batch, candidate, repair, baseline and verification modules,
+the bounded-process helper, and the launcher. No package installation
+or additional Python dependency is needed for this standard-library-only path.
+
+The installation contains those seven files and `installation.json`. Directories
+are owner-only (`0700`), files are owner-readable (`0400`), and no bytecode cache
+is created. The manifest records the source revision/tree, fixed file inventory,
+byte counts, Git blob identities, SHA-256 values, and observed Python/Git
+executable identities. Native executables and their containing directories must
+prohibit group/other writes. Runtime executables are selected trusted host tools;
+their hashes do not qualify their shared libraries, the Python standard library
+or the operating system.
+
+Retain the installer result's `manifest_sha256` separately. The launcher requires
+that exact digest on every invocation; it never computes a replacement expected
+digest from the installation being checked. For example, from any working directory:
+
+```sh
+STANDARDS_INSTALL_SHA256=MANIFEST_SHA256_FROM_THE_INSTALLER_RESULT
+"$STANDARDS_PYTHON" -I -S -B \
+  "$STANDARDS_INSTALL/scripts/merge_conflict_launch.py" \
+  --installation-sha256 "$STANDARDS_INSTALL_SHA256" batch \
+  --manifest /private/merge-inputs/targets.json \
+  --output-dir /private/merge-runs/run-001
+```
+
+Use the `candidate` subcommand with the existing `--repo`, `--head`, `--base`,
+`--allow-path` and `--output` arguments for one store. The same private output,
+bare-store isolation, path allowlist and independent-verification requirements
+below apply. The launcher emits a small source-free outcome; complete proposals
+remain in the requested private output files. A successful candidate returns
+zero; a hold, incomplete batch or refusal returns two. The `assemble` subcommand
+below returns zero for successful structural assembly, without running a
+consumer test suite or a caller's verification function.
+
+The launcher requires `-I -S -B`, checks the manifest and exact bounded inventory,
+rechecks Python/Git executable identities, and executes the verified module bytes
+without adding the installation or current directory to Python's import path.
+It clears the environment before dispatch and restricts native command lookup to
+the recorded Git directory. Changes to files, runtime identities, permissions or
+the expected digest are refused. Unexpected files, links and duplicate or unknown
+manifest fields are refused. The caller must keep the installation exclusively
+owned and unchanged throughout each invocation.
+
+The manifest is limited to 16 KiB, each source/payload file to 128 KiB, the fixed
+source or payload closure to 512 KiB, and each executable identity read to 64 MiB.
+Native version probes have a five-second/256-byte limit; local Git source reads
+have ten-second deadlines and fixed output bounds. Existing candidate and batch
+budgets are unchanged. These are bounded local operations, not a new service or
+hard whole-batch deadline.
+
+A failed installation removes only its own identified files/directories. If
+cleanup cannot establish ownership or finish, `installation_cleanup_failed`
+reports that retained data may remain; it never recursively deletes a substituted
+destination. Existing installations and neighbouring files are preserved.
+
+The source checkout, interpreter, initially executing installer/launcher and
+operating system are explicit trust inputs. Matching local digests do not
+authenticate a publisher or defeat an attacker controlling that bootstrap.
+Installation and execution receipts retain `evidence_authenticated=false` and all
+six authority fields false. No global PATH setting, Git hook, repository
+registration, remote acquisition, model cache or write permission is installed.
 
 ### Explicit repository adoption
 
@@ -69,8 +172,10 @@ registry-directed consumer acceptance under the
 | `pr-integration-plan.yml` | Scans up to 100 open PRs every six hours, on every `main` update, or by manual dispatch; publishes a fixed-text job summary and the existing signed JSON archive. | Metadata triage; no PR code checkout, retries, repairs or remote writes. |
 | `scripts/merge_conflict_candidate.py` | Previews exact head/base commits in an isolated bare object store; proposes bounded JSON repairs when native Git has content conflicts. | Local proposal artifact; all conflict paths must be allowed and independently verified. |
 | `scripts/merge_conflict_batch.py` | Runs the candidate command sequentially for up to four explicitly declared isolated stores and records every target outcome. | Local private proposals; any hold, error or unprocessed target makes the aggregate incomplete. |
+| `scripts/merge_conflict_verify.py` | Recomputes the native merge, assembles a complete bound tree, and optionally runs an explicitly supplied trusted Python callable through its API. The CLI assembles only. | Structural assembly or named declared-check results; no consumer command/module loading, sandbox qualification, full-suite acceptance or remote authority. |
+| `scripts/merge_conflict_install.py` and `merge_conflict_launch.py` | Install a fixed local source closure in a new private directory, then verify and dispatch candidate, batch and assembly commands. | Source and executable byte identity only; no authenticated provenance, enrollment, hook or remote authority. |
 | `scripts/merge_conflict_models.py` | Plans role-specific local model candidates using immutable revisions, explicit resources and evidence bindings. | No download, inference or model promotion. |
-| `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. | A synthetic local receipt; not a GitHub App/protection/remote-rollback canary. |
+| `merge-conflict-qualification.yml` | Exercises real Git conflicts, deterministic repair, independent oracles, local compare-and-swap and compensating rollback on invented inputs. A separate fixed external check exercises the installed assembly through a constrained container. | Source-bound synthetic receipts; actual container observations require the hosted run. Consumer-suite, authenticated-evidence and remote-writer authority remain separate. |
 | `local-integration-model-benchmark.yml` | Runs validation-only checks while the experimental inference job remains under a literal unconditional hold. | Historical NLI results do not admit a repair model or authorize new inference. |
 
 The model timeout contract requires GNU coreutils. The held invocation and native
@@ -103,7 +208,7 @@ and [target-event policy](https://docs.github.com/en/actions/reference/security/
 
 ## Offline candidate preparation
 
-Use the qualified Python 3.15.2 environment from the root README. The caller must
+Use the qualified Python 3.15.3 environment from the root README. The caller must
 provision an isolated bare object store containing the exact ancestor, PR head
 and target commits. Acquisition is a separate, trusted step. Never execute the
 PR's build scripts or Git hooks while acquiring or inspecting objects.
@@ -128,9 +233,20 @@ not proof of semantic correctness. For content conflicts it requires one common
 ancestor and an explicit allowlist covering every conflict. Renames, ambiguous
 merge bases, special file modes and undeclared conflict paths are held.
 Before merging, bounded Git commands inspect the head, base and ancestor for
-attributes, tree size and blob sizes. The same limits cover clean result trees.
+attributes, tree size and blob sizes. The same checks cover clean and conflicted
+native result trees.
 A repair receipt names Git's unresolved tree as `conflicted_tree_sha`; it contains
-replacement file envelopes and no assembled repaired tree.
+replacement file envelopes and no assembled repaired tree. The separate
+[assembly step](#candidate-assembly-and-declared-checks) supplies that tree.
+
+Changed, conflicted, extracted and proposed blobs retain the 128 KiB limit.
+An oversized regular file may pass metadata inspection only when its exact path,
+mode and object ID are identical in ancestor, head and base and remain identical
+in the native result. Its contents are not extracted. Deleting it, changing its
+mode, adding a second path for the same object, or renaming it does not qualify;
+oversized symlinks receive no exception. Full tree, object-store, capture and
+time bounds remain in force. This permits ordinary small repairs beside large
+unchanged files without raising the content limit.
 
 The JSON fallback merges independent object-key changes, including nested keys.
 It treats arrays atomically, preserves exact numeric tokens and rejects duplicate
@@ -142,7 +258,115 @@ Proposal envelopes bind each input and output to its SHA-256. Paths, sizes,
 nesting and file modes are bounded. CI, security, tests, evidence, policy,
 dependency manifests/locks and scientific contracts are protected from this
 generic repair path. An allowlist cannot override those protections. A developer
-can still make an ordinary reviewed change through the owning lane.
+can still make an ordinary reviewed change through the owning lane. Input and
+candidate text reject Git-style conflict-marker lines with runs of seven or more
+characters, including nondefault marker widths.
+
+## Candidate assembly and declared checks
+
+[`merge_conflict_verify.py`](../scripts/merge_conflict_verify.py) takes the exact
+candidate receipt bytes and a separately retained expected SHA-256, alongside
+the caller's head, base and conflict-path allowlist. It reopens the isolated
+object store, rederives the common ancestor and native merge, and requires the
+receipt's native tree and complete conflict-path set to match. Every replacement
+is rebound to the original three blobs and checked through the existing proposal
+boundary. A different receipt, native tree, input revision or conflict-path set
+cannot reuse an earlier binding.
+
+For a repair, native `read-tree`, `update-index` and `write-tree` use a new private
+temporary index. No working checkout or consumer index is used. The assembler
+checks the new blob identities and the complete final tree inventory, including
+preservation of unchanged large files, then rechecks local refs. It writes
+objects to the disposable store without updating refs. A clean native candidate
+undergoes the same receipt and full-tree checks without replacement files.
+
+### Assembly-only command
+
+Using the installation variables above, supply the expected digest retained
+with the candidate receipt and a new output path under an existing private parent:
+
+```sh
+CANDIDATE_SHA256=EXPECTED_SHA256_OF_THE_EXACT_CANDIDATE_FILE
+"$STANDARDS_PYTHON" -I -S -B \
+  "$STANDARDS_INSTALL/scripts/merge_conflict_launch.py" \
+  --installation-sha256 "$STANDARDS_INSTALL_SHA256" assemble \
+  --repo /private/merge-inputs/alpha.git \
+  --head FULL_PR_HEAD_SHA \
+  --base FULL_TARGET_HEAD_SHA \
+  --allow-path src/options.json \
+  --candidate /private/merge-runs/run-001/alpha.candidate.json \
+  --candidate-sha256 "$CANDIDATE_SHA256" \
+  --output /private/merge-runs/alpha-assembly.json
+```
+
+The standalone module accepts the same arguments except the installation digest
+and `assemble` subcommand. Both CLI transports call `assemble_candidate()` only;
+there is no validator module, executable, shell command or plugin argument.
+The output is a new owner-only report, outside the source checkout and object
+store, with `assembled_tree_sha` and `structural_validation_passed=true`.
+`requires_independent_verification` remains true. Local digest equality is an
+integrity check, not authenticated provenance.
+
+### Trusted supervising API
+
+An already trusted supervising application may call `verify_candidate()` with
+its own Python function, identity label and exact required-check names. The
+function receives `(tree_sha, files, read_blob)`: an immutable complete mapping
+from paths to `(mode, kind, blob_oid)`, plus a bounded reader for regular files.
+It must return exactly the declared check names with actual `bool` values.
+Missing or extra checks, integer substitutes for booleans, exceptions and changed
+local refs do not produce a passing receipt.
+Reader refusals retain the fixed `verifier_read_refused` or
+`verifier_read_budget` reason. Arbitrary callback error text remains private,
+and the final reference check still runs after a refusal.
+
+This example is an independent oracle for the invented options fixture only.
+Load the API from the verified tooling in the trusted supervisor; the surrounding
+application supplies the already verified revisions and retained receipt digest:
+
+```python
+import json
+from pathlib import Path
+from merge_conflict_verify import verify_candidate
+
+def check_options(tree_sha, files, read_blob):
+    value = json.loads(read_blob('src/options.json'))
+    return {'branch_intent': (
+        type(value) is dict
+        and type(value.get('left')) is int and value['left'] == 2
+        and type(value.get('right')) is int and value['right'] == 3
+    )}
+
+report = verify_candidate(
+    repo=Path('/private/merge-inputs/alpha.git'),
+    head=head_sha, base=base_sha, allowed_paths=['src/options.json'],
+    candidate_bytes=Path('/private/merge-runs/run-001/alpha.candidate.json').read_bytes(),
+    candidate_sha256=expected_candidate_sha256,
+    verifier=check_options, verifier_identity='synthetic-options-v1',
+    required_checks=('branch_intent',),
+)
+```
+
+At most 32 named checks, 64 blob-reader calls and 4 MiB of total returned bytes
+are allowed; each read retains the 128 KiB blob limit. Unchanged large files can
+be identified through the immutable tree mapping but cannot be read through this
+bounded interface. The helper never follows tree symlinks or executes blob bytes.
+
+The callable is trusted in-process Python, **not a sandbox**. Its identity is a
+caller-declared label, not an authenticated source identity. The supervising
+application must impose its own isolation and execution deadline; a callable
+can otherwise access process capabilities or run indefinitely. This API does
+not discover, import or execute commands or verification modules from consumer
+content. Its read limits do not constrain arbitrary code supplied by the trusted
+caller.
+
+`checks_passed` means only that these declared checks returned true. Even that
+receipt retains `consumer_suite_verified=false`, `sandbox_qualified=false`,
+`remote_freshness_verified=false`, `evidence_authenticated=false`,
+`verifier_identity_authenticated=false`, `write_authorized=false` and
+`merge_authorized=false`. Syntax checks, linters and repository suites require
+a separately qualified supervising runner; neither assembly nor a small oracle
+establishes that broader acceptance.
 
 ## Central batch preparation
 
@@ -284,6 +508,7 @@ catalogue discovery cannot promote a model automatically.
 PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 .venv/bin/python scripts/merge_conflict_canary.py \
   --revision "$(git rev-parse HEAD)" \
+  --installed-form \
   --output /path/outside-the-checkout/merge-conflict-canary.json
 ```
 
@@ -291,15 +516,93 @@ The canary first proves that native Git reports an actual textual conflict. It
 then proposes a repair and compares it with a separately specified, type-sensitive
 oracle before touching disposable refs. Its negative controls cover discarding
 the other branch and substituting JSON booleans/floats for intended integers.
-It also runs the batch command against two invented stores, independently
+In installed form it first creates a temporary pinned installation, then runs
+the batch launcher from a separate working directory against two invented stores, independently
 checks both repaired documents, verifies a mixed candidate/hold result and
 refuses reuse of an existing output directory while preserving all refs.
 It exercises stale head/base refusal, repeat-apply refusal and compensating
 rollback without changing the synthetic target branch during application.
+The current fixture includes independent head-only and base-only files. Its
+type-sensitive oracle checks the complete three-path assembled tree, and the
+local transaction uses the commit built from that verified tree. Compensating
+rollback must restore the exact original head tree. Receipts record
+`assembled_tree_sha` and `candidate_commit_sha`.
+
+The current canary defines 24 checks: 18 retained checks and six additions.
+Installed form dispatches three batch commands and two assembly commands. The
+six existing batch checks and assembly-specific additions exercise installed
+transport; the fixed trusted verification callable runs directly in the canary.
+This synthetic fixture does not exercise an arbitrary consumer suite or establish
+an in-process sandbox.
+The receipt records which installed and direct checks actually ran, the
+installation manifest digest, runtime executable hashes/versions, dispatch count
+and temporary-installation cleanup. Assembly transport and trusted-callable
+checks remain distinct evidence. No user repository is an input to this canary.
 The CLI checks that the executed source and oracle bytes match the declared
 revision; a dirty or substituted source cannot produce a passing receipt.
 The receipt path must be a new file outside the checkout. It is created with
 owner-only permissions; existing files and symbolic links are refused.
+
+The [3 December candidate-verification increment](../conductor/tracks/frontier_03_managed_remediation_20261113/candidate-verification-20261203.md)
+records the current source changes, local qualification and independent review.
+The source PR records the final source-bound installed receipt and hosted checks;
+earlier canary counts are not evidence for changed source bytes. Local environment
+failures remain visible in that record until hosted full-policy qualification.
+
+### Fixed external check supervisor
+
+`scripts/merge_conflict_external_check.py` is the bounded next step after the
+trusted-callable API. It supplies that API with an external checker for the same
+invented three-file fixture, using the existing installed batch and assembly
+commands. It accepts an immutable standards revision and a new report path;
+it has no CLI option for a consumer repository, arbitrary command, image,
+verification module, credential or model.
+
+The supervisor recomputes the complete Git tree and each file's blob identity
+before staging a private view. The fixed checker independently verifies those
+identities, the exact input-manifest digest and its own source digest, then
+checks both branch intents and the two nonconflicting files. The source binding
+includes the installed-canary sources, checker, supervisor, regression tests,
+qualification workflow and existing base-image catalogue. The bytes must match
+the declared commit before and after execution.
+
+The runtime reuses the digest-pinned Python 3.15.2 image in
+[`base-images.json`](../security/offline-ai/provision/base-images.json). Preparation
+pulls only that existing runtime with an empty Docker client configuration;
+execution uses `--pull=never`. The Docker client receives only an explicit
+`PATH`, locale and private empty home. The container sees exactly two read-only
+bind mounts: the fixed candidate data and trusted checker. It runs as UID/GID
+65534 with isolated Python, no network, read-only root, all capabilities dropped,
+no-new-privileges, default seccomp, one CPU, 256 MiB memory without extra swap,
+32 PIDs and a 16 MiB non-executable temporary filesystem. The inspected container
+must match the requested configuration before starting. Its checker also reports
+the actual kernel, mount, environment and cgroup observations; a zero exit code
+alone is insufficient.
+
+The normal check has a 30-second deadline and a 64 KiB output limit. A separate
+fixed sleep probe must hit the two-second cutoff while its owned container is
+still running, then be removed. A valid Git tree containing a boolean in place
+of an intended integer must fail the task oracle. Cleanup verifies container
+absence; a lost create response can recover only the matching nonce-labelled
+container. Failed cleanup overrides an otherwise successful check. Temporary
+candidate views are removed before the result is returned.
+
+The existing qualification workflow uploads
+`merge-conflict-external-check.json` alongside the 24-check installed-canary
+receipt. The external receipt records both actual installed-tree checks, the
+rejected counterexample, deadline observation, runtime image identity, source
+hashes and fixed failure codes. Local protocol fakes do not constitute container
+evidence. The [external-check increment record](../conductor/tracks/frontier_03_managed_remediation_20261113/external-consumer-check-canary-20261203.md)
+keeps those results separate from the required fresh hosted run.
+
+Even a passing hosted synthetic receipt retains
+`consumer_suite_verified=false`, `sandbox_qualified=false`,
+`evidence_authenticated=false`, `model_inference_executed=false`,
+`write_authorized=false` and `merge_authorized=false`. It does not select or run
+a real consumer's tests, independently authenticate its own producer, prove the
+Docker host trustworthy, approve a runtime for model inference, or complete the
+GitHub App write/rollback canary. Those evidence and authority contracts remain
+unchanged.
 
 ## Remaining operational acceptance
 
@@ -311,6 +614,12 @@ existing owners must supply and verify the following evidence:
   repository; no credential values belong in chat, source or artifacts.
 - Actual remote tests for stale base/head, permissions, protected paths, retries,
   idempotency, no overwrite, native required checks and compensating rollback.
+- A qualified supervising runner for the authoritative consumer syntax, lint,
+  test and security checks, with trusted check selection, process containment,
+  deadlines and exact candidate/base binding. The declared-callable API alone
+  does not satisfy this gate. The fixed external fixture supplies a containment
+  qualification step; applying that contract to a real consumer's authoritative
+  checks still requires its own source-bound evidence.
 - Independently qualified model/runtime/asset evidence before any model execution.
 - An opt-in `standards_check` pilot, then registry-directed consumer acceptance.
 

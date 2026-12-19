@@ -1,0 +1,170 @@
+name: Reusable Conductor cycle
+
+on:
+  workflow_call:
+    inputs:
+      standards-ref:
+        description: Assertion of the reviewed 40-character commit defining this reusable workflow
+        required: true
+        type: string
+      config-path:
+        description: Public relative selector inside the runner service's persistent consumer checkout
+        default: conductor/cycle.json
+        type: string
+      mode:
+        description: plan reports commissioning readiness; admitted private plan/run/status retain their existing behavior
+        default: plan
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: conductor-cycle-${{ github.repository_id }}
+  cancel-in-progress: false
+
+jobs:
+  configuration:
+    # Plan always reports declaration gaps without claiming controller execution.
+    # Run/status still require commissioning before selecting a private runner.
+    # Reject wrong-branch/event requests explicitly here, without private state.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      settings_ready: ${{ steps.preflight.outputs.settings_ready }}
+    steps:
+      - name: Verify caller and authoritative workflow identity
+        env:
+          STANDARDS_REF: ${{ inputs.standards-ref }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+          CALLER_EVENT_NAME: ${{ github.event_name }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_SHA: ${{ github.sha }}
+          CALLER_REF: ${{ github.ref }}
+          CALLER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CALLER_FORK: ${{ github.event.repository.fork }}
+        run: |
+          python3 -I - <<'PY'
+          import os, re
+          env = os.environ
+          default_branch = env.get('CALLER_DEFAULT_BRANCH', '')
+          if (env.get('CALLER_EVENT_NAME') not in {'workflow_dispatch', 'schedule'} or
+                  not default_branch or env.get('CALLER_REF') != f'refs/heads/{default_branch}' or
+                  env.get('CALLER_FORK') != 'false'):
+              raise SystemExit('untrusted_caller')
+          workflow_sha = env.get('WORKFLOW_SHA', '')
+          if (env.get('WORKFLOW_REPOSITORY') != 'edithatogo/repository-standards' or
+                  env.get('WORKFLOW_FILE_PATH') != '.github/workflows/reusable-conductor-cycle.yml' or
+                  not re.fullmatch(r'[0-9a-f]{40}', workflow_sha)):
+              raise SystemExit('unqualified_workflow_identity')
+          if env.get('STANDARDS_REF') != workflow_sha:
+              raise SystemExit('standards_ref_mismatch')
+          workflow_path = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
+          workflow_ref = env.get('WORKFLOW_REF', '')
+          central_local = (
+              workflow_ref == workflow_path + '@refs/heads/main' and
+              env.get('CALLER_REPOSITORY') == 'edithatogo/repository-standards' and
+              env.get('CALLER_REF') == 'refs/heads/main' and
+              env.get('CALLER_SHA') == workflow_sha
+          )
+          if workflow_ref != workflow_path + '@' + workflow_sha and not central_local:
+              raise SystemExit('unqualified_workflow_ref')
+          PY
+      # Only GitHub's identity of this reusable job selects executable tooling.
+      # The caller's input is an assertion, never a checkout selector.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ job.workflow_sha }}
+          path: .conductor-tooling
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Report commissioning plan or check execution admission
+        id: preflight
+        env:
+          CONDUCTOR_CYCLE_ENABLED: ${{ vars.CONDUCTOR_CYCLE_ENABLED }}
+          CONDUCTOR_CYCLE_MODE: ${{ inputs.mode }}
+          CONDUCTOR_CONFIG_PATH: ${{ inputs.config-path }}
+          CONDUCTOR_EXPECTED_REPOSITORY: ${{ github.repository }}
+          CONDUCTOR_CHECKOUT_DECLARED: ${{ vars.CONDUCTOR_CHECKOUT_ROOT != '' }}
+          CONDUCTOR_STATE_DECLARED: ${{ vars.CONDUCTOR_STATE_ROOT != '' }}
+          CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ job.workflow_sha }}
+        run: python .conductor-tooling/scripts/conductor_cycle_workflow.py --settings-only
+  cycle:
+    needs: configuration
+    # Trusted default-branch callers only. A dedicated runner and durable private
+    # checkout/state are commissioned explicitly; PR and fork events never run.
+    if: >-
+      needs.configuration.result == 'success' &&
+      needs.configuration.outputs.settings_ready == 'true' &&
+      vars.CONDUCTOR_CYCLE_ENABLED == 'true' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    runs-on: [self-hosted, linux, conductor-cycle]
+    timeout-minutes: 55
+    steps:
+      - name: Verify caller and authoritative workflow identity
+        env:
+          STANDARDS_REF: ${{ inputs.standards-ref }}
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          WORKFLOW_REF: ${{ job.workflow_ref }}
+          WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+          CALLER_EVENT_NAME: ${{ github.event_name }}
+          CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_SHA: ${{ github.sha }}
+          CALLER_REF: ${{ github.ref }}
+          CALLER_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          CALLER_FORK: ${{ github.event.repository.fork }}
+        run: |
+          python3 -I - <<'PY'
+          import os, re
+          env = os.environ
+          default_branch = env.get('CALLER_DEFAULT_BRANCH', '')
+          if (env.get('CALLER_EVENT_NAME') not in {'workflow_dispatch', 'schedule'} or
+                  not default_branch or env.get('CALLER_REF') != f'refs/heads/{default_branch}' or
+                  env.get('CALLER_FORK') != 'false'):
+              raise SystemExit('untrusted_caller')
+          workflow_sha = env.get('WORKFLOW_SHA', '')
+          if (env.get('WORKFLOW_REPOSITORY') != 'edithatogo/repository-standards' or
+                  env.get('WORKFLOW_FILE_PATH') != '.github/workflows/reusable-conductor-cycle.yml' or
+                  not re.fullmatch(r'[0-9a-f]{40}', workflow_sha)):
+              raise SystemExit('unqualified_workflow_identity')
+          if env.get('STANDARDS_REF') != workflow_sha:
+              raise SystemExit('standards_ref_mismatch')
+          workflow_path = 'edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml'
+          workflow_ref = env.get('WORKFLOW_REF', '')
+          central_local = (
+              workflow_ref == workflow_path + '@refs/heads/main' and
+              env.get('CALLER_REPOSITORY') == 'edithatogo/repository-standards' and
+              env.get('CALLER_REF') == 'refs/heads/main' and
+              env.get('CALLER_SHA') == workflow_sha
+          )
+          if workflow_ref != workflow_path + '@' + workflow_sha and not central_local:
+              raise SystemExit('unqualified_workflow_ref')
+          PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: edithatogo/repository-standards
+          ref: ${{ job.workflow_sha }}
+          path: .conductor-tooling
+          submodules: true
+          persist-credentials: false
+      - name: Execute one configured unit
+        id: preflight
+        # Absolute paths are inherited from the qualified runner service.
+        # Actions prints declared step env, so do not bind private paths here.
+        env:
+          CONDUCTOR_CYCLE_ENABLED: ${{ vars.CONDUCTOR_CYCLE_ENABLED }}
+          CONDUCTOR_CYCLE_MODE: ${{ inputs.mode }}
+          CONDUCTOR_CONFIG_PATH: ${{ inputs.config-path }}
+          CONDUCTOR_EXPECTED_REPOSITORY: ${{ github.repository }}
+          CONDUCTOR_EXPECTED_STANDARDS_REF: ${{ job.workflow_sha }}
+        run: |
+          umask 077
+          python3.15 .conductor-tooling/scripts/conductor_cycle_workflow.py

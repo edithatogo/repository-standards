@@ -1,5 +1,65 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
+## 17 December — typesetting component and receipt acceptance
+
+Continue central #5 within F04; use the [current readiness record](../../../docs/typesetting-acceptance.md)
+for scope, source identities, validation and remaining F05/F07 gates. The central
+package owns `scripts/audit_estate_conformance.py`,
+`scripts/verify_typesetting_receipt.py`, their focused tests, the affected registry
+entries and linked assessments. One integrator receives the two nonoverlapping
+writers; fresh independent reviewers remain read-only. Consumer replay retention
+has its own receiving boundary in the existing thesis consolidation track.
+
+- [~] Require existing executable controls for mixed document/Python components
+  and reject incomplete source inventory without changing document profiles.
+- [~] Consume the actual central-v1 Typst wrapper, bound artifact bytes and native
+  sidecars; retain partial status and all 51 unmet requirement dispositions.
+- [~] Correct stale arXiv coverage applicability, preserve historical provider
+  revisions, and reconcile current maintained receiver ownership.
+- [~] Resolve the seven maintained/superseded typesetting classifications from
+  actual receiving and release evidence without retiring repositories.
+- [~] Export and consume a schema-v1 LaTeX wrapper with its bounded native
+  sidecar, exact available artifacts, retained replay products and uncollected
+  specimen/acceptance gates. Leave full consumer requirements with UMTHESIS.
+- [ ] Pass focused adverse cases, the qualified Python 3.15.3 full policy command,
+  changed-path preflight, independent review and exact-head hosted reception.
+
+Central #5 closure requires all six governance checklist items, including actual
+consumption of both native receipt paths and exact final hosted reception.
+F04 and the consumer programme remain open for their broader acceptance gates.
+Actual settings readback is complete. Institutional/accessibility decisions,
+cross-environment replay and artifact-bound published-release assurance remain
+with their consumer owners.
+
+## 17 December — macOS policy verification
+
+Reproduce the 21 failing modules on a clean commit with a private temporary
+directory, a copied CPython 3.15.3 environment, Bash 5, GNU timeout and dpkg
+on PATH. Isolate host Git defaults for synthetic fixtures. The recovery canary
+compares installed source bytes with HEAD. Run the full gate from the repository
+root after committing the candidate.
+
+```sh
+GIT_CONFIG_GLOBAL=/dev/null .venv/bin/python -B scripts/run_policy_gate.py --full --workers 4 --timeout 1200
+```
+
+The local budget accommodates 114 Conductor tests that took 481 seconds on
+macOS. Keep the hosted timeout and full module selection unchanged. Verify
+backup and restore through an aliased temporary root, reject foreign directory
+identities and test both sides of the builder identifier length limit. Simulated
+Linux collector inputs must still reject unsupported hosts. These checks confer
+no native image qualification or release authority. Roll back the policy repair
+as a unit if installed source, runtime or recovery checks regress.
+
+## 16 December — F03 issue lifecycle verification
+
+The [F03 delivery package](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md)
+owns intake, worker and closure implementation. F04 verifies positive and
+negative state transitions, durable replay prevention, whole-issue acceptance,
+exact native receiving evidence and uncertain-write reconciliation. Retain the
+existing completion-oracle tests. Fixture subprocesses do not qualify live
+inference or unattended operation.
+
 ## Incremental deliverables
 1. Define one-command verifier interface plus receipt schema versioning, exact commit/toolchain/dependency locks, command exits, test inventory, seeds, timeout/resource budgets, retries/quarantine expiry and artifacts.
 2. Implement profile canaries: Python (ruff, basedpyright, pytest/hypothesis, bandit, pip-audit, vulture/scalene when justified); Rust (fmt, clippy, nextest, cargo-audit/deny, proptest, fuzz, sanitizer/Miri as applicable); Node, data, docs, LaTeX and Typst analogues.
@@ -85,3 +145,88 @@ on the new head. Do not merge until current qualification is complete.
 #199 and #201 are merged; #202 synthetic lineage/metrics and #243 advisory validation efficiency are received. Prior pending-source descriptions above are historical. Actual consumer/profile and artifact qualification remain open.
 
 [Full issue and programme reconciliation](../../merge-reconciliation-20261130.md).
+
+## 4 December — avoid redundant validation before enabling affected-test selection
+
+Refs [#19](https://github.com/edithatogo/repository-standards/issues/19), #192 and [F06 free-router extension](../frontier_06_agent_assurance_20261113/free-router-fallback-20261204.md). Initial measured-scope change retires the temporary catalogue qualification workflow after its successful earlier runner canaries and consolidation into the existing main-only surveillance producer. The ordinary PR policy gate remains unconditional, with full unittest discovery, community, privacy and security checks. The new producer runs only its focused free-router tests and public metadata observation alongside the existing Hub lane on the existing schedule/manual dispatch or relevant receiving-main changes. No new periodic test run or selective acceptance authority.
+
+The F01 estate workflow currently repeats full policy unittest discovery on overlapping PRs. Do not delete that validation yet: branch-protection settings could not be read (403), and required-check enforcement and same-revision reuse have not been qualified. Measure exact job timings and required-check inventory; next qualify deduplication by proving the complete policy gate remains required for the same tested revision and the F01-specific schema acceptance remains independently required. Use the received advisory classifier for focused development and shadow comparisons, not to silently skip protected checks. Unknown, shared-resource, added/deleted, dependency, security, workflow or scope-ambiguous changes default to full validation. Compare selected/full outcomes on frozen negative controls, record coverage and actual savings, and require a reviewed promotion before changing mandatory acceptance.
+
+**18 December candidate:** [required contexts, matching merge ref, timings and
+negative control](../../../docs/advisory-validation-scope.md#18-december-2026--overlapping-f01-prs)
+resolve the readback gap above. Retain independent PR schema execution and
+full discovery before live collection. Review and hosted verification still
+gate promotion; no general selective acceptance.
+[CI diagnosis assessment](../../../docs/language-maintenance-assurance.md#ci-failure-diagnosis-keep-the-existing-recovery-path):
+retain native recovery and compare any future diagnosis-only pilot against
+existing failure intake. No agent installation, scheduler or write access.
+
+## 4 December — actual native recovery boundary
+
+See [F03 A02 native recovery](../frontier_03_managed_remediation_20261113/native-ci-recovery-20261204.md), #19/#192. #285 received; retain all mandatory gates. Restart a reviewed central startup failure only when independent provider metadata confirms no jobs were created. Actual failed tests and transaction/cleanup failures are not retried. One native request and fresh readback; distinguish a retry request, observed attempt and verified durable repair. No full-suite deduplication claimed.
+
+## 6 December — research experiment evidence contract
+
+Owner requests versioned experiment inputs, analysis pipelines, attempts and outputs for later papers, with BPMN 2.0, Mermaid and ER source diagrams. Reuse OncoReg-NLP T15 at 2f809f7da3286ce1f4dc257bd75d337543ea5bec and existing F04/two-tier lineage and research governance; no competing local experiment engine. [Standard](../../../docs/research-experiment-evidence-standard.md), [schema](../../../schemas/research-evidence-run.schema.json), [offline renderer/verifier](../../../scripts/research_evidence.py) and focused tests are a bounded central increment. Local Python 3.13.5 / fastjsonschema 2.21.2 RED import failure then 6/6 test methods passed, including tamper/withheld/missing diagram/duplicate JSON and graph cycle/identity cases. Exact tested blobs schema 2ff1768199004e1eed3ec912cf796f32fe82ea83, verifier 30895c12141120b407f42a925e98475a9b8499d8, tests 4829bb8368263dabdea8dc9f23995be5f5b81964. Full central hosted policy/receiving gate pending. Consumer rollout starts with Rare Venomics, OncoReg-NLP, Iatonoesis and map-racma-hhs; preserve their existing registries, versioned run histories, rights and scientific gates. No blanket enforcement or remote-writer activation; no claims of rollout or scientific acceptance. Refs #21 and #65. Exact pin and observed receiving evidence for every consumer remain outstanding.
+
+## 6 December — duplicate-work reconciliation and preservation requirement
+
+Historical coordination [issue #370](https://github.com/edithatogo/repository-standards/issues/370)
+was identified at that readback; its later duplicate disposition is recorded below.
+[#371](https://github.com/edithatogo/repository-standards/pull/371)
+merged at `ac97bd72f449b82c1b9b8f82e6ce9f16d0bede92`; exact policy/schema/
+verifier/test blobs remain present on current main `4bb0d01e413b74e9b60a61d2964e4ab5cbe81c9e`. Its hosted
+policy, privacy, zizmor and CodeQL checks passed; unrelated estate publication
+was skipped on the PR as intended. Inspect open PR #372 and recently merged
+#365/#367/#368/#369: no overlapping standard paths. Retention work #365/#367
+is complementary operational coverage evidence, not a second research standard.
+Reuse the received F04 v1 envelope; retain the outstanding requirements under
+#21, #65 and #118.
+The owner additionally requires preservation of eligible input AND output
+datasets on Hugging Face with immutable object revisions, hashes and verified
+read-back. Extend the existing standard by reference from the scientific/native
+and result-contract docs. Existing source/rights/identity/attempt controls apply;
+no new writer, schema, workflow or dependency. The Rare Venomics canonical Hub
+parent remains `3f1cb8e64d8e31e7e40773441ba6266714569d05`; prior write attempt
+was denied, and the rechecked file inventory shows no new release. Keep this
+consumer's transfer explicitly held, not published. The transferred requirements
+remain open under #21 for
+render/export qualification, claim-to-result mapping, exact archived witnesses,
+consumer PR/receiving evidence and broader applicability. No blanket rollout
+or claim of completed preservation. This is a documentation-only follow-up;
+require current-base policy/privacy checks and normal protected integration.
+
+12 December reconciliation: #370 is closed as a duplicate of #21, with research
+tooling adoption retained in #65 and scientific consumer coordination in #118.
+This administrative closure grants no consumer, preservation, provider or
+publication acceptance; the historical receipts and remaining gates above stand.
+
+## 9 December — language-aware maintenance and assurance
+
+Refs #19, #63, #69 and #192. [Adoption standard](../../../docs/language-maintenance-assurance.md) consolidates earlier library assessments with the owner preference for pytest-gremlins, native/Hypothesis metamorphic relations, Scalene diagnostics and unprofiled pyperf regression measurement. Existing F04/F07 receipt, research evidence and scientific/native contracts remain authoritative. Initial executable scope is a new dependency-free synthetic metamorphic test module; preserve existing pinned producer and tests. Runtime/library, resource, independent review and consumer canaries remain open. No changes to existing required checks, write authority, dependency locks or scheduling. See the standard for acceptance sequence.
+
+## 9 December — parsimonious pytest and plugin qualification
+
+Extend the existing language-aware assurance standard in PR #400, refs #19/#63/#69/#192, with the [test selection and plugin policy](../../../docs/language-maintenance-assurance.md#parsimonious-python-test-execution). Reuse the received advisory scope classifier and rcagent testmon shadow runner; no second scheduler, test selector implementation, cloud cache or full-suite gate relaxation. Testmon is the preferred local candidate, pytest-impacted the static cold-CI challenger, native last-failed/failed-first the minimal debugging tools. Full-oracle negative controls and paired timing precede promotion. The preceding exact head 0ac509caec4469058b571532a69579de1b685718 passed all 10 hosted checks; policy job 148329461422 recorded 2,064 tests, 2,023 passed, 41 existing skips, including five metamorphic tests. New head requires fresh qualification. Disposable Python 3.13.5/pytest 9.0.2 native CLI negative controls passed; no third-party runtime or protected acceptance selection claimed. The prior plugin recommendations are recorded by capability; qualify only applicable locked consumers.
+
+## 10 December AEST — observed selector, mutation and performance qualification
+
+Refs #19/#63/#69/#192 and rcagent #125. PR #400 received at a396ba8926889e76471e4938ce382d394c28a20e; all 10 checks and five central metamorphic tests passed. See the [observed consumer evidence](../../../docs/language-maintenance-assurance.md#observed-rcagent-qualification-9-december-2026-utc) for actual synthetic selector misses, the earlier 3,320-test Testmon comparison, pyperf repeated unprofiled baseline, and the Docling mutation improvement from 21/25 to 24/25 kills with one unresolved instrumentation error. [rcagent #260](https://github.com/edithatogo/rcagent/pull/260) owns the receiving tests; its 19 focused hosted cases passed, but its protected full checks and review remain separate. Actual-suite expansion remains a separate branch-only job pending final readback. The corrected per-test branch/mutant-signature canary passed in rcagent run 48324805162: 13 nodes, one equal-arc group of three cases, all identical observed 25-mutant verdicts (three kills each, one entrypoint error); preserve each distinct invalid input shape. Diagnostic pytrace resolved the coverage 7.15.2 sysmon context limitation without changing ordinary coverage. No selector-only acceptance, deletion, provider activation, dependency rollout, or performance threshold. Preserve raw evidence references, distinguish expired artifact availability from source receipts, and use existing F07 measurement contracts.
+
+## 10 December AEST — representative cohort and independent-runner assurance
+
+Refs #19/#63/#69 and rcagent #125. PR #401 received at 50b76eca49a459139e2c2e2c9ef9dd90a01906e3 with all ten checks green. The previous whole-suite instrumented seed failed a Hypothesis deadline; keep negative evidence and ordinary deadlines. The fixed 104-test representative cohort completed with valid baselines and two independently witnessed source-edit regressions detected by both selectors; Testmon returned invalid empty success on static receipt change. New pyperf replicas on different CPU models warn against universal latency thresholds. Evidence-core 65/72 kills and seven survivors informed test-only rcagent #261. The exact receiving test follow-up at run 48328662567 passed 58 focused tests and killed all 72 mutants, with zero survivors/errors; exact-head full protected integration remains separate. Docling import-guard error independently reproduced, not relabelled killed. See updated [consumer evidence](../../../docs/language-maintenance-assurance.md#observed-rcagent-qualification-9-december-2026-utc). No new mandatory dependencies, selection authority, test deletion or weakened gate.
+
+## 10 December AEST — paired performance policy and cross-language propagation
+
+Refs #19/#63/#69 and consumer Voiage #1028/#1450/#1451, rcagent #125/#260/#261, MCHS #428/#435/#436. Add the small advisory paired latency evaluator with nine locally passing synthetic tests (Python 3.13.5); no mandatory workflow, gate or dependency change. Source-bound independent matched-runner cohort and external receipt/provenance verification remain required. Record observed mutation-guidance parity (20/20 identities), distinct Mutmut/Gremlins fault-class inventories and the native ED Julia relations. Voiage checks passed but GitHub reports blocked; rcagent dedicated offline-security still queued; MCHS parent conflict resolved with separate pending security patch. Reconcile using [the updated assurance standard](../../../docs/language-maintenance-assurance.md). Do not mark protected integration or estate-wide qualification complete.
+
+## 19 December — comprehensive performance engineering
+
+The [performance engineering work package](performance-engineering-20261219.md)
+extends the existing profiling, research evidence and advisory paired-budget
+components through actual consumer inheritance and sustained maturity. The
+[shared standard](../../../docs/performance-engineering-standard.md) defines
+measurement, correctness, resource and provenance boundaries. PE01-PE09 remain
+open; this planning increment supplies no benchmark execution, numerical
+acceptance, consumer rollout or frontier certification.

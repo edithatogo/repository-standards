@@ -15,6 +15,13 @@ No model weights, training datasets or inference outputs were acquired during
 this source review. The small model cards, configurations and template were
 read through the Hugging Face connector at immutable revisions.
 
+Subsequent [PR #267 receiving acceptance](index.md#subsequent-reception-and-scheduled-readiness)
+established the bounded native MiniLM load and authenticated its receipt.
+That observed loading does not broaden this source/rights review into inference
+or production approval. The separate [Granite source inventory](granite-runtime-source-closure-20261202.md)
+extends the 500M record below to Docling 2B, Vision 4B and Embedding R2, with
+complete small-file hashes and explicit unverified payload/runtime limits.
+
 ## MiniLM: declarations established for the narrow probe
 
 The checkpoint is `cross-encoder/nli-MiniLM2-L6-H768` at

@@ -6,9 +6,13 @@ contract is unchanged. Its default pytest/coverage command and separate
 OIDC upload remain authoritative; the quality caller is complementary.
 
 The new quality job runs checksum-pinned Ruff (0.14.10) and accepts only
-none, mypy or pyright as explicit profile choices. Type checkers must
-be declared in the caller's test extra and pinned where supported.
-An unsupported selection or a missing executable fails. The generator
+none, mypy or pyright as explicit profile choices. Type checkers and their complete dependency closure must be declared in the
+caller's tracked, hash-locked `requirements-audit.txt`. A selected checker
+requires wheel-only hash verification in a fresh venv, no dynamic dependency
+resolution, and a passing pip check. The source checkout is checked directly;
+no editable project build is performed. An unsupported selection, missing
+lock, unavailable wheel or missing executable fails. The default `none`
+selection does not require a lock. The generator
 repeat uses a stable seed, commit timestamp, locale and separate output
 directories; both runs must produce nonempty regular artifacts with
 byte-identical content. This is repeatability within one checkout, not
@@ -42,3 +46,20 @@ Both quality and audit jobs now use the same caller-selected Python runtime;
 this prevents marker-based omissions due to a hard-coded 3.13 audit runtime.
 A focused source-contract assertion verifies equality. Actual pip-audit tool
 installation under each admitted runtime remains a hosted consumer gate.
+
+## 5 December — Scorecard dependency pinning
+
+Refs #72/#318. Actual receiving SARIF run 47523198312, artifact 15934420126
+identified the optional `pip install -e '.[test]'` path. The existing caller
+lock is now a local installation input independently of the public audit
+flag; enabling a local type check does not enable public advisory queries.
+The selected environment becomes available to the subsequent generator
+after a successful type check. A caller must supply its complete runtime
+and test/type-check closure, including any project-specific stubs. A
+generator that needs an installed first-party package must arrange that
+through its separately qualified build path, not this optional checker.
+This is a deliberate source contract change requiring consumer
+qualification before pin rollout; no existing consumer adoption is claimed.
+Pip wheel hashes do not qualify additional external tool bootstrapping
+(such as a Pyright wrapper's Node/npm setup) or actual caller environment
+parity; those remain consumer acceptance gates.

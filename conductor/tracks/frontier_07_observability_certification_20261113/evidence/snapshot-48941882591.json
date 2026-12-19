@@ -1,0 +1,29 @@
+{
+  "all_target_snapshots_recorded": true,
+  "attestation_verified": true,
+  "historical_attempts_complete": false,
+  "ingestion": {
+    "downloaded": 1,
+    "eligible": 1,
+    "inserted": 1,
+    "unchanged": 0,
+    "verified": 1
+  },
+  "local_recovery": {
+    "backup_restore_verified": true,
+    "reopen_verified": true,
+    "scope": "ephemeral_runner",
+    "snapshots": 1
+  },
+  "negative_controls": {
+    "altered_bytes_failure_classified": false,
+    "altered_bytes_not_verified": true,
+    "positive_recheck_passed": true,
+    "wrong_attempt_rejected": true
+  },
+  "producer_run_verified": true,
+  "production_persistence_verified": false,
+  "schema_version": 1,
+  "scope": "explicit_completed_producer_run",
+  "write_authorized": false
+}

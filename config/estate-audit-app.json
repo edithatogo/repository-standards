@@ -1,0 +1,16 @@
+{
+  "name": "edithatogo-estate-audit",
+  "owner": "edithatogo",
+  "homepage_url": "https://github.com/edithatogo/repository-standards",
+  "public": false,
+  "webhooks_enabled": false,
+  "repository_selection": "selected",
+  "permissions": {
+    "actions": "read",
+    "administration": "read",
+    "checks": "read",
+    "contents": "read",
+    "metadata": "read",
+    "statuses": "read"
+  }
+}

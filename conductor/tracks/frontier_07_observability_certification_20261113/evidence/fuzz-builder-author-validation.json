@@ -1,0 +1,307 @@
+{
+  "source_base": "541e250acadb8040440402437caab172b555a979",
+  "local_branch": "agent/fuzz-builder-identity-20261212",
+  "candidate_committed": false,
+  "scope": "Canonical builder selection and image-observation binding; no campaign/toolchain/budget/permission change.",
+  "subjects": [
+    {
+      "path": ".github/workflows/receipt-boundary-fuzz.yml",
+      "bytes": 5147,
+      "sha256": "e4cc26252db0010903e3d7f9c7bab8728afb78f0e34a3a958de15ac02d3f8af1"
+    },
+    {
+      "path": "tests/fuzz/record_environment.py",
+      "bytes": 6235,
+      "sha256": "908559118c8b51399afebf044cfb3765a7259958648fde792c2731caa1fece41"
+    },
+    {
+      "path": "tests/test_receipt_fuzz_environment.py",
+      "bytes": 16002,
+      "sha256": "9795276b1ad55f1432c52a41e6243b47ddc0deb4dcfcc9b13368845e545ddda2"
+    }
+  ],
+  "workflow_preservation": {
+    "changed_step_indexes": [
+      1
+    ],
+    "changed_fields": [
+      "jobs.fuzz.steps[1].run"
+    ],
+    "all_other_parsed_workflow_values_equal": true,
+    "new_jobs_or_triggers_added": false
+  },
+  "native_cli": {
+    "python": "3.15.2",
+    "exit_code": 0,
+    "builder": "gcr.io/oss-fuzz-base/base-builder-python@sha256:1947f3209728b76f2fdc47c51ced3a7655ad4f8fe084130693de7b18548d1a13",
+    "image_pulled": false
+  },
+  "verification": [
+    {
+      "label": "initial RED",
+      "command": "PYTHONPATH=scripts python -B -m unittest discover -s tests -p test_receipt_fuzz_environment.py -v",
+      "result": "failed as expected",
+      "tests": 8,
+      "failures": 6,
+      "errors": 11,
+      "log": "red.log",
+      "note": "Subtest errors reflect missing print-builder/helper API; behavior failures expose old-image substitution and old workflow pin."
+    },
+    {
+      "label": "pre-review focused source",
+      "command": "PYTHONPATH=scripts python -B -m unittest discover -s tests -p test_receipt_fuzz_*.py -v",
+      "result": "passed",
+      "tests": 18,
+      "elapsed_seconds": 0.606,
+      "log": "green-final-with-metadata-shape.log",
+      "note": "8 new methods plus10unchangedoracle tests; actualBash/Python workflow extraction uses stubDocker/Git commands, not realDocker."
+    },
+    {
+      "label": "workflow scope and whitespace",
+      "result": "passed",
+      "note": "Parsed YAML differs only in the first fuzz setup step run block; git diff --check exits0."
+    },
+    {
+      "label": "prior source after first independent boundary repair",
+      "command": "PYTHONPATH=scripts python -B -m unittest discover -s tests -p test_receipt_fuzz_*.py -v",
+      "result": "passed",
+      "tests": 20,
+      "elapsed_seconds": 0.645,
+      "log": "review-amendment-1/green-literal-boundary.log",
+      "note": "Ten environment methods plus ten unchanged oracle methods. Twenty nonliteral prefix subcases rejected; LF/CRLF/ASCII-space-tab and actual currentDockerfile positives accepted. No Docker pull/build or campaign."
+    },
+    {
+      "label": "final source after instruction/directive boundary repair",
+      "command": "PYTHONPATH=scripts python -B -m unittest discover -s tests -p test_receipt_fuzz_*.py -v",
+      "result": "passed",
+      "tests": 22,
+      "elapsed_seconds": 0.733,
+      "process_wall_seconds": 0.84,
+      "log": "review-amendment-2/green-final.log",
+      "note": "Twelve environment methods plus ten unchanged oracle methods.32 instruction/continuation subcases and16 directive subcases, prior20 malformed-prefix subcases, literalLF/CRLF/currentDockerfile and ordinary non-ASCII-text positives. Actual workflow Bash/Python block rejects hidden-stage cases before inert Docker stub calls."
+    }
+  ],
+  "limits": [
+    "No newDocker pull/build/fuzz campaign, native container attestation, hosted job, credentials or provider write.",
+    "Current source exact Dockerfile/parser and CLI behavior qualified locally; full final combined-tree suite and any future native receiving belong to root.",
+    "Existing post-run image removal remains explicit and nonfatal; required-image completeness false when selected image absent.",
+    "Mutable action-image tags and executed_container_identity_attested=false remain unchanged.",
+    "Original old receipts and historical source files are not rewritten.",
+    "The fixed literal Dockerfile subset deliberately rejects all whitespace other than normalizedLF and ASCIIspace/tab, including within arguments/comments; ordinary non-ASCII non-whitespace text remains permitted. Unsupported physical instruction continuations and alternate instruction boundaries are rejected; this is not a general Dockerfile parser."
+  ],
+  "artifacts": [
+    {
+      "path": "red.log",
+      "bytes": 43503,
+      "sha256": "2019e37e172d221977f8cee24e7f36625478bb260e3d9e9cdde6521893dc2e18"
+    },
+    {
+      "path": "green-initial.log",
+      "bytes": 1588,
+      "sha256": "fc5c82735bdc9f47a5c96175c897911755c85413d50630b106470d71bad98c5a"
+    },
+    {
+      "path": "green-focused.log",
+      "bytes": 3223,
+      "sha256": "0367983bde93967b3e8c31a1c05099ca4a6ce9267551c96deaf41ee632f4e8c9"
+    },
+    {
+      "path": "green-final.log",
+      "bytes": 3223,
+      "sha256": "e4edc0713acb36cc4915b82a2c5f9caddc586b63685f96276372a1746503fa2f"
+    },
+    {
+      "path": "green-final-with-metadata-shape.log",
+      "bytes": 3223,
+      "sha256": "3491657bb98e0e030c23390cec1be645037bfffb34eb2529dffd22b47ce24a5c"
+    },
+    {
+      "path": "canonical-builder-cli.txt",
+      "bytes": 113,
+      "sha256": "b87b5754591cf773223f9dfbcab032a3b6936022a1d750caebcc070e84746af1"
+    },
+    {
+      "path": "candidate.patch",
+      "bytes": 23236,
+      "sha256": "7deff0ef74fc12505beffdc28378df670f1429e0b91c0358368b0d8c9d731340"
+    },
+    {
+      "path": "review-amendment-1/counterexample-before.json",
+      "bytes": 1777,
+      "sha256": "9358f26b4a2a00d8bbe34acf2834facc41450cbc77b16e8580f3daf6a0a3267e"
+    },
+    {
+      "path": "review-amendment-1/red-unicode-boundary.log",
+      "bytes": 19239,
+      "sha256": "782502b598e6633e2f5a5a2c89de07bf509e7720fc3bf86fafca6b03786f5ce7"
+    },
+    {
+      "path": "review-amendment-1/green-literal-boundary.log",
+      "bytes": 3589,
+      "sha256": "cb2ce5c4c79c03da173e848cfffd00d64b87c8a939d661a3d6dd2094207949ab"
+    },
+    {
+      "path": "review-amendment-1/counterexample-after.json",
+      "bytes": 3239,
+      "sha256": "989196b0b2f3a4169df29647984fbc4fec55c1f3de59e4e9104de7f75c868ba2"
+    },
+    {
+      "path": "review-amendment-1/original-author-validation.json",
+      "bytes": 4047,
+      "sha256": "f3fcfbca0eadd6a589dae3637d0fc751ab25123625f133030fcaf7b3b624423d"
+    },
+    {
+      "path": "review-amendment-1/original-candidate.patch",
+      "bytes": 17572,
+      "sha256": "3f799e7dd3cad9011e55ee17c6db0a12f7384bbcbe9a2644c0a742144171f5f9"
+    },
+    {
+      "path": "review-amendment-2/canonical-builder-cli.txt",
+      "bytes": 113,
+      "sha256": "b87b5754591cf773223f9dfbcab032a3b6936022a1d750caebcc070e84746af1"
+    },
+    {
+      "path": "review-amendment-2/diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "review-amendment-2/enospc-attempt.json",
+      "bytes": 296,
+      "sha256": "f8a560cdfe646af72863038c2c814272cb4c6c0c2d076ab7060df16d543e3c26"
+    },
+    {
+      "path": "review-amendment-2/final-execution-summary.json",
+      "bytes": 653,
+      "sha256": "b7f4215768cf0e91cbf4a872725d1bf86c414642b6d3a258d64444695d2256e2"
+    },
+    {
+      "path": "review-amendment-2/green-final-enospc.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "review-amendment-2/green-final-result.json",
+      "bytes": 374,
+      "sha256": "e11964d6da0337dcaee756775f31f91d5c2bc6977a5b59940cfa46204b2f53b5"
+    },
+    {
+      "path": "review-amendment-2/green-final.log",
+      "bytes": 3971,
+      "sha256": "fc97ec613cf4e5a69b9a8fb53c9a6a47f8ef82232e879c13a70845ad78da24d3"
+    },
+    {
+      "path": "review-amendment-2/green-instruction-and-directive-boundaries.log",
+      "bytes": 3971,
+      "sha256": "d5189d3a532ad80448062fb7f3ef4ac8bb19df8aac26381a5091c4e99323737d"
+    },
+    {
+      "path": "review-amendment-2/green-result.json",
+      "bytes": 374,
+      "sha256": "5681af755964ec92ae51992b3a0d76885c2cf22ae13393aeeb45836f819c61f7"
+    },
+    {
+      "path": "review-amendment-2/original-author-validation.json",
+      "bytes": 7136,
+      "sha256": "5c83018794c88c5aab0fc00b160a938763bf7904b625ba20dd025df0a397bfd0"
+    },
+    {
+      "path": "review-amendment-2/original-candidate.patch",
+      "bytes": 19912,
+      "sha256": "361b40177df13ef7075bfbb0661730ae116b704ac59208907469e5ad463f3c68"
+    },
+    {
+      "path": "review-amendment-2/original-subjects.json",
+      "bytes": 492,
+      "sha256": "078edccee2a7121ef6461703517b474fc37f905ac7a8c4a24e544e021b047c09"
+    },
+    {
+      "path": "review-amendment-2/red-complete-result.json",
+      "bytes": 386,
+      "sha256": "2538a36cee76352f9c78fec94ec2fd110e3dec4ddcd6d05b9e4b704a18198aa5"
+    },
+    {
+      "path": "review-amendment-2/red-instruction-and-directive-boundaries.log",
+      "bytes": 62097,
+      "sha256": "5bc7345948a3023208ea4b3af3cf4abd5d740ffdeb699bd36016dc8b07e5194d"
+    },
+    {
+      "path": "review-amendment-2/red-instruction-boundary.log",
+      "bytes": 47392,
+      "sha256": "eb6b537d1d08512de0a9b4c3db28286ddd428eab131d258ac29e3ca4636c2bd3"
+    },
+    {
+      "path": "review-amendment-2/red-result.json",
+      "bytes": 386,
+      "sha256": "04a4b0ba0198604723db0ee0b322e9a58bce74b327c578a433a3dbf74ec9a7c7"
+    }
+  ],
+  "amendments": [
+    {
+      "reviewer": "root",
+      "finding": "Python splitlines/strip treated Unicode separators and whitespace as Dockerfile structure, accepting malformed prefixes.",
+      "confirmed": true,
+      "initial_counterexamples_accepted": 7,
+      "test_first_red_failures": 20,
+      "repair": "Normalize only literalCRLF toLF; reject remainingCR; split onlyLF and trim onlyASCIIspace/tab; use ASCII boundaries forFROM and parser directives. No selected image change.",
+      "previous_author_validation_sha256": "f3fcfbca0eadd6a589dae3637d0fc751ab25123625f133030fcaf7b3b624423d",
+      "previous_subjects": [
+        {
+          "path": ".github/workflows/receipt-boundary-fuzz.yml",
+          "bytes": 5147,
+          "sha256": "e4cc26252db0010903e3d7f9c7bab8728afb78f0e34a3a958de15ac02d3f8af1"
+        },
+        {
+          "path": "tests/fuzz/record_environment.py",
+          "bytes": 5554,
+          "sha256": "1cee11a95f7fe86d89832eec3d77e8105bd79e5b6c1ebb134493918b9f5e76a1"
+        },
+        {
+          "path": "tests/test_receipt_fuzz_environment.py",
+          "bytes": 11124,
+          "sha256": "e174e0c4504d85e2f326b6e0e13de7f02f40c46a163c5889ddf58f215896719e"
+        }
+      ],
+      "preserved_original_directory": "review-amendment-1/before",
+      "original_receipt": "review-amendment-1/original-author-validation.json",
+      "original_patch": "review-amendment-1/original-candidate.patch"
+    },
+    {
+      "reviewer": "venom_scope",
+      "finding": "Escaped physical-line continuations, unsupported instruction whitespace and Unicode/control whitespace inside comments could conceal a second FROM stage or a custom frontend/escape directive.",
+      "confirmed": true,
+      "test_first_red_failures": 48,
+      "test_first_red_log": "review-amendment-2/red-instruction-and-directive-boundaries.log",
+      "repair": "Reject unsupported whitespace globally after literalCRLF normalization, non-comment backslash continuations and non-ASCII instruction/delimiter boundaries before counting FROM. The selected canonical digest and workflow are unchanged.",
+      "previous_author_validation_sha256": "5c83018794c88c5aab0fc00b160a938763bf7904b625ba20dd025df0a397bfd0",
+      "previous_subjects": [
+        {
+          "path": ".github/workflows/receipt-boundary-fuzz.yml",
+          "bytes": 5147,
+          "sha256": "e4cc26252db0010903e3d7f9c7bab8728afb78f0e34a3a958de15ac02d3f8af1"
+        },
+        {
+          "path": "tests/fuzz/record_environment.py",
+          "bytes": 5878,
+          "sha256": "fdd945d7ff1902c11f22566b4a427ab65ed03c524bc499645f6a0b73206a8755"
+        },
+        {
+          "path": "tests/test_receipt_fuzz_environment.py",
+          "bytes": 13099,
+          "sha256": "9eb1c24195561073dac9b07e02a71fef345156038f5658dcf286a23d1997e11d"
+        }
+      ],
+      "preserved_original_directory": "review-amendment-2/before",
+      "original_receipt": "review-amendment-2/original-author-validation.json",
+      "original_patch": "review-amendment-2/original-candidate.patch",
+      "official_parser_commit": "686edfa5ea7ec2b5d6b16d48f42b657972f0c290",
+      "official_parser_urls": [
+        "https://github.com/moby/buildkit/blob/686edfa5ea7ec2b5d6b16d48f42b657972f0c290/frontend/dockerfile/parser/parser.go",
+        "https://github.com/moby/buildkit/blob/686edfa5ea7ec2b5d6b16d48f42b657972f0c290/frontend/dockerfile/parser/split_command.go",
+        "https://github.com/moby/buildkit/blob/686edfa5ea7ec2b5d6b16d48f42b657972f0c290/frontend/dockerfile/parser/directives.go"
+      ],
+      "failed_evidence_save": "review-amendment-2/enospc-attempt.json",
+      "failed_save_disposition": "Final log write initially failed with ENOSPC, leaving0bytes; that attempt is not counted as received verification. After integrator cache cleanup, exact frozen source replayed and final log saved."
+    }
+  ]
+}

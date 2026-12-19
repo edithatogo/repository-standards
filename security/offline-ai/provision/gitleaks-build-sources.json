@@ -37,7 +37,7 @@
   },
   "go_minimum_before": "1.24.11",
   "go_minimum_after": "1.26.0",
-  "selected_module_entries": 203,
+  "selected_module_entries": 205,
   "updates": [
     {
       "path": "github.com/andybalholm/brotli",
@@ -104,6 +104,17 @@
       "source_commit": "f7e277c6af6687be8060df536663de270f30070d",
       "provenance_url": "https://github.com/nwaples/rardecode/commit/f7e277c6af6687be8060df536663de270f30070d",
       "resolution_url": "https://github.com/edithatogo/repository-standards/actions/runs/46422312726/job/141860331151"
+    },
+    {
+      "path": "golang.org/x/exp",
+      "before": "v0.0.0-20250218142911-aa4b98e5adaa",
+      "after": "v0.0.0-20261214193729-c46b427933ef",
+      "requested": true,
+      "sum": "h1:lIpDzNkfs0p31r/ptfVr5C+tBx/pyio4ZwxcKZgmCFI=",
+      "go_mod_sum": "h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=",
+      "reason": "Exact #446 target identity and checksums observed from the Go proxy and checksum database. Native full closure, source build and fixture checks are required before reviewed promotion.",
+      "source_commit": "c46b427933ef33627b9012a5f4eaceb862d9a63b",
+      "provenance_url": "https://github.com/golang/exp/commit/c46b427933ef33627b9012a5f4eaceb862d9a63b"
     }
   ],
   "build": {
@@ -116,13 +127,34 @@
     "cgo_enabled": "0"
   },
   "observed_preparation": {
-    "source_blobs_verified_against_pinned_git_tree": 451,
-    "toolchain_archive_verified": true,
-    "toolchain_version_command_passed": true,
-    "exact_go_get_passed": true,
-    "module_list_passed": true,
+    "target_identity_observed": true,
+    "target_checksum_record_observed": true,
+    "target_provenance": {
+      "info": {
+        "url": "https://proxy.golang.org/golang.org/x/exp/@v/v0.0.0-20261214193729-c46b427933ef.info",
+        "sha256": "7428a577f3723bc7dee39d3826a4e3ffe015c8daa7e39df613c5df0703d2344a",
+        "size_bytes": 191
+      },
+      "mod": {
+        "url": "https://proxy.golang.org/golang.org/x/exp/@v/v0.0.0-20261214193729-c46b427933ef.mod",
+        "sha256": "bdfbf2bf944c81ffdb1b538c261693776c9f44382b27960b0ac789c8f917b747",
+        "size_bytes": 310
+      },
+      "sumdb": {
+        "url": "https://sum.golang.org/lookup/golang.org/x/exp@v0.0.0-20261214193729-c46b427933ef",
+        "sha256": "907a6179bdad0b8e34a6832bae5b79a95ac1295d6d1f23c4742ad33ca56d646d",
+        "size_bytes": 3669
+      }
+    },
     "full_closure_verification_observed": false,
     "build_observed": false,
-    "fixture_execution_observed": false
+    "fixture_execution_observed": false,
+    "scope": "Exact #446 x/exp target with every other reviewed requested pin retained. Native resolution must establish the selected closure; upstream module requirements alone do not establish which transitive modules Go selects."
+  },
+  "historical_preparation": {
+    "policy_commit": "4ffa433445e516337dde35f7041d6352905baa36",
+    "path": "security/offline-ai/provision/gitleaks-build-sources.json",
+    "source_url": "https://github.com/edithatogo/repository-standards/blob/4ffa433445e516337dde35f7041d6352905baa36/security/offline-ai/provision/gitleaks-build-sources.json",
+    "scope": "Prior #377 resolution/build evidence applies to the previous x/exp target only."
   }
 }

@@ -214,3 +214,105 @@ coverage. Output persists for 30 days only.
    holds. Refresh receiving-base evidence after reviews can be routed.
    No new model inference, live repair replay, writer or promotion
    activation until the respective F03/F04/F06/F07 gates are met.
+
+
+## 6 December 2026 — narrow producer acquisition candidate (#69)
+
+The scheduled [run 47626788134](https://github.com/edithatogo/repository-standards/actions/runs/47626788134)
+failed closed with `run_row_budget`. Downloaded artifact 15977349797 (376 bytes)
+matched SHA-256 `4e65c32114b660134233ed313b514448efad6e77fa641dd473e53a75d68a8c4a`.
+The aggregate ledger records 2,500 repository runs in 48 hours; the validated
+first 100-row page already exceeded the 2,000-row total ceiling. This does not
+establish the number of producer runs or completeness of any other workflow.
+
+The [GitHub workflow-specific runs endpoint](https://docs.github.com/en/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow)
+allows a narrower observation. PR #352 adds an explicit opt-in mode to the
+existing collector, not a fallback on errors. A separate read of the numeric
+workflow ID and exact canonical path is mandatory even for zero runs and
+counts against the existing 20-request budget. Every returned run must also
+match the workflow ID/path and pass the existing repository, time-window,
+branch, event and attempt checks. Invalid identity or other-workflow rows
+fail closed. Partitioning, counts, row/window budgets, artifact identity and
+byte/time limits are unchanged. The normal CLI mode and existing ingestion
+callers retain the version 1 repository-wide contract.
+
+The narrow report is version 2, with `run_listing_scope: target_workflow`
+and `provider_runs: null` on success. Failures retain the narrow scope and
+do not return a denominator. The scheduled coverage workflow explicitly opts
+in; its prior schedule and permissions are unchanged. The output cannot be
+used as a whole-repository run count, workload or estate-conformance measure.
+Zero producer runs do not establish artifact availability. No archive-byte,
+attestation or write authority follows from either scope.
+
+Test-first hosted RED at `5a8f327cc83cbf19fc42d9ac82f1d07251245f70`:
+[policy job 146046921035](https://github.com/edithatogo/repository-standards/actions/runs/47638422095/job/146046921035)
+selected 1,928 tests, with seven expected errors from the six new test methods
+(including two identity subcases) because the opt-in API/CLI did not yet exist;
+39 existing capability skips and no other failures. The fixture uses only
+synthetic rows and the observed aggregate ceiling failure. Candidate full
+hosted checks, independent review and receiving-main native observation are
+required before accepting this scope. Preserve the separate durable historical
+checkpoint/storage, retention, whole-repository denominators and F07 impact
+evaluation gates. No production writer, retry, new schedule, credentials,
+model inference or budget increase.
+
+
+## 6 December 2026 — completed interval collection after #352
+
+[#352](https://github.com/edithatogo/repository-standards/pull/352) received
+`30126368cb27aa3ff249399440baf1857ed22e6c`. Exact-head policy selected 1,928:
+1,889 passed, 39 existing skips, no failures; six new test methods passed.
+The [independent review](https://github.com/edithatogo/repository-standards/pull/352#issuecomment-7455928264)
+reported no findings. The actual receiving [coverage run 47639100655](https://github.com/edithatogo/repository-standards/actions/runs/47639100655)
+failed closed with `target_run_budget`, not `run_row_budget`. Downloaded
+artifact 15983556064 (266 bytes) matched SHA-256
+`c4d6db659e33b9d82e31a7e5c920a3a8afb4547d0bb737dea65df032b9b4ac38`.
+The exact target count was not retained. Do not claim actual successful
+coverage from the changed failure reason.
+
+PR #354 selects the last completed UTC six-hour interval on the existing
+schedule or main push; the next boundary selects a different disjoint
+inclusive interval. Repeated runs within a block select the same interval,
+so future ingestion must key interval identity and revision rather than
+double-count observations. An explicit manual backfill pair is passed
+as data via environment and an argv array, never interpolated into shell
+source. Malformed, incomplete, future or mutually conflicting windows
+fail closed. Direct CLI and existing ingestion defaults remain unchanged.
+Successful schema-2 reports already include both window endpoints;
+incomplete schema-2 reports now retain independently validated endpoints
+and, for target overflow, aggregate observed count and the unchanged 50
+target cap. No run IDs or partial successful coverage are emitted.
+No global bound, scheduler frequency, permission, archive or write
+authority is expanded. No durable checkpoint or complete rolling 48-hour
+history is asserted; approved retention, signed gap/replay reconciliation,
+backfill outcome, and longitudinal measurement remain open.
+
+Hosted test-first RED at `c32f8ca4a5f1e04227a23fa2e472b230a9872cd1`:
+[policy job 146050263310](https://github.com/edithatogo/repository-standards/actions/runs/47639465013/job/146050263310)
+selected 1,932 tests; the four added methods reproduced missing completed
+interval/diagnostic behavior, with 39 existing skips and no unrelated
+failures. Fresh candidate policy, independent review, actual receiving
+metadata and later scheduled recurrence remain required.
+
+
+## 6 December 2026 — artifact-listing failure classification (#69)
+
+The actual [#354 receiving report](https://github.com/edithatogo/repository-standards/actions/runs/47640456536)
+completed the scoped run listing: 15 producer rows, two requests, five
+available artifacts, ten unavailable listings, no other states. Artifact
+15982894887 (642 bytes) matched SHA-256
+`28296043013540b94dbddea0803253b0f3b2b136e0b96d8f2766dbc0f4fc1c25`.
+The old aggregate could not distinguish why the ten listing observations
+were unavailable. No retry or cause is inferred from this receipt.
+
+PR #359 retains a sparse fixed-vocabulary reason histogram in scoped
+schema-2 reports. Counts cover only `artifact_unavailable` states and must
+reconcile to that count. Unknown exception codes collapse to `other`.
+No run IDs, raw provider errors or bodies enter public reports. The
+schema-1 contract, private ingestion interface, per-run GET cap,
+fail-closed exit and existing metadata/attestation boundaries are
+unchanged. No partial result is recast as success. The synthetic regression
+reproduces the aggregate 15/5/10 shape without assuming the actual cause;
+additional controls exercise real malformed pagination and identity
+responses. Fresh source qualification and an actual receiving report
+are required before diagnosing the original artifact acquisition failure.

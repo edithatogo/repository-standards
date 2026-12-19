@@ -1,0 +1,188 @@
+{
+  "schema_version": 2,
+  "review_id": "assurance-documentation-independent-addendum-2026-12-12",
+  "candidate_revision": "ea335c0cead1a710bd6696f468538c7509ad277c",
+  "scope": "New interface/build index, README/CHANGELOG additions and generated Best Practices Markdown against canonical JSON; supporting F07 navigation and ownership checked. This is not a fresh adjudication of all criterion evidence. Amendment 1: revised vulnerability rationales and evidence links, and hosted-project-created versus reviewed-answers-unsaved wording.",
+  "execution_mode": "Read-only source comparison, local-link/anchor checks and retained-provider-evidence inspection; no runtime/unit test suite, build, scan or provider write.",
+  "reviewers": [
+    {
+      "role_id": "documentation-integrity",
+      "agent": "/root/venom_scope",
+      "independent_of_author": true
+    }
+  ],
+  "subjects": [
+    {
+      "path": "docs/delivered-interfaces-and-builds.md",
+      "bytes": 5710,
+      "sha256": "9159d9e690dc980b182925c71d43906e06f94297eb0818caa8b08d432cc271b5"
+    },
+    {
+      "path": "README.md",
+      "bytes": 18685,
+      "sha256": "9dc359bd23fb83c6cc263ea288b041f9b4ac558b4081ab3b1c89ce7598a203b6"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 1600,
+      "sha256": "302f028f0b03f7276628505d92e430a1c9df77b5d238ecaa003fedb9fe5ef7c3"
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/best-practices-20261212.md",
+      "bytes": 61880,
+      "sha256": "8b94fb452daf9d1da4939922881aaac1095ae4c88901d7f909eecbeb8bce0608"
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/best-practices-application-20261212.json",
+      "bytes": 81041,
+      "sha256": "6fda98fa5e954b49d2b103c018a26ff6a3e676556a75dfddd3a18dea1b333235"
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json",
+      "bytes": 126911,
+      "sha256": "0861bf30f0a79cf4ea99f1002342dd8e774dcf9af27229f44be32ea3a8a8924d"
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.md",
+      "bytes": 7402,
+      "sha256": "a1f807e00c82a320bb2a0657c01834d95f8fa3f1b059c9084e83b11c81ad2982"
+    },
+    {
+      "path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/source-inventory.json",
+      "bytes": 15536,
+      "sha256": "6e28a2ae1f96dfcb2a701f4bac350ddf155a2828dd8ba0ce804f228dee2f1395"
+    }
+  ],
+  "findings": [
+    {
+      "id": "DOC-RELATIVE-EVIDENCE",
+      "role_id": "documentation-integrity",
+      "severity": "low",
+      "claim_or_check": "Generated evidence links resolve from the Markdown location to the same targets as canonical JSON.",
+      "evidence": [
+        "projection-final.json",
+        "projection-final-execution.json"
+      ],
+      "observation": "Initial tool snapshot showed three security-disposition links and one badge-follow-up link without the needed evidence/ prefix. Root repaired the projection. All 36 local links now resolve and all 67 criterion evidence-target lists agree with canonical JSON. Amendment 1 adds the received public-timeline link: all 37 primary local links resolve; its two local links to the JSON and source inventory resolve too.",
+      "interpretation": "The relative-base mismatch is resolved without changing evidence meaning.",
+      "recommended_action": "Keep canonical JSON and projection generation aligned when answers change.",
+      "status": "resolved"
+    },
+    {
+      "id": "DOC-RELEASE-HISTORY",
+      "role_id": "documentation-integrity",
+      "severity": "low",
+      "claim_or_check": "Application rationale distinguishes historical changelog coverage from the new dated Unreleased entry.",
+      "evidence": [
+        "projection-final.json",
+        "source-cross-check.json"
+      ],
+      "observation": "Root replaced the stale latest-November-entry statement with explicit historical scope and the new 12 December Unreleased summary. README and CHANGELOG reduce exactly to base bytes after removing only their declared additions.",
+      "interpretation": "The new summary is acknowledged while complete release-to-summary coverage remains Unknown.",
+      "recommended_action": "No further wording repair requested.",
+      "status": "resolved"
+    },
+    {
+      "id": "DOC-SCOPE",
+      "role_id": "documentation-integrity",
+      "severity": "observation",
+      "claim_or_check": "Commands and construction evidence do not imply complete interface, build, badge or production acceptance.",
+      "evidence": [
+        "source-cross-check.json",
+        "image-evidence-cross-check.json",
+        "projection-final.json"
+      ],
+      "observation": "The prior command/exit and retained-image observations are preserved. Index and README bytes are unchanged. The CHANGELOG changes exactly the two-line enrolment paragraph to acknowledge the created in-progress project. Build and documentation_interface remain Unknown; passing_badge_ready and badge_claimed remain false. external_enrollment_performed is now true, while reviewed_answers_saved remains false and the readable view states that distinction.",
+      "interpretation": "Construction and source evidence are kept distinct from deployment, complete delivery coverage and passing-badge claims.",
+      "recommended_action": "Preserve these boundaries during final integration and any subsequent application update.",
+      "status": "resolved"
+    },
+    {
+      "id": "DOC-AMENDMENT-TIMELINE-ENROLMENT",
+      "role_id": "documentation-integrity",
+      "severity": "observation",
+      "claim_or_check": "Revised unknown rationales and created-but-unsaved hosted state match canonical data and retained timeline recommendations.",
+      "evidence": [
+        "projection-amendment-1.json",
+        "projection-amendment-1-execution.json",
+        "amendment-1-cross-check.json"
+      ],
+      "observation": "All 67 answer/strength/rationale and evidence-target lists match. Counts remain 41 Met, 23 Unknown, 3 Unmet. The three updated vulnerability criteria remain Unknown, consistent with the bounded received timeline. The generated page explicitly says project18037 is created, reviewed-answer entry is not received, and no passing badge or closed alert is claimed.",
+      "interpretation": "Receiving more source evidence does not force a pass or an unambiguous failure where applicability and channel coverage remain unresolved. Project creation does not establish saved answers.",
+      "recommended_action": "No documentation repair required for these exact bytes; receive later answer-entry observations separately.",
+      "status": "resolved"
+    }
+  ],
+  "decision": {
+    "documentation_accepted": true,
+    "further_documentation_repairs_required": false,
+    "criteria_projection_count": 67,
+    "local_links_valid": 37,
+    "status_counts": {
+      "Met": 41,
+      "?": 23,
+      "Unmet": 3
+    },
+    "whole_application_evidence_reapproved": false,
+    "passing_badge_claimed": false,
+    "full_build_or_interface_completion_claimed": false,
+    "source_or_remote_edits_by_reviewer": false,
+    "supplementary_timeline_links_valid": 2,
+    "external_project_created_reported": true,
+    "reviewed_answers_saved": false,
+    "external_creation_independently_reobserved": false
+  },
+  "adversarial_findings": [
+    "The first projection inherited JSON-relative evidence basenames without adjusting the document location.",
+    "New Unreleased notes initially coexisted with a stale latest-dated-entry rationale.",
+    "A true enrollment flag could be misread as saved reviewed answers; the canonical explicit false flag and readable caveat prevent that overclaim."
+  ],
+  "strongest_alternative_explanation": "The old evidence URLs and November rationale were valid for their historical snapshot. The new generated view and current candidate nevertheless needed correct relative links and explicit temporal wording; both are now repaired without upgrading Unknown criteria. The prior no-enrolment statement was true at its freeze; current project creation is a new state observation, while answer-entry receiving is still absent.",
+  "attempted_falsification": [
+    "Compared all 67 answer/strength/rationale sections and evidence-target lists with canonical JSON.",
+    "Resolved 36 local Markdown links and checked the linked section anchors.",
+    "Recomputed status counts: 41 Met, 23 Unknown, 3 Unmet; the displayed table matches.",
+    "Removed only declared README/CHANGELOG additions and obtained exact base bytes.",
+    "Read actual community-auditor return paths and canonical Rust qualification prerequisites.",
+    "Verified retained provider report hashes and image job status without redownloading image artifacts or recounting vulnerability findings.",
+    "Amendment 1 replayed the unchanged 67-row projection audit and checked 37 primary local links plus two timeline links.",
+    "Confirmed the three received timeline recommendations and canonical answers are all Unknown; checked all non-null remaining-evidence prose.",
+    "Confirmed exact old/new CHANGELOG paragraph correspondence and unchanged index/README hashes.",
+    "Challenged the enrollment flag against explicit reviewed_answers_saved=false and the generated no-passing/no-closed-alert language."
+  ],
+  "decision_impact": "Accept the exact amended documentation subjects. The earlier review remains preserved with its original identities. Any later saved-answer or canonical-criterion change requires another narrow projection check; no new security, runtime or passing-badge qualification follows.",
+  "limitations": [
+    "Assigned source_opportunities review remains responsible for the underlying F07/application evidence; this addendum covers the new documentation and projection consistency.",
+    "The retained image provider record was inspected, but no new image build, full-byte image download or independent 200-finding recount was performed.",
+    "The initial broken-link finding was observed in tool snapshot b67d96. Root repaired it before the first automated projection receipt ran; that actual receipt passed, and no failed automated run is fabricated.",
+    "The three revised vulnerability criteria remain Unknown after the received bounded timeline. This amendment does not repeat public-source collection or independently adjudicate every underlying report.",
+    "External project creation is supplied by the integrator and represented in canonical JSON; this reviewer made no live provider call and only verified the created-versus-unsaved wording.",
+    "The first ancillary remaining-evidence check failed because it required literal None for canonical null values. The corrected check compares non-null values; the original failure is retained separately and no product source was changed."
+  ],
+  "evidence": [
+    "projection-before.json",
+    "projection-before-execution.json",
+    "projection-final.json",
+    "projection-final-execution.json",
+    "source-cross-check.json",
+    "image-evidence-cross-check.json",
+    "projection-amendment-1.json",
+    "projection-amendment-1-execution.json",
+    "amendment-1-cross-check.json",
+    "amendment-1-initial-ancillary-check.json",
+    "pre-amendment-1/identities.json",
+    "amendment-1-markdownlint.json"
+  ],
+  "previous_fuzz_review_sha256": "8adc66bbe5db33cfe4ed04cff7666ae1b89855c21c443e8f316456143081418a",
+  "amendments": [
+    {
+      "id": 1,
+      "prior_review_json_sha256": "dff0cdf765fdddf764e06228960c9084f456844cdb642b5332744acda8417439",
+      "prior_review_md_sha256": "2070677f0d5f7f3f1be4cfb9dd96aaabe1e11df46514e8114bdef6618a680618",
+      "prior_handoff_sha256": "e2aee42f19018eb3901fdd4b5001ebb847de51043a91df7bdcc4278458953e4a",
+      "preserved_at": "pre-amendment-1/",
+      "new_native_execution": false,
+      "new_external_calls": false
+    }
+  ]
+}

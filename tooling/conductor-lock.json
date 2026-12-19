@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/gemini-cli-extensions/conductor",
+  "release": "conductor-v0.4.1",
+  "version": "0.4.1",
+  "commit": "7a5c560a4fdf5297be58594cc37527eb12790272",
+  "path": ".repo-tools/conductor",
+  "observed_on": "2026-12-13",
+  "release_source": "https://api.github.com/repos/gemini-cli-extensions/conductor/releases/latest",
+  "gemini_cli": "0.73.0",
+  "node_minimum": "20",
+  "selection": "Latest published stable release; upstream unreleased main is not silently substituted."
+}

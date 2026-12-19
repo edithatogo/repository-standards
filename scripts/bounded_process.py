@@ -13,6 +13,10 @@ class ProcessError(ValueError):
     """Fixed transport failure without command, output or credential contents."""
 
 
+class ProcessTimeout(ProcessError):
+    """The monotonic deadline expired; other transport failures are distinct."""
+
+
 def run_bounded(args, *, env, limit, timeout, cwd=None):
     if (type(limit) is not int or not 0 < limit <= MAX_OUTPUT
             or type(timeout) not in (int, float) or not 0 < timeout <= 120):
@@ -27,8 +31,10 @@ def run_bounded(args, *, env, limit, timeout, cwd=None):
             ready.register(process.stdout, selectors.EVENT_READ)
             while True:
                 remaining = deadline - time.monotonic()
-                if remaining <= 0 or not ready.select(remaining):
-                    raise ProcessError('process_unavailable')
+                if remaining <= 0:
+                    raise ProcessTimeout('process_timeout')
+                if not ready.select(remaining):
+                    continue
                 chunk = os.read(process.stdout.fileno(), min(65536, limit + 1 - len(content)))
                 if not chunk:
                     break
@@ -36,9 +42,15 @@ def run_bounded(args, *, env, limit, timeout, cwd=None):
                 if len(content) > limit:
                     raise ProcessError('process_unavailable')
         remaining = deadline - time.monotonic()
-        if remaining <= 0 or process.wait(timeout=remaining) != 0:
+        if remaining <= 0:
+            raise ProcessTimeout('process_timeout')
+        if process.wait(timeout=remaining) != 0:
             raise ProcessError('process_unavailable')
         return bytes(content)
+    except ProcessTimeout:
+        raise
+    except subprocess.TimeoutExpired:
+        raise ProcessTimeout('process_timeout') from None
     except (OSError, ValueError, subprocess.SubprocessError):
         raise ProcessError('process_unavailable') from None
     finally:

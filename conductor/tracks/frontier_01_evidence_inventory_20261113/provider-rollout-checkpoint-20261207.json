@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "kind": "bounded_public_provider_observation_not_estate_acceptance",
+  "observed_on": "2026-12-07",
+  "issues": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_registry": {
+    "generated_at": "2026-07-31T09:11:33.4485417Z",
+    "blob": "3376cdb130157dcf6f1dac88b762c55b843870e1",
+    "count": 170,
+    "visibility": {
+      "public": 101,
+      "private": 69
+    },
+    "renovate": {
+      "activate_via_inherited_config": 100,
+      "repository_config_detected": 44,
+      "migrate_from_dependabot_after_renovate_first_run": 18,
+      "unknown": 6,
+      "hosted_app_verified": 2
+    },
+    "codecov": {
+      "not_applicable_no_executable_coverage": 41,
+      "private_unverified_requires_codecov_authorization": 53,
+      "listed_inactive": 52,
+      "unknown": 6,
+      "active": 14,
+      "active_oidc_upload_verified": 3,
+      "public_unverified": 1
+    },
+    "dependabot": {
+      "false": 133,
+      "true": 31,
+      "undefined": 6
+    },
+    "migration_count": 18
+  },
+  "public_search": {
+    "queries": {
+      "repositories": "user:edithatogo fork:false archived:false is:public",
+      "dashboards": "user:edithatogo is:issue in:title \"Dependency Dashboard\" author:app/renovate is:public"
+    },
+    "distinct_repository_candidates": 106,
+    "registered_public_rows": 101,
+    "registered_public_candidates_observed": 92,
+    "exact_open_bot_dashboards": 56,
+    "registered_public_dashboard_candidates": 49,
+    "unregistered_dashboard_candidates": 7,
+    "scope_note": "Search snapshot, not exhaustive account authorization; disabled and private scope not established for all results. Seven directly verified migration rows below. Search results fluctuate; missing hit is unknown."
+  },
+  "central": {
+    "observed_on": "2026-12-07",
+    "dashboard": "https://github.com/edithatogo/repository-standards/issues/115",
+    "dashboard_updated_at": "2026-12-07T01:08:54Z",
+    "merged_dependency_prs": [
+      376,
+      378
+    ],
+    "scope": "positive central provider activity only"
+  },
+  "migration_canaries": [
+    {
+      "repository": "edithatogo/citeweft",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "d21e38b59e5e52cbaef93125d338bbdfa2e712c9",
+      "dashboard": "https://github.com/edithatogo/citeweft/issues/31",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": true,
+      "dependabot_config_blob": "c6d4824001e5d3c67a52c4dd64c07b39205b8e4d",
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": 1,
+      "merged_renovate_example": "https://github.com/edithatogo/citeweft/pull/14",
+      "open_dependabot_pr_search_count": 3,
+      "search_status": "returned_complete",
+      "migration_disposition": "configuration_retained_pending_manager_and_pr_reconciliation"
+    },
+    {
+      "repository": "edithatogo/foi-o",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "2c49854530f510ee4440734a00f295b60776ec2f",
+      "dashboard": "https://github.com/edithatogo/foi-o/issues/170",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": true,
+      "dependabot_config_blob": "1b0bb83778ca7ee2ba75e9bc540e9c39061e1b83",
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": 0,
+      "merged_renovate_example": null,
+      "open_dependabot_pr_search_count": 22,
+      "search_status": "returned_complete",
+      "migration_disposition": "configuration_retained_pending_manager_and_pr_reconciliation"
+    },
+    {
+      "repository": "edithatogo/global-family-justice-data",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "b661af849381e6922f479b290959d305d3832b2a",
+      "dashboard": "https://github.com/edithatogo/global-family-justice-data/issues/129",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": true,
+      "dependabot_config_blob": "f1c10f9f4006de14b7f0fb86f58ef4be0cb178d4",
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": 0,
+      "merged_renovate_example": null,
+      "open_dependabot_pr_search_count": 2,
+      "search_status": "returned_complete",
+      "migration_disposition": "configuration_retained_pending_manager_and_pr_reconciliation"
+    },
+    {
+      "repository": "edithatogo/microcosting_healthworkforce",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "e11822be8b2f714b5ab8b3f35fd27d76d61966bc",
+      "dashboard": "https://github.com/edithatogo/microcosting_healthworkforce/issues/44",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": false,
+      "dependabot_config_blob": null,
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": null,
+      "merged_renovate_example": null,
+      "open_dependabot_pr_search_count": null,
+      "search_status": "rate_limited_unknown",
+      "migration_disposition": "configuration_absent_removal_order_and_open_pr_disposition_unverified"
+    },
+    {
+      "repository": "edithatogo/new-drug-reimbursement-game",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "43bfb619965c024cbe413528f26a172a185bc9ec",
+      "dashboard": "https://github.com/edithatogo/new-drug-reimbursement-game/issues/90",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": false,
+      "dependabot_config_blob": null,
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": null,
+      "merged_renovate_example": null,
+      "open_dependabot_pr_search_count": null,
+      "search_status": "rate_limited_unknown",
+      "migration_disposition": "configuration_absent_removal_order_and_open_pr_disposition_unverified"
+    },
+    {
+      "repository": "edithatogo/nztaxmicrosim",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "1ed80deae27456a11298d1623cfa3368868a0d22",
+      "dashboard": "https://github.com/edithatogo/nztaxmicrosim/issues/194",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": false,
+      "dependabot_config_blob": null,
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": null,
+      "merged_renovate_example": null,
+      "open_dependabot_pr_search_count": null,
+      "search_status": "rate_limited_unknown",
+      "migration_disposition": "configuration_absent_removal_order_and_open_pr_disposition_unverified"
+    },
+    {
+      "repository": "edithatogo/riopa-infrastructure",
+      "visibility": "public",
+      "eligibility": {
+        "owner": true,
+        "fork": false,
+        "archived": false,
+        "disabled": false
+      },
+      "default_branch": "main",
+      "observed_tree": "cbb3c178902488b9b72aa9565e81b0eb99c071b5",
+      "dashboard": "https://github.com/edithatogo/riopa-infrastructure/issues/751",
+      "dashboard_author": "renovate[bot]",
+      "dependabot_config_present": true,
+      "dependabot_config_blob": "7bfae850b48f861581fc2b570495bbe5c202c96e",
+      "renovate_config_present": true,
+      "merged_renovate_pr_search_count": null,
+      "merged_renovate_example": null,
+      "open_dependabot_pr_search_count": null,
+      "search_status": "rate_limited_unknown",
+      "migration_disposition": "configuration_retained_pending_manager_and_pr_reconciliation"
+    }
+  ],
+  "open_dependabot_prs_confirmed": 27,
+  "canaries_with_config": 4,
+  "canaries_without_config": 3,
+  "fully_qualified_migrations": 0,
+  "estate_credential": {
+    "workflow_run": 47720842859,
+    "job": 146308379806,
+    "error": "estate_credential_unavailable"
+  },
+  "codecov": {
+    "historical_active": 14,
+    "historical_active_oidc_upload_verified": 3,
+    "historical_listed_inactive": 52,
+    "historical_private_unverified": 53,
+    "historical_public_unverified": 1,
+    "historical_na": 41,
+    "historical_unknown": 6,
+    "new_ingestion_verified": false
+  },
+  "all_eligible_installations_verified": false,
+  "estate_accepted": false,
+  "actions_taken": {
+    "central_renovate_registry_updated": true,
+    "consumer_config_removed": false,
+    "consumer_pr_closed": false,
+    "provider_permissions_changed": false
+  }
+}

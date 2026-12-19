@@ -1,0 +1,19 @@
+# Adoption example only; replace both occurrences of REVIEWED_STANDARDS_COMMIT
+# with the same received 40-character commit before installing in a consumer.
+name: Conductor execution
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [plan, run, status]
+        default: plan
+permissions:
+  contents: read
+jobs:
+  cycle:
+    uses: edithatogo/repository-standards/.github/workflows/reusable-conductor-cycle.yml@REVIEWED_STANDARDS_COMMIT
+    with:
+      standards-ref: REVIEWED_STANDARDS_COMMIT
+      config-path: conductor/cycle.json
+      mode: ${{ inputs.mode }}

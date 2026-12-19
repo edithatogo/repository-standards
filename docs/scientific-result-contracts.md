@@ -53,3 +53,13 @@ Inspect resolved normal/build dependencies and enabled features in standalone co
 Innovate: I04, R02-R04/R08-R10, A05/A06, H02-H06, M03-M05, G02-G04, E02/E03, V01-V04 and Q05. Paignia: T17.01/.02/.03/.05-.07/.08/.12/.14/.15/.17. Kairos: Track 114 K01/KP consumer checks and existing observation/RNG contracts. Voiage: simulation-outcome boundary VP01/VP02/VP04, reconciled with signed-social information work. Do not add duplicate completion ledgers.
 
 Research priorities are model-discriminating measurements and information acquisition/disclosure that changes strategic response. They remain experiments against established alternatives, not frontier-superiority claims.
+
+## Research experiment evidence and dataset preservation
+
+For substantive research and method-qualification runs, apply the single
+[research experiment evidence standard](research-experiment-evidence-standard.md),
+coordinated in [#370](https://github.com/edithatogo/repository-standards/issues/370).
+Reuse local manifests and verification receipts; preserve eligible inputs and
+outputs with immutable Hugging Face dataset references and independently
+verified transfer receipts. Retain source rights, privacy, scientific and
+consumer acceptance gates. No automatic publication or replacement schema.

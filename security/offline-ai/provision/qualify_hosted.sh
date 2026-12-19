@@ -151,7 +151,7 @@ python -I - "$evidence/os-packages-prepared.json" "$evidence/os-packages.json" <
 import json, pathlib, sys
 prepared, installed = [json.loads(pathlib.Path(path).read_bytes()) for path in sys.argv[1:]]
 assert prepared["status"] == "prepared" and installed["status"] == "installed"
-for key in ("base_image", "base_status_sha256", "catalog_sha256", "preparer_sha256", "git_source"):
+for key in ("base_image", "base_status_sha256", "catalog_sha256", "preparer_sha256", "git_source", "base_upgrades"):
     assert prepared[key] == installed[key]
 PY
 manifest_sha="$(sha256sum "$evidence/asset-manifest.json" | cut -d ' ' -f 1)"

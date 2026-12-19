@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "mode": "shadow_only",
+  "inference_authorized": false,
+  "write_authorized": false,
+  "automerge_authorized": false,
+  "inference": {
+    "transport": "local_openai_compatible",
+    "cloud_api_calls_allowed": 0,
+    "max_context_tokens": 16384,
+    "max_output_tokens_per_call": 2048,
+    "max_calls_per_pr_identity": 8,
+    "max_calls_per_conflict_residual": 1,
+    "deadline_seconds_per_call": 120,
+    "max_repair_iterations": 2,
+    "max_tool_calls_per_repair_iteration": 4
+  },
+  "tasks": {
+    "security": "security_review",
+    "test_coverage": "verification",
+    "architecture": "reasoning",
+    "triage": "decision",
+    "summary": "language",
+    "remediation": "coding",
+    "test_generation": "coding"
+  },
+  "review": {
+    "max_findings_per_role": 3,
+    "max_inline_comments_per_pr_lifetime": 5,
+    "max_summary_comments_per_pr": 1,
+    "severity_order": ["critical", "high", "medium"],
+    "minimum_actionable_severity": "medium",
+    "suppress_deterministic_duplicates": true,
+    "require_verified_diff_anchor": true,
+    "require_exact_replacement": true
+  },
+  "triage": {
+    "initial_fast_track_classes": ["non_executable_documentation", "existing_qualified_dependency_update"],
+    "max_changed_files_for_documentation": 3,
+    "max_changed_lines_for_documentation": 100,
+    "protected_path_patterns": [
+      "(^|/)(\\.github|\\.git|conductor|profiles|schemas|registry|managed-files|security|privacy|auth|authentication|authorization|migrations?|infra|terraform|k8s|helm|deploy(ment)?|secrets?|credentials?|permissions?)(/|$)",
+      "(^|/)(AGENTS\\.md|CODEOWNERS|SECURITY\\.md|CONTRIBUTING\\.md|LICENSE[^/]*|Dockerfile[^/]*|Makefile|Justfile|renovate\\.json|pyproject\\.toml|Cargo\\.toml|Cargo\\.lock|package(-lock)?\\.json|pnpm-lock\\.yaml|yarn\\.lock|requirements[^/]*\\.txt|uv\\.lock)$",
+      "\\.(sh|bash|ps1|tf|tfvars|rego|sql|ya?ml)$"
+    ],
+    "complexity_scale": {"0": "no_behavior_change", "1": "local_simple", "2": "local_branching", "3": "cross_component", "4": "sensitive_or_irreversible"},
+    "escalate_complexity_at": 2,
+    "model_can_reduce_static_risk": false,
+    "unknown_is_hold": true,
+    "owner_audit": {
+      "sample_probability_percent": 10,
+      "unit": "stable_repository_id_and_pr_number",
+      "selection": "secret_keyed_hmac_sha256",
+      "timing": "post_merge",
+      "completion_due_days": 7,
+      "overdue_suspends_new_automerge": true,
+      "mandatory_premerge_human_approvals": 0
+    }
+  },
+  "build_free_scanning": {
+    "events": ["opened", "reopened", "synchronize", "ready_for_review"],
+    "advisory_findings": true,
+    "scan_failure_is_incomplete": true,
+    "incomplete_blocks_automerge": true,
+    "existing_gates_unchanged": true
+  },
+  "publication": {
+    "existing_f03_writer_only": true,
+    "independent_f04_verification_required": true,
+    "fresh_head_and_base_required": true,
+    "allow_force_push": false,
+    "model_self_approval": false,
+    "raw_public_artifacts": false
+  }
+}

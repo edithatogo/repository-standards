@@ -1,0 +1,21 @@
+{
+  "node": "v26.15.0",
+  "passed": true,
+  "checks": [
+    "version command preserves npm 12.2.3",
+    "pack preserves executable mode for version 0",
+    "pack preserves executable mode for version 1",
+    "diff extracts both source and executable files",
+    "install extracts a local package",
+    "exec resolves installed executable",
+    "ci recreates package without changing lock",
+    "registry install and offline ci reuse validated cache",
+    "ci rejects incorrect tarball integrity",
+    "failed integrity does not install the package",
+    "ci maintains workspace package links",
+    "pack selects workspace",
+    "global install creates runnable executable"
+  ],
+  "npm_cli_sha256": "8e5f6f3429f8cdbe693cdc29904e9d5a7b127a494bd15c804bd54c7403bfcbe7",
+  "full_report_sha256": "6679d19ec91d350e7df3ae2734737633c3dffa81d04812ca2fd877dfbc710015"
+}

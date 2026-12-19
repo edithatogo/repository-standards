@@ -1,0 +1,9 @@
+name: agent-skills-update-pilot
+version: 0.1.0
+description: Native APM installation of pinned agent skills.
+targets:
+  - codex
+dependencies:
+  apm:
+    - edithatogo/authentext#1bbd67a17b6127558cfebc9bfba5965f990b17f5 # main
+    - DietrichGebert/ponytail/skills/ponytail#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main

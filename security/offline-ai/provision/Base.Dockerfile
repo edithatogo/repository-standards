@@ -7,7 +7,7 @@ RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     && python -I /opt/offline-os/prepare_os_packages.py --compile-git /opt/offline-os \
       --receipt /git-runtime/build.json
 FROM ${NODE_IMAGE} AS node
-FROM ${PYTHON_IMAGE}
+FROM ${PYTHON_IMAGE} AS runtime-files
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/LICENSE /usr/local/share/doc/node/LICENSE
 COPY --from=git-build /git-runtime/git /usr/local/bin/git
@@ -28,5 +28,14 @@ RUN --network=none --mount=type=bind,source=os,target=/opt/offline-os,readonly \
     && test ! -e /usr/local/bin/npm \
     && test ! -e /usr/local/bin/npx \
     && test ! -e /usr/local/lib/node_modules
+
+# Export the verified final filesystem, so replaced base-package bytes are not
+# retained in the runtime image. The final all-layer scan remains mandatory.
+FROM scratch
+COPY --from=runtime-files / /
+ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LANG=C.UTF-8 \
+    PYTHON_VERSION=3.15.2 \
+    PYTHON_SHA256=8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de
 ENTRYPOINT []
 CMD ["python", "--version"]

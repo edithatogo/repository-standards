@@ -6,17 +6,58 @@
 3. Reconcile consumer privacy PRs and blocked installations via existing rollout track, without treating PR creation as installed or scan configured as executed.
 4. Record admins-only gaps as manual external blockers rather than fabricated successful updates; maintain action-level audit of exceptions and rollback.
 5. Pilot change simulation and conflict-free ruleset activation by risk tiers; then expand in bounded batches.
+6. Receive the scoped offline lifecycle preview, using the existing F01 semantic validator and F03 proposal planner. Bind exact private inventory, audit and lineage/approval records independently; hold missing immutable IDs/heads, stale or contradictory records, and restrict reference/retirement candidates. Require verified origin/approval and private receipt binding plus independent review before any operational caller; do not change passive observation, security checks, or write authority. See [lifecycle preview](lifecycle-preview-20261206.md).
 
 ## Implementation loop and review
 For every numbered increment: define fixtures and negative controls, demonstrate failing tests, implement the minimum coherent change, run focused and full policy checks, perform independent automated security/behavioral review, fix findings, then verify hosted canary and exact-commit evidence. Update track status only after evidence; archive only after documented acceptance. Use scoped PRs, never force-push or bypass required checks.
 
-## Owned paths (initial candidates; reconcile before edits)
-- `profiles/`
-- `registry/assurance-controls.json`
-- `.github/workflows/privacy-secrets.yml`
+## Owned paths (reconciled)
+- Central enforcement contracts, simulator, schema, registry, standard doc, and tests:
+  - `scripts/f02_enforcement_policy.py`
+  - `schemas/enforcement-policy.schema.json`
+  - `registry/assurance-controls.json`
+  - `tests/test_f02_enforcement_policy.py`
+  - `docs/enforcement-policy-standard.md`
+  - `conductor/tracks/frontier_02_enforcement_20261113/{plan.md,index.md,metadata.json}`
+- Open downstream rollout paths (Deliverables 2 & 3, untouched in central contract PR):
+  - `profiles/`
+  - `.github/workflows/privacy-secrets.yml`
 
 ## Release gate
 Canary ruleset tests show both deny and allow behavior; required gates cannot be bypassed by skipped/cancelled jobs; no human reviewer required; every eligible repository either has verified enforcement or a dated, owned exception/blocker.
 
 ## Blockers and recovery
 API forbidden, unsupported entitlement, unstarted runners, stale branch, unmerged consumer PR and nondeterministic test are explicit unresolved states. Maintain retry bounds and no-false-green accounting. Do not claim estate deployment when only central code passes.
+
+## Deliverable and acceptance checklist — reconciled 16 December 2026
+
+- [x] Deliverable 1 (central source, schema, registry, and tests): Fail-closed enforcement contract per risk tier (`high_risk`, `published`, `baseline`, `unclassified`) and archetype implemented in `scripts/f02_enforcement_policy.py`, `schemas/enforcement-policy.schema.json`, `registry/assurance-controls.json`, `docs/enforcement-policy-standard.md`, and `tests/test_f02_enforcement_policy.py` (enforcing `approval_count == 0`, no CODEOWNERS review, required checks, stale-SHA rejection, non-bypass of skipped/cancelled/queued/not-started checks, force-push/deletion protection, release/signed tag protection where applicable, scoped owner recovery, and SHA-256 evidence binding).
+- [ ] Deliverable 2 (live hosted canaries): Qualify ruleset/protection allow/deny, stale-SHA, and bypass resistance on representative live canary repositories (open; `hosted_canary_verified=false`).
+- [ ] Deliverable 3 (consumer rollout): Reconcile consumer privacy PRs and blocked installations via `privacy_secrets_rollout_20261110` (open; never equate PR creation with installation or scan configuration with execution).
+- [x] Deliverable 4 (central source, schema, and tests): Admins-only, HTTP 401/403, and unsupported-entitlement gaps (including User-owned Merge Queue) recorded as dated, owned `manual_external_blocker_record`s (`applied: false`, `write_authorized: false`) with fail-closed rejection of fabricated success; action-level audit records and validators implemented for exceptions (owner, rationale, expiry, creation ordering) and rollback plans.
+- [x] Deliverable 5 (offline simulation & batch planner — central source only): Deterministic offline ruleset change simulator (`simulate_ruleset_changes`), overlapping branch/tag conflict detector (`detect_ruleset_conflicts`), and conflict-free risk-tiered bounded batch planner (`plan_conflict_free_batches`) implemented and verified with adversarial negative controls in `scripts/f02_enforcement_policy.py` and `tests/test_f02_enforcement_policy.py`.
+- [ ] Deliverable 5 (live activation & bounded estate rollout): Execute live conflict-free ruleset activation by risk tier and expand in bounded batches after live canary qualification and explicit write-authority authorization (open; `write_activation_authorized=false`, `estate_rollout_verified=false`).
+- [x] Deliverable 6 (offline source only): Receive offline lifecycle advisory (PR `#343`, merge `3302b98c7c2dda1355c5987b6639a11c0dc9749c`) and scoped offline lifecycle preview (PR `#356`, merge `c7b12a8ffbbba167188d543daf16968656f4c4ed`; policy run `47640756335`, 1,905/1,944 passed, 39 skips; five receiving-main runs passed).
+- [ ] Live lifecycle admission, verified owner approval and private receipt binding, live enforcement canaries, and write-authority gates remain open (`live_lifecycle_admission_verified=false`, `write_activation_authorized=false`, `hosted_canary_verified=false`, `estate_rollout_verified=false`).
+
+## 18 December — check alignment and qualification (one central candidate)
+
+- [x] Reconcile rendered check names against public GitHub Actions inventories
+  for this repository and one Typst consumer. Preserve local protections and
+  reject missing, skipped, ambiguous, failed or stale checks. No activation.
+- [x] Supply real read-only dependency review (source only). Bring F01 schema acceptance into
+  the required F04 suite; keep focused PR validation and full pre-collection checks.
+- [x] Exercise the receipt example and private test fixtures; align the setup
+  instructions and move the PR updater runbook out of the README.
+- [ ] Run the full suite and independent review. Verify hosted checks, receiving
+  main and operational consumer evidence separately. No consumer writes,
+  settings changes, release or grant of rollout authority.
+
+Handoff: this branch owns the F02 renderer, profiles, public check replay and
+source-quality job; F01/F04 own schema discovery and the estate PR lane.
+The same candidate carries the receipt example, test-only mode fixes,
+[F05 composite pin checks](../frontier_05_release_supplychain_20261113/plan.md#18-december--action-pin-coverage-increment-5)
+and onboarding docs. See [consumer hold](../../../docs/enforcement-policy-standard.md#from-logical-checks-to-exact-github-job-names)
+and [PR suite evidence](../../../docs/advisory-validation-scope.md#18-december-2026--overlapping-f01-prs).
+Revert the candidate to restore the prior offline names and duplicate PR suite.
+No external settings need restoring.

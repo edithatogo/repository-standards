@@ -1,0 +1,210 @@
+Description: parser: read archives the same way as other tar programs
+ Backport of upstream commit f351e5b. Refuse malformed PAX records, PAX
+ size/path/linkpath in global headers, mismatched sizes and incomplete NUL
+ truncation, so node-tar cannot be shown different entries than GNU tar,
+ bsdtar or Python tarfile. Test additions are not included.
+Author: isaacs <i@izs.me>
+Bug: https://github.com/advisories/GHSA-wpwg-r92p-fjjh
+Bug: https://github.com/advisories/GHSA-ffhw-4r4q-5cwv
+Bug: https://github.com/advisories/GHSA-mpg7-vg3p-wc3m
+Bug: https://github.com/advisories/GHSA-qv2w-fc3h-pm27
+Bug: https://github.com/advisories/GHSA-p96f-8xj2-g85p
+Bug: https://github.com/advisories/GHSA-rgjp-p5j7-w36x
+Origin: upstream, https://github.com/isaacs/node-tar/commit/f351e5b4a8916bc8c8f821d0ad926a17d26ea237
+Forwarded: not-needed
+Applied-Upstream: 8.0.0
+Last-Update: 2026-12-02
+
+diff --git a/src/header.ts b/src/header.ts
+index 05e394f..72fbe66 100644
+--- a/src/header.ts
++++ b/src/header.ts
+@@ -355,7 +355,7 @@ const decString = (buf: Buffer, off: number, size: number) =>
+   buf
+     .subarray(off, off + size)
+     .toString('utf8')
+-    .replace(/\0.*/, '')
++    .replace(/\0.*/s, '')
+ 
+ const decDate = (buf: Buffer, off: number, size: number) =>
+   numToDate(decNumber(buf, off, size))
+diff --git a/src/parse.ts b/src/parse.ts
+index cc8134c..633a8c8 100644
+--- a/src/parse.ts
++++ b/src/parse.ts
+@@ -195,6 +195,12 @@ export class Parser extends EE implements Warner {
+         this[EMIT]('nullBlock')
+       }
+     } else {
++      if (this[SAW_NULL_BLOCK] && header.cksumValid) {
++        // Other tar programs stop reading at a lone null block.
++        this.warn('TAR_BAD_ARCHIVE', 'entry after a lone null block', {
++          header,
++        })
++      }
+       this[SAW_NULL_BLOCK] = false
+       if (!header.cksumValid) {
+         this.warn('TAR_ENTRY_INVALID', 'checksum failure', { header })
+@@ -387,14 +393,14 @@ export class Parser extends EE implements Warner {
+       case 'OldGnuLongPath': {
+         const ex: Pax = this[EX] ?? Object.create(null)
+         this[EX] = ex
+-        ex.path = this[META].replace(/\0.*/, '')
++        ex.path ??= this[META].replace(/\0.*/s, '')
+         break
+       }
+ 
+       case 'NextFileHasLongLinkpath': {
+         const ex: Pax = this[EX] || Object.create(null)
+         this[EX] = ex
+-        ex.linkpath = this[META].replace(/\0.*/, '')
++        ex.linkpath ??= this[META].replace(/\0.*/s, '')
+         break
+       }
+ 
+diff --git a/src/pax.ts b/src/pax.ts
+index 9070097..42c9bb9 100644
+--- a/src/pax.ts
++++ b/src/pax.ts
+@@ -2,7 +2,7 @@ import { basename } from 'node:path'
+ import type { HeaderData } from './header.js'
+ import { Header } from './header.js'
+ 
+-const SIMPLE_NUMBER = /^(?:0|[1-9]\d*)$/
++const SIMPLE_NUMBER = /^\d+$/
+ 
+ export class Pax implements HeaderData {
+   atime?: Date
+@@ -150,25 +150,36 @@ export class Pax implements HeaderData {
+ const merge = (a: HeaderData, b?: HeaderData) =>
+   b ? Object.assign({}, b, a) : a
+ 
+-const parseKV = (str: string) =>
+-  str
+-    .replace(/\n$/, '')
+-    .split('\n')
+-    .reduce(parseKVLine, Object.create(null))
++// Each record is "<len> <key>=<value>\n". <len> is the byte length of
++// the whole record. A value can contain a newline, so use the length
++// to find the end of the record. Stop at the first malformed record.
++const parseKV = (str: string) => {
++  const set: Record<string, string | number | Date> = Object.create(null)
++  const buf = Buffer.from(str)
++  let pos = 0
++  while (pos < buf.length) {
++    let sp = pos
++    while (
++      sp < buf.length &&
++      (buf[sp] as number) >= 0x30 &&
++      (buf[sp] as number) <= 0x39
++    ) {
++      sp++
++    }
++    if (sp === pos || buf[sp] !== 0x20) break
++    const n = Number(buf.toString('ascii', pos, sp))
++    const end = pos + n
++    if (end <= sp + 1 || end > buf.length || buf[end - 1] !== 0x0a) break
++    parseKVLine(set, buf.toString('utf8', sp + 1, end - 1))
++    pos = end
++  }
++  return set
++}
+ 
+ const parseKVLine = (
+   set: Record<string, string | number | Date>,
+   line: string,
+ ) => {
+-  const n = parseInt(line, 10)
+-
+-  // XXX Values with \n in them will fail this.
+-  // Refactor to not be a naive line-by-line parse.
+-  if (n !== Buffer.byteLength(line) + 1) {
+-    return set
+-  }
+-
+-  line = line.slice((n + ' ').length)
+   const kv = line.split('=')
+   const r = kv.shift()
+ 
+@@ -178,7 +189,7 @@ const parseKVLine = (
+ 
+   const k = r.replace(/^SCHILY\.(dev|ino|nlink)/, '$1')
+ 
+-  const v = kv.join('=').replace(/\0.*/, '')
++  const v = kv.join('=').replace(/\0.*/s, '')
+   switch (k) {
+     case 'path':
+     case 'linkpath':
+@@ -192,23 +203,21 @@ const parseKVLine = (
+     case 'ctime':
+     case 'atime':
+     case 'mtime':
+-      set[k] = new Date(Number(v) * 1000)
++      const d = new Date(Number(v) * 1000)
++      if (!isNaN(d.getTime())) set[k] = d
+       break
+     case 'size':
+-      // value must be a string of digits with no negative sign
+-      if (!SIMPLE_NUMBER.test(v.trim())) break
+-      const s = +v
+-      // must be a finite, non-negative integer, like the binary header path
+-      if (!Number.isSafeInteger(s)) break
+-      set[k] = s
+-      break
+     case 'gid':
+     case 'uid':
+     case 'dev':
+     case 'ino':
+     case 'nlink':
+     case 'mode':
+-      set[k] = +v
++      // value must be a string of decimal digits
++      if (!SIMPLE_NUMBER.test(v.trim())) break
++      const s = +v
++      if (!Number.isSafeInteger(s)) break
++      set[k] = s
+       break
+   }
+   return set
+diff --git a/src/read-entry.ts b/src/read-entry.ts
+index c6ba45b..952a7c3 100644
+--- a/src/read-entry.ts
++++ b/src/read-entry.ts
+@@ -102,11 +102,15 @@ export class ReadEntry extends Minipass<Buffer, Buffer> {
+     this.uname = header.uname
+     this.gname = header.gname
+ 
+-    if (ex) {
+-      this.#slurp(ex)
+-    }
+-    if (gex) {
+-      this.#slurp(gex, true)
++    // Pending extended headers describe the next file entry, not a
++    // meta entry. Apply global first, so that local values win.
++    if (!this.meta) {
++      if (gex) {
++        this.#slurp(gex, true)
++      }
++      if (ex) {
++        this.#slurp(ex)
++      }
+     }
+   }
+ 
+@@ -142,7 +146,15 @@ export class ReadEntry extends Minipass<Buffer, Buffer> {
+           // we slurp in everything except for the path attribute in
+           // a global extended header, because that's weird. Also, any
+           // null/undefined values are ignored.
+-          return !(v === null || v === undefined || (k === 'path' && gex))
++          // The Header already resolved size. It sets the body length.
++          return !(
++            v === null ||
++            v === undefined ||
++            k === 'size' ||
++            k === 'global' ||
++            (k === 'path' && gex) ||
++            (k === 'linkpath' && gex)
++          )
+         }),
+       ),
+     )

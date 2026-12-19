@@ -1,0 +1,39 @@
+{
+  "track_id": "skill_dependency_updates_20261216",
+  "title": "Versioned agent skill updates",
+  "status": "completed",
+  "created_at": "2026-12-16",
+  "updated_at": "2026-12-16",
+  "type": "feature",
+  "related_tracks": [
+    "frontier_03_managed_remediation_20261113",
+    "frontier_06_agent_assurance_20261113",
+    "template_consolidation_20261212",
+    "conductor_cycle_20261216"
+  ],
+  "implementation_complete": true,
+  "completion_scope": "central skill-update implementation, APM 0.42 qualification and 50-alert Dependabot remediation verified received on main (#504, #508, #516); whole-estate consumer rollout remains separate and out of scope",
+  "receiving_prs": [
+    "https://github.com/edithatogo/renovate-config/pull/17",
+    "https://github.com/edithatogo/repository-standards/pull/504",
+    "https://github.com/edithatogo/pelican-bench/pull/255",
+    "https://github.com/edithatogo/repository-standards/pull/508",
+    "https://github.com/edithatogo/repository-standards/pull/516"
+  ],
+  "estate_rollout": "not_in_scope",
+  "operational_observation": "executing Renovate detects both APM source pins and the available CLI/tool update; first source-pin update PR remains unobserved",
+  "hosted_reception_verified": true,
+  "main_merge_commits": {
+    "pr_504": "4ffa433445e516337dde35f7041d6352905baa36",
+    "pr_508": "b754ce5c1d27849a4491b57a1c4830bb567bafac",
+    "pr_516": "ece689c342512afd7ab6bb92de06a99a2c073f65"
+  },
+  "dependabot_alerts_verified": {
+    "observed_at": "2026-12-16",
+    "open": 0,
+    "dismissed": 0,
+    "fixed_tracked": 50,
+    "fixed_total": 70
+  },
+  "completed_at": "2026-12-16"
+}

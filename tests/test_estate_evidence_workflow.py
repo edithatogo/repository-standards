@@ -4,8 +4,66 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 class EstateWorkflowTests(unittest.TestCase):
+    def test_full_policy_suite_receives_the_pinned_native_contract_without_package_execution(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        steps = workflow['jobs']['validate-policy']['steps']
+        checkout = next(step for step in steps if step.get('with', {}).get('repository') == 'edithatogo/models_lang')
+        self.assertEqual(checkout['with'], {
+            'repository': 'edithatogo/models_lang',
+            'ref': 'ae72bcc2c39e2ea91319af5b11e29d69547ec987',
+            'path': '.generated/native-decision-runtime',
+            'persist-credentials': 'false',
+            'submodules': 'false',
+        })
+        install = next(step for step in steps if 'install_verified_local_package.py' in step.get('run', ''))
+        run = install['run']
+        self.assertIn('python -I -B scripts/install_verified_local_package.py', run)
+        self.assertIn('--expected-commit ae72bcc2c39e2ea91319af5b11e29d69547ec987', run)
+        self.assertIn('--expected-tree 4adecb12e4d7957de24d6479dd5b721c35e892a0', run)
+        self.assertIn('--expected-package-sha256 eca6c7fecab654ffbcbdf0784b75be6768709c1d5f1ec86f319c52ebf9f948fa', run)
+        self.assertNotIn('pip install', run)
+        validation = next(step for step in steps if step.get('name') == 'Validate policy and adversarial evidence fixtures')
+        self.assertLess(steps.index(checkout), steps.index(install))
+        self.assertLess(steps.index(install), steps.index(validation))
+        self.assertIn('scripts/install_verified_local_package.py', workflow['on']['push']['paths'])
+
+    def test_pr_runs_focused_schema_checks_and_collection_still_requires_full_validation(self):
+        workflows = Path(__file__).resolve().parents[1] / '.github/workflows'
+        estate = yaml.load((workflows / 'estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        policy = yaml.load((workflows / 'policy-gate.yml').read_text(), Loader=yaml.BaseLoader)
+        self.assertFalse(policy['on']['pull_request'])  # no path or branch filters
+        required = policy['jobs']['policy-gate']
+        self.assertNotIn('if', required)
+        checkouts = []
+        for job in (estate['jobs']['validate-policy'], required):
+            checkout = next(s for s in job['steps'] if s.get('uses', '').startswith('actions/checkout@'))
+            self.assertNotIn('ref', checkout['with'])  # both use the event merge ref
+            checkouts.append(checkout)
+        self.assertEqual(*checkouts)
+        steps = estate['jobs']['validate-policy']['steps']
+        full = next(s for s in steps if 'unittest discover' in s.get('run', ''))
+        focused = next(s for s in steps if 'tests/test_evidence_schema_acceptance.py' in s.get('run', ''))
+        self.assertEqual(full['if'], "github.event_name != 'pull_request'")
+        self.assertEqual(focused['if'], "github.event_name == 'pull_request'")
+        for step in (full, focused):
+            self.assertNotIn('continue-on-error', step)
+        self.assertEqual(estate['jobs']['reconcile-estate']['needs'], 'validate-policy')
+
+    def test_live_schedule_collection_installs_the_existing_hash_locked_yaml_parser(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        steps = workflow['jobs']['reconcile-estate']['steps']
+        installation = next(step['run'] for step in steps if step.get('name') == 'Install hash-verified schema tooling')
+        self.assertIn('--require-hashes -r tooling/community-bootstrap-requirements.txt', installation)
+        self.assertIn('-r tooling/community-bootstrap-build-requirements.txt', installation)
+        self.assertIn('PYYAML_FORCE_LIBYAML=0', installation)
+        self.assertIn('tooling/community-bootstrap*.txt', workflow['on']['push']['paths'])
+
     def test_live_collector_never_mints_implicitly_installation_wide_app_token(self):
         workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/estate-conformance.yml').read_text()
         self.assertNotIn('actions/create-github-app-token@', workflow)
@@ -22,6 +80,28 @@ class EstateWorkflowTests(unittest.TestCase):
         self.assertNotIn('||', collection)
         self.assertIn('if: always()', collection)
         self.assertIn('f01-private/estate-evidence.json', collection)
+
+    def test_app_configuration_is_confined_to_the_existing_collection_step(self):
+        workflow = yaml.safe_load((Path(__file__).resolve().parents[1] /
+                                   '.github/workflows/estate-conformance.yml').read_text())
+        collection = workflow['jobs']['reconcile-estate']
+        credential_steps = [step for job in workflow['jobs'].values() for step in job['steps']
+                            if 'ESTATE_AUDIT_APP_PRIVATE_KEY' in step.get('env', {})]
+        self.assertEqual(len(credential_steps), 1)
+        step = credential_steps[0]
+        self.assertIn(step, collection['steps'])
+        self.assertEqual(step['env'], {
+            'ESTATE_AUDIT_TOKEN': '${{ secrets.ESTATE_AUDIT_TOKEN }}',
+            'ESTATE_AUDIT_AUTH_MODE': '${{ vars.ESTATE_AUDIT_AUTH_MODE }}',
+            'ESTATE_AUDIT_APP_ID': '${{ vars.ESTATE_AUDIT_APP_ID }}',
+            'ESTATE_AUDIT_INSTALLATION_ID': '${{ vars.ESTATE_AUDIT_INSTALLATION_ID }}',
+            'ESTATE_AUDIT_INSTALLATION_SELECTION': '${{ vars.ESTATE_AUDIT_INSTALLATION_SELECTION }}',
+            'ESTATE_AUDIT_OWNER': '${{ github.repository_owner }}',
+            'ESTATE_AUDIT_APP_PRIVATE_KEY': '${{ secrets.ESTATE_AUDIT_APP_PRIVATE_KEY }}',
+            'ESTATE_AUDIT_REPOSITORY_IDS': '${{ secrets.ESTATE_AUDIT_REPOSITORY_IDS }}',
+        })
+        self.assertIn('python -I scripts/estate_audit_credential.py', step['run'])
+        self.assertNotIn('${{', step['run'])
 
 
 if __name__ == '__main__':

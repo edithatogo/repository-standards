@@ -4,12 +4,45 @@
 
 Executable CI/CD, security, dependency-management, coverage, release, research-governance, and solo-maintainer standards for the `edithatogo` repository estate.
 
+[Install and run the tests](#installation-and-development) · [Audit a snapshot](#usage-audit-a-repository-snapshot) · [Contribute](CONTRIBUTING.md)
+
+## Agentic development
+
+The default development model is one maintainer working primarily through coding agents.
+Use the [agentic development workflow](docs/agentic-development.md), the
+[pinned Conductor installation](tooling/conductor-lock.json) and the
+[template consolidation track](conductor/tracks/template_consolidation_20261212/index.md).
+Material changes carry executable acceptance evidence and receive through automated
+checks and independent agent review, with zero mandatory human approvals.
+
+The [agent skill dependency standard](docs/agent-skill-dependencies.md) covers
+Renovate updates, coherent Conductor release locks and the native APM pilot for
+owned skills and Ponytail.
+
+The [issue lifecycle](docs/issue-lifecycle.md) adds selected issue assessment,
+bounded Conductor implementation/review and native-evidence closure to F03.
+Its read-only observer is available through the existing estate workflow;
+unattended execution remains subject to the recorded runtime and writer gates.
+
+The [native security alert observer](docs/native-security-alerts.md) collects
+complete, bounded Dependabot, code-scanning and secret-scanning observations,
+prepares source-bound handoffs and checks native closure without creating a
+second writer. The [security and community increment](conductor/tracks/frontier_03_managed_remediation_20261113/security-community-20261216.md)
+records its receiving and operational evidence alongside the accessibility
+community gate and native CodeQL coverage correction.
+
+The [Conductor execution cycle](docs/conductor-cycle.md) adds opt-in phase/track
+implementation, fresh read-only review and bounded repair on one candidate branch.
+It reuses existing work-package ownership and retains receiving-main acceptance
+as a separate gate. The [consumer example](examples/conductor-cycle/config.json)
+is disabled until its actual repository, runner and model runtime are configured.
+
 ## Operating model
 
 - [`registry/repositories.json`](registry/repositories.json) declares each active, non-fork, non-archived repository's archetype, risk profile, lifecycle status, exceptions, and sole-developer contract.
 - [`profiles/archetype-profiles.json`](profiles/archetype-profiles.json) defines inherited controls for software, data, documentation, typesetting, research and infrastructure profiles.
 - [`managed-files/manifest.json`](managed-files/manifest.json) separates centrally managed material from repository-owned context.
-- [`scripts/audit_estate_conformance.py`](scripts/audit_estate_conformance.py) measures live conformance and reconciles the bounded status section of the central issue.
+- The [scheduled collector](docs/estate-evidence-standard.md) publishes aggregate evidence. The [registry scanner](scripts/audit_estate_conformance.py) is a separate, on-demand assessment.
 - [`schemas/verification-receipt.schema.json`](schemas/verification-receipt.schema.json) defines evidence from a one-command validation harness.
 
 The posture is deliberately compatible with one maintainer: zero mandatory human approvals, no CODEOWNERS dependency, automated low-risk dependency updates only after stable checks, and protection against deletion and non-fast-forward changes where supported.
@@ -17,6 +50,17 @@ The posture is deliberately compatible with one maintainer: zero mandatory human
 ## Safe rollout
 
 The scanner reports drift before managed-file synchronisation or ruleset activation. Lifecycle, licence, publication and canonicalisation decisions stay `review_required` until evidence supports them. See [`docs/continuous-conformance-standard.md`](docs/continuous-conformance-standard.md).
+
+## Research experiment evidence
+
+The [research experiment evidence standard](docs/research-experiment-evidence-standard.md) binds versioned inputs, pipeline, attempts, outputs and editable BPMN/Mermaid/ER sources. F04 owns central qualification; consumers adopt by reviewed revision-pinned PRs, not blanket rollout.
+
+## Modular reasoning
+
+The [Rust-first reasoning standard](docs/neurosymbolic-standard.md) defines
+shared evidence boundaries, backend selection and consumer qualification.
+[evidence-gate](crates/evidence-gate) reuses rcagent's existing DM02 disposition
+semantics. Archived repositories are excluded from rollout.
 
 ## Scientific/native ecosystem
 
@@ -33,6 +77,13 @@ processes up to four explicit isolated repositories per run, preserves separate
 private receipts and reports partial results as incomplete. Consumer clones do
 not need copies of the tooling. Candidate preparation does not activate a remote
 writer, enroll repositories or admit a model for inference.
+
+## Automatic PR branch updates
+
+The [PR updater](.github/workflows/auto-update-prs.yml) defaults to dry-run.
+Without a PAT or commissioning mode, scheduled runs inspect only this repository.
+See the [runbook](docs/automatic-pr-branch-updates.md) for scope, permissions,
+single-PR checks, write safeguards and rollback to dry-run.
 
 ## Optional FAIR research software assessment
 
@@ -68,7 +119,7 @@ requirements. Its [policy](profiles/community-bootstrap.json),
 [offline auditor](scripts/audit_community_bootstrap.py) are maintained here.
 Shared forms and community policies live in
 [edithatogo/.github](https://github.com/edithatogo/.github); language-specific
-setup and working directories live in the seven `template-solo-*` repositories.
+setup and working directories live in the [seven consolidated starters](templates/README.md).
 
 This increment has a [separate delivery track](conductor/tracks/community_bootstrap_20261115/index.md).
 A valid file or successful snapshot audit does not establish a hosted run,
@@ -78,28 +129,48 @@ The [Community Standards file gate](docs/community-bootstrap-standard.md#continu
 provides a small consumer CI check using the same auditor. It checks effective
 community file bodies and templates, plus a nonempty local licence file, through
 the [shared action](.github/actions/community-standards/action.yml). The full
-17-control bootstrap policy remains unchanged.
+18-control bootstrap policy remains unchanged.
 
 ## Installation and development
 
-Use the repository's qualified **Python 3.15.2** runtime. The commands below use
+The [interface and build index](docs/delivered-interfaces-and-builds.md) connects
+the source commands, reusable workflows and exchange schemas to their
+contracts, and identifies optional image and unqualified adapter boundaries.
+
+Use the repository's qualified **Python 3.15.3** runtime. The commands below use
 a POSIX shell; on Windows use the corresponding `.venv/Scripts/python.exe`
 interpreter and set `PYYAML_FORCE_LIBYAML` in the shell environment.
 
 ```sh
-python3.15 -c 'import sys; assert sys.version_info[:3] == (3, 15, 2), sys.version'
-python3.15 -m venv .venv
+python3.15 -c 'import sys; assert sys.version_info[:3] == (3, 15, 3), sys.version'
+python3.15 -m venv --copies .venv
 .venv/bin/python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes \
   -r tooling/estate-evidence-requirements.txt \
   -r tooling/community-bootstrap-build-requirements.txt
 PYYAML_FORCE_LIBYAML=0 .venv/bin/python -m pip install --disable-pip-version-check \
   --no-build-isolation --no-deps --no-binary=pyyaml --require-hashes \
   -r tooling/community-bootstrap-requirements.txt
+.venv/bin/python -m pip install --disable-pip-version-check --no-index --no-deps --no-build-isolation \
+  'models-lang-decisions @ git+https://github.com/edithatogo/models_lang.git@ae72bcc2c39e2ea91319af5b11e29d69547ec987'
 ```
 
 The parser is built from a hash-verified source distribution with its native
 extension disabled; its build tools are pinned separately. It changes policy
 tooling only. Consumer language/runtime pins remain repository-owned.
+The last command installs the reviewed first-party, standard-library-only native
+decision contract from its immutable source revision. It adds no model runtime
+or model assets; the existing wheel/source dependency pins remain unchanged.
+
+The central suite needs Git, Bash 5, GNU coreutils (`realpath -e`) and
+`dpkg`. On macOS, put the Homebrew tools ahead of the system tools and use
+a physical temporary directory: path-safety checks reject symlinked parents
+such as `/tmp` on macOS.
+
+```sh
+brew install bash coreutils dpkg
+export PATH="$(brew --prefix bash)/bin:$(brew --prefix coreutils)/libexec/gnubin:$(brew --prefix dpkg)/bin:$PATH"
+export TMPDIR="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+```
 
 Run the one-command policy test suite from the repository root:
 
@@ -109,7 +180,7 @@ PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v
 
 The suite reports optional Presidio/Gitleaks capability skips when those isolated
 tools are not installed. Such skips are not executed scanner evidence. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for the additional schema, privacy and hosted
+[CONTRIBUTING.md](CONTRIBUTING.md) for focused schema, privacy and hosted
 checks applicable to a change.
 
 ## Usage: audit a repository snapshot
@@ -138,6 +209,8 @@ in [SECURITY.md](SECURITY.md). For help and contribution questions, see
 [SUPPORT.md](SUPPORT.md), [CONTRIBUTING.md](CONTRIBUTING.md) and the
 [Code of Conduct](CODE_OF_CONDUCT.md).
 
-The repository is distributed under the existing [Apache-2.0 licence](LICENSE).
+Central standards tooling uses the existing [Apache-2.0 licence](LICENSE).
+Imported starters retain their [scoped MIT licences](templates/README.md#licences);
+publication imports retain the rights notices in each `publishing/` directory.
 Use [CITATION.cff](CITATION.cff) for citation metadata. These statements do not
 assign a licence or supported-version promise to other repositories.

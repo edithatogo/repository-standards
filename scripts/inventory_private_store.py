@@ -1,4 +1,4 @@
-"""Bounded private lifecycle for the aggregate inventory ledger on Linux.
+"""Bounded private lifecycle for the aggregate inventory ledger on Linux and macOS.
 
 Callers provision absolute, existing, owner-only directories. This module never
 changes existing permissions, prunes rows, migrates unknown schemas or replaces
@@ -19,6 +19,7 @@ import re
 import secrets
 import sqlite3
 import stat
+import sys
 import time
 
 from inventory_snapshot_ledger import CREATE, MAX_HISTORY
@@ -28,6 +29,8 @@ DATABASE_NAME = 'inventory.sqlite'
 BACKUP_NAME = 'inventory-backup.sqlite'
 APPLICATION_ID = 0x494E5631
 SCHEMA_VERSION = 1
+COVERAGE_SCHEMA_VERSION = 2
+MAX_COVERAGE_ROWS = 1000
 MAX_BYTES = 16 * 1024 * 1024
 MAX_ROWS = 10000
 PAGE_SIZE = 4096
@@ -42,6 +45,32 @@ BEGIN
 END'''
 
 
+# The existing v1 inventory snapshot table is unchanged. Explicit v2
+# activation adds one bounded, private, exact-archive evidence table.
+COVERAGE_CREATE = '''CREATE TABLE coverage_receipts (
+    repository_id INTEGER NOT NULL CHECK(repository_id > 0),
+    workflow_id INTEGER NOT NULL CHECK(workflow_id > 0),
+    run_id INTEGER NOT NULL CHECK(run_id > 0),
+    attempt INTEGER NOT NULL CHECK(attempt > 0),
+    repository TEXT NOT NULL,
+    artifact_id INTEGER NOT NULL UNIQUE CHECK(artifact_id > 0),
+    producer_revision TEXT NOT NULL CHECK(length(producer_revision)=40),
+    archive_sha256 TEXT NOT NULL CHECK(length(archive_sha256)=64),
+    member_sha256 TEXT NOT NULL CHECK(length(member_sha256)=64),
+    window_start TEXT NOT NULL CHECK(length(window_start)=20),
+    window_end TEXT NOT NULL CHECK(length(window_end)=20),
+    interval_status TEXT NOT NULL CHECK(interval_status IN
+        ('observed','artifact_hold','incomplete','empty')),
+    archive BLOB NOT NULL CHECK(typeof(archive)='blob' AND length(archive)
+        BETWEEN 1 AND 262144),
+    PRIMARY KEY (repository_id, workflow_id, run_id, attempt))'''
+COVERAGE_CAPACITY = f'''CREATE TRIGGER coverage_capacity BEFORE INSERT ON coverage_receipts
+BEGIN
+    SELECT CASE WHEN (SELECT COUNT(*) FROM coverage_receipts) >= {MAX_COVERAGE_ROWS}
+        THEN RAISE(ABORT, 'coverage_capacity') END;
+END'''
+
+
 class StoreError(ValueError):
     """Sanitized lifecycle rejection, without private paths or database contents."""
 
@@ -50,11 +79,16 @@ class _StoreConnection(sqlite3.Connection):
     managed = False
 
 
+def supported():
+    if sys.platform == 'darwin':
+        return hasattr(fcntl, 'F_GETPATH')
+    return os.name == 'posix' and Path('/proc/self/fd').is_dir()
+
+
 @contextmanager
 def _directory(directory):
     path = Path(directory)
-    if (os.name != 'posix' or not Path('/proc/self/fd').is_dir()
-            or not path.is_absolute() or '..' in path.parts):
+    if not supported() or not path.is_absolute() or '..' in path.parts:
         raise StoreError('invalid_private_directory')
     fd = None
     try:
@@ -135,7 +169,17 @@ def _connect(directory_fd, name, *, readonly=False):
     mode = 'ro&immutable=1' if readonly else 'rw'
     # Validate via held descriptors without following input symlinks. SQLite
     # canonicalizes this URI, so the caller must trust the ancestor namespace.
-    uri = f'file:/proc/self/fd/{directory_fd}/{name}?mode={mode}'
+    if sys.platform == 'darwin':
+        # F_GETPATH returns the kernel path of the held descriptor. Verify the
+        # directory identity before giving SQLite an escaped file URI.
+        raw = fcntl.fcntl(directory_fd, fcntl.F_GETPATH, bytes(1024))
+        directory = Path(os.fsdecode(raw.partition(b'\0')[0]))
+        if (not directory.is_absolute() or directory.resolve(strict=True) != directory
+                or not os.path.samestat(os.fstat(directory_fd), directory.lstat())):
+            raise StoreError('store_identity_changed')
+    else:
+        directory = Path('/proc/self/fd') / str(directory_fd)
+    uri = f'{(directory / name).as_uri()}?mode={mode}'
     db = sqlite3.connect(uri, uri=True, autocommit=True, timeout=BUSY_TIMEOUT_MS / 1000,
                          factory=_StoreConnection)
     try:
@@ -156,22 +200,26 @@ def _schema(db):
     return db.execute('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name').fetchall()
 
 
-def _expected_schema():
+def _expected_schema(version=SCHEMA_VERSION):
     reference = sqlite3.connect(':memory:')
     try:
         reference.execute(CREATE)
         reference.execute(CAPACITY)
+        if version == COVERAGE_SCHEMA_VERSION:
+            reference.execute(COVERAGE_CREATE)
+            reference.execute(COVERAGE_CAPACITY)
         return _schema(reference)
     finally:
         reference.close()
 
 
 def _validate(db):
+    version = db.execute('PRAGMA user_version').fetchone()[0]
     if (db.execute('PRAGMA application_id').fetchone()[0] != APPLICATION_ID
-            or db.execute('PRAGMA user_version').fetchone()[0] != SCHEMA_VERSION
+            or version not in (SCHEMA_VERSION, COVERAGE_SCHEMA_VERSION)
             or db.execute('PRAGMA page_size').fetchone()[0] != PAGE_SIZE
             or db.execute('PRAGMA page_count').fetchone()[0] > MAX_BYTES // PAGE_SIZE
-            or _schema(db) != _expected_schema()):
+            or _schema(db) != _expected_schema(version)):
         raise StoreError('unknown_store_schema')
     if db.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
         raise StoreError('store_integrity_failure')
@@ -179,6 +227,10 @@ def _validate(db):
             or db.execute('SELECT 1 FROM inventory_snapshots GROUP BY repository_id '
                           'HAVING COUNT(*) > ? LIMIT 1', (MAX_HISTORY,)).fetchone() is not None):
         raise StoreError('store_capacity_exceeded')
+    if (version == COVERAGE_SCHEMA_VERSION and
+            db.execute('SELECT COUNT(*) FROM coverage_receipts').fetchone()[0] > MAX_COVERAGE_ROWS):
+        raise StoreError('store_capacity_exceeded')
+    return version
 
 
 def _configure_writer(db):
@@ -367,3 +419,44 @@ def restore_store(backup_path, destination_dir, expected_sha256):
                 os.close(source)
     except (OSError, sqlite3.Error):
         raise StoreError('private_restore_failure') from None
+
+
+def require_coverage_store(db):
+    """Only a committed, explicitly upgraded managed store admits coverage."""
+    if not isinstance(db, _StoreConnection) or not db.managed or db.in_transaction:
+        raise StoreError('dedicated_committed_store_required')
+    try:
+        if _validate(db) != COVERAGE_SCHEMA_VERSION:
+            raise StoreError('coverage_schema_not_enabled')
+    except sqlite3.Error:
+        raise StoreError('private_store_failure') from None
+
+
+def enable_coverage_history(db, backup_directory):
+    """Back up exact v1 while locked; then atomically add the v2 schema.
+
+    No migration on open, no automatic retry or deletion of either store or
+    backup. All old v1 rows are preserved. Callers must retain the returned
+    pre-upgrade backup digest independently. Same-UID writers and external
+    rollback of storage remain outside this local qualification.
+    """
+    if not isinstance(db, _StoreConnection) or not db.managed or db.in_transaction:
+        raise StoreError('dedicated_committed_store_required')
+    try:
+        if _validate(db) != SCHEMA_VERSION:
+            raise StoreError('coverage_schema_upgrade_not_applicable')
+        saved = backup_store(db, backup_directory)
+        db.execute('BEGIN IMMEDIATE')
+        try:
+            db.execute(COVERAGE_CREATE)
+            db.execute(COVERAGE_CAPACITY)
+            db.execute(f'PRAGMA user_version={COVERAGE_SCHEMA_VERSION}')
+            _validate(db)
+            db.execute('COMMIT')
+        except BaseException:
+            if db.in_transaction:
+                db.execute('ROLLBACK')
+            raise
+        return saved
+    except sqlite3.Error:
+        raise StoreError('coverage_schema_upgrade_failed') from None

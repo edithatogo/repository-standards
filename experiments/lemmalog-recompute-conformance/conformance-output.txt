@@ -1,0 +1,35 @@
+   Compiling lemmalog-recompute-conformance v0.0.0 (/workspace/scratch/c57f80323139/remaining-reasoning/repository-standards/experiments/lemmalog-recompute-conformance)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running conformance.rs (/workspace/scratch/c57f80323139/remaining-reasoning/targets/lemmalog-recompute/debug/build/lemmalog-recompute-conformance/a31d7396ac1b931c/out/recompute_contract-a31d7396ac1b931c)
+
+running 4 tests
+test equivalent_topologically_named_graph_has_same_receipt_requirement ... ok
+test fresh_recursive_rebuild_keeps_cycle_source_receipts ... FAILED
+test fresh_recursive_rebuild_keeps_unequal_length_alternative_sources ... FAILED
+test independent_oracle_has_explicit_chain_and_disconnected_expectations ... ok
+
+failures:
+
+---- fresh_recursive_rebuild_keeps_cycle_source_receipts stdout ----
+
+thread 'fresh_recursive_rebuild_keeps_cycle_source_receipts' (105) panicked at conformance.rs:130:5:
+assertion `left == right` failed: fresh rebuild must preserve every contributing source
+  left: {("a", "a"): {"ab@1", "bc@1", "ca@1"}, ("a", "b"): {"ab@1", "bc@1", "ca@1"}, ("a", "c"): {"ab@1", "bc@1", "ca@1"}, ("a", "d"): {"ab@1", "bc@1", "ca@1", "cd@1"}, ("b", "a"): {"bc@1", "ca@1"}, ("b", "b"): {"ab@1", "bc@1", "ca@1"}, ("b", "c"): {"ab@1", "bc@1", "ca@1"}, ("b", "d"): {"bc@1", "cd@1"}, ("c", "a"): {"ab@1", "bc@1", "ca@1"}, ("c", "b"): {"ab@1", "bc@1", "ca@1"}, ("c", "c"): {"ab@1", "bc@1", "ca@1"}, ("c", "d"): {"ab@1", "bc@1", "ca@1", "cd@1"}}
+ right: {("a", "a"): {"ab@1", "bc@1", "ca@1"}, ("a", "b"): {"ab@1", "bc@1", "ca@1"}, ("a", "c"): {"ab@1", "bc@1", "ca@1"}, ("a", "d"): {"ab@1", "bc@1", "ca@1", "cd@1"}, ("b", "a"): {"ab@1", "bc@1", "ca@1"}, ("b", "b"): {"ab@1", "bc@1", "ca@1"}, ("b", "c"): {"ab@1", "bc@1", "ca@1"}, ("b", "d"): {"ab@1", "bc@1", "ca@1", "cd@1"}, ("c", "a"): {"ab@1", "bc@1", "ca@1"}, ("c", "b"): {"ab@1", "bc@1", "ca@1"}, ("c", "c"): {"ab@1", "bc@1", "ca@1"}, ("c", "d"): {"ab@1", "bc@1", "ca@1", "cd@1"}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- fresh_recursive_rebuild_keeps_unequal_length_alternative_sources stdout ----
+
+thread 'fresh_recursive_rebuild_keeps_unequal_length_alternative_sources' (106) panicked at conformance.rs:130:5:
+assertion `left == right` failed: fresh rebuild must preserve every contributing source
+  left: {("a", "d"): {"ad@1", "az@1", "yd@1", "zy@1"}, ("a", "e"): {"ad@1", "de@1"}, ("a", "y"): {"az@1", "zy@1"}, ("a", "z"): {"az@1"}, ("d", "e"): {"de@1"}, ("y", "d"): {"yd@1"}, ("y", "e"): {"de@1", "yd@1"}, ("z", "d"): {"yd@1", "zy@1"}, ("z", "e"): {"de@1", "yd@1", "zy@1"}, ("z", "y"): {"zy@1"}}
+ right: {("a", "d"): {"ad@1", "az@1", "yd@1", "zy@1"}, ("a", "e"): {"ad@1", "az@1", "de@1", "yd@1", "zy@1"}, ("a", "y"): {"az@1", "zy@1"}, ("a", "z"): {"az@1"}, ("d", "e"): {"de@1"}, ("y", "d"): {"yd@1"}, ("y", "e"): {"de@1", "yd@1"}, ("z", "d"): {"yd@1", "zy@1"}, ("z", "e"): {"de@1", "yd@1", "zy@1"}, ("z", "y"): {"zy@1"}}
+
+
+failures:
+    fresh_recursive_rebuild_keeps_cycle_source_receipts
+    fresh_recursive_rebuild_keeps_unequal_length_alternative_sources
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test recompute_contract`

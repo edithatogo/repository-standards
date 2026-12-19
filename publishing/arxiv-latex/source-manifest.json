@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "repository": "edithatogo/arxiv-latex-template",
+  "source_url": "https://github.com/edithatogo/arxiv-latex-template",
+  "default_branch": "main",
+  "commit": "0f4e8832a31d10c6993831a20edc02b24ddd8943",
+  "tree": "8dfc0dff016c140ade8f3908ffface7117d53c06",
+  "archive": "arxiv-latex-template-0f4e8832a31d.tar",
+  "archive_sha256": "5f117c393565e96eba702ad1c70544b45811eab76ddcaac1d7c49c6dae1bf8ce",
+  "profile_path": "publishing/arxiv-latex",
+  "licence": "NOASSERTION; no repository licence file present",
+  "entries": [
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca79ca5b4d5245d3dbcf49889b73d7fd0f076132"
+    },
+    {
+      "path": ".github/merge-conflict-observer-adoption-20261202.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2cd4e32b7570b58066e0ed446ab9af4dcde53058"
+    },
+    {
+      "path": ".github/workflows/arxiv-preflight.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "192b178e513bcfe9bbce19bdac2ca6139426a06b"
+    },
+    {
+      "path": ".github/workflows/manuscript-pdf.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2a87d2f515dda72d6fdb82f71fa1f4108097e65"
+    },
+    {
+      "path": ".github/workflows/merge-conflict-reconcile.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a7c8688a878f555be882e63967146b4d2898547"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0a12cf1969375bb9d76634e3daa4dd815707cd3"
+    },
+    {
+      "path": ".github/workflows/required-gate.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71db35456f3c5004a85203f45aac9f25f3f7e5f8"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d2f84cefdf3073798ffd9a4d13ea002ca1ba57e0"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c99b8480e8193a74df9f4240af419c59a39cc475"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f003f9c61262d16b92a399aeb887c4de85234f41"
+    },
+    {
+      "path": "CITATION.cff",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06fa761cd8f882b656ddad1121ac881d0b822b22"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1bae697fb3063bd520ad7d7687d1cc9c6940fe8c"
+    },
+    {
+      "path": "Makefile",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb271ef741eb2931e03b09dfae36d14421c1c360"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "413f3c5fada4a8299b490061343e1e2c57b749a0"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "71a42257e072cf6f255ace25ceae7b345816e4f7"
+    },
+    {
+      "path": "agents/arxiv-submission-agents.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ad11184656b049ea310df01d85ee01f927b4c9a"
+    },
+    {
+      "path": "docs/arxiv-post-submission-record-template.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "283ad738de53aed5a5bb42eeb32ba0c00ce06d53"
+    },
+    {
+      "path": "docs/arxiv-submission-process.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5825be25b31da08e93a410d18f817013471862be"
+    },
+    {
+      "path": "docs/arxiv-submission-state.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "092e6eaf38a854cbbd43d6c57c2c2c9558b26732"
+    },
+    {
+      "path": "paper/figures/.gitkeep",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc"
+    },
+    {
+      "path": "paper/paper.tex",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd682bc2f27f3cc02442977c15fe3e61d40390bc"
+    },
+    {
+      "path": "paper/references.csl.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bced2881b2b133d603fbc97da7a343ff391a87ff"
+    },
+    {
+      "path": "pyproject.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "743e8010b1ea72be27ff19e9ffba607324be95f5"
+    },
+    {
+      "path": "renovate.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cacd9d50b9753e9272f8d54a723b55218b15af10"
+    },
+    {
+      "path": "scripts/audit_arxiv_source_privacy.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d20f4063c4fde6134370e24173ddf7da8c9cffad"
+    },
+    {
+      "path": "scripts/build_arxiv_source_package.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f558ddbf16378fa33db4745a37818049f0381b9a"
+    },
+    {
+      "path": "scripts/build_arxiv_upload_ready.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b85334d1480e180940cd1aadcb15fa6f7adbcaa3"
+    },
+    {
+      "path": "scripts/build_manuscript_pdf.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96af31723697d772e7ca25a60676f561b94ce2db"
+    },
+    {
+      "path": "scripts/check_manuscript_citations.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07afec6d1b185738aed0da5933c983034df3ba5e"
+    },
+    {
+      "path": "scripts/clean_arxiv_source_package.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67fd3f104380af77229378a4ad2185290875be79"
+    },
+    {
+      "path": "scripts/config.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f7364eece2fe5fe87aefd0c4e8ab8c65b57bb53"
+    },
+    {
+      "path": "scripts/score_arxiv_submission.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7d1442a611bd747e9c1221969d39ae674b85933"
+    },
+    {
+      "path": "tests/test_template_workflow.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "521cdc4a68a2221a26e039346f2b4992ddea2a54"
+    },
+    {
+      "path": "workflows/arxiv-submission-contract-workflow.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8907b1350fcf88cbd70c0517289195a625fc0947"
+    }
+  ],
+  "gitlinks": [],
+  "archive_omits_gitlink_contents": true
+}

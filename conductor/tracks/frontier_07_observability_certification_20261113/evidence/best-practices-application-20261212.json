@@ -1,0 +1,1212 @@
+{
+  "schema_version": 1,
+  "review_id": "repository-standards-best-practices-application-preparation-2026-12-12",
+  "date": "2026-12-12",
+  "timezone": "Australia/Brisbane",
+  "state": "Reviewed evidence-backed answers prepared; external in-progress project created; answer-entry receiving pending.",
+  "source_revision": "ea335c0cead1a710bd6696f468538c7509ad277c",
+  "project_fields": {
+    "name": "Repository standards",
+    "repository_url": "https://github.com/edithatogo/repository-standards",
+    "project_homepage_url": "https://github.com/edithatogo/repository-standards",
+    "description": "Executable shared CI, security, dependency, release and solo-maintainer standards with policy tooling and reusable workflows.",
+    "license": "Apache-2.0",
+    "primary_language": "Python"
+  },
+  "official_sources": [
+    {
+      "url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true",
+      "bytes": 77472,
+      "sha256": "0bd40483603fc71b91b5787991e46e3d5dfac81a5fafba5cd3864b943348787a",
+      "criteria_count": 67
+    },
+    {
+      "url": "https://www.bestpractices.dev/en/criteria_discussion",
+      "use": "Badge semantics, permitted project homepage, passing-level suitability for one-person projects and requirement levels."
+    }
+  ],
+  "status_counts": {
+    "Met": 41,
+    "?": 23,
+    "Unmet": 3
+  },
+  "passing_badge_ready": false,
+  "badge_claimed": false,
+  "external_enrollment_performed": true,
+  "criteria": [
+    {
+      "criterion_id": "description_good",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.description_good",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README identifies the project as executable shared repository standards and explains its operating model.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "interact",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.interact",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README installation, CONTRIBUTING and SUPPORT explain obtaining the source, issue feedback, focused branches and pull requests. The public issue tracker remains available; current repository metadata limits direct PR creation to collaborators, so issue participation is the open contribution route.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "contribution",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.contribution",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README installation, CONTRIBUTING and SUPPORT explain obtaining the source, issue feedback, focused branches and pull requests. The public issue tracker remains available; current repository metadata limits direct PR creation to collaborators, so issue participation is the open contribution route.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "contribution_requirements",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.contribution_requirements",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "CONTRIBUTING specifies ownership, validation, source scope, regression evidence, documentation and privacy constraints.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "floss_license",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.floss_license",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current root LICENSE contains Apache-2.0 and live GitHub metadata detects that SPDX licence. The old missing-license observation is resolved.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "floss_license_osi",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.floss_license_osi",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current root LICENSE contains Apache-2.0 and live GitHub metadata detects that SPDX licence. The old missing-license observation is resolved.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "license_location",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.license_location",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current root LICENSE contains Apache-2.0 and live GitHub metadata detects that SPDX licence. The old missing-license observation is resolved.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "documentation_basics",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.documentation_basics",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "README supplies Python3.15.2 setup, hash-verified dependencies, normal test invocation and linked secure-use/rollout guidance.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/continuous-conformance-standard.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/privacy/local-hooks.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "documentation_interface",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.documentation_interface",
+      "proposed_answer": "?",
+      "evidence_status": "scope_evidence_needed",
+      "rationale": "CLI and schema documentation exists, but this bounded review has not established coverage of all externally supported interfaces in the enlarged control plane. The new interface/build index links the scoped contracts and actual optional image build while retaining the unqualified Rust adapter. Complete project-wide qualification is still unestablished.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/schemas/verification-receipt.schema.json",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/continuous-conformance-standard.md"
+      ],
+      "remaining_evidence": "Declare the supported delivered interface set and link its input/output references; do not infer completeness from source comments.",
+      "additional_evidence_path": "docs/delivered-interfaces-and-builds.md"
+    },
+    {
+      "criterion_id": "sites_https",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.sites_https",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The repository, public issue/archive URLs and documentation are accessible through HTTPS, are searchable and use English. A separate website or enabled Discussions service is not required.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "discussion",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.discussion",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The repository, public issue/archive URLs and documentation are accessible through HTTPS, are searchable and use English. A separate website or enabled Discussions service is not required.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "english",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.english",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The repository, public issue/archive URLs and documentation are accessible through HTTPS, are searchable and use English. A separate website or enabled Discussions service is not required.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "maintained",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.maintained",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Current main has recent merged implementation/test changes and successful December12 source-bound security/privacy workflows; API marks the repository active and not archived.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/commit/5acf0b5363d5b2fab33b17ceb45272da1804f339",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725234"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "repo_public",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_public",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "repo_track",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_track",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "repo_interim",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_interim",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "repo_distributed",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.repo_distributed",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "The public Git repository preserves commit identity, authorship, chronology and intermediate source changes, including the recent #405/#420/#417 implementations and tests.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards",
+        "https://github.com/edithatogo/repository-standards/commits/main",
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "version_unique",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.version_unique",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Consumer use is pinned to unique immutable Git revisions. The official criterion explicitly permits commit identifiers; this does not require a fabricated release number.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/managed-files/manifest.json"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "version_semver",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.version_semver",
+      "proposed_answer": "Unmet",
+      "evidence_status": "considered_suggested",
+      "rationale": "Delivery primarily uses immutable source revisions. CITATION has a historical CalVer value, but a consistently applied project-wide SemVer/CalVer release scheme is not established by current evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CITATION.cff",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CHANGELOG.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "version_tags",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.version_tags",
+      "proposed_answer": "Unmet",
+      "evidence_status": "considered_suggested",
+      "rationale": "The local fetched tag inventory contains one privacy component tag, not a general per-delivery tag scheme. The public tag-list connector route was unsupported, so this is a bounded local observation.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CHANGELOG.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "release_notes",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.release_notes",
+      "proposed_answer": "?",
+      "evidence_status": "scope_evidence_needed",
+      "rationale": "Before this candidate, CHANGELOG had no dated entry later than 15 November; recent reusable changes are documented in separate Conductor tracks and PRs. This candidate adds an explicit Unreleased summary dated 12 December. The GitHub releases collection is empty, and a complete intended-release-to-human-summary mapping remains unestablished.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CHANGELOG.md",
+        "https://github.com/edithatogo/repository-standards/releases",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/conductor/tracks.md"
+      ],
+      "remaining_evidence": "Define the user-facing delivery/release scope and map every applicable release to a readable change/upgrade summary. Repository-wide reuse means the single-site continuous-delivery exception cannot simply be assumed."
+    },
+    {
+      "criterion_id": "release_notes_vulns",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.release_notes_vulns",
+      "proposed_answer": "?",
+      "evidence_status": "maintainer_or_history_evidence_needed",
+      "rationale": "No complete inventory of publicly known runtime vulnerabilities fixed in applicable releases was established. Lack of a detected dependency or CodeQL alert is not that historical inventory.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CHANGELOG.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md"
+      ],
+      "remaining_evidence": "Provide an aggregate release/CVE history, or confirm the criterion-permitted no-applicable-vulnerability basis. Do not invent N/A from an empty releases collection."
+    },
+    {
+      "criterion_id": "report_process",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_process",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SUPPORT and CONTRIBUTING describe issue submission and the publicly searchable, URL-addressable GitHub issue archive.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "report_tracker",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_tracker",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SUPPORT and CONTRIBUTING describe issue submission and the publicly searchable, URL-addressable GitHub issue archive.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "report_responses",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_responses",
+      "proposed_answer": "Met",
+      "evidence_status": "complete_public_issue_census_with_reviewed_classification",
+      "rationale": "Between 12 June and 12 December 2026, all four submitted functional-defect reports received substantive maintainer acknowledgements. Counting all 23 control-assessment/coordination reports as defects yields 18 of 27 acknowledged submissions (66.7%). Duplicate dispositions count as acknowledgements of submitted reports. Deduplicating the legacy control topics yields only 7 of 16 acknowledged topics (43.75%); no majority-of-distinct-topics claim is made. All 72 non-dashboard reports and all 50 observed first comments are maintainer-authored; this is not independent customer-response evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues",
+        "https://github.com/edithatogo/repository-standards/issues/76",
+        "https://github.com/edithatogo/repository-standards/issues/162",
+        "https://github.com/edithatogo/repository-standards/issues/180",
+        "https://github.com/edithatogo/repository-standards/issues/309"
+      ],
+      "remaining_evidence": null,
+      "evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json"
+    },
+    {
+      "criterion_id": "enhancement_responses",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.enhancement_responses",
+      "proposed_answer": "Met",
+      "evidence_status": "complete_public_issue_census_with_reviewed_classification",
+      "rationale": "Between 12 June and 12 December 2026, 32 of 45 enhancement/adoption requests received substantive maintainer acknowledgements (71.1%). All are maintainer-owned work. The first comment for each of all 50 commented non-dashboard issues was received and checked. The Renovate dashboard is excluded. This does not establish response latency, completion or independent customer satisfaction.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null,
+      "evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-request-response-20261212.json"
+    },
+    {
+      "criterion_id": "report_archive",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.report_archive",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SUPPORT and CONTRIBUTING describe issue submission and the publicly searchable, URL-addressable GitHub issue archive.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SUPPORT.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/issues"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "vulnerability_report_process",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerability_report_process",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "SECURITY publishes the affected-repository reporting process and a no-sensitive-details fallback for requesting a private channel.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "vulnerability_report_private",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerability_report_private",
+      "proposed_answer": "Met",
+      "evidence_status": "actual_provider_evidence_received",
+      "rationale": "Live GitHub Security overview shows private vulnerability reporting enabled; SECURITY.md documents the route.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md",
+        "security-disposition-20261212.json"
+      ],
+      "remaining_evidence": "None"
+    },
+    {
+      "criterion_id": "vulnerability_report_response",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerability_report_response",
+      "proposed_answer": "?",
+      "evidence_status": "public_vulnerability_response_timeline_incomplete",
+      "rationale": "The owner reports zero private vulnerability reports from 12 June to 12 December 2026, and the advisory overview shows zero records. The public review screened all 73 issue bodies, received 325 complete comments in 51 threads and examined 56 keyword-selected PRs, including five complete August timelines. Those owner-commissioned automated report/fix PRs have immediate owner-attributed review requests but later substantive handling after 83 days. The official criterion does not resolve that initial-response applicability distinction. Complete received issue comments coexist with limits on older edited issues, inline reviews and other channels; neither universal compliance nor an unambiguous violation is established.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md",
+        "https://github.com/edithatogo/repository-standards/issues/72",
+        "https://github.com/edithatogo/repository-standards/issues/180",
+        "https://github.com/edithatogo/repository-standards/issues/309",
+        "https://github.com/edithatogo/repository-standards/security/advisories"
+      ],
+      "remaining_evidence": "Resolve whether the owner-commissioned report/fix and immediate review-request events meet the initial-response criterion, and close the stated public-channel coverage limits. Keep the answer unknown until supported; no further private report content is requested.",
+      "additional_evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json"
+    },
+    {
+      "criterion_id": "build",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.build",
+      "proposed_answer": "?",
+      "evidence_status": "delivery_scope_needed",
+      "rationale": "Core Python policy tools run directly; the repository also delivers reusable container/provisioning material. A whole-project N/A cannot be assigned until the produced-result scope is explicit. The new interface/build index links the scoped contracts and actual optional image build while retaining the unqualified Rust adapter. Complete project-wide qualification is still unestablished.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/security/offline-ai/provision/Base.Dockerfile"
+      ],
+      "remaining_evidence": "Distinguish directly runnable Python from project-produced artifacts requiring construction, and attach the applicable source build instructions/receipt. No new build was launched.",
+      "additional_evidence_path": "docs/delivered-interfaces-and-builds.md"
+    },
+    {
+      "criterion_id": "build_common_tools",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.build_common_tools",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Documented core setup uses Python venv/pip and open tooling; container/provisioning source uses common build tools. Proprietary hosted CI availability is not asserted as necessary for building the core source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/security/offline-ai/provision/Base.Dockerfile"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "build_floss_tools",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.build_floss_tools",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Documented core setup uses Python venv/pip and open tooling; container/provisioning source uses common build tools. Proprietary hosted CI availability is not asserted as necessary for building the core source.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/security/offline-ai/provision/Base.Dockerfile"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "test",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Public Apache-licensed unittest suites are documented with a standard python -m unittest discovery invocation. This is evidence of an available suite and instructions, not a newly executed full-suite result.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "test_invocation",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_invocation",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Public Apache-licensed unittest suites are documented with a standard python -m unittest discovery invocation. This is evidence of an available suite and instructions, not a newly executed full-suite result.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/LICENSE",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "test_most",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_most",
+      "proposed_answer": "Unmet",
+      "evidence_status": "considered_suggested",
+      "rationale": "The repository contains many behavioral suites, but this review has no current whole-project branch/input/functionality coverage denominator. Test count is not a coverage proof.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md"
+      ],
+      "remaining_evidence": "A measured coverage denominator would improve this optional answer; it is not invented from source-file presence."
+    },
+    {
+      "criterion_id": "test_continuous_integration",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_continuous_integration",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Policy-gate runs on pull requests and invokes compile checks plus the automated policy suite. Current main also has successful privacy, workflow security and CodeQL observations.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/privacy-secrets.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725234"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "test_policy",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.test_policy",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "CONTRIBUTING asks for a concrete counterexample and useful regression test when behavior changes.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "tests_are_added",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.tests_are_added",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Three recent substantive merged changes add or amend behavioral tests with their implementation: performance budgets #405, continuation readers #420 and CI intake #417.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/commit/480ae17e735a124526befa7d1d50f72a0258e354",
+        "https://github.com/edithatogo/repository-standards/commit/d57861252f8256be16912dc27f4cf7c63f13203c",
+        "https://github.com/edithatogo/repository-standards/commit/17c31ac73b31524e33c99941c8204fb2b912cb64"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "tests_documented_added",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.tests_documented_added",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "CONTRIBUTING asks for a concrete counterexample and useful regression test when behavior changes.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/CONTRIBUTING.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "warnings",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.warnings",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor success covers workflows; reusable Python-quality source specifies Ruff. This review did not establish a current executed Python warning/lint census and its complete disposition. A reusable workflow definition alone is not execution evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/python-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232"
+      ],
+      "remaining_evidence": "Bind the actual applicable language linter execution and remaining-warning disposition for the intended delivery; do not alter warnings merely for the badge."
+    },
+    {
+      "criterion_id": "warnings_fixed",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.warnings_fixed",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor success covers workflows; reusable Python-quality source specifies Ruff. This review did not establish a current executed Python warning/lint census and its complete disposition. A reusable workflow definition alone is not execution evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/python-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232"
+      ],
+      "remaining_evidence": "Bind the actual applicable language linter execution and remaining-warning disposition for the intended delivery; do not alter warnings merely for the badge."
+    },
+    {
+      "criterion_id": "warnings_strict",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.warnings_strict",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor success covers workflows; reusable Python-quality source specifies Ruff. This review did not establish a current executed Python warning/lint census and its complete disposition. A reusable workflow definition alone is not execution evidence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/python-quality.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232"
+      ],
+      "remaining_evidence": "Bind the actual applicable language linter execution and remaining-warning disposition for the intended delivery; do not alter warnings merely for the badge."
+    },
+    {
+      "criterion_id": "know_secure_design",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.know_secure_design",
+      "proposed_answer": "Met",
+      "evidence_status": "owner_attested_and_provider_observed",
+      "rationale": "The sole primary maintainer confirmed familiarity with the specific secure-design principles listed in the official criterion on12December2026.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/privacy-secrets-standard.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/merge-conflict-workflow.md",
+        "security-disposition-20261212.json"
+      ],
+      "remaining_evidence": "None"
+    },
+    {
+      "criterion_id": "know_common_errors",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.know_common_errors",
+      "proposed_answer": "Met",
+      "evidence_status": "owner_attested_and_provider_observed",
+      "rationale": "The sole primary maintainer confirmed familiarity with common vulnerabilities and mitigations for this software on12December2026.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/AGENTS.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/privacy-secrets-standard.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/merge-conflict-workflow.md",
+        "security-disposition-20261212.json"
+      ],
+      "remaining_evidence": "None"
+    },
+    {
+      "criterion_id": "crypto_published",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_published",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Reviewed project mechanisms call standard hashlib SHA-256, OpenSSL signing and standard provider transport rather than defining a new primitive. The underlying mechanisms are implementable with FLOSS. Scope is the project mechanisms, not every consumer deployment.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "crypto_call",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_call",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Reviewed project mechanisms call standard hashlib SHA-256, OpenSSL signing and standard provider transport rather than defining a new primitive. The underlying mechanisms are implementable with FLOSS. Scope is the project mechanisms, not every consumer deployment.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "crypto_floss",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_floss",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Reviewed project mechanisms call standard hashlib SHA-256, OpenSSL signing and standard provider transport rather than defining a new primitive. The underlying mechanisms are implementable with FLOSS. Scope is the project mechanisms, not every consumer deployment.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "crypto_keylength",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_keylength",
+      "proposed_answer": "?",
+      "evidence_status": "mechanism_inventory_needed",
+      "rationale": "SHA-256 source identities and upstream signing mechanisms are present. Git SHA-1 object identifiers also appear for native interoperability. This bounded review has not classified every value as a nonsecurity object ID versus an authorization/integrity mechanism or verified all effective key settings.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/merge_conflict_verify.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/merge_conflict_tree.py"
+      ],
+      "remaining_evidence": "Document the delivered security-mechanism/key inventory and distinguish native Git object identity from stronger authenticated integrity evidence. Do not mark all crypto criteria N/A or silently treat SHA-1 as a modern security hash."
+    },
+    {
+      "criterion_id": "crypto_working",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_working",
+      "proposed_answer": "?",
+      "evidence_status": "mechanism_inventory_needed",
+      "rationale": "SHA-256 source identities and upstream signing mechanisms are present. Git SHA-1 object identifiers also appear for native interoperability. This bounded review has not classified every value as a nonsecurity object ID versus an authorization/integrity mechanism or verified all effective key settings.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/merge_conflict_verify.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/merge_conflict_tree.py"
+      ],
+      "remaining_evidence": "Document the delivered security-mechanism/key inventory and distinguish native Git object identity from stronger authenticated integrity evidence. Do not mark all crypto criteria N/A or silently treat SHA-1 as a modern security hash."
+    },
+    {
+      "criterion_id": "crypto_weaknesses",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_weaknesses",
+      "proposed_answer": "?",
+      "evidence_status": "mechanism_inventory_needed",
+      "rationale": "SHA-256 source identities and upstream signing mechanisms are present. Git SHA-1 object identifiers also appear for native interoperability. This bounded review has not classified every value as a nonsecurity object ID versus an authorization/integrity mechanism or verified all effective key settings.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/merge_conflict_verify.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/merge_conflict_tree.py"
+      ],
+      "remaining_evidence": "Document the delivered security-mechanism/key inventory and distinguish native Git object identity from stronger authenticated integrity evidence. Do not mark all crypto criteria N/A or silently treat SHA-1 as a modern security hash."
+    },
+    {
+      "criterion_id": "crypto_pfs",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_pfs",
+      "proposed_answer": "?",
+      "evidence_status": "delivery_scope_needed",
+      "rationale": "The project uses HTTPS and signing, but this review has not established whether it implements a project-level key-agreement mechanism or solely delegates transport to providers.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py"
+      ],
+      "remaining_evidence": "Confirm the applicable mechanism and default behavior; choose N/A only if the official scope condition holds."
+    },
+    {
+      "criterion_id": "crypto_password_storage",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_password_storage",
+      "proposed_answer": "?",
+      "evidence_status": "delivery_scope_needed",
+      "rationale": "Core tooling accepts supplied credentials and does not advertise an end-user password database. A limited source search is insufficient to self-attest the absence of relevant storage across the delivered scope.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/estate_audit_credential.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md"
+      ],
+      "remaining_evidence": "Confirm that project-produced software does not store passwords for external-user authentication before proposing N/A; otherwise identify the actual storage scheme."
+    },
+    {
+      "criterion_id": "crypto_random",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.crypto_random",
+      "proposed_answer": "?",
+      "evidence_status": "mechanism_inventory_needed",
+      "rationale": "A reviewed private-store helper uses Python secrets for temporary names. That alone does not inventory all cryptographic key or nonce generation in delivered mechanisms.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/scripts/inventory_private_store.py"
+      ],
+      "remaining_evidence": "Confirm which keys/nonces the project generates and bind the appropriate secure-generator implementation, or justify N/A where no generation occurs."
+    },
+    {
+      "criterion_id": "delivery_mitm",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.delivery_mitm",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Source delivery and documented dependency acquisitions use HTTPS with pinned hashes; official actions are revision-pinned. No HTTP-only integrity hash was used as delivery authority in the reviewed setup.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/opengrep-explicit-targets-canary.yml"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "delivery_unsigned",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.delivery_unsigned",
+      "proposed_answer": "Met",
+      "evidence_status": "source_supported",
+      "rationale": "Source delivery and documented dependency acquisitions use HTTPS with pinned hashes; official actions are revision-pinned. No HTTP-only integrity hash was used as delivery authority in the reviewed setup.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/README.md",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/policy-gate.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/opengrep-explicit-targets-canary.yml"
+      ],
+      "remaining_evidence": null
+    },
+    {
+      "criterion_id": "vulnerabilities_fixed_60_days",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerabilities_fixed_60_days",
+      "proposed_answer": "?",
+      "evidence_status": "history_evidence_needed",
+      "rationale": "The received public timeline identifies older automated injection-fix proposals and later central image/dependency findings. PR age alone does not establish a current unpatched medium-or-higher vulnerability; the relevant applicability, CVSS severity, earliest public disclosure, current patch status and exact project-released correction are not fully bound. A recent scan date does not reset an advisory clock, and an upstream fix or source merge does not establish a released correction.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md",
+        "https://github.com/edithatogo/repository-standards/security"
+      ],
+      "remaining_evidence": "Bind each applicable unresolved finding to its affected project release/package, public disclosure, severity, current patch status and exact project-released correction or removal.",
+      "additional_evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json"
+    },
+    {
+      "criterion_id": "vulnerabilities_critical_fixed",
+      "strength": "SHOULD",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.vulnerabilities_critical_fixed",
+      "proposed_answer": "?",
+      "evidence_status": "history_evidence_needed",
+      "rationale": "Historical candidate-image records contain critical ImageMagick and libcurl matches. The received public timeline does not establish the complete applicable report-to-released-fix history. The official criterion asks for rapid fixing without a numeric deadline. Candidate image restrictions, scanner results and source merges cannot establish a zero-critical or rapid-remediation claim.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/SECURITY.md",
+        "https://github.com/edithatogo/repository-standards/security"
+      ],
+      "remaining_evidence": "Complete the advisory-specific applicability and report-to-project-released-fix timeline; retain the existing image/vendor runtime qualification gates.",
+      "additional_evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/public-vulnerability-timeline/public-vulnerability-timeline-summary.json"
+    },
+    {
+      "criterion_id": "no_leaked_credentials",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.no_leaked_credentials",
+      "proposed_answer": "Met",
+      "evidence_status": "bounded_automated_evidence",
+      "rationale": "At exact main5acf, Privacy and secrets run48937725234 and job150514993546 completed successfully, including the explicit scan and full-history checkout steps. Source has no capability-skip success path asserted here. This supports the proposed answer without claiming mathematical absence of all secrets or attempting credential use.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/privacy-secrets.yml",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725234"
+      ],
+      "remaining_evidence": "Before external attestation, retain the current scan report/coverage and account for any known exposure or revocation history; do not publish secret values."
+    },
+    {
+      "criterion_id": "static_analysis",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor and CodeQL runs are observed. Zizmor is source-appropriate for workflow files; broader Python/OpenGrep definitions and canaries do not alone prove execution for each applicable major delivery or complete finding disposition.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/reusable-opengrep-sast.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/opengrep-sast-standard.md",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937724515"
+      ],
+      "remaining_evidence": "Bind an applicable FLOSS static-analysis result to the declared delivered source and retain disposition/timeliness evidence. CodeQL availability alone does not establish the FLOSS-tool criterion."
+    },
+    {
+      "criterion_id": "static_analysis_common_vulnerabilities",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis_common_vulnerabilities",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor and CodeQL runs are observed. Zizmor is source-appropriate for workflow files; broader Python/OpenGrep definitions and canaries do not alone prove execution for each applicable major delivery or complete finding disposition.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/reusable-opengrep-sast.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/opengrep-sast-standard.md",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937724515"
+      ],
+      "remaining_evidence": "Bind an applicable FLOSS static-analysis result to the declared delivered source and retain disposition/timeliness evidence. CodeQL availability alone does not establish the FLOSS-tool criterion."
+    },
+    {
+      "criterion_id": "static_analysis_fixed",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis_fixed",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor and CodeQL runs are observed. Zizmor is source-appropriate for workflow files; broader Python/OpenGrep definitions and canaries do not alone prove execution for each applicable major delivery or complete finding disposition.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/reusable-opengrep-sast.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/opengrep-sast-standard.md",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937724515"
+      ],
+      "remaining_evidence": "Bind an applicable FLOSS static-analysis result to the declared delivered source and retain disposition/timeliness evidence. CodeQL availability alone does not establish the FLOSS-tool criterion."
+    },
+    {
+      "criterion_id": "static_analysis_often",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.static_analysis_often",
+      "proposed_answer": "?",
+      "evidence_status": "source_appropriate_receiving_needed",
+      "rationale": "Current zizmor and CodeQL runs are observed. Zizmor is source-appropriate for workflow files; broader Python/OpenGrep definitions and canaries do not alone prove execution for each applicable major delivery or complete finding disposition.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/zizmor.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/reusable-opengrep-sast.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/docs/opengrep-sast-standard.md",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937725232",
+        "https://github.com/edithatogo/repository-standards/actions/runs/48937724515"
+      ],
+      "remaining_evidence": "Bind an applicable FLOSS static-analysis result to the declared delivered source and retain disposition/timeliness evidence. CodeQL availability alone does not establish the FLOSS-tool criterion."
+    },
+    {
+      "criterion_id": "dynamic_analysis",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis",
+      "proposed_answer": "?",
+      "evidence_status": "bounded_receiving_needed",
+      "rationale": "Two actual receipt-boundary Atheris campaigns were recovered: 94,997 and 93,640 executions in 91 seconds each, with ten oracle controls and 35 deterministic seeds. Exact provider archives and seven packaged source identities were independently checked. This establishes selected Python-logic execution, not whole-delivery/native-memory-safety coverage, the separate deliberate-hang calibration or universal remediation timing. The original required-builder observation mismatch is preserved and repaired in this package; a new source change still needs its own hosted observation.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/receipt-boundary-fuzz.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/fuzz/receipt_boundary.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/conductor/receipt-fuzz-qualification-20261129.md"
+      ],
+      "remaining_evidence": "Receive the changed helper on the actual current source and retain executed-image/mutable-wrapper limits. Establish the applicable complete delivery scope, deliberate-hang calibration and any relevant remediation timeline before broader attestation.",
+      "additional_evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json"
+    },
+    {
+      "criterion_id": "dynamic_analysis_unsafe",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis_unsafe",
+      "proposed_answer": "?",
+      "evidence_status": "bounded_receiving_needed",
+      "rationale": "Two actual receipt-boundary Atheris campaigns were recovered: 94,997 and 93,640 executions in 91 seconds each, with ten oracle controls and 35 deterministic seeds. Exact provider archives and seven packaged source identities were independently checked. This establishes selected Python-logic execution, not whole-delivery/native-memory-safety coverage, the separate deliberate-hang calibration or universal remediation timing. The original required-builder observation mismatch is preserved and repaired in this package; a new source change still needs its own hosted observation.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/receipt-boundary-fuzz.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/fuzz/receipt_boundary.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/conductor/receipt-fuzz-qualification-20261129.md"
+      ],
+      "remaining_evidence": "Receive the changed helper on the actual current source and retain executed-image/mutable-wrapper limits. Establish the applicable complete delivery scope, deliberate-hang calibration and any relevant remediation timeline before broader attestation.",
+      "additional_evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json"
+    },
+    {
+      "criterion_id": "dynamic_analysis_enable_assertions",
+      "strength": "SUGGESTED",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis_enable_assertions",
+      "proposed_answer": "Met",
+      "evidence_status": "actual_provider_evidence_received",
+      "rationale": "Two received native fuzz/corpus jobs executed ten assertion and adversarial oracle controls; the current source retains optimization-independent checks.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/receipt-boundary-fuzz.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/fuzz/receipt_boundary.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/conductor/receipt-fuzz-qualification-20261129.md",
+        "badge-follow-up-findings.json"
+      ],
+      "remaining_evidence": "None"
+    },
+    {
+      "criterion_id": "dynamic_analysis_fixed",
+      "strength": "MUST",
+      "official_criterion_url": "https://www.bestpractices.dev/en/criteria/0?details=true&rationale=true#0.dynamic_analysis_fixed",
+      "proposed_answer": "?",
+      "evidence_status": "bounded_receiving_needed",
+      "rationale": "Two actual receipt-boundary Atheris campaigns were recovered: 94,997 and 93,640 executions in 91 seconds each, with ten oracle controls and 35 deterministic seeds. Exact provider archives and seven packaged source identities were independently checked. This establishes selected Python-logic execution, not whole-delivery/native-memory-safety coverage, the separate deliberate-hang calibration or universal remediation timing. The original required-builder observation mismatch is preserved and repaired in this package; a new source change still needs its own hosted observation.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/.github/workflows/receipt-boundary-fuzz.yml",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/tests/fuzz/receipt_boundary.py",
+        "https://github.com/edithatogo/repository-standards/blob/5acf0b5363d5b2fab33b17ceb45272da1804f339/conductor/receipt-fuzz-qualification-20261129.md"
+      ],
+      "remaining_evidence": "Receive the changed helper on the actual current source and retain executed-image/mutable-wrapper limits. Establish the applicable complete delivery scope, deliberate-hang calibration and any relevant remediation timeline before broader attestation.",
+      "additional_evidence_path": "conductor/tracks/frontier_07_observability_certification_20261113/evidence/badge-follow-up-findings.json"
+    }
+  ],
+  "source_file_identities": [
+    {
+      "path": ".github/workflows/opengrep-explicit-targets-canary.yml",
+      "bytes": 10742,
+      "sha256": "9a07d4d69e7b24fdd29396c69a3a8a72c556d80a4ec6fbcd3a14b726926339e8"
+    },
+    {
+      "path": ".github/workflows/policy-gate.yml",
+      "bytes": 2322,
+      "sha256": "e47f85b520b663ce5642b1730cfbebee83b0fb25b9b2c3c4b96b820ad78797e9"
+    },
+    {
+      "path": ".github/workflows/privacy-secrets.yml",
+      "bytes": 1457,
+      "sha256": "422752fac206174e83df37e54bc18d8c272d76675b058e768995f88678b838de"
+    },
+    {
+      "path": ".github/workflows/python-quality.yml",
+      "bytes": 7056,
+      "sha256": "9128bae5c1d366608e57dc4d4e1ddaf5ce62b4f65b67b4503fd3c1b7dc0670be"
+    },
+    {
+      "path": ".github/workflows/receipt-boundary-fuzz.yml",
+      "bytes": 5125,
+      "sha256": "7ddc47bfd579cd9028884cb07d46bfb480595f351f7c78e09af0d370e038b130"
+    },
+    {
+      "path": ".github/workflows/reusable-opengrep-sast.yml",
+      "bytes": 13555,
+      "sha256": "a1dc0dea616f0af403c17f7f8255ee4482cf0caf008806ee4d0db02279c3233c"
+    },
+    {
+      "path": ".github/workflows/zizmor.yml",
+      "bytes": 877,
+      "sha256": "68395ef420febfd0c1737f596ee1bb915fa790e7037b4b209db35cf2d15845f7"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 4433,
+      "sha256": "664fec12378d97c3cf70e2eba22ffd5ec7b5f59e48b00294448872b0612e0df5"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 832,
+      "sha256": "c22c5da8a2868f2fc45a50adaf07017d4059687728673baf7fc98a7fedabb000"
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 608,
+      "sha256": "02ac30d7b36a494d389290621267cfaf17a0a4883bc3b3c920066cba79a3c23d"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "bytes": 3110,
+      "sha256": "bde40fd9c698f79c44f98061444af104e7b09ebf23238f3e31f025bb5beb4459"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "README.md",
+      "bytes": 18455,
+      "sha256": "7bb9bf156df5d2eeb8e965bb727d8235aaffb483033ada22cf87a1e83010c159"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2807,
+      "sha256": "3d139de4e580a018fb86c293ac094249cb1a2bef69bac1783fd7b74d5a3c6585"
+    },
+    {
+      "path": "SUPPORT.md",
+      "bytes": 2596,
+      "sha256": "01cc62f7a00edf17f01e58fab73ffb8c4d300a230063c310a1a634f70ad555f4"
+    },
+    {
+      "path": "conductor/receipt-fuzz-qualification-20261129.md",
+      "bytes": 7128,
+      "sha256": "5dc55f424c93c2ae09caf167f1dd76a802666c38d56db4a43d05030519895e9f"
+    },
+    {
+      "path": "conductor/tracks.md",
+      "bytes": 16280,
+      "sha256": "96606549ad9e9955b0eaee86af2e793bd8c3368b12ae872856a730d331e0879b"
+    },
+    {
+      "path": "docs/continuous-conformance-standard.md",
+      "bytes": 4079,
+      "sha256": "93dd0a11adf5782d71297528a932ccd9bfaf12ca9a6df47892ecf9cdf5756521"
+    },
+    {
+      "path": "docs/merge-conflict-workflow.md",
+      "bytes": 38441,
+      "sha256": "298ad649c5db29e5c7a44cb16d9f55360b743be47869d319a35a0bc5300e1062"
+    },
+    {
+      "path": "docs/opengrep-sast-standard.md",
+      "bytes": 14708,
+      "sha256": "f6c9c62bdaed61a8ff4bc0d54dc3537f6327afab75450e3a0f39036333233fbc"
+    },
+    {
+      "path": "docs/privacy-secrets-standard.md",
+      "bytes": 10978,
+      "sha256": "93768d2f27c76779d27c62bb067f2e28a1b3db3c66056ef403ba729573133d20"
+    },
+    {
+      "path": "managed-files/manifest.json",
+      "bytes": 4557,
+      "sha256": "6bedb98b16527618b370fc383edc25273f4d4fd1489aa2e418e9d58ec0c5bc16"
+    },
+    {
+      "path": "privacy/local-hooks.md",
+      "bytes": 3134,
+      "sha256": "e383acf07730b6f7892ea7b67343ce66523b8b1aa6d427d89565661ebe256ebb"
+    },
+    {
+      "path": "schemas/verification-receipt.schema.json",
+      "bytes": 2410,
+      "sha256": "ec2b6902a68328527b1d65e008a98874ca4103015a7535fda989a173b60d6c2e"
+    },
+    {
+      "path": "scripts/estate_audit_credential.py",
+      "bytes": 13536,
+      "sha256": "4c07dd4c157d6554a15e64e2f47c28103ad6618d895ceda14f3271a23acb2b7b"
+    },
+    {
+      "path": "scripts/inventory_private_store.py",
+      "bytes": 17645,
+      "sha256": "94dc9a4854b39cc437ea8245a625dbd2e12f0b3e18399b72b65dd1d5a7829ef6"
+    },
+    {
+      "path": "scripts/merge_conflict_tree.py",
+      "bytes": 18624,
+      "sha256": "b3c10dc448028ab5a04e3b8c6885aa66c36319e40db633626f7b5bc748da967b"
+    },
+    {
+      "path": "scripts/merge_conflict_verify.py",
+      "bytes": 13398,
+      "sha256": "4616047ef95e19f12732525fad53e426ccd6a558544d05608b5aef70dabdc10e"
+    },
+    {
+      "path": "security/offline-ai/provision/Base.Dockerfile",
+      "bytes": 2201,
+      "sha256": "624242b1cf36bd68d79534bc1d689f4de2dd32020ef52feed9313ce19ce6cf4f"
+    },
+    {
+      "path": "tests/fuzz/receipt_boundary.py",
+      "bytes": 10850,
+      "sha256": "d3d08978d0cb51deec5a01a4cd786e8b5424205c44dedd5744885b1f6f623bb3"
+    }
+  ],
+  "omitted_nonexistent_optional_evidence_paths": [
+    "docs/slsa-provenance-standard.md"
+  ],
+  "current_scorecard": {
+    "received_provider_artifact": {
+      "run_id": 48937725269,
+      "artifact_id": 16601360522,
+      "bytes": 17020,
+      "sha256": "75149dbf89c0ee22ced9235177034482ad713f761ef1dde51cdcb74b5e05a5ad",
+      "source_revision": "5acf0b5363d5b2fab33b17ceb45272da1804f339",
+      "raw_results": 6,
+      "raw_categories": {
+        "PinnedDependenciesID": 4,
+        "CodeReviewID": 1,
+        "CIIBestPracticesID": 1
+      },
+      "raw_code_review_sample": "0/23",
+      "crc_verified": true
+    },
+    "later_integrator_live_observation": {
+      "independently_retrieved_by_this_reviewer": false,
+      "reported_by": "root",
+      "code_review_alert": 7,
+      "later_sample": "0/24",
+      "state": "dismissed",
+      "reason": "Accepted existing solo-maintainer limitation under issue54 and AGENTS.md; independent human approval remains absent. Existing policy-gate and CodeQL checks remain enforced.",
+      "detector_score_changed_by_disposition": false,
+      "vulnerability_fixed_claim": false,
+      "best_practices_alert": 9,
+      "best_practices_state": "open",
+      "initial_ui_timeouts": "No submission; final documented controls succeeded and readback confirmed."
+    }
+  },
+  "resolved_historical_blockers": [
+    "GitHub now detects Apache-2.0 and root LICENSE exists.",
+    "Project-specific CITATION.cff and CHANGELOG.md exist.",
+    "A null GitHub homepage field is not a missing public project website; the official criteria permit the repository URL."
+  ],
+  "remaining_scoped_preconditions": [
+    "Local registry canonical_status and release_maturity remain review_required. No release or estate maturity is asserted by this application.",
+    "Primary-maintainer knowledge is attested and public response denominators are received. Criterion-specific unknowns remain, including the complete public vulnerability-response timeline, release-summary coverage and scoped analysis/cryptography evidence.",
+    "A truthful in-progress Best Practices record may be enrolled with unknown answers retained. A passing badge requires the remaining applicable criteria; enrolment is not a passing claim."
+  ],
+  "scope_limits": [
+    "No unrelated repository or issue remediation was attempted.",
+    "No new scanner, full test suite, fuzzer or model was launched for this badge preparation.",
+    "No private vulnerability content or credential values were accessed or requested.",
+    "Source definitions, successful workflow metadata and actual complete receipts retain distinct evidential roles.",
+    "No mandatory human approval, second-maintainer rule, score suppression or numeric-score release gate is proposed.",
+    "Unsupported Scorecard API/tag/workflow routes are retained as failures, not absence evidence."
+  ],
+  "original_draft": {
+    "source_revision": "5acf0b5363d5b2fab33b17ceb45272da1804f339",
+    "bytes": 76146,
+    "sha256": "34c74f07bb7786416bd6eeaa25793fffbe5e0975413703722fc208d98c743761"
+  },
+  "source_specific_follow_up": {
+    "owner_private_report_count": 0,
+    "private_report_interval": [
+      "2026-06-12",
+      "2026-12-12"
+    ],
+    "advisories_observed": {
+      "triage": 0,
+      "draft": 0,
+      "published": 0,
+      "closed": 0
+    },
+    "public_request_classification": "Independently reviewed: 73 issues, one excluded dashboard, 72 maintainer-owned submissions, 50 first comments received; distinct-topic sensitivity retained.",
+    "fuzz_builder_binding": "Canonical Dockerfile binding and parser-subset repairs independently qualified; current-source hosted receiving remains required.",
+    "public_vulnerability_timeline": "Received 73 issue bodies, 325 full comments in 51 threads, 56 keyword-selected PRs and five complete August timelines. Response, 60-day and critical criteria remain unknown for the recorded applicability and coverage boundaries."
+  },
+  "external_application": {
+    "project_id": 18037,
+    "url": "https://www.bestpractices.dev/en/projects/18037",
+    "edit_url": "https://www.bestpractices.dev/en/projects/18037/passing/edit",
+    "enrollment_observed": true,
+    "reviewed_answers_saved": false,
+    "passing_badge_claimed": false
+  }
+}

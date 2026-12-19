@@ -1,0 +1,20 @@
+{
+  "tests": [
+    {
+      "file": "upstream-validation/test/resource-limits.test.ts",
+      "sha256": "e99d85accaa63bae950c21789247d1389ac76eb8943507db5790c20234f411f5",
+      "modifications": []
+    },
+    {
+      "file": "upstream-validation/test/symlink-linkpath-escape.test.ts",
+      "sha256": "cbca2cb95d2ae33bdb47aa50e2efcf56398a8dd20cb2258e08f9d0f0c803cd01",
+      "modifications": []
+    },
+    {
+      "file": "upstream-validation/test/parse-differential.test.ts",
+      "sha256": "3377edd82681bb9be9cf7188ae8ef96ed147d774bc84322ecbca32bb4538c8af",
+      "modifications": []
+    }
+  ],
+  "source_mapping": "src symlink points to compiled corrected tar7 ESM distribution; test sources are byte-identical upstream files"
+}

@@ -15,7 +15,13 @@ The optional `fair_software.assessment_status` field separates reporting from as
 - `validated`: actual hosted receipt and independently reviewed evidence have been reconciled, without owner acceptance.
 - `accepted`: the designated owner has explicitly approved the evidence and existing security/scientific gates remain satisfied.
 
-A score, green advisory workflow, registry badge or DOI cannot itself advance a status. All 18 already-merged pilots remain `provisional`. The absence of this field in older entries does not imply acceptance.
+A score, green advisory workflow, registry badge or DOI cannot itself advance a status.
+The initial pilot cohort and its provisional assessments are recorded in
+[#167](https://github.com/edithatogo/repository-standards/issues/167) and the received
+central [#169](https://github.com/edithatogo/repository-standards/pull/169) increment.
+Preserve each recorded assessment until its independent evidence and acceptance
+requirements are satisfied. The absence of this field in older entries does not
+imply acceptance.
 
 ## Minimum evidence when opted in
 
@@ -31,7 +37,10 @@ Use [Ponytail's reuse-first ladder](https://github.com/DietrichGebert/ponytail):
 
 ## Rollout disposition
 
-The first 18 candidates have **draft PRs, not accepted FAIR status**. Further candidates from the scientific-native capability map include `innovate` and `mars`; assess for duplicate checks and release boundaries before opting in. Additional candidates include `NationalWeightedActivityUnitWrapper.jl`, `Syspop`, `populationsim`, `lifetimes`, and research simulation projects. Ownership, support status and live readiness require validation.
+Use [#167](https://github.com/edithatogo/repository-standards/issues/167) for dated
+per-consumer heads, PR dispositions, receiving receipts and remaining holds.
+Central policy receipt does not complete consumer FAIR assessment or owner acceptance.
+Further candidates from the scientific-native capability map include `innovate` and `mars`; assess for duplicate checks and release boundaries before opting in. Additional candidates include `NationalWeightedActivityUnitWrapper.jl`, `Syspop`, `populationsim`, `lifetimes`, and research simulation projects. Ownership, support status and live readiness require validation.
 
 Track per-repo eligibility, whether opted in, exact head, hosted run, evidence document, ARDC results and gaps. Existing required checks are not to be weakened. Avoid adding a managed file or mandatory policy gate until pilot execution is validated.
 

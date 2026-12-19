@@ -225,6 +225,25 @@ class CandidateBoundaryTests(unittest.TestCase):
                              'content_sha256': hashlib.sha256(content.encode()).hexdigest()}
                 self.assertEqual(validate_candidate(candidate, **self.source)['disposition'], 'hold')
 
+    def test_variable_width_markers_are_rejected_in_text_inputs_and_proposals(self):
+        source = {**self.source, 'path': 'src/notes.txt', 'allowed_paths': ['src/notes.txt'],
+                  'ancestor': b'old\n', 'head': b'head\n', 'base': b'base\n'}
+        for width in (7, 8, 10):
+            for marker in '<=>|':
+                with self.subTest(width=width, marker=marker):
+                    content = marker * width + ' branch\n'
+                    candidate = {**self.candidate, 'path': source['path'], 'content': content,
+                                 'input_sha256': {name: hashlib.sha256(source[name]).hexdigest()
+                                                  for name in ('ancestor', 'head', 'base')},
+                                 'content_sha256': hashlib.sha256(content.encode()).hexdigest()}
+                    result = validate_candidate(candidate, **source)
+                    self.assertEqual((result['disposition'], result['reason']),
+                                     ('hold', 'conflict_markers'))
+                    marked = {**source, **{name: content.encode() for name in ('ancestor', 'head', 'base')}}
+                    result = propose_repair(**marked)
+                    self.assertEqual((result['disposition'], result['reason']),
+                                     ('hold', 'conflict_markers'))
+
     def test_model_cannot_resolve_held_delete_modify_or_protected_input(self):
         for changes in ({'ancestor': b'old', 'head': None, 'base': b'changed'},
                         {'path': 'tests/test_merge.py', 'allowed_paths': ['tests/test_merge.py']},

@@ -1,0 +1,141 @@
+{
+  "schema": "neurosymbolic-native-experiment.v1",
+  "scope": "synthetic_default_Ann_presence_and_source_receipts",
+  "repository": "JordyZomer/lemmalog",
+  "revision": "9cc2cf1bc050ddd67cc1c6b644953377b0b9ef9d",
+  "version": "0.2.0",
+  "default_features": false,
+  "optional_features": [],
+  "transitive_compiled_crates": [],
+  "source_checkout_modified": false,
+  "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5",
+  "rust_toolchain": "1.100.1",
+  "target": "x86_64-unknown-linux-gnu",
+  "actual_working_directory": "/workspace/scratch/c57f80323139/implementation/lemmalog-conformance/portable",
+  "actual_argv": [
+    "/workspace/scratch/c57f80323139/implementation/rust-tools-evidence/rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo",
+    "--config",
+    "build.rustc=\"/workspace/scratch/c57f80323139/implementation/rust-tools-evidence/rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc\"",
+    "test",
+    "--locked",
+    "--offline",
+    "--target-dir",
+    "../probe/target",
+    "--",
+    "--test-threads=1"
+  ],
+  "portable_reproduction": [
+    "cargo",
+    "test",
+    "--locked",
+    "--",
+    "--test-threads=1"
+  ],
+  "offline_reproduction_after_source_cached": [
+    "cargo",
+    "test",
+    "--locked",
+    "--offline",
+    "--",
+    "--test-threads=1"
+  ],
+  "target_dir_note": "The observed run reused an isolated existing target directory to conserve workspace disk. The same-directory manifest has no dependency on that directory.",
+  "build_succeeded": true,
+  "native_execution": true,
+  "exit_code": 101,
+  "test_count": 12,
+  "passed": 8,
+  "failed": 4,
+  "ignored": 0,
+  "expected_failure_markers": false,
+  "upstream_engine_patched": false,
+  "cases": [
+    {
+      "case": "boolean_retraction_preserves_second_support_and_removes_last",
+      "result": "passed"
+    },
+    {
+      "case": "clock_advance_with_documented_invalidation_expires_a_view",
+      "result": "passed"
+    },
+    {
+      "case": "conflicting_sources_preserve_both_claim_and_refutation",
+      "result": "passed"
+    },
+    {
+      "case": "explicit_full_invalidation_refreshes_new_source_annotations",
+      "result": "passed"
+    },
+    {
+      "case": "explicit_retract_then_replacement_updates_source_revision",
+      "result": "failed"
+    },
+    {
+      "case": "full_invalidation_removes_stale_sources_after_retraction_and_revision",
+      "result": "passed"
+    },
+    {
+      "case": "growing_negated_premise_invalidates_then_retraction_restores",
+      "result": "passed"
+    },
+    {
+      "case": "late_independent_support_must_propagate_to_descendant_receipt",
+      "result": "failed"
+    },
+    {
+      "case": "missing_evidence_is_distinct_from_explicit_refutation",
+      "result": "passed"
+    },
+    {
+      "case": "new_annotation_source_on_existing_fact_must_reach_claim_receipt",
+      "result": "failed"
+    },
+    {
+      "case": "recursive_cycle_terminates_without_self_support_after_retraction",
+      "result": "passed"
+    },
+    {
+      "case": "remaining_support_receipt_must_exclude_retracted_source",
+      "result": "failed"
+    }
+  ],
+  "source_format_check": {
+    "argv": [
+      "/workspace/scratch/c57f80323139/implementation/rust-tools-evidence/rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustfmt",
+      "--check",
+      "conformance.rs"
+    ],
+    "exit_code": 0
+  },
+  "sha256": {
+    "Cargo.toml": "e9d7618f25887ad40cc311112530da3a2b5a7b529db869a5188d10e046b0fce0",
+    "Cargo.lock": "c1589184902391cec5176ceacdc9bb90999e7269402f55e0bb07f3eb72da1b51",
+    "conformance.rs": "7dbc599ffa9f53a92dd6cd9cd8ae7f7d5d7c037f5e19b932facbbe370d4fd5bb",
+    "README.md": "91ad15ff24f2f9502a40ab8535c58996db4c49475d18caf3878f6e2ec2295861",
+    "conformance-output.txt": "c8d0d7cd2fac4a7b64d2d4829d419ed9f7038634aa2844e79867067c1fe507e8",
+    "compiler.txt": "fe42589528a60ccc76afa988855ba06100ffea2da4b0ca92661d100f42268b1d",
+    "dependency-tree.txt": "2b92281f6f0bc64759a1210d5001da654b7c3da2cf501e0424fbfecd4673813b",
+    "toolchain-source.json": "c4535a71fdf56b9417c3be6bb1a3b2e7bdca95baa5ffd52925d79caf72e7680c",
+    "initial-10-case-output.txt": "62c22952af93e0b8e15f59d7a92813b1f5586d6b486188a1d9c77664e35bc020",
+    "initial-12-case-output.txt": "0d192d416b67e848858ab9dbc960188944dec521cb1890b2c7ec735ae982cb05"
+  },
+  "adoption_decision": "reject_default_incremental_provenance_as_authority",
+  "mitigation_status": "full_invalidation_passed_selected_fixtures_only_not_admitted",
+  "mitigation_operation": "Engine::invalidate_derived followed by Engine::run",
+  "mitigation_cases": [
+    "new_annotation_source_on_existing_fact",
+    "late_independent_support",
+    "source_withdrawal",
+    "source_revision_replacement"
+  ],
+  "neural_model_executed": false,
+  "private_data_used": false,
+  "clinical_qualification": false,
+  "performance_qualification": false,
+  "source_truth_verified": false,
+  "confidence_calibration_qualified": false,
+  "bitemporal_known_at_contract_qualified": false,
+  "complete_proof_trail_qualified": false,
+  "consumer_dependencies_modified": [],
+  "upstream_mutations": []
+}

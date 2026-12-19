@@ -30,7 +30,7 @@ TRUSTED_CONFIG = Path(__file__).resolve().parents[1] / "privacy" / "gitleaks.tom
 TRUSTED_REVIEWED_FINDINGS = (
     Path(__file__).resolve().parents[1] / "privacy" / "reviewed-findings.json"
 )
-MAX_REVIEW_REGISTRY_BYTES = 128 * 1024
+MAX_REVIEW_REGISTRY_BYTES = 224 * 1024
 PRIVATE_MATCH_PROCESSING = os.name == "posix"
 OFFLINE_CONSUMER_MOUNT = Path("/work")
 FindingIdentity = tuple[str, str, str, int, str]

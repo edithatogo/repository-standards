@@ -1,0 +1,96 @@
+{
+  "base_commit": "ea335c0cead1a710bd6696f468538c7509ad277c",
+  "consumer_policy_commit": "d71c7e8614a6e570b4970600a8a65307958d4d9b",
+  "consumer_policy_receipt": "dapane-offline-reviewed-findings-receipt.json",
+  "files": {
+    ".github/workflows/offline-image-qualification.yml": "4ec24287cbf25c1242fa0857886548f5e71d6edd99af1b5c7f1a1974de4c95f6",
+    ".github/workflows/reusable-ai-sec-dapane.yml": "437bf5bda614f30a69c3e730126b66d375109efe0c3fcb4bfe24d060df8d5215",
+    "security/offline-ai/provision/DAPANE_HOSTED.md": "647384b6a076e9e8b02fb6f477e361cfd6d70f485c27e6b4cb17c700d09637e1",
+    "tests/test_dapane_hosted_workflow.py": "3421086fc8f549709b1307b358cfebceeca560e1967f912e6cce837eb271c483",
+    "tests/test_offline_vendor_preparation.py": "b2280521c7a4da438dbf346924681e94869258a379064924109e72ebaedfe2fc"
+  },
+  "hosted_plan": [
+    "Publish central source package and immutable policy-selection descendant.",
+    "Receive fresh dapane-image-controls job and artifact, with all8controls and live byte-bound Wolfi review passed.",
+    "Pin Dapane PR140 and141 callers to new immutable reusable-ai-sec-dapane.yml; retain jobIDs and model flag.",
+    "Receive fresh hosted consumer receipt on each actualPRhead and eventualmain."
+  ],
+  "image_producer_commit": "bd1f5ef0168cb303d0ebaa2f1aeedad05a94bf0d",
+  "kind": "dapane-hosted-scanner-source-verification",
+  "local_checks": {
+    "actionlint": {
+      "command": "actionlint -shellcheck= .github/workflows/reusable-ai-sec-dapane.yml .github/workflows/offline-image-qualification.yml",
+      "status": "passed",
+      "version": "1.7.12"
+    },
+    "bash_syntax": "passed in behavioral tests",
+    "behavioral_tests": {
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_dapane_hosted_workflow.py -v",
+      "failed": 0,
+      "passed": 11,
+      "ran": 11,
+      "skipped": 0
+    },
+    "full_policy_suite": {
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+      "errors": 1,
+      "failures": 2,
+      "log": "standards-mchs-migration-policy-tests-final.log",
+      "log_sha256": "26b94ffeed3d52b32514d8c98f078f0e9fbd73214df43bd23dbe069e4971bed9",
+      "passed": 2235,
+      "ran": 2290,
+      "remaining_cases": [
+        "test_normal_local_round_trip_and_cleanup (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_normal_local_round_trip_and_cleanup)",
+        "test_bind_failure_preserves_original_error (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_bind_failure_preserves_original_error)",
+        "test_permission_failure_cleans_up_owned_socket (test_offline_dlp_socket_contract.OfflineDLPSocketContractTests.test_permission_failure_cleans_up_owned_socket)"
+      ],
+      "scope_note": "All remaining failures occur at AF_UNIX socket creation with EPERM in unchanged existing tests. Fresh hosted policy and image execution remains required.",
+      "seconds": 81.323,
+      "skip_reasons": {
+        "'Actual pinned OpenGrep engine required; hosted canary supplies it'": 1,
+        "'Actual pinned OpenGrep required; existing canary supplies it'": 1,
+        "'Actual pinned typos required; health canary supplies it'": 1,
+        "'Presidio runtime unavailable'": 7,
+        "'Verified Gitleaks binary not available; set GITLEAKS_BINARY'": 15,
+        "'Verified Gitleaks binary unavailable'": 1,
+        "'install the isolated Presidio tooling requirements'": 26
+      },
+      "skipped": 52,
+      "status": "failed_environment"
+    },
+    "git_diff_check": "passed",
+    "runtime": "CPython3.15.2",
+    "unix_socket_probe": {
+      "effect": "Three existing DLP socket cases cannot reach their bind/chmod/round-trip assertions; tests remain unchanged and unskipped.",
+      "errno": 1,
+      "exception": "PermissionError",
+      "status": "unavailable"
+    },
+    "vendor_preparation_tests": {
+      "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -p test_offline_vendor_preparation.py -v",
+      "failed": 0,
+      "passed": 18,
+      "ran": 18,
+      "skipped": 0
+    }
+  },
+  "qualification": {
+    "fresh_consumer": false,
+    "fresh_image": false,
+    "fresh_vulnerability_review": false,
+    "retirement": false,
+    "runner_registration": false
+  },
+  "real_host_gitleaks_receipt": "dapane-offline-policy-gitleaks-verification.json",
+  "received_evidence": {
+    "archive_sha256": "1266a9b4c4287674c95693ee8b137349dc6e46caa0d6923fa168164df960df8b",
+    "artifact_id": 16580775905,
+    "ignored_matches": 0,
+    "image_controls_passed": 8,
+    "job_id": 150371498805,
+    "run_id": 48895117787,
+    "vulnerability_matches": 3,
+    "vulnerability_receipt_status": "review_pending"
+  },
+  "schema_version": 1
+}
