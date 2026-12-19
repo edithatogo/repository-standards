@@ -1,0 +1,323 @@
+{
+  "scope": "public_metadata_only",
+  "observed_at_utc": "2026-12-19T06:38:25Z",
+  "source": "c1d4fdbcafb611297b5e69aaf16101c7220b3d83",
+  "job": "https://github.com/edithatogo/repository-standards/actions/runs/50455391099/job/155682687325",
+  "attempt": 1,
+  "probe": "5359cae351b334ea95494522fef06b5838bf2919",
+  "platform": "CPython 3.15.3, GitHub ubuntu-24.04, x86_64",
+  "roots": [
+    "torch",
+    "transformers",
+    "safetensors",
+    "tokenizers"
+  ],
+  "wheel_bytes_listed": 265916160,
+  "snapshot_sha256": "6b3791beb93634a14c3d275ff23d6780f52df0608bed0a9982ab06eeb8d2f3f5",
+  "distributions": {
+    "annotated-doc": {
+      "version": "0.0.6",
+      "bytes": 5293,
+      "wheel_sha256": "361ca0950cc7082f53fa69e9328409f40a62c61e57e0a47e1825a08078a58a53",
+      "metadata_sha256": "bc2ae0bab6e707bb7dd723e78e1f5db6bec1b81e7e7f0c5d8aa77e8cf51079d4",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "annotated-types": {
+      "version": "0.8.0",
+      "bytes": 13427,
+      "wheel_sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "metadata_sha256": "614985b278f601b8ef863f82783b991cc3ada4b89f592eb71c7c48c5f2ef2298",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "anyio": {
+      "version": "4.16.0",
+      "bytes": 134521,
+      "wheel_sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+      "metadata_sha256": "b184ac9cd097e2bb7f90d42799346cc91c276095d000d95d7f7ddd407d0c887e",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "click": {
+      "version": "8.5.1",
+      "bytes": 126163,
+      "wheel_sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+      "metadata_sha256": "63d23e734a4c63191d956c85a399291729141377c9af847dcd2b4b450e0b81cc",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "filelock": {
+      "version": "4.3.3",
+      "bytes": 245561,
+      "wheel_sha256": "a03c1dac54ffe24bd0e8478b37aa19d8f89186a9ccc90e2acac88ad809deb3b3",
+      "metadata_sha256": "c71fbda13d5b811a01fdd58e3dedf82c73dc19df2197a88305ca95a4ca65f4b9",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "fsspec": {
+      "version": "2026.9.0",
+      "bytes": 221738,
+      "wheel_sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+      "metadata_sha256": "68f5a262767510638e9b1933b1493f2baadc9616fe1e696f62aedd59c8c0a37c",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "h11": {
+      "version": "0.16.0",
+      "bytes": 37515,
+      "wheel_sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "metadata_sha256": "28f326098ac09fcba79b8f180f96087c841fe2456215cb7b872a9c7d5cd19d64",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "hf-xet": {
+      "version": "1.8.0",
+      "bytes": 4292483,
+      "wheel_sha256": "29dab7c904cd1914a0439c6e1306c12c7497c8bd32290fbe563ebf51ca4b6d6d",
+      "metadata_sha256": "04d03dbf3d08734ec5a7cc8cfd7d93c05dda453a9ed0b20d83683ecdd64942e7",
+      "license_hint": "Apache-2.0",
+      "license_file_headers": 1
+    },
+    "httpcore2": {
+      "version": "2.16.0",
+      "bytes": 85070,
+      "wheel_sha256": "5c4358319f2602d984ad93182c9fee5160f22e9da7babdda870a5e7c4e2dc34f",
+      "metadata_sha256": "c073bd68b2bd543fbc2bab3763b42ed1e70666536d32c1bf39ef2764fd50b0a4",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "httpx2": {
+      "version": "2.16.0",
+      "bytes": 97880,
+      "wheel_sha256": "fd2c5d7909e8d86fe92d53020c310ca0e4e431b838c207c5754b9bbf0308d49a",
+      "metadata_sha256": "192f20046200ff50911a7278c21dfbee1e1a4c6fa7943227afe9231d28defc3f",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "huggingface-hub": {
+      "version": "2.4.0",
+      "bytes": 857021,
+      "wheel_sha256": "42ecfd93ede47bdd333daebbf66a32d7bfe2e18752754fe4d2d4f98a0179d801",
+      "metadata_sha256": "b575d5eabe0b381489db2c163bb382f4ef44588ffbf468a4052719bf161b4211",
+      "license_hint": "Apache-2.0",
+      "license_file_headers": 1
+    },
+    "idna": {
+      "version": "3.20",
+      "bytes": 69583,
+      "wheel_sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+      "metadata_sha256": "dbd8c14c1e4ca1e0c9824a6dbc7cbbf78884f38eb52d91148cd3025f671e4b85",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "jinja2": {
+      "version": "3.1.6",
+      "bytes": 134899,
+      "wheel_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "metadata_sha256": "68c5548fb67c4132a13898d9b31ec50c6bea2abdd915d921f214355c3a6499c8",
+      "license_hint": "BSD License",
+      "license_file_headers": 1
+    },
+    "markdown-it-py": {
+      "version": "4.3.0",
+      "bytes": 96951,
+      "wheel_sha256": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa",
+      "metadata_sha256": "d681c81bdf30501ff38f4ada3902d04c447c0949058eea47011308e301e9ef3e",
+      "license_hint": "MIT License",
+      "license_file_headers": 2
+    },
+    "markupsafe": {
+      "version": "3.0.4",
+      "bytes": 23111,
+      "wheel_sha256": "925f929d6b59a8b3f8b8c6ac363cd0af7eecc81efb3071770b3c6717c450a369",
+      "metadata_sha256": "66767d76388ece15d49d50dafb655891ef5d868715e7128e7f7d737a70b353c4",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "mdurl": {
+      "version": "0.1.2",
+      "bytes": 9979,
+      "wheel_sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+      "metadata_sha256": "b53b29d48f499367053fda3c81e7ce27d2558380ebbf83e66023b02eb7ddd25d",
+      "license_hint": "MIT License",
+      "license_file_headers": 0
+    },
+    "mpmath": {
+      "version": "1.3.0",
+      "bytes": 536198,
+      "wheel_sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+      "metadata_sha256": "44b66ea444b9c0d19ae94815d356bf047ae6b680c19268b5c265687cd6a81406",
+      "license_hint": "BSD",
+      "license_file_headers": 1
+    },
+    "networkx": {
+      "version": "3.7",
+      "bytes": 2142205,
+      "wheel_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+      "metadata_sha256": "ffcf42a343af6ffc54ff9cc4c09cf9638cd73b131370f395abd11b630186c90c",
+      "license_hint": "BSD-3-Clause",
+      "license_file_headers": 1
+    },
+    "numpy": {
+      "version": "2.5.4",
+      "bytes": 16718648,
+      "wheel_sha256": "56733449d2544178beaa4545cee357370440cf056c197f9c7bfb19dbfdd0e86d",
+      "metadata_sha256": "e2b909d6a37d76c2bc130f528d7fed0c517322bce16dc7846b6a6df30e200403",
+      "license_hint": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_file_headers": 17
+    },
+    "packaging": {
+      "version": "26.3",
+      "bytes": 129956,
+      "wheel_sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "metadata_sha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+      "license_hint": "Apache-2.0 OR BSD-2-Clause",
+      "license_file_headers": 3
+    },
+    "pydantic": {
+      "version": "2.14.3",
+      "bytes": 494071,
+      "wheel_sha256": "3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8",
+      "metadata_sha256": "c3eb8984172bedc8e056655e1419351f4497374a91b7b709dbc4a1340f50e1e9",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "pydantic-core": {
+      "version": "2.50.4",
+      "bytes": 2272957,
+      "wheel_sha256": "26cb012c4b8ca9f847bd0ac15978bd3d0f55b050bfbe6c47355edfc7e945029b",
+      "metadata_sha256": "bb1956097beb504f190f8ea20c859b5dfea567679a247ce252d7813dd73f361d",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "pygments": {
+      "version": "2.21.0",
+      "bytes": 1250147,
+      "wheel_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+      "metadata_sha256": "1dde075570136774c706bf0009183a793fe0ee262e4a5590cc6eff8453eedd43",
+      "license_hint": "BSD-2-Clause",
+      "license_file_headers": 2
+    },
+    "pyyaml": {
+      "version": "6.0.5",
+      "bytes": 834198,
+      "wheel_sha256": "0ad91b16a4731b59f48a9cf700b05bd47d4d32f12a86ea239c31e7154c435fc6",
+      "metadata_sha256": "a1784fe204710a47f24ede2e0416a0a809f65d254aa8ed3b21cd125cbab5164a",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "regex": {
+      "version": "2026.11.9",
+      "bytes": 809955,
+      "wheel_sha256": "e8e8fd96057e04660a655f2f7fbc9a9eff6ffe2970ff01c0145a0d425f2d1bf6",
+      "metadata_sha256": "9d4652369c84b7ccd4071445ccf421f2e1e31c4470d6736e6d5c9c49cba6d954",
+      "license_hint": "Apache-2.0 AND CNRI-Python",
+      "license_file_headers": 1
+    },
+    "rich": {
+      "version": "15.0.0",
+      "bytes": 310654,
+      "wheel_sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+      "metadata_sha256": "fad34fc603fac4481bf81f8dd629492fc302c0ec31909c86644751512afb2e3b",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "safetensors": {
+      "version": "0.8.0",
+      "bytes": 516040,
+      "wheel_sha256": "fd6f3f93c9a0a7cc2788ee63fb763353d4bd2e89b0751bc78fcf7dda00bea774",
+      "metadata_sha256": "645be7b8d55e91534f991d144dc9e279581ea8dbea1a8c5b0be14e529d01e345",
+      "license_hint": "Apache Software License",
+      "license_file_headers": 1
+    },
+    "setuptools": {
+      "version": "84.2.1",
+      "bytes": 876263,
+      "wheel_sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2",
+      "metadata_sha256": "24939b84ead30ff4581918c8d5a95aafd377f6a8afc61f30ea18358a8786bfa4",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "shellingham": {
+      "version": "1.5.4",
+      "bytes": 9755,
+      "wheel_sha256": "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686",
+      "metadata_sha256": "183d80220a37493262795739dd357cc5bb3f49bd390cc9198d5180e5451a07fa",
+      "license_hint": "ISC License",
+      "license_file_headers": 1
+    },
+    "sympy": {
+      "version": "1.14.0",
+      "bytes": 6299353,
+      "wheel_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+      "metadata_sha256": "b756c2fbfd5be05ac5bdb0ebca61f55618f30f633ed92d88a5687429313a7595",
+      "license_hint": "BSD",
+      "license_file_headers": 2
+    },
+    "tokenizers": {
+      "version": "0.23.3",
+      "bytes": 3396193,
+      "wheel_sha256": "376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87",
+      "metadata_sha256": "87032ea29ec14be956ce0f15d164a8f436d6f1adbe19b261d6c179d9184f5cba",
+      "license_hint": "Apache Software License",
+      "license_file_headers": 0
+    },
+    "torch": {
+      "version": "2.15.0+cpu",
+      "bytes": 209534469,
+      "wheel_sha256": "3552930ba3d358d3ff0b6fee19cb296e199767443c0c86be2a715471036d9233",
+      "metadata_sha256": "8bbf94c86c3be6cf586385861d476b78cb66d19b67fef49ece4f7d68ca428cc3",
+      "license_hint": null,
+      "license_file_headers": 61
+    },
+    "tqdm": {
+      "version": "4.70.1",
+      "bytes": 80199,
+      "wheel_sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+      "metadata_sha256": "a5da70b966afea3a759716041bad7187f2ece02c22348cf9e7c0a512bbf15f57",
+      "license_hint": "MPL-2.0 AND MIT",
+      "license_file_headers": 1
+    },
+    "transformers": {
+      "version": "5.22.2",
+      "bytes": 13053178,
+      "wheel_sha256": "829c2820aff91730b8ec45a4b8ff4be07f586a140b68a9073998b36fa35297dc",
+      "metadata_sha256": "6adeb6ebffd05a916183bfb054630b9e435b1e4c582ec4dcf17df3aaf236eead",
+      "license_hint": "Apache 2.0 License",
+      "license_file_headers": 1
+    },
+    "truststore": {
+      "version": "0.10.5",
+      "bytes": 19017,
+      "wheel_sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c",
+      "metadata_sha256": "1fd496f290853214e630d96f7163d2dd916f84ebe634b58aa827d6853e8f8610",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "typer": {
+      "version": "0.29.1",
+      "bytes": 121064,
+      "wheel_sha256": "00dbc549c13428bec1be55fe1f4d0fb8c6637a310e4f178ef14abe9534ee7b58",
+      "metadata_sha256": "7d93474ee948d819285bd24bdeb3da02c5d4d63b0f51bb40d2413fd600540ba7",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    },
+    "typing-extensions": {
+      "version": "4.16.0",
+      "bytes": 45571,
+      "wheel_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "metadata_sha256": "b05084ca1d50879865178d9fff9fabeab61bdfb1f361bfbde95421ffc8f9be46",
+      "license_hint": "PSF-2.0",
+      "license_file_headers": 1
+    },
+    "typing-inspection": {
+      "version": "0.4.5",
+      "bytes": 14874,
+      "wheel_sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "metadata_sha256": "7306933907768b0098784e56dfd678242f52383ff3e35c10a4c150539393d6ec",
+      "license_hint": "MIT",
+      "license_file_headers": 1
+    }
+  }
+}
