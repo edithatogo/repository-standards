@@ -66,8 +66,11 @@ class UpgradeTests(unittest.TestCase):
         self.rules = [dict(type="required_status_checks", parameters=self.parameters),
                       dict(type="pull_request", parameters={"required_review_thread_resolution": True})]
         self.routes["/rules/branches/main?per_page=100"] = self.rules
+        self.audit = dict(repository_id=11, number=7, draw_sha256="f"*64, ledger_sha256="b"*64,
+                          complete=True, eligible=20, sampled=2, completed=1, adverse=0, oldest_pending_at=900)
+        self.record["observed_at"] = 1000
         self.record["upgrade_reviews"]["11"].update(
-            required_checks=[self.protected["context"]], rules_sha256=mc.digest(sorted(self.rules, key=mc.canonical)))
+            owner_audit=self.audit, required_checks=[self.protected["context"]], rules_sha256=mc.digest(sorted(self.rules, key=mc.canonical)))
 
     def get(self, path):
         return self.routes[path.removeprefix("/repos/edithatogo/paper")]
@@ -112,6 +115,41 @@ class UpgradeTests(unittest.TestCase):
             self.deliver()
         self.assertEqual(self.merges, [])
 
+    def test_selection_threshold_is_exact_and_does_not_exempt_unselected_prs(self):
+        import maintenance_upgrade as upgrade
+
+        saved = delivery.Published(**self.repo.database.reservation()[0]["publication"])
+        boundary = 2**256 // 10
+        for value, selected in [(boundary-1, True), (boundary, False)]:
+            with patch.dict(self.audit, draw_sha256=f"{value:064x}"):
+                self.assertIs(upgrade.audit_proof(self.audit, saved, 1000, 1100)["sampled"], selected)
+
+    def test_unbound_or_missing_audit_and_unsafe_history_hold_even_with_green_jobs(self):
+        for change in [dict(repository_id=12), dict(number=8), dict(draw_sha256="not-a-digest"),
+                       dict(ledger_sha256=""), dict(adverse=1), dict(completed=4),
+                       dict(completed=True), dict(eligible=0), dict(oldest_pending_at=None),
+                       dict(oldest_pending_at=1001), dict(complete=False)]:
+            with self.subTest(change=change), patch.dict(self.audit, change), self.assertRaises(ValueError):
+                self.deliver()
+        with patch.dict(self.record["upgrade_reviews"]["11"], owner_audit=None), self.assertRaises(ValueError):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_audit_deadline_crossed_during_intent(self):
+        due = self.audit["oldest_pending_at"] + 7*86400
+        self.record["observed_at"] = due - 10
+        with patch.object(self, "now", return_value=due-1) as clock:
+            self.interrupt_intent(lambda: setattr(clock, "return_value", due))
+
+    def test_previous_audit_due_at_seven_days_blocks_before_intent(self):
+        due = self.audit["oldest_pending_at"] + 7*86400
+        self.record["observed_at"] = due
+        with patch.object(self, "now", return_value=due), self.assertRaisesRegex(ValueError, "owner_audit_overdue"):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
     def test_pr_run_must_have_tested_the_verified_base(self):
         listing, = [v for k, v in self.routes.items() if k.startswith("/actions/runs?")]
         run, = listing["workflow_runs"]
@@ -129,6 +167,7 @@ class UpgradeTests(unittest.TestCase):
             (self.listing, {"total_count": 101}),
             (self.listing, {"total_count": len(self.checks)+1,
                             "check_runs": self.checks + [dict(self.checks[0], id=123)]}),
+            (self.checks[1], {"app": {"id": 7}}), (self.jobs[1], {"check_run_url": self.checks[0]["url"]}),
             (self.checks[0], {"app": {"id": 7}}), (self.checks[0], {"head_sha": self.repo.revision}),
             (self.checks[0], {"conclusion": "skipped"}), (self.checks[0], {"id": 123}),
             (self.jobs[0], {"check_run_url": "https://api.github.com/repos/unrelated/project/check-runs/1"}),
