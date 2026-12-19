@@ -161,6 +161,30 @@ def replay(records):
                    independent_labels_verified=False, latency_ms=None, cost_usd_cents=None, **counts)
 
 
+# Public instrument controls, never a blind trial. The lab fault and probe
+# labels are evaluator-only; the two parser variants share one incident.
+# ID, family, synthetic repository, month, step, injected fault, probe
+FROZEN = (
+    ('c01', 'pin', 'river', '2026-01', 'Verify pinned Conductor and active context',
+     'conductor_pin_mismatch', 'conductor'),
+    ('c02', 'style', 'delta', '2026-02', 'Ruff lint',
+     'lint_violation', 'lint'),
+    ('c03', 'parser', 'grove', '2026-03', 'Check round-trip parser assertions',
+     'test_regression', 'tests'),
+    ('c04', 'parser', 'grove', '2026-03', 'Compare round-trip parser output with expected values',
+     'test_regression', 'tests'),
+    ('c05', 'import', 'hill', '2026-03', 'Check import ordering with Ruff',
+     'lint_violation', 'lint'),
+    ('c06', 'host', 'vale', '2026-04', 'Allocate build machine',
+     'transient', 'abstain'),
+    ('c07', 'format', 'lake', '2026-04', 'Guard unused locals with the linter',
+     'lint_violation', 'lint'),
+    ('c08', 'serializer', 'bay', '2026-04', 'Assert serialization preserves field order',
+     'test_regression', 'tests'),
+)
+FROZEN_SHA256 = '2ab3b93b70a6d35c24f3c3e2c83485b0fdf192861f5aebd10abe422dcf3d6c0b'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()

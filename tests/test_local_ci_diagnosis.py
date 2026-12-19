@@ -162,3 +162,41 @@ class LocalCITests(unittest.TestCase):
             self.assertEqual(report['missing'], 4)
             self.assertEqual(report['correct_new'], 0)
             self.assert_inert(report)
+
+
+class FrozenComparisonTests(unittest.TestCase):
+    def test_freeze_inputs_separately_from_oracle_and_exclude_known_incidents(self):
+        from unittest.mock import patch
+        from model_candidate_review import digest
+
+        self.assertEqual(digest(local.FROZEN), '2ab3b93b70a6d35c24f3c3e2c83485b0fdf192861f5aebd10abe422dcf3d6c0b')
+        packet = local.comparison_requests(17, 1)
+        self.assertEqual(packet['cohort_sha256'], digest(local.FROZEN))
+        self.assertEqual(set(packet['requests']), {'c03', 'c04', 'c05', 'c06', 'c07', 'c08'})
+        self.assertEqual(len({r[0] for r in local.FROZEN}), len(local.FROZEN))
+        published = {step for step, _ in local.CASES}
+        for key, family, repo, month, step, _, _ in local.FROZEN:
+            self.assertNotIn(step, published)
+            self.assertNotIn(repo, ('repository-standards', 'unimelb-thesis-template-typst'))
+            if key in packet['requests']:
+                req = json.loads(packet['requests'][key])
+                self.assertEqual(json.loads(req['state']), {'step': step})
+                self.assertEqual({name.split('.')[0] for name in req['questions']}, {'class_v1', 'probe_v1'})
+                for q in req['questions'].values():
+                    self.assertIn('abstain', q['criteria'])
+        with patch.object(local, 'diagnose', return_value={'disposition': 'hold'}):
+            self.assertFalse(local.comparison_requests(17, 1)['requests'])
+        for altered in (local.FROZEN + local.FROZEN[:1],
+                        ((*local.FROZEN[0][:-2], 'invented', 'lint'), *local.FROZEN[1:])):
+            with patch.object(local, 'FROZEN', altered):
+                self.assertEqual(local.comparison_requests(17, 1)['disposition'], 'hold')
+
+    def test_no_shared_question_identity_across_cases_attempts_or_runs(self):
+        keys = set()
+        for run, attempt_id in [(17, 1), (17, 2), (18, 1)]:
+            for raw in local.comparison_requests(run, attempt_id)['requests'].values():
+                questions = json.loads(raw)['questions']
+                self.assertFalse(set(questions) & keys)
+                keys.update(questions)
+        for run, attempt_id in [(0, 1), (17, True), (17, 0)]:
+            self.assertEqual(local.comparison_requests(run, attempt_id)['disposition'], 'hold')
