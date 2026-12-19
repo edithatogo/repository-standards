@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import work_packages as wp
 
@@ -87,6 +88,22 @@ class WorkPackageTests(unittest.TestCase):
         history[0]['evidence'].pop()
         self.assertTrue(any('source-bound acceptance and receiving' in e
                             for e in self.errors()))
+
+    def test_directory_history_byte_budget_is_enforced(self):
+        directory = self.root / 'bounded-packages'
+        directory.mkdir()
+        payload = json.dumps(self.package).encode()
+        (directory / 'WP-01.json').write_bytes(payload)
+        (self.root / 'bounded-manifest.json').write_text(json.dumps({
+            'schema_version': 1, 'repository': 'owner/repo',
+            'packages_dir': 'bounded-packages',
+        }), encoding='utf-8')
+        with patch.object(wp, 'MAX_REGISTRY_BYTES', len(payload) - 1):
+            with self.assertRaisesRegex(ValueError, 'registry exceeds byte budget'):
+                wp.load_manifest(self.root, 'bounded-manifest.json')
+        with patch.object(wp, 'MAX_RETAINED_PACKAGES', 0):
+            with self.assertRaises(ValueError):
+                wp.load_manifest(self.root, 'bounded-manifest.json')
 
     def test_more_than_100_unfinished_packages_remains_invalid(self):
         self.package['status'] = 'planned'
