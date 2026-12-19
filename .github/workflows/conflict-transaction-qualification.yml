@@ -21,6 +21,7 @@ on:
       - 'scripts/merge_conflict_github.py'
       - 'scripts/merge_conflict_install.py'
       - 'scripts/merge_conflict_launch.py'
+      - 'scripts/merge_conflict_receive_pack.py'
       - 'scripts/merge_conflict_remote_transaction.py'
       - 'scripts/merge_conflict_repair.py'
       - 'scripts/merge_conflict_tree.py'
@@ -31,6 +32,7 @@ on:
       - 'tests/test_merge_conflict_controller.py'
       - 'tests/test_merge_conflict_github.py'
       - 'tests/test_merge_conflict_install.py'
+      - 'tests/test_merge_conflict_receive_pack.py'
       - 'tests/test_merge_conflict_remote_transaction.py'
       - 'tests/test_merge_conflict_remote_workflow_scope.py'
       - 'tests/test_merge_conflict_verify.py'
@@ -61,6 +63,7 @@ jobs:
         env:
           PYTHONPATH: scripts
         run: |
+          python -m unittest discover -s tests -p 'test_merge_conflict_receive_pack.py' -v
           python -m unittest discover -s tests -p 'test_merge_conflict_remote_transaction.py' -v
           python -m unittest discover -s tests -p 'test_merge_conflict_github.py' -v
 

@@ -40,6 +40,66 @@ The branch does not promote a patch to other clients.
   Keep both results separate from runtime and receiving qualification.
   The consumer owns the remaining evidence and rollback decision.
 
+## Atomic remote ref evidence, 19 December 2026
+
+The F03 transaction integrator owns this bounded
+[#24](https://github.com/edithatogo/repository-standards/issues/24) /
+[#192](https://github.com/edithatogo/repository-standards/issues/192)
+follow-up on `f92ce48e43473fdd6892f200c4370660116cb454`. Keep the existing
+[qualification boundary](remote-transaction-canary-20261203.md), not a new
+writer or a retry of the unclassified GraphQL transaction.
+
+- [x] Reconcile [49895769486](https://github.com/edithatogo/repository-standards/actions/runs/49895769486)
+  against all 23 prior source files. The provider did not identify the
+  rejection. No historical transaction credit or classifier relaxation.
+- [x] Reproduce exact stale diagnostics with disposable native Git; use
+  [atomic receive-pack](../../../docs/merge-conflict-automation.md#central-synthetic-transaction)
+  for both fixed refs. Preserve GraphQL denial and require Git service denial
+  as well. Exercise malformed reports, credential scope, lost acknowledgements
+  and delayed visibility. The stale-404 regression initially reported false
+  cleanup after a lost response; require an observed transition.
+- [x] Reproduce three independent review findings in native fixtures:
+  pre-send drift to the same commit, a mixed report for an applied change,
+  and a refused redirect with stale reads. Do not adopt another writer's
+  change, qualify a contradictory report or infer cleanup after a lost POST.
+- [x] Reproduce post-discovery races after the next review: both rejected
+  commands, connection refusal, ambiguous delivery and acknowledgement of
+  only the wrong ref. Keep the competing advance, even at the proposed OID.
+- [x] Reproduce a competing rollback between discovery and the stale
+  request on #592. Hold both refs on accepted or unconfirmed stale writes,
+  including the repeated command that can look unchanged after the race.
+- [x] [#592](https://github.com/edithatogo/repository-standards/pull/592)
+  received at `0c6b44e1ec8fc5b1d63d2293ad318c7d4b877440`.
+  [Main push](https://github.com/edithatogo/repository-standards/actions/runs/50444502124)
+  attempt 1: both read-token refusals passed. Verified original artifacts
+  17291592202 and 17292221742 against all 25 sources. The repeat returned
+  one `ok`, one unclassified rejection and an unclassified diagnostic
+  channel. No stale proof. The canary retained both refs for inspection;
+  do not replay or infer ownership from matching OIDs.
+- [x] Test the advertised Spokes service's plain report format separately
+  from stock Git. Require a command-bound stale lock failure and refusal
+  of every write, distinguishing an already-current base guard. Prove
+  that accepting a changed head or losing ownership prevents cleanup.
+- [x] [#593](https://github.com/edithatogo/repository-standards/pull/593)
+  received at `dce6a628aa68e9b67c053c905291af17dd209284`.
+  [Main push](https://github.com/edithatogo/repository-standards/actions/runs/50447154468)
+  attempt 1: verified artifacts 17292856835 and 17293345513. Denial passed;
+  the plain parser rejected the creation response. No stale probe reached.
+  Both #592 and #593 record separate receipt- and activity-verified CAS
+  recovery of their temporary pairs. Neither failed run earns credit.
+- [x] Reproduce failure on framed v2 reports. Require a complete command
+  report on channel 1, not a progress message. Exercise split frames,
+  missing capabilities, fatal channels and rewritten or ambiguous results.
+- [x] Reproduce the review finding: progress wrongly vetoed cleanup
+  of a positively acknowledged advance with a failed unchanged guard.
+  Keep progress out of both decisions. Require the native request ID
+  even on success. A mixed positive report still fails qualification.
+- [ ] Independent review and native receiving evidence must include the
+  stale base with a fresh head, compensation and cleanup. Reconcile the
+  original receipts with #24.
+- [!] No App, private provisioning, consumer rollout, model or production
+  writer authority. Keep the other F01/F02/F03 gates independent.
+
 ## Public maintenance observation, 19 December 2026
 
 The F03 integrator owns this follow-up on `4eae5b37a250773a3bdb20fc351e54d5c8065598`.
@@ -68,11 +128,11 @@ to transaction qualification, the F01 audit credential or coverage evidence.
 - [x] Reproduce the first review's local claim refusal for both IDs. Keep
   preview rules outside the hosted target list. Pausing a commissioned
   target still excludes local writers; existing ledger routing is unchanged.
-- [ ] Require independent review, protected PR and receiving inventory readback;
-  keep exact source, attempts and outcomes on the integrating PR.
-- [!] #24 and #192 remain open. No new discriminating evidence for the
-  transaction failure below. No replay, App installation, store provisioning,
-  consumer writes, agent execution or issue closure.
+- [x] [#582](https://github.com/edithatogo/repository-standards/pull/582)
+  received at `08710a6ef4a4cf253c84e4d20b6c52ab53f3fd51`. The
+  [receiving inventory](https://github.com/edithatogo/repository-standards/actions/runs/50437599258/job/155625884293)
+  confirmed both observations and holds. See #582 for independent review and
+  verification. No consumer enrollment or authority.
 
 ## Modular maintenance on GitHub Actions, 18 December 2026
 

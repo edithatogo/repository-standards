@@ -2,6 +2,7 @@
 import base64
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
 import maintenance_inventory as inventory
 from test_maintenance_adoption import tree
@@ -36,6 +37,59 @@ def provider(files, meta=None, revision="b"*40, tree_id="c"*40):
 
 
 class PublicTests(unittest.TestCase):
+    def test_received_history_uses_native_registry_capacity(self):
+        import json
+        import maintenance_capabilities as mc
+        import work_packages as wp
+
+        manifest_path = "conductor/work-packages.json"
+        directory = "conductor/work-packages"
+        declaration = {"schema_version": 1, "repository": "edithatogo/paper",
+                       "packages_dir": directory}
+        records = []
+        for index in range(101):
+            record = {
+                "id": f"WP-{index:03}", "objective": "Preserved delivery",
+                "status": "received", "milestones": ["T00.context"],
+                "integrator": "root", "branch": f"history/{index}",
+                "pull_request": index + 1, "acceptance": ["Accepted"],
+                "context": ["README.md"],
+                "writers": [{"owner": "root", "paths": ["README.md"]}],
+                "evidence": [
+                    {"kind": kind, "path": "receipt.json",
+                     "sha256": "a" * 64, "source_sha": "b" * 40}
+                    for kind in ("acceptance", "receiving")
+                ],
+                "exclusions": [],
+            }
+            records.append(record)
+        records[-1]["status"] = "active"
+        expected = {"schema_version": 1, "repository": "edithatogo/paper",
+                    "packages": records}
+        def receive(rows):
+            files = {manifest_path: json.dumps(declaration).encode()}
+            for record in rows:
+                files[f"{directory}/{record['id']}.json"] = json.dumps(record).encode()
+            routes = provider(files)
+            snapshot = inventory.Snapshot("edithatogo/paper", 11, "main",
+                                          "b" * 40, "c" * 40, tree(files), {}, True, {})
+            for item in snapshot.items:
+                item["size"] = len(files[item["path"]])
+            approved = {"path": manifest_path,
+                        "manifest_sha256": mc.digest(dict(expected, packages=rows))}
+            return inventory.packages(routes.__getitem__, snapshot, approved)
+        self.assertEqual(receive(records), records)
+        with patch.object(wp, "MAX_RETAINED_PACKAGES", 100):
+            with self.assertRaises(ValueError):
+                receive(records)
+        with patch.object(wp, "MAX_REGISTRY_BYTES", 1):
+            with self.assertRaises(ValueError):
+                receive(records)
+        for record in records:
+            record["status"] = "planned"
+        with self.assertRaises(ValueError):
+            receive(records)
+
     def test_unregistered_is_not_authority(self):
         second = row("edithatogo/new", 12)
         def get(path):

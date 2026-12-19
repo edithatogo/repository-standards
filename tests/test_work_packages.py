@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import work_packages as wp
 
@@ -56,6 +57,62 @@ class WorkPackageTests(unittest.TestCase):
 
     def test_valid_package_and_dag(self):
         self.assertEqual(self.errors(self.snapshot), [])
+
+    def test_received_history_does_not_consume_unfinished_capacity(self):
+        history = []
+        for index in range(100):
+            received = copy.deepcopy(self.package)
+            received.update(id=f'WP-HISTORY-{index}', branch=f'history/{index}',
+                            pull_request=1000 + index, status='received')
+            received['evidence'] = [
+                dict(self.package['evidence'][0], kind=kind)
+                for kind in ('acceptance', 'receiving')
+            ]
+            history.append(received)
+        self.manifest['packages'].extend(history)
+        self.assertEqual(self.errors(), [])
+        directory = self.root / 'history-packages'
+        directory.mkdir()
+        for package in self.manifest['packages']:
+            (directory / f"{package['id']}.json").write_text(
+                json.dumps(package), encoding='utf-8')
+        (self.root / 'history-manifest.json').write_text(json.dumps({
+            'schema_version': 1, 'repository': 'owner/repo',
+            'packages_dir': 'history-packages',
+        }), encoding='utf-8')
+        loaded = wp.load_manifest(self.root, 'history-manifest.json')
+        self.assertEqual(len(loaded['packages']), 101)
+        self.assertEqual(wp.validate_manifest(loaded, self.dag, self.root), [])
+        self.assertEqual(wp.resolve_context(loaded, self.dag, self.root,
+                         'WP-HISTORY-0')['package']['status'], 'received')
+        history[0]['evidence'].pop()
+        self.assertTrue(any('source-bound acceptance and receiving' in e
+                            for e in self.errors()))
+
+    def test_directory_history_byte_budget_is_enforced(self):
+        directory = self.root / 'bounded-packages'
+        directory.mkdir()
+        payload = json.dumps(self.package).encode()
+        (directory / 'WP-01.json').write_bytes(payload)
+        (self.root / 'bounded-manifest.json').write_text(json.dumps({
+            'schema_version': 1, 'repository': 'owner/repo',
+            'packages_dir': 'bounded-packages',
+        }), encoding='utf-8')
+        with patch.object(wp, 'MAX_REGISTRY_BYTES', len(payload) - 1):
+            with self.assertRaisesRegex(ValueError, 'registry exceeds byte budget'):
+                wp.load_manifest(self.root, 'bounded-manifest.json')
+        with patch.object(wp, 'MAX_RETAINED_PACKAGES', 0):
+            with self.assertRaises(ValueError):
+                wp.load_manifest(self.root, 'bounded-manifest.json')
+
+    def test_more_than_100_unfinished_packages_remains_invalid(self):
+        self.package['status'] = 'planned'
+        for index in range(100):
+            planned = copy.deepcopy(self.package)
+            planned.update(id=f'WP-PLAN-{index}', branch=f'planned/{index}',
+                           pull_request=1000 + index)
+            self.manifest['packages'].append(planned)
+        self.assertTrue(self.errors())
 
     def test_root_and_package_shape_are_strict(self):
         self.manifest['scheduler'] = True

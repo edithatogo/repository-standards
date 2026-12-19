@@ -28,6 +28,13 @@ hold does not release a candidate to another writer. Planned and received
 packages have no active reservation. Existing open PRs remain relevant even
 when no package manifest represents them.
 
+The registry permits at most 100 unfinished packages (planned, active, review
+or held) and 1,000 total retained records. Received packages form logical
+history without moving source-bound files or losing lookup, duplicate checks
+or evidence verification. Directory-backed records additionally have a 16 MiB
+aggregate input budget; the existing per-file and per-context limits remain.
+These limits do not authorise status changes or the deletion of history.
+
 A path is repository-relative, literal and free of traversal, wildcard syntax,
 Git internals or symlink components. File readers reject missing/nonregular
 files and files larger than 1 MiB; declared context is limited to 4 MiB per

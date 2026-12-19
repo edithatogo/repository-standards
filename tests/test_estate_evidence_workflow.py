@@ -81,6 +81,32 @@ class EstateWorkflowTests(unittest.TestCase):
         self.assertIn('if: always()', collection)
         self.assertIn('f01-private/estate-evidence.json', collection)
 
+    def test_publication_pins_producer_digest_and_native_run_context(self):
+        workflow = yaml.load((Path(__file__).resolve().parents[1] /
+                              '.github/workflows/estate-conformance.yml').read_text(), Loader=yaml.BaseLoader)
+        producer = workflow['jobs']['reconcile-estate']
+        self.assertEqual(producer['outputs']['report_sha256'], '${{ steps.aggregate.outputs.sha256 }}')
+        steps = producer['steps']
+        digest = next(s for s in steps if s.get('id') == 'aggregate')
+        self.assertIn('sha256sum "$RUNNER_TEMP/f01-public/estate-evidence.json"', digest['run'])
+        self.assertIn('GITHUB_OUTPUT', digest['run'])
+        self.assertLess(steps.index(digest), next(i for i, step in enumerate(steps)
+                                                 if step.get('uses', '').startswith('actions/attest-')))
+        job = workflow['jobs']['publish-aggregate']
+        self.assertEqual(job['needs'], 'reconcile-estate')
+        self.assertEqual(job['permissions'], {'contents': 'read', 'actions': 'read',
+                                              'attestations': 'read', 'issues': 'write'})
+        self.assertIn("github.repository == 'edithatogo/repository-standards'", job['if'])
+        publish = job['steps'][-1]
+        self.assertEqual(publish['env']['REPORT_SHA256'], '${{ needs.reconcile-estate.outputs.report_sha256 }}')
+        self.assertEqual(publish['env']['GH_TOKEN'], '${{ github.token }}')
+        for arg in ('python -I scripts/publish_estate_evidence.py', '--sha256 "$REPORT_SHA256"',
+                    '--source-sha "$GITHUB_SHA"', '--run-id "$GITHUB_RUN_ID"',
+                    '--run-attempt "$GITHUB_RUN_ATTEMPT"'):
+            self.assertIn(arg, publish['run'])
+        self.assertNotIn('continue-on-error', publish)
+        self.assertNotIn('CHECKSUMS', publish['run'])
+
     def test_app_configuration_is_confined_to_the_existing_collection_step(self):
         workflow = yaml.safe_load((Path(__file__).resolve().parents[1] /
                                    '.github/workflows/estate-conformance.yml').read_text())

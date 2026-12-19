@@ -720,6 +720,13 @@ the scenario, not a worker's answers. A digest detects drift, not authorship.
   the exact template, role, frozen cohort, case, run and attempt. Treat every label as
   untrusted data. No caller-supplied case or historical prompt is accepted.
 
+Before staging a candidate, check that its features are available to both
+arms and that its labels answer the question. Try different faults with
+the same visible state. If they collide, do not use case IDs, fabricated
+history or raw logs to distinguish them. See the [step-only counterexample
+and CPU candidate review](../conductor/tracks/frontier_06_agent_assurance_20261113/ci-input-fit-20261219.md).
+Keep any richer inputs in a separately reviewed comparison, not v1.
+
 For an independent comparison, freeze the strongest rules and authenticated
 source, input, labels, oracle, worker and policy digests **before** collecting
 answers. Group related revisions, retries and variants into one incident.
@@ -820,6 +827,76 @@ for 400). Use its own denominator, not all cases by default. No exposure
 or missing evidence means unknown and blocks entry. Savings cannot replace
 diagnostic gain. No promotion on these public controls, no policy changes
 from the scorer and no frontier claim without direct comparisons.
+
+#### Verified checker comparison v2
+
+[PR #599](https://github.com/edithatogo/repository-standards/pull/599) addresses
+the [step-name collision](../conductor/tracks/frontier_06_agent_assurance_20261113/ci-input-fit-20261219.md).
+Run [v2](../scripts/ci_checker_comparison.py) separately. It asks **which
+failure was introduced**, not which checks are red. This is one public toy
+incident family, not six independent observations. Exclude it and its
+variants from all blind cohorts. No inference, rerun, rollout or writer.
+
+The [test-first freeze](https://github.com/edithatogo/repository-standards/commit/7ac980589cafdba58a2abc2b698e22bb437f8501)
+pins the six ordered labels by SHA-256. V2 recreates four snapshots of
+`plus_one(2)` from literals only. Both checks run on each snapshot in its
+own empty directory with no inherited environment: pinned Ruff 0.14.10
+F401 and a CPython 3.15.3 check for result 3. Each requires matching exit
+status and diagnostic or assertion marker. A timeout, unexpected output,
+missing check, changed archive or inventory mismatch holds the **whole**
+batch, never becomes a prompt. No input file, log, arbitrary command,
+historical record or caller-supplied result can stand in for these checks.
+
+* **d01, d02:** start clean. Add an unused import or change the addition
+  to +2. The one new failure identifies the injected class and probe.
+* **d03, d04:** start with one fault, then add the other. Both current
+  checks fail. Comparing verified previous and current outcomes identifies
+  the new failure. A simultaneous pair of new faults or no new failure
+  must not be assigned a single cause.
+* **d05, d06:** repeat d03 and d04 with no prior observation in either
+  arm. This explicit missing history is part of the experiment, **not**
+  permission to drop an expected result. Both states have `previous: null`
+  and `current: {ruff_f401: 1, assertion: 1}` (1 = failed). Only these two
+  abstentions get saved-response questions. The identical states have
+  opposite labels. A worker cannot reliably tell them apart. Do not
+  condition on case IDs or binding hashes; prefer recovering verified
+  history to guessing. The comparison measures scoring behavior, not
+  model benefit.
+
+In a reviewed, read-only public GitHub-hosted Ubuntu x64 job on this
+repository, use the [pinned Python setup](../.github/workflows/policy-gate.yml)
+and the [Ruff download and checksum](../.github/workflows/python-quality.yml).
+Keep the verified Linux tarball at `$archive`. Verify a clean checkout
+against the independently expected revision and set `CI_SOURCE_SHA` to it.
+Use the same job and attempt for export and comparison:
+
+```sh
+set -eo pipefail
+test "$(git rev-parse HEAD)" = "$CI_SOURCE_SHA"
+git diff --quiet HEAD -- scripts
+python -B scripts/ci_checker_comparison.py --requests "$archive" |
+  jq '{run_id, run_attempt, cohort_sha256, evidence_sha256,
+       responses: {}, resources: {baseline: {}, candidate: {}}}' |
+  python -B scripts/ci_checker_comparison.py --compare "$archive" |
+  jq '{class_delta, missing:.candidate.missing, resources_complete,
+       rules:.baseline.failure_class_accuracy_ppm, advice:.candidate.failure_class_accuracy_ppm}'
+```
+
+The v1 saved-response and resource formats apply with an additional
+`evidence_sha256`. V2 re-runs the checkers before scoring. The digest
+binds the cohort, run, attempt, source, Ruff archive, Python executable and
+complete observations. The two v2 question IDs also bind the role, case
+and exact template. This is **consistency**, not authenticated provenance.
+Never accept a source or expected identity from a response. Keep inputs,
+requests and per-case results in the job. Publish aggregates only.
+
+With no replies both arms score **4/6** classes (666666 ppm) and four
+probes. Two missing replies mean zero additional correct classes, not
+two successful abstentions. `class_delta.net_correct / eligible` is the
+paired difference over **all six**, not just the unresolved pair.
+`conflicting_cases` counts the two residuals with conflicting labels at
+identical evidence. Even a positive scripted delta cannot qualify a worker.
+All v1 safety stops and resource requirements still apply.
 
 ## Delivery and acceptance ledger
 
