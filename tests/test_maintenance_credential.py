@@ -14,6 +14,23 @@ APPS = {role: {"app_id": i, "installation_id": i+10, "repository_ids": [53 if ro
         for i, role in enumerate(auth.SCOPES, start=20)}
 
 
+def private_record():
+    def rule(number, target, ref, protection):
+        return dict(id=number, source="edithatogo/fixture", source_type="Repository", enforcement="active",
+                    target=target, updated_at="2026-12-16T21:26:31.605+10:00", bypass_actors=[],
+                    conditions={"ref_name": {"include": [ref], "exclude": []}},
+                    rules=[{"type": protection}, {"type": "deletion"}])
+
+    return dict(apps=APPS, observed_at=100, state_repository="edithatogo/fixture",
+                state_proof=dict(repository_id=53, observed_at=100, actions_enabled=False,
+                                 reader=dict(app_id=33, installation_id=43, repository_ids=[53],
+                                             permissions={"metadata": "read", "administration": "read"}),
+                                 evidence={k: mc.digest(k) for k in ("zero_cost", "rollback_tested",
+                                                                   "local_ownership_excluded")},
+                                 branch=rule(41, "branch", "refs/heads/f03-state-v1/*", "non_fast_forward"),
+                                 tag=rule(42, "tag", "refs/tags/f03-watermark-v1/*/*", "update")))
+
+
 class FakeApp:
     def __init__(self, role):
         self.role = role
@@ -84,8 +101,8 @@ class CredentialTests(unittest.TestCase):
                        GITHUB_REPOSITORY_ID="1318044577", RUNNER_ENVIRONMENT="github-hosted",
                        GITHUB_REF="refs/heads/main", GITHUB_EVENT_NAME="schedule", GITHUB_RUN_ATTEMPT="1",
                        GITHUB_WORKFLOW_REF=auth.WORKFLOW, GITHUB_SHA=job.checkout, GITHUB_WORKFLOW_SHA=job.checkout)
-        job.record = dict(risks=dict.fromkeys(STOP_SIGNALS, False), schema_version=1,
-                          producer="a"*40, observed_at=100, expires_at=200, gates=sorted(GATES["propose"]))
+        job.record = dict(private_record(), risks=dict.fromkeys(STOP_SIGNALS, False), schema_version=1,
+                          producer="a"*40, expires_at=200, gates=sorted(GATES["propose"]))
         job.config = dict(enabled=True, producer="a"*40, commission_sha256=mc.digest(job.record))
         job.now = lambda: 101
         ref = {"ref": "refs/heads/main", "object": {"sha": job.checkout, "type": "commit"}}
@@ -119,44 +136,82 @@ class CredentialTests(unittest.TestCase):
         with patch.object(auth, "trusted"), self.assertRaises(ValueError):
             job.current()
 
-    def test_transaction_requires_all_jobs_including_denial_and_exact_source(self):
+    def test_legacy_transaction_without_receipts_never_qualifies(self):
         from maintenance_hosted import verify_transaction
-        from merge_conflict_remote_transaction import SOURCE_PATHS
-        from maintenance_state import oid
-        from unittest.mock import patch
+        from unittest.mock import Mock
 
         proof = {"path": ".github/workflows/conflict-transaction-qualification.yml",
                  "revision": "a"*40, "id": 34, "attempt": 1}
-        repo = {"id": 1318044577}
-        fields = dict(head_sha=proof["revision"], run_attempt=1, status="completed", conclusion="success")
-        run = dict(fields, repository=repo, head_repository=repo, head_branch="main", event="push",
-                   id=34, path=proof["path"], workflow_id=438767012)
-        names = ("Transaction boundary tests", "Qualify read-token refusal", "Qualify owned synthetic refs")
-        jobs = [dict(fields, name=name, id=i+1, run_id=34) for i, name in enumerate(names)]
-        files = [dict(path=p, type="blob", mode="100644", sha=oid("blob", (mc.ROOT / p).read_bytes()))
-                 for p in SOURCE_PATHS]
+        provider = Mock()
+        with self.assertRaises(ValueError):
+            verify_transaction(provider, proof, download=Mock())
+        provider.assert_not_called()
 
-        def provider(path):
-            if "/jobs?" in path:
-                return {"total_count": len(jobs), "jobs": jobs}
-            if "/commits/" in path:
-                return {"sha": proof["revision"], "tree": {"sha": "b"*40}}
-            if "/trees/" in path:
-                return {"sha": "b"*40, "truncated": False, "tree": files}
-            return run
+    def test_private_evidence_bound_to_reader_store_time_and_enforced_rules(self):
+        import maintenance_state as state
+        from unittest.mock import patch
 
-        for event, attempt in (("push", 1), ("workflow_dispatch", 1), ("workflow_dispatch", 2)):
-            run.update(event=event, run_attempt=attempt)
-            proof["attempt"] = attempt
-            for job in jobs:
-                job["run_attempt"] = attempt
-            with self.subTest(event=event, attempt=attempt), self.assertRaises(ValueError):
-                verify_transaction(provider, proof)
-        for row, change in [(run, {"event": "pull_request"}), (run, {"workflow_id": 44}),
-                            (jobs[2], {"conclusion": "failure"}), (jobs[1], {"conclusion": "skipped"}),
-                            (jobs[1], {"run_attempt": 2}), (files[0], {"sha": "3"*40})]:
-            with patch.dict(row, change), self.assertRaises(ValueError):
-                verify_transaction(provider, proof)
+        record = private_record()
+        proof = record["state_proof"]
+        state.witness(record)
+        for obj, bad in (
+            (proof, dict(actions_enabled=0)), (proof, dict(actions_enabled=True)),
+            (proof, dict(observed_at=99)), (proof, dict(repository_id=12)), (proof, dict(evidence={})),
+            (proof["reader"], dict(repository_ids=[53, 90])), (proof["reader"], dict(permissions={})),
+            (proof["reader"], dict(app_id=APPS["writer"]["app_id"])),
+            (proof["reader"], dict(installation_id=APPS["state"]["installation_id"])),
+            (proof["branch"], dict(bypass_actors=[{"actor_id": 5}])),
+            (proof["branch"], dict(rules=[{"type": "deletion"}])),
+            (proof["branch"], dict(enforcement="evaluate")), (proof["tag"], dict(id=41)),
+            (proof["tag"], dict(source="edithatogo/elsewhere")), (proof["tag"], dict(target="branch")),
+            (proof["tag"], dict(rules=[{"type": "deletion"}, {"type": "non_fast_forward"}])),
+            (proof["tag"], dict(conditions={"ref_name": {"include": ["refs/tags/*"], "exclude": []}})),
+        ):
+            with self.subTest(bad=bad), patch.dict(obj, bad), self.assertRaises(ValueError):
+                state.witness(record)
+
+    def test_private_rules_rechecked_before_state_and_consumer_writes(self):
+        from contextlib import contextmanager
+        from unittest.mock import Mock, patch
+        from maintenance_hosted import Session, API
+
+        session = Session.__new__(Session)
+        session.record = private_record()
+        session.store_id, session.env = 53, {"GITHUB_EVENT_NAME": "workflow_dispatch"}
+        session.record.update(expires_at=200)
+        session.now = lambda: 101
+        session.current = Mock()
+        session.keys = {"state": "fake", "close": "fake"}
+        proof = session.record["state_proof"]
+        rules = {r["id"]: dict(r, current_user_can_bypass="never") for r in (proof["branch"], proof["tag"])}
+        sent = []
+
+        def request(method, path, body=None):
+            if method == "GET":
+                self.assertTrue(path.startswith("/repos/edithatogo/fixture/rulesets/"))
+                return rules[int(path.split("/")[-1])]
+            sent.append(path)
+
+        @contextmanager
+        def grant(*args, **kwargs):
+            yield "synthetic"
+
+        with patch.object(API, "request", side_effect=request), patch.object(auth, "installation", grant):
+            with session.ledger(11) as ledger, session.api("close", 11) as close:
+                ledger.store.request("PATCH", "/state")
+                close.request("POST", "/close")
+                for bad in (dict(updated_at="later"), dict(current_user_can_bypass="always"),
+                            dict(bypass_actors=[{}]), dict(rules=[])):
+                    with patch.dict(rules[42], bad):
+                        with self.assertRaises(ValueError):
+                            ledger.store.request("PATCH", "/unsafe")
+                        with self.assertRaises(ValueError):
+                            close.request("POST", "/unsafe")
+                with patch.dict(rules[41], enforcement="disabled"), self.assertRaises(ValueError):
+                    ledger.store.attest(53, 11)
+            with self.assertRaises(ValueError):
+                close.request("POST", "/outside")
+        self.assertEqual(sent, ["/state", "/close"])
 
     def test_workflow_jobs_do_not_inherit_secrets_or_a_second_schedule(self):
         path = mc.ROOT / ".github/workflows"

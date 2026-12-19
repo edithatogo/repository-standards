@@ -53,6 +53,53 @@ def document(repository_id, parent, events):
     return raw
 
 
+GATES = frozenset({"actions_disabled", "protected_tags", "no_force_or_delete", "zero_cost",
+                   "state_app_verified", "local_ownership_excluded", "rollback_tested"})
+
+
+def witness(record):
+    """Review input bound by the protected commission digest, not an extra worker credential."""
+    proof = record.get("state_proof")
+    check(type(proof) is dict and "state_gates" not in record)
+    apps, reader = record["apps"], proof["reader"]
+    store, = apps["state"]["repository_ids"]
+    check(ledger._positive(store) and ledger._positive(proof["repository_id"]) and proof["repository_id"] == store
+          and ledger._positive(proof["observed_at"]) and proof["observed_at"] == record["observed_at"]
+          and proof["actions_enabled"] is False and reader["repository_ids"] == [store]
+          and ledger._positive(reader["repository_ids"][0])
+          and reader["permissions"] == {"metadata": "read", "administration": "read"})
+    for field in ("app_id", "installation_id"):
+        check(ledger._positive(reader[field]) and all(reader[field] != app[field] for app in apps.values()))
+    evidence = proof["evidence"]
+    check(evidence.keys() == {"zero_cost", "local_ownership_excluded", "rollback_tested"}
+          and all(ledger._digest(d) for d in evidence.values()))
+    check(proof["branch"]["id"] != proof["tag"]["id"])
+    for target, pattern, guard in (("branch", "refs/heads/f03-state-v1/*", "non_fast_forward"),
+                                   ("tag", "refs/tags/f03-watermark-v1/*/*", "update")):
+        rule = proof[target]
+        check(ledger._positive(rule["id"]) and rule["source"] == record["state_repository"]
+              and rule["source_type"] == "Repository" and rule["target"] == target
+              and rule["enforcement"] == "active" and rule["bypass_actors"] == []
+              and rule["conditions"] == {"ref_name": {"include": [pattern], "exclude": []}}
+              and {r["type"] for r in rule["rules"]} >= {"deletion", guard}
+              and type(rule["updated_at"]) is str and rule["updated_at"])
+
+
+def protection(get, record):
+    """Compare current metadata with both admin observations; never cache mutable controls."""
+    witness(record)
+    for target in ("branch", "tag"):
+        expected = record["state_proof"][target]
+        path = f"/repos/{record['state_repository']}/rulesets/{expected['id']}"
+        live = get(path)
+        # GitHub can hide bypass actors from the data token. Require the reviewed
+        # empty list, unchanged ruleset timestamp and no caller bypass in all cases.
+        check(live.get("current_user_can_bypass") == "never" and live.get("bypass_actors", []) == [])
+        check(all(mc.canonical(live.get(key)) == mc.canonical(expected[key]) for key in
+                  ("id", "source", "source_type", "target", "enforcement", "conditions", "rules", "updated_at")))
+    return GATES
+
+
 class PrivateRef:
     """Git data API. Only the independent commissioning path may create genesis."""
 
@@ -74,9 +121,7 @@ class PrivateRef:
               and self.prefix == "/repos/" + meta["full_name"] and meta["owner"]["id"] == OWNER_ID
               and not meta["fork"] and not meta["archived"] and not meta["disabled"]
               and "heads/" + meta["default_branch"] != self.branch)
-        check(self.attest(self.store_id, self.repository_id) == frozenset({
-            "actions_disabled", "protected_tags", "no_force_or_delete", "zero_cost",
-            "state_app_verified", "local_ownership_excluded", "rollback_tested"}))
+        check(self.attest(self.store_id, self.repository_id) == GATES)
         ref = self._get("/git/ref/" + self.branch)
         check(ref["ref"] == "refs/" + self.branch and ref["object"]["type"] == "commit")
         return sha(ref["object"]["sha"])

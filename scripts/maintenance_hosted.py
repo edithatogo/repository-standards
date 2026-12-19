@@ -15,36 +15,9 @@ import maintenance_credential as credential
 from maintenance_credential import require
 import maintenance_inventory as inventory
 import maintenance_rollout as rollout
-from maintenance_state import Hosted, PrivateRef
+from maintenance_state import Hosted, PrivateRef, protection, witness
+from maintenance_transaction import download_zip, verify_transaction
 from merge_conflict_github import API
-
-
-def verify_transaction(get, proof):
-    """A successful PR or an unrelated green workflow is not the transaction canary."""
-    import maintenance_completion as completion
-    from maintenance_state import oid
-    from merge_conflict_remote_transaction import SOURCE_PATHS
-
-    path = ".github/workflows/conflict-transaction-qualification.yml"
-    require(completion.positive(proof["id"]) and completion.positive(proof["attempt"])
-            and proof["path"] == path and completion.sha(proof["revision"]))
-    endpoint = f"{completion.ROOT}/actions/runs/{proof['id']}"
-    run = get(endpoint)
-    require(completion.same_repo(run["repository"]) and completion.same_repo(run["head_repository"])
-            and run["workflow_id"] == 438767012 and run["event"] in ("push", "workflow_dispatch")
-            and run["head_branch"] == "main" and run["id"] == proof["id"] and run["run_attempt"] == proof["attempt"]
-            and run["path"] == path and run["head_sha"] == proof["revision"]
-            and run["status"] == "completed" and run["conclusion"] == "success")
-    jobs = completion.complete_list(get(endpoint + f"/attempts/{proof['attempt']}/jobs?per_page=100"), "jobs")
-    require(len(jobs) == 3 and {j["name"] for j in jobs} == {
-        "Transaction boundary tests", "Qualify read-token refusal", "Qualify owned synthetic refs"}
-        and all(j["run_id"] == proof["id"] and j["run_attempt"] == proof["attempt"]
-                and j["head_sha"] == proof["revision"] and j["status"] == "completed"
-                and j["conclusion"] == "success" for j in jobs))
-    cache = {}
-    require(all(completion.reviewed_tree_blob(get, cache, proof["revision"], name)
-                == oid("blob", (mc.ROOT / name).read_bytes()) for name in SOURCE_PATHS))
-    require(get(endpoint) == run)
 
 
 class GuardedAPI(API):
@@ -67,7 +40,9 @@ class Session:
         self.role = role
         self.config = rollout.policy()
         self.checkout = subprocess.check_output(["git", "-C", str(mc.ROOT), "rev-parse", "HEAD"], text=True).strip()
-        self.reader = inventory._build_client(env.pop("GH_TOKEN"))
+        token = env.pop("GH_TOKEN")
+        self.reader = inventory._build_client(token)
+        self.download = lambda identifier: download_zip(token, identifier)
         self.env = env
         credential.trusted(env, self.get, self.checkout)
         require(self.config["enabled"] and self.config["commission_sha256"])
@@ -104,6 +79,7 @@ class Session:
     def current(self):
         credential.trusted(self.env, self.get, self.checkout)
         record = self.record
+        witness(record)
         require(self.config["enabled"] and mc.digest(record) == self.config["commission_sha256"]
                 and rollout.healthy(record) and record["schema_version"] == 1 and record["producer"] == self.config["producer"]
                 and 0 < record["observed_at"] <= self.now() < record["expires_at"] <= record["observed_at"] + 86400
@@ -112,7 +88,8 @@ class Session:
     def verify(self):
         self.current()
         # An independently reviewed receiving canary, not an Actions variable.
-        verify_transaction(self.get, self.record["canary"])
+        verify_transaction(self.get, self.record["canary"], download=self.download)
+        self.current()
 
     def admit(self, role, repository_id, proposal):
         self.verify()
@@ -125,14 +102,25 @@ class Session:
     @contextmanager
     def api(self, role, repository_id, proposal=None):
         scope = credential.scope_for(self.record["apps"], role, repository_id, self.keys[role])
+        def before_write():
+            if role != "state":
+                verify = getattr(self, "_verify_store", None)
+                require(verify is not None)
+                verify(repository_id)
+            self.current()
+
+        if role != "state":
+            before_write()
         with credential.installation(role, scope, admit=self.admit, proposal=proposal) as token:
-            yield GuardedAPI(token, self.current)
+            yield GuardedAPI(token, before_write)
 
     @contextmanager
     def ledger(self, target_id, *, work_item=None):
         def attest(store, target):
             require(store == self.store_id and target == target_id and self.now() < self.record["expires_at"])
-            return frozenset(self.record["state_gates"])
+            gates = protection(lambda path: send("GET", path), self.record)
+            require(self.now() < self.record["expires_at"])
+            return gates
         with ExitStack() as stack:
             # A repair can take longer than a single 600s transport lifetime.
             # Revoke before reacquisition, with at most six bounded contexts per unit.
@@ -153,13 +141,20 @@ class Session:
             def request(method, path, *args):
                 if method == "GET" and any(p in path for p in ("/git/commits/", "/git/trees/", "/git/blobs/")):
                     return immutable(method, path)
+                if method != "GET":
+                    attest(self.store_id, target_id)
                 return send(method, path, *args)
 
             cycle = None
             if self.env["GITHUB_EVENT_NAME"] == "schedule":
                 cycle = {"run_id": int(self.env["GITHUB_RUN_ID"]), "revision": self.checkout}
-            yield Hosted(PrivateRef(request, repository=self.record["state_repository"], store_id=self.store_id,
-                                    target_id=target_id, attest=attest), work_item=work_item, cycle=cycle)
+            require(not hasattr(self, "_verify_store"))
+            self._verify_store = lambda target: attest(self.store_id, target)
+            try:
+                yield Hosted(PrivateRef(request, repository=self.record["state_repository"], store_id=self.store_id,
+                                        target_id=target_id, attest=attest), work_item=work_item, cycle=cycle)
+            finally:
+                del self._verify_store
 
 
 def main(argv=None):
