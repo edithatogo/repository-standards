@@ -1,5 +1,6 @@
 """The normal PR guard, App binding and durable intent must all agree."""
 from contextlib import nullcontext
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
@@ -53,6 +54,25 @@ class UpgradeTests(unittest.TestCase):
                            dict(total_count=1, workflow_runs=[run]),
                        "/actions/runs/111/attempts/2/jobs?per_page=100": dict(total_count=len(self.jobs), jobs=self.jobs)}
 
+        self.checks = []
+        for job in self.jobs:
+            url = f"https://api.github.com/repos/edithatogo/paper/check-runs/{job['id']}"
+            job["check_run_url"] = url
+            self.checks.append(dict(id=job["id"], name=job["name"], head_sha=receipt.head, url=url,
+                                    app={"id": 15368}, status="completed", conclusion="success"))
+        self.listing = dict(total_count=len(self.checks), check_runs=self.checks)
+        self.routes[f"/commits/{receipt.head}/check-runs?filter=all&per_page=100"] = self.listing
+        self.protected = {"context": self.jobs[0]["name"], "integration_id": 15368}
+        self.parameters = dict(strict_required_status_checks_policy=True, required_status_checks=[self.protected])
+        self.rules = [dict(type="required_status_checks", parameters=self.parameters),
+                      dict(type="pull_request", parameters={"required_review_thread_resolution": True})]
+        self.routes["/rules/branches/main?per_page=100"] = self.rules
+        self.audit = dict(repository_id=11, number=7, draw_sha256="f"*64, ledger_sha256="b"*64,
+                          complete=True, eligible=20, sampled=2, completed=1, adverse=0, oldest_pending_at=900)
+        self.record.update(observed_at=1000, expires_at=1800)
+        self.record["upgrade_reviews"]["11"].update(
+            owner_audit=self.audit, required_checks=[self.protected["context"]], rules_sha256=mc.digest(sorted(self.rules, key=mc.canonical)))
+
     def get(self, path):
         return self.routes[path.removeprefix("/repos/edithatogo/paper")]
 
@@ -96,6 +116,69 @@ class UpgradeTests(unittest.TestCase):
             self.deliver()
         self.assertEqual(self.merges, [])
 
+    def test_selection_threshold_is_exact_and_does_not_exempt_unselected_prs(self):
+        import maintenance_upgrade as upgrade
+
+        saved = delivery.Published(**self.repo.database.reservation()[0]["publication"])
+        boundary = 2**256 // 10
+        for value, selected in [(boundary-1, True), (boundary, False)]:
+            with patch.dict(self.audit, draw_sha256=f"{value:064x}"):
+                self.assertIs(upgrade.audit_proof(self.audit, saved, self.record, 1100)["sampled"], selected)
+
+    def test_unbound_or_missing_audit_and_unsafe_history_hold_even_with_green_jobs(self):
+        for change in [dict(repository_id=12), dict(number=8), dict(draw_sha256="not-a-digest"),
+                       dict(ledger_sha256=""), dict(adverse=1), dict(completed=4),
+                       dict(completed=True), dict(eligible=0), dict(oldest_pending_at=None),
+                       dict(oldest_pending_at=1001), dict(complete=False)]:
+            with self.subTest(change=change), patch.dict(self.audit, change), self.assertRaises(ValueError):
+                self.deliver()
+        with patch.dict(self.record["upgrade_reviews"]["11"], owner_audit=None), self.assertRaises(ValueError):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def audit_deadline(self):
+        due = self.audit["oldest_pending_at"] + 7*86400
+        self.record.update(observed_at=due - 10, expires_at=due)
+        data = self.writer.data
+        data["observation"] = replace(data["observation"], observed_at=due - 10)
+        return due
+
+    def test_audit_deadline_crossed_during_intent(self):
+        due = self.audit_deadline()
+        with patch.object(self, "now", return_value=due-1) as clock:
+            self.interrupt_intent(lambda: setattr(clock, "return_value", due))
+
+    def test_commission_cannot_outlive_audit_deadline(self):
+        due = self.audit_deadline()
+        with patch.object(self, "now", return_value=due-1), patch.dict(self.record, expires_at=due+1), \
+                self.assertRaisesRegex(ValueError, "owner_audit_expiry"):
+            self.deliver()
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_final_clock_tick_must_respect_audit_deadline(self):
+        due = self.audit_deadline()
+        run = guard.run_guard
+        with patch.object(self, "now", return_value=due-1) as clock:
+            def during_last_check(**kwargs):
+                result = run(**kwargs)
+                if not kwargs["apply"]:
+                    clock.side_effect = (due-1, due)
+                return result
+
+            with patch.object(guard, "run_guard", side_effect=during_last_check), \
+                    self.assertRaisesRegex(ValueError, "owner_audit_overdue"):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "merge_intent")
+
+    def test_previous_audit_due_at_seven_days_blocks_before_intent(self):
+        due = self.audit_deadline()
+        with patch.object(self, "now", return_value=due), self.assertRaisesRegex(ValueError, "owner_audit_overdue"):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
     def test_pr_run_must_have_tested_the_verified_base(self):
         listing, = [v for k, v in self.routes.items() if k.startswith("/actions/runs?")]
         run, = listing["workflow_runs"]
@@ -105,6 +188,55 @@ class UpgradeTests(unittest.TestCase):
                 self.deliver()
         self.assertEqual(self.merges, [])
         self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_guard_requires_exact_app_bound_success_not_just_a_clean_pr(self):
+        for row, edit in [
+            (self.protected, {"integration_id": None}), (self.protected, {"context": "different"}),
+            (self.parameters, {"strict_required_status_checks_policy": False}),
+            (self.listing, {"total_count": 101}),
+            (self.listing, {"total_count": len(self.checks)+1,
+                            "check_runs": self.checks + [dict(self.checks[0], id=123)]}),
+            (self.checks[1], {"app": {"id": 7}}), (self.jobs[1], {"check_run_url": self.checks[0]["url"]}),
+            (self.checks[0], {"app": {"id": 7}}), (self.checks[0], {"head_sha": self.repo.revision}),
+            (self.checks[0], {"conclusion": "skipped"}), (self.checks[0], {"id": 123}),
+            (self.jobs[0], {"check_run_url": "https://api.github.com/repos/unrelated/project/check-runs/1"}),
+        ]:
+            with self.subTest(edit=edit), patch.dict(row, edit):
+                # A matching pin is necessary but cannot bless invalid rules.
+                pin = mc.digest(sorted(self.rules, key=mc.canonical))
+                with patch.dict(self.record["upgrade_reviews"]["11"], rules_sha256=pin), self.assertRaises(ValueError):
+                    self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_incomplete_or_unreviewed_rules_never_authorize_handoff(self):
+        path = "/rules/branches/main?per_page=100"
+        review = self.record["upgrade_reviews"]["11"]
+        for rules in ([], self.rules * 2, self.rules + [{"type": "deletion"}] * 98):
+            pin = mc.digest(sorted(rules, key=mc.canonical))
+            with self.subTest(count=len(rules)), patch.dict(self.routes, {path: rules}), \
+                    patch.dict(review, rules_sha256=pin), self.assertRaises(ValueError):
+                self.deliver()
+        for contexts in (None, [], ["unknown"], [self.protected["context"]] * 2):
+            with patch.dict(review, required_checks=contexts), self.assertRaises(ValueError):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_changed_non_status_rule_spends_intent_without_merging(self):
+        self.interrupt_intent(lambda: self.rules.pop())
+
+    def test_initial_protection_matches_independent_pin_in_any_order(self):
+        self.rules.reverse()
+        with patch.dict(self.record["upgrade_reviews"]["11"], rules_sha256="a" * 64), self.assertRaises(ValueError):
+            self.deliver()
+        self.assertEqual(self.merges, [])
+        with self.assertRaises(TimeoutError):
+            self.deliver()
+        self.assertEqual(len(self.merges), 1)
+
+    def test_app_change_during_intent_blocks_even_a_green_check(self):
+        self.interrupt_intent(lambda: self.checks[0].update(app={"id": 7}))
 
     def test_job_failure_during_intent(self):
         self.interrupt_intent(lambda: self.jobs[0].update(conclusion="failure"))
