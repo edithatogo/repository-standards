@@ -85,6 +85,32 @@ readback, then verify immutable release provenance and a downstream build.
 [Release v0.2.1](https://github.com/edithatogo/unimelb-thesis-template-typst/releases/tag/v0.2.1)
 was mutable with no uploaded assets. A passing PR does not close those gates.
 
+## Live branch checks before merge
+
+The [isolated owner canary](https://github.com/edithatogo/maintenance-enforcement-canary/pull/1)
+showed two limits on 19 December 2026:
+
+- A skipped required job did **not** block the PR. Only its failing verdict
+  blocked it. Require a job that runs with `always()` and accepts only
+  explicit success for every in-scope dependency. A job name or a green
+  workflow alone is not proof. Missing and cancelled work must also block.
+- After another PR merged, both checks on the old base still showed success.
+  GitHub refused the stale PR under strict protection. Its `baseRefOid`
+  lagged the live `baseRef.target.oid`.
+
+The [central guard](../scripts/pr_automerge_guard.py) checks both live branch
+names and tips against the PR snapshot. Before each action it re-reads the
+individual PR and repository settings. A change of head, base, identity or
+eligibility holds the action. Both enabling squash auto-merge and requesting
+a clean squash use `expectedHeadOid`. A clean-status error is not merge
+permission: the new read must actually be clean. The managed upgrade path
+still requires its independent review, checks and post-intent verification.
+
+These reads do not lock the base or guarantee eventual merge. Keep strict
+native protection. The separate legacy estate caller supplies the same ref
+fields and binds requests to the observed head; it is not the hosted upgrade
+path. No permissions, rules or consumer enrollment change here.
+
 ## Admins-only blockers, entitlement gaps, exceptions, and rollback audit
 
 - **Manual external blockers**: HTTP 401/403 administration read/write denials, missing protection observations, blocked privacy installations, and plan/account entitlement gaps (including GitHub User-owned repository Merge Queue or org-only features) must be recorded as dated, owned `manual_external_blocker_record` artifacts with `status: "blocked_external"`, `applied: false`, and `write_authorized: false`. Claiming `applied`, `success`, `enforced`, or `verified` when authority or entitlement is absent fails closed.
