@@ -43,6 +43,28 @@ The branch does not promote a patch to other clients.
   Resolve the workflow diagnostics with positive and negative controls.
   Keep hosted identity checks, asset restrictions and the model hold.
   Verify the updated reusable workflows in the receiving project.
+- [x] On the isolated consumer branch, resolve the 22 original diagnostics
+  across 11 workflows. Preserve the four job identity fields and register
+  only the two known runner labels. On macOS and Linux the pinned
+  [actionlint release](https://github.com/kjanat/actionlint/releases/tag/v1.17.1)
+  checked all 75 workflows. Each platform rejected four misspelled job
+  fields and a misspelled runner label. No lint exclusions were added.
+- [x] Keep the validation-only workflow. The historical benchmark is now
+  a byte-checked fixture outside Actions. Reintroducing even its disabled
+  form is rejected. The 43 hold and related tests passed. No models ran.
+- [x] Apply review fixes after the first integrated run on 3c968ee.
+  Nine failures needed the documented dpkg path. The other three exposed
+  an exact cache-policy assertion and two quoted Git identity checks.
+  Preserve strict comparisons, reject unchanged mutations and check
+  the same Python command throughout Conductor. The 73 affected tests
+  passed. An unrelated consumer's archive toolchain remains out of scope.
+- [x] Verify the hash-locked APM installation without scripts on 3.15.1.
+  The 15 audit checks and five tests passed, including the installed pilot.
+  The two inert markers also passed with the pinned engine's explicit
+  legacy front end in a separate Linux reproduction. Rosetta lost the
+  default front end's process name. Keep the original hosted test commands
+  and assertions intact. Default-engine qualification requires hosted
+  evidence on this branch.
 
 ## Atomic remote ref evidence, 19 December 2026
 

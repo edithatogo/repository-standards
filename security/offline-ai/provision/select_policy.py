@@ -70,7 +70,7 @@ EXPECTED_VERIFY_STEP = (
     b"          set -euo pipefail\n"
     b"          LC_ALL=C\n"
     b'          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2\n'
-    b'          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
+    b'          test "$(git --no-replace-objects -C policy rev-parse --verify \'HEAD^{commit}\')" = "$POLICY_SHA"\n'
     b'          test -z "$(git --no-replace-objects -C policy status --porcelain --untracked-files=all)"\n'
 )
 
@@ -79,7 +79,7 @@ EXPECTED_CONTAINER_PREAMBLE = (
     b"          set -euo pipefail\n"
     b"          LC_ALL=C\n"
     b'          [[ "${#POLICY_SHA}" -eq 40 && "$POLICY_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 2\n'
-    b'          test "$(git --no-replace-objects -C policy rev-parse --verify HEAD^{commit})" = "$POLICY_SHA"\n'
+    b'          test "$(git --no-replace-objects -C policy rev-parse --verify \'HEAD^{commit}\')" = "$POLICY_SHA"\n'
 )
 
 FAILURE = "Runtime policy source verification failed"

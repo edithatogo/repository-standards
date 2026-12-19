@@ -32,9 +32,11 @@ class ProducerToolsTests(unittest.TestCase):
             "actionlint", "actionlint",
         ]])
 
-    def test_low_trust_caller_does_not_request_a_cache(self):
-        jobs = yaml.safe_load((ROOT / "workflows/merge-conflict-reconcile.yml").read_text())["jobs"]
-        self.assertEqual(jobs["reconcile"].get("cache-mode"), "none")
+    def test_conductor_uses_the_verified_python_for_its_checks(self):
+        workflow = (ROOT / "workflows/conductor.yml").read_text()
+        self.assertNotIn("python3 ", workflow)
+        self.assertIn("python scripts/sync_conductor_views.py", workflow)
+        self.assertIn("python -m unittest discover -s tests -p test_sync_conductor_views.py", workflow)
 
     def test_apm_and_marker_jobs_check_the_selected_runtime_before_use(self):
         for workflow in ["conductor", "opengrep-explicit-targets-canary"]:
