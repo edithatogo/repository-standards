@@ -216,3 +216,23 @@ Validate document links and source references, then use ordinary central
 hosted policy checks before receiving. Actual benchmark execution, external
 artifact authentication, first consumer inheritance, numerical repair and
 sustained maturity are subsequent evidenced gates, not implied by this plan.
+
+## 19 December — bounded runtime adapter implementation
+
+Implementation extends WP-F04-PERFORMANCE-01 with
+[scripts/performance_measurement.py](../../../scripts/performance_measurement.py)
+and its failure-oriented tests. The adapter reuses the existing bounded process
+transport and paired evaluator unchanged. It retains raw observations and exact
+stdout artifacts, binds command/source/workload/attempt/block identities, detects
+known parent Python instrumentation and reduces one runner block to one pair.
+CPU/RSS, descendant containment, external instrumentation and provenance
+authentication are explicitly outside this bounded adapter.
+
+The first native exercise runs eight fixed short Python commands. It tests
+receipt integrity without asserting a speedup. Full hosted policy, independent
+review and receiving-main remain required on the final combined candidate.
+The [usage contract](../../../docs/performance-measurement-adapter.md) identifies
+scope and limitations. No profiler, mandatory performance threshold, new runner,
+scientific admission or consumer pin is activated by this increment. PE02/PE07
+receive only this bounded capability after observed gates; remaining PE01–PE09
+work stays open.
