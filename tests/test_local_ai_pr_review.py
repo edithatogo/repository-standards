@@ -169,8 +169,11 @@ class ShadowFixtureTests(unittest.TestCase):
         for name in ('head', 'base', 'coverage_head', 'scan_head'):
             with self.subTest(name=name), self.assertRaises(ReviewError):
                 self.score(self.finding, oracle=dict(self.oracle, **{name: 'f'*40}))
+        original_pin = digest(self.oracle)
+        edited = dict(self.oracle, defects=[dict(self.oracle['defects'][0], known=True)])
+        self.assertEqual(self.score(self.finding, oracle=edited)['suppressed'], 1)
         with self.assertRaises(ReviewError):
-            self.score(self.finding, oracle=dict(self.oracle, defects=[]), pin=digest(self.oracle))
+            self.score(self.finding, oracle=edited, pin=original_pin)
         for identity, head in (self.link, self.unrelated):
             with self.assertRaises(ReviewError):
                 self.score(self.finding, head=head, oracle=dict(self.oracle, head=identity,
