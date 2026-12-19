@@ -146,6 +146,7 @@ class ProfileTests(unittest.TestCase):
     def test_mismatched_analysis_runtime_does_not_publish_a_path(self):
         import os
         import subprocess
+        import sys
         import yaml
 
         workflow = yaml.safe_load((mp.ROOT / ".github/workflows/reusable-opengrep-sast.yml").read_text())
@@ -156,9 +157,15 @@ class ProfileTests(unittest.TestCase):
             paths = root / "paths"
             program = checked[0].replace("!= (3, 15, 1)", "!= (3, 15, 0)")
             self.assertNotEqual(checked[0], program)
-            env = dict(os.environ, GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
+            env = dict(os.environ, PATH=str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"],
+                       GITHUB_PATH=str(paths), RUNNER_TEMP=str(root))
             result = subprocess.run(["bash", "-ec", program], cwd=root, env=env, timeout=25)
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1)
+            (interpreter,) = root.glob("standards-python.*/bin/python3")
+            self.assertTrue(interpreter.is_file())
+            self.assertEqual(subprocess.check_output(
+                [str(interpreter), "-I", "-c", "import sys; print(sys.version_info[:3], sys.prefix != sys.base_prefix)"],
+                cwd=root, text=True, timeout=10).strip(), "(3, 15, 1) True")
             self.assertFalse(paths.exists())
 
     def test_independent_jobs_and_failure_preservation(self):
