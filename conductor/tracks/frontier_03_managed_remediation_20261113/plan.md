@@ -88,6 +88,23 @@ retry refusal, ambiguous readback and public metadata limits. The initial
 consumer killed all three reviewed mutations. Hosted policy, receiving
 checks and the separate writer qualification remain independent gates.
 
+19 December 2026 runtime source qualification: reconcile
+[c133e8f](https://github.com/edithatogo/repository-standards/commit/c133e8f93b8646d3edcd6448073e3125154913ee)
+by selecting and verifying central-qualified Python 3.15.3 before scripts in
+all seven direct automation jobs. Independent review found no accepted
+consumer contract for the candidate's older 3.15.1 choice. The consumer's
+separate numerical environment remains qualified on 3.12.16 and is unchanged.
+Preserve triggers, permissions and writer conditions; require successful
+runtime verification for both Python-bearing intake steps that use `always()`.
+Artifact retention remains unconditional. Intentionally refresh v1 caller and
+receipt digests for this reviewed template revision; receipt fields otherwise
+remain unchanged. Regression controls reject ambient Python, workloads before
+verification, and either intake step bypassing the runtime guard. All three
+reviewed harness mutations are killed on Python 3.15.3 using public consumer source at
+[de285f6](https://github.com/edithatogo/digitalequity/commit/de285f668205f41033173e531672ba2e865532c0).
+Hosted receiving evidence and regeneration from a new immutable producer
+pin remain pending. No consumer change or writer qualification is claimed.
+
 ## Security and community automation — 16 December 2026
 
 The owner's instruction to proceed with the security/community recommendations

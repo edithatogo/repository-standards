@@ -17,17 +17,17 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "6ec817552197877351809b39a54d1561240898c201b9b72204c7cdbf14631c6f",
-            mp.EVENTS: "7d4c501fd89f0351939a30b0ff5d3ed6f8f88a45b8becccb5d49ca058beee4b1",
+            mp.WORKFLOW: "929ee6a8d25f2106fd06ce0e3a4a691b8d31c08d2b915754fbfe752d8cfb0e83",
+            mp.EVENTS: "e657c563d944027d526d8224fcb49e6f888f525f1dbfb26d4d75ba02aa74e898",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "6c09f21cb0a2001c5b635167b14c0d53b72bf85aefb6564ff2bbed465b697601",
-            "merge_group": "5f7f10e126601737bceee258206b717a5c216413b4498a400504b227e3860ba2",
-            "push": "8fb7d2a39dc65f2f7d878fcfa3fd468b4db472f63937ceb7a58fdce874dd12f2",
-            "schedule": "897b9002adaad4d592fe9345327226cd9e4cba8a25ac7670ca8bb8e7d6cdfb2b",
-            "workflow_dispatch": "c45fe82e40933284d77076bc566b18d59c2de0eb4f46d6285d9230c9b0bc091a",
+            "pull_request": "feed817a9edbade74a389015c07f3b3b59cf8ddaa191aa5d3aafcd56df677dbe",
+            "merge_group": "bde8d7e5149bddf27bfcd1e9dc300c18d5558f6c350deffb7399f10443da6e72",
+            "push": "36474daa1733f17b3c98a48b43c8862649534a27ebcd51c281a8fba9534be236",
+            "schedule": "9775e10f86d953952fb924f5d821fbb870b478c8fdb7d8220f071b9cfad34d0f",
+            "workflow_dispatch": "74d086d67bea3fdd508ff75305cb2d95a6bb756dced4294d4c3cad76f3bedf7e",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
@@ -79,6 +79,64 @@ class ProfileTests(unittest.TestCase):
             path.unlink()
             path.symlink_to(root / "missing")
             self.assertEqual(mp.drift(root, self.files), [name])
+
+    def assert_managed_python_runtime(self, files):
+        import re
+        import yaml
+        checked = set()
+        for name, content in files.items():
+            for job, body in yaml.load(content, Loader=yaml.BaseLoader)["jobs"].items():
+                versions = []
+                verified = False
+                guard_id = None
+                for step in body.get("steps", []):
+                    if step.get("uses", "").startswith("actions/setup-python@"):
+                        versions.append(step["with"]["python-version"])
+                        verified = False
+                    script = step.get("run", "")
+                    if not re.search(r"\bpython(?:3)?\b", script):
+                        continue
+                    self.assertEqual(versions, ["3.15.3"], (name, job))
+                    self.assertNotRegex(script, r"\bpython3\b", (name, job))
+                    if "sys.version_info[:3] != (3, 15, 3)" in script:
+                        self.assertIn("sys.exit", script)
+                        self.assertNotIn("continue-on-error", step)
+                        verified = True
+                        guard_id = step.get("id")
+                    else:
+                        self.assertTrue(verified, "Python workload precedes runtime guard")
+                        if "always()" in step.get("if", ""):
+                            self.assertEqual(guard_id, "runtime")
+                            self.assertEqual(step["if"],
+                                             "always() && steps.runtime.outcome == 'success'",
+                                             "Python workload bypasses runtime guard")
+                        checked.add(job)
+        self.assertEqual(checked, {"policy", "intake", "mutation", "evidence",
+                                   "label", "observe-startup", "startup"})
+
+    def test_all_python_jobs_use_the_managed_runtime_before_any_script(self):
+        self.assert_managed_python_runtime(self.files)
+
+    def test_intake_runtime_refusals_detect_bypassed_or_late_guards(self):
+        import yaml
+        for name in ("Assess open issues", "Audit inactive branches without pruning"):
+            with self.subTest(step=name):
+                workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+                step = next(s for s in workflow["jobs"]["intake"]["steps"]
+                            if s.get("name") == name)
+                step["if"] = "always()"
+                with self.assertRaisesRegex(AssertionError, "bypasses runtime guard"):
+                    self.assert_managed_python_runtime(
+                        {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
+        workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+        steps = workflow["jobs"]["intake"]["steps"]
+        workload = next(s for s in steps if s.get("name") == "Inspect PRs without running PR code")
+        steps.remove(workload)
+        guard = next(i for i, s in enumerate(steps) if s.get("id") == "runtime")
+        steps.insert(guard, workload)
+        with self.assertRaisesRegex(AssertionError, "precedes runtime guard"):
+            self.assert_managed_python_runtime(
+                {**self.files, mp.WORKFLOW: json.dumps(workflow).encode()})
 
     def test_independent_jobs_and_failure_preservation(self):
         import yaml
