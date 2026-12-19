@@ -11,14 +11,18 @@ from maintenance_delivery import require
 import pr_automerge_guard as guard
 
 
-def protected_checks(get, scope, head, expected):
+def protected_checks(get, scope, head, review):
     """Require every strict context in the reviewed inventory, from the Actions App."""
     names = [name for spec in scope.workflows.values() for name in spec["jobs"]["pull_request"]]
+    expected = review.get("required_checks")
     require(type(expected) is list and expected and all(type(item) is str and item for item in expected)
             and len(expected) == len(set(expected))
             and set(expected) <= set(names) and len(names) == len(set(names)), "unknown_upgrade_context")
     rules = get(f"{scope.root}/rules/branches/{quote(scope.branch, safe='')}?per_page=100")
     require(type(rules) is list and 0 < len(rules) < 100, "unknown_upgrade_protection")
+    # Bind non-status protections too. Page order is not an identity.
+    rules_sha256 = mc.digest(sorted(rules, key=mc.canonical))
+    require(review.get("rules_sha256") == rules_sha256, "changed_upgrade_rules")
     contexts = []
     for rule in rules:
         if rule["type"] == "required_status_checks":
@@ -42,7 +46,7 @@ def protected_checks(get, scope, head, expected):
                 and native.positive(check["app"]["id"]) and check["app"]["id"] == 15368
                 and check["status"] == "completed" and check["conclusion"] == "success", "invalid_upgrade_check")
         result[name] = url
-    return result
+    return result, rules_sha256
 
 
 def candidate_checks(get, current, proposal, review, pr):
@@ -73,8 +77,7 @@ def candidate_checks(get, current, proposal, review, pr):
     require(workflows and promoted.producer == proposal.plan["producer"], "missing_upgrade_checks")
     scope = native.ReceivingTarget(target.repository, target.repository_id, target.branch, target.revision, workflows)
     head = pr["head"]["sha"]
-    expected = review.get("required_checks")
-    urls = protected_checks(get, scope, head, expected)
+    urls, rules_sha256 = protected_checks(get, scope, head, review)
     seen = {}
 
     def bound_get(endpoint):
@@ -89,9 +92,9 @@ def candidate_checks(get, current, proposal, review, pr):
         return result
 
     runs = native.checks(bound_get, "pull_request", head, scope.keys("pull_request"), target=scope, pr=pr)
-    require(runs and seen.keys() == urls.keys() and protected_checks(get, scope, head, expected) == urls,
-            "unstable_upgrade_checks")
-    return {"runs": runs, "checks": urls, "jobs": seen}
+    require(runs and seen.keys() == urls.keys()
+            and protected_checks(get, scope, head, review) == (urls, rules_sha256), "unstable_upgrade_checks")
+    return {"runs": runs, "checks": urls, "jobs": seen, "rules_sha256": rules_sha256}
 
 
 def handoff(session, api, ledger, read, proposal, saved, review):

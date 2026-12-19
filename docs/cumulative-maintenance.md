@@ -107,7 +107,12 @@ For a prequalified producer pin only, the digest-pinned commission's
 nonempty set of active strict ruleset contexts. Every context must name
 one of the independently verified PR jobs and bind GitHub Actions App
 15368. An extra local requirement is a hold, **not** a reason to remove
-the protection. No reviewed list means no handoff.
+the protection. Pin the full active rules response at the same time in
+`rules_sha256`: use `mc.digest(sorted(rules, key=mc.canonical))` with
+`maintenance_capabilities` as `mc`, from `rules/branches/{branch}?per_page=100`.
+A full page is inconclusive. The digest covers non-status rules, including
+PR review requirements, but not off-response settings or bypass actors.
+No independently reviewed inventory and digest means no handoff.
 
 Match every selected job (also the optional, non-required ones in the
 verification plan) by its check-run URL to a unique completed success
