@@ -27,10 +27,11 @@ repository-local maintenance workflows; those workflows are not reusable
 
 ## Command-line conventions
 
-Run central commands from the repository root with the Python 3.15.3 environment
+On this Digital Equity branch, run the commands from the repository root
+with the repository-local CPython 3.15.1 environment
 installed by [the development instructions](../README.md#installation-and-development).
 Publication components and isolated Node tooling have their own versions below.
-For commands exposing an argument parser, `python scripts/NAME.py --help`, and
+For commands exposing an argument parser, `.venv/bin/python scripts/NAME.py --help`, and
 `SUBCOMMAND --help` where applicable, display that parameter reference without
 starting the requested operation. The credential wrapper authenticates before
 delegation; use the underlying collector's help to inspect its arguments.

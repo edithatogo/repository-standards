@@ -147,8 +147,9 @@ Generate the two callers from a clean checkout of a received standards revision.
 
 ```sh
 pin=$(git rev-parse HEAD)
-python3 -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --output ../candidate
-python3 -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --check ../digitalequity
+test "$(.venv/bin/python --version)" = "Python 3.15.1" || exit 1
+.venv/bin/python -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --output ../candidate
+.venv/bin/python -I scripts/maintenance_profile.py --repo edithatogo/digitalequity --pin "$pin" --check ../digitalequity
 ```
 
 The output directory must be new. Review the diff and update the consumer
