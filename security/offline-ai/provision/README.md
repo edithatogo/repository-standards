@@ -114,7 +114,11 @@ records individual findings from qualification runs and scopes the conclusions
 to the observed package versions.
 
 The [CPython catalog](cpython-backports.json) pins five fixes already present in
-Wolfi's 3.15.3 build and one upstream SSL patch. The offline
+Wolfi's 3.15.3 build and two upstream patches for SSL and HTTP.
+The [HTTP patch](https://github.com/python/cpython/commit/095a8c223edea836e093e11c96bbc324a8e73ad8)
+for CVE-2026-147483 applies to the file containing the earlier
+CVE-2026-103995 fix. Both entries must match the same installed file.
+The offline
 image build verifies each patch, original file and resulting file by hash.
 The image review checks the packaged executable and fixed files again in the
 exact scanner image. Verified findings remain visible in the Grype evidence.

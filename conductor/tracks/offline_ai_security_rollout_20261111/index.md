@@ -1219,3 +1219,20 @@ The local manifest was independently reconstructed. The vendor SBOM and all
 and three CPython findings, with zero ignored. The catalogue requires the
 four installed glibc evidence files and the original CPython checks in
 the actual scanner image. A central run must verify them before adoption.
+
+### 19 December 2026 · CPython HTTP backport
+
+[Run 50459639117](https://github.com/edithatogo/repository-standards/actions/runs/50459639117)
+blocked the reviewed image on CVE-2026-147483. Apply the
+[upstream 3.15 correction](https://github.com/python/cpython/commit/095a8c223edea836e093e11c96bbc324a8e73ad8)
+through the existing offline patch step. The original HTTP file from the
+pinned Wolfi APK matched the previous catalog. The patched file matched
+upstream byte for byte. Both HTTP entries check the same installed file.
+The previous SSL patch still produced its expected digest. A separate local
+check changed the input, patch and output digests in turn. Each change
+stopped installation before either file was replaced.
+
+The image review still requires proof for the exact package. A missing
+proof or a missing advisory entry in that proof blocks the fixture. Require
+a clean hosted image review before integration. To roll back, restore the
+previous producer pin and keep affected builds blocked.

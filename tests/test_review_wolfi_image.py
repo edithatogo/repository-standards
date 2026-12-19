@@ -71,6 +71,24 @@ class WolfiReviewTests(unittest.TestCase):
         self.write_scan([], ignored=[{}])
         self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
 
+    def test_python_http_patch_requires_exact_proof_and_one_installed_digest(self):
+        catalog = json.loads(REVIEW.CPYTHON.read_bytes())
+        advisory = "CVE-2026-147483"
+        match = {
+            "vulnerability": {"id": advisory, "severity": "Medium"},
+            "artifact": {"name": "python-3.15", "version": catalog["package_version"]},
+        }
+        self.write_scan([match])
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence)["status"], "blocked")
+        proof = {"python-3.15": catalog}
+        result = REVIEW.review_image(IMAGE, self.evidence, backports=proof)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["findings"][0]["disposition"], "verified_backport")
+        patch = catalog["findings"].pop(advisory)
+        self.assertEqual(patch["files"], catalog["findings"]["CVE-2026-103995"]["files"])
+        self.assertNotEqual(patch["files"]["http/client.py"], patch["input_sha256"])
+        self.assertEqual(REVIEW.review_image(IMAGE, self.evidence, backports=proof)["status"], "blocked")
+
     def test_only_verified_exact_package_findings_are_resolved(self):
         catalog = json.loads(REVIEW.CPYTHON.read_bytes())
         match = {

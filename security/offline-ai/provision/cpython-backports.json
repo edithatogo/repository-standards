@@ -3,7 +3,7 @@
     "CVE-2026-103995": {
       "commit": "5b9e3d044764cf59329fb8147177f54a88d1fb49",
       "files": {
-        "http/client.py": "a7cbea0d057eb87747c590e88cbf8a24e2e35ca3bc26b99b69f21c91a0f1c857"
+        "http/client.py": "3fb24aa27018252f986a06f1269b8c8d237d502f6607299efb86d48b136382d5"
       }
     },
     "CVE-2026-115559": {
@@ -26,6 +26,14 @@
       "files": {
         "http/cookiejar.py": "5ae7275b6e59082e6284e298e96ace5344f17d808d43ea72fa270ac22a35b27a"
       }
+    },
+    "CVE-2026-147483": {
+      "commit": "095a8c223edea836e093e11c96bbc324a8e73ad8",
+      "files": {
+        "http/client.py": "3fb24aa27018252f986a06f1269b8c8d237d502f6607299efb86d48b136382d5"
+      },
+      "input_sha256": "a7cbea0d057eb87747c590e88cbf8a24e2e35ca3bc26b99b69f21c91a0f1c857",
+      "patch_sha256": "345da3fea064e915e6272ce706d05ef07cfad1e44ff853f79c58d1a29634eadf"
     },
     "CVE-2026-16052": {
       "commit": "27026842f6774c167295f4b59972589f12ec5987",

@@ -87,6 +87,14 @@
       "source": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=advisories/GLIBC-SA-2026-0036;hb=HEAD",
       "version": "2.44-r37"
     },
+    "CVE-2026-147483": {
+      "assessment": "Require the installed http/client.py to match the pinned CPython 3.15 backport.",
+      "disposition": "replacement_pending",
+      "package": "python-3.15",
+      "severity": "Medium",
+      "source": "https://github.com/python/cpython/commit/095a8c223edea836e093e11c96bbc324a8e73ad8",
+      "version": "3.15.3_git20261211-r0"
+    },
     "CVE-2026-16052": {
       "assessment": "Requires verification of the exact installed bytes against the pinned CPython backport catalog.",
       "disposition": "replacement_pending",
