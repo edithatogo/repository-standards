@@ -82,6 +82,14 @@ class ProfileTests(unittest.TestCase):
             for workflow in profile["workflows"]:
                 self.assertRegex(workflow["workflow_sha"], r"^[a-f0-9]{40}$")
 
+    def test_digital_equity_reviewed_node24_callers_remain_observation_only(self):
+        policy = mp.PROFILE["consumers"][self.repo]
+        self.assertIs(policy["startup_retry_qualified"], False)
+        self.assertEqual([(w["workflow_id"], w["workflow_path"], w["workflow_sha"]) for w in policy["workflows"]], [
+            (454472051, ".github/workflows/contracts.yml", "0c37919d904d95f18faf4350a75d2e1dfb4c99d3"),
+            (455072326, ".github/workflows/outcomes-estimator.yml", "eb895446da2fc8f46440bbcd73f816a78056073a"),
+        ])
+
     def test_exact_managed_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
