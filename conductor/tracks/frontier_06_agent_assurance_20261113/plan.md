@@ -1,5 +1,47 @@
 # Execution plan — Agent harness, context and change safety
 
+## 19 December — verify the worker boundary before commissioning
+
+[#589](https://github.com/edithatogo/repository-standards/pull/589) under
+[#192](https://github.com/edithatogo/repository-standards/issues/192).
+F06 owns the shared hosted sandbox correction and regressions only. Keep
+the CI pin null, the coding packet unchanged and all roles held.
+
+- Bound the hosted call to 300 seconds including container creation. Use a
+  fresh non-root, offline, read-only container with no image health check.
+  Start only by full Docker ID; on every return, timeout, output limit or
+  interruption require forced removal and a separate empty Docker inventory
+  for that ID. If creation is ambiguous, reconcile by a one-use owner label,
+  never run or retry, and discard the runner. Failed cleanup invalidates
+  even a successful result. The sandbox command changes the runtime binding:
+  do not reuse earlier qualifications. Roll back by protected revert with
+  execution disabled.
+- One candidate for **source review only**:
+  [tasksource/ModernBERT-base-nli](https://huggingface.co/tasksource/ModernBERT-base-nli/tree/de4ab7e77845098b7fab7f6ab9d370ddff27b19c).
+  The [publisher inventory](https://huggingface.co/api/models/tasksource/ModernBERT-base-nli/revision/de4ab7e77845098b7fab7f6ab9d370ddff27b19c?blobs=true)
+  lists five runtime files (602,053,461 bytes): `model.safetensors`
+  (598,442,860 bytes, LFS SHA-256
+  `86c32c52ce38b8f26e028ca959b06daee3a5f3f6947c63258bc8695dde88a465`),
+  `config.json`, `tokenizer.json`, `tokenizer_config.json` and
+  `special_tokens_map.json`. This is **not** a byte verification, a
+  dependency closure or a measured memory footprint.
+- The [fine-tune card](https://huggingface.co/tasksource/ModernBERT-base-nli/blob/de4ab7e77845098b7fab7f6ab9d370ddff27b19c/README.md)
+  declares Apache-2.0. The [base publisher](https://huggingface.co/answerdotai/ModernBERT-base/blob/8949b909ec900327062f0ebf497f51aef5e6f0c8/README.md#license)
+  explicitly includes weights. The fine-tune names no exact parent revision;
+  its tokenizer and tokenizer configuration Git blobs differ from that base
+  snapshot. Do not infer tokenizer provenance or redistribution clearance.
+- The [config](https://huggingface.co/tasksource/ModernBERT-base-nli/blob/de4ab7e77845098b7fab7f6ab9d370ddff27b19c/config.json)
+  sets **2,048** positions, not the 4,096 policy ceiling. Count the entire
+  premise/hypothesis pair including special tokens; abstain on overflow,
+  never silently truncate. Its outputs are entailment, neutral and
+  contradiction, not failure classes. A separately reviewed mapping with
+  abstention and independent validation is required. `4.48.0.dev0` in the
+  config is not a pinned runtime.
+- No model acquisition or execution. Before any call require the separate
+  rights and runtime reviews below, the 1.2 GB artifact and 4 GiB worker
+  ceilings, typed I/O (≤1,024 output tokens), 3,000 seconds total and actual
+  independent isolation evidence. A synthetic worker test is not admission.
+
 ## 19 December — read-only CI role preflight
 
 - [#583](https://github.com/edithatogo/repository-standards/pull/583) under

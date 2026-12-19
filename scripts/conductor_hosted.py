@@ -10,12 +10,14 @@ import secrets
 import stat
 import subprocess
 import tempfile
+import time
 
 import conductor_cycle as cycle
 import conductor_cycle_runtime as runtime
 from issue_lifecycle import allowed_path, hexadecimal, require, text
 import maintenance_capabilities as mc
 import model_runtime_contract as contract
+import runtime_isolation_canary as canary
 
 
 DOCKER = "/usr/bin/docker"
@@ -27,7 +29,8 @@ GATES = {"github_hosted_linux", "zero_cost", "containment_tested", "no_volumes",
 
 def sandbox(image, name):
     require(contract.matches(image, IMAGE) and contract.matches(name, "f03-[0-9a-f]{32}"), "invalid_container")
-    return [DOCKER, "run", "--name", name, "--rm", "--pull=never", "--platform=linux/amd64",
+    return [DOCKER, "create", "--name", name, "--label=f03.owner=" + name, "--no-healthcheck",
+            "--pull=never", "--platform=linux/amd64",
             "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",
             "--user=65534:65534", "--pids-limit=64", "--memory=4g", "--memory-swap=4g",
             "--cpus=2", "--ipc=none", "--log-driver=none",
@@ -63,18 +66,49 @@ def qualified(session, root, config, proof):
     return adapter
 
 
-def isolated(image, payload, output, seconds):
+def _control(args):
+    # Cleanup retains a bounded allowance even on an expired call.
+    return canary.native_command(args, timeout=10)
+
+
+def _create(image, seconds):
     name = "f03-" + secrets.token_hex(16)
-    argv = sandbox(image, name)
+    create = sandbox(image, name)
+    try:
+        # Creation cannot execute the entrypoint. Never start by name or
+        # retry an ambiguous create; reconcile only our random owner label.
+        raw = canary.native_command(create[1:], timeout=min(10, seconds))
+        identifier = raw.strip().decode("ascii")
+        require(hexadecimal(identifier), "invalid_container_identity")
+        return identifier
+    except (ValueError, subprocess.TimeoutExpired):
+        owned = _control(["ps", "-aq", "--no-trunc", "--filter", "label=f03.owner=" + name])
+        if owned.strip():
+            canary.cleanup(owned.strip().decode("ascii"), command=_control)
+        raise ValueError("container_creation_unverified") from None
+
+
+def isolated(image, payload, output, seconds):
+    """Only start an owned container. Never return a result on ambiguous cleanup."""
+    runtime._budget(seconds)
+    require(seconds <= 300 and type(payload) is bytes and 0 < len(payload) <= runtime.MAX_PROMPT_BYTES,
+            "invalid_worker_budget")
+    deadline = time.monotonic() + seconds
     with tempfile.TemporaryFile() as stream:
         stream.write(payload)
         stream.seek(0)
         try:
-            return runtime._process(argv, output, output, seconds, stream, environment=ENV)
-        finally:
-            # Interrupting a Docker client need not stop the container.
-            subprocess.run([DOCKER, "rm", "-f", name], cwd=output, env=ENV,
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            identifier = _create(image, seconds)
+            try:
+                argv = [DOCKER, "start", "--attach", "--interactive", identifier]
+                remaining = deadline - time.monotonic()
+                require(remaining > 0, "worker_budget_exhausted")
+                return runtime._process(argv, output, output, remaining, stream, environment=ENV)
+            finally:
+                # Killing the CLI alone leaves the daemon's worker running.
+                canary.cleanup(identifier, command=_control)
+        except subprocess.TimeoutExpired:
+            raise ValueError("container_control_timeout") from None
 
 
 def sources(root):

@@ -118,6 +118,31 @@ class HostedTests(TestCase):
                 hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
             process.assert_not_called()
 
+    def test_creation_timeout_reconciles_only_the_owned_container_and_never_starts(self):
+        identifier = b"a" * 64
+        with (TemporaryDirectory() as directory, patch.object(hosted.runtime, "_process") as process,
+              patch("runtime_isolation_canary.native_command",
+                    side_effect=[TimeoutExpired("create", 1), identifier, identifier, b""]) as docker,
+              self.assertRaisesRegex(ValueError, "container_creation_unverified")):
+            hosted.isolated(IMAGES["check"], b"{}", Path(directory), 1)
+        process.assert_not_called()
+        create, lookup, remove, verify = [call.args[0] for call in docker.call_args_list]
+        label = "f03.owner=" + create[create.index("--name") + 1]
+        self.assertIn("--label=" + label, create)
+        self.assertEqual(lookup, ["ps", "-aq", "--no-trunc", "--filter", "label=" + label])
+        self.assertEqual(remove[-1], identifier.decode())
+        self.assertEqual(verify[-1], "id=" + identifier.decode())
+
+    def test_creation_spends_the_call_budget_without_resetting_it(self):
+        identifier = b"a" * 64
+        with (TemporaryDirectory() as directory, patch.object(hosted.runtime, "_process") as process,
+              patch.object(hosted.time, "monotonic", side_effect=[0, 301]),
+              patch("runtime_isolation_canary.native_command", side_effect=[identifier, identifier, b""]) as docker,
+              self.assertRaisesRegex(ValueError, "worker_budget_exhausted")):
+            hosted.isolated(IMAGES["check"], b"{}", Path(directory), 300)
+        process.assert_not_called()
+        self.assertEqual(docker.call_args_list[-1].args[0][-1], "id=" + identifier.decode())
+
     def test_no_local_fallback_or_unqualified_dispatch(self):
         f = setup(self)
         with patch("conductor_hosted.isolated") as run:
