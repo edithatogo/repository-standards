@@ -135,3 +135,15 @@ Revert both pins and host runtimes together if the producer is withdrawn.
   `99f715a7e17fcc29034c55500badf128e09d8860388ee75862c0a270b401d3ba`.
   Revert the binding with its corresponding consumer change if necessary.
   The comparison cannot verify independent labels or real-world accuracy.
+
+## Motion object histories on 19 December 2026
+
+- [x] Review Workbench `9087bf832175cb5ab8200f5ebc579174d6ffb073`.
+  Motion preserves typed values on additional object links in local XES
+  and OCEL exports. Corrected observations determine the exported history.
+  Conflicting values at the same instant stop export. Operators must have
+  permission to include these attributes. All 22 reviewed output locations,
+  the detection rules and the 136 scan targets stay unchanged. The new
+  normalized source digest is
+  `8501b495f30b38c1a15e240eb47eaddf4cd5e2e08872565817cd260dac893ab5`.
+  Revert the binding together with the consumer change if necessary.
