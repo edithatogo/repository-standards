@@ -1,5 +1,6 @@
 """Opt-in handoff of an already published, independently reviewed pin upgrade."""
 from dataclasses import asdict
+from urllib.parse import quote
 
 import maintenance_adoption as adoption
 import maintenance_capabilities as mc
@@ -8,6 +9,39 @@ import maintenance_delivery as delivery
 import maintenance_rollout as rollout
 from maintenance_delivery import require
 import pr_automerge_guard as guard
+
+
+def protected_checks(get, scope, head, expected):
+    """Require every strict context in the reviewed inventory, from the Actions App."""
+    names = [name for spec in scope.workflows.values() for name in spec["jobs"]["pull_request"]]
+    require(type(expected) is list and expected and len(expected) == len(set(expected))
+            and set(expected) <= set(names) and len(names) == len(set(names)), "unknown_upgrade_context")
+    rules = get(f"{scope.root}/rules/branches/{quote(scope.branch, safe='')}")
+    require(type(rules) is list and 0 < len(rules) < 100, "unknown_upgrade_protection")
+    contexts = []
+    for rule in rules:
+        if rule["type"] == "required_status_checks":
+            policy = rule["parameters"]
+            require(policy["strict_required_status_checks_policy"] is True
+                    and policy["required_status_checks"], "non_strict_upgrade_protection")
+            for check in policy["required_status_checks"]:
+                require(native.positive(check.get("integration_id")) and check["integration_id"] == 15368,
+                        "unbound_upgrade_check")
+                contexts.append(check["context"])
+    require(sorted(contexts) == sorted(expected), "changed_upgrade_protection")
+
+    rows = native.complete_list(get(f"{scope.root}/commits/{head}/check-runs?filter=all&per_page=100"), "check_runs")
+    result = {}
+    for name in names:
+        matches = [row for row in rows if row["name"] == name]
+        require(len(matches) == 1, "ambiguous_upgrade_check")
+        check, = matches
+        url = f"https://api.github.com{scope.root}/check-runs/{check['id']}"
+        require(check.get("url") == url and check["head_sha"] == head
+                and native.positive(check["app"]["id"]) and check["app"]["id"] == 15368
+                and check["status"] == "completed" and check["conclusion"] == "success", "invalid_upgrade_check")
+        result[name] = url
+    return result
 
 
 def candidate_checks(get, current, proposal, review, pr):
@@ -37,7 +71,26 @@ def candidate_checks(get, current, proposal, review, pr):
         workflow["jobs"]["pull_request"].extend(jobs)
     require(workflows and promoted.producer == proposal.plan["producer"], "missing_upgrade_checks")
     scope = native.ReceivingTarget(target.repository, target.repository_id, target.branch, target.revision, workflows)
-    return native.checks(get, "pull_request", pr["head"]["sha"], scope.keys("pull_request"), target=scope, pr=pr)
+    head = pr["head"]["sha"]
+    expected = review.get("required_checks")
+    urls = protected_checks(get, scope, head, expected)
+    seen = {}
+
+    def bound_get(endpoint):
+        # Bind the same job objects examined by native.checks, not a second jobs listing.
+        result = get(endpoint)
+        if "jobs" in result:
+            for job in native.complete_list(result, "jobs"):
+                name = job["name"]
+                if name in urls:
+                    require(name not in seen and job.get("check_run_url") == urls[name], "substituted_upgrade_check")
+                    seen[name] = job["id"]
+        return result
+
+    runs = native.checks(bound_get, "pull_request", head, scope.keys("pull_request"), target=scope, pr=pr)
+    require(runs and seen.keys() == urls.keys() and protected_checks(get, scope, head, expected) == urls,
+            "unstable_upgrade_checks")
+    return {"runs": runs, "checks": urls, "jobs": seen}
 
 
 def handoff(session, api, ledger, read, proposal, saved, review):
