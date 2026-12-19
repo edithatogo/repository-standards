@@ -15,6 +15,8 @@ from typing import Any
 MAX_FILE_BYTES = 1_048_576
 MAX_CONTEXT_BYTES = 4_194_304
 MAX_PACKAGES = 100
+MAX_RETAINED_PACKAGES = 1000
+MAX_REGISTRY_BYTES = 16 * MAX_FILE_BYTES
 RESERVED = {'active', 'review', 'held'}
 STATUSES = RESERVED | {'planned', 'received'}
 EVIDENCE_KINDS = {'implementation', 'execution', 'acceptance', 'receiving'}
@@ -78,6 +80,11 @@ def _digest(value: Any) -> str:
                                     ensure_ascii=True).encode()).hexdigest()
 
 
+def _unfinished_count(packages: list[Any]) -> int:
+    return sum(not isinstance(package, dict) or package.get('status') != 'received'
+               for package in packages)
+
+
 def _manifest_errors(manifest: Any, root: Path | None = None) -> list[str]:
     errors: list[str] = []
     if (not isinstance(manifest, dict) or set(manifest) != {'schema_version', 'repository', 'packages'}
@@ -85,7 +92,8 @@ def _manifest_errors(manifest: Any, root: Path | None = None) -> list[str]:
             or not isinstance(manifest.get('repository'), str)
             or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', manifest['repository'])
             or not isinstance(manifest.get('packages'), list)
-            or not 1 <= len(manifest['packages']) <= MAX_PACKAGES):
+            or not 1 <= len(manifest['packages']) <= MAX_RETAINED_PACKAGES
+            or _unfinished_count(manifest['packages']) > MAX_PACKAGES):
         return ['invalid work-package manifest shape']
     seen: dict[str, set[Any]] = {'id': set(), 'branch': set(), 'pull_request': set()}
     for index, package in enumerate(manifest['packages']):
@@ -418,16 +426,23 @@ def load_manifest(root: Path, manifest_path: str) -> dict[str, Any]:
     if not directory.is_dir():
         raise ValueError('work-package directory is missing or not a directory')
     entries = sorted(directory.iterdir(), key=lambda p: p.name)
-    if not 1 <= len(entries) <= MAX_PACKAGES:
+    if not 1 <= len(entries) <= MAX_RETAINED_PACKAGES:
         raise ValueError('invalid work-package manifest shape')
     packages: list[Any] = []
+    total_bytes = 0
     for entry in entries:
         if entry.is_symlink() or not entry.is_file() or entry.suffix != '.json':
             raise ValueError('invalid work-package directory entry')
-        package = json.loads(_read(root, f'{normalized_dir}/{entry.name}'))
+        data = _read(root, f'{normalized_dir}/{entry.name}')
+        total_bytes += len(data)
+        if total_bytes > MAX_REGISTRY_BYTES:
+            raise ValueError('work-package registry exceeds byte budget')
+        package = json.loads(data)
         if not isinstance(package, dict) or package.get('id') != entry.stem:
             raise ValueError(f'package filename mismatch: {entry.name}')
         packages.append(package)
+    if _unfinished_count(packages) > MAX_PACKAGES:
+        raise ValueError('invalid work-package manifest shape')
     return {
         'schema_version': raw['schema_version'],
         'repository': raw['repository'],
