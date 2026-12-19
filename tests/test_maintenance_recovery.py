@@ -170,6 +170,23 @@ class RecoveryTests(unittest.TestCase):
                     api.store().reconcile(expected_head=api.head)
                 self.assertNotIn(tags + "2", api.tags)
 
+    def test_recovery_checks_every_sealed_prefix_before_sealing_or_accepting_a_repeat(self):
+        for sealed in (False, True):
+            with self.subTest(sealed=sealed):
+                api = Git()
+                db = state.Hosted(api.store())
+                record = reserve(db)["record"]
+                record = move(db, record, "implementing")["record"]
+                self.assertEqual(move(db, record, "reviewing")["outcome"], "transitioned")
+                prefix = "refs/" + db.store.tags
+                if not sealed:
+                    del api.tags[prefix + "3"]
+                api.tags[prefix + "0"] = "d"*40
+                before = api.tags.copy()
+                with self.assertRaises(ValueError):
+                    db.store.reconcile(expected_head=api.head)
+                self.assertEqual(api.tags, before)
+
     def test_kill_before_and_after_every_publication_write(self):
         for point in ("/git/trees", "/git/commits", "/git/refs", "/pulls"):
             for when in ("before", "after"):
