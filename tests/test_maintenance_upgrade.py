@@ -53,6 +53,19 @@ class UpgradeTests(unittest.TestCase):
                            dict(total_count=1, workflow_runs=[run]),
                        "/actions/runs/111/attempts/2/jobs?per_page=100": dict(total_count=len(self.jobs), jobs=self.jobs)}
 
+        self.checks = []
+        for job in self.jobs:
+            url = f"https://api.github.com/repos/edithatogo/paper/check-runs/{job['id']}"
+            job["check_run_url"] = url
+            self.checks.append(dict(id=job["id"], name=job["name"], head_sha=receipt.head, url=url,
+                                    app={"id": 15368}, status="completed", conclusion="success"))
+        self.listing = dict(total_count=len(self.checks), check_runs=self.checks)
+        self.routes[f"/commits/{receipt.head}/check-runs?filter=all&per_page=100"] = self.listing
+        self.protected = {"context": self.jobs[0]["name"], "integration_id": 15368}
+        self.parameters = dict(strict_required_status_checks_policy=True, required_status_checks=[self.protected])
+        self.routes["/rules/branches/main"] = [dict(type="required_status_checks", parameters=self.parameters)]
+        self.record["upgrade_reviews"]["11"]["required_checks"] = [self.protected["context"]]
+
     def get(self, path):
         return self.routes[path.removeprefix("/repos/edithatogo/paper")]
 
@@ -105,6 +118,25 @@ class UpgradeTests(unittest.TestCase):
                 self.deliver()
         self.assertEqual(self.merges, [])
         self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_guard_requires_exact_app_bound_success_not_just_a_clean_pr(self):
+        for row, edit in [
+            (self.protected, {"integration_id": None}), (self.protected, {"context": "different"}),
+            (self.parameters, {"strict_required_status_checks_policy": False}),
+            (self.listing, {"total_count": 101}),
+            (self.listing, {"total_count": len(self.checks)+1,
+                            "check_runs": self.checks + [dict(self.checks[0], id=123)]}),
+            (self.checks[0], {"app": {"id": 7}}), (self.checks[0], {"head_sha": self.repo.revision}),
+            (self.checks[0], {"conclusion": "skipped"}), (self.checks[0], {"id": 123}),
+            (self.jobs[0], {"check_run_url": "https://api.github.com/repos/unrelated/project/check-runs/1"}),
+        ]:
+            with self.subTest(edit=edit), patch.dict(row, edit), self.assertRaises(ValueError):
+                self.deliver()
+        self.assertEqual(self.merges, [])
+        self.assertEqual(self.repo.database.reservation()[0]["state"], "published")
+
+    def test_app_change_during_intent_blocks_even_a_green_check(self):
+        self.interrupt_intent(lambda: self.checks[0].update(app={"id": 7}))
 
     def test_job_failure_during_intent(self):
         self.interrupt_intent(lambda: self.jobs[0].update(conclusion="failure"))
