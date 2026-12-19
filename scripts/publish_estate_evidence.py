@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update one existing public issue with schema-validated, fresh aggregates only."""
+"""Update one existing public issue with attested, fresh public aggregates only."""
 from __future__ import annotations
 
 import argparse
@@ -11,11 +11,14 @@ import sys
 
 # Deliberate trusted-source import; the collector never imports consumer code.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import attested_evidence
 import estate_evidence as evidence
+import estate_evidence_freshness as freshness
+from _github_api import strict_json_loads
 
 
-def publish(api, report: dict, issue_number: int, now: datetime) -> bool:
-    evidence.validate_public(report, now, require_complete=True)
+def publish(api, report: dict, issue_number: int, now: datetime | None = None) -> bool:
+    evidence.validate_public(report, now or datetime.now(UTC), require_complete=True)
     if type(issue_number) is not int or issue_number < 1:
         raise evidence.EvidenceError('invalid_issue_number')
     path = f'/repos/{evidence.SOURCE_REPOSITORY}/issues/{issue_number}'
@@ -26,6 +29,9 @@ def publish(api, report: dict, issue_number: int, now: datetime) -> bool:
     if not isinstance(body, str):
         raise evidence.EvidenceError('invalid_issue_body')
     updated = evidence.reconcile_text(body, evidence.markdown(report))
+    # A slow issue read can cross the deadline even when no update is needed.
+    if (now or datetime.now(UTC)) >= evidence.stamp(report['expires_at']):
+        raise evidence.EvidenceError('stale_public_evidence')
     if updated == body:
         return False
     if len(updated.encode()) > 60000:
@@ -36,22 +42,53 @@ def publish(api, report: dict, issue_number: int, now: datetime) -> bool:
     return True
 
 
-def main() -> int:
+def verified_report(path: Path, *, digest: str, revision: str, run_id: int, attempt: int) -> dict:
+    """Authenticate one bounded byte string before interpreting any payload fields."""
+    with path.open('rb') as stream:
+        raw = stream.read(freshness.MAX_REPORT_BYTES + 1)
+    if len(raw) > freshness.MAX_REPORT_BYTES:
+        raise evidence.EvidenceError('aggregate_too_large')
+    proof = attested_evidence.authenticate_bytes(
+        raw, expected_digest=digest, producer_repository=evidence.SOURCE_REPOSITORY,
+        producer_revision=revision, workflow='estate-conformance.yml',
+        expected_run_id=run_id, expected_run_attempt=attempt)
+    if proof['producer_run_verified'] is not True or proof['producer_attestation_verified'] is not True:
+        raise evidence.EvidenceError('unverified_aggregate')
+    report = strict_json_loads(raw)
+    if (not isinstance(report, dict) or report.get('source_sha') != revision
+            or type(report.get('source_run_id')) is not int or report['source_run_id'] != run_id):
+        raise evidence.EvidenceError('aggregate_identity_mismatch')
+    # Includes schema and historical envelope validation, without refreshing expiry.
+    assessment = freshness.assess_public_report(report, now=datetime.now(UTC))
+    if summary := os.environ.get('GITHUB_STEP_SUMMARY'):
+        with Path(summary).open('a', encoding='utf-8') as stream:
+            stream.write(freshness.markdown(assessment))
+    if assessment['state'] != 'fresh' or report['inventory_complete_for_declared_scope'] is not True:
+        raise evidence.EvidenceError('aggregate_not_publishable')
+    return report
+
+
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--issue-number', type=int, default=16)
-    args = parser.parse_args()
-    token = os.environ.pop('ISSUE_TOKEN', '')
+    parser.add_argument('--sha256', required=True)
+    parser.add_argument('--source-sha', required=True)
+    parser.add_argument('--run-id', type=int, required=True)
+    parser.add_argument('--run-attempt', type=int, required=True)
+    args = parser.parse_args(argv)
+    token = os.environ.get('GH_TOKEN', '')
     try:
         if not token:
             raise evidence.EvidenceError('issue_credential_unavailable')
-        report = json.loads(args.report.read_text())
-        schema = Path(__file__).resolve().parents[1] / 'schemas/estate-evidence-public.schema.json'
-        evidence.schema_check(report, schema)
-        changed = publish(evidence.API(token), report, args.issue_number, datetime.now(UTC))
-        print(json.dumps({'aggregate_issue_updated': changed}))
+        report = verified_report(args.report, digest=args.sha256, revision=args.source_sha,
+                                 run_id=args.run_id, attempt=args.run_attempt)
+        # Budget for one GET and at most one PATCH, never a repeated mutation.
+        changed = publish(evidence.API(token, max_requests=2), report, args.issue_number)
+        print(json.dumps({'producer_run_verified': True, 'artifact_sha256': args.sha256,
+                          'aggregate_issue_updated': changed}))
         return 0
-    except (OSError, ValueError, TypeError, KeyError, ImportError):
+    except (OSError, ValueError, TypeError, KeyError, ImportError, RecursionError, OverflowError):
         print('{"error":"aggregate_issue_reconciliation_unavailable"}')
         return 2
 

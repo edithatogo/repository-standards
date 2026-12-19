@@ -39,8 +39,19 @@ Every in-scope accessible repo is accounted for once; unavailable identities are
 - [x] Observe successful authenticated inventory and aggregate publication for
   that declared scope (`283` observations, artifact `17045696856`, issue `#16`).
   Unobservable owned scope remains unknown; this is not conformance acceptance.
-- [~] Produce the actual aggregate attestation and bounded issue publication
-  (both completed in `49895769882`); independent attestation verification remains open.
+- [x] Produce the actual aggregate attestation and bounded issue publication
+  (both completed in `49895769882`). Independently verify the public JSON in
+  [run 50443321279, attempt 1](https://github.com/edithatogo/repository-standards/actions/runs/50443321279/attempts/1)
+  at `a08203278f0dc82dd7d1c4ccab71dff56b45c97b`, artifact `17292236233`,
+  JSON SHA-256 `da322d448c91bcdc5ea384d6bbb4ba5bf8a5bde1a2fe18fcb37a0e17bf98f5ac`.
+  Native verification matched the subject, source, signer and invocation;
+  using attempt 2 as the expected context was rejected. Historical only:
+  expiry at 04:43 UTC on 2026-12-19 still blocked republication.
+- [~] Enforce [independent verification before issue publication](../../../docs/estate-evidence-standard.md#execution-and-publication)
+  on the existing workflow. Require exact-source review, protected checks,
+  fresh receiving attestation and bounded issue readback. This does not
+  authorize private lineage collection, certify enforcement or enable writes
+  to consumers.
 - [ ] Record full acceptance and archive the track only after the preceding gates and the native lifecycle lineage canary pass.
 
 Evidence: [acceptance record](acceptance-20261114.md). The live attempt failed at

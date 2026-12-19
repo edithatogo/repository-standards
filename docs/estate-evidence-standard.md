@@ -216,9 +216,21 @@ separate gates.
 Missing credentials fail closed; the repository-scoped default token is not used
 as a substitute for estate access. No token value is printed or persisted.
 
-A separate least-privilege publisher validates the fresh, complete public receipt
-and updates one bounded section of existing issue 16 (or the configured issue
-number). Partial/stale evidence cannot replace that section. It creates no new
+The collector passes the SHA-256 of the public JSON through a job output
+before attestation and upload. A separate publisher on central main uses
+`attestations: read` and the [native verifier](../scripts/attested_evidence.py)
+to check the downloaded bytes against that digest, the central repository,
+`estate-conformance.yml`, main ref, event commit, run ID and attempt. Neither
+a checksum from the download nor a run ID inside the report is trusted.
+The publisher parses only the verified bytes and requires the report's source
+and run to agree. The freshness summary still uses the original expiry.
+Attestation identifies the producer, not the correctness of private observations,
+the health of the estate or any remediation authority.
+
+Only a fresh, schema-valid, complete public receipt can update one bounded
+section of existing issue 16 (or the configured issue number). Verification
+failure leaves the issue untouched. Expiry is rechecked after reading the
+issue; the request budget permits at most one PATCH. The publisher creates no new
 issues, preserves surrounding notes, rejects ambiguous markers and is idempotent
 for an identical receipt. Live workflows are serialized. An existing bounded legacy generated section is replaced with the aggregate
 section; owner notes outside generated sections are not rewritten.
