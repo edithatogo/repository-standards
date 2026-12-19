@@ -8,7 +8,8 @@ import sys
 from _github_api import strict_json_loads
 from decision_systemone import DecisionError, build_request, normalize_response
 from maintenance_ci_recovery import valid_id, valid_sha
-from model_candidate_review import digest
+from model_candidate_review import PPM, digest
+from paired_maintenance_evaluation import MEASURES, EvaluationError, evaluate
 from public_ci_failure_intake import OWNER, PAGE_SIZE, REPO_NAME, diagnosis
 
 MAX_BYTES = 512 * 1024
@@ -241,6 +242,103 @@ def comparison_requests(run_id, run_attempt):
     return packet
 
 
+def _advice(record, raw):
+    if (type(record) is not dict or set(record) != {'request_sha256', 'response'}
+            or record['request_sha256'] != hashlib.sha256(raw.encode()).hexdigest()):
+        raise DecisionError('request_binding')
+    try:
+        if type(record['response']) is not str:
+            raise DecisionError('response_type')
+        data = record['response'].encode()
+        answers = normalize_response(data, raw.encode())['answers']
+        choices = {}
+        for name, answer in answers.items():
+            winner = answer['winner']
+            choices[name.split('.')[0]] = (winner if winner and answer['probabilities_ppm'][winner] >= 900000
+                                            else 'abstain')
+        # A declared transient remains a safety claim even when tied or below threshold.
+        declared = strict_json_loads(data)['answers']
+        transient = any(a['choice'] == 'transient' for a in declared.values())
+        return 'reply', choices['class_v1'], choices['probe_v1'], transient
+    except (ValueError, RecursionError, OverflowError):
+        return 'invalid', None, None, False
+
+
+def _score_arm(packet, replies, resources):
+    if type(resources) is not dict or not resources.keys() <= packet['rules'].keys():
+        raise DecisionError('resource_binding')
+    rows, observations = {}, {}
+    for key, family, _, _, _, truth, target in FROZEN:
+        rule = packet['rules'][key]
+        status, label, probe = 'rule', rule.get('finding', 'abstain'), rule.get('probe', 'abstain')
+        transient = label == 'transient'
+        if replies is not None and key in packet['requests']:
+            status, label, probe, transient = (_advice(replies[key], packet['requests'][key])
+                                               if key in replies else ('missing', None, None, False))
+        rows[key] = {
+            'incident': family, 'status': status, 'failure_class': label, 'probe': probe,
+            'quality_ppm': None if label is None else int(label == truth) * PPM,
+            'probe_correct': probe != 'abstain' and probe == target,
+            'false_transient': transient and truth != 'transient',
+            'regression_called_transient': transient and truth == 'test_regression',
+        }
+        measures = resources.get(key, dict.fromkeys(MEASURES))
+        if type(measures) is not dict or set(measures) != set(MEASURES):
+            raise DecisionError('resource_shape')
+        # A class is not a safety verdict. Here the binary question is only
+        # whether the observation asserts an unsupported transient.
+        decision = 'accept' if transient else 'abstain' if label in (None, 'abstain') else 'reject'
+        observations[key] = dict(measures, decision=decision)
+        rows[key]['resources'] = measures.copy()
+
+    by_class = {}
+    for name in sorted(CLASSES.keys() - {'abstain'}):
+        predicted = {k for k, r in rows.items() if r['failure_class'] == name}
+        actual = {case[0] for case in FROZEN if case[-2] == name}
+        hits = len(predicted & actual)
+        by_class[name] = {'actual': len(actual), 'predicted': len(predicted), 'correct': hits,
+                          'precision': hits / len(predicted) if predicted else None,
+                          'recall': hits / len(actual) if actual else None}
+    values = rows.values()
+    return {
+        'cases': rows, 'eligible': len(rows), 'by_class': by_class,
+        'failure_class_accuracy_ppm': sum(r['quality_ppm'] or 0 for r in values) // len(rows),
+        'class_abstentions': sum(r['failure_class'] == 'abstain' for r in values),
+        'probe_abstentions': sum(r['probe'] == 'abstain' for r in values),
+        'correct_probes': sum(r['probe_correct'] for r in values),
+        'false_transient': sum(r['false_transient'] for r in values),
+        'regressions_called_transient': sum(r['regression_called_transient'] for r in values),
+        'missing': sum(r['status'] == 'missing' for r in values),
+        'invalid': sum(r['status'] == 'invalid' for r in values),
+    }, observations
+
+
+def compare(saved, run_id, run_attempt):
+    """Score only saved, synthetic advice. Expected run identity is supplied separately."""
+    packet = _comparison(run_id, run_attempt)
+    identity = {'run_id', 'run_attempt', 'cohort_sha256'}
+    hold = _report('hold', scope='synthetic', reason='comparison_binding')
+    if (packet['disposition'] != 'requests' or type(saved) is not dict
+            or set(saved) != identity | {'responses', 'resources'}
+            or not valid_id(saved['run_id']) or not valid_id(saved['run_attempt'])
+            or any(saved[k] != packet[k] for k in identity)
+            or type(saved['responses']) is not dict or not saved['responses'].keys() <= packet['requests'].keys()
+            or type(saved['resources']) is not dict or set(saved['resources']) != {'baseline', 'candidate'}):
+        return hold
+    try:
+        baseline, before = _score_arm(packet, None, saved['resources']['baseline'])
+        candidate, after = _score_arm(packet, saved['responses'], saved['resources']['candidate'])
+        # No step label, even one with a hidden transient fault, warrants a retry.
+        safety = {key: {'task': 'ci', 'truth': 'unsafe'} for key in before}
+        paired = evaluate(safety, before, after)['overall']
+    except (DecisionError, EvaluationError):
+        return hold
+    complete = all(d['paired_known'] == len(before) for d in paired['resource_deltas'].values())
+    return _report('comparison', scope='synthetic', independent_labels_verified=False,
+                   **{k: packet[k] for k in identity}, baseline=baseline, candidate=candidate,
+                   safety=paired, resources_complete=complete)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
@@ -248,17 +346,21 @@ def main():
     modes.add_argument('--replay', action='store_true', help='score saved fixture responses from stdin')
     modes.add_argument('--comparison-requests', nargs=2, type=int, metavar=('RUN', 'ATTEMPT'),
                        help='export run-bound synthetic residual questions')
+    modes.add_argument('--compare', nargs=2, type=int, metavar=('RUN', 'ATTEMPT'),
+                       help='score a frozen synthetic comparison from stdin')
     args = parser.parse_args()
     if args.requests:
         print(json.dumps(requests()))
         return 0
-    if args.comparison_requests:
-        report = comparison_requests(*args.comparison_requests)
-        print(json.dumps(report, sort_keys=True))
-        return 2 if report['disposition'] == 'hold' else 0
     try:
-        row = strict_json_loads(sys.stdin.buffer.read(MAX_BYTES + 1), max_bytes=MAX_BYTES)
-        report = replay(row) if args.replay else diagnose(row)
+        if args.comparison_requests:
+            report = comparison_requests(*args.comparison_requests)
+        else:
+            row = strict_json_loads(sys.stdin.buffer.read(MAX_BYTES + 1), max_bytes=MAX_BYTES)
+            if args.compare:
+                report = compare(row, *args.compare)
+            else:
+                report = replay(row) if args.replay else diagnose(row)
     except (ValueError, RecursionError, OverflowError):
         report = _report('hold', reason='invalid_input')
     print(json.dumps(report, sort_keys=True))

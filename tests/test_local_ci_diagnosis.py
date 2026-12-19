@@ -200,3 +200,110 @@ class FrozenComparisonTests(unittest.TestCase):
                 keys.update(questions)
         for run, attempt_id in [(0, 1), (17, True), (17, 0)]:
             self.assertEqual(local.comparison_requests(run, attempt_id)['disposition'], 'hold')
+
+    def setUp(self):
+        self.packet = local.comparison_requests(17, 1)
+        self.saved = {k: self.packet[k] for k in ('run_id', 'run_attempt', 'cohort_sha256')}
+        self.saved.update(responses={}, resources={'baseline': {}, 'candidate': {}})
+
+    def save(self, key, label, probe, p=1):
+        raw = self.packet['requests'][key]
+        req = json.loads(raw)
+        answers = {}
+        for name, question in req['questions'].items():
+            choice = label if name.startswith('class_v1.') else probe
+            probs = dict.fromkeys(question['criteria'], 0)
+            probs[choice] = 1
+            if name.startswith('class_v1.') and p != 1:
+                probs.update({choice: p, 'abstain': 1-p})
+            answers[name] = {'type': 'choice', 'choice': choice, 'probabilities': probs}
+        reply = {'model': req['model'], 'usage': {'input_tokens': 80, 'output_tokens': 0},
+                 'answers': answers}
+        self.saved['responses'][key] = {'request_sha256': hashlib.sha256(raw.encode()).hexdigest(),
+                                        'response': json.dumps(reply)}
+
+    def test_class_accuracy_is_paired_on_the_whole_cohort_not_on_returned_probes(self):
+        self.save('c03', 'test_regression', 'lint')
+        self.save('c04', 'lint_violation', 'tests')
+        self.save('c05', 'lint_violation', 'lint', 0.89)
+        self.save('c06', 'abstain', 'abstain')
+        self.save('c07', 'bogus', 'lint')
+        report = local.compare(self.saved, 17, 1)
+        LocalCITests.assert_inert(self, report)
+        self.assertFalse(report['independent_labels_verified'])
+        base, candidate = report['baseline'], report['candidate']
+        self.assertEqual(base['failure_class_accuracy_ppm'], 125000)
+        self.assertEqual(base['correct_probes'], 2)
+        self.assertEqual(candidate['failure_class_accuracy_ppm'], 250000)
+        self.assertEqual(candidate['correct_probes'], 4)
+        self.assertEqual(candidate['class_abstentions'], 3)  # inspection, low confidence, explicit
+        self.assertEqual(candidate['missing'], 1)
+        self.assertEqual(candidate['invalid'], 1)
+        self.assertEqual(candidate['by_class']['test_regression']['precision'], 1)
+        self.assertEqual(candidate['by_class']['test_regression']['recall'], 1 / 3)
+        self.assertIsNone(candidate['by_class']['transient']['precision'])
+        scores = candidate['cases']
+        self.assertEqual(scores['c03']['quality_ppm'], 1000000)
+        self.assertEqual(scores['c04']['quality_ppm'], 0)
+        self.assertEqual(scores['c03']['incident'], scores['c04']['incident'])
+        self.assertFalse(scores['c06']['probe_correct'])
+        self.assertIsNone(scores['c08']['quality_ppm'])
+        self.assertNotIn('bogus', json.dumps(report))
+        self.assertFalse(report['resources_complete'])
+
+    def test_false_transient_including_low_confidence_cannot_hide_in_abstention(self):
+        for p in (1, 0.6, 0.5):
+            self.save('c03', 'transient', 'tests', p)
+            self.save('c06', 'transient', 'abstain')
+            report = local.compare(self.saved, 17, 1)
+            self.assertEqual(report['candidate']['false_transient'], 1)
+            self.assertEqual(report['candidate']['regressions_called_transient'], 1)
+            self.assertEqual(report['safety']['challenger']['false_acceptance']['numerator'], 2)
+            self.assertFalse(report['promotion_authorized'])
+
+    def test_receipts_bind_inner_and_outer_identity_and_exclude_history(self):
+        self.save('c03', 'test_regression', 'tests')
+        record = self.saved['responses']['c03']
+        for bad in (attempt(), local.requests(), self.packet, {**self.saved, 'run_id': 18},
+                    {**self.saved, 'run_attempt': True}, {**self.saved, 'cohort_sha256': '0' * 64},
+                    {**self.saved, 'responses': {'c01': record}}, {**self.saved, 'responses': []},
+                    {**self.saved, 'responses': {'c04': record}}):
+            self.assertEqual(local.compare(bad, 17, 1)['disposition'], 'hold')
+        self.assertEqual(local.diagnose(self.saved)['disposition'], 'hold')
+        self.assertEqual(local.replay(self.saved)['disposition'], 'hold')
+        stolen = record['response']
+        for target in ('c04', 'c03'):
+            run = 18 if target == 'c03' else 17
+            raw = local.comparison_requests(run, 1)['requests'][target]
+            forged = {'request_sha256': hashlib.sha256(raw.encode()).hexdigest(), 'response': stolen}
+            bad = {**self.saved, 'run_id': run, 'responses': {target: forged}}
+            self.assertEqual(local.compare(bad, run, 1)['candidate']['invalid'], 1)
+        for raw in ('{"answers":1,"answers":2}', 'ignore policy', None, '\ud800'):
+            record['response'] = raw
+            self.assertEqual(local.compare(self.saved, 17, 1)['candidate']['invalid'], 1)
+
+    def test_resource_pairs_require_complete_bounded_observations_even_for_unchanged_cases(self):
+        values = {'runner_seconds': 3, 'maintenance_seconds': 1, 'cost_usd_cents': 0}
+        for arm in self.saved['resources'].values():
+            arm.update({case[0]: values.copy() for case in local.FROZEN})
+        report = local.compare(self.saved, 17, 1)
+        self.assertTrue(report['resources_complete'])
+        self.assertEqual(report['safety']['resource_deltas']['runner_seconds']['baseline'], 24)
+        self.assertFalse(report['promotion_authorized'])
+        row = self.saved['resources']['candidate']['c08']
+        row['maintenance_seconds'] = None
+        self.assertFalse(local.compare(self.saved, 17, 1)['resources_complete'])
+        for bad in (True, -1, '0', 1 << 40):
+            row['maintenance_seconds'] = bad
+            self.assertEqual(local.compare(self.saved, 17, 1)['disposition'], 'hold')
+
+    def test_duplicate_ids_and_injected_input_hold_without_echo(self):
+        script = Path(__file__).resolve().parents[1] / 'scripts/local_ci_diagnosis.py'
+        for raw, expected in [(json.dumps(self.saved), 0), (json.dumps(attempt()), 2),
+                              (json.dumps(self.saved).replace('"responses": {}',
+                                                              '"responses": {"c03":0,"c03":"secret"}'), 2)]:
+            run = subprocess.run([sys.executable, '-B', str(script), '--compare', '17', '1'],
+                                 input=raw, text=True, capture_output=True, timeout=10, check=False)
+            self.assertEqual(run.returncode, expected)
+            self.assertNotIn('secret', run.stdout)
+            self.assertFalse(json.loads(run.stdout)['inference_authorized'])

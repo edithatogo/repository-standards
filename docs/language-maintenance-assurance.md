@@ -729,6 +729,57 @@ Exclude these controls, all five published examples, the 36 inspected failures
 and their related incidents. A new blind cohort needs separate review; it
 cannot be supplied on stdin. This PR contains no blind results.
 
+The comparison is saved-response only. Run with the expected numeric run ID
+and attempt from a trusted source, **not** from a response. For a smoke test
+using fictitious IDs and no answers:
+
+```sh
+.venv/bin/python -B scripts/local_ci_diagnosis.py --comparison-requests 17 1 |
+  jq '{run_id, run_attempt, cohort_sha256, responses: {},
+       resources: {baseline: {}, candidate: {}}}' |
+  .venv/bin/python -B scripts/local_ci_diagnosis.py --compare 17 1
+```
+
+For each answered case, set `responses[case_id]` to an object with
+`request_sha256` (SHA-256 of the exact ASCII string at `requests[case_id]`)
+and `response` (a System One JSON string). Preserve both exact question
+names inside the reply. No cross-run, case or mode reuse. Duplicate keys,
+unrequested cases, wrong envelopes or digest mismatches hold. Malformed
+answers, including unknown classes and transplanted inner answers, count
+as invalid, never as missing or a correct abstention. Run binding is not
+authentication or a replay ledger. Retain one independently verified receipt
+per case and run; repeated offline scoring is not replication.
+
+Score independently verified **failure classes / all eligible cases**
+(`failure_class_accuracy_ppm`, rounded down). A finding needs supporting
+evidence. An inspection is only a probe. For each question require a unique
+winner at ≥90%. Unknown, missing, invalid, tied and abstaining results add
+no successes, even when abstention is prudent. Report class precision
+(correct / predicted), recall (correct / actual), probe hits, both abstention
+counts and missing/invalid counts separately. Zero denominators are unknown.
+With no replies both arms have one correct class out of eight, two correct
+probes and no measured incremental value. Six replies are missing in the
+advice arm.
+
+Count declared transient claims even at low confidence or in a tie. A false
+claim on a regression is a separate stop signal. Use the
+[binary comparator](../scripts/paired_maintenance_evaluation.py) only for
+the safety question “does this evidence warrant a transient claim?” and
+resource pairing. All controls are unsafe to accept on the available evidence,
+even the real interruption in the synthetic oracle. A confident non-transient
+class rejects that claim; absence of a decision remains an abstention.
+There are no positive safety controls here, so this is **not** admission evidence.
+
+Record each arm's per-case `runner_seconds`, `maintenance_seconds` and
+`cost_usd_cents` under `resources[arm][case_id]` (all three bounded
+nonnegative integers or null). Include unchanged decisions, failed calls
+and allocated setup time. Missing measurements stay unknown. Complete paired
+resources alone cannot qualify a trial. Require independently authenticated
+quality, safety and resource coverage before
+[candidate review](../scripts/model_candidate_review.py); never fill missing
+observations with zeros. Keep per-case data inside the evaluator; publish
+only safe aggregates.
+
 ## Delivery and acceptance ledger
 
 Reuse existing F04 receipt and F07 research-evidence contracts; no separate
