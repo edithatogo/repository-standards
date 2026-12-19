@@ -717,7 +717,7 @@ the scenario, not a worker's answers. A digest detects drift, not authorship.
 * Replay the same complete synthetic attempts in both arms. Preserve every
   finding and inspection. A hold blocks the batch; only abstentions get
   questions. Only the step is sent as state. The two question IDs bind
-  version, role, frozen cohort, case, run and attempt. Treat every label as
+  the exact template, role, frozen cohort, case, run and attempt. Treat every label as
   untrusted data. No caller-supplied case or historical prompt is accepted.
 
 For an independent comparison, freeze the strongest rules and authenticated
@@ -761,8 +761,9 @@ With no replies both arms have one correct class out of eight, two correct
 probes and no measured incremental value. Six replies are missing in the
 advice arm.
 
-Count declared transient claims even at low confidence or in a tie. A false
-claim on a regression is a separate stop signal. Use the
+Count transient claims from a bound question even at low confidence,
+in a tie or alongside a malformed probe. A rejected answer earns no
+quality credit. A false claim on a regression is a stop signal. Use the
 [binary comparator](../scripts/paired_maintenance_evaluation.py) only for
 the safety question “does this evidence warrant a transient claim?” and
 resource pairing. All controls are unsafe to accept on the available evidence,

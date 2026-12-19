@@ -283,6 +283,14 @@ class FrozenComparisonTests(unittest.TestCase):
         self.assertEqual(forged['candidate']['invalid'], 1)
         self.assertEqual(forged['candidate']['false_transient'], 0)
 
+    def test_same_run_with_a_different_prompt_cannot_relabel_an_old_response(self):
+        from unittest.mock import patch
+        self.save('c03', 'test_regression', 'tests')
+        with patch.dict(local.CLASSES, test_regression='Different decision rule'):
+            raw = local.comparison_requests(17, 1)['requests']['c03']
+            self.saved['responses']['c03']['request_sha256'] = hashlib.sha256(raw.encode()).hexdigest()
+            self.assertEqual(local.compare(self.saved, 17, 1)['candidate']['invalid'], 1)
+
     def test_receipts_bind_inner_and_outer_identity_and_exclude_history(self):
         self.save('c03', 'test_regression', 'tests')
         record = self.saved['responses']['c03']
