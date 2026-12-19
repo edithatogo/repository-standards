@@ -223,12 +223,17 @@ def packages(get, target, approved):
         path_inventory([*entries, path])
         return []
     total = 0
+    budget = work_packages.MAX_FILE_BYTES
 
     def fetch(name):
         nonlocal total
         row = entries[name]
-        total += row["size"]
-        if row["mode"] != "100644" or row["type"] != "blob" or total > 2**20:
+        size = row["size"]
+        if (type(size) is not int or not 0 <= size <= work_packages.MAX_FILE_BYTES
+                or row["mode"] != "100644" or row["type"] != "blob"):
+            raise ValueError("invalid_package")
+        total += size
+        if total > budget:
             raise ValueError("invalid_package")
         identity = sha(row["sha"])
         response = get(f"/repos/{target.repository}/git/blobs/{identity}")
@@ -250,8 +255,11 @@ def packages(get, target, approved):
             prefix = manifest["packages_dir"] + "/"
             names = [name for name in entries if name.startswith(prefix)]
             path_inventory(names)
-            if not 1 <= len(names) <= work_packages.MAX_PACKAGES:
+            if not 1 <= len(names) <= work_packages.MAX_RETAINED_PACKAGES:
                 raise ValueError("invalid_package_directory")
+            # Match the native loader: the index has its own per-file bound.
+            total = 0
+            budget = work_packages.MAX_REGISTRY_BYTES
             for name in names:
                 fetch(name)
             manifest = work_packages.load_manifest(root, path)
