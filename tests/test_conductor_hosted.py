@@ -73,7 +73,7 @@ class HostedTests(TestCase):
         identifier = "b" * 64
         for outcome in ("passed", "timed_out", "output_limit", "interrupted"):
             with (self.subTest(outcome=outcome), TemporaryDirectory() as directory,
-                  patch("runtime_isolation_canary.native_command",
+                  patch.object(hosted, "_control",
                         side_effect=[identifier.encode() + b"\n", identifier.encode(), b""]) as docker,
                   patch.object(hosted.runtime, "_process") as process, patch.object(hosted.subprocess, "run")):
                 if outcome == "interrupted":
@@ -98,7 +98,7 @@ class HostedTests(TestCase):
         for replies in ([identifier, ValueError("remove failed")], [identifier, identifier, identifier],
                         [identifier, identifier, TimeoutExpired("ps", 10)]):
             with (self.subTest(replies=replies), TemporaryDirectory() as directory,
-                  patch("runtime_isolation_canary.native_command", side_effect=replies),
+                  patch.object(hosted, "_control", side_effect=replies),
                   patch.object(hosted.runtime, "_process", return_value={"status": "passed"}) as process,
                   patch.object(hosted.subprocess, "run"), self.assertRaises(ValueError)):
                 hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
@@ -108,14 +108,14 @@ class HostedTests(TestCase):
         for payload, seconds in ((b"x" * (hosted.runtime.MAX_PROMPT_BYTES + 1), 1), (b"{}", 301),
                                  (b"{}", True), (b"{}", 0), ("untyped", 1)):
             with (self.subTest(seconds=seconds), TemporaryDirectory() as directory,
-                  patch("runtime_isolation_canary.native_command") as docker, patch.object(hosted.subprocess, "run"),
+                  patch.object(hosted, "_control") as docker, patch.object(hosted.subprocess, "run"),
                   patch.object(hosted.runtime, "_process") as process, self.assertRaises(ValueError)):
                 hosted.isolated(IMAGES["check"], payload, Path(directory), seconds)
             docker.assert_not_called()
             process.assert_not_called()
         for identity in (b"bad", b"b" * 63, b"a" * 64 + b"\n" + b"b" * 64):
             with (TemporaryDirectory() as directory, patch.object(hosted.subprocess, "run"),
-                  patch("runtime_isolation_canary.native_command", return_value=identity),
+                  patch.object(hosted, "_control", return_value=identity),
                   patch.object(hosted.runtime, "_process") as process, self.assertRaises(ValueError)):
                 hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
             process.assert_not_called()
@@ -123,7 +123,7 @@ class HostedTests(TestCase):
     def test_creation_timeout_reconciles_only_the_owned_container_and_never_starts(self):
         identifier = b"a" * 64
         with (TemporaryDirectory() as directory, patch.object(hosted.runtime, "_process") as process,
-              patch("runtime_isolation_canary.native_command",
+              patch.object(hosted, "_control",
                     side_effect=[TimeoutExpired("create", 1), identifier, identifier, b""]) as docker,
               self.assertRaisesRegex(ValueError, "container_creation_unverified")):
             hosted.isolated(IMAGES["check"], b"{}", Path(directory), 1)
@@ -139,7 +139,7 @@ class HostedTests(TestCase):
         identifier = b"a" * 64
         with (TemporaryDirectory() as directory, patch.object(hosted.runtime, "_process") as process,
               patch.object(hosted.time, "monotonic", side_effect=[0, 301]),
-              patch("runtime_isolation_canary.native_command", side_effect=[identifier, identifier, b""]) as docker,
+              patch.object(hosted, "_control", side_effect=[identifier, identifier, b""]) as docker,
               self.assertRaisesRegex(ValueError, "worker_budget_exhausted")):
             hosted.isolated(IMAGES["check"], b"{}", Path(directory), 300)
         process.assert_not_called()
@@ -163,7 +163,7 @@ class HostedTests(TestCase):
         for phase, sig in (("create", signal.SIGINT), ("rm", signal.SIGTERM)):
             previous = signal.getsignal(sig)
 
-            def control(args, *, timeout):
+            def control(args, *, timeout=10):
                 if args[0] == phase:
                     handler = signal.getsignal(sig)
                     self.assertIsNot(handler, previous)
@@ -171,7 +171,7 @@ class HostedTests(TestCase):
                 return b"" if args[0] == "ps" else identifier
 
             with (self.subTest(phase=phase), TemporaryDirectory() as directory,
-                  patch("runtime_isolation_canary.native_command", side_effect=control) as docker,
+                  patch.object(hosted, "_control", side_effect=control) as docker,
                   patch.object(hosted.runtime, "_process", return_value={"status": "passed"}) as process):
                 with self.assertRaisesRegex(ValueError, "worker_interrupted"):
                     hosted.isolated(IMAGES["check"], b"{}", Path(directory), 2)
@@ -183,7 +183,7 @@ class HostedTests(TestCase):
         identifier = b"a" * 64
         with (TemporaryDirectory() as directory, patch.object(hosted.time, "monotonic", side_effect=[0, 0, 302]),
               patch.object(hosted.runtime, "_process", return_value={"status": "passed"}),
-              patch("runtime_isolation_canary.native_command", side_effect=[identifier, identifier, b""]) as docker,
+              patch.object(hosted, "_control", side_effect=[identifier, identifier, b""]) as docker,
               self.assertRaisesRegex(ValueError, "worker_budget_exhausted")):
             hosted.isolated(IMAGES["check"], b"{}", Path(directory), 300)
         self.assertEqual(docker.call_args_list[-1].args[0][0], "ps")

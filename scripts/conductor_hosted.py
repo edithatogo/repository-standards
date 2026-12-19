@@ -67,9 +67,16 @@ def qualified(session, root, config, proof):
     return adapter
 
 
-def _control(args):
-    # Cleanup retains a bounded allowance even on an expired call.
-    return canary.native_command(args, timeout=10)
+def _control(args, *, timeout=10):
+    # Group cancellation of the runner must not also kill the Docker CLI
+    # while we are collecting its create response or verifying removal.
+    try:
+        result = subprocess.run([DOCKER, *args], env=ENV, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, start_new_session=True, timeout=timeout)
+    except OSError:
+        raise ValueError("container_control_failed") from None
+    require(not result.returncode and len(result.stdout) <= 65536, "container_control_failed")
+    return result.stdout
 
 
 def _create(image, seconds):
@@ -78,7 +85,7 @@ def _create(image, seconds):
     try:
         # Creation cannot execute the entrypoint. Never start by name or
         # retry an ambiguous create; reconcile only our random owner label.
-        raw = canary.native_command(create[1:], timeout=min(10, seconds))
+        raw = _control(create[1:], timeout=min(10, seconds))
         identifier = raw.strip().decode("ascii")
         require(hexadecimal(identifier), "invalid_container_identity")
         return identifier
