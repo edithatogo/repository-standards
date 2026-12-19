@@ -161,24 +161,43 @@ def healthy(record):
     return type(flags) is dict and flags.keys() == STOP_SIGNALS and all(v is False for v in flags.values())
 
 
-def natural(get, stamp):
-    """Prove a historical private retirement came from a successful scheduled job."""
+def natural(get, stamp, record):
+    """Recheck reviewed work, not just a green job or the runs that earned pilot status."""
     import maintenance_completion as native
+    from remediation_plan_contract import timestamp
+
+    after, until = record.get("pilots_received_at"), record.get("observed_at")
+    reviewed = record.get("reviewed_retirements")
+    if not (native.positive(after) and native.positive(until) and after < until
+            and type(reviewed) is list and stamp["retirement_sha256"] in reviewed):
+        return False
 
     endpoint = native.ROOT + f"/actions/runs/{stamp['run_id']}"
     run = get(endpoint)
-    if not (run["event"] == "schedule" and run["head_branch"] == "main"
+    if not (native.positive(run["id"]) and run["event"] == "schedule" and run["head_branch"] == "main"
             and run["workflow_id"] == 438583437 and run["path"] == ".github/workflows/estate-merge-conflicts.yml"
-            and run["id"] == stamp["run_id"] and run["run_attempt"] == 1
+            and run["id"] == stamp["run_id"] and type(run["run_attempt"]) is int and run["run_attempt"] == 1
             and run["head_sha"] == stamp["revision"] and native.same_repo(run["repository"])
             and native.same_repo(run["head_repository"]) and run["status"] == "completed"
             and run["conclusion"] == "success"):
         return False
+    # Creation, not just completion, must follow both pilots. Don't count
+    # changes to the native run since the independent reader's observation.
+    created = timestamp(run["created_at"]).timestamp()
+    if not after < created <= timestamp(run["updated_at"]).timestamp() <= until:
+        return False
     jobs = native.complete_list(get(endpoint + "/attempts/1/jobs?per_page=100"), "jobs")
     matching = [job for job in jobs if job["name"] == "modular-maintenance / " + stamp["job"]]
-    return (len(matching) == 1 and matching[0]["status"] == "completed" and matching[0]["conclusion"] == "success"
-            and matching[0]["head_sha"] == run["head_sha"] and matching[0]["run_id"] == run["id"]
-            and matching[0]["run_attempt"] == 1 and get(endpoint) == run)
+    if len(matching) != 1:
+        return False
+    job, = matching
+    steps = [s for s in job.get("steps", [])
+             if s["name"] == "Recheck central authority and use single-repository grants"]
+    return (job["status"] == "completed" and job["conclusion"] == "success"
+            and job["head_sha"] == run["head_sha"] and native.positive(job["run_id"]) and job["run_id"] == run["id"]
+            and type(job["run_attempt"]) is int and job["run_attempt"] == 1 and len(steps) == 1
+            and steps[0]["status"] == "completed" and steps[0]["conclusion"] == "success"
+            and get(endpoint) == run)
 
 
 def wave(session):
@@ -206,7 +225,7 @@ def wave(session):
                 stamps = ledger.cycles()
             for stamp in stamps[-8:]:
                 if (stamp["run_id"] < int(session.env["GITHUB_RUN_ID"])
-                        and stamp["producer"] == session.config["producer"] and natural(session.get, stamp)):
+                        and stamp["producer"] == session.config["producer"] and natural(session.get, stamp, record)):
                     for name in stamp["modules"]:
                         cycles[name].add(stamp["run_id"])
         for repo_id, rule in rules.items():

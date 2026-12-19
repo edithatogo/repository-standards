@@ -146,6 +146,15 @@ class WaveTests(unittest.TestCase):
         self.stamps[1]["modules"] = ["community"]
         self.assertEqual(self.window(), [11, 12])
 
+    def test_workflow_step_matches_the_reviewed_retirement_roles(self):
+        import yaml
+
+        workflow = mc.ROOT / ".github/workflows/maintenance-hosted.yml"
+        jobs = yaml.load(workflow.read_bytes(), Loader=yaml.BaseLoader)["jobs"]
+        for job, role in (("deliver", "writer"), ("close", "close")):
+            step, = [s for s in jobs[job]["steps"] if s.get("name") == self.steps[0]["name"]]
+            self.assertEqual(step["run"], f"python -I -B scripts/maintenance_hosted.py {role}")
+
     def test_only_reviewed_post_pilot_work_can_widen_the_window(self):
         self.record["gates"] = ["docs_pilot_received", "mixed_pilot_received"]
         self.env["GITHUB_RUN_NUMBER"] = "2"
@@ -168,6 +177,11 @@ class WaveTests(unittest.TestCase):
         self.steps = [step]
         self.record["reviewed_retirements"] = ["1"*64, "3"*64]
         self.assertEqual(self.window(), [11, 12])
+        self.record["reviewed_retirements"] = ["1"*64, "2"*64]
+        for boundary in (True, 0, None, self.record["observed_at"]):
+            self.record["pilots_received_at"] = boundary
+            self.assertEqual(self.window(), [11, 12])
+        self.record["pilots_received_at"] = 1735689600
         del self.record["reviewed_retirements"]
         self.assertEqual(self.window(), [11, 12])
 
