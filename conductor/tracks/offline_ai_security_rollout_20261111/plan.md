@@ -67,7 +67,7 @@ The [first rehearsal](https://github.com/edithatogo/repository-standards/actions
 removed the Node matches. One of the four glibc findings still lacked a fix.
 The [second rehearsal](https://github.com/edithatogo/repository-standards/actions/runs/50251067760)
 rebuilt the library and loader. Their digests matched an independent offline
-build. Both hosted Dapane callers now select producer `1b5017e9f1659f77e1fb1d679908b1f2cc27b353`.
+build. Both hosted Dapane callers initially selected producer `1b5017e9f1659f77e1fb1d679908b1f2cc27b353`.
 Keep the consumer policy identities, all eight controls, and byte-bound
 all-layer review. Verify the result in the central workflow before merging.
 Revert both pins and host runtimes together if the producer is withdrawn.
@@ -147,3 +147,14 @@ Revert both pins and host runtimes together if the producer is withdrawn.
   normalized source digest is
   `8501b495f30b38c1a15e240eb47eaddf4cd5e2e08872565817cd260dac893ab5`.
   Revert the binding together with the consumer change if necessary.
+
+### Image qualification for Motion object histories
+
+[Run 50459639117](https://github.com/edithatogo/repository-standards/actions/runs/50459639117)
+blocked the prior image on CVE-2026-147483. Both Dapane workflows select
+producer `3ff738d70e32be985b924b47bc56d71f3b8a2d2a`. Its existing patch step applies the
+[CPython 3.15 update](https://github.com/python/cpython/commit/095a8c223edea836e093e11c96bbc324a8e73ad8)
+to the pinned Wolfi file. The resulting HTTP file matched upstream locally.
+Require all eight controls and a complete image review with no unresolved
+or ignored matches. Keep the consumer policy identities unchanged. Restore
+both prior pins together on rollback and hold affected builds.
