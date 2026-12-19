@@ -139,3 +139,81 @@ bounded adapter only. Multilanguage profiling, process-group memory receipts,
 independent performance cohorts, scientific acceptance and consumer rollout
 remain the later F04 work described in the
 [shared standard](performance-engineering-standard.md).
+
+## Receiving record and consumer execution
+
+PR #590 received the bounded collector at
+`a08203278f0dc82dd7d1c4ccab71dff56b45c97b`; the receiving policy run was
+[50442159729](https://github.com/edithatogo/repository-standards/actions/runs/50442159729).
+Rare Venomics PR #424 inherited that producer in its existing T07 consumer at
+`ff44489bd3746b5c1d309917ae843317ded02a13`. That first hosted exercise is an
+A/A sensitivity canary, not an optimization, independent-runner cohort or
+scientific qualification. Its original record explicitly did not execute the
+central research-envelope verifier. The extension below closes that execution
+capability; it does not rewrite the earlier observation.
+
+## Execute the inherited schema and artifact verifier
+
+Keep the accepted central files in their original relative layout:
+
+- `scripts/research_evidence.py`
+- `schemas/research-evidence-run.schema.json`
+- `tooling/estate-evidence-requirements.txt`
+
+Pin the accepted producer commit and verify every downloaded blob and SHA-256
+against the consumer's inherited manifest before invoking it. The schema is
+always the bundled authoritative schema; a consumer cannot supply a weaker
+schema override. Install only the hash-locked schema dependency into an
+isolated tooling environment, using the consumer's qualified Python runtime:
+
+```sh
+python -m venv /tmp/evidence-tools
+/tmp/evidence-tools/bin/python -m pip install --disable-pip-version-check --only-binary=:all: --require-hashes -r tooling/estate-evidence-requirements.txt
+/tmp/evidence-tools/bin/python scripts/research_evidence.py verify /path/to/bundle/research-run.json --artifact-root /path/to/bundle
+```
+
+The existing `verify RECORD` interface remains the schema/definition-identity
+check. Adding `--artifact-root` performs that same check and verifies every
+local materialized reference against the retained bytes, emitting a
+machine-readable report. The existing envelope remains version 1 without new
+fields. Consumers retain the verification report as a sibling evidence file,
+not as an output reference inside the envelope being verified, which would
+create a circular hash dependency.
+
+Local locators must be relative paths below the supplied root. The verifier
+opens every directory and file without following symbolic links; hard-linked,
+nonregular, missing, altered, conflicting or changing files fail. It accepts
+at most 128 local files, 16 MiB per file and 64 MiB total, with at most 512
+references. These are bounds for a reviewable evidence bundle, not permission
+to copy datasets into it. The existing 4 MiB envelope-input limit, duplicate-key
+rejection and finite JSON requirements also apply. No artifact is executed.
+
+Explicitly external references and URI locators, including retained publisher
+URIs, are reported as `external_references_unverified` and never fetched.
+Held/withheld/not-applicable references remain explicit. The report always
+leaves producer authentication, durable retention and scientific status
+unverified: local byte equality cannot establish those facts. A consumer must
+also check its expected role/source/attempt/workload identities before
+publication. The existing trusted Rare Venomics publisher owns authenticated
+retention, immutable revision and read-back receipts; this tool introduces no
+upload path, credential or publisher.
+
+The failure-oriented tests in `tests/test_research_evidence.py` exercise the
+actual CLI, missing/modified artifacts, conflicting references, path traversal,
+symlinked roots and ancestors, final symlinks/hard links/FIFOs/directories,
+resource ceilings and concurrent mutation. Run them through the existing
+pinned hosted policy suite. POSIX no-follow support is required for artifact
+verification; an unsupported host fails explicitly rather than silently
+relaxing the boundary.
+
+## Independent second-consumer boundary
+
+The independently owned `limma-core` consumer in `edithatogo/limma-rust` uses
+the same collector and evaluator against its existing named-contrast contract
+and independently generated R fixtures. Its predeclared matrix assigns one
+runner block per hosted job, fixes the expected cohort before execution,
+retains failed/missing jobs and balances the first arm. Repetitions within a
+job still contribute only one pair. Actual hardware contexts remain separate;
+fewer than six comparable usable blocks remain inconclusive. Neither A/A
+measurements, deliberately slowed controls nor a schema-verification receipt
+can authorize retrospective scientific or performance acceptance.

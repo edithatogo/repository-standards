@@ -236,3 +236,48 @@ scope and limitations. No profiler, mandatory performance threshold, new runner,
 scientific admission or consumer pin is activated by this increment. PE02/PE07
 receive only this bounded capability after observed gates; remaining PE01–PE09
 work stays open.
+
+## 19 December — received collector and remaining execution closure
+
+The bounded PE02 collector was received by PR #590 at
+`a08203278f0dc82dd7d1c4ccab71dff56b45c97b`, tree
+`7ed2836f03e8e8cce4b307c8c9320a295382fcc9`. The
+[receiving policy run](https://github.com/edithatogo/repository-standards/actions/runs/50442159729)
+completed the recorded 288-module/3,559-test policy suite with 79 explicit
+capability skips. These skips remain limitations. Rare Venomics PR #424 then
+received its first T07 A/A canary at
+`ff44489bd3746b5c1d309917ae843317ded02a13`. This records the actual bounded
+PE02/PE07 delivery and initial PE08 inheritance; the broader checklists above
+are not retrospectively marked complete.
+
+The first consumer exposed two concrete gaps: the authoritative central schema
+verifier was not executed in its isolated runtime, and local evidence-reference
+digests were declared without checking all retained bytes. This continuation
+extends the existing `scripts/research_evidence.py` verifier, preserving its
+closed schema and schema-only interface, with bounded no-follow artifact
+verification. It reuses the existing hash-locked `fastjsonschema` tooling
+closure, keeps external/publisher references explicitly unverified, and adds
+meaningful negative cases to the existing verifier tests. It neither adds a
+second collector nor changes the paired evaluator.
+
+Central receiving is still required for this verifier extension on its exact
+combined candidate. The consumer integrator then advances the accepted pin,
+executes the bundled verifier, checks expected source/workload/attempt roles
+and admits the complete bundle through the existing trusted publisher.
+Short-lived Actions artifacts alone do not close durable retention. Root
+ownership of publisher integration avoids another credential or upload path.
+
+PE04/PE08 additionally require an actual independently owned second consumer.
+The `limma-core` LM02 continuation uses its existing named-contrast interface
+and independent synthetic R reference corpus. A fixed cohort of hosted matrix
+jobs, actual hardware strata, balanced arm order, complete retained
+observations and slowdown/output/skipped-work controls exercise the shared
+runtime. A job's repeated iterations remain one block; missing, noisy,
+incompatible or incomplete cohorts remain inconclusive. Consumer source,
+native-hook replay, strict gates and receiving evidence are separate acceptance
+requirements after this central producer is received.
+
+The full-width SeSAMe/limma numerical and masking holds, fresh canonical
+runtime requirements, actual-device qualification, profiling coverage gaps,
+release/production admission and sustained PE09 maturity remain independently
+owned and unaccepted. An A/A canary or profile cannot change those decisions.

@@ -3,7 +3,9 @@
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 from collections import deque
 from pathlib import Path
@@ -63,6 +65,144 @@ def validate(record):
             if "sha256" in ref and (not ref["sha256"].strip("0") or
                     ref["revision"].strip().lower() in {"", "main", "master", "head", "latest", "current"}):
                 raise ValueError("unbound artifact identity")
+
+
+MAX_ARTIFACTS = 128
+MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
+MAX_BUNDLE_BYTES = 64 * 1024 * 1024
+
+
+def artifact_references(record):
+    """Yield the existing envelope references without inferring their authority."""
+    definition = record["definition"]
+    for key in ("protocol", "pipeline", "environment", "parameters"):
+        yield definition[key]
+    yield from definition["inputs"]
+    yield from record["attempt"]["evidence"]
+    yield from record["attempt"]["outputs"]
+    yield from record["diagrams"].values()
+
+
+def _artifact_parts(locator):
+    if (not isinstance(locator, str) or len(locator) > 1024
+            or locator.startswith("/") or "\\" in locator
+            or any(ord(value) < 32 or ord(value) == 127 for value in locator)):
+        raise ValueError("invalid local artifact path")
+    parts = locator.split("/")
+    if not parts or any(part in {"", ".", ".."} or len(part) > 255 for part in parts):
+        raise ValueError("invalid local artifact path")
+    return parts
+
+
+def _open_artifact_root(root):
+    """Open every directory component without following links."""
+    if os.name != "posix" or not hasattr(os, "O_NOFOLLOW"):
+        raise ValueError("artifact verification requires no-follow directory access")
+    path = Path(root).absolute()
+    if any(part in {".", ".."} for part in path.parts):
+        raise ValueError("invalid artifact root")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    descriptor = os.open(path.anchor, flags)
+    try:
+        for part in path.parts[1:]:
+            following = os.open(part, flags, dir_fd=descriptor)
+            os.close(descriptor)
+            descriptor = following
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def _artifact_identity(root_descriptor, parts):
+    descriptor = os.dup(root_descriptor)
+    try:
+        for part in parts[:-1]:
+            following = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW,
+                                dir_fd=descriptor)
+            os.close(descriptor)
+            descriptor = following
+        following = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                            dir_fd=descriptor)
+        os.close(descriptor)
+        descriptor = following
+        before = os.fstat(descriptor)
+        if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                or before.st_size > MAX_ARTIFACT_BYTES):
+            raise ValueError("artifact is linked, nonregular or oversized")
+        digest = hashlib.sha256()
+        size = 0
+        while raw := os.read(descriptor, 65536):
+            size += len(raw)
+            if size > MAX_ARTIFACT_BYTES:
+                raise ValueError("artifact exceeds size limit")
+            digest.update(raw)
+        after = os.fstat(descriptor)
+        fields = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns", "st_nlink")
+        if size != before.st_size or any(getattr(before, key) != getattr(after, key)
+                                        for key in fields):
+            raise ValueError("artifact changed during verification")
+        return {"sha256": digest.hexdigest(), "size_bytes": size}
+    finally:
+        os.close(descriptor)
+
+
+def verify_artifacts(record, artifact_root):
+    """Validate the envelope and bounded local bytes, leaving external claims unverified.
+
+    A remote or explicitly external reference is reported, never fetched. Hash
+    equality supplies neither producer authentication nor durable preservation.
+    The root and all local path components must be ordinary unlinked directories
+    or files; no repository or artifact content is executed.
+    """
+    validate(record)
+    local = {}
+    external = []
+    unavailable = []
+    count = 0
+    for reference in artifact_references(record):
+        count += 1
+        if count > 4 * MAX_ARTIFACTS:
+            raise ValueError("too many artifact references")
+        if "sha256" not in reference:
+            unavailable.append({"role": reference["role"], "retention": reference["retention"]})
+            continue
+        locator = reference["locator"]
+        if reference["retention"] == "external" or "://" in locator:
+            external.append(reference)
+            continue
+        _artifact_parts(locator)
+        if locator in local and local[locator] != reference["sha256"]:
+            raise ValueError("conflicting artifact identity")
+        local[locator] = reference["sha256"]
+        if len(local) > MAX_ARTIFACTS:
+            raise ValueError("too many local artifacts")
+    identities = []
+    total = 0
+    try:
+        descriptor = _open_artifact_root(artifact_root)
+        try:
+            for locator, expected in sorted(local.items()):
+                identity = _artifact_identity(descriptor, _artifact_parts(locator))
+                total += identity["size_bytes"]
+                if total > MAX_BUNDLE_BYTES:
+                    raise ValueError("artifact bundle exceeds size limit")
+                if identity["sha256"] != expected:
+                    raise ValueError("artifact digest mismatch")
+                identities.append({"locator": locator, **identity})
+        finally:
+            os.close(descriptor)
+    except OSError as exc:
+        raise ValueError("artifact unavailable or linked") from exc
+    return {
+        "schema_version": 1, "envelope_valid": True,
+        "run_id": record["run_id"], "definition_identity_verified": True,
+        "local_artifacts": identities, "local_bytes": total,
+        "external_references_unverified": external,
+        "unavailable_references": unavailable,
+        "producer_authentication_verified": False,
+        "durable_retention_verified": False, "scientific_status_verified": False,
+    }
 
 
 NS = {
@@ -166,13 +306,18 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("verify")
     check.add_argument("record", type=Path)
+    check.add_argument("--artifact-root", type=Path)
     render = sub.add_parser("render")
     render.add_argument("graph", type=Path)
     render.add_argument("directory", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "verify":
-            validate(load_json(args.record))
+            record = load_json(args.record)
+            if args.artifact_root is None:
+                validate(record)
+            else:
+                print(json.dumps(verify_artifacts(record, args.artifact_root), sort_keys=True))
         else:
             rendered = render_pipeline(load_json(args.graph))
             # Only create new files; do not overwrite prior diagram evidence.
