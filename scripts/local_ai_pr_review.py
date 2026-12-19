@@ -117,6 +117,9 @@ def _substitution(base, head):
         raise ReviewError('unsupported_fixture_text')
     old, new = (data.decode('utf-8').split('\n') for data in (before, after))
     line, = [n for n, (a, b) in enumerate(zip(old, new, strict=True), 1) if a != b]
+    # Every scored fixture must admit a schema-valid expected_text, even on abstention.
+    if not 1 <= len(new[line - 1]) <= 4000:
+        raise ReviewError('unsupported_fixture_anchor')
     return path, line, new
 
 

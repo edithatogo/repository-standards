@@ -39,8 +39,10 @@ against a public synthetic root commit and direct child. The
 objects and a separate queue contract to reject the broken value and accept
 eight slots. The scorer reconstructs both complete trees from bytes. Only
 regular files (at most 16, each at most 4 KiB) and one line substitution
-are supported. Unsupported snapshots hold; unchanged context cannot anchor
-a finding. No checkout, inference or execution of a proposed edit occurs.
+are supported. The changed head line must fit `expected_text` (1–4,000
+characters). Unsupported snapshots hold before scoring, even on abstention;
+unchanged context cannot anchor a finding. No checkout, inference or
+execution of a proposed edit occurs.
 
 The evaluator, never the response, supplies the oracle and independent digest.
 The oracle pins both commits, role, simulated coverage and scan heads, and one
