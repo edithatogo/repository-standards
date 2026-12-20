@@ -3503,6 +3503,18 @@
         "https://github.com/edithatogo/closer-to-whom/blob/5e46a3484e55a2183bd5e2d9fd64755680ba34e6/conductor/receipts/CTW-080-current-method-candidate-2026-12-19.json#L64-L65",
         "https://api.github.com/repos/edithatogo/closer-to-whom/git/blobs/edad5e97add1953fb12805155a81e31ebae6d45e"
       ]
+    },
+    {
+      "commit": "7e53e1d8485d0733cbcf39134ecc87956ac99348",
+      "path": "conductor/receipts/CTW-080g-retained-verification-2026-12-20.json",
+      "rule_id": "generic-api-key",
+      "line": 105,
+      "value_sha256": "2761e53dd5bdba448ee565eefb854d901b81399a21921c5f78c63a15f40342ca",
+      "reason": "Retained aggregate Parquet checksum in the actual squash commit. Its receipt blob is identical to the byte-verified original; this record admits only the new exact occurrence.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/closer-to-whom/blob/7e53e1d8485d0733cbcf39134ecc87956ac99348/conductor/receipts/CTW-080g-retained-verification-2026-12-20.json#L105",
+        "https://api.github.com/repos/edithatogo/closer-to-whom/git/blobs/edad5e97add1953fb12805155a81e31ebae6d45e"
+      ]
     }
   ]
 }

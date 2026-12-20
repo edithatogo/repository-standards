@@ -411,3 +411,30 @@ review and ordinary protected producer reception remain acceptance gates.
 After that reception, the consumer must adopt the exact immutable producer pin
 and pass its own scan and integration checks. Receiving evidence belongs to the
 producer and consumer PRs; no broader rollout or scientific closure is implied.
+
+
+### Received-main occurrence follow-up — 20 December 2026
+
+The original bounded review was received through PR #615 at
+`934cb949ac47f5705c40336dd174c7ee5fc2cab9`. During that qualification,
+Closer-to-Whom PR #269 was independently squashed to actual main
+`7e53e1d8485d0733cbcf39134ecc87956ac99348` at 01:43:26 UTC. Its software
+checks passed, but its privacy job again reported the unchanged receipt field.
+The original-commit review correctly does not admit this distinct occurrence.
+
+A separate candidate record binds only that observed received commit, the same
+receipt path and line, rule and matched-value digest. The immutable receipt blob
+is unchanged. Preserve all 307 earlier records and the existing 232 KiB limit.
+The two source canaries must independently fetch the original and actual
+received commits with their complete ancestry and no other refs, establish both
+exact identities and source blobs, and each report one detected, one reviewed
+and zero blocking findings before qualification. Unknown sources, cross-source
+identity substitution and the existing coordinate, staged, arbitrary-merge and
+unreviewed-neighbor controls remain blocking.
+
+The consumer corrections now belong to a new draft follow-up on its received
+main: retain the unchanged verifier implementation, project the original receipt
+losslessly, reconcile the actual failed receiving state, and pin the next
+qualified received producer. Ordinary protected producer and consumer checks
+remain separate gates. The earlier failures, original scientific input hold,
+and all scientific and publication boundaries remain unchanged.

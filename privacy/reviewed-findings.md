@@ -11,6 +11,14 @@ rejection of every mismatched coordinate, staged and separate-merge occurrences,
 and an unreviewed neighbor. Producer publication and explicit consumer receiving
 remain separate gates.
 
+The actual CTW squash commit `7e53e1d8485d0733cbcf39134ecc87956ac99348`
+introduced a second exact occurrence of the same receipt blob. Its separate
+record preserves all 307 preceding entries and the unchanged 232 KiB cap.
+The [receiving follow-up](ctw-retained-verification-review.md#actual-receiving-squash-follow-up)
+requires a second immutable-source canary; the original review does not admit
+another commit by analogy. Arbitrary merges, staged matches and unreviewed
+neighbors remain blocking.
+
 ## Dapane synthetic tenant identifier — 12 December 2026
 
 One additional exact admission covers the deterministic synthetic UUID in
