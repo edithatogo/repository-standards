@@ -19,7 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github" / "workflows" / "external-hold-recheck.yml"
 
 EXPECTED_WORKFLOW_PINS = (
-    "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0",
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0",
     "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
@@ -696,7 +695,7 @@ class ExternalHoldWorkflowContractTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", raw)
         self.assertIn("runs-on: ubuntu-latest", raw)
         self.assertIn("timeout-minutes: 15", raw)
-        self.assertIn("egress-policy: audit", raw)
+        self.assertNotIn("egress-policy: audit", raw)
         self.assertIn("persist-credentials: false", raw)
         self.assertIn("python-version: '3.13'", raw)
         self.assertIn("issues: read", raw)
@@ -708,7 +707,7 @@ class ExternalHoldWorkflowContractTests(unittest.TestCase):
 
         # Ensure every uses: line is pinned to a 40-char lowercase hex SHA.
         uses_matches = re.findall(r"^\s*-?\s*uses:\s*([^\s#]+)", raw, re.MULTILINE)
-        self.assertEqual(len(uses_matches), 4)
+        self.assertEqual(len(uses_matches), 3)
         for ref in uses_matches:
             self.assertRegex(ref, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
 
