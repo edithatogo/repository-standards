@@ -206,3 +206,21 @@ both prior pins together on rollback and hold affected builds.
   unchanged. The normalized source digest is
   `5bf806f60a83552ddd27dc9be9932be5cd84573b2e25af9b196045f342a0fca6`.
   Revert this binding with the matching Workbench change and caller pin.
+
+## Motion event interchange and receiving workflows on 20 December 2026
+
+- Compare Workbench `c2e578cbbee9a3bb3091c0d723ef6a72439a0194` with the last bound revision
+  `f76f42a259c24b4595efe720f37e515a18753be5`. The CLI reads a selected
+  log after an input hash check and sends the bytes to a selected local
+  bridge after checking its executable hash. The operator receives a local
+  output directory and digests. The two added Rust files check XML fields
+  and compare SQLite rows in memory. The restored statistics checkout uses
+  the same upstream revision. The hosted checks use fictional records.
+- Verify all 138 targets, up from 136. Six unchanged Motion output statements
+  moved from lines 1159, 1163, 1171, 1178, 1184 and 1244 to 1218, 1222,
+  1230, 1237, 1243 and 1306. The other 16 locations, all 22 reviewed
+  statements and their reasons, and the rules are unchanged. The old binding
+  blocked all 22. The exact comparison with the proposed binding blocked
+  none. The normalized source digest is
+  `5c379c259db99d24ff88421a74fc7d78c006555ada943fb492b82899adf73c9a`.
+  Roll back with the matching Workbench change and caller pin.
