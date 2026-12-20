@@ -71,3 +71,21 @@ jobs:
       - name: Check every tracked shell script
         shell: bash
         run: git ls-files -z -- '*.sh' | xargs -0 --no-run-if-empty shellcheck --
+      - name: Install verified shfmt binary
+        shell: bash
+        run: |
+          shfmt_tools="$(mktemp -d "$RUNNER_TEMP/shfmt.XXXXXXXX")"
+          curl --fail --silent --show-error --location --retry 2 --max-time 120 \
+            --proto '=https' --proto-redir '=https' \
+            https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64 \
+            -o "$shfmt_tools/shfmt"
+          printf '%s  %s\n' \
+            f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41 \
+            "$shfmt_tools/shfmt" | sha256sum --check --status
+          chmod 0755 "$shfmt_tools/shfmt"
+          "$shfmt_tools/shfmt" --version
+          echo "$shfmt_tools" >> "$GITHUB_PATH"
+      - name: Check shell script formatting (advisory)
+        shell: bash
+        run: |
+          git ls-files -z -- '*.sh' | xargs -0 --no-run-if-empty shfmt -d || echo "::warning::shfmt reported formatting differences"
