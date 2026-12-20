@@ -1,5 +1,16 @@
 # Reviewed nonsecret findings
 
+## Closer-to-Whom retained-input checksum — 20 December 2026
+
+One exact historical identity covers a byte-verified aggregate Parquet checksum
+in a retained-candidate verification receipt. The
+[source review and bounded native canary](ctw-retained-verification-review.md)
+bind the original commit range, source blob and matched-value digest. All 306
+prior entries and the 232 KiB cap remain unchanged. The native controls retain
+rejection of every mismatched coordinate, staged and separate-merge occurrences,
+and an unreviewed neighbor. Producer publication and explicit consumer receiving
+remain separate gates.
+
 ## Dapane synthetic tenant identifier — 12 December 2026
 
 One additional exact admission covers the deterministic synthetic UUID in
