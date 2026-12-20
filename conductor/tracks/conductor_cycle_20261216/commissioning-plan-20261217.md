@@ -32,7 +32,8 @@ conditions. A real controller plan still uses the persistent consumer checkout.
 `run` and `status` continue to fail before private runner selection when their
 settings are missing. Both pre-checkout source guards and the controller itself
 are unchanged. Actual path values remain inherited only by the private service.
-The wrapper and hosted Python pin now require 3.15.3, matching current AGENTS.md.
+At this 17 December checkpoint, the wrapper and hosted Python pin required
+3.15.3, matching AGENTS.md at that time.
 
 ## Local qualification
 
@@ -49,8 +50,21 @@ output; no private path disclosure or access; unchanged default-branch and exact
 workflow identity guards; invalid requests even when opt-in is absent; and refusal
 of the previous Python 3.15.2 wrapper runtime. `git diff --check` also passed.
 
-Independent review, canonical full qualification, hosted checks, source reception
-and a receiving manual plan have not yet been established for this correction.
+At this pre-reception checkpoint, independent review, canonical full qualification,
+hosted checks, source reception and a receiving manual plan had not yet been
+established for this correction.
 The original Phase 5 model/runner operational qualification remains open. No
 runner, credential, provider, enrollment or execution flag was created or enabled
 by this change.
+
+## Reception reconciliation 2026-12-20
+
+This correction was subsequently received through
+[PR #553](https://github.com/edithatogo/repository-standards/pull/553). The
+[dated reception checkpoint](qualification.md#commissioning-reception-checkpoint-2026-12-20)
+records the final combined candidate, native hosted acceptance, the local socket
+limitation, receiving-review chronology and actual public commissioning report.
+The earlier Python versions and pending statements above remain historical
+observations. The current interpreter follows [AGENTS.md](../../../AGENTS.md#development-and-validation)
+and `prepare_ci_python.VERSION`. [Metadata](metadata.json) is the canonical
+readiness record; the operational gates remain separate from source reception.

@@ -1,5 +1,72 @@
 # Cumulative maintenance
 
+## Shared PR observer deployment
+
+The `pr-observer` component of the existing adopter renders a small caller and
+configuration for the shared bounded observer. Its first registered consumer is
+PelicanBench. The central implementation owns PR/CI observation, fair scheduling,
+artifact validation and the unexecuted agent handoff queue. The reviewed
+[observer profile](../profiles/maintenance-observers.json) binds each consumer's
+numeric identity, default branch, actual CI names, required checks, Conductor
+track, verification instructions and dependency policy.
+
+From a clean checkout of a received standards revision, with the existing
+read-only GitHub credential in `GH_TOKEN`:
+
+```sh
+python scripts/maintenance_adoption.py plan --component pr-observer --target configured
+python scripts/maintenance_adoption.py render --component pr-observer --target edithatogo/pelican-bench --output ../pelican-observer-candidate
+python scripts/maintenance_adoption.py check --component pr-observer --target edithatogo/pelican-bench
+python scripts/maintenance_adoption.py receipt --component pr-observer --target edithatogo/pelican-bench --run-id NUMBER
+```
+
+The existing **Managed remediation plan** Actions form exposes the same
+`component` choice. Select `pr-observer`, keep `apply` off, and choose a mode
+and enrolled target. It retains the preview report and, for render mode, the
+generated files. No deployment token or local setup is needed for this preview.
+
+`render` requires a new output directory. It never modifies a consumer checkout.
+Repeated rendering from the same source produces identical files; `check`
+compares those bytes with the current consumer. The two managed files are
+`.github/repository-maintenance.json` and
+`.github/workflows/repository-maintenance.yml`. Review an existing-file change
+as one integration PR, retaining repository-owned instructions and checks.
+The observer profile does not replace native workflows, dependency locks or
+rulesets. An existing separately pinned conflict caller remains subject to its
+consumer's coupled-update contract.
+
+To enroll another public repository, first review its current default branch,
+numeric identity, actual workflow/check names, maintenance instructions and
+overlapping work. Add that exact binding to the observer profile and reconcile
+the existing estate registry. Receive the central profile before generating the
+consumer's files at its immutable commit. Validate the consumer configuration,
+run its full native harness, obtain independent review, and verify the final PR
+checks and receiving observer. Consumers can progress in parallel with one
+integrator per repository. The same render/check path supports later upgrades;
+do not rewrite an existing deployment PR from an outdated snapshot.
+
+The reusable workflow binds its executing `job.workflow_sha` to the caller's
+pin before checkout. Validation reads proposed configuration as data and runs
+only the central implementation. Observations read the trusted default branch
+and live public metadata. Both modes have read permissions only. Neither mode
+executes a consumer-supplied command or starts a model. No extra secrets or paid
+runner are required. The shared implementation keeps the original 80-read,
+420-second observation limits, finite PR scheduling cycle and two-item handoff
+limit. Source changes require fresh observations; previous CI results are never
+restored as acceptance evidence.
+
+`receipt` verifies the current consumer files and source, native workflow/run
+identity, attempt, successful observation steps and unchanged readback. It
+establishes reception of this observer only. Repository-wide test success,
+ruleset acceptance, an executed repair and a dependency merge retain their own
+evidence. A new producer pin starts a fresh scheduling cycle because artifacts
+from a different producer are ineligible.
+
+This component extends the existing installer with an ordinary reviewed PR
+path. The separately commissioned F03 unattended writer, settings writer and
+model execution retain their existing prerequisites below. Installing the
+observer does not satisfy those gates or register a new autonomous writer.
+
 ## Public modular preview
 
 Dispatch [Managed remediation plan](../.github/workflows/managed-remediation.yml)
@@ -171,6 +238,62 @@ standards actions, reusable workflows and existing controllers. Each consumer
 keeps its own verification command, contracts, Renovate preset, source
 permissions and scientific acceptance. The first adopter is digitalequity.
 
+### Preserve consumer-owned assurance
+
+The [Align source enrollment](../conductor/tracks/frontier_03_managed_remediation_20261113/align-enrollment-20261220.md)
+keeps its existing pinned collector, measured Rust/Python coverage, isolated
+Codecov submissions and native test-effectiveness evidence. It does not copy the
+collector or run the donor's literal mutation cases against Align's thin adapter.
+Its reviewed `external_jobs` map may select only `coverage`, `codecov`,
+`mutation` and `conductor`; coverage and upload ownership stay together. Each
+entry names a workflow ID already in the consumer's reviewed source binding,
+actual check names and a bounded scope description. A profile cannot supply a
+passing external result.
+
+The renderer removes those complete jobs and recomputes the aggregate's
+dependency list. Managed failures, missing jobs and unexpected skips still fail.
+For such a consumer, `all_passed` is explicitly scoped by
+`all_passed_scope: managed_jobs_only`. The receipt also retains every external
+workflow/blob/check binding with `status: not_observed` and sets
+`external_assurance_complete: false`. A green managed aggregate does not claim
+those external checks ran or that enrollment is operationally qualified.
+
+Align's plan checks a separately pinned standards checkout through
+`conductor/standards-lock.json`; the observed consumer has no Conductor gitlink
+or reviewed alias. Its `external_conductor_contract` names that local declaration
+and the generated policy checks its presence. The existing native plan must
+still validate the declaration. No Conductor execution job or invented gitlink
+is generated. Startup retry remains unqualified. The `opengrep_source_path`
+selection is `scripts` for the existing Python scanner, and `runtime_label`
+changes only the explanatory step name. Other consumers retain their prior
+gitlink, alias, `tools` source scope, runtime and generated bytes by default.
+
+An optional `opengrep_reviewed_findings` profile string forwards a canonical
+repository-relative `.json` path to the existing scanner's `reviewed_findings`
+input. Consumers without either OpenGrep selector retain their existing caller.
+The string and the `reviewed_opengrep_findings` boolean below are mutually
+exclusive, including when that boolean is false. Empty values,
+non-string values, traversal, expressions, reserved template markers and non-JSON
+paths are rejected using the existing bounded relative-path validation and
+literal-file checks. The renderer does not validate or
+create the consumer declaration: the [OpenGrep contract](opengrep-sast-standard.md)
+still requires its tracked source/index identities, complete finding census and
+independent review references. Missing or stale evidence remains blocking.
+The Align candidate selects `.github/opengrep-reviewed-findings.json` following
+the [independent automated review](https://github.com/edithatogo/align/pull/8#pullrequestreview-6428146774)
+of consumer source `c34c500c0a597471b9740268fdeae2729e42907c`. The unchanged
+canonical validator accepted its staged exact-source declaration with one
+preserved native finding, one reviewed-not-applicable finding and zero
+undisposed findings. Digital Equity retains its fixed-path boolean selection
+below. Deliver the
+Align caller with that tracked declaration and unchanged reviewed source;
+hosted and receiving acceptance remain separate.
+
+Render candidates only from the received producer revision and preserve the
+consumer's independently owned workflows. Re-review workflow blobs when the
+consumer source changes. Historical run receipts, source enrollment, generated
+drift checks and future receiving/operational qualification remain separate.
+
 Only an explicit `reviewed_immutable_markdown` boolean set to true adds
 the health input for `.github/health-immutable-markdown.json`. Digital
 Equity uses this for independently reviewed historical files. The health
@@ -180,11 +303,12 @@ link and other controls still apply. New consumers include every Markdown
 file by default. A workflow edit also requires a new reviewed blob ID for
 startup observation. That review leaves retry disabled.
 
-Only an explicit `reviewed_opengrep_findings` boolean set to true forwards
+The existing `reviewed_opengrep_findings` boolean set to true forwards
 `.github/opengrep-reviewed-findings.json` to the existing
 [exact-finding disposition contract][opengrep-dispositions].
-Digital Equity opts in; other consumers retain the default blocking scan.
-The scanner still checks `tools` with the same engine, rules and severities.
+Digital Equity opts in; consumers without either selector retain the default
+blocking scan. Digital Equity's scanner still checks `tools` with the same
+engine, rules and severities.
 Its declaration binds every scanned source hash, each complete native
 finding fingerprint and a real independent GitHub review permalink. Missing
 data, source drift, new or stale findings and scanner errors remain failures;

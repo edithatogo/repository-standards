@@ -10024,6 +10024,43 @@
       "managed_files": "detect_and_issue",
       "verification_receipt": "required",
       "exceptions": []
+    },
+    {
+      "repository": "edithatogo/align",
+      "repository_id": 1501778668,
+      "visibility": "public",
+      "archetype": "software",
+      "default_branch": "main",
+      "sole_developer": true,
+      "mandatory_human_approvals": 0,
+      "renovate": {
+        "current": "repository_config_detected",
+        "target": "hosted_app_plus_inherited_config",
+        "canonical_preset": "local>edithatogo/renovate-config",
+        "dependabot_detected": false,
+        "removal_gate": "Renovate first successful run"
+      },
+      "codecov": {
+        "current": "public_unverified",
+        "warranted": true,
+        "target": "active_oidc_upload_with_real_coverage",
+        "evidence_revision": "4ab26f80a05d21df46787f27cf74ebd2e4ede407",
+        "observed_on": "2026-12-20",
+        "assessment": "conductor/tracks/frontier_03_managed_remediation_20261113/align-enrollment-20261220.md",
+        "applicability_reason": "Executable Rust library and Python assurance tooling. Preserve existing measured coverage and isolated uploads; this enrollment does not reverify provider processing or new generated callers."
+      },
+      "quality_issue": "https://github.com/edithatogo/repository-standards/issues/565",
+      "policy_version": 1,
+      "profile": "rust",
+      "support_status": "experimental",
+      "maintenance_tier": "review_required",
+      "release_maturity": "not_released",
+      "canonical_status": "review_required",
+      "supply_chain_profile": "high_risk",
+      "managed_files": "detect_and_issue",
+      "verification_receipt": "required",
+      "exceptions": [],
+      "classification_assessment": "conductor/tracks/frontier_03_managed_remediation_20261113/align-enrollment-20261220.md"
     }
   ],
   "schema_version": 1,

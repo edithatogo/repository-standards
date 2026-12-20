@@ -4,8 +4,12 @@ Status: **completed** (`2026-12-16`) — central skill-update implementation, sh
 PelicanBench pilot (`#255`), APM 0.42 follow-through, and locked-tooling Dependabot remediation
 are all verified received on `main` (`#504` `4ffa433`, `#508` `b754ce5`, `#516` `ece689c`; 22/22
 plan tasks complete, 0 open gates), with 0 open Dependabot alerts and all 50 tracked alerts
-verified `fixed`. Whole-estate consumer rollout remains explicitly separate and out of scope;
-first live Renovate APM source-pin update PR remains a separate operational observation.
+verified `fixed` at the 16 December checkpoint. Whole-estate consumer rollout remains
+explicitly separate and out of scope. The first live native APM source-pin update
+was observed on 20 December in [PR #625](https://github.com/edithatogo/repository-standards/pull/625):
+hosted Renovate 45.41.4 regenerated the source lock with APM 0.42.0, and its original
+bot commit passed frozen installation, audit and live behavior qualification.
+The plan and PR distinguish this operating evidence from protected reception.
 
 - [Specification](spec.md)
 - [Implementation plan and evidence](plan.md)

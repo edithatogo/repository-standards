@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.41.0
+apm_version: 0.42.0
 manifest_targets:
 - codex
 dependencies:
@@ -28,8 +28,8 @@ dependencies:
 - repo_url: edithatogo/authentext
   name: authentext
   host: github.com
-  resolved_commit: 1bbd67a17b6127558cfebc9bfba5965f990b17f5
-  resolved_ref: 1bbd67a17b6127558cfebc9bfba5965f990b17f5
+  resolved_commit: 5aab50aa0bf5f6cb7f974e424474ab817b5c6503
+  resolved_ref: 5aab50aa0bf5f6cb7f974e424474ab817b5c6503
   version: unknown
   package_type: claude_skill
   deployed_files:
@@ -674,12 +674,12 @@ dependencies:
     .agents/skills/authentext/.github/workflows/codeql.yml: sha256:ed12bcfeb0141f2ca49631c69e5f9eb82c7eeab4a1f45b470f462437262d21d7
     .agents/skills/authentext/.github/workflows/merge-conflict-reconcile.yml: sha256:48666843cf979349c13a274d667e0249730710a7d1004910d44de94ff10a44eb
     .agents/skills/authentext/.github/workflows/privacy-secrets.yml: sha256:574be27db514796528576a9b0be7c005bd6def0306395658285c732be68010d4
-    .agents/skills/authentext/.github/workflows/registry-monitor.yml: sha256:9e678b118075db8932bff6c061cad5bd2f73d8d20aa35e6bc98bc75d2298f4b4
+    .agents/skills/authentext/.github/workflows/registry-monitor.yml: sha256:725e08e277fedc5d3e4d2d8d56f30af6080e856fd4306018093fcba91b3689cc
     .agents/skills/authentext/.github/workflows/release.yml: sha256:18cc38bfc4671a5debd2167765962cbf0fa66b7cb151e72f4038c235c673f2cc
-    .agents/skills/authentext/.github/workflows/renovate-hosted-monitor.yml: sha256:aec25eb99771af788604986fb0926e946c690c4e8da48cc82b32159ec0730119
+    .agents/skills/authentext/.github/workflows/renovate-hosted-monitor.yml: sha256:29da5eb890f0f3dfa8739b70fc25d0d6c578181292c1e5eaf64ce35915fb3050
     .agents/skills/authentext/.github/workflows/self-improvement.yml: sha256:9548973d3a57db06c113f5b037d559c8387c790205b3cd6d8049bb10c0dabaad
-    .agents/skills/authentext/.github/workflows/skill-distribution.yml: sha256:8ba24741caabdc6cb8a6200ce7f4b12673f9989f11e926dd599a1b643ab6f0bd
-    .agents/skills/authentext/.github/workflows/standardflow-integration.yml: sha256:2bc5faf62243e2a79a91cbdc2e5a837abf038657e0cd5161d806576beacabb6a
+    .agents/skills/authentext/.github/workflows/skill-distribution.yml: sha256:2b1f17e25325b546b85430456dc442cd4ee69b146233e3482a264c910bf6867a
+    .agents/skills/authentext/.github/workflows/standardflow-integration.yml: sha256:de515b5b9508c696a9bead92a85058a9cf1de3307a6a492c57b58da829688dc5
     .agents/skills/authentext/.gitignore: sha256:eca1bf35bdc5476d57ed4dc6831d2f86f8fcaae9a2e53e73315b10fcc280fbee
     .agents/skills/authentext/.gitmodules: sha256:14d842cfdea9edadd33e80fdf3332153deaec5ddcbdc81788354f1e8cf6a3eee
     .agents/skills/authentext/.husky/pre-commit: sha256:c1e1da977a7597b9ec8b208b5a254bf1cac700b44c5d616d28b98cbd53fb8d0a
@@ -1006,7 +1006,7 @@ dependencies:
     .agents/skills/authentext/references/reasoning-failures.md: sha256:8e17b948d6cbc35faed005bec85fee08b3b7f3cfc9fb7a0cc55e9920c5b936cb
     .agents/skills/authentext/references/technical-protection.md: sha256:2d1c3a4f5e815d4aad688bf5c219f8c06aa9ccd03148e92a5170c6cab027f855
     .agents/skills/authentext/references/technical.md: sha256:858305e85cd956de81a894bfce48ba50a40278fcc988d0971ec8c3fd97fa199b
-    .agents/skills/authentext/renovate.json: sha256:be0ec8699c7f80c62cf7bd203e2df7f23f4c629ea6063b443073867c95d517d0
+    .agents/skills/authentext/renovate.json: sha256:3d4075c5cf57abafcea9ffc4465ac8b6e20f466783e518aef196665d3509f511
     .agents/skills/authentext/scripts/__init__.py: sha256:487f145091e5554a7484141207fd8e764a866f41d5e1364eb09dd1a5f46d40d9
     .agents/skills/authentext/scripts/archive_track.js: sha256:dc6f5ff801149be0532d9c2079ce4af47f9e9fdc4e947a0be0eb2a170696862b
     .agents/skills/authentext/scripts/build-distribution-packages.js: sha256:d26fd072d4a8a687eff4869ed9d456664be9ba9372e2d701f1646ade87c11470
@@ -1277,7 +1277,7 @@ dependencies:
     .agents/skills/authentext/test/voice-corpus-calibration.test.js: sha256:5e26a5c812a756d4e1607016864db6d74b18873d8c6f0537e634dd196adb56b0
     .agents/skills/authentext/test/workflow-integrity.test.js: sha256:abac7c9caa0a8c7e6b3aad58e299649b74f9c46815af0c7eb9cf4b3ac440deca
     .agents/skills/authentext/tsconfig.json: sha256:a454c59aa10243c59204cc1a2af8f9d8ca440f3ed3480d8fde783f7a3c91fe8a
-  content_hash: sha256:c3f0480e6191ff06feaf5cd1e36f3ace86535ec17bf5c1d2f35900e4e2123583
+  content_hash: sha256:0ebee29a2ea4d658c8cc91ed62d223891d573ced0b274e42e011e54875ff7c30
 deployments:
 - kind: project-relative
   target: codex
@@ -1476,7 +1476,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:9e678b118075db8932bff6c061cad5bd2f73d8d20aa35e6bc98bc75d2298f4b4
+  content_hash: sha256:725e08e277fedc5d3e4d2d8d56f30af6080e856fd4306018093fcba91b3689cc
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/release.yml
@@ -1494,7 +1494,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:aec25eb99771af788604986fb0926e946c690c4e8da48cc82b32159ec0730119
+  content_hash: sha256:29da5eb890f0f3dfa8739b70fc25d0d6c578181292c1e5eaf64ce35915fb3050
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/self-improvement.yml
@@ -1512,7 +1512,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:8ba24741caabdc6cb8a6200ce7f4b12673f9989f11e926dd599a1b643ab6f0bd
+  content_hash: sha256:2b1f17e25325b546b85430456dc442cd4ee69b146233e3482a264c910bf6867a
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/standardflow-integration.yml
@@ -1521,7 +1521,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:2bc5faf62243e2a79a91cbdc2e5a837abf038657e0cd5161d806576beacabb6a
+  content_hash: sha256:de515b5b9508c696a9bead92a85058a9cf1de3307a6a492c57b58da829688dc5
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.gitignore
@@ -4428,7 +4428,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:be0ec8699c7f80c62cf7bd203e2df7f23f4c629ea6063b443073867c95d517d0
+  content_hash: sha256:3d4075c5cf57abafcea9ffc4465ac8b6e20f466783e518aef196665d3509f511
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/scripts/__init__.py

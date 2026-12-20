@@ -35,7 +35,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Add missing taxonomy labels to the triggering issue only
         env:
@@ -78,7 +78,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Observe the exact reviewed workflow and native attempt
         env:
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Revalidate the current workflow and enforce one startup retry
         env:
