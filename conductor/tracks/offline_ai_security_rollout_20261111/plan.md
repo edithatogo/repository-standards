@@ -210,9 +210,9 @@ both prior pins together on rollback and hold affected builds.
 ## Motion event interchange and receiving workflows on 20 December 2026
 
 - Compare Workbench `c2e578cbbee9a3bb3091c0d723ef6a72439a0194` with the last bound revision
-  `f76f42a259c24b4595efe720f37e515a18753be5`. The CLI reads a selected
-  log after an input hash check and sends the bytes to a selected local
-  bridge after checking its executable hash. The operator receives a local
+  `f76f42a259c24b4595efe720f37e515a18753be5`. The CLI reads the selected
+  log and verifies the input hash. It checks the local bridge executable
+  hash before sending those bytes to the bridge. The operator receives a local
   output directory and digests. The two added Rust files check XML fields
   and compare SQLite rows in memory. The restored statistics checkout uses
   the same upstream revision. The hosted checks use fictional records.
