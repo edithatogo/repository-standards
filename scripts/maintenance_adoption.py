@@ -359,6 +359,10 @@ def inspect(get, entry, target, pin, state, args, config, rule):
 
 
 def run(get, args, pin):
+    if getattr(args, "component", "cumulative") == "pr-observer":
+        import maintenance_observer_adoption
+
+        return maintenance_observer_adoption.run(get, args, pin)
     registry = mc.load("registry/repositories.json")["repositories"]
     scope, states = inventory.discover(get, registry)
     if not scope["discovery_complete"]:
@@ -420,6 +424,7 @@ def run(get, args, pin):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("plan", "render", "check", "receipt"), default="plan", nargs="?")
+    parser.add_argument("--component", choices=("cumulative", "pr-observer"), default="cumulative")
     parser.add_argument("--target", default="public")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--run-id", default="")
@@ -440,6 +445,8 @@ def main(argv=None):
         len(reports), sum(bool(r["blockers"]) for r in reports)), file=sys.stderr)
     if not reports or any("files" not in r for r in reports):
         return int(args.mode != "plan")
+    if args.component == "pr-observer" and args.mode == "check":
+        return int(any(r["managed_drift"] or r["blockers"] for r in reports))
     return int(args.mode == "check" and bool(reports[0]["managed_drift"]) or
                args.mode == "receipt" and not reports[0]["receipt"]["all_passed"])
 

@@ -1,5 +1,70 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Shared PR observer and Pelican receiving pilot, 20 December 2026
+
+Owner authorization: proceed with the proposed shared maintenance package and
+existing-repository adopter, using PelicanBench as the first verified consumer.
+This work package extends the existing adopter with `--component pr-observer`.
+It extracts the received Pelican observer and its behavioral tests into the
+central producer, adds a pinned reusable workflow and a reviewed identity
+profile, then replaces the consumer copy with generated configuration/callers.
+One integrator owns producer and consumer reception; the extraction and inert
+adoption helper have separate writers, with a fresh read-only review.
+
+- [x] Preserve fair scheduling, request/time limits, cursor validation and
+  bounded unexecuted handoffs while removing consumer identity globals.
+- [x] Reuse plan/render/check/receipt with exact enrolled identities, reproducible
+  output and live receiving verification. Preserve cumulative defaults and
+  repository-owned checks, dependencies and settings.
+- [x] Qualify workflow source/caller identity, configuration-only PR validation,
+  alternate default branches, repeated rendering, drift and held receipts.
+- [~] Complete independent review, full central policy gate and protected
+  producer reception before selecting the consumer's immutable source.
+- [~] Migrate PelicanBench on its current main, reconcile overlapping T20
+  documentation with its existing mutation work, run its unchanged native
+  harness and verify the receiving observer and native protections.
+
+The existing #24 provider-transaction hold, disabled hosted writer, model
+commissioning, private state provisioning and fleet expansion gates remain
+independent. No new credential, ruleset, runner charge or autonomous writer is
+introduced. Ordinary authorized PR integration is the deployment mechanism for
+this pilot. Broader enrollment requires each repository's reviewed binding and
+receiving evidence; source tests do not establish estate rollout or time savings.
+
+Independent read-only review passed 87 focused cases on CPython 3.15.1. It first
+found renderer/runtime limit drift, a shared-registry size ceiling and a
+serialized Unicode configuration ceiling; all three now have refusal and
+accepted-path regressions. The shared profile reader permits at most 500
+entries/16 MiB; each serialized consumer config remains limited to 65,536 bytes.
+All six original central-intake fairness fixtures run centrally without skips.
+
+The hosted review on [producer PR #626](https://github.com/edithatogo/repository-standards/pull/626)
+then identified the actual provider exception escaping the failure-receipt path.
+Revision `f2ec1ba6cab492322c2f06e5d82b1f05ab9cb6c4` handles that exception,
+retains sanitized receipts and empty queues, and limits first-deployment 404
+recovery to the initial own-workflow lookup. Independent review passed the final
+91 focused cases and six additional collection cases; changed-path preflight
+passed. Its [full hosted policy gate](https://github.com/edithatogo/repository-standards/actions/runs/50595809337/job/156119486195)
+passed all 302 modules; 3,797 tests were reported, including 90 capability skips,
+with zero failures/errors. The earlier failed local run remains separate
+environment evidence.
+
+[Pelican PR #265](https://github.com/edithatogo/pelican-bench/pull/265) at
+`0f169f293d283956edcd10521a22a64db6084309` passed its shared configuration job
+and all eight required native checks. Its [unchanged hosted Python harness](https://github.com/edithatogo/pelican-bench/actions/runs/50595890417/job/156119728109)
+reported 2,735 passes, six skips, 11 passing subtests and 92.46% coverage.
+These are candidate observations; final producer selection and receiving-main
+execution remain pending, and the interrupted local attempts remain retained.
+
+Concurrent reception switched the central repository to GitHub's default CodeQL
+setup. The [main setup run](https://github.com/edithatogo/repository-standards/actions/runs/50595381147)
+completed after this candidate's last commit, leaving its required analyses
+unobserved. This qualification-record update supplies a normal new commit event
+to the active setup. Preserve that setup, the disabled superseded advanced
+workflow and all protection rules. Require actual analyses and remaining checks
+on the updated candidate before protected reception; the successful setup scan
+does not qualify this PR.
+
 ## Scheduled work after both pilots, 19 December 2026
 
 [#603](https://github.com/edithatogo/repository-standards/pull/603) under
