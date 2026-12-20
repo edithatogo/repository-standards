@@ -15,6 +15,8 @@ from typing import Any
 from urllib.parse import urlparse
 
 
+TAILSCALE_CGNAT = ipaddress.ip_network("100.64.0.0/10")
+
 FORBIDDEN_CLOUD_HOST_SUBSTRINGS = (
     "openai.com",
     "anthropic.com",
@@ -43,7 +45,7 @@ def validate_local_endpoint(url: str) -> str:
         ip = ipaddress.ip_address(host)
     except ValueError as exc:
         raise ValueError(f"Non-local hostname refused by zero-cloud policy: {host}") from exc
-    if ip.is_loopback or ip.is_private:
+    if ip.is_loopback or ip.is_private or (ip.version == 4 and ip in TAILSCALE_CGNAT):
         return url
     raise ValueError(f"Public IP refused by zero-cloud policy: {host}")
 
@@ -59,18 +61,20 @@ def is_eligible_escalation(item: dict[str, Any]) -> bool:
 
 def build_sandbox_env(base_url: str, model_name: str, extra: dict[str, str] | None = None) -> dict[str, str]:
     safe_url = validate_local_endpoint(base_url)
-    env: dict[str, str] = {
-        "LLM_BASE_URL": safe_url,
-        "LLM_MODEL": model_name,
-        "LLM_API_KEY": "local-only-no-cloud",
-    }
+    reserved_llm_keys = {"LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"}
+    forbidden_secret_keys = {"GH_TOKEN", "GITHUB_TOKEN", "GITHUB_PAT"}
+    env: dict[str, str] = {}
     if extra:
         for k, v in extra.items():
-            if k.upper() in ("GH_TOKEN", "GITHUB_TOKEN", "GITHUB_PAT"):
+            upper = k.upper()
+            if upper in forbidden_secret_keys or upper in reserved_llm_keys:
                 continue
             env[k] = v
+    env["LLM_BASE_URL"] = safe_url
+    env["LLM_MODEL"] = model_name
+    env["LLM_API_KEY"] = "local-only-no-cloud"
     # Never inherit host GitHub credentials into the sandboxed worker.
-    for secret_key in ("GH_TOKEN", "GITHUB_TOKEN", "GITHUB_PAT"):
+    for secret_key in forbidden_secret_keys:
         env.pop(secret_key, None)
     return env
 

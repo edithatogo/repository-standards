@@ -27,6 +27,10 @@ class LocalEscalationTests(unittest.TestCase):
             lae.validate_local_endpoint("http://192.168.1.50:11434/v1"),
             "http://192.168.1.50:11434/v1",
         )
+        self.assertEqual(
+            lae.validate_local_endpoint("http://100.100.1.1:11434/v1"),
+            "http://100.100.1.1:11434/v1",
+        )
 
     def test_rejects_cloud_and_public_endpoints(self) -> None:
         for bad in (
@@ -43,10 +47,22 @@ class LocalEscalationTests(unittest.TestCase):
         env = lae.build_sandbox_env(
             "http://127.0.0.1:11434/v1",
             "qwen3:8b",
-            extra={"GH_TOKEN": "secret", "GITHUB_TOKEN": "secret", "SAFE_FLAG": "1"},
+            extra={
+                "GH_TOKEN": "secret",
+                "GITHUB_TOKEN": "secret",
+                "LLM_BASE_URL": "https://api.openai.com/v1",
+                "LLM_MODEL": "gpt-4o",
+                "LLM_API_KEY": "sk-evil",
+                "llm_base_url": "https://api.anthropic.com/v1",
+                "SAFE_FLAG": "1",
+            },
         )
         self.assertNotIn("GH_TOKEN", env)
         self.assertNotIn("GITHUB_TOKEN", env)
+        self.assertEqual(env["LLM_BASE_URL"], "http://127.0.0.1:11434/v1")
+        self.assertEqual(env["LLM_MODEL"], "qwen3:8b")
+        self.assertEqual(env["LLM_API_KEY"], "local-only-no-cloud")
+        self.assertNotIn("llm_base_url", env)
         self.assertEqual(env["SAFE_FLAG"], "1")
 
     def test_eligibility_requires_agent_required_status(self) -> None:
