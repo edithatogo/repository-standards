@@ -88,6 +88,11 @@ for both proposed updates before opening the grouped PR. The Python lock remains
 a native generated artifact. Both updates retain review and automerge holds;
 skill source revisions have their own update proposals.
 
+The pilot's source rule explicitly clears inherited `groupName` and `groupSlug`
+values. Clearing both keeps a source digest outside a shared catch-all update
+group. Native composition tests cover both source packages, ordinary grouped
+dependencies and the separate CLI/tool pair, including its effective branch slug.
+
 The repository explicitly enables `pip-compile` discovery for this pilot's
 `requirements.txt`; the manager has no default file patterns. It excludes that
 generated file from `pip_requirements`, retaining all `config:recommended`
@@ -142,3 +147,39 @@ subdirectory deploys **2 files**. The native lockfile is **337,714 bytes** and i
 retained in full. A slimmer Authentext package needs an upstream distribution
 boundary that still includes all referenced assets. This pilot preserves the
 existing complete package.
+
+### First live native source update: 20 December 2026
+
+Hosted Renovate **45.41.4** created [PR #625](https://github.com/edithatogo/repository-standards/pull/625)
+at original bot commit `af10d87a94f0bdf77149b7c9d160da9ddfc56a4e`. It advanced
+Authentext from `1bbd67a17b6127558cfebc9bfba5965f990b17f5` to
+`5aab50aa0bf5f6cb7f974e424474ab817b5c6503` and regenerated the complete lock
+with the configured **APM 0.42.0**. The bot changed only the manifest and lock;
+both tracking comments and the Ponytail source pin were preserved.
+
+The upstream comparison contains three commits changing four workflow files and
+`renovate.json`. Authentext's skill instructions, references and verifier are
+unchanged. Independent review reconciled all 621 file hashes and 623 deployment
+records, including the two package-directory records, and verified the five
+changed hashes against the selected upstream files.
+
+On Python **3.15.1** and Node.js **24.24.0**, a clean frozen installation and a
+second frozen installation passed. Native `apm audit --ci` passed all 15 local
+checks with no drift; no organization policy was available, so its enforcement
+remains unassessed. All five live pilot tests passed, including installed
+identity acceptance and numeric-drift rejection. SHA-256 comparisons confirmed
+that `apm.yml`, `apm.lock.yaml`, `requirements.in` and `requirements.txt` were
+unchanged throughout qualification. The deployment lock's observed SHA-256 was
+`15c6a36bdd7511a5a5f064af10bbde42dcf1c2cedb7827fcb346b7c7898659b1`.
+
+The [original hosted skill-update job](https://github.com/edithatogo/repository-standards/actions/runs/50593783260/job/156113212200)
+also passed. At this original-bot qualification checkpoint, final candidate
+checks, protected merge, receiving-main verification and branch cleanup were
+pending. Follow PR #625 for the subsequent receiving results.
+
+A concurrent shared-preset change grouped non-major dependencies after the bot
+created this proposal. Renovate consequently autoclosed it and deleted its
+unmodified branch. The receiving repair preserves the shared PR-volume and
+rebasing policy while clearing inherited grouping for skill source updates.
+The original bot output and its qualification above remain the source evidence
+for reception following the grouping repair.
