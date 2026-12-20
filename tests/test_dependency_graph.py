@@ -179,6 +179,56 @@ class DependencyGraphTests(unittest.TestCase):
         )
         self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
 
+    def test_manifest_dependency_requires_owner_match_and_flags_oversized(self) -> None:
+        standards = {"schema_version": 1, "standards": {}, "variations": []}
+        raw_repos = [
+            {"name": "alpha", "visibility": "PUBLIC"},
+            {"name": "beta", "visibility": "PUBLIC"},
+            {"name": "tobac", "visibility": "PUBLIC"},
+        ]
+        details = [
+            {
+                "name": "alpha",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "dependencyGraphManifests": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [
+                        {
+                            "filename": "pyproject.toml",
+                            "exceedsMaxSize": False,
+                            "parseable": True,
+                            "dependencies": {
+                                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                "nodes": [
+                                    # Third-party repo sharing name with estate repo 'tobac' -> no edge
+                                    {"packageName": "tobac", "repository": {"nameWithOwner": "other-org/tobac"}},
+                                    # Unqualified bare name with no repository -> no edge
+                                    {"packageName": "tobac", "repository": None},
+                                    # Matching estate owner repository -> edge emitted
+                                    {"packageName": "beta-pkg", "repository": {"nameWithOwner": "edithatogo/beta"}},
+                                ],
+                            },
+                        },
+                        {
+                            "filename": "package-lock.json",
+                            "exceedsMaxSize": True,
+                            "parseable": False,
+                            "dependencies": None,
+                        },
+                    ],
+                },
+            },
+            {"name": "beta", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+            {"name": "tobac", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+        ]
+        graph = bdg.build_graph(standards, raw_repos=raw_repos, repo_details=details)
+        self.assertEqual(
+            graph["edges"],
+            [{"from": "edithatogo/alpha", "to": "edithatogo/beta", "kind": "manifest_dependency"}],
+        )
+        self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
+
 
 if __name__ == "__main__":
     unittest.main()

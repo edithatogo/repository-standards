@@ -238,16 +238,21 @@ def extract_manifest_edges(
     for manifest in manifests:
         deps = ((manifest.get("dependencies") or {}).get("nodes")) or []
         for dep in deps:
-            pkg = (dep.get("packageName") or "").strip()
-            if not pkg:
-                continue
             target = None
-            m = _RENOVATE_REF_RE.match(pkg)
-            if m:
-                cand = m.group(1).removesuffix(".git")
-                target = known_lower.get(cand.lower())
-            elif pkg.lower() in known_lower:
-                target = known_lower[pkg.lower()]
+            dep_repo = dep.get("repository")
+            if isinstance(dep_repo, dict) and dep_repo.get("nameWithOwner"):
+                nwo = str(dep_repo["nameWithOwner"]).strip()
+                if "/" in nwo:
+                    dep_owner, dep_name = nwo.split("/", 1)
+                    if dep_owner.lower() == OWNER.lower():
+                        target = known_lower.get(dep_name.lower())
+            else:
+                pkg = (dep.get("packageName") or "").strip()
+                if pkg:
+                    m = _RENOVATE_REF_RE.match(pkg)
+                    if m:
+                        cand = m.group(1).removesuffix(".git")
+                        target = known_lower.get(cand.lower())
             if target and target.lower() != repo_name.lower():
                 edges.add((source, f"{OWNER}/{target}", "manifest_dependency"))
     return [{"from": s, "to": t, "kind": k} for s, t, k in sorted(edges)]
@@ -302,9 +307,11 @@ def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> No
                 dependencyGraphManifests(first: 100) {{
                   nodes {{
                     filename
+                    exceedsMaxSize
+                    parseable
                     dependencies(first: 100, after: "{cursor}") {{
                       pageInfo {{ hasNextPage endCursor }}
-                      nodes {{ packageName }}
+                      nodes {{ packageName repository {{ nameWithOwner }} }}
                     }}
                   }}
                 }}
@@ -338,9 +345,11 @@ def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
                   pageInfo {{ hasNextPage endCursor }}
                   nodes {{
                     filename
+                    exceedsMaxSize
+                    parseable
                     dependencies(first: 100) {{
                       pageInfo {{ hasNextPage endCursor }}
-                      nodes {{ packageName }}
+                      nodes {{ packageName repository {{ nameWithOwner }} }}
                     }}
                   }}
                 }}
@@ -402,9 +411,11 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
                     pageInfo {{ hasNextPage endCursor }}
                     nodes {{
                       filename
+                      exceedsMaxSize
+                      parseable
                       dependencies(first: 100) {{
                         pageInfo {{ hasNextPage endCursor }}
-                        nodes {{ packageName }}
+                        nodes {{ packageName repository {{ nameWithOwner }} }}
                       }}
                     }}
                   }}
@@ -529,14 +540,20 @@ def build_graph(
         dgm = node.get("dependencyGraphManifests") or {}
         manifests = dgm.get("nodes") or []
         all_edges.extend(extract_manifest_edges(name, manifests, known_names))
-        if (dgm.get("pageInfo") or {}).get("hasNextPage") or any(
-            ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage") for m in manifests
+        if (
+            (dgm.get("pageInfo") or {}).get("hasNextPage")
+            or any(
+                ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage")
+                or m.get("exceedsMaxSize") is True
+                or m.get("parseable") is False
+                for m in manifests
+            )
         ):
             unannotated_drift.append(
                 {
                     "repository": full,
                     "issue": "incomplete_dependency_graph",
-                    "detail": "dependencyGraphManifests or dependencies pagination was incomplete",
+                    "detail": "dependencyGraphManifests or dependencies pagination was incomplete, oversized, or unparseable",
                 }
             )
 
