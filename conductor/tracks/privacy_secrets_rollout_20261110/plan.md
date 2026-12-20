@@ -412,6 +412,38 @@ After that reception, the consumer must adopt the exact immutable producer pin
 and pass its own scan and integration checks. Receiving evidence belongs to the
 producer and consumer PRs; no broader rollout or scientific closure is implied.
 
+## 20 December 2026 — Rare-venomics routing source revision
+
+This bounded producer continuation starts after PR #615 receiving at
+`934cb949ac47f5705c40336dd174c7ee5fc2cab9`. The only other open producer candidate
+inspected, PR #617, owns separate maintenance paths. Root is the sole integrator;
+one contributor owns the disjoint native canary test/workflow, and root owns
+the exact registry addition and these documentation paths.
+
+The [source review](../../../privacy/rare-venomics-routing-review.md) records
+the independently reconstructed public Git commit and original failed consumer
+execution. Exactly one durable identity is proposed. Preserve all 307 earlier
+records and their order, the 232 KiB cap, scanner/installer code and every
+matching or rejection rule. The historical temporary merge is a negative
+control, not an additional reviewed identity.
+
+- [x] Verify source provenance and preserve the received registry prefix.
+- [ ] Reproduce the actual original scanner identity and source blob; compare
+  base blocking with the single proposed reviewed result.
+- [ ] Verify every identity mismatch, staged/temporary-merge rejection and
+  additional unreviewed finding through native controls.
+- [ ] Complete separate source review, documented full policy target and all
+  applicable hosted/shared-action/provider checks, then protected receiving.
+- [ ] Adopt the received immutable producer in rare-venomics PR #447 and
+  observe its own complete privacy/native-hook and current-source integration.
+
+The current consumer field clarification retains the full source revision and
+original immutable history. It does not resolve the historical finding.
+No local execution, successful native replay or central/consumer receiving is
+inferred from this preparation. Receipt and final receiving observations belong
+to the producer and consumer PRs; estate rollout and all model/scientific
+acceptance boundaries remain open.
+
 
 ### Received-main occurrence follow-up — 20 December 2026
 
@@ -438,3 +470,26 @@ losslessly, reconcile the actual failed receiving state, and pin the next
 qualified received producer. Ordinary protected producer and consumer checks
 remain separate gates. The earlier failures, original scientific input hold,
 and all scientific and publication boundaries remain unchanged.
+
+### Concurrent registry byte-budget reconciliation — 20 December 2026
+
+PR #618 independently added an exact rare-venomics source-provenance record on
+the same 307-record base and was received at
+`21c97b2d69c622dde35599423f75c673e9c6e96d` before this integration. The original literal combination of both additions
+would contain 309 records and 238,115 bytes, exceeding the unchanged 237,568-byte
+limit by 547 bytes. Independent green branches cannot qualify that combination.
+
+The bounded correction compacts JSON whitespace only in prior records 284–307;
+six were already compact, so 18 records change their whitespace. Every quoted
+byte and escape, parsed value, key and record order, reason and evidence URL
+remains unchanged. The current Closer-to-Whom append stays byte-identical.
+The first 307 records retain their canonical identity, with no scanner,
+matching, cap, permissions or workflow-policy change.
+
+The standalone 308-record candidate was 235,676 bytes. The current integrated
+registry preserves the received rare-venomics record as number 308, followed by
+the new CTW record as number 309. Its 236,522 bytes leave 1,046 bytes under the
+same limit. The unchanged loader accepts this candidate and both combined
+append orders, and rejects the original oversized combination. Native source
+qualification, the complete current policy gate, independent review and
+ordinary protected receiving remain required for the actual integrated source.

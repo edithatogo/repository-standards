@@ -1,5 +1,15 @@
 # Reviewed nonsecret findings
 
+## Rare-venomics routing source revision — 20 December 2026
+
+One proposed exact historical identity covers the verified public upstream
+source revision in rare-venomics PR #447. The
+[source review and native canary](rare-venomics-routing-review.md)
+bind the original commit, path, rule, line, source blob and matched-value digest.
+All 307 prior entries and the 232 KiB cap are preserved. Actual original-range
+replay, base-versus-candidate classification and rejection controls remain
+mandatory before producer receiving and explicit consumer pin adoption.
+
 ## Closer-to-Whom retained-input checksum — 20 December 2026
 
 One exact historical identity covers a byte-verified aggregate Parquet checksum
@@ -18,6 +28,15 @@ The [receiving follow-up](ctw-retained-verification-review.md#actual-receiving-s
 requires a second immutable-source canary; the original review does not admit
 another commit by analogy. Arbitrary merges, staged matches and unreviewed
 neighbors remain blocking.
+
+A whitespace-only capacity update compacts existing records 284–307 while
+preserving every value, reason, evidence URL and ordering. The canonical prefix
+tests and 232 KiB limit remain unchanged. The standalone CTW candidate occupied
+235,676 bytes. [PR #618](https://github.com/edithatogo/repository-standards/pull/618)
+was received at `21c97b2d69c622dde35599423f75c673e9c6e96d`; its exact record
+remains number 308 and the new CTW occurrence follows as number 309. The current
+combined registry occupies 236,522 bytes, leaving 1,046 bytes below the unchanged
+cap. Earlier recorded sizes remain historical measurements of their own revisions.
 
 ## Dapane synthetic tenant identifier — 12 December 2026
 

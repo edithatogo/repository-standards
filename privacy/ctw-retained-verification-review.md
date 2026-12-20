@@ -130,12 +130,27 @@ the real Gitleaks canary proves the full tuple on
 `a2cb63f0ec7943a31bf8a560451690ec36822eec..7e53e1d8485d0733cbcf39134ecc87956ac99348`.
 The original `886b464` qualification does not establish this new native result.
 
-This follow-up appends only the actual-main record, retaining all 307 preceding
-entries byte-for-byte and in order. The 308-entry registry is 237,269 bytes,
-within the unchanged 237,568-byte hard cap. It grants no temporary-merge or
-generic content-hash admission. Scanner, installer, configuration, runtime pins
-and the existing native mismatch, staged, arbitrary-merge and neighbor controls
-remain unchanged.
+The original received-main candidate at
+`471d4374546a295df6010e0c2cd0b8872d1840b7` appended only the actual-main record,
+retaining all 307 preceding entries byte-for-byte and in order. That historical
+308-entry registry occupied 237,269 bytes.
+
+A bounded formatting update now compacts existing records 284–307 using the
+registry's established compact representation. It removes 1,593 whitespace bytes
+outside JSON strings; every value, string escape, key and record order, full
+reason and evidence URL remains identical. The 307-record canonical prefix and
+its existing tests are unchanged. The standalone 308-entry candidate used
+235,676 bytes. [PR #618](https://github.com/edithatogo/repository-standards/pull/618)
+was then received at `21c97b2d69c622dde35599423f75c673e9c6e96d`. Its unchanged
+record is retained as number 308, followed by this new CTW record as number 309.
+The current combined registry uses 236,522 bytes under the unchanged
+237,568-byte cap, leaving 1,046 bytes of headroom. Both append orders pass the
+unchanged registry loader; the submitted tree preserves the received order.
+This size proof does not grant a new admission.
+
+No temporary-merge or generic content-hash admission is added. Scanner,
+installer, configuration, runtime pins and the existing native mismatch,
+staged, arbitrary-merge and neighbor controls remain unchanged.
 
 The workflow fetches the two explicit immutable heads into separate detached
 directories, each with complete ancestry and no other branch or tag refs.
