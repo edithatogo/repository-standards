@@ -257,6 +257,26 @@ The separate F06 diagnosis candidate (#575) does not share these paths.
 
 ## Cumulative maintenance profile, 18 December 2026
 
+20 December 2026 consumer qualification continuation: Digital Equity's
+[manual full run](https://github.com/edithatogo/digitalequity/actions/runs/50564893166)
+on main completed with eight successful jobs, eight failures and two intended
+child-job skips. It is diagnostic evidence, not scheduled acceptance. The
+existing consumer integration is [PR #52](https://github.com/edithatogo/digitalequity/pull/52).
+
+- [x] Add the existing strict dependency comparison action to the Rust
+  profile for PR and merge-group events. Its aggregate receipt requires a
+  successful comparison on those events. Preserve failures and require the
+  exact expected skip set on every supported event.
+- [x] Retain bounded metadata receipts from the existing label and startup
+  commands. Bind producer, consumer and native run identities; exclude free
+  text, retain operation failures and keep the startup writer unqualified.
+  The 39 focused producer tests pass on CPython 3.15.1, including malformed
+  output, command limits, identity refusal and event applicability cases.
+- [~] Complete central reception, regenerate the consumer from the received
+  immutable producer, and observe its native receiving checks. Existing
+  privacy findings, the dependency advisory, scanner audit dispositions,
+  provider protections and natural scheduled evidence remain consumer gates.
+
 - [x] Implement the owner's cumulative maintenance request in this F03 work
   package. Assemble the existing controllers, actions and estate patterns in
   one centrally tested Rust profile. Verify generated caller drift and report

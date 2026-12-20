@@ -47,6 +47,22 @@ jobs:
           test -s project/conductor/workflow.md
           test -s project/.github/copilot-instructions.md
 
+  dependency-review:
+    if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      # Compare the event base/head through GitHub's dependency graph.
+      # No project checkout, credential persistence or PR comments.
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
+          comment-summary-in-pr: never
+          show-openssf-scorecard: false
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 60
+
   lock-inventory:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -363,7 +379,7 @@ jobs:
 
   evidence:
     if: always()
-    needs: [policy, lock-inventory, privacy, coverage, codecov, intake, conflicts, conductor, mutation, universal-health, community, alint, opengrep, dependency-policy, zizmor, scorecard]
+    needs: [policy, dependency-review, lock-inventory, privacy, coverage, codecov, intake, conflicts, conductor, mutation, universal-health, community, alint, opengrep, dependency-policy, zizmor, scorecard]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
