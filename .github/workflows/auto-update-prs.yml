@@ -241,7 +241,7 @@ jobs:
             echo '::error::Could not enumerate every repository page; no PRs were updated.'
             exit 1
           fi
-          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" '
+          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" --arg skip_private "${PR_SKIP_PRIVATE:-false}" '
             if any(.[];
               type != "object" or (.full_name | type) != "string"
               or (.owner | type) != "string"
@@ -249,6 +249,7 @@ jobs:
             else [ .[] | select((.owner | ascii_downcase) == ($owner | ascii_downcase)) ]
               | unique_by(.full_name | ascii_downcase)
               | map(select($scope == "" or (.full_name | ascii_downcase) == ($scope | ascii_downcase)))
+              | map(select($scope != "" or $skip_private != "true" or .private == false))
             end
           ' <<< "$repository_records" 2>/dev/null); then
             echo '::error::Invalid repository inventory; no PRs were updated.'
@@ -272,9 +273,6 @@ jobs:
             write_summary progress
             repository=$(jq -r '.full_name' <<< "$repository_record")
             is_private=$(jq -r '.private != false' <<< "$repository_record")
-            if [[ "$is_private" == true && "${PR_SKIP_PRIVATE:-false}" == true && -z "${PR_SCOPE:-}" ]]; then
-              continue
-            fi
             if [[ "$is_private" == false ]]; then
               repository_label=$repository
             else
