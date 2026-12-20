@@ -320,13 +320,13 @@ module, one immutable-source canary workflow and these linked review records.
 The [source review](../../../privacy/align-source-digest-review.md) records the
 original failed consumer scan and independently recomputed canonical source.
 
-- [~] Qualify the two original-commit candidate identities with actual Gitleaks
+- [x] Qualify the two original-commit candidate identities with actual Gitleaks
   observations, independent source/blob proof and output-boundary controls.
 - [x] Require unchanged identity mismatch, staged, separate-merge and unreviewed
   neighbor rejection, plus integrity checks for the cleartext checksum manifest.
-- [ ] Pass the complete current policy suite, shared scanner/privacy controls,
+- [x] Pass the complete current policy suite, shared scanner/privacy controls,
   independent review and ordinary protected producer reception.
-- [ ] Receive the explicit Align producer/runtime pin update and actual privacy
+- [x] Receive the explicit Align producer/runtime pin update and actual privacy
   scan, preserving all historical findings and separate A16 acceptance gates.
 
 The initial local run passed five structural/output tests and retained two
@@ -349,3 +349,40 @@ receiving scan remain open.
 The final Align-only rerun completed eight tests in 14.989 seconds: seven passed,
 including the native controls and known Git blob proof, with its exact-source
 canary explicitly skipped pending the hosted workflow.
+
+### Bounded receiving reconciliation — 20 December 2026
+
+Earlier failures and capability skips above retain their original outcomes.
+The completed items in this increment now bind to the
+[exact receiving record](../../../privacy/align-source-digest-review.md#receiving-evidence--20-december-2026).
+
+[Producer PR #614](https://github.com/edithatogo/repository-standards/pull/614)
+was received at `d88303bf133e887c68a05602c462b5f8fd3f894e`, preserving
+reviewed tree `9e62431c09b4b17ebe6b1c76b2713671768b6d3a`. The receiving
+[source canary](https://github.com/edithatogo/repository-standards/actions/runs/50562654673/job/156016494215)
+passed all eight tests without skips and reported two detected, two reviewed
+and zero blocking original findings. Receiving
+[policy](https://github.com/edithatogo/repository-standards/actions/runs/50562654694),
+[privacy](https://github.com/edithatogo/repository-standards/actions/runs/50562654606)
+and [privacy guard tests](https://github.com/edithatogo/repository-standards/actions/runs/50562654707)
+passed, as did the reviewed candidate's
+[offline image qualification](https://github.com/edithatogo/repository-standards/actions/runs/50561566255).
+Independent review confirmed unchanged scanner controls and all 304 earlier
+records before ordinary protected reception.
+
+[Align PR #5](https://github.com/edithatogo/align/pull/5) was received at
+`7c3cb90bec9845a913174ec3faac32f79c604d0b`, preserving candidate tree
+`f3b989006343a4496c7c3dd0086f9bd5a615f65f`. Its lock pins the received
+producer; assurance Python 3.15.3 remains isolated from canonical/privacy
+Python 3.15.1. Receiving
+[deep assurance](https://github.com/edithatogo/align/actions/runs/50564141513/job/156021180601)
+passed all 18 implemented-scope checks and the 101-test inventory, including
+actual additional-seed runs 20261221 and 20261222. Receiving
+[privacy](https://github.com/edithatogo/align/actions/runs/50564141547) and
+[plan validation](https://github.com/edithatogo/align/actions/runs/50564141576)
+passed. The separate coverage submission job succeeded; external processing
+is not established by this record.
+
+Only this two-finding producer/consumer privacy increment is fulfilled.
+Broader estate rollout, full Align A16 completion, domain/native qualification
+and scientific/release/publication authority retain their own evidence gates.
