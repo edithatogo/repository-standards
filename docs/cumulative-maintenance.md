@@ -210,8 +210,14 @@ literal-file checks. The renderer does not validate or
 create the consumer declaration: the [OpenGrep contract](opengrep-sast-standard.md)
 still requires its tracked source/index identities, complete finding census and
 independent review references. Missing or stale evidence remains blocking.
-Align's field remains unset until that exact consumer evidence is ready; this
-optional forwarding mechanism does not dispose of its observed scanner finding.
+The Align candidate selects `.github/opengrep-reviewed-findings.json` following
+the [independent automated review](https://github.com/edithatogo/align/pull/8#pullrequestreview-6428146774)
+of consumer source `c34c500c0a597471b9740268fdeae2729e42907c`. The unchanged
+canonical validator accepted its staged exact-source declaration with one
+preserved native finding, one reviewed-not-applicable finding and zero
+undisposed findings. Digital Equity continues to omit this input. Deliver the
+Align caller with that tracked declaration and unchanged reviewed source;
+hosted and receiving acceptance remain separate.
 
 Render candidates only from the received producer revision and preserve the
 consumer's independently owned workflows. Re-review workflow blobs when the

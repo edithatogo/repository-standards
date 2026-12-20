@@ -28,6 +28,7 @@
       "rust": "1.100.1",
       "runtime_label": "Align maintenance",
       "opengrep_source_path": "scripts",
+      "opengrep_reviewed_findings": ".github/opengrep-reviewed-findings.json",
       "reviewed_immutable_markdown": false,
       "observation_revision": "4ab26f80a05d21df46787f27cf74ebd2e4ede407",
       "external_conductor_contract": "conductor/standards-lock.json",
