@@ -33,7 +33,7 @@ on:
   # Direct PR events do not execute here; completed CI wakes the trusted observer.
   push:
     branches: [$DEFAULT_BRANCH]
-  workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
+  workflow_run:  # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
     workflows: $UPSTREAM_WORKFLOWS
     types: [completed]
   workflow_dispatch:
