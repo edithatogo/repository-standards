@@ -150,10 +150,12 @@ def receipt(repo, pin, commit, needs, event, run_id, attempt, *, binding=None, b
     if set(needs) != expected or event not in ("push", "pull_request", "merge_group", "schedule", "workflow_dispatch"):
         raise ValueError("incomplete job set or event")
     required = {"policy", "lock-inventory", "privacy", "coverage", "mutation"}
+    if event in ("pull_request", "merge_group"):
+        required.add("dependency-review")
     if event == "push":
         required.update({"codecov", "intake", "conflicts"})
     if event in ("schedule", "workflow_dispatch"):
-        required = expected - {"codecov"}
+        required = expected - {"codecov", "dependency-review"}
     jobs = {}
     for name, item in needs.items():
         if not isinstance(item, dict) or item.get("result") not in ("success", "failure", "cancelled", "skipped"):
@@ -161,9 +163,10 @@ def receipt(repo, pin, commit, needs, event, run_id, attempt, *, binding=None, b
         jobs[name] = item["result"]
     skipped = {name for name, result in jobs.items() if result == "skipped"}
     return {"event": event, "run_id": int(run_id), "attempt": int(attempt),
-            "unexpected_skips": sorted(skipped & required), "expected_skips": sorted(skipped - required),
+            "unexpected_skips": sorted(skipped & required), "expected_skips": sorted(expected - required),
             "schema_version": 1, "repository": repo, "revision": sha(commit), "producer": pin,
-            "jobs": jobs, "all_passed": all(value == "success" for value in jobs.values()),
+            "jobs": jobs, "all_passed": skipped == expected - required and
+            all(jobs[name] == "success" for name in required),
             "external_gates": PROFILE["external_gates"],
             "managed_sha256": {key: hashlib.sha256(value).hexdigest() for key, value in files.items()}}
 
@@ -206,7 +209,7 @@ def main():
     report = receipt(args.repo, args.pin, os.environ["GITHUB_SHA"], json.loads(os.environ["JOB_RESULTS"]),
                      os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_RUN_ID"], os.environ["GITHUB_RUN_ATTEMPT"])
     print(json.dumps(report, indent=2, sort_keys=True))
-    return int(bool(report["unexpected_skips"]) or any(result in ("failure", "cancelled") for result in report["jobs"].values()))
+    return int(not report["all_passed"])
 
 
 if __name__ == "__main__":
