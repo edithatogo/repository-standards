@@ -93,26 +93,109 @@ def detect_ecosystems(node: dict[str, Any]) -> list[str]:
     return sorted(found)
 
 
-def _strip_jsonc_comments(text: str) -> str:
-    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"(^|[\s,{])//[^\n]*", r"\1", text)
-    text = re.sub(r",(\s*[}\]])", r"\1", text)
-    return text
+def _strip_jsonc_and_normalize_json5(text: str) -> str:
+    """Normalize common JSON5 (comments, single quotes, unquoted keys, trailing commas) to strict JSON."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        # Line comment
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            i += 2
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        # Block comment
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        # Double-quoted string (preserve verbatim)
+        if ch == '"':
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = text[i]
+                out.append(c)
+                if c == "\\" and i + 1 < n:
+                    i += 1
+                    out.append(text[i])
+                elif c == '"':
+                    i += 1
+                    break
+                i += 1
+            continue
+        # Single-quoted string -> double-quoted JSON string
+        if ch == "'":
+            out.append('"')
+            i += 1
+            while i < n:
+                c = text[i]
+                if c == "\\" and i + 1 < n:
+                    nxt = text[i + 1]
+                    if nxt == "'":
+                        out.append("'")
+                    elif nxt == '"':
+                        out.append('\\"')
+                    else:
+                        out.append("\\" + nxt)
+                    i += 2
+                elif c == '"':
+                    out.append('\\"')
+                    i += 1
+                elif c == "'":
+                    out.append('"')
+                    i += 1
+                    break
+                else:
+                    out.append(c)
+                    i += 1
+            continue
+        # Unquoted object key: identifier followed by ':'
+        if ch.isalpha() or ch in ("_", "$"):
+            start = i
+            i += 1
+            while i < n and (text[i].isalnum() or text[i] in ("_", "$")):
+                i += 1
+            ident = text[start:i]
+            j = i
+            while j < n and text[j] in (" ", "\t", "\r", "\n"):
+                j += 1
+            if j < n and text[j] == ":" and ident not in ("true", "false", "null"):
+                prev_chars = "".join(out).rstrip()
+                if not prev_chars or prev_chars[-1] in ("{", ","):
+                    out.append(f'"{ident}"')
+                    continue
+            out.append(ident)
+            continue
+        out.append(ch)
+        i += 1
+    normalized = "".join(out)
+    normalized = re.sub(r",(\s*[}\]])", r"\1", normalized)
+    return normalized
+
+
+def _parse_renovate_config(text: str) -> dict[str, Any] | None:
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        try:
+            parsed = json.loads(_strip_jsonc_and_normalize_json5(text))
+        except json.JSONDecodeError:
+            return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def extract_renovate_extends_edges(repo_name: str, text: str, known_repos: set[str]) -> list[dict[str, str]]:
     """Extract internal preset edges strictly from Renovate `extends` entries."""
     if not text:
         return []
+    parsed = _parse_renovate_config(text)
     extends: list[str] = []
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
-        try:
-            parsed = json.loads(_strip_jsonc_comments(text))
-        except json.JSONDecodeError:
-            parsed = None
-    if isinstance(parsed, dict) and isinstance(parsed.get("extends"), list):
+    if parsed is not None and isinstance(parsed.get("extends"), list):
         extends = [item for item in parsed["extends"] if isinstance(item, str)]
 
     source = f"{OWNER}/{repo_name}"
@@ -178,7 +261,7 @@ def collect_repositories(public_only: bool = True) -> list[dict[str, Any]]:
         data = gql(
             f"""
             query {{
-              viewer {{
+              user(login:"{OWNER}") {{
                 repositories(first:100, ownerAffiliations:OWNER{after}) {{
                   pageInfo {{ hasNextPage endCursor }}
                   nodes {{ name isArchived isFork visibility isEmpty }}
@@ -187,7 +270,7 @@ def collect_repositories(public_only: bool = True) -> list[dict[str, Any]]:
             }}
             """
         )
-        conn = data["viewer"]["repositories"]
+        conn = data["user"]["repositories"]
         for n in conn["nodes"]:
             if n["isArchived"] or n["isFork"] or n["isEmpty"]:
                 continue
@@ -199,6 +282,80 @@ def collect_repositories(public_only: bool = True) -> list[dict[str, Any]]:
         cursor = conn["pageInfo"]["endCursor"]
     repos.sort(key=lambda x: x["name"].lower())
     return repos
+
+
+def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> None:
+    deps_conn = manifest_node.get("dependencies") or {}
+    page_info = deps_conn.get("pageInfo") or {}
+    cursor = page_info.get("endCursor")
+    if not page_info.get("hasNextPage") or not cursor:
+        return
+    filename = manifest_node.get("filename") or ""
+    if not filename:
+        return
+    nodes = list(deps_conn.get("nodes") or [])
+    while page_info.get("hasNextPage") and cursor:
+        data = gql(
+            f"""
+            query {{
+              repository(owner:"{OWNER}", name:"{repo_name}") {{
+                dependencyGraphManifests(first: 100) {{
+                  nodes {{
+                    filename
+                    dependencies(first: 100, after: "{cursor}") {{
+                      pageInfo {{ hasNextPage endCursor }}
+                      nodes {{ packageName }}
+                    }}
+                  }}
+                }}
+              }}
+            }}
+            """,
+            hawkeye=True,
+        )
+        manifests = (((data.get("repository") or {}).get("dependencyGraphManifests") or {}).get("nodes")) or []
+        match = next((m for m in manifests if m.get("filename") == filename), None)
+        if not match:
+            break
+        next_conn = match.get("dependencies") or {}
+        nodes.extend(next_conn.get("nodes") or [])
+        page_info = next_conn.get("pageInfo") or {}
+        cursor = page_info.get("endCursor")
+    manifest_node["dependencies"] = {"nodes": nodes, "pageInfo": page_info}
+
+
+def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
+    conn = node.get("dependencyGraphManifests") or {}
+    nodes = list(conn.get("nodes") or [])
+    page_info = conn.get("pageInfo") or {}
+    cursor = page_info.get("endCursor")
+    while page_info.get("hasNextPage") and cursor:
+        data = gql(
+            f"""
+            query {{
+              repository(owner:"{OWNER}", name:"{repo_name}") {{
+                dependencyGraphManifests(first: 20, after: "{cursor}") {{
+                  pageInfo {{ hasNextPage endCursor }}
+                  nodes {{
+                    filename
+                    dependencies(first: 100) {{
+                      pageInfo {{ hasNextPage endCursor }}
+                      nodes {{ packageName }}
+                    }}
+                  }}
+                }}
+              }}
+            }}
+            """,
+            hawkeye=True,
+        )
+        next_conn = (data.get("repository") or {}).get("dependencyGraphManifests") or {}
+        nodes.extend(next_conn.get("nodes") or [])
+        page_info = next_conn.get("pageInfo") or {}
+        cursor = page_info.get("endCursor")
+    for manifest_node in nodes:
+        _paginate_manifest_deps(repo_name, manifest_node)
+    node["dependencyGraphManifests"] = {"nodes": nodes, "pageInfo": page_info}
 
 
 def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, Any] | None]:
@@ -233,15 +390,20 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
                   {renovate_fields}
                   {dependabot_fields}
                   merge_reconcile: object(expression:"HEAD:.github/workflows/merge-conflict-reconcile.yml") {{ ... on Blob {{ text }} }}
+                  standards_automation: object(expression:"HEAD:.github/workflows/standards-automation.yml") {{ ... on Blob {{ text }} }}
+                  repo_maintenance: object(expression:"HEAD:.github/workflows/repository-maintenance.yml") {{ ... on Blob {{ text }} }}
+                  maintenance_ci: object(expression:"HEAD:.github/workflows/maintenance-ci.yml") {{ ... on Blob {{ text }} }}
                   privacy_secrets: object(expression:"HEAD:.github/workflows/privacy-secrets.yml") {{ __typename }}
                   offline_ai: object(expression:"HEAD:.github/workflows/offline-ai-security.yml") {{ __typename }}
                   deny_toml: object(expression:"HEAD:deny.toml") {{ __typename }}
                   biome_json: object(expression:"HEAD:biome.json") {{ __typename }}
                   pre_commit: object(expression:"HEAD:.pre-commit-config.yaml") {{ __typename }}
                   dependencyGraphManifests(first: 20) {{
+                    pageInfo {{ hasNextPage endCursor }}
                     nodes {{
                       filename
                       dependencies(first: 100) {{
+                        pageInfo {{ hasNextPage endCursor }}
                         nodes {{ packageName }}
                       }}
                     }}
@@ -250,7 +412,10 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
             )
         data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=True)
         for idx, rinfo in enumerate(chunk):
-            details_by_name[rinfo["name"]] = data.get(f"r{idx}")
+            node = data.get(f"r{idx}")
+            if node is not None:
+                _paginate_manifests(rinfo["name"], node)
+            details_by_name[rinfo["name"]] = node
     return details_by_name
 
 
@@ -317,8 +482,14 @@ def build_graph(
                     ren_texts.append(blob["text"])
 
         has_dependabot = any(node.get(alias) is not None for alias, _ in DEPENDABOT_CONFIG_FILES)
-        mc_text = (node.get("merge_reconcile") or {}).get("text") or ""
-        has_mc = bool(node.get("merge_reconcile"))
+        wf_texts = [
+            (node.get(alias) or {}).get("text") or ""
+            for alias in ("merge_reconcile", "standards_automation", "repo_maintenance", "maintenance_ci")
+        ]
+        has_mc = bool(node.get("merge_reconcile")) or any(
+            "reusable-merge-conflict-reconcile" in txt or "merge-conflict-reconcile.yml" in txt
+            for txt in wf_texts
+        )
         controls = {
             "biome": bool(node.get("biome_json")),
             "deny_toml": bool(node.get("deny_toml")),
@@ -343,10 +514,31 @@ def build_graph(
         )
 
         for rtxt in ren_texts:
-            all_edges.extend(extract_renovate_extends_edges(name, rtxt, known_names))
-        all_edges.extend(extract_workflow_uses_edges(name, mc_text, known_names))
-        manifests = ((node.get("dependencyGraphManifests") or {}).get("nodes")) or []
+            if _parse_renovate_config(rtxt) is None:
+                unannotated_drift.append(
+                    {
+                        "repository": full,
+                        "issue": "renovate_parse_error",
+                        "detail": "Could not parse Renovate config to extract preset edges",
+                    }
+                )
+            else:
+                all_edges.extend(extract_renovate_extends_edges(name, rtxt, known_names))
+        for wtxt in wf_texts:
+            all_edges.extend(extract_workflow_uses_edges(name, wtxt, known_names))
+        dgm = node.get("dependencyGraphManifests") or {}
+        manifests = dgm.get("nodes") or []
         all_edges.extend(extract_manifest_edges(name, manifests, known_names))
+        if (dgm.get("pageInfo") or {}).get("hasNextPage") or any(
+            ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage") for m in manifests
+        ):
+            unannotated_drift.append(
+                {
+                    "repository": full,
+                    "issue": "incomplete_dependency_graph",
+                    "detail": "dependencyGraphManifests or dependencies pagination was incomplete",
+                }
+            )
 
         if has_dependabot and has_renovate:
             unannotated_drift.append(

@@ -141,6 +141,44 @@ class DependencyGraphTests(unittest.TestCase):
         ])
         self.assertEqual(rc, 2)
 
+    def test_json5_unquoted_keys_and_single_quotes(self) -> None:
+        text = "{\n  // preset\n  extends: ['github>edithatogo/renovate-config'],\n}\n"
+        edges = bdg.extract_renovate_extends_edges("alpha", text, {"alpha", "renovate-config"})
+        self.assertEqual(
+            edges,
+            [{"from": "edithatogo/alpha", "to": "edithatogo/renovate-config", "kind": "renovate_preset"}],
+        )
+
+    def test_managed_caller_satisfies_merge_conflict_and_workflow_edge(self) -> None:
+        standards = {"schema_version": 1, "standards": {}, "variations": []}
+        raw_repos = [
+            {"name": "alpha", "visibility": "PUBLIC"},
+            {"name": "repository-standards", "visibility": "PUBLIC"},
+        ]
+        details = [
+            {
+                "name": "alpha",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "standards_automation": {
+                    "text": "uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@deadbeef\n"
+                },
+                "dependencyGraphManifests": {
+                    "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                    "nodes": [],
+                },
+            },
+            {"name": "repository-standards", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}},
+        ]
+        graph = bdg.build_graph(standards, raw_repos=raw_repos, repo_details=details)
+        alpha = next(r for r in graph["repositories"] if r["repository"] == "edithatogo/alpha")
+        self.assertTrue(alpha["controls"]["merge_conflict_reconcile"])
+        self.assertIn(
+            {"from": "edithatogo/alpha", "to": "edithatogo/repository-standards", "kind": "workflow_reuse"},
+            graph["edges"],
+        )
+        self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
+
 
 if __name__ == "__main__":
     unittest.main()
