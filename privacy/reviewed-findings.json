@@ -3464,6 +3464,32 @@
         "https://github.com/edithatogo/osf-cli-go/blob/881fbe18c48d05411e0aba35ce9e80a1de0bcd0e/internal/auth/auth_test.go#L256",
         "https://api.github.com/repos/edithatogo/osf-cli-go/git/blobs/12caf782b8bb4115536973c891fe6c22ea80e0b7"
       ]
+    },
+    {
+      "commit": "dc04b89d04131cb5461fa61f07f8e0717e49b262",
+      "path": "conductor/standards-lock.json",
+      "rule_id": "generic-api-key",
+      "line": 30,
+      "value_sha256": "27efb40713fe58b0c649d561f4324718dedf0f60a4c6e8e607bff4f6a7f35f7b",
+      "reason": "SHA-256 of the 18,982-byte canonical scripts/secrets_scan.py source at the immutable reviewed standards revision. Independent recomputation from the Git blob proves its source-integrity role in Align's producer lock; it is not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/align/blob/dc04b89d04131cb5461fa61f07f8e0717e49b262/conductor/standards-lock.json#L30",
+        "https://github.com/edithatogo/repository-standards/blob/1fea75cea56f0a71a789c62422e32418aff5bcdb/scripts/secrets_scan.py",
+        "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/a313cc454b302b9f0852711c2860cc34505b890e"
+      ]
+    },
+    {
+      "commit": "dc04b89d04131cb5461fa61f07f8e0717e49b262",
+      "path": "scripts/verify.py",
+      "rule_id": "generic-api-key",
+      "line": 37,
+      "value_sha256": "27efb40713fe58b0c649d561f4324718dedf0f60a4c6e8e607bff4f6a7f35f7b",
+      "reason": "SHA-256 of the 18,982-byte canonical scripts/secrets_scan.py source at the immutable reviewed standards revision. Independent recomputation from the Git blob proves its source-integrity role in Align's runtime producer check; it is not authentication material.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/align/blob/dc04b89d04131cb5461fa61f07f8e0717e49b262/scripts/verify.py#L37",
+        "https://github.com/edithatogo/repository-standards/blob/1fea75cea56f0a71a789c62422e32418aff5bcdb/scripts/secrets_scan.py",
+        "https://api.github.com/repos/edithatogo/repository-standards/git/blobs/a313cc454b302b9f0852711c2860cc34505b890e"
+      ]
     }
   ]
 }
