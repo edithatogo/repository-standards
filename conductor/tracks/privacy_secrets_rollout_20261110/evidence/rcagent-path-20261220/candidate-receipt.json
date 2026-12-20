@@ -1,0 +1,332 @@
+{
+  "base_sha": "5c19911af31cb6c6b2b6bb00f61987cae4e84ab8",
+  "base_tree": "fca218e1944d2e4006f156ab37454d7c0dcb3bf8",
+  "branch": "codex/rcagent-historical-path-review-20261220",
+  "candidate_committed": false,
+  "candidate_registry": {
+    "all_347_prior_objects_and_order_preserved": true,
+    "all_prior_quoted_bytes_and_escapes_preserved": true,
+    "bytes": 245749,
+    "entries": 349,
+    "exact_proposal_records_appended": 2,
+    "headroom_bytes": 11,
+    "literal_append_bytes": 246878,
+    "new_rows_compacted_first": true,
+    "prior_rows_compacted_one_based": [
+      285,
+      286,
+      287,
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      345,
+      346,
+      347
+    ],
+    "sha256": "4fd7ce2b0ef866c34ef53206935d31f496ce38431586aeafce6b1c7d3e37b875",
+    "unchanged_limit_bytes": 245760
+  },
+  "candidate_tree": "f8b7107db435dcf474f1c3a510e1bcd90d2cf7f5",
+  "changed_files": [
+    {
+      "bytes": 245749,
+      "path": "privacy/reviewed-findings.json",
+      "sha256": "4fd7ce2b0ef866c34ef53206935d31f496ce38431586aeafce6b1c7d3e37b875"
+    },
+    {
+      "bytes": 8958,
+      "path": "tests/test_secrets_rcagent_cognitive_autopsy.py",
+      "sha256": "c6568d6d0c23b79d7d1905476ff5d19d2f489b3823f08d7a1685bd423743df76"
+    },
+    {
+      "bytes": 36914,
+      "path": "conductor/tracks/privacy_secrets_rollout_20261110/reviewed-findings.md",
+      "sha256": "0519159abf7c7a07860426664ec6d4bf66e9c4c6000c8e7892d8411d6630046d"
+    }
+  ],
+  "formatter_review": {
+    "policy_json_check": "json.loads; no source rewrite",
+    "pre_commit_hooks": [
+      "gitleaks",
+      "shellcheck",
+      "end-of-file-fixer",
+      "trailing-whitespace"
+    ],
+    "registry_expansion_formatter_found": false,
+    "required_contexts": [
+      "policy-gate",
+      "Analyze (actions)",
+      "Analyze (python)"
+    ],
+    "ruleset_id": 29688322,
+    "source_commit": "5c19911af31cb6c6b2b6bb00f61987cae4e84ab8",
+    "source_quality": "Ruff Python lint; no JSON formatting"
+  },
+  "limits": [
+    "This is an uncommitted local candidate, not protected producer reception.",
+    "Local Python 3.12.16 checks supplement but do not replace the qualified producer policy target.",
+    "The ten external-source canary skips are not executed qualification evidence.",
+    "Independent review, current-head hosted checks, central reception and separate consumer adoption remain open.",
+    "There were no model calls, new registry patterns, cap increases, consumer pin updates or GitHub writes."
+  ],
+  "logs": [
+    {
+      "bytes": 3205,
+      "file": "central-red.log",
+      "sha256": "f825f0fb099c2ccb75564c7f8d91781603a9f6f8baadae3dbce352d85f8d1fcd"
+    },
+    {
+      "bytes": 1238,
+      "file": "central-green.log",
+      "sha256": "09b0b7068a783ea9d1ab8311667e908b975dc76731c722766fb70b91767f33ef"
+    },
+    {
+      "bytes": 19693,
+      "file": "central-secrets-suite.log",
+      "sha256": "7fd349e2c142e8044f516ddf7139297cca0057ffd807eec3052a2e8b16c1ffac"
+    },
+    {
+      "bytes": 207,
+      "file": "central-staged-gitleaks.log",
+      "sha256": "f9bb7d0411f82054a3864ad70f33702e781dd23ca216dacfc5dc8e56da7db001"
+    }
+  ],
+  "observed_at_utc": "2026-12-20T09:46:56.142471+00:00",
+  "original_registry": {
+    "bytes": 244898,
+    "canonical_ordered_objects_sha256": "e641c4ffb5ab629f09f87b0c494789cd3ec3156230fe3403ca724a53dd0c130f",
+    "entries": 347,
+    "file": "original-registry-347.json",
+    "sha256": "7542c9d6d6478f752971afadd2f6e38612e5d27aae15ec5c22e7823274233abf",
+    "source_url": "https://github.com/edithatogo/repository-standards/blob/5c19911af31cb6c6b2b6bb00f61987cae4e84ab8/privacy/reviewed-findings.json"
+  },
+  "ownership": {
+    "latest_overlap_check_utc": "2026-12-20T09:40:47Z",
+    "open_prs_checked": [
+      623,
+      624,
+      629,
+      631,
+      633,
+      635
+    ],
+    "root_is_integrator": true,
+    "secret_registry_overlap": false
+  },
+  "patch": {
+    "bytes": 112237,
+    "file": "rcagent-static-path-review.patch",
+    "sha256": "8490384154225546cd6a31f5bd137a0f6cf804149733f6834414507864d80ea6"
+  },
+  "proposal": {
+    "file_in_consumer": "evaluation/results/cognitive-autopsy-structured-20261220/setup/privacy-reviewed-findings-proposal-20261220.json",
+    "sha256": "764755a48054d3fe0705c5031d5430153b39bc71ead59f4181ffde170aa8a746"
+  },
+  "published": false,
+  "repository": "edithatogo/repository-standards",
+  "schema_version": 1,
+  "unchanged_boundaries": [
+    "scanner code",
+    "upstream default rules",
+    "registry byte limit",
+    "existing 347 registry objects",
+    "reviewed-merge-copies.json",
+    "consumer pins",
+    "dependency locks",
+    "workflow permissions",
+    "rcagent prepared head"
+  ],
+  "validation": {
+    "admission_controls": {
+      "exact_acceptances": 2,
+      "rejections": 16,
+      "total": 18
+    },
+    "all_secret_regressions": {
+      "errors": 0,
+      "failures": 0,
+      "log": "central-secrets-suite.log",
+      "passed": 100,
+      "seconds": 116.623,
+      "skipped_cases": [
+        "test_actual_scanner_identities_and_independent_source_digest (test_secrets_align_review.AlignSourceCanaryTests.test_actual_scanner_identities_and_independent_source_digest) ... skipped 'Pinned public-source canary requires its isolated workflow inputs'",
+        "test_actual_original_range_matches_the_one_reviewed_identity (test_secrets_ctw_review.CtwSourceCanaryTests.test_actual_original_range_matches_the_one_reviewed_identity) ... skipped 'Pinned original source not requested; set CTW_REVIEW_ROOT'",
+        "test_actual_received_range_matches_the_one_reviewed_identity (test_secrets_ctw_review.CtwSourceCanaryTests.test_actual_received_range_matches_the_one_reviewed_identity) ... skipped 'Pinned received source not requested; set CTW_RECEIVED_REVIEW_ROOT'",
+        "test_candidate_reviews_only_the_exact_native_history_matches (test_secrets_digitalequity_history_review.DigitalEquityHistoryNativeTests.test_candidate_reviews_only_the_exact_native_history_matches) ... skipped 'Exact Digital Equity history source was not requested'",
+        "test_every_production_coordinate_mismatch_and_staged_scope_still_block (test_secrets_digitalequity_history_review.DigitalEquityHistoryNativeTests.test_every_production_coordinate_mismatch_and_staged_scope_still_block) ... skipped 'Exact Digital Equity history source was not requested'",
+        "test_source_and_receipt_checksums_reproduce_from_original_git_bytes (test_secrets_digitalequity_history_review.DigitalEquityHistoryNativeTests.test_source_and_receipt_checksums_reproduce_from_original_git_bytes) ... skipped 'Exact Digital Equity history source was not requested'",
+        "test_unchanged_native_detection_reproduces_all_36_exact_identities (test_secrets_digitalequity_history_review.DigitalEquityHistoryNativeTests.test_unchanged_native_detection_reproduces_all_36_exact_identities) ... skipped 'Exact Digital Equity history source was not requested'",
+        "test_pinned_source_and_real_merge_have_only_the_four_reviewed_findings (test_secrets_digitalequity_review.DigitalEquitySourceCanary.test_pinned_source_and_real_merge_have_only_the_four_reviewed_findings) ... skipped 'Exact source checkout and verified Gitleaks binary required'",
+        "test_actual_scanner_identities_match_the_reviewed_public_source (test_secrets_osf_reviews.OsfSourceCanaryTests.test_actual_scanner_identities_match_the_reviewed_public_source) ... skipped 'Pinned public-source checkout not requested; set OSF_REVIEW_ROOT'",
+        "test_original_range_and_actual_temporary_merge_rejection (test_secrets_rare_venomics_routing_review.RoutingSourceCanaryTests.test_original_range_and_actual_temporary_merge_rejection) ... skipped 'Pinned source not requested; set RARE_VENOMICS_ROUTING_REVIEW_ROOT'"
+      ],
+      "skips": 10,
+      "tests": 110
+    },
+    "base_red": {
+      "errors": 0,
+      "failures": 3,
+      "log": "central-red.log",
+      "skips": 0,
+      "tests": 6
+    },
+    "budget_controls": {
+      "245761_bytes": "rejected",
+      "valid_exact_245760_bytes": "accepted"
+    },
+    "commands": {
+      "all_secret_regressions": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_secrets_*.py",
+        "-v"
+      ],
+      "environment": {
+        "GITLEAKS_BINARY": "/tmp/rcagent-privacy-review-20261220-gtizk8by/gitleaks",
+        "PYTHONPATH": "scripts:tests",
+        "RCAGENT_COGNITIVE_AUTOPSY_ROOT": "/workspace/scratch/abdfe2826e84/rcagent"
+      },
+      "focused": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "test_secrets_rcagent_cognitive_autopsy",
+        "-v"
+      ],
+      "required_full_qualified_policy_target_not_run": {
+        "command": "PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests -v",
+        "runtime": "Python 3.15.1 as required by AGENTS.md and README.md"
+      },
+      "working_directory": "/tmp/rcagent-privacy-review-20261220-gtizk8by/central"
+    },
+    "current_parser_sha256": "67f84555823480d5b4aa20f33504bd55a707488d8b335786f7259fab030da207",
+    "focused_green": {
+      "errors": 0,
+      "failures": 0,
+      "log": "central-green.log",
+      "passed": 6,
+      "seconds": 5.009,
+      "skips": 0,
+      "tests": 6
+    },
+    "full_qualified_policy_suite": "not run; remains required before merge",
+    "git_diff_check": "passed",
+    "gitleaks_version": "8.30.1",
+    "interpreter": {
+      "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "platform": "linux",
+      "resolved_path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+      "version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]"
+    },
+    "native_consumer_ranges": {
+      "base": "3d4e767256101b50d6fdb77b373371a8b70bcce9",
+      "baseline_each": {
+        "blocking": 1,
+        "detected": 1,
+        "exit_code": 1,
+        "reviewed": 0
+      },
+      "candidate_each": {
+        "blocking": 0,
+        "detected": 1,
+        "exit_code": 0,
+        "reviewed": 1
+      },
+      "heads": [
+        "182320732f032b6329fe8480503995348f48b3ab",
+        "9a865c58893d594f38078a90536a9881ba199847"
+      ]
+    },
+    "presidio": "not executed in this lane",
+    "python": "3.12.16",
+    "ruff": "not available on PATH; no new installation performed",
+    "staged_gitleaks": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/rcagent-privacy-review-20261220-gtizk8by/central/scripts/secrets_scan.py",
+        "--root",
+        "/tmp/rcagent-privacy-review-20261220-gtizk8by/central",
+        "--binary",
+        "/tmp/rcagent-privacy-review-20261220-gtizk8by/gitleaks",
+        "--staged"
+      ],
+      "exit_code": 0,
+      "log": "central-staged-gitleaks.log",
+      "observed_at_utc": "2026-12-20T09:47:52.579946+00:00",
+      "presidio_executed": false,
+      "summary": {
+        "counts_by_rule": {},
+        "detected_finding_count": 0,
+        "finding_count": 0,
+        "findings": [],
+        "mode": "staged",
+        "reviewed_nonsecret_count": 0,
+        "scanner": "gitleaks",
+        "status": "clean",
+        "summary_truncated": false
+      }
+    }
+  }
+}

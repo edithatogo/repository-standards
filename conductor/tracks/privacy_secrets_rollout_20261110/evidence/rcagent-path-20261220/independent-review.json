@@ -1,0 +1,132 @@
+{
+  "encoding": "Two path-keyed digest maps are represented as path/sha256 rows; every value and observation is retained.",
+  "original_receipt_sha256": "a1e0a1e48af6f65f4a59c7c455ff10afc43f81290e03d932803fd88fb08830d2",
+  "reconstruct_original": {
+    "json_ensure_ascii": true,
+    "json_indent": 2,
+    "json_sort_keys": true,
+    "map_fields": [
+      "source_sha256",
+      "unchanged_boundary_sha256"
+    ],
+    "terminal_newline": true
+  },
+  "review": {
+    "actions": {
+      "commits": 0,
+      "model_calls": 0,
+      "publication": false,
+      "source_edits": 0
+    },
+    "base_commit": "5c19911af31cb6c6b2b6bb00f61987cae4e84ab8",
+    "branch": "codex/rcagent-historical-path-review-20261220",
+    "consumer_source_checks": [
+      {
+        "commit": "182320732f032b6329fe8480503995348f48b3ab",
+        "line": 18,
+        "matched_value_sha256": "5d4b0635759c87444b84388d672b513ad3f936f3477a8b53294e13d03e4926a7",
+        "source_sha256": "1f037fa8bff2574830a992bb42a94d436c2a5d12f0963b68c48b23242d9363f1",
+        "static_relative_json_path_proven": true
+      },
+      {
+        "commit": "9a865c58893d594f38078a90536a9881ba199847",
+        "line": 18,
+        "matched_value_sha256": "5d4b0635759c87444b84388d672b513ad3f936f3477a8b53294e13d03e4926a7",
+        "source_sha256": "1f037fa8bff2574830a992bb42a94d436c2a5d12f0963b68c48b23242d9363f1",
+        "static_relative_json_path_proven": true
+      }
+    ],
+    "findings": [],
+    "focused_native_regression": {
+      "command": "PYTHONPATH=scripts:tests GITLEAKS_BINARY=/tmp/rcagent-privacy-review-20261220-gtizk8by/gitleaks RCAGENT_COGNITIVE_AUTOPSY_ROOT=/workspace/scratch/abdfe2826e84/rcagent /tmp/rcagent-ca20-project-venv/bin/python -B -m unittest test_secrets_rcagent_cognitive_autopsy -v",
+      "errors": 0,
+      "exact_byte_cap_acceptance_and_one_byte_overflow_rejection": true,
+      "failures": 0,
+      "native_regression_admission_controls": 18,
+      "original_and_squash_range_baselines": {
+        "blocking_each": 1,
+        "detected_each": 1,
+        "reviewed_each": 0
+      },
+      "original_and_squash_range_candidates": {
+        "blocking_each": 0,
+        "detected_each": 1,
+        "reviewed_each": 1
+      },
+      "passed": 6,
+      "seconds": 4.651,
+      "skips": 0,
+      "tests": 6
+    },
+    "independent_admission_controls": {
+      "all_passed": true,
+      "exact_acceptances": 2,
+      "rejections": 30,
+      "total": 32
+    },
+    "observed_at_utc": "2026-12-20T09:49:26.229435+00:00",
+    "registry_checks": {
+      "all_original_nonwhitespace_bytes_including_quoted_escapes_preserved": true,
+      "all_original_objects_and_order_preserved": true,
+      "candidate_bytes": 245749,
+      "candidate_objects": 349,
+      "duplicate_key_rejecting_native_parser_passed": true,
+      "exact_appended_identities": 2,
+      "headroom_bytes": 11,
+      "no_new_patterns_rules_or_merge_copy_admissions": true,
+      "original_objects": 347,
+      "unchanged_cap_bytes": 245760
+    },
+    "remaining_gates": [
+      "Documented full policy suite on qualified Python 3.15.1",
+      "Fresh required hosted checks",
+      "Protected producer reception",
+      "Separate immutable consumer pin adoption and receiving scan"
+    ],
+    "repository": "edithatogo/repository-standards",
+    "reviewer": "/root/structured_decoder_20261220",
+    "reviewer_probe_correction": "Initial independent AST probe incorrectly assumed pathlib division; it failed before writing any receipt. Inspection showed constant string concatenation. The corrected probe verifies that exact expression and both immutable source hashes; no product change was needed.",
+    "runtime": {
+      "executable": "/tmp/rcagent-ca20-project-venv/bin/python",
+      "gitleaks_sha256": "88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509",
+      "gitleaks_version": "8.30.1",
+      "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "resolved_executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12"
+    },
+    "schema_version": 1,
+    "source_sha256": [
+      {
+        "path": "conductor/tracks/privacy_secrets_rollout_20261110/reviewed-findings.md",
+        "sha256": "0519159abf7c7a07860426664ec6d4bf66e9c4c6000c8e7892d8411d6630046d"
+      },
+      {
+        "path": "privacy/reviewed-findings.json",
+        "sha256": "4fd7ce2b0ef866c34ef53206935d31f496ce38431586aeafce6b1c7d3e37b875"
+      },
+      {
+        "path": "tests/test_secrets_rcagent_cognitive_autopsy.py",
+        "sha256": "c6568d6d0c23b79d7d1905476ff5d19d2f489b3823f08d7a1685bd423743df76"
+      }
+    ],
+    "source_unchanged_during_review": true,
+    "staged_diff_sha256": "5e1902d09fa96e1c5d2ce4641b17c6120ac70ae7ef62af6207bbc45f0084a0e9",
+    "status": "no_blocking_findings_in_scoped_independent_review",
+    "unchanged_boundary_sha256": [
+      {
+        "path": "privacy/gitleaks.toml",
+        "sha256": "5af3992cf320cebbc933af0680ca9fee2053967c909d11c41b3e77f3c358e330"
+      },
+      {
+        "path": "privacy/reviewed-merge-copies.json",
+        "sha256": "1e6576c4e0f455376c8f3bda27a2178bef01fd9befcef6b51082d246b56b52cc"
+      },
+      {
+        "path": "scripts/secrets_scan.py",
+        "sha256": "67f84555823480d5b4aa20f33504bd55a707488d8b335786f7259fab030da207"
+      }
+    ],
+    "validation_scope": "Independent source preservation/admission checks and the six focused native methods only; the broad suite was not rerun.",
+    "working_directory": "/tmp/rcagent-privacy-review-20261220-gtizk8by/central"
+  },
+  "schema_version": "source-review-receipt-projection-1.0"
+}

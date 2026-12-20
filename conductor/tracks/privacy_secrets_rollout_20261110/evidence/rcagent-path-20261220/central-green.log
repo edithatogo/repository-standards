@@ -1,0 +1,11 @@
+test_baseline_native_matches_both_published_occurrences (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_baseline_native_matches_both_published_occurrences) ... ok
+test_candidate_admits_only_each_exact_native_match (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_candidate_admits_only_each_exact_native_match) ... ok
+test_eighteen_exact_identity_and_rejection_controls (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_eighteen_exact_identity_and_rejection_controls) ... ok
+test_native_values_are_static_literals_in_the_public_path_assignment (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_native_values_are_static_literals_in_the_public_path_assignment) ... ok
+test_prior_records_and_only_the_two_observed_identities (test_secrets_rcagent_cognitive_autopsy.RcagentPathRegistryTests.test_prior_records_and_only_the_two_observed_identities) ... ok
+test_unchanged_registry_budget_accepts_limit_and_rejects_one_more_byte (test_secrets_rcagent_cognitive_autopsy.RcagentPathRegistryTests.test_unchanged_registry_budget_accepts_limit_and_rejects_one_more_byte) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 5.009s
+
+OK

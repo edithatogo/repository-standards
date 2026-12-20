@@ -1,0 +1,1 @@
+{"counts_by_rule": {}, "detected_finding_count": 0, "finding_count": 0, "findings": [], "mode": "staged", "reviewed_nonsecret_count": 0, "scanner": "gitleaks", "status": "clean", "summary_truncated": false}

@@ -1,0 +1,46 @@
+test_baseline_native_matches_both_published_occurrences (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_baseline_native_matches_both_published_occurrences) ... ok
+test_candidate_admits_only_each_exact_native_match (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_candidate_admits_only_each_exact_native_match) ... FAIL
+test_eighteen_exact_identity_and_rejection_controls (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_eighteen_exact_identity_and_rejection_controls) ... FAIL
+test_native_values_are_static_literals_in_the_public_path_assignment (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_native_values_are_static_literals_in_the_public_path_assignment) ... ok
+test_prior_records_and_only_the_two_observed_identities (test_secrets_rcagent_cognitive_autopsy.RcagentPathRegistryTests.test_prior_records_and_only_the_two_observed_identities) ... FAIL
+test_unchanged_registry_budget_accepts_limit_and_rejects_one_more_byte (test_secrets_rcagent_cognitive_autopsy.RcagentPathRegistryTests.test_unchanged_registry_budget_accepts_limit_and_rejects_one_more_byte) ... ok
+
+======================================================================
+FAIL: test_candidate_admits_only_each_exact_native_match (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_candidate_admits_only_each_exact_native_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rcagent-privacy-review-20261220-gtizk8by/central/tests/test_secrets_rcagent_cognitive_autopsy.py", line 149, in test_candidate_admits_only_each_exact_native_match
+    self.assertEqual(
+AssertionError: Tuples differ: (1, 1, 0, 1) != (0, 1, 1, 0)
+
+First differing element 0:
+1
+0
+
+- (1, 1, 0, 1)
+?         ---
+
++ (0, 1, 1, 0)
+?  +++
+
+
+======================================================================
+FAIL: test_eighteen_exact_identity_and_rejection_controls (test_secrets_rcagent_cognitive_autopsy.RcagentPathNativeTests.test_eighteen_exact_identity_and_rejection_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rcagent-privacy-review-20261220-gtizk8by/central/tests/test_secrets_rcagent_cognitive_autopsy.py", line 165, in test_eighteen_exact_identity_and_rejection_controls
+    self.assertTrue(
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_prior_records_and_only_the_two_observed_identities (test_secrets_rcagent_cognitive_autopsy.RcagentPathRegistryTests.test_prior_records_and_only_the_two_observed_identities)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/rcagent-privacy-review-20261220-gtizk8by/central/tests/test_secrets_rcagent_cognitive_autopsy.py", line 42, in test_prior_records_and_only_the_two_observed_identities
+    self.assertGreaterEqual(len(records), PRIOR_COUNT + len(EXPECTED))
+AssertionError: 347 not greater than or equal to 349
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.570s
+
+FAILED (failures=3)
