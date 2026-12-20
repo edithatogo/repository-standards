@@ -118,3 +118,23 @@ compatibility evidence. Fresh review, full policy qualification, hosted checks
 and producer reception remain required before consumer delivery.
 Both consumers' startup retry qualification remains false; external assurance,
 runtime and issue #565 acceptance remain separate.
+
+### Hosted policy qualification — 20 December 2026
+
+The repaired candidate `c19161e627daeefd30888425d9deaae01e71faa0`, tree
+`a884509e0d9d56c862c77161c72fcb19f0ca3900`, passed the
+[native policy job](https://github.com/edithatogo/repository-standards/actions/runs/50595503763/job/156118516668)
+on CPython 3.15.1: **301/301 modules, 3,736 tests, zero failures/errors,
+90 skips and zero crashes/timeouts**. Its separate
+[policy-coverage job](https://github.com/edithatogo/repository-standards/actions/runs/50595503763/job/156126513134)
+also passed. These are hosted results for the identified candidate; the earlier
+failed local and hosted runs retain their own source and environment scope.
+
+The [managed CodeQL setup](https://github.com/edithatogo/repository-standards/actions/runs/50595381147)
+completed after this candidate was published. Required language analyses were
+still absent for this head when checked on 20 December. One close/reopen cycle
+preserved the reviewed commit and restarted ordinary PR checks without creating
+a managed CodeQL run at that observation. This receipt update remains in the
+existing PR and requires fresh native checks, independent review and ordinary
+protected reception. It does not substitute policy tests for required CodeQL,
+change scanner settings or accept any consumer or operational gate.
