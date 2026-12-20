@@ -3,6 +3,9 @@
   "extends": [
     "github>edithatogo/renovate-config"
   ],
+  "git-submodules": {
+    "includePaths": [".gitmodules"]
+  },
   "pip-compile": {
     "managerFilePatterns": ["/^tooling/agent-skills-apm/requirements\\.txt$/"]
   },
