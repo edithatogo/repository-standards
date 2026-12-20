@@ -503,6 +503,9 @@ def build_graph(
             "reusable-merge-conflict-reconcile" in txt or "merge-conflict-reconcile.yml" in txt
             for txt in wf_texts
         )
+        has_privacy = bool(node.get("privacy_secrets")) or any(
+            "privacy-secrets" in txt for txt in wf_texts
+        )
         controls = {
             "biome": bool(node.get("biome_json")),
             "deny_toml": bool(node.get("deny_toml")),
@@ -510,7 +513,7 @@ def build_graph(
             "merge_conflict_reconcile": has_mc,
             "offline_ai_security": bool(node.get("offline_ai")),
             "pre_commit": bool(node.get("pre_commit")),
-            "privacy_secrets": bool(node.get("privacy_secrets")),
+            "privacy_secrets": has_privacy,
             "renovate": has_renovate,
         }
 

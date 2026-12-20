@@ -161,7 +161,10 @@ class DependencyGraphTests(unittest.TestCase):
                 "visibility": "PUBLIC",
                 "defaultBranchRef": {"name": "main"},
                 "standards_automation": {
-                    "text": "uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@deadbeef\n"
+                    "text": (
+                        "uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@deadbeef\n"
+                        "uses: edithatogo/repository-standards/.github/actions/privacy-secrets@deadbeef\n"
+                    )
                 },
                 "dependencyGraphManifests": {
                     "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
@@ -173,6 +176,7 @@ class DependencyGraphTests(unittest.TestCase):
         graph = bdg.build_graph(standards, raw_repos=raw_repos, repo_details=details)
         alpha = next(r for r in graph["repositories"] if r["repository"] == "edithatogo/alpha")
         self.assertTrue(alpha["controls"]["merge_conflict_reconcile"])
+        self.assertTrue(alpha["controls"]["privacy_secrets"])
         self.assertIn(
             {"from": "edithatogo/alpha", "to": "edithatogo/repository-standards", "kind": "workflow_reuse"},
             graph["edges"],
