@@ -411,3 +411,35 @@ review and ordinary protected producer reception remain acceptance gates.
 After that reception, the consumer must adopt the exact immutable producer pin
 and pass its own scan and integration checks. Receiving evidence belongs to the
 producer and consumer PRs; no broader rollout or scientific closure is implied.
+
+## 20 December 2026 — Rare-venomics routing source revision
+
+This bounded producer continuation starts after PR #615 receiving at
+`934cb949ac47f5705c40336dd174c7ee5fc2cab9`. The only other open producer candidate
+inspected, PR #617, owns separate maintenance paths. Root is the sole integrator;
+one contributor owns the disjoint native canary test/workflow, and root owns
+the exact registry addition and these documentation paths.
+
+The [source review](../../../privacy/rare-venomics-routing-review.md) records
+the independently reconstructed public Git commit and original failed consumer
+execution. Exactly one durable identity is proposed. Preserve all 307 earlier
+records and their order, the 232 KiB cap, scanner/installer code and every
+matching or rejection rule. The historical temporary merge is a negative
+control, not an additional reviewed identity.
+
+- [x] Verify source provenance and preserve the received registry prefix.
+- [ ] Reproduce the actual original scanner identity and source blob; compare
+  base blocking with the single proposed reviewed result.
+- [ ] Verify every identity mismatch, staged/temporary-merge rejection and
+  additional unreviewed finding through native controls.
+- [ ] Complete separate source review, documented full policy target and all
+  applicable hosted/shared-action/provider checks, then protected receiving.
+- [ ] Adopt the received immutable producer in rare-venomics PR #447 and
+  observe its own complete privacy/native-hook and current-source integration.
+
+The current consumer field clarification retains the full source revision and
+original immutable history. It does not resolve the historical finding.
+No local execution, successful native replay or central/consumer receiving is
+inferred from this preparation. Receipt and final receiving observations belong
+to the producer and consumer PRs; estate rollout and all model/scientific
+acceptance boundaries remain open.

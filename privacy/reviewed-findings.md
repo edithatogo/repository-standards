@@ -1,5 +1,15 @@
 # Reviewed nonsecret findings
 
+## Rare-venomics routing source revision — 20 December 2026
+
+One proposed exact historical identity covers the verified public upstream
+source revision in rare-venomics PR #447. The
+[source review and native canary](rare-venomics-routing-review.md)
+bind the original commit, path, rule, line, source blob and matched-value digest.
+All 307 prior entries and the 232 KiB cap are preserved. Actual original-range
+replay, base-versus-candidate classification and rejection controls remain
+mandatory before producer receiving and explicit consumer pin adoption.
+
 ## Closer-to-Whom retained-input checksum — 20 December 2026
 
 One exact historical identity covers a byte-verified aggregate Parquet checksum
