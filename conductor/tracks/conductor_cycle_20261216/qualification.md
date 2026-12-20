@@ -677,3 +677,25 @@ The canonical [metadata](metadata.json) records `github_access_removed` with
 `absence_verified`, scoped to this GitHub account at the observation time.
 Qodana remains unchanged. The source, model-runtime, consumer and estate
 qualification boundaries recorded above remain in force.
+
+### Hosted qualification of the commissioning record
+
+The commissioning and Qodo record candidate
+`0bc19059d5119d785c453d2b729931d5b4efc65d`, tree
+`b08c6200920242e91e929baebb1e88c43aa018a2`, passed the
+[native policy job](https://github.com/edithatogo/repository-standards/actions/runs/50596575187/job/156121889674)
+on CPython 3.15.1: **299/299 modules, 3,725 tests, zero failures/errors,
+90 skips and zero crashes/timeouts**. Its separate
+[policy-coverage job](https://github.com/edithatogo/repository-standards/actions/runs/50596575187/job/156127180007)
+also passed. The native result qualifies that candidate's source. It does not
+turn the recorded local executor failures into a passing local run.
+
+The [managed CodeQL setup](https://github.com/edithatogo/repository-standards/actions/runs/50595381147)
+completed after publication of this candidate. Required language analyses were
+still absent for this head when checked on 20 December. One close/reopen cycle
+preserved the reviewed commit and restarted ordinary PR checks without creating
+a managed CodeQL run at that observation. This receipt-only follow-up continues
+the existing PR, with fresh native checks and independent review required before
+ordinary protected reception. Scanner settings and required checks remain
+unchanged. Actual model execution, persistent consumer resumption/handoff and
+estate acceptance remain unverified in the canonical metadata.
