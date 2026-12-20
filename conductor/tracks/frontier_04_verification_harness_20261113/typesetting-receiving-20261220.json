@@ -1,0 +1,449 @@
+{
+  "record_version": 1,
+  "kind": "typesetting-governance-receiving-observations",
+  "issue": "https://github.com/edithatogo/repository-standards/issues/5",
+  "observed_date": "2026-12-20",
+  "timezone": "Australia/Brisbane",
+  "purpose": "Evidence for the six central governance criteria; not a central verification receipt or whole-programme acceptance.",
+  "owners": {
+    "verification": "frontier_04_verification_harness_20261113",
+    "release": "frontier_05_release_supplychain_20261113",
+    "claims": "frontier_07_observability_certification_20261113",
+    "consumer_requirements": [
+      "https://github.com/edithatogo/unimelb-thesis-template-typst/issues/13",
+      "https://github.com/edithatogo/unimelb-thesis-template-typst/issues/22"
+    ]
+  },
+  "implementation": {
+    "central_pr": "https://github.com/edithatogo/repository-standards/pull/555",
+    "central_final_head": "cc616cea81e20aa0dc364826b1aa6040d43c3ee3",
+    "central_actual_test_merge": "ee6bfa06b883fb421ad50e6f6de67531156435fc",
+    "central_receiving_revision": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660",
+    "central_equal_tree": "aa48e44195072b42a2b139be05d34f3415b6890d",
+    "receiver_pr": "https://github.com/edithatogo/unimelb-thesis-template-typst/pull/50",
+    "receiver_final_head": "c91a2db30442dd2d8dfcfdaffd6b0453cfe6ab09",
+    "receiver_receiving_revision": "aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3",
+    "receiver_equal_tree": "d2bd187d5fe36b8042410be8e079a75acf36c87e"
+  },
+  "qualified_sources": {
+    "central_revision": "21c97b2d69c622dde35599423f75c673e9c6e96d",
+    "central_tree": "492c8890bae52ce1a20efc2083c6172f5188a636",
+    "receiver_revision": "e8b3ddb98b334169e37d86593c427f81cdd5d6d5",
+    "receiver_tree": "9ea60ce67543019cacdf8d214622cb4ef98b42d6",
+    "central_runtime_python": "3.15.1",
+    "fastjsonschema": "2.22.3",
+    "consumer_sha256": {
+      "verify_latex_receipt.py": "c4e548bdad96566d5f8e1a89a84a292fb45c2dbf7e3cfabe1961097c5e8dda90",
+      "verify_receipt.py": "292110b543c676f7812d32e2961a321b5f9f19df26f7a80582367e7fedb3643e",
+      "verify_typesetting_receipt.py": "75021f97536f33e9fab0dceb276c6241c9fe085024e015391d42008cd84cda5a"
+    }
+  },
+  "hosted_policy": [
+    {
+      "source_revision": "ee6bfa06b883fb421ad50e6f6de67531156435fc",
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/50291620521/job/155122921551",
+      "python": "3.15.3",
+      "tests": 3402,
+      "modules": 269,
+      "skips": 79,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "total_seconds": 131.77
+    },
+    {
+      "source_revision": "b1fbd86cbc62b0181ce3f5edd4b79a47009d1660",
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/50292091791/job/155124516450",
+      "python": "3.15.3",
+      "tests": 3402,
+      "modules": 269,
+      "skips": 79,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "total_seconds": 131.37
+    },
+    {
+      "source_revision": "21c97b2d69c622dde35599423f75c673e9c6e96d",
+      "job": "https://github.com/edithatogo/repository-standards/actions/runs/50569840100/job/156038962339",
+      "python": "3.15.1",
+      "tests": 3703,
+      "modules": 297,
+      "skips": 87,
+      "failures": 0,
+      "errors": 0,
+      "crashes": 0,
+      "timeouts": 0,
+      "total_seconds": 143.11
+    }
+  ],
+  "native_starters": [
+    {
+      "profile": "typst",
+      "revision": "21c97b2d69c622dde35599423f75c673e9c6e96d",
+      "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/50569839936/job/156038962681",
+      "result": "success",
+      "typst": "0.15.1",
+      "qpdf": "12.4.3",
+      "checks": [
+        "compile",
+        "qpdf --check",
+        "nonempty pdftotext"
+      ]
+    },
+    {
+      "profile": "latex",
+      "revision": "21c97b2d69c622dde35599423f75c673e9c6e96d",
+      "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/50569839936/job/156038962350",
+      "result": "success",
+      "texlive": "2026",
+      "luahbtex": "1.24.0",
+      "qpdf": "12.4.3",
+      "output_pages": 1,
+      "output_bytes": 10603,
+      "checks": [
+        "compile",
+        "qpdf --check",
+        "nonempty pdftotext"
+      ]
+    },
+    {
+      "profile": "shared_typst_workflow",
+      "revision": "21c97b2d69c622dde35599423f75c673e9c6e96d",
+      "job_url": "https://github.com/edithatogo/repository-standards/actions/runs/50569839936/job/156038962574",
+      "result": "success",
+      "typst": "0.15.1",
+      "checks": [
+        "compile",
+        "qpdf --check",
+        "pdfinfo",
+        "nonempty pdftotext"
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "repository": "edithatogo/arxiv-latex-template",
+      "profile": "latex",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
+      "supply_chain_profile": "none"
+    },
+    {
+      "repository": "edithatogo/arxiv-paper-template",
+      "profile": "research-paper",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
+      "supply_chain_profile": "baseline"
+    },
+    {
+      "repository": "edithatogo/template-solo-latex",
+      "profile": "latex",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
+      "supply_chain_profile": "none"
+    },
+    {
+      "repository": "edithatogo/template-solo-typst",
+      "profile": "typst",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
+      "supply_chain_profile": "none"
+    },
+    {
+      "repository": "edithatogo/unimelb-thesis-template-latex",
+      "profile": "latex",
+      "maintenance_tier": "historical",
+      "release_maturity": "experimental",
+      "canonical_status": "superseded",
+      "supply_chain_profile": "published"
+    },
+    {
+      "repository": "edithatogo/unimelb-thesis-template-quarto",
+      "profile": "quarto",
+      "maintenance_tier": "historical",
+      "release_maturity": "not_released",
+      "canonical_status": "superseded",
+      "supply_chain_profile": "none"
+    },
+    {
+      "repository": "edithatogo/unimelb-thesis-template-typst",
+      "profile": "typst",
+      "maintenance_tier": "maintained",
+      "release_maturity": "experimental",
+      "canonical_status": "canonical",
+      "supply_chain_profile": "published"
+    }
+  ],
+  "coverage": {
+    "source_file": "https://github.com/edithatogo/unimelb-thesis-template-typst/blob/e8b3ddb98b334169e37d86593c427f81cdd5d6d5/.coveragerc",
+    "blob": "3041e86cc6a269c19562bd8cc0cf07451696455c",
+    "source_modules": [
+      "scripts.preflight",
+      "scripts.check_packages",
+      "scripts.validate_template",
+      "scripts.check_repository_policy",
+      "scripts.thesis_contract",
+      "scripts.typst_contract_adapter",
+      "scripts.native_evidence",
+      "scripts.package_template",
+      "scripts.submission_policy",
+      "scripts.replay_build",
+      "scripts.requirement_evidence"
+    ],
+    "statement_count": 2919,
+    "missing_statements": 137,
+    "branch_count": 1174,
+    "partial_branches": 92,
+    "coverage_py_percent": 94.11,
+    "excluded_exporter": "scripts/export_latex_receipt.py",
+    "note": "The exporter is tested among the maintenance tests but is outside the explicit11module coverage denominator; this is not Typst/LaTeX document-line coverage. Coverage upload success is separate from independent provider metric inspection."
+  },
+  "maintained_receiver_protection": {
+    "ruleset": "https://github.com/edithatogo/unimelb-thesis-template-typst/rules/27266891",
+    "enforcement": "active",
+    "source_revision": "e8b3ddb98b334169e37d86593c427f81cdd5d6d5",
+    "required_human_approvals": 0,
+    "require_code_owner_review": false,
+    "require_conversation_resolution": true,
+    "strict_current_base": true,
+    "owner_recovery_retained": true,
+    "historical_merge_bypass_use": "not_independently_observed",
+    "required_checks": [
+      {
+        "name": "compile (draft) / build",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678849"
+      },
+      {
+        "name": "compile (print) / build",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678818"
+      },
+      {
+        "name": "Workflow lint",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678441"
+      },
+      {
+        "name": "privacy-and-secrets",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233120/job/156027677291"
+      },
+      {
+        "name": "Verify template and properties",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678665"
+      },
+      {
+        "name": "compile (default) / build",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678766"
+      },
+      {
+        "name": "compile (screen) / build",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678736"
+      },
+      {
+        "name": "Python validation coverage",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233122/job/156027677106"
+      },
+      {
+        "name": "LaTeX engine and preserved capabilities",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233142/job/156027677785"
+      },
+      {
+        "name": "Quarto LuaLaTeX books",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233142/job/156027677567"
+      },
+      {
+        "name": "Quarto Typst and HTML books",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233142/job/156027677823"
+      },
+      {
+        "name": "CodeQL CI (actions)",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233247/job/156027677917"
+      },
+      {
+        "name": "CodeQL CI (python)",
+        "app_id": 15368,
+        "result": "success",
+        "job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233247/job/156027678201"
+      }
+    ]
+  },
+  "native_receipt_consumption": [
+    {
+      "engine": "typst",
+      "qualification": "local_reexport_of_unchanged_hosted_native_inputs_consistent_partial",
+      "native_job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233519/job/156027678665",
+      "artifact_id": 17341761081,
+      "artifact_name": "template-verification",
+      "archive_sha256": "f20bce21652eae6daccf08487d57c9ac1017fc2fd6aee5f8080f956f34a0c2fb",
+      "archive_bytes": 35804676,
+      "artifact_expires_at": "2027-01-03T01:45:07Z",
+      "provider_job_window": {
+        "completed_at": "2026-12-20T01:45:14Z",
+        "started_at": "2026-12-20T01:42:07Z"
+      },
+      "independent_caller_deadline": "2026-12-21T01:42:07Z",
+      "consumer_protocol_deadline": "2026-12-21T01:42:07Z",
+      "consumed_at_utc": "2026-12-20T03:47:00.268647+00:00",
+      "wrapper_sha256": "b534f140771a3f3cf9179179d156ae772ce901ef69a79c681203350c3b6942db",
+      "sidecar_sha256": "5ef685da1b449bd0a36c140d8bbf3550f5ec9b5e747d534c65fe6d13a56fff87",
+      "exit_code": 1,
+      "validation": "consistent",
+      "result": "partial",
+      "check_results": {
+        "pass": 2,
+        "skip": 52
+      },
+      "verified_linked_artifacts": 1397,
+      "verified_linked_bytes": 24325190,
+      "requirement_results": {
+        "blocked": 15,
+        "unexecuted": 36
+      },
+      "provider_artifact_metadata": "https://api.github.com/repos/edithatogo/unimelb-thesis-template-typst/actions/artifacts/17341761081",
+      "original_hosted_wrapper": {
+        "qualification": "diagnostic_only",
+        "reason": "Its exact CLI review deadline was derived from the bundle. The separate 24-hour age check did not satisfy the independent exact-deadline contract.",
+        "wrapper_sha256": "ddfefb3daa7edb29946f70a1588c4eb534803b1eca245bf5780651ca22e2fee5",
+        "sidecar_sha256": "6998afafedd4a7471339dcd508160dba4048252e0f30ba91c2387233400be285",
+        "protocol_deadline": "2026-12-27T01:44:53.877937+00:00",
+        "consumer_exit_code": 1,
+        "validation": "consistent",
+        "result": "partial"
+      },
+      "consumer_source_checkout_verified": false,
+      "consumer_provenance_verified": false,
+      "local_export": {
+        "producer_sha256": "b102d2be45a124e3bb9b5d0e0efe875a301cfb5d2ce38e0a3cb61a9fe58e6bbe",
+        "producer_exit_code": 0,
+        "request_sha256": "eb70195ae56b8c2cbc58e0762bec77aae4b0ad56d1b8e62f60c657617f2eb604",
+        "independent_window": {
+          "not_before": "2026-12-20T01:42:07Z",
+          "review_by": "2026-12-21T01:42:07Z"
+        },
+        "started_at_utc": "2026-12-20T03:46:57.189553+00:00",
+        "finished_at_utc": "2026-12-20T03:46:59.889461+00:00",
+        "source_revision": "e8b3ddb98b334169e37d86593c427f81cdd5d6d5",
+        "source_tree": "9ea60ce67543019cacdf8d214622cb4ef98b42d6",
+        "pinned_conductor": "7a5c560a4fdf5297be58594cc37527eb12790272",
+        "source_before_and_after_clean": true,
+        "source_inventory_sha256": "de5938ccb56ef8e42ce273f7c8ff0e66f905b054f04cd70e722b51f82ed3b899",
+        "unchanged_native_payload_files": 1395,
+        "unchanged_native_payload_bytes": 23048139,
+        "native_report_sha256": "705f8fe5a23518d6ec313058ca23a0584874dc310bd3424e05275d39260917cc",
+        "property_report_sha256": "77fe9c8d538c35be38b0fd61379bba756bd6ece1e76523553b2ee6ff3dc75eba",
+        "renderer_reexecuted": false,
+        "native_semantics_requalified": false,
+        "prior_interrupted_local_export": "Outcome uncollected after workspace disconnection; not promoted to a pass. A new output directory was used for this completed export."
+      }
+    },
+    {
+      "engine": "latex",
+      "qualification": "direct_hosted_wrapper_consistent_partial",
+      "native_job": "https://github.com/edithatogo/unimelb-thesis-template-typst/actions/runs/50566233142/job/156027677785",
+      "artifact_id": 17341118642,
+      "artifact_name": "consolidated-latex-evidence",
+      "archive_sha256": "ca06d3a91304fdaf7b654cc6f892fa1a65b91de20c078d7e04d24633da6acb73",
+      "archive_bytes": 482542,
+      "artifact_expires_at": "2027-01-03T01:44:34Z",
+      "provider_job_window": {
+        "completed_at": "2026-12-20T01:44:37Z",
+        "started_at": "2026-12-20T01:41:49Z"
+      },
+      "independent_caller_deadline": "2026-12-21T01:41:49+00:00",
+      "consumer_protocol_deadline": "2026-12-21T01:41:49+00:00",
+      "consumed_at_utc": "2026-12-20T03:29:14.596346+00:00",
+      "wrapper_sha256": "d2bd8796c85cfebb3e63a9a79507529d4361118cea0ab04b07654a96e22ec988",
+      "sidecar_sha256": "6f9bd422ea4a80e2de922e0f07dbdc7da5def9365bf0cff9769e5631ab8f38b4",
+      "exit_code": 1,
+      "validation": "consistent",
+      "result": "partial",
+      "check_results": {
+        "pass": 6,
+        "skip": 7
+      },
+      "verified_linked_artifacts": 16,
+      "verified_linked_bytes": 625221,
+      "normalization_results": {
+        "executed-pass": 9,
+        "expected-invalid": 9
+      },
+      "unresolved_gates": {
+        "full-contract-acceptance": "unexecuted",
+        "independent-reproducibility": "unexecuted",
+        "institutional-approval": "unverified",
+        "pdf-accessibility": "unverified",
+        "publication-rights": "unverified",
+        "release-authorization": "unverified",
+        "rendered-specimen-retention": "uncollected"
+      },
+      "provider_artifact_metadata": "https://api.github.com/repos/edithatogo/unimelb-thesis-template-typst/actions/artifacts/17341118642"
+    }
+  ],
+  "retained_failure": {
+    "source_revision": "de472b8ea5e187ccebba54fdc3fb501036c54627",
+    "python": "3.15.3",
+    "tests": 3335,
+    "failures": 6,
+    "errors": 1,
+    "skips": 70,
+    "seconds": 155.49,
+    "log_sha256": "2440dc147662e61eea083eff5aeaf803161d3088b5ce22721d276e87706cb31c",
+    "diagnosis": "Three restricted AF_UNIX cases and four copied-interpreter alias failures; causal controls do not replace this failed canonical run."
+  },
+  "retained_limits": [
+    "Both central consumers retain consistent partial outcomes and all unresolved requirement dispositions.",
+    "The central consumers do not authenticate a producer or verify a source checkout; provider/source observations are separate.",
+    "Full shared-contract, institutional, accessibility, rights, independent reproducibility and release acceptance remain with the existing consumer and frontier owners.",
+    "The rendered LaTeX metadata specimen PDF is uncollected and its bytes are not verified.",
+    "The Typst property report has no intrinsic revision binding; two optional sidecars remain semantically unsupported.",
+    "Historical donors are not all protected. Donor retirement remains an owner action.",
+    "The new offline-security receiver workflow was queued at collection; no acceptance of that separate workflow is recorded.",
+    "This reconciliation requires its own final source checks, protected reception and issue-state readback."
+  ],
+  "canonical_inputs": {
+    "contract_revision": "861a644f8d1e8ede866b213d32f70fdefde5bbe4",
+    "expected-contract-manifest.json": "338f93c64ce84621670f267c0919555d77c592e92e75f04e12afd6cab57cea7c",
+    "expected-fixtures.json": "af82359a786b2be565e49de594e32a5d2edb3354221dfd5371d5d954b33c5757",
+    "expected-requirements.json": "ef826887ed4e546f861c3227555482381d64bfa721e5ef4990e3530bc087173e"
+  },
+  "private_evidence_digests": {
+    "provider-review.json": "9519d0f95df3254ea4942f232d86acaf539c039fa89a1997808362e90fe2b243",
+    "provider-evidence.json": "4333164060c580774e42026d4fbca36b79596a90ac51235d2a2416bdc8afd884",
+    "actual-native-consumption.json": "ed8bb544bf3a25ff03f261ababfdd5027195fc4be08c55b717732cb4a1b51355",
+    "typst-deadline-provenance-addendum.json": "c5c6db6aff17cd89204235ec4de16b06db387de30ae569a5c431114eda5b44fb",
+    "typst-reexport-interrupted-preparation.json": "26b0f43a57f5e27e3a635f6ff5833bd8072e1dc756e8bbd7bafee048c931dab3",
+    "typst-local-reexport-result.json": "fceb6728e2821fb621c084811e8d67fba5520eb974e58c98046c2f292b07a3cb",
+    "typst-reexport-request.json": "eb70195ae56b8c2cbc58e0762bec77aae4b0ad56d1b8e62f60c657617f2eb604",
+    "typst-reexport-independent-review.json": "8fdf3641b554b4bb5b37438e7bb9d5693f6eef00068422964366e2a9400994cc",
+    "typesetting-native-proof-20261220.zip": "b1dd1e9ebcd416e1dcf1bbe67ee199a4d3df51cd66711a16deb5b6a403b0bae1"
+  }
+}
