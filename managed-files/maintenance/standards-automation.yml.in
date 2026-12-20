@@ -34,14 +34,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Verify the generated callers, dependency pin and instructions
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = "__REPO__"
           python -I standards/scripts/maintenance_profile.py --repo "$GITHUB_REPOSITORY" --pin __PIN__ --check project
-          git -C project ls-files --stage | awk '$1 == 160000 {print $4 "@" $2}' | diff -u <(echo '__GITLINK__') -
+          __GITCHECK__
           test -s project/AGENTS.md
           test -s project/conductor/index.md
           test -s project/conductor/workflow.md
@@ -183,7 +183,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         id: runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Inspect PRs without running PR code
@@ -257,7 +257,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Run reviewed mutation cases in disposable directories
         run: |
@@ -283,9 +283,7 @@ jobs:
           persist-credentials: false
           submodules: false
       - uses: edithatogo/repository-standards/.github/actions/universal-health@__PIN__
-        with:
-          reviewed-gitlink: '__GITLINK__'
-          reviewed-gitlink-alias: '__ALIAS__'__IMMUTABLE__
+__HEALTH__
 
   community:
     if: >-
@@ -326,7 +324,7 @@ jobs:
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     uses: edithatogo/repository-standards/.github/workflows/reusable-opengrep-sast.yml@__PIN__
     with:
-      source_path: tools
+      source_path: __SOURCE__
 
   dependency-policy:
     if: >-
@@ -391,7 +389,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.15.1'
-      - name: Verify the Digital Equity runtime
+      - name: Verify the __DISPLAY__ runtime
         run: python -I -c 'import sys; sys.exit(sys.version_info[:3] != (3, 15, 1))'
       - name: Preserve each reported result including skipped jobs
         env:

@@ -26,6 +26,70 @@ CALLS = {"docs-ci": "docs-ci", "python-test": "python-test", "coverage": "python
          "typst-build": "typst-ci", "latex-build": "latex-ci"}
 
 
+def _relative_path(value):
+    if (not isinstance(value, str) or len(value) > 160
+            or not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", value)
+            or any(part in {".", ".."} for part in value.split("/"))):
+        raise ValueError("invalid relative profile path")
+    return value
+
+
+def _external_jobs(policy):
+    """Bind separately owned scopes to reviewed source, never to an inferred pass."""
+    selected = policy.get("external_jobs", {})
+    allowed = {"coverage", "codecov", "mutation", "conductor"}
+    if not isinstance(selected, dict) or set(selected) - allowed:
+        raise ValueError("invalid external job selection")
+    if ("coverage" in selected) != ("codecov" in selected):
+        raise ValueError("coverage and upload ownership must remain together")
+    result = {}
+    for name, row in selected.items():
+        if not isinstance(row, dict) or set(row) != {"workflow_id", "checks", "scope"}:
+            raise ValueError("invalid external assurance binding")
+        if type(row["workflow_id"]) is not int or row["workflow_id"] < 1:
+            raise ValueError("invalid external workflow identity")
+        workflows = [w for w in policy["workflows"] if w["workflow_id"] == row["workflow_id"]]
+        if len(workflows) != 1:
+            raise ValueError("external workflow is not uniquely reviewed")
+        checks = row["checks"]
+        if (not isinstance(checks, list) or not 1 <= len(checks) <= 8
+                or not all(isinstance(c, str) and re.fullmatch(r"[A-Za-z0-9 -]{1,120}", c) for c in checks)
+                or len(set(checks)) != len(checks)):
+            raise ValueError("invalid external check names")
+        if (not isinstance(row["scope"], str) or not 1 <= len(row["scope"]) <= 240
+                or not row["scope"].isprintable()):
+            raise ValueError("invalid external assurance scope")
+        workflow = workflows[0]
+        result[name] = {"workflow_id": row["workflow_id"], "workflow_name": workflow["name"],
+                        "workflow_path": _relative_path(workflow["workflow_path"]),
+                        "workflow_sha": sha(workflow["workflow_sha"]),
+                        "checks": list(checks), "scope": row["scope"], "status": "not_observed"}
+    return result
+
+
+def _omit_external_jobs(source, external):
+    """Select complete blocks from the owned template and reconcile its needs list."""
+    if not external:
+        return source
+    prefix, body = source.split("\njobs:\n", 1)
+    blocks = re.findall(r"(?ms)^  ([a-z-]+):\n(.*?)(?=^  [a-z-]+:\n|\Z)", body)
+    if "".join(f"  {name}:\n{block}" for name, block in blocks) != body:
+        raise ValueError("unexpected managed job template structure")
+    if set(external) - {name for name, _ in blocks}:
+        raise ValueError("external job missing from managed template")
+    kept = [(name, block) for name, block in blocks if name not in external]
+    names = [name for name, _ in kept if name != "evidence"]
+    rendered = []
+    for name, block in kept:
+        if name == "evidence":
+            block, count = re.subn(r"(?m)^    needs: \[[^\n]*\]$",
+                                  "    needs: [" + ", ".join(names) + "]", block)
+            if count != 1:
+                raise ValueError("unexpected managed evidence dependency list")
+        rendered.append(f"  {name}:\n{block}")
+    return prefix + "\njobs:\n" + "".join(rendered)
+
+
 def _job(name, spec, pin):
     lines = ["  " + name + ":"]
     if spec["events"] == ["push"]:
@@ -83,14 +147,32 @@ def render(repo, pin, *, binding=None, branch="main"):
         raise ValueError("unenrolled repository")
     if not re.fullmatch(r"\d+\.\d+\.\d+", policy["rust"]):
         raise ValueError("invalid toolchain")
-    if not re.fullmatch(r"[a-zA-Z0-9_/-]+@[0-9a-f]{40}", policy["gitlink"]):
-        raise ValueError("invalid gitlink")
-    if not re.fullmatch(r"[a-zA-Z0-9_./-]+", policy["reviewed_alias"]):
-        raise ValueError("invalid alias")
+    external = _external_jobs(policy)
+    if "conductor" in external:
+        if policy.get("gitlink") or policy.get("reviewed_alias"):
+            raise ValueError("ambiguous Conductor ownership")
+        contract = _relative_path(policy.get("external_conductor_contract"))
+        git_check = "test -s project/" + contract
+        health = []
+    else:
+        if not re.fullmatch(r"[a-zA-Z0-9_/-]+@[0-9a-f]{40}", policy["gitlink"]):
+            raise ValueError("invalid gitlink")
+        if not re.fullmatch(r"[a-zA-Z0-9_./-]+", policy["reviewed_alias"]):
+            raise ValueError("invalid alias")
+        git_check = ("git -C project ls-files --stage | awk '$1 == 160000 {print $4 \"@\" $2}' "
+                     "| diff -u <(echo '" + policy["gitlink"] + "') -")
+        health = ["reviewed-gitlink: '" + policy["gitlink"] + "'",
+                  "reviewed-gitlink-alias: '" + policy["reviewed_alias"] + "'"]
     immutable = policy.get("reviewed_immutable_markdown", False)
     if not isinstance(immutable, bool):
         raise ValueError("invalid immutable Markdown selection")
-    declaration = "\n          reviewed-immutable-markdown: '.github/health-immutable-markdown.json'"
+    if immutable:
+        health.append("reviewed-immutable-markdown: '.github/health-immutable-markdown.json'")
+    health = "        with:\n" + "\n".join("          " + item for item in health) if health else ""
+    display = policy.get("runtime_label", "Digital Equity")
+    if not isinstance(display, str) or not re.fullmatch(r"[A-Za-z0-9 -]{1,80}", display):
+        raise ValueError("invalid runtime label")
+    source_path = _relative_path(policy.get("opengrep_source_path", "tools"))
     names = [entry["name"] for entry in policy["workflows"]]
     if not names or not all(re.fullmatch(r"[A-Za-z0-9 -]+", name) for name in names):
         raise ValueError("invalid workflow names")
@@ -99,13 +181,13 @@ def render(repo, pin, *, binding=None, branch="main"):
         source = (ROOT / "managed-files/maintenance" / (Path(path).name + ".in")).read_text()
         for key, value in {"PIN": sha(pin), "REPO": repo, "RUST": policy["rust"],
                            "QUALIFIED": json.dumps(policy.get("startup_retry_qualified") is True),
-                           "ALIAS": policy["reviewed_alias"], "GITLINK": policy["gitlink"],
-                           "IMMUTABLE": declaration if immutable else "",
+                           "GITCHECK": git_check, "HEALTH": health, "DISPLAY": display,
+                           "SOURCE": source_path,
                            "TARGETS": json.dumps(names)}.items():
             source = source.replace("__" + key + "__", value)
         if re.search(r"__[A-Z]+__", source):
             raise ValueError("unknown template input")
-        result[path] = source.encode()
+        result[path] = (_omit_external_jobs(source, external) if path == WORKFLOW else source).encode()
     return result
 
 
@@ -156,19 +238,25 @@ def receipt(repo, pin, commit, needs, event, run_id, attempt, *, binding=None, b
         required.update({"codecov", "intake", "conflicts"})
     if event in ("schedule", "workflow_dispatch"):
         required = expected - {"codecov", "dependency-review"}
+    external = _external_jobs(PROFILE["consumers"][repo])
+    required.difference_update(external)
     jobs = {}
     for name, item in needs.items():
         if not isinstance(item, dict) or item.get("result") not in ("success", "failure", "cancelled", "skipped"):
             raise ValueError("ambiguous job result")
         jobs[name] = item["result"]
     skipped = {name for name, result in jobs.items() if result == "skipped"}
-    return {"event": event, "run_id": int(run_id), "attempt": int(attempt),
+    report = {"event": event, "run_id": int(run_id), "attempt": int(attempt),
             "unexpected_skips": sorted(skipped & required), "expected_skips": sorted(expected - required),
             "schema_version": 1, "repository": repo, "revision": sha(commit), "producer": pin,
             "jobs": jobs, "all_passed": skipped == expected - required and
             all(jobs[name] == "success" for name in required),
             "external_gates": PROFILE["external_gates"],
             "managed_sha256": {key: hashlib.sha256(value).hexdigest() for key, value in files.items()}}
+    if external:
+        report.update(all_passed_scope="managed_jobs_only", external_assurance=external,
+                      external_assurance_complete=False)
+    return report
 
 
 def write_fresh(dest, files):
