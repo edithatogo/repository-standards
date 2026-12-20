@@ -386,3 +386,28 @@ is not established by this record.
 Only this two-finding producer/consumer privacy increment is fulfilled.
 Broader estate rollout, full Align A16 completion, domain/native qualification
 and scientific/release/publication authority retain their own evidence gates.
+
+
+## 20 December 2026 — Closer-to-Whom retained-input checksum review
+
+One bounded producer increment starts from
+`d88303bf133e887c68a05602c462b5f8fd3f894e`, with no competing open producer PR
+observed. The [source review](../../../privacy/ctw-retained-verification-review.md)
+and [native qualification](../../../.github/workflows/ctw-privacy-qualification.yml)
+cover the single actual checksum identity in Closer-to-Whom PR #269. The failed
+consumer execution and its original commit remain preserved.
+
+Actual checksum-verified Gitleaks 8.30.1 reproduced the original commit, path,
+rule, line, matched-value digest and Git blob on the exact original range. The
+base registry blocked one finding; the candidate reviewed exactly one and left
+zero blocking findings. All 306 prior registry entries, the 232 KiB bound and
+production scanner/matcher code remain unchanged. Native controls retain
+coordinate mismatch, staged, separate-merge and unreviewed-neighbor rejection.
+
+The consumer's explicit checksum projection must reconstruct the full original
+verification JSON exactly; it does not erase the historical finding. Complete
+current policy, behavioral scanner/shared-action qualification, independent
+review and ordinary protected producer reception remain acceptance gates.
+After that reception, the consumer must adopt the exact immutable producer pin
+and pass its own scan and integration checks. Receiving evidence belongs to the
+producer and consumer PRs; no broader rollout or scientific closure is implied.
