@@ -1,0 +1,13 @@
+id: gha-step-security-banned
+language: yaml
+severity: error
+message: "Third-party step-security/harden-runner is retired; use least-privilege permissions, persist-credentials: false, SHA pinning, and zizmor."
+rule:
+  kind: block_mapping_pair
+  all:
+    - has:
+        kind: flow_node
+        regex: '^uses$'
+    - has:
+        kind: flow_node
+        regex: 'step-security/harden-runner'

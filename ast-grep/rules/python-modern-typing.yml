@@ -1,0 +1,7 @@
+id: python-legacy-typing-list
+language: python
+severity: hint
+message: Prefer built-in generic list[T] (Python 3.14+/3.15+) over typing.List[T].
+rule:
+  pattern: List[$T]
+fix: list[$T]

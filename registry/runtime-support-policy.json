@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "policy": "N-1 / N-2 supported runtime and toolchain window",
+  "owner": "edithatogo",
+  "review_after": "2027-06-20",
+  "runtimes": {
+    "python": {
+      "supported": ["3.14", "3.15"],
+      "minimum_requires_python": ">=3.14",
+      "drop": ["<=3.13"],
+      "ci_matrix_default": ["3.14", "3.15"]
+    },
+    "node": {
+      "supported": ["22", "24"],
+      "minimum_engines_node": ">=22",
+      "drop": ["<=20"],
+      "note": "Active and Maintenance LTS lines only."
+    },
+    "go": {
+      "supported": ["1.24", "1.25"],
+      "minimum_go_mod": "1.24",
+      "drop": ["<=1.23"]
+    },
+    "rust": {
+      "policy": "MSRV within 2 minor releases of current stable",
+      "tooling": ["clippy", "cargo-deny"]
+    },
+    "jvm_android": {
+      "supported_jdk_lts": ["17", "21"],
+      "codemod_engine": "openrewrite (Apache-2.0, org.openrewrite.rewrite:7.39.0)"
+    },
+    "github_actions": {
+      "policy": "latest major release pinned to immutable 40-char lowercase commit SHA",
+      "pinning_tool": "pinact"
+    }
+  },
+  "codemod_engines": {
+    "openrewrite_apache2": {
+      "harness": "tooling/openrewrite/",
+      "languages_and_formats": [
+        "java",
+        "kotlin",
+        "yaml",
+        "github_actions",
+        "docker",
+        "json",
+        "xml",
+        "properties",
+        "hcl_terraform"
+      ],
+      "requires_moderne_cli": false
+    },
+    "non_jvm_oss_alternatives": {
+      "python": ["ruff --fix", "ast-grep"],
+      "javascript_typescript": ["biome --write", "ast-grep"],
+      "rust": ["clippy --fix", "ast-grep"],
+      "go": ["go fix", "golangci-lint", "ast-grep"]
+    }
+  }
+}
