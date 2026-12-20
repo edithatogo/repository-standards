@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import build_dependency_graph as bdg  # noqa: E402
+import build_dependency_graph as bdg
 
 
 class DependencyGraphTests(unittest.TestCase):

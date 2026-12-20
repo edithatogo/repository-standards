@@ -11,14 +11,14 @@ so no private repository inventory snapshot is committed to this public repo.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from datetime import date
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
 import time
+from collections import Counter
+from datetime import date
+from pathlib import Path
 from typing import Any
 
 OWNER = "edithatogo"
