@@ -156,7 +156,8 @@ def relevant(path, defaults):
                          "pull_request_template/", "docs/pull_request_template/")):
         return True
     return not defaults and (field.startswith(".github/workflows/") or field in {
-        managed_path("received_declaration"), ".github/community-bootstrap.json", "renovate.json",
+        managed_path("received_declaration"), ".github/repository-maintenance.json",
+        ".github/community-bootstrap.json", "renovate.json",
         "renovate.json5", ".github/renovate.json", ".github/renovate.json5", ".renovaterc",
         ".renovaterc.json", ".renovaterc.json5", ".github/dependabot.yml", ".github/dependabot.yaml",
     })

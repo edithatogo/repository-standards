@@ -3,6 +3,11 @@ name: Managed remediation plan
 on:
   workflow_dispatch:
     inputs:
+      component:
+        description: Existing cumulative profile or shared read-only PR observer
+        type: choice
+        options: [cumulative, pr-observer]
+        default: cumulative
       mode:
         description: Read-only modular preview or legacy additive audit
         type: choice
@@ -52,6 +57,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
+          COMPONENT: ${{ inputs.component }}
           TARGET: ${{ inputs.target }}
           RUN_ID: ${{ inputs.run_id }}
         run: |
@@ -59,7 +65,7 @@ jobs:
           mkdir -m 700 "$RUNNER_TEMP/preview"
           args=()
           if [[ "$MODE" == render ]]; then args+=(--output "$RUNNER_TEMP/preview/generated"); fi
-          python -B scripts/maintenance_adoption.py "$MODE" --target="$TARGET" --run-id="$RUN_ID" "${args[@]}" > "$RUNNER_TEMP/preview/report.json" 2>> "$GITHUB_STEP_SUMMARY"
+          python -B scripts/maintenance_adoption.py "$MODE" --component="$COMPONENT" --target="$TARGET" --run-id="$RUN_ID" "${args[@]}" > "$RUNNER_TEMP/preview/report.json" 2>> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

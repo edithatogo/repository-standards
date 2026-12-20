@@ -326,3 +326,94 @@ verification for the `repository-standards` remediation package only. Whole-esta
 consumer rollout and separately installed host/desktop plugin updates remain
 explicitly out of scope, and the executing Renovate service's first live APM
 source-pin update PR remains a separate operational observation.
+
+## First live native APM source update: 20 December 2026
+
+The existing [Dependency Dashboard #115](https://github.com/edithatogo/repository-standards/issues/115)
+was used to request only the queued native Authentext source-pin update.
+Hosted Renovate **45.41.4** created [PR #625](https://github.com/edithatogo/repository-standards/pull/625)
+at original bot head `af10d87a94f0bdf77149b7c9d160da9ddfc56a4e` on 20 December
+2026. This is the first observed source-update proposal from the executing
+service and closes the previously unobserved operating event recorded above.
+
+The bot advanced Authentext from `1bbd67a17b6127558cfebc9bfba5965f990b17f5`
+to `5aab50aa0bf5f6cb7f974e424474ab817b5c6503`. Its two-file change updates
+`apm.yml` and the complete CLI-generated `apm.lock.yaml`; the generator now
+records the configured **APM 0.42.0**. Both tracking comments and Ponytail's
+immutable source pin remain intact. The actual upstream range contains three
+commits changing four workflow files and `renovate.json`; the skill instructions,
+references, verifier and licences are unchanged.
+
+Qualification of the original bot head:
+
+- Independent review reconciled all 621 file hashes and 623 deployment records,
+  including two package-directory records. The five changed hashes match the
+  actual selected upstream bytes; the other 616 hashes are unchanged.
+- The hash-locked APM 0.42.0 installation on Python 3.15.1 passed a clean frozen
+  deployment and a second frozen installation with `APM_NO_SCRIPTS=1`.
+- Native `apm audit --ci` passed all 15 local checks with no deployment drift.
+  Organization-policy enforcement remains unassessed because no policy was found.
+- All five live pilot tests passed on Node.js 24.24.0, including the installed
+  verifier's identity acceptance and rejection of numeric drift from 17 to 18.
+- SHA-256 comparisons confirmed no changes to the manifest, deployment lock or
+  either CLI requirements file. The deployment lock hash is
+  `15c6a36bdd7511a5a5f064af10bbde42dcf1c2cedb7827fcb346b7c7898659b1`.
+- The [original hosted skill-update job](https://github.com/edithatogo/repository-standards/actions/runs/50593783260/job/156113212200)
+  passed. The [hosted full policy gate](https://github.com/edithatogo/repository-standards/actions/runs/50593783364/job/156113212748)
+  passed all 299 modules: 3,725 tests, zero failures/errors and 90 capability
+  skips, on the original PR merge ref `a82be52148cbb2077181844a0c6f3999bfb9a859`.
+  All 12 applicable original-candidate checks passed; three other jobs were skipped.
+
+The documented local full suite also ran all 3,725 tests on Python 3.15.1 and
+retained its complete failure log. That attempt had six failures, one error and
+90 skips. Three affected socket tests encountered this executor's refusal to
+create Unix sockets. Four other fixture cases could not locate the portable
+interpreter's standard library through a temporary symlink to the copied virtual
+environment executable; all four passed when rerun with the same canonical
+Python 3.15.1 base executable. The local full-suite attempt remains a failed run;
+the successful hosted full run above is recorded separately. No test, runtime
+guard or production control was changed for these environment differences.
+
+At this original-bot qualification checkpoint, final candidate checks, protected
+merge, receiving-main verification and branch cleanup remained pending. PR #625
+is the receiving record for those subsequent results.
+
+### Inherited grouping regression during reception
+
+Concurrent [shared-preset PR #20](https://github.com/edithatogo/renovate-config/pull/20)
+introduced the `all non-major dependencies` group at
+`439541143365a139b1b6359abdb853bae8a8aec3`, after the native proposal was
+created. The existing source rules preserved their automerge holds but did not
+reset the inherited `groupName` and `groupSlug`. Renovate therefore moved
+Authentext into the general group, autoclosed PR #625 and deleted its unmodified
+branch. This was a bot regrouping event, with no merge into `main`.
+
+The receiving repair clears both grouping fields in the shared skill source
+rules and in this repository's Conductor release/APM source rules. The shared
+non-major grouping, PR-volume limit and conflict-only rebase policy remain
+unchanged. The native regression combines inherited rules with the real local
+configuration, discovers the actual APM and Conductor dependencies, and checks
+that source proposals remain separate while ordinary dependencies stay grouped.
+It also verifies the effective `apm-cli` branch name, minimum group size of two
+and both automerge holds. Native behavior already preserves that CLI group, so
+its configuration is unchanged. Reception remains bound to the final protected
+candidate and the shared repair's receiving checks.
+
+With native RE2 available, Renovate 45.38.0 reproduces the unwanted source group
+from the original policy. The corrected consumer passes all seven native
+manager tests, strict configuration validation and the changed-path preflight.
+The shared repair has separate native policy coverage and its own hosted
+validator/receiving gate; those results are linked from the PR receipt.
+
+The shared repair was received through
+[PR #21](https://github.com/edithatogo/renovate-config/pull/21) on 20 December
+2026 at `691afa80efa26665f403f6a90a2f9ed772a4257c`. Its reviewed head passed
+the pinned Renovate 44.166.0 validator and privacy checks. The receiving main
+commit and deletion of its task branch were verified. Receiving-main jobs
+remain recorded in that PR; the central source update still requires its own
+final-head checks, protected merge and receiving-main verification in PR #625.
+
+The new APM 1.0.0 CLI release remains a separate paired tool/CLI update. The
+existing three-day PyPI release age, minimum group size of two, schedule, review
+and automerge holds remain in force. This source-update observation does not
+extend the completed track to whole-estate or independently installed host plugins.
