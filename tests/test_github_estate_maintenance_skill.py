@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import py_compile
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills" / "github-estate-maintenance"
@@ -14,7 +17,9 @@ SCRIPTS_DIR = SKILL_DIR / "scripts"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import audit_codeql_rulesets_graphql as codeql_audit  # noqa: E402
+import merge_clean_public_prs as clean_merger  # noqa: E402
 import prune_unneeded_runs as pruner  # noqa: E402
+import trigger_estate_workflows as trigger  # noqa: E402
 
 
 class GithubEstateMaintenanceSkillTests(unittest.TestCase):
@@ -119,6 +124,180 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
         )
         self.assertTrue(codeql_audit.is_stale_codeql_context("codeql", langs))
         self.assertTrue(codeql_audit.is_stale_codeql_context("Analyze (rust)", langs))
+
+    def test_pruner_skips_repo_when_open_pr_lookup_fails(self) -> None:
+        fail_proc = subprocess.CompletedProcess(
+            ["gh"], 1, stdout="", stderr="rate limit exceeded"
+        )
+        with (
+            mock.patch.object(pruner.subprocess, "run", return_value=fail_proc),
+            self.assertRaises(RuntimeError),
+        ):
+            pruner.open_pr_branches("edithatogo", "kairos")
+
+        with (
+            mock.patch.object(
+                pruner, "open_pr_branches", side_effect=RuntimeError("boom")
+            ),
+            mock.patch.object(pruner, "gh_get_runs") as mock_runs,
+            mock.patch.object(pruner, "cancel_run") as mock_cancel,
+            tempfile.TemporaryDirectory() as tmp,
+        ):
+            out = Path(tmp) / "receipt.json"
+            rc = pruner.main(
+                ["--owner", "edithatogo", "--repos", "kairos", "--apply", "--out", str(out)]
+            )
+            self.assertEqual(rc, 0)
+            mock_runs.assert_not_called()
+            mock_cancel.assert_not_called()
+            receipt = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(receipt["errors"], 1)
+            self.assertEqual(receipt["total"], 0)
+
+    def test_trigger_forwards_apply_input_for_automerge(self) -> None:
+        recorded: list[list[str]] = []
+
+        def fake_run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+            recorded.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with (
+            mock.patch.object(trigger, "has_active_run", return_value=False),
+            mock.patch.object(trigger.subprocess, "run", side_effect=fake_run),
+        ):
+            rc = trigger.main(["--workflow", "estate-pr-automerge.yml", "--apply"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(len(recorded), 1)
+        self.assertIn("-f", recorded[0])
+        self.assertIn("apply=true", recorded[0])
+
+    def test_codeql_audit_paginates_repositories(self) -> None:
+        page1 = {
+            "data": {
+                "user": {
+                    "repositories": {
+                        "pageInfo": {"hasNextPage": True, "endCursor": "cursor1"},
+                        "nodes": [{"name": "repo-a", "isArchived": False}],
+                    }
+                }
+            }
+        }
+        page2 = {
+            "data": {
+                "user": {
+                    "repositories": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [{"name": "repo-b", "isArchived": False}],
+                    }
+                }
+            }
+        }
+        responses = [
+            subprocess.CompletedProcess(["gh"], 0, stdout=json.dumps(page1), stderr=""),
+            subprocess.CompletedProcess(["gh"], 0, stdout=json.dumps(page2), stderr=""),
+        ]
+        with mock.patch.object(codeql_audit.subprocess, "run", side_effect=responses) as m:
+            repos = codeql_audit.fetch_repos_graphql("edithatogo")
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual([r["name"] for r in repos], ["repo-a", "repo-b"])
+
+    def test_merge_eligibility_guard_policies(self) -> None:
+        base_oid = "a" * 40
+        head_oid = "b" * 40
+        repo = {"defaultBranchRef": {"name": "main"}}
+
+        def make_pr(**overrides: object) -> dict[str, object]:
+            pr: dict[str, object] = {
+                "state": "OPEN",
+                "isDraft": False,
+                "isCrossRepository": False,
+                "baseRefName": "main",
+                "baseRefOid": base_oid,
+                "baseRef": {"name": "main", "prefix": "refs/heads/", "target": {"oid": base_oid}},
+                "headRefName": "feat/x",
+                "headRefOid": head_oid,
+                "headRef": {"name": "feat/x", "prefix": "refs/heads/", "target": {"oid": head_oid}},
+                "author": {"login": "edithatogo"},
+                "labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "automerge"}]},
+                "reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": []},
+            }
+            pr.update(overrides)
+            return pr
+
+        self.assertEqual(clean_merger.evaluate_eligibility(repo, make_pr(), "edithatogo"), (True, []))
+        ok, reasons = clean_merger.evaluate_eligibility(
+            repo,
+            make_pr(labels={"pageInfo": {"hasNextPage": False}, "nodes": []}),
+            "edithatogo",
+        )
+        self.assertFalse(ok)
+        self.assertIn("missing_automerge_label", reasons)
+
+        # Trusted bot does not require automerge label
+        self.assertEqual(
+            clean_merger.evaluate_eligibility(
+                repo,
+                make_pr(
+                    author={"login": "renovate[bot]"},
+                    labels={"pageInfo": {"hasNextPage": False}, "nodes": []},
+                ),
+                "edithatogo",
+            ),
+            (True, []),
+        )
+        # External author is rejected
+        ok, reasons = clean_merger.evaluate_eligibility(
+            repo, make_pr(author={"login": "stranger"}), "edithatogo"
+        )
+        self.assertFalse(ok)
+        self.assertIn("author_not_owner_or_trusted_bot", reasons)
+        # Unresolved review thread is rejected
+        ok, reasons = clean_merger.evaluate_eligibility(
+            repo,
+            make_pr(
+                reviewThreads={"pageInfo": {"hasNextPage": False}, "nodes": [{"isResolved": False}]}
+            ),
+            "edithatogo",
+        )
+        self.assertFalse(ok)
+        self.assertIn("unresolved_review_threads", reasons)
+        # Non-default base branch is rejected
+        ok, reasons = clean_merger.evaluate_eligibility(
+            repo,
+            make_pr(
+                baseRefName="release",
+                baseRef={"name": "release", "prefix": "refs/heads/", "target": {"oid": base_oid}},
+            ),
+            "edithatogo",
+        )
+        self.assertFalse(ok)
+        self.assertIn("base_branch_mismatch", reasons)
+
+    def test_install_skill_ignores_pycache(self) -> None:
+        pycache = SCRIPTS_DIR / "__pycache__"
+        pycache.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            agents = Path(tmp) / "agents"
+            hermes = Path(tmp) / "hermes"
+            res = subprocess.run(
+                [
+                    "bash",
+                    str(SCRIPTS_DIR / "install_skill.sh"),
+                    "--agents-dir",
+                    str(agents),
+                    "--hermes-dir",
+                    str(hermes),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            self.assertTrue((agents / "github-estate-maintenance" / "SKILL.md").is_file())
+            self.assertTrue((hermes / "github-estate-maintenance").is_symlink())
+            self.assertFalse(
+                (agents / "github-estate-maintenance" / "scripts" / "__pycache__").exists()
+            )
 
 
 if __name__ == "__main__":

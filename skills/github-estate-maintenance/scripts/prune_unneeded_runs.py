@@ -78,28 +78,56 @@ def classify_run(
 
 
 def open_pr_branches(owner: str, repo: str) -> set[str]:
-    q = f"""
-    {{
-      repository(owner: "{owner}", name: "{repo}") {{
-        pullRequests(states: OPEN, first: 100) {{
-          nodes {{ headRefName }}
-        }}
-      }}
-    }}
+    """Return all open PR head branch names, raising RuntimeError if lookup fails."""
+    branches: set[str] = set()
+    cursor: str | None = None
+    query = """
+    query($owner: String!, $repo: String!, $cursor: String) {
+      repository(owner: $owner, name: $repo) {
+        pullRequests(states: OPEN, first: 100, after: $cursor) {
+          pageInfo { hasNextPage endCursor }
+          nodes { headRefName }
+        }
+      }
+    }
     """
-    res = subprocess.run(
-        ["gh", "api", "graphql", "-f", f"query={q}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if res.returncode != 0:
-        return set()
-    data = json.loads(res.stdout).get("data") or {}
-    nodes = (
-        ((data.get("repository") or {}).get("pullRequests") or {}).get("nodes")
-    ) or []
-    return {n["headRefName"] for n in nodes if n and n.get("headRefName")}
+    while True:
+        payload = {
+            "query": query,
+            "variables": {"owner": owner, "repo": repo, "cursor": cursor},
+        }
+        res = subprocess.run(
+            ["gh", "api", "graphql", "--input", "-"],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(
+                f"open PR lookup failed for {owner}/{repo}: {(res.stderr or res.stdout).strip()[:200]}"
+            )
+        parsed = json.loads(res.stdout)
+        if parsed.get("errors"):
+            raise RuntimeError(
+                f"open PR GraphQL errors for {owner}/{repo}: {parsed['errors']}"
+            )
+        repo_data = (parsed.get("data") or {}).get("repository")
+        if not repo_data or type(repo_data) is not dict:
+            raise RuntimeError(f"repository unavailable for {owner}/{repo}")
+        pr_conn = repo_data.get("pullRequests")
+        if not pr_conn or type(pr_conn) is not dict:
+            raise RuntimeError(f"pullRequests unavailable for {owner}/{repo}")
+        for n in pr_conn.get("nodes") or []:
+            if n and n.get("headRefName"):
+                branches.add(n["headRefName"])
+        page_info = pr_conn.get("pageInfo") or {}
+        if not page_info.get("hasNextPage"):
+            break
+        cursor = page_info.get("endCursor")
+        if not cursor:
+            raise RuntimeError(f"incomplete open PR pagination for {owner}/{repo}")
+    return branches
 
 
 def gh_get_runs(owner: str, repo: str, status: str) -> list[dict[str, Any]]:
@@ -152,16 +180,20 @@ def main(argv: list[str] | None = None) -> int:
     errors = 0
 
     for repo in args.repos:
-        open_branches = open_pr_branches(args.owner, repo)
+        try:
+            open_branches = open_pr_branches(args.owner, repo)
+        except RuntimeError as exc:
+            errors += 1
+            print(f"SKIP {args.owner}/{repo}: {exc}", file=sys.stderr)
+            continue
         for status in ("in_progress", "queued"):
             for run in gh_get_runs(args.owner, repo, status):
                 reason = classify_run(repo, status, run, open_branches)
                 if not reason:
                     continue
-                if args.apply:
-                    if not cancel_run(args.owner, repo, run["id"]):
-                        errors += 1
-                        continue
+                if args.apply and not cancel_run(args.owner, repo, run["id"]):
+                    errors += 1
+                    continue
                 reason_counts[reason] += 1
                 repo_counts[repo] += 1
                 actions.append(

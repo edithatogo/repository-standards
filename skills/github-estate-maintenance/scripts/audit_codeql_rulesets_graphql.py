@@ -24,68 +24,87 @@ def is_stale_codeql_context(ctx: str, default_langs: set[str]) -> bool:
 
 
 def fetch_repos_graphql(owner: str) -> list[dict[str, Any]]:
-    query = f"""
-    {{
-      user(login: "{owner}") {{
-        repositories(first: 100, privacy: PUBLIC, isFork: false, ownerAffiliations: OWNER) {{
-          nodes {{
+    query = """
+    query($owner: String!, $cursor: String) {
+      user(login: $owner) {
+        repositories(first: 50, after: $cursor, privacy: PUBLIC, isFork: false, ownerAffiliations: OWNER) {
+          pageInfo { hasNextPage endCursor }
+          nodes {
             id
             name
             isArchived
-            defaultBranchRef {{
+            defaultBranchRef {
               name
-              target {{
-                ... on Commit {{
-                  statusCheckRollup {{
-                    contexts(first: 50) {{
-                      nodes {{
-                        ... on CheckRun {{ name }}
-                        ... on StatusContext {{ context }}
-                      }}
-                    }}
-                  }}
-                }}
-              }}
-            }}
-            rulesets(first: 20) {{
-              nodes {{
+              target {
+                ... on Commit {
+                  statusCheckRollup {
+                    contexts(first: 50) {
+                      nodes {
+                        ... on CheckRun { name }
+                        ... on StatusContext { context }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            rulesets(first: 20) {
+              nodes {
                 id
                 databaseId
                 name
                 enforcement
-                rules(first: 30) {{
-                  nodes {{
+                rules(first: 30) {
+                  nodes {
                     type
-                    parameters {{
-                      ... on RequiredStatusChecksParameters {{
-                        requiredStatusChecks {{ context integrationId }}
-                      }}
-                    }}
-                  }}
-                }}
-              }}
-            }}
-            branchProtectionRules(first: 10) {{
-              nodes {{
+                    parameters {
+                      ... on RequiredStatusChecksParameters {
+                        requiredStatusChecks { context integrationId }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            branchProtectionRules(first: 10) {
+              nodes {
                 id
                 pattern
                 requiredStatusCheckContexts
-              }}
-            }}
-          }}
-        }}
-      }}
-    }}
+              }
+            }
+          }
+        }
+      }
+    }
     """
-    res = subprocess.run(
-        ["gh", "api", "graphql", "-f", f"query={query}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if res.returncode != 0:
-        raise RuntimeError(f"GraphQL query failed: {res.stderr.strip()}")
-    return json.loads(res.stdout)["data"]["user"]["repositories"]["nodes"]
+    repos: list[dict[str, Any]] = []
+    cursor: str | None = None
+    while True:
+        payload = {"query": query, "variables": {"owner": owner, "cursor": cursor}}
+        res = subprocess.run(
+            ["gh", "api", "graphql", "--input", "-"],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f"GraphQL query failed: {res.stderr.strip()}")
+        parsed = json.loads(res.stdout)
+        if parsed.get("errors"):
+            raise RuntimeError(f"GraphQL errors: {parsed['errors']}")
+        conn = ((parsed.get("data") or {}).get("user") or {}).get("repositories")
+        if not conn or type(conn) is not dict:
+            raise RuntimeError("Missing repositories connection in GraphQL response")
+        repos.extend(conn.get("nodes") or [])
+        page_info = conn.get("pageInfo") or {}
+        if not page_info.get("hasNextPage"):
+            break
+        cursor = page_info.get("endCursor")
+        if not cursor:
+            raise RuntimeError("Incomplete repository pagination (missing endCursor)")
+    return repos
 
 
 def main(argv: list[str] | None = None) -> int:

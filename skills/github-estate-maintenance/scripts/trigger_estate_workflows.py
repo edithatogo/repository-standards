@@ -70,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if args.workflow == "estate-merge-conflicts.yml":
         cmd.extend(["-f", f"mode={args.mode}"])
+    elif args.workflow == "estate-pr-automerge.yml" and args.apply:
+        cmd.extend(["-f", "apply=true"])
 
     if not args.apply:
         print("[DRY-RUN] WOULD RUN:", " ".join(cmd))

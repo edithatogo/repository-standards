@@ -44,7 +44,11 @@ repos: GitHub's free-tier cap is **20 concurrent jobs account-wide**.
 
 All scripts require only Python 3.10+ (stdlib only) and an authenticated `gh` CLI.
 
-### 1. Drain `CLEAN` public PRs via GraphQL
+### 1. Drain eligible `CLEAN` public PRs via GraphQL
+Enforces the same fail-closed eligibility guard as `estate_pr_automerge.py`
+(owner PRs require the `automerge` label by default, trusted bots do not,
+external authors and PRs with unresolved review threads or stale branch tips
+are skipped, and mutations bind `expectedHeadOid`).
 ```bash
 python3 scripts/merge_clean_public_prs.py --owner edithatogo
 python3 scripts/merge_clean_public_prs.py --owner edithatogo --apply --enable-automerge --out /tmp/clean-merges.json
