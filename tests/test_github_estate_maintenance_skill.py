@@ -300,5 +300,108 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
             )
 
 
+
+    def test_fetch_public_repos_paginates_repo_prs(self) -> None:
+        pr1 = {"number": 1}
+        pr2 = {"number": 2}
+        page1 = {
+            "data": {
+                "user": {
+                    "repositories": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [
+                            {
+                                "name": "big-repo",
+                                "isArchived": False,
+                                "pullRequests": {
+                                    "totalCount": 2,
+                                    "pageInfo": {"hasNextPage": True, "endCursor": "pr_c1"},
+                                    "nodes": [pr1],
+                                },
+                            }
+                        ],
+                    }
+                }
+            }
+        }
+        pr_page2 = {
+            "data": {
+                "repository": {
+                    "pullRequests": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [pr2],
+                    }
+                }
+            }
+        }
+        with mock.patch.object(clean_merger, "gql", side_effect=[page1, pr_page2]) as m:
+            repos = clean_merger.fetch_public_repos("edithatogo", 15)
+        self.assertEqual(m.call_count, 2)
+        self.assertEqual([p["number"] for p in repos[0]["pullRequests"]["nodes"]], [1, 2])
+        self.assertFalse(repos[0]["pullRequests"]["pageInfo"]["hasNextPage"])
+
+    def test_apply_skips_merge_when_refresh_withdraws_eligibility(self) -> None:
+        base_oid = "a" * 40
+        head_oid = "b" * 40
+        pr_ok = {
+            "id": "PR_1",
+            "number": 1,
+            "state": "OPEN",
+            "title": "t",
+            "isDraft": False,
+            "isCrossRepository": False,
+            "baseRefName": "main",
+            "baseRefOid": base_oid,
+            "baseRef": {"name": "main", "prefix": "refs/heads/", "target": {"oid": base_oid}},
+            "headRefName": "feat/x",
+            "headRefOid": head_oid,
+            "headRef": {"name": "feat/x", "prefix": "refs/heads/", "target": {"oid": head_oid}},
+            "mergeable": "MERGEABLE",
+            "mergeStateStatus": "CLEAN",
+            "author": {"login": "edithatogo"},
+            "labels": {"pageInfo": {"hasNextPage": False}, "nodes": [{"name": "automerge"}]},
+            "reviewThreads": {"pageInfo": {"hasNextPage": False}, "nodes": []},
+            "autoMergeRequest": None,
+        }
+        pr_withdrawn = {**pr_ok, "labels": {"pageInfo": {"hasNextPage": False}, "nodes": []}}
+        repo = {
+            "name": "r",
+            "isArchived": False,
+            "autoMergeAllowed": True,
+            "squashMergeAllowed": True,
+            "defaultBranchRef": {"name": "main"},
+            "pullRequests": {"totalCount": 1, "pageInfo": {"hasNextPage": False}, "nodes": [pr_ok]},
+        }
+        with (
+            mock.patch.object(clean_merger, "fetch_public_repos", return_value=[repo]),
+            mock.patch.object(clean_merger, "refresh_pr", return_value=(repo, pr_withdrawn)),
+            mock.patch.object(clean_merger, "gql") as mock_gql,
+        ):
+            rc = clean_merger.main(["--owner", "edithatogo", "--apply"])
+        self.assertEqual(rc, 0)
+        mock_gql.assert_not_called()
+
+    def test_install_skill_resolves_relative_agents_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            res = subprocess.run(
+                [
+                    "bash",
+                    str(SCRIPTS_DIR / "install_skill.sh"),
+                    "--agents-dir",
+                    "agents",
+                    "--hermes-dir",
+                    "hermes",
+                ],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stderr)
+            link = Path(tmp) / "hermes" / "github-estate-maintenance"
+            self.assertTrue(link.is_symlink())
+            self.assertTrue((link / "SKILL.md").is_file())
+
+
 if __name__ == "__main__":
     unittest.main()

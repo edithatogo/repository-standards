@@ -151,6 +151,7 @@ def fetch_public_repos(owner: str, page_size: int) -> list[dict[str, Any]]:
             defaultBranchRef { name }
             pullRequests(states: OPEN, first: 50) {
               totalCount
+              pageInfo { hasNextPage endCursor }
               nodes {
                 id
                 number
@@ -190,11 +191,95 @@ def fetch_public_repos(owner: str, page_size: int) -> list[dict[str, Any]]:
         if "errors" in resp and not resp.get("data"):
             raise RuntimeError(f"GraphQL query failed: {resp['errors']}")
         page = resp["data"]["user"]["repositories"]
+        for rnode in page["nodes"]:
+            pr_conn = rnode.get("pullRequests") or {}
+            pr_pi = pr_conn.get("pageInfo") or {}
+            if pr_pi.get("hasNextPage") and pr_pi.get("endCursor"):
+                extra = fetch_remaining_repo_prs(owner, rnode["name"], pr_pi["endCursor"])
+                pr_conn.setdefault("nodes", []).extend(extra)
+                pr_pi["hasNextPage"] = False
         repos.extend(page["nodes"])
         if not page["pageInfo"]["hasNextPage"]:
             break
         cursor = page["pageInfo"]["endCursor"]
     return repos
+
+
+
+PR_NODE_FIELDS = """
+  id
+  number
+  state
+  title
+  isDraft
+  isCrossRepository
+  baseRefName
+  baseRefOid
+  baseRef { name prefix target { oid } }
+  headRefName
+  headRefOid
+  headRef { name prefix target { oid } }
+  mergeable
+  mergeStateStatus
+  author { login }
+  labels(first: 50) {
+    pageInfo { hasNextPage }
+    nodes { name }
+  }
+  reviewThreads(first: 100) {
+    pageInfo { hasNextPage }
+    nodes { isResolved }
+  }
+  autoMergeRequest { enabledAt }
+"""
+
+
+def fetch_remaining_repo_prs(owner: str, repo_name: str, cursor: str) -> list[dict[str, Any]]:
+    """Fetch remaining open PR pages for a repository with >50 open PRs."""
+    query = f"""
+    query($owner: String!, $name: String!, $cursor: String!) {{
+      repository(owner: $owner, name: $name) {{
+        pullRequests(states: OPEN, first: 50, after: $cursor) {{
+          pageInfo {{ hasNextPage endCursor }}
+          nodes {{ {PR_NODE_FIELDS} }}
+        }}
+      }}
+    }}
+    """
+    nodes: list[dict[str, Any]] = []
+    cur: str | None = cursor
+    while cur:
+        resp = gql(query, {"owner": owner, "name": repo_name, "cursor": cur})
+        if "errors" in resp and not resp.get("data"):
+            raise RuntimeError(f"GraphQL PR pagination failed for {repo_name}: {resp['errors']}")
+        conn = (resp.get("data") or {}).get("repository", {}).get("pullRequests") or {}
+        nodes.extend(conn.get("nodes") or [])
+        pi = conn.get("pageInfo") or {}
+        cur = pi.get("endCursor") if pi.get("hasNextPage") else None
+    return nodes
+
+
+def refresh_pr(owner: str, repo_name: str, number: int) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """Re-fetch repo default branch/auto-merge and PR fields immediately before mutation."""
+    query = f"""
+    query($owner: String!, $name: String!, $number: Int!) {{
+      repository(owner: $owner, name: $name) {{
+        autoMergeAllowed
+        squashMergeAllowed
+        mergeCommitAllowed
+        rebaseMergeAllowed
+        defaultBranchRef {{ name }}
+        pullRequest(number: $number) {{ {PR_NODE_FIELDS} }}
+      }}
+    }}
+    """
+    resp = gql(query, {"owner": owner, "name": repo_name, "number": number})
+    if "errors" in resp and not resp.get("data"):
+        return None, None
+    repo = (resp.get("data") or {}).get("repository")
+    if not isinstance(repo, dict):
+        return None, None
+    return repo, repo.get("pullRequest")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -234,7 +319,6 @@ def main(argv: list[str] | None = None) -> int:
             if not eligible:
                 ineligible_skipped += 1
                 continue
-            head_oid = p["headRefOid"]
             if p["mergeStateStatus"] == "CLEAN":
                 entry = {
                     "repo": rname,
@@ -248,11 +332,19 @@ def main(argv: list[str] | None = None) -> int:
                         f"[DRY-RUN] WOULD MERGE {rname}#{p['number']} ({method}): {entry['title']}"
                     )
                     continue
+                fresh_repo, fresh_pr = refresh_pr(args.owner, rname, p["number"])
+                if not fresh_repo or not fresh_pr:
+                    ineligible_skipped += 1
+                    continue
+                ok_now, _ = evaluate_eligibility(fresh_repo, fresh_pr, args.owner, args.label)
+                if not ok_now or fresh_pr.get("mergeStateStatus") != "CLEAN":
+                    ineligible_skipped += 1
+                    continue
                 res = gql(
                     "mutation($id: ID!, $m: PullRequestMergeMethod!, $oid: GitObjectID!) { "
                     "mergePullRequest(input: {pullRequestId: $id, mergeMethod: $m, expectedHeadOid: $oid}) { "
                     "pullRequest { number state mergeCommit { oid } } } }",
-                    {"id": p["id"], "m": method, "oid": head_oid},
+                    {"id": fresh_pr["id"], "m": select_merge_method(fresh_repo), "oid": fresh_pr["headRefOid"]},
                 )
                 if "errors" in res:
                     merge_errors.append(
@@ -271,11 +363,24 @@ def main(argv: list[str] | None = None) -> int:
                 and p["mergeable"] == "MERGEABLE"
                 and not p.get("autoMergeRequest")
             ):
+                fresh_repo, fresh_pr = refresh_pr(args.owner, rname, p["number"])
+                if not fresh_repo or not fresh_pr:
+                    auto_skipped += 1
+                    continue
+                ok_now, _ = evaluate_eligibility(fresh_repo, fresh_pr, args.owner, args.label)
+                if (
+                    not ok_now
+                    or fresh_repo.get("autoMergeAllowed") is not True
+                    or fresh_pr.get("mergeable") != "MERGEABLE"
+                    or fresh_pr.get("autoMergeRequest")
+                ):
+                    auto_skipped += 1
+                    continue
                 res = gql(
                     "mutation($id: ID!, $m: PullRequestMergeMethod!, $oid: GitObjectID!) { "
                     "enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $m, expectedHeadOid: $oid}) { "
                     "pullRequest { number autoMergeRequest { enabledAt } } } }",
-                    {"id": p["id"], "m": method, "oid": head_oid},
+                    {"id": fresh_pr["id"], "m": select_merge_method(fresh_repo), "oid": fresh_pr["headRefOid"]},
                 )
                 if "errors" in res:
                     auto_skipped += 1

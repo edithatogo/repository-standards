@@ -34,8 +34,9 @@ echo "Installed skill to $AGENTS_SKILLS_DIR/$SKILL_NAME"
 
 if [ "$EXPLICIT_HERMES" -eq 1 ] || [ -d "$HERMES_SKILLS_DIR" ]; then
   mkdir -p "$HERMES_SKILLS_DIR"
-  ln -sfn "$AGENTS_SKILLS_DIR/$SKILL_NAME" "$HERMES_SKILLS_DIR/$SKILL_NAME"
-  echo "Linked Hermes skill at $HERMES_SKILLS_DIR/$SKILL_NAME -> $AGENTS_SKILLS_DIR/$SKILL_NAME"
+  ABS_AGENTS_DIR="$(cd "$AGENTS_SKILLS_DIR" && pwd)"
+  ln -sfn "$ABS_AGENTS_DIR/$SKILL_NAME" "$HERMES_SKILLS_DIR/$SKILL_NAME"
+  echo "Linked Hermes skill at $HERMES_SKILLS_DIR/$SKILL_NAME -> $ABS_AGENTS_DIR/$SKILL_NAME"
 fi
 
 python3 --version
