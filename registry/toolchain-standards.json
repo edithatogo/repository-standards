@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "owner": "edithatogo",
+  "standards": {
+    "universal": {
+      "dependency_updater": {
+        "canonical": "renovate",
+        "config": "github>edithatogo/renovate-config",
+        "rationale": "Single grouped updater with OSV vulnerability alerts and conflict-only rebasing; removes duplicate .github/dependabot.yml PRs while keeping GitHub Security alerts and Dependency Graph active."
+      },
+      "merge_conflict_observer": {
+        "canonical": "merge-conflict-reconcile",
+        "source": "edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml",
+        "rationale": "Deterministic read-only Git merge-tree + bounded JSON key reconciliation pinned to an immutable 40-char standards revision."
+      },
+      "workflow_security": {
+        "canonical": "zizmor",
+        "rationale": "Static security analysis for GitHub Actions triggers, permissions, and pinning."
+      },
+      "workflow_lint": {
+        "canonical": "actionlint",
+        "rationale": "Syntax and expression validation for GitHub Actions workflows."
+      },
+      "secret_scanning": {
+        "canonical": "gitleaks",
+        "rationale": "Local and CI secret scanning paired with GitHub Secret Protection and push protection."
+      },
+      "sbom": {
+        "canonical": "syft",
+        "rationale": "Deterministic SBOM generation."
+      },
+      "vulnerability_scan": {
+        "canonical": "grype + osv-scanner",
+        "rationale": "Open-source vulnerability scanning over Syft SBOMs (Grype) and lockfiles/manifests (Apache-2.0 OSV-Scanner)."
+      },
+      "sast": {
+        "canonical": "opengrep",
+        "rationale": "Vendor-neutral SAST paired with GitHub CodeQL default setup."
+      },
+      "runner_hardening": {
+        "canonical": "native-github-least-privilege",
+        "rationale": "Least-privilege GITHUB_TOKEN permissions, persist-credentials: false, immutable 40-char SHA pinning, and zizmor/actionlint enforcement instead of third-party StepSecurity Harden-Runner."
+      },
+      "posture": {
+        "canonical": "openssf-scorecard",
+        "rationale": "Continuous supply-chain posture scoring for public repositories."
+      },
+      "spelling": {
+        "canonical": "typos",
+        "rationale": "Fast deterministic typo checking."
+      },
+      "link_check": {
+        "canonical": "lychee",
+        "rationale": "Broken-link detection in documentation."
+      },
+      "shell_lint": {
+        "canonical": "shellcheck",
+        "rationale": "Static checks for shell scripts and workflow run blocks."
+      },
+      "shell_format": {
+        "canonical": "shfmt",
+        "rationale": "Deterministic shell script formatting."
+      },
+      "bot_loop_suppression": {
+        "canonical": "actor-and-branch-guards",
+        "rationale": "Prevent recursive CI/PR loops by skipping self-authored bot actors and checking concurrency groups on automated write workflows."
+      },
+      "phased_tool_ordering": {
+        "canonical": "format -> lint -> sast -> test",
+        "rationale": "Run fast deterministic formatters and linters before slower SAST and full test suites to shorten feedback loops."
+      },
+      "estate_bulk_pr": {
+        "canonical": "multi-gitter",
+        "rationale": "Local CLI for reproducible cross-repo rollout PRs."
+      },
+      "action_pinning": {
+        "canonical": "pinact",
+        "rationale": "Automated 40-char SHA pinning for GitHub Actions."
+      },
+      "estate_codemods": {
+        "canonical": "openrewrite",
+        "license": "Apache-2.0",
+        "recipe_catalog": "https://codegenomeproject.org/recipes",
+        "supported_ecosystems": [
+          "jvm_android",
+          "python",
+          "javascript_typescript",
+          "go",
+          "yaml",
+          "json",
+          "github_actions",
+          "docker"
+        ],
+        "rationale": "Lossless Semantic Tree (LST) migrations and static-analysis recipes via open-source OpenRewrite (Apache-2.0). Proprietary Moderne CLI (mod) is intentionally excluded from canonical requirements."
+      }
+    },
+    "ecosystems": {
+      "python": {
+        "lint_format": "ruff",
+        "env_lock": "uv",
+        "test": "pytest"
+      },
+      "javascript_typescript": {
+        "lint_format": "biome",
+        "test": "vitest"
+      },
+      "rust": {
+        "policy_audit": "cargo-deny",
+        "lint": "clippy"
+      },
+      "jvm_android": {
+        "lint": "detekt",
+        "format": "ktfmt",
+        "style": "ktlint",
+        "codemod_static_analysis": "openrewrite"
+      },
+      "go": {
+        "lint": "golangci-lint",
+        "test": "go test"
+      },
+      "julia": {
+        "test": "Pkg.test"
+      },
+      "swift": {
+        "test": "swift test"
+      }
+    }
+  },
+  "variations": [
+    {
+      "repository": "edithatogo/CallTrack",
+      "subject": "codemod_static_analysis",
+      "standard": "openrewrite (Apache-2.0)",
+      "actual": "org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1 (opt-in -PenableOpenRewrite=true)",
+      "rationale": "CallTrack integrates Apache-2.0 OpenRewrite directly in Gradle behind -PenableOpenRewrite=true to preserve org.gradle.warning.mode=fail and strict SHA-256 verification-metadata.xml checks.",
+      "owner": "edithatogo",
+      "review_after": "2027-06-20"
+    },
+    {
+      "repository": "edithatogo/rareburden-commons",
+      "subject": "merge_conflict_observer",
+      "standard": "push + workflow_run + workflow_dispatch + schedule",
+      "actual": "push + workflow_dispatch + schedule (no workflow_run trigger)",
+      "rationale": "Repository policy scripts/check_github_workflows.py explicitly forbids workflow_run triggers.",
+      "owner": "edithatogo",
+      "review_after": "2027-06-20"
+    },
+    {
+      "repository": "edithatogo/foi-process",
+      "subject": "rust_advisories",
+      "standard": "zero cargo-deny advisory failures",
+      "actual": "chrono 0.4.45 (RUSTSEC-2026-0543 unmaintained)",
+      "rationale": "No safe upgrade path for chrono while schemars 1.2.2 depends on chrono 0.4; serde 1.0.230 and serde_json 1.0.157 already upgraded.",
+      "owner": "edithatogo",
+      "review_after": "2027-03-31"
+    },
+    {
+      "repository": "edithatogo/fyi-cli",
+      "subject": "rust_advisories",
+      "standard": "zero expired RustSec exceptions",
+      "actual": "7 transitive RustSec exceptions expired 2026-12-14 (arti-client, p256/elliptic-curve, zbus/zvariant)",
+      "rationale": "security/advisory-exceptions.json forbids unauthorized expiry extensions pending upstream crate upgrades or replacement.",
+      "owner": "edithatogo",
+      "review_after": "2027-03-31"
+    },
+    {
+      "repository": "edithatogo/Academic-project-page-template",
+      "subject": "visibility_and_fork_retirement",
+      "standard": "private + archived when consolidated",
+      "actual": "public unarchived fork",
+      "rationale": "Explicitly preserved public fork relationship per conductor/tracks/template_consolidation_20261212/fork-retirement.md.",
+      "owner": "edithatogo",
+      "review_after": "2027-12-20"
+    },
+    {
+      "repository": "edithatogo/paignia",
+      "subject": "structure_lint",
+      "standard": "green alint check",
+      "actual": "upstream asamarts/alint install.sh returns HTTP 404",
+      "rationale": "External pinned installer URL unavailable; track upstream replacement or vendor verified binary.",
+      "owner": "edithatogo",
+      "review_after": "2027-03-31"
+    },
+    {
+      "repository": "edithatogo/tobac",
+      "subject": "structure_lint",
+      "standard": "green alint check",
+      "actual": "upstream asamarts/alint install.sh returns HTTP 404",
+      "rationale": "External pinned installer URL unavailable; track upstream replacement or vendor verified binary.",
+      "owner": "edithatogo",
+      "review_after": "2027-03-31"
+    },
+    {
+      "repository": "edithatogo/legislation",
+      "subject": "archive_consolidation",
+      "standard": "consolidate archival corpus donors into archive-govt-nz",
+      "actual": "standalone TypeScript CLI and MCP server",
+      "rationale": "Only corpus-legislation-nz consolidated into archive-govt-nz; legislation is explicitly excluded as a non-donor consuming published datasets.",
+      "owner": "edithatogo",
+      "review_after": "2027-12-20"
+    },
+    {
+      "repository": "edithatogo/* (Rust repos)",
+      "subject": "estate_codemods",
+      "standard": "openrewrite (Apache-2.0)",
+      "actual": "ast-grep + clippy --fix + cargo-deny",
+      "rationale": "OpenRewrite does not natively parse Rust; use ast-grep and native Cargo/Clippy tooling for Rust repositories.",
+      "owner": "edithatogo",
+      "review_after": "2027-06-20"
+    }
+  ]
+}
