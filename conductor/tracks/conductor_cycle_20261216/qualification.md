@@ -650,8 +650,30 @@ rollout remain unverified. The source receipts and public commissioning report
 do not enable a caller or complete Phase 5. The separately owned GitHub-hosted
 adapter remains in the F03 modular maintenance package.
 
-Qodo removal remains unverified on 20 December. Opening its installation URL
-reaches GitHub's Confirm access screen before app details are available, leaving
-the current installed/removed state unknown pending administrator
-reauthentication. The 16 December installation observation above remains
-historical; this checkpoint claims no removal.
+### Qodo GitHub access removal 2026-12-20
+
+Earlier on 20 December, opening Qodo's installation URL reached GitHub's Confirm
+access screen before app details were available. That inspection left the
+installed/removed state unknown pending administrator reauthentication. The
+completed inspection below supersedes that checkpoint; the 16 December
+installation observation above remains historical.
+
+At 07:22:48 UTC (17:22:48 AEST) on 20 December, the signed-in GitHub account's
+complete installed-app and authorized-GitHub-App inventories contained no Qodo,
+Codium or pr-agent entry. The original installation URL returned 404. A fresh
+inspection of the complete OAuth inventory also found no Qodo or Qodo.ai grant.
+
+During this inspection, the operator explicitly confirmed revocation of Qodo's
+OAuth grant and GitHub displayed: "Qodo has been revoked from your account."
+For Qodo.ai, the revocation-confirmation dialog was opened, but the tab
+disappeared before a successful confirmation click was observed. Reopening its
+previous detail URL redirected to the OAuth inventory, and the subsequent
+complete inventory inspection found neither authorization. Qodo.ai's absent
+grant is therefore verified without attributing its successful revocation to
+the operator. The GitHub App installation's uninstall actor and timing were
+not observed.
+
+The canonical [metadata](metadata.json) records `github_access_removed` with
+`absence_verified`, scoped to this GitHub account at the observation time.
+Qodana remains unchanged. The source, model-runtime, consumer and estate
+qualification boundaries recorded above remain in force.

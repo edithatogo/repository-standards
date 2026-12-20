@@ -23,6 +23,13 @@
   "actual_model_pilot_verified": false,
   "consumer_runner_verified": false,
   "estate_rollout_verified": false,
+  "qodo_removal": {
+    "record": "qualification.md#qodo-github-access-removal-2026-12-20",
+    "status": "github_access_removed",
+    "verification": "absence_verified",
+    "scope": "github_account",
+    "observed_at": "2026-12-20T07:22:48Z"
+  },
   "candidate_integrity_followup": {
     "record": "qualification.md#candidate-integrity-follow-up",
     "stage": "source_received_operational_pending",
