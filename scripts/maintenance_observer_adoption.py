@@ -18,6 +18,7 @@ CONFIG = ".github/repository-maintenance.json"
 WORKFLOW = ".github/workflows/repository-maintenance.yml"
 REUSABLE = ".github/workflows/reusable-repository-maintenance.yml"
 PRODUCER = "edithatogo/repository-standards"
+PRODUCER_ID = 1318044577
 JOB = "observe / Maintenance observer"
 REQUIRED_STEPS = frozenset({"Verify shared source and caller identity",
                             "Observe current repository metadata",
@@ -136,6 +137,49 @@ def preview(target, entry, pin):
             "blockers": [] if target.protected else ["branch_protection_unverified"]}, output
 
 
+def received_producer(get, pin):
+    """Bind a pin to fresh default-branch history with at most five public reads."""
+    root = "/repos/" + PRODUCER
+
+    def snapshot():
+        meta = get(root)
+        if (not inventory.active_public(meta) or meta["full_name"] != PRODUCER
+                or meta["id"] != PRODUCER_ID):
+            raise ValueError("producer_identity")
+        name = meta["default_branch"]
+        if (not _text(name, 120) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,119}", name)
+                or ".." in name
+                or any(part in {"", "."} or part.endswith(".lock") for part in name.split("/"))):
+            raise ValueError("producer_branch")
+        branch = get(root + "/branches/" + quote(name, safe=""))
+        revision = profile.sha(branch["commit"]["sha"])
+        tree = profile.sha(branch["commit"]["commit"]["tree"]["sha"])
+        if branch["name"] != name or "0" * 40 in {revision, tree}:
+            raise ValueError("producer_branch")
+        return {"repository": PRODUCER, "repository_id": PRODUCER_ID, "default_branch": name,
+                "revision": revision, "tree": tree}
+
+    try:
+        profile.sha(pin)
+        if pin == "0" * 40:
+            raise ValueError("producer_pin")
+        observed = snapshot()
+        relation = "identical"
+        if pin != observed["revision"]:
+            comparison = get(root + f"/compare/{pin}...{observed['revision']}?per_page=1")
+            if (comparison.get("status") != "ahead" or not _positive(comparison.get("ahead_by"))
+                    or type(comparison.get("behind_by")) is not int or comparison["behind_by"] != 0
+                    or comparison.get("base_commit", {}).get("sha") != pin
+                    or comparison.get("merge_base_commit", {}).get("sha") != pin):
+                raise ValueError("producer_ancestry")
+            relation = "ancestor"
+        if snapshot() != observed:
+            raise ValueError("moving_producer")
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, inventory.GitHubAPIError):
+        raise ValueError("unverified_observer_producer") from None
+    return {**observed, "pin": pin, "relation": relation}
+
+
 def _current(get, target):
     root = "/repos/" + target.repository
     meta = get(root)
@@ -247,16 +291,22 @@ def run(get, args, pin):
             # Explicit observer enrollment only qualifies this read-only component.
             # General repository governance remains separately visible and unchanged.
             report["repository_governance"] = states[repository]
-            if args.mode == "render":
-                profile.write_fresh(args.output, output)
-            elif args.mode == "receipt":
+            if args.mode == "receipt":
                 if report["blockers"]:
                     raise ValueError("observer_prerequisites_unverified")
                 report["receipt"] = {**received_run(get, target, pin, args.run_id),
                                      "repository_governance": states[repository]}
+            report["producer_reception"] = received_producer(get, pin)
+            if args.mode == "receipt":
+                # Preserve the consumer's final currentness check after the new producer reads.
+                _current(get, target)
+            if args.mode == "render":
+                profile.write_fresh(args.output, output)
             reports.append(report)
-        except (ValueError, TypeError, KeyError, AttributeError, OSError, inventory.GitHubAPIError):
-            reports.append({"blockers": ["unverified_observer_preview"], "write_authorized": False})
+        except (ValueError, TypeError, KeyError, AttributeError, OSError, inventory.GitHubAPIError) as exc:
+            code = ("unverified_observer_producer" if isinstance(exc, ValueError)
+                    and str(exc) == "unverified_observer_producer" else "unverified_observer_preview")
+            reports.append({"blockers": [code], "write_authorized": False})
     return {"schema_version": 1, "component": "pr-observer", "mode": args.mode,
             "write_authorized": False, "reports": reports,
             "inventory": {"public": len(states), "eligible": sum(state == "eligible" for state in states.values())},
