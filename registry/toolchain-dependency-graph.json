@@ -1,0 +1,4839 @@
+{
+  "edges": [
+    {
+      "from": "edithatogo/.github",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/.github",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/CFTRDataTransfer",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/CFTRDataTransfer",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/CallTrack",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/CallTrack",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/CiteLattice",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/CiteLattice",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/Iatonoesis",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/models_lang"
+    },
+    {
+      "from": "edithatogo/Iatonoesis",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/Iatonoesis",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/NwauCore.jl",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/NwauCore.jl",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/SciencePlots",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/Syspop",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/Syspop",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/UOGTO",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/UOGTO",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/UniMelb-PhD-Thesis",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/UniMelb-Thesis-v2",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/accessandflow",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/aegisworkbench",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/aegisworkbench",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/ai-safety-rare-disease",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/align",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/align",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/align",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/analyse_hype_celebrity",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/analysis_aihw_hospitals",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/archive-govt-nz",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/archive-govt-nz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/asreview",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/astro-polyglot",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/atlas-health-policy-anz",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/atlas-health-policy-anz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/authentext",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/authentext",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/authentext-distribution",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/authentext-distribution",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/cairns-home-assistant",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/careops",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/careops",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/careops-deployments",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/careops-deployments",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/careops-sim",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/kairos"
+    },
+    {
+      "from": "edithatogo/careops-sim",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/careops-sim",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/careops-workforce",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/casemix-atlas",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/casemix-atlas",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/checklist_microcosting",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/chhhs-clin-gov-gap-analysis",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/chhhs-mm",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/citeweft",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/citeweft",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/closer-to-whom",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/closer-to-whom",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/cobra-costing",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/corpus-cases-medilegal-nz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/dapane",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/des_tutorial_py_response",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/dev-sync-automation",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/digitalequity",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/digitalequity",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/dioryx",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/dioryx",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/dnz",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/dnz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/ecosystem-docs",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/ecosystem-docs",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/edithatogo.r-universe.dev",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/edithatogo.r-universe.dev",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/ee_trd",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/ee_trd",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/fhirstarter",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/foi-o",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/fyi-archive",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/fyi-cli"
+    },
+    {
+      "from": "edithatogo/fyi-archive",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/fyi-cli",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/gemini-cli_vs_itself",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/ginsim",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/ginsim",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/git-sync",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/global-medicines-atlas",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/gnrhi_oor",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/gtpcnz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/healthagent",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/healthpoint-rs",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hermes-gemma-lab",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hermes-gemma-lab",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hermes-lfm2-lab",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hermes-lfm2-lab",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hermes-ollama-pack",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hermes-ollama-pack",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hermes-training",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hermes-training",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hhs_infra",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hhs_infra",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/homebrew-mchs",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/homebrew-mchs",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/homebrew-osf",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/homebrew-osf",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hosportal-rostering",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hosportal-rostering",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/hwcc",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/hwcc",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/icu-liaison-evaluation",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/icu-liaison-provider-qualification",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/iemr-training",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/iemr-training",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/innovate",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/innovate",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/kairos",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/kairos",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/learningfromharm",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/legal-nz-workspace",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/legislation",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/lifecourse",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/lifecourse",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/linear-history",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/linear-history",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/m365_2_latex_4_py",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/mailweft",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/mailweft",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/maintenance-enforcement-canary",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/mars",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/mchs-swift",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/mchs-swift",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/medical-council-appointments-evidence",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/medical-council-appointments-evidence",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/metaclassify",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/michelin-nz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/microcosting_healthworkforce",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/microcosting_healthworkforce",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/models_lang",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/models_lang",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/my-personal-data",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/neocam-public",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/new-drug-reimbursement-game",
+      "kind": "renovate_preset",
+      "to": "edithatogo/paignia"
+    },
+    {
+      "from": "edithatogo/new-drug-reimbursement-game",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/new-drug-reimbursement-game",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/nhra_game",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/nhra_game",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/notion-skill",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/notion-skill",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/nsw-health-mscg-powerplatform",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/nsw-health-mscg-powerplatform",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/nsw-organ-donation-sources",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/nsw-organ-donation-sources",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/nztaxmicrosim",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/oncoreg-nlp",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/oncoreg-nlp",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/open_social_data",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/osf-cli-go",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/pae_ora_reform",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/paignia",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/pelican-bench",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/pelican-bench",
+      "kind": "renovate_preset",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/pelican-bench",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/pleiadesnas-ha-config",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/pleiadesnas-ha-config",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/policy_-paramedics_mentalhealth_cxsyx",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/policy_paramedics_s41",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/policy_societaldam_pharma",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/populate",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/populationsim",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/powerhealth",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/process-mappings",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/process-mappings",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/pubblocknz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/pyhero",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/rac-conformance",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/rac-conformance",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/rare-insights-moral-economics",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/rare-venomics",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/rare-venomics",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/rareburden-commons",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/rarecpa",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/rcagent",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/models_lang"
+    },
+    {
+      "from": "edithatogo/rcagent",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/rcagent",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/recursive-absurdism",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/renovate-config",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/repository-standards",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/research-skills",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/research-skills",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/revalue",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/riopa-infrastructure",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/scholarly-publishing-agents",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/scholarly-publishing-agents",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/scimapping",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/scimapping",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/scoop-osf",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/scoop-osf",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/searchright",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/citeweft"
+    },
+    {
+      "from": "edithatogo/senseno-munchausen",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/sim_hospital_emergencydepartment",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/sim_hospital_wholeofdistrict",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/sim_hospital_wholeofhospital",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/simpletask-android",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/simsyphilis",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/skillresearch",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/sourceright",
+      "kind": "manifest_dependency",
+      "to": "edithatogo/citeweft"
+    },
+    {
+      "from": "edithatogo/sourceright",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/standards_check",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/standards_check",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/submissions",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/submissions-jppp-2026-0139",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/submissions-nzmj-2025-294",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/submissions-nzmj-2026-202",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/submissions-nzmj-2026-222",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/submissions-nzmj-2026-80",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/substack-cli-ts",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/substack-cli-ts",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tobac",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/toc",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/todo-sync",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/todo.txt",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/toxsim",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/toxsim",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial-health-gt-archives",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_des_health_services",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_ep_health",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_health_gt",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_health_pm",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_methods_equity",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_microcosting_genomics",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorial_rxnavinabox",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/tutorials_heor",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/unimelb-thesis-template-typst",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/unimelb-thesis-template-typst",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/unisa-tbi",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/unisa-tbi",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/venom",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/venom",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/voi-hallucinations",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/voi_beast2",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/voi_genomicvariation",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/voi_humangenomeproject",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/voi_sequencing_costs",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    },
+    {
+      "from": "edithatogo/voiage",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/vop_poc_nz",
+      "kind": "renovate_preset",
+      "to": "edithatogo/renovate-config"
+    },
+    {
+      "from": "edithatogo/vop_poc_nz",
+      "kind": "workflow_reuse",
+      "to": "edithatogo/repository-standards"
+    }
+  ],
+  "generated_on": "2026-12-20",
+  "owner": "edithatogo",
+  "repositories": [
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/.github",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/accessandflow",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/aegisworkbench",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/ai-safety-rare-disease",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/align",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/analyse_hype_celebrity",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/analysis_aihw_hospitals",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/archive-govt-nz",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/asreview",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": true,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/astro-polyglot",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/atlas-health-policy-anz",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/authentext",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/authentext-distribution",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/Budget_2026_MMH",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/cairns-home-assistant",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "jvm_android"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/CallTrack",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/careops",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/careops-deployments",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/careops-sim",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/careops-workforce",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/casemix-atlas",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/CFTRDataTransfer",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/checklist_microcosting",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/chhhs-clin-gov-gap-analysis",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/chhhs-mm",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/CiteLattice",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/citeweft",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/closer-to-whom",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/cobra-costing",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "javascript_typescript",
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/corpus-cases-medilegal-nz",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/dapane",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/des_tutorial_py_response",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/dev-sync-automation",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/digitalequity",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/dioryx",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/dnz",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/ecosystem-docs",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/edithatogo.r-universe.dev",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/ee_trd",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/fe-reader",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/fhirstarter",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/foi-o",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/foi-process",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/fyi-archive",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "python",
+        "rust"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/fyi-cli",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/gemini-cli_vs_itself",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/ginsim",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "go"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/git-sync",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/global-family-justice-data",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/global-medicines-atlas",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/gnrhi_oor",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/gtpcnz",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/healthagent",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/healthpoint-rs",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hermes-gemma-lab",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hermes-lfm2-lab",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hermes-ollama-pack",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hermes-training",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hhs_infra",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/homebrew-mchs",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/homebrew-osf",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hosportal-rostering",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/hwcc",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/Iatonoesis",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/icu-liaison-evaluation",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/icu-liaison-provider-qualification",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/iemr-training",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/innovate",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/kairos",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/learningfromharm",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/legal-nz-workspace",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": true,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/legislation",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/lifecourse",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/linear-history",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/m365_2_latex_4_py",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/mailweft",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/maintenance-enforcement-canary",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/map-racma-hhs",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "go",
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/mars",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/mchs",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "swift"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/mchs-swift",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/medical-council-appointments-evidence",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/metaclassify",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/michelin-nz",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/microcosting_healthworkforce",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/models_lang",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/my-personal-data",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "julia"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/NationalWeightedActivityUnitWrapper.jl",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/neocam",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/neocam-code",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/neocam-public",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/new-drug-reimbursement-game",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/nhra_game",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "javascript_typescript",
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/nlp-policy-nz",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/notion-skill",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/nsw-health-mscg-powerplatform",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/nsw-organ-donation-sources",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "julia"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/NwauCore.jl",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/nztaxmicrosim",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/oncoreg-nlp",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/open_social_data",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "go"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/osf-cli-go",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/pae_ora_reform",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/paignia",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/pelican-bench",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/pleiadesnas-ha-config",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/policy_-paramedics_mentalhealth_cxsyx",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/policy_paramedics_s41",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/policy_societaldam_pharma",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/populate",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/populationsim",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/powerhealth",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/process-mappings",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/pubblocknz",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/pyhero",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/rac-conformance",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/rare-insights-moral-economics",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/rare-venomics",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/rareburden-commons",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/rarecpa",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/rcagent",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "codex/bootstrap-v0140-windows",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/recursive-absurdism",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/reimbursement-atlas",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/renovate-config",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/repository-standards",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/research-skills",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/revalue",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/riopa-infrastructure",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/scholarly-publishing-agents",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/SciencePlots",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/scimapping",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/scoop-osf",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/searchright",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/senseno-munchausen",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/sim_hospital_emergencydepartment",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/sim_hospital_wholeofdistrict",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/sim_hospital_wholeofhospital",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "jvm_android"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/simpletask-android",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/simsyphilis",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/skillresearch",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/sourceright",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": true,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript",
+        "rust"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/standards_check",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "codex/native-endnote-mcp-20261021",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/submissions",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/submissions-jppp-2026-0139",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/submissions-nzmj-2025-294",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/submissions-nzmj-2026-202",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/submissions-nzmj-2026-222",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/submissions-nzmj-2026-80",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": true,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/substack-cli-ts",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/Syspop",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": true,
+      "repository": "edithatogo/tobac",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/toc",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/todo-sync",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": true,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/todo.txt",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "javascript_typescript"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/toxsim",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial-health-gt-archives",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_des_health_services",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_ep_health",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_health_gt",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_health_pm",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_methods_equity",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_microcosting_genomics",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorial_rxnavinabox",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/tutorials_heor",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/UniMelb-PhD-Thesis",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/unimelb-thesis-template-typst",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/UniMelb-Thesis-v2",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": true,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/unisa-tbi",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/UOGTO",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/venom",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/voi-hallucinations",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/voi_beast2",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/voi_genomicvariation",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "master",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/voi_humangenomeproject",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": false,
+        "privacy_secrets": true,
+        "renovate": false
+      },
+      "default_branch": "main",
+      "ecosystems": [],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/voi_sequencing_costs",
+      "visibility": "private"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": false,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": true,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/voiage",
+      "visibility": "public"
+    },
+    {
+      "controls": {
+        "biome": false,
+        "deny_toml": false,
+        "dependabot_yml": false,
+        "merge_conflict_reconcile": true,
+        "offline_ai_security": false,
+        "pre_commit": true,
+        "privacy_secrets": false,
+        "renovate": true
+      },
+      "default_branch": "main",
+      "ecosystems": [
+        "python"
+      ],
+      "has_variation_annotation": false,
+      "repository": "edithatogo/vop_poc_nz",
+      "visibility": "public"
+    }
+  ],
+  "schema_version": 1,
+  "standards": {
+    "ecosystems": {
+      "go": {
+        "lint": "golangci-lint",
+        "test": "go test"
+      },
+      "javascript_typescript": {
+        "lint_format": "biome",
+        "test": "vitest"
+      },
+      "julia": {
+        "test": "Pkg.test"
+      },
+      "jvm_android": {
+        "codemod_static_analysis": "openrewrite",
+        "format": "ktfmt",
+        "lint": "detekt",
+        "style": "ktlint"
+      },
+      "python": {
+        "env_lock": "uv",
+        "lint_format": "ruff",
+        "test": "pytest"
+      },
+      "rust": {
+        "lint": "clippy",
+        "policy_audit": "cargo-deny"
+      },
+      "swift": {
+        "test": "swift test"
+      }
+    },
+    "universal": {
+      "action_pinning": {
+        "canonical": "pinact",
+        "rationale": "Automated 40-char SHA pinning for GitHub Actions."
+      },
+      "dependency_updater": {
+        "canonical": "renovate",
+        "config": "github>edithatogo/renovate-config",
+        "rationale": "Single grouped updater with OSV vulnerability alerts and conflict-only rebasing; removes duplicate .github/dependabot.yml PRs while keeping GitHub Security alerts and Dependency Graph active."
+      },
+      "estate_bulk_pr": {
+        "canonical": "multi-gitter",
+        "rationale": "Local CLI for reproducible cross-repo rollout PRs."
+      },
+      "link_check": {
+        "canonical": "lychee",
+        "rationale": "Broken-link detection in documentation."
+      },
+      "merge_conflict_observer": {
+        "canonical": "merge-conflict-reconcile",
+        "rationale": "Deterministic read-only Git merge-tree + bounded JSON key reconciliation pinned to an immutable 40-char standards revision.",
+        "source": "edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml"
+      },
+      "posture": {
+        "canonical": "openssf-scorecard",
+        "rationale": "Continuous supply-chain posture scoring for public repositories."
+      },
+      "runner_hardening": {
+        "canonical": "step-security/harden-runner",
+        "rationale": "Egress monitoring and runtime hardening on GitHub-hosted runners."
+      },
+      "sast": {
+        "canonical": "opengrep",
+        "rationale": "Vendor-neutral SAST paired with GitHub CodeQL default setup."
+      },
+      "sbom": {
+        "canonical": "syft",
+        "rationale": "Deterministic SBOM generation."
+      },
+      "secret_scanning": {
+        "canonical": "gitleaks",
+        "rationale": "Local and CI secret scanning paired with GitHub Secret Protection and push protection."
+      },
+      "shell_format": {
+        "canonical": "shfmt",
+        "rationale": "Deterministic shell script formatting."
+      },
+      "shell_lint": {
+        "canonical": "shellcheck",
+        "rationale": "Static checks for shell scripts and workflow run blocks."
+      },
+      "spelling": {
+        "canonical": "typos",
+        "rationale": "Fast deterministic typo checking."
+      },
+      "vulnerability_scan": {
+        "canonical": "grype",
+        "rationale": "Vulnerability scanning over Syft SBOMs."
+      },
+      "workflow_lint": {
+        "canonical": "actionlint",
+        "rationale": "Syntax and expression validation for GitHub Actions workflows."
+      },
+      "workflow_security": {
+        "canonical": "zizmor",
+        "rationale": "Static security analysis for GitHub Actions triggers, permissions, and pinning."
+      }
+    }
+  },
+  "summary": {
+    "annotated_variations": 8,
+    "by_ecosystem": {
+      "go": 3,
+      "javascript_typescript": 16,
+      "julia": 2,
+      "jvm_android": 2,
+      "python": 58,
+      "rust": 23,
+      "swift": 1
+    },
+    "by_visibility": {
+      "private": 85,
+      "public": 92
+    },
+    "control_coverage": {
+      "biome": 3,
+      "deny_toml": 19,
+      "dependabot_yml": 18,
+      "merge_conflict_reconcile": 156,
+      "offline_ai_security": 46,
+      "pre_commit": 89,
+      "privacy_secrets": 142,
+      "renovate": 107
+    },
+    "internal_edges": 245,
+    "total_repositories": 177,
+    "unannotated_drift_count": 39
+  },
+  "unannotated_drift": [
+    {
+      "detail": ".github/dependabot.yml present without renovate.json",
+      "issue": "dependabot_without_renovate",
+      "repository": "edithatogo/git-sync"
+    },
+    {
+      "detail": ".github/dependabot.yml present without renovate.json",
+      "issue": "dependabot_without_renovate",
+      "repository": "edithatogo/global-family-justice-data"
+    },
+    {
+      "detail": ".github/dependabot.yml present without renovate.json",
+      "issue": "dependabot_without_renovate",
+      "repository": "edithatogo/icu-liaison-provider-qualification"
+    },
+    {
+      "detail": ".github/dependabot.yml present without renovate.json",
+      "issue": "dependabot_without_renovate",
+      "repository": "edithatogo/searchright"
+    },
+    {
+      "detail": ".github/dependabot.yml present without renovate.json",
+      "issue": "dependabot_without_renovate",
+      "repository": "edithatogo/todo.txt"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/careops"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/casemix-atlas"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/fe-reader"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/gtpcnz"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/healthpoint-rs"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/hosportal-rostering"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/icu-liaison-evaluation"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/map-racma-hhs"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/nsw-health-mscg-powerplatform"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/paignia"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/rac-conformance"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/reimbursement-atlas"
+    },
+    {
+      "detail": "Both renovate.json and .github/dependabot.yml present",
+      "issue": "dual_updater",
+      "repository": "edithatogo/standards_check"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/Budget_2026_MMH"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/dapane"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/fe-reader"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/foi-process"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/fyi-cli"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/global-family-justice-data"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/global-medicines-atlas"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/icu-liaison-evaluation"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/map-racma-hhs"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/mchs"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/neocam"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/neocam-code"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/nlp-policy-nz"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/nztaxmicrosim"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/osf-cli-go"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/paignia"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/rareburden-commons"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/reimbursement-atlas"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/riopa-infrastructure"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/searchright"
+    },
+    {
+      "detail": "Missing .github/workflows/merge-conflict-reconcile.yml",
+      "issue": "missing_merge_conflict_reconcile",
+      "repository": "edithatogo/voiage"
+    }
+  ],
+  "variations": [
+    {
+      "actual": "public unarchived fork",
+      "owner": "edithatogo",
+      "rationale": "Explicitly preserved public fork relationship per conductor/tracks/template_consolidation_20261212/fork-retirement.md.",
+      "repository": "edithatogo/Academic-project-page-template",
+      "review_after": "2027-12-20",
+      "standard": "private + archived when consolidated",
+      "subject": "visibility_and_fork_retirement"
+    },
+    {
+      "actual": "org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1",
+      "owner": "edithatogo",
+      "rationale": "CallTrack is the estate's Android/JVM Kotlin application; OpenRewrite provides lossless semantic-tree refactoring and static-analysis recipes tailored to Gradle/JVM/Kotlin that non-JVM tools do not cover.",
+      "repository": "edithatogo/CallTrack",
+      "review_after": "2027-06-20",
+      "standard": "ast-grep / ruff / biome (non-JVM)",
+      "subject": "codemod_static_analysis"
+    },
+    {
+      "actual": "chrono 0.4.45 (RUSTSEC-2026-0543 unmaintained)",
+      "owner": "edithatogo",
+      "rationale": "No safe upgrade path for chrono while schemars 1.2.2 depends on chrono 0.4; serde 1.0.230 and serde_json 1.0.157 already upgraded.",
+      "repository": "edithatogo/foi-process",
+      "review_after": "2027-03-31",
+      "standard": "zero cargo-deny advisory failures",
+      "subject": "rust_advisories"
+    },
+    {
+      "actual": "7 transitive RustSec exceptions expired 2026-12-14 (arti-client, p256/elliptic-curve, zbus/zvariant)",
+      "owner": "edithatogo",
+      "rationale": "security/advisory-exceptions.json forbids unauthorized expiry extensions pending upstream crate upgrades or replacement.",
+      "repository": "edithatogo/fyi-cli",
+      "review_after": "2027-03-31",
+      "standard": "zero expired RustSec exceptions",
+      "subject": "rust_advisories"
+    },
+    {
+      "actual": "standalone TypeScript CLI and MCP server",
+      "owner": "edithatogo",
+      "rationale": "Only corpus-legislation-nz consolidated into archive-govt-nz; legislation is explicitly excluded as a non-donor consuming published datasets.",
+      "repository": "edithatogo/legislation",
+      "review_after": "2027-12-20",
+      "standard": "consolidate archival corpus donors into archive-govt-nz",
+      "subject": "archive_consolidation"
+    },
+    {
+      "actual": "upstream asamarts/alint install.sh returns HTTP 404",
+      "owner": "edithatogo",
+      "rationale": "External pinned installer URL unavailable; track upstream replacement or vendor verified binary.",
+      "repository": "edithatogo/paignia",
+      "review_after": "2027-03-31",
+      "standard": "green alint check",
+      "subject": "structure_lint"
+    },
+    {
+      "actual": "push + workflow_dispatch + schedule (no workflow_run trigger)",
+      "owner": "edithatogo",
+      "rationale": "Repository policy scripts/check_github_workflows.py explicitly forbids workflow_run triggers.",
+      "repository": "edithatogo/rareburden-commons",
+      "review_after": "2027-06-20",
+      "standard": "push + workflow_run + workflow_dispatch + schedule",
+      "subject": "merge_conflict_observer"
+    },
+    {
+      "actual": "upstream asamarts/alint install.sh returns HTTP 404",
+      "owner": "edithatogo",
+      "rationale": "External pinned installer URL unavailable; track upstream replacement or vendor verified binary.",
+      "repository": "edithatogo/tobac",
+      "review_after": "2027-03-31",
+      "standard": "green alint check",
+      "subject": "structure_lint"
+    }
+  ]
+}
