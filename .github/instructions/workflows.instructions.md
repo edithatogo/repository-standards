@@ -12,8 +12,8 @@ these workflow-specific invariants whenever editing `.github/workflows/**`:
   mutable tags or branch refs.
 - **Security lint (`zizmor`):** Keep `zizmor` clean. Declare minimal top-level
   `permissions: contents: read`, grant job-level write scopes only where strictly
-  required, and preserve runner hardening (`step-security/harden-runner`) where
-  configured.
+  required. Do not add third-party runner-hardening agents such as
+  `step-security/harden-runner`.
 - **Checkout hygiene:** Set `persist-credentials: false` on every
   `actions/checkout` step.
 - **Bounded execution:** Declare an explicit `concurrency:` group and explicit

@@ -38,7 +38,7 @@ class ColabQualificationWorkflowTests(unittest.TestCase):
         for forbidden in ("environment", "secrets", "env", "permissions", "container", "services", "strategy"):
             self.assertNotIn(forbidden, self.job)
         steps = self.job["steps"]
-        self.assertEqual(len(steps), 4)
+        self.assertEqual(len(steps), 3)
         for step in steps:
             self.assertNotIn("env", step)
             self.assertNotIn("continue-on-error", step)
@@ -47,7 +47,7 @@ class ColabQualificationWorkflowTests(unittest.TestCase):
             if "uses" in step:
                 self.assertRegex(step["uses"], r"^[\w/-]+@[0-9a-f]{40}$")
         self.assertEqual(
-            steps[1]["with"],
+            steps[0]["with"],
             {
                 "repository": "edithatogo/liquid-finetune",
                 "ref": SOURCE,
@@ -57,8 +57,8 @@ class ColabQualificationWorkflowTests(unittest.TestCase):
                 "fetch-depth": "1",
             },
         )
-        self.assertEqual(steps[2]["with"], {"python-version": "3.12"})
-        self.assertEqual(steps[3]["working-directory"], "colab-qualification")
+        self.assertEqual(steps[1]["with"], {"python-version": "3.12"})
+        self.assertEqual(steps[2]["working-directory"], "colab-qualification")
 
     def test_fixed_fake_boundary_suites_and_shell_syntax(self):
         step = self.job["steps"][-1]

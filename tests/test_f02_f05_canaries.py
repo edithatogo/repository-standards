@@ -16,7 +16,6 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
-HARDEN_RUNNER_PIN = "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
 CHECKOUT_PIN = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 SETUP_PYTHON_PIN = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
 UPLOAD_ARTIFACT_PIN = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
@@ -63,14 +62,12 @@ class CanaryWorkflowContractTests(unittest.TestCase):
         uses_list = [step["uses"] for step in steps if "uses" in step]
         self.assertEqual(
             uses_list,
-            [HARDEN_RUNNER_PIN, CHECKOUT_PIN, SETUP_PYTHON_PIN, UPLOAD_ARTIFACT_PIN],
+            [CHECKOUT_PIN, SETUP_PYTHON_PIN, UPLOAD_ARTIFACT_PIN],
         )
         for step in steps:
             self.assertNotIn("continue-on-error", step)
             if "uses" in step:
                 self.assertRegex(step["uses"], r"^[\w./-]+@[0-9a-f]{40}$")
-            if step.get("uses") == HARDEN_RUNNER_PIN:
-                self.assertEqual(step["with"]["egress-policy"], "audit")
             if step.get("uses") == CHECKOUT_PIN:
                 self.assertEqual(step["with"]["persist-credentials"], "false")
                 self.assertEqual(step["with"]["submodules"], "false")

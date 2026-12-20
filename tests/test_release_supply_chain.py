@@ -1083,7 +1083,6 @@ SLSA_TEMPLATE_PATH = ROOT / "managed-files" / "templates" / "slsa-verification.y
 ASSURANCE_SCORECARDS_DOC_PATH = ROOT / "docs" / "assurance-scorecards.md"
 
 CANONICAL_WORKFLOW_PINS = {
-    "step-security/harden-runner": "a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "anchore/sbom-action": "dfcb83b97731532d72be422cbc51ee64adb6fd56",
