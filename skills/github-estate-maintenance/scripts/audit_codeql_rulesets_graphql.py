@@ -23,6 +23,62 @@ def is_stale_codeql_context(ctx: str, default_langs: set[str]) -> bool:
     return "analyze" in low or "codeql" in low
 
 
+
+def fetch_remaining_contexts(owner: str, repo_name: str, cursor: str) -> list[dict[str, Any]]:
+    """Fetch remaining statusCheckRollup context pages for a repo default branch."""
+    query = """
+    query($owner: String!, $name: String!, $cursor: String!) {
+      repository(owner: $owner, name: $name) {
+        defaultBranchRef {
+          target {
+            ... on Commit {
+              statusCheckRollup {
+                contexts(first: 50, after: $cursor) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes {
+                    ... on CheckRun { name }
+                    ... on StatusContext { context }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    nodes: list[dict[str, Any]] = []
+    cur: str | None = cursor
+    while cur:
+        payload = {"query": query, "variables": {"owner": owner, "name": repo_name, "cursor": cur}}
+        res = subprocess.run(
+            ["gh", "api", "graphql", "--input", "-"],
+            input=json.dumps(payload),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode != 0:
+            raise RuntimeError(f"GraphQL context pagination failed for {repo_name}: {res.stderr.strip()}")
+        parsed = json.loads(res.stdout)
+        if parsed.get("errors"):
+            raise RuntimeError(f"GraphQL context pagination errors for {repo_name}: {parsed['errors']}")
+        ctx_conn = (
+            ((((parsed.get("data") or {}).get("repository") or {}).get("defaultBranchRef") or {}).get("target") or {}).get(
+                "statusCheckRollup"
+            )
+            or {}
+        ).get("contexts") or {}
+        nodes.extend(ctx_conn.get("nodes") or [])
+        pi = ctx_conn.get("pageInfo") or {}
+        if not pi.get("hasNextPage"):
+            break
+        cur = pi.get("endCursor")
+        if not cur:
+            raise RuntimeError(f"Incomplete context pagination for {repo_name} (missing endCursor)")
+    return nodes
+
+
 def fetch_repos_graphql(owner: str) -> list[dict[str, Any]]:
     query = """
     query($owner: String!, $cursor: String) {
@@ -39,6 +95,7 @@ def fetch_repos_graphql(owner: str) -> list[dict[str, Any]]:
                 ... on Commit {
                   statusCheckRollup {
                     contexts(first: 50) {
+                      pageInfo { hasNextPage endCursor }
                       nodes {
                         ... on CheckRun { name }
                         ... on StatusContext { context }
@@ -97,7 +154,19 @@ def fetch_repos_graphql(owner: str) -> list[dict[str, Any]]:
         conn = ((parsed.get("data") or {}).get("user") or {}).get("repositories")
         if not conn or type(conn) is not dict:
             raise RuntimeError("Missing repositories connection in GraphQL response")
-        repos.extend(conn.get("nodes") or [])
+        page_nodes = conn.get("nodes") or []
+        for rnode in page_nodes:
+            rollup = ((rnode.get("defaultBranchRef") or {}).get("target") or {}).get("statusCheckRollup") or {}
+            ctx_conn = rollup.get("contexts") or {}
+            ctx_pi = ctx_conn.get("pageInfo") or {}
+            if ctx_pi.get("hasNextPage"):
+                end_cur = ctx_pi.get("endCursor")
+                if not end_cur:
+                    raise RuntimeError(f"Incomplete context pagination for {rnode.get('name')} (missing endCursor)")
+                extra = fetch_remaining_contexts(owner, rnode["name"], end_cur)
+                ctx_conn.setdefault("nodes", []).extend(extra)
+                ctx_pi["hasNextPage"] = False
+        repos.extend(page_nodes)
         page_info = conn.get("pageInfo") or {}
         if not page_info.get("hasNextPage"):
             break

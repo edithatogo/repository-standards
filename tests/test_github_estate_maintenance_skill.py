@@ -403,5 +403,72 @@ class GithubEstateMaintenanceSkillTests(unittest.TestCase):
             self.assertTrue((link / "SKILL.md").is_file())
 
 
+
+    def test_codeql_audit_paginates_default_branch_contexts(self) -> None:
+        page1 = {
+            "data": {
+                "user": {
+                    "repositories": {
+                        "pageInfo": {"hasNextPage": False, "endCursor": None},
+                        "nodes": [
+                            {
+                                "name": "polyglot",
+                                "isArchived": False,
+                                "defaultBranchRef": {
+                                    "name": "main",
+                                    "target": {
+                                        "statusCheckRollup": {
+                                            "contexts": {
+                                                "pageInfo": {"hasNextPage": True, "endCursor": "ctx_c1"},
+                                                "nodes": [{"name": "Analyze (python)"}],
+                                            }
+                                        }
+                                    },
+                                },
+                                "rulesets": {"nodes": []},
+                                "branchProtectionRules": {
+                                    "nodes": [
+                                        {
+                                            "id": "BP_1",
+                                            "pattern": "main",
+                                            "requiredStatusCheckContexts": ["Analyze (go)"],
+                                        }
+                                    ]
+                                },
+                            }
+                        ],
+                    }
+                }
+            }
+        }
+        ctx_page2 = {
+            "data": {
+                "repository": {
+                    "defaultBranchRef": {
+                        "target": {
+                            "statusCheckRollup": {
+                                "contexts": {
+                                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                                    "nodes": [{"name": "Analyze (go)"}],
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        responses = [
+            subprocess.CompletedProcess(["gh"], 0, stdout=json.dumps(page1), stderr=""),
+            subprocess.CompletedProcess(["gh"], 0, stdout=json.dumps(ctx_page2), stderr=""),
+        ]
+        with mock.patch.object(codeql_audit.subprocess, "run", side_effect=responses) as m:
+            repos = codeql_audit.fetch_repos_graphql("edithatogo")
+        self.assertEqual(m.call_count, 2)
+        ctx_conn = repos[0]["defaultBranchRef"]["target"]["statusCheckRollup"]["contexts"]
+        self.assertFalse(ctx_conn["pageInfo"]["hasNextPage"])
+        self.assertEqual([n["name"] for n in ctx_conn["nodes"]], ["Analyze (python)", "Analyze (go)"])
+        self.assertFalse(codeql_audit.is_stale_codeql_context("Analyze (go)", {"python", "go"}))
+
+
 if __name__ == "__main__":
     unittest.main()
