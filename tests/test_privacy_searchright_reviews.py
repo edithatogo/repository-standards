@@ -250,6 +250,16 @@ class SearchRightPresidioTests(TemporaryRepository):
     GITLEAKS_BINARY, "Verified Gitleaks binary not available; set GITLEAKS_BINARY"
 )
 class SearchRightGitleaksTests(TemporaryRepository):
+    def setUp(self) -> None:
+        super().setUp()
+        self.merge_registry = self.directory / "reviewed-merge-copies.json"
+        self.merge_registry.write_text(
+            '{"schema_version": 1, "copies": []}\n', encoding="utf-8"
+        )
+        self.enterContext(
+            patch.object(secrets_scan, "TRUSTED_MERGE_COPIES", self.merge_registry)
+        )
+
     def test_fixture_and_toolchain_shapes_keep_exact_history_boundaries(self) -> None:
         # Invented values are stable across Git timestamps and exist only in temp files.
         redaction = hashlib.sha256(

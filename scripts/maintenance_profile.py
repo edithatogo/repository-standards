@@ -174,7 +174,14 @@ def render(repo, pin, *, binding=None, branch="main"):
         raise ValueError("invalid runtime label")
     source_path = _relative_path(policy.get("opengrep_source_path", "tools"))
     opengrep_inputs = "      source_path: " + source_path
-    if "opengrep_reviewed_findings" in policy:
+    findings = policy.get("reviewed_opengrep_findings", False)
+    if not isinstance(findings, bool):
+        raise ValueError("invalid OpenGrep reviewed findings selection")
+    if "reviewed_opengrep_findings" in policy and "opengrep_reviewed_findings" in policy:
+        raise ValueError("ambiguous OpenGrep reviewed findings selection")
+    if findings:
+        opengrep_inputs += "\n      reviewed_findings: '.github/opengrep-reviewed-findings.json'"
+    elif "opengrep_reviewed_findings" in policy:
         reviewed_path = _relative_path(policy["opengrep_reviewed_findings"])
         if not reviewed_path.endswith(".json") or re.search(r"__[A-Z]+__", reviewed_path):
             raise ValueError("reviewed findings must name a literal JSON file")

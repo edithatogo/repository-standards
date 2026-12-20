@@ -7,6 +7,7 @@
       "gitlink": "skills/conductor@6e8f9a860bcdd6a2c423473c12e745200688c633",
       "reviewed_alias": ".agents/plugins/conductor",
       "reviewed_immutable_markdown": true,
+      "reviewed_opengrep_findings": true,
       "workflows": [
         {
           "name": "Foundation and gap analysis contracts",

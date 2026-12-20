@@ -15,6 +15,7 @@ class OpenGrepProfileInputTests(unittest.TestCase):
 
     def render(self, repo, *, selected=False, path=None):
         policy = copy.deepcopy(mp.PROFILE["consumers"][repo])
+        policy.pop("reviewed_opengrep_findings", None)
         policy.pop("opengrep_reviewed_findings", None)
         if selected:
             policy["opengrep_reviewed_findings"] = path
@@ -75,6 +76,18 @@ class OpenGrepProfileInputTests(unittest.TestCase):
         self.assertEqual(workflow["jobs"]["opengrep"]["with"]["reviewed_findings"], accepted)
         with self.assertRaisesRegex(ValueError, "relative profile path"):
             self.render("edithatogo/align", selected=True, path="r" + accepted)
+
+    def test_boolean_and_path_selectors_cannot_be_combined(self):
+        for repo in self.consumers:
+            for selected in (False, True):
+                for path in (".github/opengrep-reviewed-findings.json", "reviews/scan_v1.json"):
+                    policy = copy.deepcopy(mp.PROFILE["consumers"][repo])
+                    policy["reviewed_opengrep_findings"] = selected
+                    policy["opengrep_reviewed_findings"] = path
+                    with (self.subTest(repo=repo, selected=selected, path=path),
+                          patch.dict(mp.PROFILE["consumers"], {repo: policy}),
+                          self.assertRaisesRegex(ValueError, "ambiguous OpenGrep")):
+                        mp.render(repo, self.pin)
 
     def test_consumer_selection_does_not_change_another_consumers_default(self):
         other = mp.render("edithatogo/digitalequity", self.pin)
