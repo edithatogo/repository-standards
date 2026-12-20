@@ -1,9 +1,11 @@
-"""Build and validate the personal estate dependency & toolchain graph.
+"""Query and validate the estate dependency & toolchain graph.
 
-Uses only the Python standard library. Live collection runs batched GitHub
-GraphQL queries through `gh api graphql` with zero third-party dependencies.
-`--offline-validate` checks schema, referential integrity, and variation
-metadata with zero network access.
+Uses only the Python standard library. Live queries run batched GitHub GraphQL
+requests (including `dependencyGraphManifests`) via `gh api graphql` on demand
+so no private repository inventory snapshot is committed to this public repo.
+
+`--offline-validate` validates `registry/toolchain-standards.json` and, when
+`--graph-in` is provided, strictly validates a generated graph artifact.
 """
 
 from __future__ import annotations
@@ -22,11 +24,25 @@ from typing import Any
 OWNER = "edithatogo"
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STANDARDS = ROOT / "registry" / "toolchain-standards.json"
-DEFAULT_GRAPH_OUT = ROOT / "registry" / "toolchain-dependency-graph.json"
-DEFAULT_DOC_OUT = ROOT / "docs" / "estate-dependency-graph.md"
 
-_INTERNAL_REPO_RE = re.compile(r"(?:github>|github\.com/)?edithatogo/([A-Za-z0-9._-]+)")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_RENOVATE_REF_RE = re.compile(r"^(?:github>|local>)?edithatogo/([A-Za-z0-9._-]+)")
+_WORKFLOW_USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?edithatogo/([A-Za-z0-9._-]+)")
+
+RENOVATE_CONFIG_FILES = (
+    ("renovate_json", "renovate.json"),
+    ("renovate_json5", "renovate.json5"),
+    ("gh_renovate_json", ".github/renovate.json"),
+    ("gh_renovate_json5", ".github/renovate.json5"),
+    ("renovaterc", ".renovaterc"),
+    ("renovaterc_json", ".renovaterc.json"),
+    ("renovaterc_json5", ".renovaterc.json5"),
+)
+
+DEPENDABOT_CONFIG_FILES = (
+    ("dependabot_yml", ".github/dependabot.yml"),
+    ("dependabot_yaml", ".github/dependabot.yaml"),
+)
 
 ECOSYSTEM_FILES = {
     "pyproject": "python",
@@ -39,15 +55,25 @@ ECOSYSTEM_FILES = {
     "package_swift": "swift",
 }
 
+CONTROL_KEYS = (
+    "biome",
+    "deny_toml",
+    "dependabot_yml",
+    "merge_conflict_reconcile",
+    "offline_ai_security",
+    "pre_commit",
+    "privacy_secrets",
+    "renovate",
+)
 
-def gql(query: str, retries: int = 3) -> dict[str, Any]:
+
+def gql(query: str, retries: int = 3, hawkeye: bool = False) -> dict[str, Any]:
+    cmd = ["gh", "api", "graphql"]
+    if hawkeye:
+        cmd.extend(["-H", "Accept: application/vnd.github.hawkeye-preview+json"])
+    cmd.extend(["-f", f"query={query}"])
     for attempt in range(retries):
-        proc = subprocess.run(
-            ["gh", "api", "graphql", "-f", f"query={query}"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if proc.returncode == 0:
             payload = json.loads(proc.stdout)
             if "errors" in payload and not payload.get("data"):
@@ -67,25 +93,84 @@ def detect_ecosystems(node: dict[str, Any]) -> list[str]:
     return sorted(found)
 
 
-def extract_internal_edges(repo_name: str, texts: dict[str, str], known_repos: set[str]) -> list[dict[str, str]]:
-    edges: set[tuple[str, str, str]] = set()
+def _strip_jsonc_comments(text: str) -> str:
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"(^|[\s,{])//[^\n]*", r"\1", text)
+    text = re.sub(r",(\s*[}\]])", r"\1", text)
+    return text
+
+
+def extract_renovate_extends_edges(repo_name: str, text: str, known_repos: set[str]) -> list[dict[str, str]]:
+    """Extract internal preset edges strictly from Renovate `extends` entries."""
+    if not text:
+        return []
+    extends: list[str] = []
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        try:
+            parsed = json.loads(_strip_jsonc_comments(text))
+        except json.JSONDecodeError:
+            parsed = None
+    if isinstance(parsed, dict) and isinstance(parsed.get("extends"), list):
+        extends = [item for item in parsed["extends"] if isinstance(item, str)]
+
     source = f"{OWNER}/{repo_name}"
-    for kind, content in texts.items():
-        if not content:
+    edges: set[tuple[str, str, str]] = set()
+    for item in extends:
+        m = _RENOVATE_REF_RE.match(item.strip())
+        if not m:
             continue
-        for match in _INTERNAL_REPO_RE.finditer(content):
-            target_name = match.group(1).removesuffix(".git").rstrip(".,;:)'\"`]")
-            if not target_name or target_name.lower() == repo_name.lower():
+        target = m.group(1).removesuffix(".git").split(":", 1)[0]
+        if target and target.lower() != repo_name.lower() and target in known_repos:
+            edges.add((source, f"{OWNER}/{target}", "renovate_preset"))
+    return [{"from": s, "to": t, "kind": k} for s, t, k in sorted(edges)]
+
+
+def extract_workflow_uses_edges(repo_name: str, text: str, known_repos: set[str]) -> list[dict[str, str]]:
+    """Extract internal reusable-workflow edges strictly from `uses:` lines."""
+    if not text:
+        return []
+    source = f"{OWNER}/{repo_name}"
+    edges: set[tuple[str, str, str]] = set()
+    for line in text.splitlines():
+        m = _WORKFLOW_USES_RE.match(line)
+        if not m:
+            continue
+        target = m.group(1).removesuffix(".git")
+        if target and target.lower() != repo_name.lower() and target in known_repos:
+            edges.add((source, f"{OWNER}/{target}", "workflow_reuse"))
+    return [{"from": s, "to": t, "kind": k} for s, t, k in sorted(edges)]
+
+
+def extract_manifest_edges(
+    repo_name: str,
+    manifests: list[dict[str, Any]],
+    known_repos: set[str],
+) -> list[dict[str, str]]:
+    """Extract internal dependency edges from structured GitHub `dependencyGraphManifests`."""
+    source = f"{OWNER}/{repo_name}"
+    known_lower = {r.lower(): r for r in known_repos}
+    edges: set[tuple[str, str, str]] = set()
+    for manifest in manifests:
+        deps = ((manifest.get("dependencies") or {}).get("nodes")) or []
+        for dep in deps:
+            pkg = (dep.get("packageName") or "").strip()
+            if not pkg:
                 continue
-            if target_name in known_repos:
-                edges.add((source, f"{OWNER}/{target_name}", kind))
-    return [
-        {"from": src, "to": dst, "kind": kind}
-        for src, dst, kind in sorted(edges)
-    ]
+            target = None
+            m = _RENOVATE_REF_RE.match(pkg)
+            if m:
+                cand = m.group(1).removesuffix(".git")
+                target = known_lower.get(cand.lower())
+            elif pkg.lower() in known_lower:
+                target = known_lower[pkg.lower()]
+            if target and target.lower() != repo_name.lower():
+                edges.add((source, f"{OWNER}/{target}", "manifest_dependency"))
+    return [{"from": s, "to": t, "kind": k} for s, t, k in sorted(edges)]
 
 
-def collect_repositories() -> list[dict[str, Any]]:
+def collect_repositories(public_only: bool = True) -> list[dict[str, Any]]:
     repos: list[dict[str, Any]] = []
     cursor: str | None = None
     while True:
@@ -104,8 +189,11 @@ def collect_repositories() -> list[dict[str, Any]]:
         )
         conn = data["viewer"]["repositories"]
         for n in conn["nodes"]:
-            if not n["isArchived"] and not n["isFork"] and not n["isEmpty"]:
-                repos.append(n)
+            if n["isArchived"] or n["isFork"] or n["isEmpty"]:
+                continue
+            if public_only and (n.get("visibility") or "").upper() != "PUBLIC":
+                continue
+            repos.append(n)
         if not conn["pageInfo"]["hasNextPage"]:
             break
         cursor = conn["pageInfo"]["endCursor"]
@@ -113,53 +201,76 @@ def collect_repositories() -> list[dict[str, Any]]:
     return repos
 
 
-def build_graph(standards: dict[str, Any], raw_repos: list[dict[str, Any]] | None = None,
-                repo_details: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, Any] | None]:
+    details_by_name: dict[str, dict[str, Any] | None] = {}
+    renovate_fields = "\n".join(
+        f'{alias}: object(expression:"HEAD:{path}") {{ ... on Blob {{ text }} }}'
+        for alias, path in RENOVATE_CONFIG_FILES
+    )
+    dependabot_fields = "\n".join(
+        f'{alias}: object(expression:"HEAD:{path}") {{ __typename }}'
+        for alias, path in DEPENDABOT_CONFIG_FILES
+    )
+    for i in range(0, len(raw_repos), 10):
+        chunk = raw_repos[i:i + 10]
+        fields: list[str] = []
+        for idx, rinfo in enumerate(chunk):
+            name = rinfo["name"]
+            fields.append(
+                f"""
+                r{idx}: repository(owner:"{OWNER}", name:"{name}") {{
+                  name
+                  visibility
+                  defaultBranchRef {{ name }}
+                  pyproject: object(expression:"HEAD:pyproject.toml") {{ __typename }}
+                  package_json: object(expression:"HEAD:package.json") {{ __typename }}
+                  cargo_toml: object(expression:"HEAD:Cargo.toml") {{ __typename }}
+                  build_gradle: object(expression:"HEAD:build.gradle") {{ __typename }}
+                  build_gradle_kts: object(expression:"HEAD:build.gradle.kts") {{ __typename }}
+                  go_mod: object(expression:"HEAD:go.mod") {{ __typename }}
+                  project_toml: object(expression:"HEAD:Project.toml") {{ __typename }}
+                  package_swift: object(expression:"HEAD:Package.swift") {{ __typename }}
+                  {renovate_fields}
+                  {dependabot_fields}
+                  merge_reconcile: object(expression:"HEAD:.github/workflows/merge-conflict-reconcile.yml") {{ ... on Blob {{ text }} }}
+                  privacy_secrets: object(expression:"HEAD:.github/workflows/privacy-secrets.yml") {{ __typename }}
+                  offline_ai: object(expression:"HEAD:.github/workflows/offline-ai-security.yml") {{ __typename }}
+                  deny_toml: object(expression:"HEAD:deny.toml") {{ __typename }}
+                  biome_json: object(expression:"HEAD:biome.json") {{ __typename }}
+                  pre_commit: object(expression:"HEAD:.pre-commit-config.yaml") {{ __typename }}
+                  dependencyGraphManifests(first: 20) {{
+                    nodes {{
+                      filename
+                      dependencies(first: 100) {{
+                        nodes {{ packageName }}
+                      }}
+                    }}
+                  }}
+                }}"""
+            )
+        data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=True)
+        for idx, rinfo in enumerate(chunk):
+            details_by_name[rinfo["name"]] = data.get(f"r{idx}")
+    return details_by_name
+
+
+def build_graph(
+    standards: dict[str, Any],
+    raw_repos: list[dict[str, Any]] | None = None,
+    repo_details: list[dict[str, Any] | None] | None = None,
+    public_only: bool = True,
+) -> dict[str, Any]:
     if raw_repos is None:
-        raw_repos = collect_repositories()
+        raw_repos = collect_repositories(public_only=public_only)
     known_names = {r["name"] for r in raw_repos}
 
     if repo_details is None:
-        repo_details = []
-        for i in range(0, len(raw_repos), 15):
-            chunk = raw_repos[i:i + 15]
-            fields: list[str] = []
-            for idx, rinfo in enumerate(chunk):
-                name = rinfo["name"]
-                fields.append(
-                    f"""
-                    r{idx}: repository(owner:"{OWNER}", name:"{name}") {{
-                      name
-                      visibility
-                      defaultBranchRef {{ name }}
-                      pyproject: object(expression:"HEAD:pyproject.toml") {{ __typename }}
-                      package_json: object(expression:"HEAD:package.json") {{ __typename }}
-                      cargo_toml: object(expression:"HEAD:Cargo.toml") {{ __typename }}
-                      build_gradle: object(expression:"HEAD:build.gradle") {{ __typename }}
-                      build_gradle_kts: object(expression:"HEAD:build.gradle.kts") {{ __typename }}
-                      go_mod: object(expression:"HEAD:go.mod") {{ __typename }}
-                      project_toml: object(expression:"HEAD:Project.toml") {{ __typename }}
-                      package_swift: object(expression:"HEAD:Package.swift") {{ __typename }}
-                      renovate_json: object(expression:"HEAD:renovate.json") {{ ... on Blob {{ text }} }}
-                      gh_renovate_json: object(expression:"HEAD:.github/renovate.json") {{ ... on Blob {{ text }} }}
-                      dependabot_yml: object(expression:"HEAD:.github/dependabot.yml") {{ __typename }}
-                      merge_reconcile: object(expression:"HEAD:.github/workflows/merge-conflict-reconcile.yml") {{ ... on Blob {{ text }} }}
-                      privacy_secrets: object(expression:"HEAD:.github/workflows/privacy-secrets.yml") {{ __typename }}
-                      offline_ai: object(expression:"HEAD:.github/workflows/offline-ai-security.yml") {{ __typename }}
-                      deny_toml: object(expression:"HEAD:deny.toml") {{ __typename }}
-                      biome_json: object(expression:"HEAD:biome.json") {{ __typename }}
-                      pre_commit: object(expression:"HEAD:.pre-commit-config.yaml") {{ __typename }}
-                      pkg_text: object(expression:"HEAD:package.json") {{ ... on Blob {{ text }} }}
-                      pyproj_text: object(expression:"HEAD:pyproject.toml") {{ ... on Blob {{ text }} }}
-                      cargo_text: object(expression:"HEAD:Cargo.toml") {{ ... on Blob {{ text }} }}
-                    }}"""
-                )
-            data = gql("query {\n" + "\n".join(fields) + "\n}")
-            for val in data.values():
-                if val:
-                    repo_details.append(val)
-
-    repo_details.sort(key=lambda x: x["name"].lower())
+        details_map = _fetch_repo_details(raw_repos)
+    else:
+        details_map = {r["name"]: None for r in raw_repos}
+        for item in repo_details:
+            if item and item.get("name"):
+                details_map[item["name"]] = item
 
     annotated_repos = {v["repository"] for v in standards.get("variations", [])}
     repositories_out: list[dict[str, Any]] = []
@@ -167,36 +278,56 @@ def build_graph(standards: dict[str, Any], raw_repos: list[dict[str, Any]] | Non
     unannotated_drift: list[dict[str, str]] = []
     eco_counts: Counter[str] = Counter()
     vis_counts: Counter[str] = Counter()
+    unavailable_count = 0
 
-    for node in repo_details:
-        name = node["name"]
+    for rinfo in sorted(raw_repos, key=lambda x: x["name"].lower()):
+        name = rinfo["name"]
         full = f"{OWNER}/{name}"
-        vis = (node.get("visibility") or "UNKNOWN").lower()
+        node = details_map.get(name)
+        if node is None:
+            unavailable_count += 1
+            vis = (rinfo.get("visibility") or "UNKNOWN").lower()
+            vis_counts[vis] += 1
+            repositories_out.append(
+                {
+                    "repository": full,
+                    "visibility": vis,
+                    "default_branch": "unknown",
+                    "status": "unavailable",
+                    "ecosystems": [],
+                    "controls": {k: False for k in CONTROL_KEYS},
+                    "has_variation_annotation": full in annotated_repos,
+                }
+            )
+            continue
+
+        vis = (node.get("visibility") or rinfo.get("visibility") or "UNKNOWN").lower()
         vis_counts[vis] += 1
         ecosystems = detect_ecosystems(node)
         for eco in ecosystems:
             eco_counts[eco] += 1
 
-        ren_text = (node.get("renovate_json") or {}).get("text") or (node.get("gh_renovate_json") or {}).get("text") or ""
-        has_renovate = bool(node.get("renovate_json") or node.get("gh_renovate_json"))
-        has_dependabot = bool(node.get("dependabot_yml"))
+        ren_texts: list[str] = []
+        has_renovate = False
+        for alias, _ in RENOVATE_CONFIG_FILES:
+            blob = node.get(alias)
+            if blob is not None:
+                has_renovate = True
+                if isinstance(blob, dict) and blob.get("text"):
+                    ren_texts.append(blob["text"])
+
+        has_dependabot = any(node.get(alias) is not None for alias, _ in DEPENDABOT_CONFIG_FILES)
         mc_text = (node.get("merge_reconcile") or {}).get("text") or ""
         has_mc = bool(node.get("merge_reconcile"))
-        has_privacy = bool(node.get("privacy_secrets"))
-        has_offline_ai = bool(node.get("offline_ai"))
-        has_deny = bool(node.get("deny_toml"))
-        has_biome = bool(node.get("biome_json"))
-        has_pre_commit = bool(node.get("pre_commit"))
-
         controls = {
-            "renovate": has_renovate,
+            "biome": bool(node.get("biome_json")),
+            "deny_toml": bool(node.get("deny_toml")),
             "dependabot_yml": has_dependabot,
             "merge_conflict_reconcile": has_mc,
-            "privacy_secrets": has_privacy,
-            "offline_ai_security": has_offline_ai,
-            "deny_toml": has_deny,
-            "biome": has_biome,
-            "pre_commit": has_pre_commit,
+            "offline_ai_security": bool(node.get("offline_ai")),
+            "pre_commit": bool(node.get("pre_commit")),
+            "privacy_secrets": bool(node.get("privacy_secrets")),
+            "renovate": has_renovate,
         }
 
         repositories_out.append(
@@ -204,35 +335,25 @@ def build_graph(standards: dict[str, Any], raw_repos: list[dict[str, Any]] | Non
                 "repository": full,
                 "visibility": vis,
                 "default_branch": (node.get("defaultBranchRef") or {}).get("name") or "main",
+                "status": "observed",
                 "ecosystems": ecosystems,
                 "controls": controls,
                 "has_variation_annotation": full in annotated_repos,
             }
         )
 
-        edges = extract_internal_edges(
-            name,
-            {
-                "renovate_preset": ren_text,
-                "workflow_reuse": mc_text,
-                "manifest_dependency": "\n".join(
-                    [
-                        (node.get("pkg_text") or {}).get("text") or "",
-                        (node.get("pyproj_text") or {}).get("text") or "",
-                        (node.get("cargo_text") or {}).get("text") or "",
-                    ]
-                ),
-            },
-            known_names,
-        )
-        all_edges.extend(edges)
+        for rtxt in ren_texts:
+            all_edges.extend(extract_renovate_extends_edges(name, rtxt, known_names))
+        all_edges.extend(extract_workflow_uses_edges(name, mc_text, known_names))
+        manifests = ((node.get("dependencyGraphManifests") or {}).get("nodes")) or []
+        all_edges.extend(extract_manifest_edges(name, manifests, known_names))
 
         if has_dependabot and has_renovate:
             unannotated_drift.append(
                 {
                     "repository": full,
                     "issue": "dual_updater",
-                    "detail": "Both renovate.json and .github/dependabot.yml present",
+                    "detail": "Both Renovate config and .github/dependabot.yml/.yaml present",
                 }
             )
         if has_dependabot and not has_renovate:
@@ -240,7 +361,7 @@ def build_graph(standards: dict[str, Any], raw_repos: list[dict[str, Any]] | Non
                 {
                     "repository": full,
                     "issue": "dependabot_without_renovate",
-                    "detail": ".github/dependabot.yml present without renovate.json",
+                    "detail": "Dependabot config present without a supported Renovate config",
                 }
             )
         if not has_mc:
@@ -252,19 +373,17 @@ def build_graph(standards: dict[str, Any], raw_repos: list[dict[str, Any]] | Non
                 }
             )
 
-    # Deduplicate edges deterministically
-    dedup_edges = sorted(
-        {(e["from"], e["to"], e["kind"]) for e in all_edges}
-    )
+    dedup_edges = sorted({(e["from"], e["to"], e["kind"]) for e in all_edges})
     edges_out = [{"from": a, "to": b, "kind": c} for a, b, c in dedup_edges]
 
     summary = {
         "total_repositories": len(repositories_out),
+        "unavailable_repositories": unavailable_count,
         "by_visibility": dict(sorted(vis_counts.items())),
         "by_ecosystem": dict(sorted(eco_counts.items())),
         "control_coverage": {
-            key: sum(1 for r in repositories_out if r["controls"][key])
-            for key in sorted(repositories_out[0]["controls"].keys()) if repositories_out
+            key: sum(1 for r in repositories_out if r["status"] == "observed" and r["controls"][key])
+            for key in CONTROL_KEYS
         },
         "internal_edges": len(edges_out),
         "annotated_variations": len(standards.get("variations", [])),
@@ -274,166 +393,198 @@ def build_graph(standards: dict[str, Any], raw_repos: list[dict[str, Any]] | Non
     return {
         "schema_version": 1,
         "owner": OWNER,
+        "public_only": public_only,
         "generated_on": date.today().isoformat(),
         "summary": summary,
         "standards": standards.get("standards", {}),
-        "variations": sorted(standards.get("variations", []), key=lambda v: (v["repository"].lower(), v["subject"])),
+        "variations": sorted(
+            standards.get("variations", []),
+            key=lambda v: (v["repository"].lower(), v["subject"]),
+        ),
         "repositories": repositories_out,
         "edges": edges_out,
-        "unannotated_drift": sorted(unannotated_drift, key=lambda d: (d["issue"], d["repository"].lower())),
+        "unannotated_drift": sorted(
+            unannotated_drift,
+            key=lambda d: (d["issue"], d["repository"].lower()),
+        ),
     }
 
 
-def validate_standards_and_graph(standards_path: Path, graph_path: Path) -> list[str]:
-    errors: list[str] = []
+def validate_standards(standards_path: Path) -> list[str]:
     if not standards_path.exists():
         return [f"missing standards file: {standards_path}"]
-    if not graph_path.exists():
-        return [f"missing graph file: {graph_path}"]
+    try:
+        standards = json.loads(standards_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return [f"invalid JSON in {standards_path}: {exc}"]
 
-    standards = json.loads(standards_path.read_text(encoding="utf-8"))
-    graph = json.loads(graph_path.read_text(encoding="utf-8"))
-
+    errors: list[str] = []
+    if not isinstance(standards, dict):
+        return ["standards root must be an object"]
     if standards.get("schema_version") != 1:
         errors.append("standards.schema_version must be 1")
-    if graph.get("schema_version") != 1:
-        errors.append("graph.schema_version must be 1")
+    if not isinstance(standards.get("standards"), dict):
+        errors.append("standards.standards must be an object")
+    variations = standards.get("variations")
+    if not isinstance(variations, list):
+        errors.append("standards.variations must be a list")
+        return errors
 
-    for i, var in enumerate(standards.get("variations", [])):
+    for i, var in enumerate(variations):
+        if not isinstance(var, dict):
+            errors.append(f"variations[{i}] must be an object")
+            continue
         for key in ("repository", "subject", "standard", "actual", "rationale", "owner", "review_after"):
             if not var.get(key) or not isinstance(var[key], str):
                 errors.append(f"variations[{i}].{key} must be a non-empty string")
         ra = var.get("review_after", "")
-        if ra and not _DATE_RE.match(ra):
+        if isinstance(ra, str) and ra and not _DATE_RE.match(ra):
             errors.append(f"variations[{i}].review_after must be YYYY-MM-DD, got {ra!r}")
+    return errors
 
-    repo_set = {r["repository"] for r in graph.get("repositories", [])}
-    for i, edge in enumerate(graph.get("edges", [])):
+
+def validate_standards_and_graph(standards_path: Path, graph_path: Path | None) -> list[str]:
+    errors = validate_standards(standards_path)
+    if graph_path is None:
+        return errors
+    if not graph_path.exists():
+        return errors + [f"missing graph file: {graph_path}"]
+    try:
+        graph = json.loads(graph_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return errors + [f"invalid JSON in {graph_path}: {exc}"]
+
+    if not isinstance(graph, dict):
+        return errors + ["graph root must be an object"]
+    if graph.get("schema_version") != 1:
+        errors.append("graph.schema_version must be 1")
+    for req_key in ("owner", "generated_on", "summary", "repositories", "edges", "unannotated_drift"):
+        if req_key not in graph:
+            errors.append(f"graph.{req_key} is required")
+
+    if not isinstance(graph.get("owner"), str) or not graph.get("owner"):
+        errors.append("graph.owner must be a non-empty string")
+    if not isinstance(graph.get("generated_on"), str) or not _DATE_RE.match(graph.get("generated_on", "")):
+        errors.append("graph.generated_on must be YYYY-MM-DD")
+
+    repos = graph.get("repositories")
+    edges = graph.get("edges")
+    drift = graph.get("unannotated_drift")
+    summary = graph.get("summary")
+
+    if not isinstance(repos, list):
+        errors.append("graph.repositories must be a list")
+        repos = []
+    if not isinstance(edges, list):
+        errors.append("graph.edges must be a list")
+        edges = []
+    if not isinstance(drift, list):
+        errors.append("graph.unannotated_drift must be a list")
+    if not isinstance(summary, dict):
+        errors.append("graph.summary must be an object")
+        summary = {}
+    else:
+        for req_s in (
+            "total_repositories",
+            "unavailable_repositories",
+            "by_visibility",
+            "by_ecosystem",
+            "control_coverage",
+            "internal_edges",
+            "annotated_variations",
+            "unannotated_drift_count",
+        ):
+            if req_s not in summary:
+                errors.append(f"graph.summary.{req_s} is required")
+
+    repo_set: set[str] = set()
+    for i, r in enumerate(repos):
+        if not isinstance(r, dict):
+            errors.append(f"repositories[{i}] must be an object")
+            continue
+        rname = r.get("repository")
+        if not isinstance(rname, str) or not rname:
+            errors.append(f"repositories[{i}].repository must be a non-empty string")
+            continue
+        repo_set.add(rname)
+        if not isinstance(r.get("visibility"), str):
+            errors.append(f"repositories[{i}].visibility must be a string")
+        if r.get("status") not in ("observed", "unavailable"):
+            errors.append(f"repositories[{i}].status must be 'observed' or 'unavailable'")
+        if not isinstance(r.get("ecosystems"), list):
+            errors.append(f"repositories[{i}].ecosystems must be a list")
+        if not isinstance(r.get("controls"), dict):
+            errors.append(f"repositories[{i}].controls must be an object")
+
+    for i, edge in enumerate(edges):
+        if not isinstance(edge, dict):
+            errors.append(f"edges[{i}] must be an object")
+            continue
         if edge.get("from") not in repo_set or edge.get("to") not in repo_set:
             errors.append(f"edges[{i}] references unknown repository: {edge}")
+        if not isinstance(edge.get("kind"), str) or not edge.get("kind"):
+            errors.append(f"edges[{i}].kind must be a non-empty string")
 
-    if graph.get("summary", {}).get("total_repositories") != len(repo_set):
+    if summary.get("total_repositories") != len(repos):
         errors.append("summary.total_repositories does not match len(repositories)")
-    if graph.get("summary", {}).get("internal_edges") != len(graph.get("edges", [])):
+    if summary.get("internal_edges") != len(edges):
         errors.append("summary.internal_edges does not match len(edges)")
     return errors
 
 
-def render_markdown(graph: dict[str, Any]) -> str:
-    s = graph["summary"]
-    lines: list[str] = [
-        "# Estate Dependency & Toolchain Graph",
-        "",
-        f"Generated: `{graph['generated_on']}` | Owner: `{graph['owner']}` | "
-        f"Unarchived source repos: **{s['total_repositories']}**",
-        "",
-        "Source policy: [`registry/toolchain-standards.json`](../registry/toolchain-standards.json) | "
-        "Machine-readable graph: [`registry/toolchain-dependency-graph.json`](../registry/toolchain-dependency-graph.json)",
-        "",
-        "## Summary",
-        "",
-        f"- **Visibility**: {', '.join(f'`{k}`: {v}' for k, v in s['by_visibility'].items())}",
-        f"- **Internal cross-repo edges**: **{s['internal_edges']}**",
-        f"- **Annotated variations**: **{s['annotated_variations']}**",
-        f"- **Detected drift items**: **{s['unannotated_drift_count']}**",
-        "",
-        "## Ecosystem Counts",
-        "",
-        "| Ecosystem | Repositories |",
-        "|---|---:|",
-    ]
-    for eco, cnt in s["by_ecosystem"].items():
-        lines.append(f"| `{eco}` | {cnt} |")
-
-    lines.extend([
-        "",
-        "## Control Coverage",
-        "",
-        "| Control | Present | Coverage |",
-        "|---|---:|---:|",
-    ])
-    total = max(1, s["total_repositories"])
-    for ctrl, cnt in s["control_coverage"].items():
-        lines.append(f"| `{ctrl}` | {cnt} / {s['total_repositories']} | {100.0 * cnt / total:.1f}% |")
-
-    # Mermaid hub summary (counts by target repo + edge kind to stay compact and readable)
-    hub_counts: Counter[tuple[str, str]] = Counter()
-    for e in graph["edges"]:
-        hub_counts[(e["to"], e["kind"])] += 1
-
-    lines.extend([
-        "",
-        "## Shared Internal Dependency Hubs",
-        "",
-        "```mermaid",
-        "flowchart LR",
-    ])
-    for idx, ((target, kind), count) in enumerate(sorted(hub_counts.items(), key=lambda x: (-x[1], x[0]))[:15]):
-        tname = target.split("/", 1)[-1]
-        lines.append(f'  n{idx}["{kind} ({count} repos)"] --> h{idx}["{tname}"]')
-    lines.append("```")
-
-    lines.extend([
-        "",
-        "## Annotated Variations",
-        "",
-        "| Repository | Subject | Actual | Rationale | Review After |",
-        "|---|---|---|---|---|",
-    ])
-    for v in graph["variations"]:
-        lines.append(
-            f"| `{v['repository']}` | `{v['subject']}` | {v['actual']} | {v['rationale']} | `{v['review_after']}` |"
-        )
-
-    drift_by_issue: Counter[str] = Counter(d["issue"] for d in graph["unannotated_drift"])
-    lines.extend([
-        "",
-        "## Drift Summary",
-        "",
-        "| Issue | Count |",
-        "|---|---:|",
-    ])
-    for issue, cnt in sorted(drift_by_issue.items()):
-        lines.append(f"| `{issue}` | {cnt} |")
-    lines.append("")
-    return "\n".join(lines)
+def _is_under_registry(path: Path) -> bool:
+    try:
+        path.resolve().relative_to((ROOT / "registry").resolve())
+        return True
+    except ValueError:
+        return False
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--standards", type=Path, default=DEFAULT_STANDARDS)
-    parser.add_argument("--graph-out", type=Path, default=DEFAULT_GRAPH_OUT)
-    parser.add_argument("--doc-out", type=Path, default=DEFAULT_DOC_OUT)
+    parser.add_argument("--graph-in", type=Path, default=None, help="Optional graph JSON to validate offline.")
+    parser.add_argument("--graph-out", type=Path, default=None, help="Optional output path (stdout if omitted).")
+    parser.add_argument("--include-private", action="store_true", help="Include private repos (refused inside registry/).")
     parser.add_argument("--offline-validate", action="store_true")
     args = parser.parse_args(argv)
 
     if args.offline_validate:
+        errors = validate_standards_and_graph(args.standards, args.graph_in)
+        if errors:
+            for err in errors:
+                print(f"ERROR: {err}", file=sys.stderr)
+            return 1
+        target = f"{args.standards} and {args.graph_in}" if args.graph_in else str(args.standards)
+        print(f"OK: validated {target}")
+        return 0
+
+    if args.include_private and args.graph_out is not None and _is_under_registry(args.graph_out):
+        print(
+            "ERROR: refusing to write unredacted private repository details into registry/ (AGENTS.md privacy boundary).",
+            file=sys.stderr,
+        )
+        return 2
+
+    standards = json.loads(args.standards.read_text(encoding="utf-8"))
+    graph = build_graph(standards, public_only=not args.include_private)
+    payload = json.dumps(graph, indent=2, sort_keys=True) + "\n"
+    if args.graph_out is not None:
+        args.graph_out.parent.mkdir(parents=True, exist_ok=True)
+        args.graph_out.write_text(payload, encoding="utf-8")
         errors = validate_standards_and_graph(args.standards, args.graph_out)
         if errors:
             for err in errors:
                 print(f"ERROR: {err}", file=sys.stderr)
             return 1
-        print(f"OK: validated {args.standards} and {args.graph_out}")
-        return 0
-
-    standards = json.loads(args.standards.read_text(encoding="utf-8"))
-    graph = build_graph(standards)
-    args.graph_out.parent.mkdir(parents=True, exist_ok=True)
-    args.graph_out.write_text(json.dumps(graph, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    args.doc_out.parent.mkdir(parents=True, exist_ok=True)
-    args.doc_out.write_text(render_markdown(graph), encoding="utf-8")
-
-    errors = validate_standards_and_graph(args.standards, args.graph_out)
-    if errors:
-        for err in errors:
-            print(f"ERROR: {err}", file=sys.stderr)
-        return 1
-    s = graph["summary"]
-    print(
-        f"Wrote {args.graph_out} and {args.doc_out}: "
-        f"repos={s['total_repositories']} edges={s['internal_edges']} "
-        f"variations={s['annotated_variations']} drift={s['unannotated_drift_count']}"
-    )
+        s = graph["summary"]
+        print(
+            f"Wrote {args.graph_out}: repos={s['total_repositories']} "
+            f"unavailable={s['unavailable_repositories']} edges={s['internal_edges']} "
+            f"drift={s['unannotated_drift_count']}"
+        )
+    else:
+        sys.stdout.write(payload)
     return 0
 
 

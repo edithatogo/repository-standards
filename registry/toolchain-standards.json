@@ -30,16 +30,16 @@
         "rationale": "Deterministic SBOM generation."
       },
       "vulnerability_scan": {
-        "canonical": "grype",
-        "rationale": "Vulnerability scanning over Syft SBOMs."
+        "canonical": "grype + osv-scanner",
+        "rationale": "Open-source vulnerability scanning over Syft SBOMs (Grype) and lockfiles/manifests (Apache-2.0 OSV-Scanner)."
       },
       "sast": {
         "canonical": "opengrep",
         "rationale": "Vendor-neutral SAST paired with GitHub CodeQL default setup."
       },
       "runner_hardening": {
-        "canonical": "step-security/harden-runner",
-        "rationale": "Egress monitoring and runtime hardening on GitHub-hosted runners."
+        "canonical": "native-github-least-privilege",
+        "rationale": "Least-privilege GITHUB_TOKEN permissions, persist-credentials: false, immutable 40-char SHA pinning, and zizmor/actionlint enforcement instead of third-party StepSecurity Harden-Runner."
       },
       "posture": {
         "canonical": "openssf-scorecard",
@@ -61,6 +61,14 @@
         "canonical": "shfmt",
         "rationale": "Deterministic shell script formatting."
       },
+      "bot_loop_suppression": {
+        "canonical": "actor-and-branch-guards",
+        "rationale": "Prevent recursive CI/PR loops by skipping self-authored bot actors and checking concurrency groups on automated write workflows."
+      },
+      "phased_tool_ordering": {
+        "canonical": "format -> lint -> sast -> test",
+        "rationale": "Run fast deterministic formatters and linters before slower SAST and full test suites to shorten feedback loops."
+      },
       "estate_bulk_pr": {
         "canonical": "multi-gitter",
         "rationale": "Local CLI for reproducible cross-repo rollout PRs."
@@ -70,9 +78,9 @@
         "rationale": "Automated 40-char SHA pinning for GitHub Actions."
       },
       "estate_codemods": {
-        "canonical": "openrewrite + moderne-cli",
+        "canonical": "openrewrite",
+        "license": "Apache-2.0",
         "recipe_catalog": "https://codegenomeproject.org/recipes",
-        "cli_sync": "mod config recipes csv sync https://artifacts.codegenomeproject.org/recipes.csv",
         "supported_ecosystems": [
           "jvm_android",
           "python",
@@ -83,7 +91,7 @@
           "github_actions",
           "docker"
         ],
-        "rationale": "Lossless Semantic Tree (LST) cross-repo migrations and security/modernization recipes via OpenRewrite, Moderne CLI (mod), and the Code Genome Project recipe marketplace."
+        "rationale": "Lossless Semantic Tree (LST) migrations and static-analysis recipes via open-source OpenRewrite (Apache-2.0). Proprietary Moderne CLI (mod) is intentionally excluded from canonical requirements."
       }
     },
     "ecosystems": {
@@ -122,9 +130,9 @@
     {
       "repository": "edithatogo/CallTrack",
       "subject": "codemod_static_analysis",
-      "standard": "openrewrite + moderne-cli (via Code Genome Project)",
-      "actual": "org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1",
-      "rationale": "CallTrack integrates org.openrewrite.rewrite:7.39.0 + rewrite-static-analysis:2.41.1 directly in Gradle (matching strict SHA-256 verification-metadata.xml); Python, TS/JS, and Go repos consume recipes via Moderne CLI (mod) and Code Genome Project.",
+      "standard": "openrewrite (Apache-2.0)",
+      "actual": "org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1 (opt-in -PenableOpenRewrite=true)",
+      "rationale": "CallTrack integrates Apache-2.0 OpenRewrite directly in Gradle behind -PenableOpenRewrite=true to preserve org.gradle.warning.mode=fail and strict SHA-256 verification-metadata.xml checks.",
       "owner": "edithatogo",
       "review_after": "2027-06-20"
     },
@@ -194,9 +202,9 @@
     {
       "repository": "edithatogo/* (Rust repos)",
       "subject": "estate_codemods",
-      "standard": "openrewrite + moderne-cli",
+      "standard": "openrewrite (Apache-2.0)",
       "actual": "ast-grep + clippy --fix + cargo-deny",
-      "rationale": "OpenRewrite and Moderne CLI do not natively parse Rust yet; use ast-grep and native Cargo/Clippy tooling for Rust repositories.",
+      "rationale": "OpenRewrite does not natively parse Rust; use ast-grep and native Cargo/Clippy tooling for Rust repositories.",
       "owner": "edithatogo",
       "review_after": "2027-06-20"
     }
