@@ -7,6 +7,7 @@ Status: **Receipt consistency, attestation and advisory validation source receiv
 - [Typesetting applicability and native receipt consumption](../../../docs/typesetting-acceptance.md) — current central #5 ownership, exact-source observations and incomplete programme gates.
 - [Issue lifecycle verification (16 December)](../frontier_03_managed_remediation_20261113/issue-lifecycle-20261216.md) — complete issue observations, durable attempts, native receiving evidence and uncertain-write recovery.
 - [Language-aware maintenance and assurance (9 December)](../../../docs/language-maintenance-assurance.md) — pytest-gremlins preference, metamorphic relations, Scalene and performance qualification; third-party and consumer canaries pending.
+- [Portable Python fixture launchers (20 December)](portable-python-fixtures-20261220.md) — preserve the qualified interpreter in existing process tests without changing production behavior or assertions.
 - [Fixed uv regeneration and isolated locked verification (6 December)](uv-lockfile-canary-20261206.md)
 - [Fixed npm regeneration and isolated frozen verification (6 December)](npm-lockfile-canary-20261206.md)
 - [Track metadata](metadata.json)
