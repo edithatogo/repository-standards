@@ -91,6 +91,10 @@ def render(repo, pin, *, binding=None, branch="main"):
     if not isinstance(immutable, bool):
         raise ValueError("invalid immutable Markdown selection")
     declaration = "\n          reviewed-immutable-markdown: '.github/health-immutable-markdown.json'"
+    findings = policy.get("reviewed_opengrep_findings", False)
+    if not isinstance(findings, bool):
+        raise ValueError("invalid OpenGrep reviewed findings selection")
+    dispositions = "\n      reviewed_findings: '.github/opengrep-reviewed-findings.json'"
     names = [entry["name"] for entry in policy["workflows"]]
     if not names or not all(re.fullmatch(r"[A-Za-z0-9 -]+", name) for name in names):
         raise ValueError("invalid workflow names")
@@ -101,6 +105,7 @@ def render(repo, pin, *, binding=None, branch="main"):
                            "QUALIFIED": json.dumps(policy.get("startup_retry_qualified") is True),
                            "ALIAS": policy["reviewed_alias"], "GITLINK": policy["gitlink"],
                            "IMMUTABLE": declaration if immutable else "",
+                           "FINDINGS": dispositions if findings else "",
                            "TARGETS": json.dumps(names)}.items():
             source = source.replace("__" + key + "__", value)
         if re.search(r"__[A-Z]+__", source):

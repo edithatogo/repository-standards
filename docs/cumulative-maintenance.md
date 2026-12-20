@@ -180,6 +180,21 @@ link and other controls still apply. New consumers include every Markdown
 file by default. A workflow edit also requires a new reviewed blob ID for
 startup observation. That review leaves retry disabled.
 
+Only an explicit `reviewed_opengrep_findings` boolean set to true forwards
+`.github/opengrep-reviewed-findings.json` to the existing
+[exact-finding disposition contract][opengrep-dispositions].
+Digital Equity opts in; other consumers retain the default blocking scan.
+The scanner still checks `tools` with the same engine, rules and severities.
+Its declaration binds every scanned source hash, each complete native
+finding fingerprint and a real independent GitHub review permalink. Missing
+data, source drift, new or stale findings and scanner errors remain failures;
+raw counts remain visible. Forwarding the input does not create review or
+acceptance. After regeneration settles every scanned source file, receive
+the exact declaration and generated caller together, then qualify the
+consumer's actual scheduled or dispatched scan.
+
+[opengrep-dispositions]: opengrep-sast-standard.md#10-december-2026-exact-reviewed-finding-disposition-candidate
+
 ## How improvements enter the profile
 
 The existing estate conformance workflow reads public workflow metadata on its
