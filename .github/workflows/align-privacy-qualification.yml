@@ -1,0 +1,66 @@
+name: Align privacy review qualification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/align-privacy-qualification.yml
+      - privacy/reviewed-findings.json
+      - privacy/align-source-digest-review.md
+      - scripts/secrets_scan.py
+      - scripts/install_gitleaks.py
+      - tests/test_secrets_align_review.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/align-privacy-qualification.yml
+      - privacy/reviewed-findings.json
+      - privacy/align-source-digest-review.md
+      - scripts/secrets_scan.py
+      - scripts/install_gitleaks.py
+      - tests/test_secrets_align_review.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: align-privacy-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-source-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: scripts:tests
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Install the checksum-verified Gitleaks binary
+        run: python scripts/install_gitleaks.py --destination "$RUNNER_TEMP/align-review-tools"
+      - name: Fetch immutable public evidence without executing its source
+        env:
+          ALIGN_REVIEW_ROOT: ${{ runner.temp }}/align-review-source
+          ALIGN_SOURCE_PROOF_ROOT: ${{ runner.temp }}/align-source-proof
+        run: |
+          set -euo pipefail
+          git init --quiet "$ALIGN_REVIEW_ROOT"
+          git -C "$ALIGN_REVIEW_ROOT" -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/align.git dc04b89d04131cb5461fa61f07f8e0717e49b262
+          git -C "$ALIGN_REVIEW_ROOT" -c core.hooksPath=/dev/null checkout --quiet --detach dc04b89d04131cb5461fa61f07f8e0717e49b262
+          git init --quiet "$ALIGN_SOURCE_PROOF_ROOT"
+          git -C "$ALIGN_SOURCE_PROOF_ROOT" -c core.hooksPath=/dev/null fetch --quiet --depth=1 --no-tags --no-recurse-submodules https://github.com/edithatogo/repository-standards.git 1fea75cea56f0a71a789c62422e32418aff5bcdb
+      - name: Require exact observations and retained blocking controls
+        env:
+          GITLEAKS_BINARY: ${{ runner.temp }}/align-review-tools/gitleaks
+          ALIGN_REVIEW_ROOT: ${{ runner.temp }}/align-review-source
+          ALIGN_SOURCE_PROOF_ROOT: ${{ runner.temp }}/align-source-proof
+        run: |
+          test -x "$GITLEAKS_BINARY"
+          python -m unittest test_secrets_align_review -v

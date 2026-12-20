@@ -299,3 +299,20 @@ All 299 previous entries remain semantically identical and ordered. The
 Protected producer qualification, the explicit consumer pin and actual
 receiving full-history audit remain separate requirements. Presidio advisories
 and incomplete content coverage are unchanged.
+
+## Align canonical source digests — 20 December 2026
+
+Two candidate historical identities concern the same independently recomputed
+canonical scanner source digest in Align's producer lock and runtime verifier.
+The [source review](align-source-digest-review.md) retains the original failed
+privacy run and exact source/blob proof. The native canary must confirm actual
+scanner identities before producer acceptance; temporary merge occurrences,
+changed coordinates and staged matches receive no admission.
+
+All 304 earlier entries remain semantically identical and ordered. The existing
+232 KiB cap and scanner behavior remain unchanged. The consumer's standard
+cleartext checksum manifest retains exact values and byte validation while the
+historical assignments remain detectable and require these specific reviews.
+Real scanner controls must also retain blocking of an unreviewed neighboring
+assignment. Central protected reception and the consumer's explicitly updated
+producer/runtime pin and actual receiving scan remain separate gates.

@@ -310,3 +310,42 @@ The isolated repair is based on `c3c1a2bd23dbef34b9bf31217541f9bcf0e3571b`.
 No CodeQL suppression or alert dismissal is introduced. Fresh hosted CodeQL,
 source canary, canonical policy and protected receiving checks remain required;
 the review thread is resolved only after the source fix is verified.
+
+## 20 December 2026 — Align source-digest review candidate
+
+One bounded producer package starts from
+`fbaba1cfa805bdb6c22875b2809c163aa4e3b70d`, with no open competing producer PR
+observed. It owns two exact registry additions, their source note and regression
+module, one immutable-source canary workflow and these linked review records.
+The [source review](../../../privacy/align-source-digest-review.md) records the
+original failed consumer scan and independently recomputed canonical source.
+
+- [~] Qualify the two original-commit candidate identities with actual Gitleaks
+  observations, independent source/blob proof and output-boundary controls.
+- [x] Require unchanged identity mismatch, staged, separate-merge and unreviewed
+  neighbor rejection, plus integrity checks for the cleartext checksum manifest.
+- [ ] Pass the complete current policy suite, shared scanner/privacy controls,
+  independent review and ordinary protected producer reception.
+- [ ] Receive the explicit Align producer/runtime pin update and actual privacy
+  scan, preserving all historical findings and separate A16 acceptance gates.
+
+The initial local run passed five structural/output tests and retained two
+unexecuted native canaries on Python 3.12.16. No scanner result or hosted pass is
+inferred from those skips. All 304 prior records, the 232 KiB hard bound and
+production matching rules remain unchanged. No temporary-merge admission,
+consumer ignore, history rewrite, runtime downgrade or broad standards change
+is authorized by this candidate. The isolated consumer privacy runtime needs
+its own reviewed compatibility assessment before adoption.
+
+The follow-up local run used canonically installed, checksum-verified Gitleaks
+8.30.1: 66 focused tests completed in 159.138 seconds, with 64 passing and two
+explicit source-checkout canary skips. All synthetic native rejection controls
+and ordinary checksum-manifest integrity checks passed. Independent original
+producer bytes reproduced the source Git blob and matched-value digest. Normal
+Git HTTPS acquisition failed certificate verification, so the exact Align
+source canary remains a hosted acceptance gate; no TLS bypass or inferred pass
+is used. Complete producer policy, protected reception and the separate consumer
+receiving scan remain open.
+The final Align-only rerun completed eight tests in 14.989 seconds: seven passed,
+including the native controls and known Git blob proof, with its exact-source
+canary explicitly skipped pending the hosted workflow.
