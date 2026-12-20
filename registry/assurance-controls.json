@@ -107,7 +107,8 @@
   "deferred_competing_policy_writers": [
     "allstar",
     "minder",
-    "clomonitor"
+    "clomonitor",
+    "safe-settings"
   ],
   "human_approval_required": 0
 }
