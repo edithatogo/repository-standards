@@ -66,9 +66,11 @@ Demonstrate phase and whole-track selection; native checks; implementation,
 review, repair and re-review through harmless controlled subprocess fixtures;
 stale-review refusal; scope and path protection; dependency/ownership conflicts;
 restart-safe budgets; malformed result rejection; bounded timeout/cleanup; and
-candidate-versus-received completion semantics. Run the repository's qualified
-Python 3.15.2 full policy suite and independent read-only review. Preserve actual
-failures and capability skips. Hosted checks must qualify the submitted head.
+candidate-versus-received completion semantics. Run the full policy suite with
+the qualified interpreter specified by [AGENTS.md](../../../AGENTS.md#development-and-validation)
+and the authoritative `prepare_ci_python.VERSION`, plus independent read-only
+review. Preserve actual failures and capability skips. Hosted checks must qualify
+the submitted head.
 
 An actual model/consumer pilot must be labelled separately from fixture tests.
 Where configured runtime/authentication or a persistent runner is unavailable,

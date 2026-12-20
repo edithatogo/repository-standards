@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "consumers": {
+    "edithatogo/pelican-bench": {
+      "repository_id": 1318907000,
+      "default_branch": "main",
+      "agent": {
+        "mode": "handoff_only",
+        "max_prs_per_run": 2,
+        "max_repair_iterations": 2,
+        "track": "t20-maturity-drift-releases-and-maintenance"
+      },
+      "dependency_updates": {
+        "owner": "renovate",
+        "preset": "github>edithatogo/renovate-config",
+        "automerge_scope": "allowlisted_python_quality_tool_patches_and_pins",
+        "native_required_checks": true
+      },
+      "required_checks": [
+        "python (3.14)",
+        "python-quality",
+        "installed-wheel",
+        "privacy-and-secrets",
+        "renderer-bridge",
+        "rust",
+        "audit",
+        "ontology-shacl"
+      ],
+      "preservation_directives": [
+        "Read AGENTS.md, conductor/index.md and the T20 plan before proposing changes.",
+        "Use one integrator and one writer for each overlapping path; reconcile current ownership.",
+        "Reobserve the exact repository, PR head and current base before any subsequent action.",
+        "Preserve required checks, existing holds, Renovate authority and all benchmark contracts.",
+        "Do not promote normative tasks, ontologies, rubrics, scorers or frozen study evidence.",
+        "Keep sealed content, credentials and rights-restricted material out of public artifacts.",
+        "Run the relevant tests and scripts/harness.sh before reporting implementation completion.",
+        "This handoff grants no inference, write, rerun, merge, publication or release authority."
+      ],
+      "wakeup_workflows": [
+        "CI",
+        "Static quality and prose",
+        "Security",
+        "Privacy and secrets",
+        "Clean-clone reproduction"
+      ],
+      "schedule": "11,41 * * * *"
+    }
+  }
+}

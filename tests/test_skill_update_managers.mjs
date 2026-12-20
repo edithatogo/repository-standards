@@ -31,6 +31,13 @@ const lockText = await readFile(new URL('../tooling/conductor-lock.json', import
 const apmText = await readFile(new URL('../tooling/agent-skills-apm/apm.yml', import.meta.url), 'utf8');
 const cliInputPath = 'tooling/agent-skills-apm/requirements.in';
 const cliLockPath = 'tooling/agent-skills-apm/requirements.txt';
+// Model the inherited shared grouping contract before the receiver's rules.
+// This caught the live regrouping/closure of the first native APM PR (#625).
+const sharedNonMajorGroup = {
+  matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
+  groupName: 'all non-major dependencies',
+  groupSlug: 'all-non-major',
+};
 
 async function cliDeclarations() {
   const localDir = fileURLToPath(new URL('../', import.meta.url));
@@ -210,6 +217,66 @@ test('native CLI and tool-constraint discovery shares one qualified update group
   ];
   for (const dependency of unrelated) {
     const result = await applyPackageRules({ ...dependency, packageRules: config.packageRules });
-    assert.equal(result.groupName, undefined, `Unexpected CLI grouping: ${dependency.depName} in ${dependency.packageFile}`);
+    assert.equal(result.groupName ?? null, null, `Unexpected CLI grouping: ${dependency.depName} in ${dependency.packageFile}`);
+  }
+});
+
+test('inherited non-major grouping keeps native skill source proposals separate', async () => {
+  const { packageRules } = mergeChildConfig({ packageRules: [sharedNonMajorGroup] }, config);
+  const apmSources = extractApm(apmText).deps.map((item) => ({
+    ...item, manager: 'apm', packageFile: 'tooling/agent-skills-apm/apm.yml', updateType: 'digest',
+  }));
+  const releaseManager = config.customManagers.find((item) => item.depNameTemplate === 'gemini-cli-extensions/conductor');
+  const releaseConfig = mergeChildConfig(getManagerConfig(mergeChildConfig(getConfig(), config), 'regex'), releaseManager);
+  GlobalConfig.set({ localDir: fileURLToPath(new URL('../', import.meta.url)) });
+  let release;
+  try {
+    const files = await getManagerPackageFiles({ ...releaseConfig, fileList: ['tooling/conductor-lock.json'] });
+    assert.equal(files?.length, 1);
+    assert.equal(files[0].deps.length, 1);
+    release = files[0].deps[0];
+  } finally {
+    GlobalConfig.reset();
+  }
+  const sources = [
+    ...apmSources,
+    ...['minor', 'patch'].map((updateType) => ({
+      ...release, manager: 'regex', packageFile: 'tooling/conductor-lock.json', updateType,
+    })),
+  ];
+  for (const dependency of sources) {
+    const result = await applyPackageRules({
+      ...dependency, packageRules, automerge: true, platformAutomerge: true,
+    });
+    assert.equal(result.groupName ?? null, null, `Unexpected source group: ${dependency.depName}`);
+    assert.equal(result.groupSlug ?? null, null, `Unexpected source branch group: ${dependency.depName}`);
+    assert.equal(result.automerge, false);
+    assert.equal(result.platformAutomerge, false);
+  }
+  const ordinary = await applyPackageRules({
+    manager: 'npm', depName: 'ordinary-dependency', packageName: 'ordinary-dependency',
+    packageFile: 'other/package.json', updateType: 'patch', packageRules,
+    automerge: true, platformAutomerge: true,
+  });
+  assert.equal(ordinary.groupName, sharedNonMajorGroup.groupName);
+  assert.equal(ordinary.groupSlug, sharedNonMajorGroup.groupSlug);
+  assert.equal(ordinary.automerge, true);
+  assert.equal(ordinary.platformAutomerge, true);
+});
+
+test('inherited non-major grouping preserves the native CLI pair and its branch', async () => {
+  const { packageRules } = mergeChildConfig({ packageRules: [sharedNonMajorGroup] }, config);
+  for (const dependency of await cliDeclarations()) {
+    for (const updateType of ['minor', 'patch']) {
+      const result = await applyPackageRules({
+        ...dependency, updateType, packageRules,
+        automerge: true, platformAutomerge: true,
+      });
+      assert.equal(result.groupName, 'apm-cli');
+      assert.equal(result.groupSlug, 'apm-cli');
+      assert.equal(result.minimumGroupSize, 2);
+      assert.equal(result.automerge, false);
+      assert.equal(result.platformAutomerge, false);
+    }
   }
 });

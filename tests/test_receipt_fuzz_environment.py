@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -270,7 +271,10 @@ class ReceiptFuzzEnvironmentTests(unittest.TestCase):
         shutil.copyfile(ROOT / "tests/fuzz/record_environment.py", recorder)
         binaries = self.root / "bin"
         binaries.mkdir()
-        (binaries / "python3").symlink_to(sys.executable)
+        # Launch the exact interpreter so copied virtualenvs retain their prefix.
+        launcher = binaries / "python3"
+        launcher.write_text('#!/bin/sh\nexec ' + shlex.quote(sys.executable) + ' "$@"\n')
+        launcher.chmod(0o755)
         docker = binaries / "docker"
         docker.write_text(f"#!{sys.executable}\n" + textwrap.dedent('''\
             import json, os, sys

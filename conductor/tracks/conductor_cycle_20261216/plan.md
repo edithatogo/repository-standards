@@ -57,7 +57,7 @@
   callers or mismatched assertions before repository checkout and execution.
 - [x] Require literal full-SHA reusable refs and bind the central main-ref
   exception to its caller repository, branch and exact commit.
-- [ ] Qualify behavioral tests, independent review, hosted checks and reception.
+- [x] Verify behavioral tests, independent review, hosted checks and reception.
 
 ## Phase 4 follow-up: Hosted commissioning plan
 
@@ -65,14 +65,21 @@
 - [x] Report all public declaration gaps without requiring a private runner.
 - [x] Keep controller planning and execution behind their existing admission
   and make report completion distinct from model or receiving qualification.
-- [x] Align this workflow and wrapper with the qualified Python 3.15.3 contract.
+- [x] Align this workflow and wrapper with the repository's authoritative Python
+  contract; preserve the runtime used for each historical observation.
 - [x] Verify declaration combinations, private admission, caller guards and
   public-output privacy with focused behavioral tests.
-- [ ] Obtain independent review and pass canonical local qualification.
-- [ ] Verify applicable hosted checks, source reception and a receiving plan report.
+- [x] Record the canonical local run and its two failures and one error from
+  unavailable Unix sockets; preserve that limitation and the native acceptance.
+- [x] Obtain independent source and merge-resolution review; retain the chronology
+  of the final receiving review after merge.
+- [x] Verify applicable hosted checks, source reception and a receiving plan report.
 
 The [commissioning-plan qualification note](commissioning-plan-20261217.md)
 records the baseline failure and separates local tests from native acceptance.
+The [20 December reception checkpoint](qualification.md#commissioning-reception-checkpoint-2026-12-20)
+reconciles the received source; [metadata](metadata.json) is the canonical
+readiness record.
 
 The parallel GitHub-hosted adapter belongs to the
 [F03 modular maintenance package](../frontier_03_managed_remediation_20261113/plan.md).

@@ -3,7 +3,7 @@
   "title": "Versioned agent skill updates",
   "status": "completed",
   "created_at": "2026-12-16",
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-20",
   "type": "feature",
   "related_tracks": [
     "frontier_03_managed_remediation_20261113",
@@ -21,7 +21,7 @@
     "https://github.com/edithatogo/repository-standards/pull/516"
   ],
   "estate_rollout": "not_in_scope",
-  "operational_observation": "executing Renovate detects both APM source pins and the available CLI/tool update; first source-pin update PR remains unobserved",
+  "operational_observation": "first native APM source-pin update observed on 2026-12-20 in PR #625: hosted Renovate 45.41.4 generated original bot head af10d87a94f0bdf77149b7c9d160da9ddfc56a4e with the APM 0.42.0 lock; clean and repeated frozen installation, 15 local audit checks and five live tests passed; at this original-bot checkpoint final candidate checks, protected/main reception and pruning remained pending; follow https://github.com/edithatogo/repository-standards/pull/625 for receiving results",
   "hosted_reception_verified": true,
   "main_merge_commits": {
     "pr_504": "4ffa433445e516337dde35f7041d6352905baa36",

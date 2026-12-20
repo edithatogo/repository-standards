@@ -2,7 +2,7 @@
 
 - [Specification](spec.md)
 - [Implementation plan](plan.md)
-- [Metadata](metadata.json)
+- [Current readiness (canonical metadata)](metadata.json)
 - [Qualification evidence and open gates](qualification.md)
 - [Agentic development](../../../docs/agentic-development.md)
 - [Existing work-package contract](../../../docs/work-package-standard.md)
@@ -34,7 +34,11 @@ continues in its existing F03 package. It preserves the successful review's
 acceptance binding while adding the durable issue claim, per-dispatch accounting
 and native receiving evidence.
 
-The [commissioning diagnostics follow-up](qualification.md#commissioning-diagnostics-follow-up)
-adds an explicit manual caller and identifies missing settings before selecting
-a dedicated runner. It preserves the Phase 5 holds and the separate issue
-execution and closure qualification gates.
+The commissioning diagnostics and public plan report were received through
+[PR #548](https://github.com/edithatogo/repository-standards/pull/548) and
+[PR #553](https://github.com/edithatogo/repository-standards/pull/553). The
+[20 December reception checkpoint](qualification.md#commissioning-reception-checkpoint-2026-12-20)
+binds their checks, review chronology and native plan observations to the actual
+source. Current readiness remains in the metadata record above. The Phase 5
+model and persistent-consumer gates and the separate issue execution/closure
+qualification remain open.
