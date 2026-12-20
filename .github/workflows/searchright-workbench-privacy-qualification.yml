@@ -1,0 +1,64 @@
+name: SearchRight Workbench privacy qualification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/searchright-workbench-privacy-qualification.yml
+      - privacy/**
+      - scripts/privacy_scan.py
+      - scripts/build_privacy_wheels.py
+      - scripts/build_privacy_guard_wheels.py
+      - tests/test_privacy_scan.py
+      - tests/test_privacy_searchright_workbench.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/searchright-workbench-privacy-qualification.yml
+      - privacy/**
+      - scripts/privacy_scan.py
+      - scripts/build_privacy_wheels.py
+      - scripts/build_privacy_guard_wheels.py
+      - tests/test_privacy_scan.py
+      - tests/test_privacy_searchright_workbench.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: searchright-workbench-privacy-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-source-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: scripts:tests
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.13.10'
+          enable-cache: false
+      - name: Install the unchanged hash-locked native scanner
+        run: bash privacy/install.sh "$(command -v python)" "$RUNNER_TEMP/workbench-privacy-guard"
+      - name: Fetch immutable public source objects without a working tree
+        env:
+          SEARCHRIGHT_WORKBENCH_REVIEW_ROOT: ${{ runner.temp }}/workbench-review-source
+        run: |
+          git init --quiet --bare "$SEARCHRIGHT_WORKBENCH_REVIEW_ROOT"
+          git -C "$SEARCHRIGHT_WORKBENCH_REVIEW_ROOT" -c core.hooksPath=/dev/null fetch --quiet --depth=1 --no-tags --no-recurse-submodules https://github.com/edithatogo/searchright.git 59f0e30553207fb0a96263695fdef4695e8f7920 df23bc82035325b1676175f0607ade41986bcae6
+      - name: Verify native source identities, coverage and rejection controls
+        env:
+          SEARCHRIGHT_WORKBENCH_REVIEW_ROOT: ${{ runner.temp }}/workbench-review-source
+        run: |
+          "$RUNNER_TEMP/workbench-privacy-guard/venv/bin/python" -m unittest test_privacy_searchright_workbench -v
