@@ -25,7 +25,10 @@ class TrustedScannerPythonTests(unittest.TestCase):
         (self.package / "__init__.py").write_text("")
         tools = self.root / "bin"
         tools.mkdir()
-        (tools / "python").symlink_to(sys.executable)
+        # Launch the exact interpreter so copied virtualenvs retain their prefix.
+        launcher = tools / "python"
+        launcher.write_text('#!/bin/sh\nexec ' + shlex.quote(sys.executable) + ' "$@"\n')
+        launcher.chmod(0o755)
         self.environment = dict(os.environ,
             PATH=str(tools) + os.pathsep + os.environ["PATH"],
             SECURITY_ASSET_MANIFEST=str(self.root / (CANARY + ".missing.json")))

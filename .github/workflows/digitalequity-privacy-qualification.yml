@@ -6,9 +6,12 @@ on:
       - privacy/reviewed-findings.json
       - privacy/reviewed-merge-copies.json
       - privacy/digitalequity-source-review.md
+      - privacy/digitalequity-history-review-20261220.md
+      - conductor/tracks/privacy_secrets_rollout_20261110/digitalequity-history-review-20261220.md
       - scripts/secrets_scan.py
       - scripts/install_gitleaks.py
       - tests/test_secrets_digitalequity_review.py
+      - tests/test_secrets_digitalequity_history_review.py
       - tests/test_secrets_merge_copies.py
   push:
     branches: [main]
@@ -17,9 +20,12 @@ on:
       - privacy/reviewed-findings.json
       - privacy/reviewed-merge-copies.json
       - privacy/digitalequity-source-review.md
+      - privacy/digitalequity-history-review-20261220.md
+      - conductor/tracks/privacy_secrets_rollout_20261110/digitalequity-history-review-20261220.md
       - scripts/secrets_scan.py
       - scripts/install_gitleaks.py
       - tests/test_secrets_digitalequity_review.py
+      - tests/test_secrets_digitalequity_history_review.py
       - tests/test_secrets_merge_copies.py
   workflow_dispatch:
 permissions:
@@ -37,10 +43,10 @@ jobs:
       GIT_CONFIG_NOSYSTEM: '1'
       GIT_TERMINAL_PROMPT: '0'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: '3.15.1'
       - name: Install checksum-verified Gitleaks
@@ -60,3 +66,18 @@ jobs:
         run: |
           test -x "$GITLEAKS_BINARY"
           python -m unittest test_secrets_digitalequity_review test_secrets_merge_copies -v
+      - name: Fetch the immutable receiving history without executing it
+        env:
+          DIGITAL_EQUITY_HISTORY_ROOT: ${{ runner.temp }}/digitalequity-history-source
+        run: |
+          set -euo pipefail
+          git init --quiet "$DIGITAL_EQUITY_HISTORY_ROOT"
+          git -C "$DIGITAL_EQUITY_HISTORY_ROOT" -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/digitalequity.git d550f352435fca5fd7614a823660be37f7aa496b
+          git -C "$DIGITAL_EQUITY_HISTORY_ROOT" -c core.hooksPath=/dev/null checkout --quiet --detach d550f352435fca5fd7614a823660be37f7aa496b
+      - name: Require exact historical nonsecrets and all identity boundaries
+        env:
+          GITLEAKS_BINARY: ${{ runner.temp }}/digitalequity-review-tools/gitleaks
+          DIGITAL_EQUITY_HISTORY_ROOT: ${{ runner.temp }}/digitalequity-history-source
+        run: |
+          test -x "$GITLEAKS_BINARY"
+          python -m unittest test_secrets_digitalequity_history_review -v
