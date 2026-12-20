@@ -1,0 +1,36 @@
+name: Reusable OSV-Scanner
+
+on:
+  workflow_call:
+    inputs:
+      scan-dir:
+        description: Directory to scan for lockfile and manifest vulnerabilities
+        type: string
+        required: false
+        default: .
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reusable-osv-scanner-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  osv-scan:
+    name: OSV-Scanner vulnerability scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run OSV-Scanner (Apache-2.0)
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+        with:
+          scan-args: |-
+            --recursive
+            ${{ inputs.scan-dir }}

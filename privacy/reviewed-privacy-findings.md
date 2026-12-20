@@ -199,3 +199,20 @@ links the immutable fixture and benchmark definition. Its zero-input generator
 reproduces all 500 records and the exact source Git blob. All 225 prior records
 remain unchanged. The whole-blob and span bindings, repository profile,
 sensitive/staged rejection and 256 KiB bound remain in force.
+
+## SearchRight public Workbench literature fields — 20 December 2026
+
+Four exact spans in four immutable public archive blobs are reviewed: three
+copies of a bibliographic identifier pair and one fragment of a published
+aggregate effect estimate and confidence interval. The [bounded source
+review](searchright-workbench-review.md) records primary publication provenance,
+the original failed execution, exact source identities and native controls.
+All 256 prior records and their order remain unchanged; the 260-record registry
+occupies 232,042 bytes within the existing 256 KiB bound.
+
+The unchanged current Python 3.15.1 scanner reproduced all four original
+blocking identities. The local candidate replay reviewed precisely those four,
+retained two advisories and scanned all four selected blobs without omissions.
+Current hosted producer qualification, protected reception and the consumer's
+actual receiving scan remain separate gates. Historical benchmark bytes,
+sealed-label boundaries and scientific acceptance are outside this review.
