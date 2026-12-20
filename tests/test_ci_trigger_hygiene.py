@@ -175,11 +175,7 @@ class CITriggerHygieneTests(unittest.TestCase):
             step for step in steps
             if isinstance(step, dict) and str(step.get("uses", "")).startswith("step-security/harden-runner@")
         ]
-        self.assertEqual(len(harden_steps), 1)
-        self.assertEqual(
-            harden_steps[0]["uses"],
-            "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
-        )
+        self.assertEqual(len(harden_steps), 0)
 
     def test_all_standalone_workflows_define_concurrency(self):
         missing = []

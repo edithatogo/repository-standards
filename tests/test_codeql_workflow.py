@@ -16,9 +16,6 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CODEQL_WORKFLOW = ROOT / ".github" / "workflows" / "codeql.yml"
 
-EXPECTED_HARDEN_RUNNER = (
-    "step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab"
-)
 EXPECTED_CHECKOUT = (
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 )
@@ -354,8 +351,8 @@ class CodeQLWorkflowTests(unittest.TestCase):
             "needs.detect-changes.outputs[matrix.language] == 'false' }}"
         )
 
-        # Fail-closed guard must sit immediately after harden-runner.
-        fail_step = steps[1]
+        # Fail-closed guard must sit first now that harden-runner is removed.
+        fail_step = steps[0]
         assert isinstance(fail_step, dict)
         self.assertEqual(fail_step.get("if"), cond_fail)
         self.assertEqual(
@@ -417,7 +414,6 @@ class CodeQLWorkflowTests(unittest.TestCase):
         assert isinstance(jobs, dict)
 
         canonical_pins = {
-            "step-security/harden-runner": EXPECTED_HARDEN_RUNNER,
             "actions/checkout": EXPECTED_CHECKOUT,
             "github/codeql-action/init": EXPECTED_CODEQL_INIT,
             "github/codeql-action/analyze": EXPECTED_CODEQL_ANALYZE,
@@ -434,8 +430,7 @@ class CodeQLWorkflowTests(unittest.TestCase):
                 steps = job["steps"]
                 assert isinstance(steps, list)
                 self.assertGreaterEqual(len(steps), 2)
-                self.assertEqual(steps[0].get("uses"), EXPECTED_HARDEN_RUNNER)
-                self.assertEqual(steps[0].get("with"), {"egress-policy": "audit"})
+                self.assertFalse(any(str(s.get("uses", "")).startswith("step-security/harden-runner@") for s in steps))
 
                 for step in steps:
                     assert isinstance(step, dict)

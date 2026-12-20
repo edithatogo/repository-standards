@@ -355,7 +355,7 @@ class PolicyGateRunnerTests(unittest.TestCase):
         self.assertIn("python scripts/run_policy_gate.py --full --workers 4", validate_step["run"])
 
         # Security and runtime invariants remain intact.
-        self.assertTrue(any(s.get("uses", "").startswith("step-security/harden-runner@") for s in steps))
+        self.assertFalse(any(s.get("uses", "").startswith("step-security/harden-runner@") for s in steps))
         self.assertTrue(
             any("scripts/prepare_ci_python.py --with-pip" in s.get("run", "") for s in steps)
         )

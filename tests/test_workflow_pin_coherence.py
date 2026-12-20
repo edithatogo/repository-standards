@@ -75,18 +75,6 @@ EXCLUDED_LEGACY_PINS: dict[tuple[str, str], tuple[str, str]] = {
         "5fda3b95a4ea91299a34e894583c3862153e4b97",
         "Excluded: owned by open PR #494",
     ),
-    ("policy-gate.yml", "step-security/harden-runner"): (
-        "1d88384fd173af6ecb012dfd0264a306b711241a",
-        "Excluded: owned by open PR #495",
-    ),
-    ("local-integration-model-benchmark.yml", "step-security/harden-runner"): (
-        "1d88384fd173af6ecb012dfd0264a306b711241a",
-        "Coupled by tests/test_integration_model_hold.py to excluded policy-gate.yml (PR #495)",
-    ),
-    ("zizmor.yml", "step-security/harden-runner"): (
-        "1d88384fd173af6ecb012dfd0264a306b711241a",
-        "Excluded: owned by open PR #494",
-    ),
 }
 
 
