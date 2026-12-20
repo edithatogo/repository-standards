@@ -18,11 +18,57 @@ adoption helper have separate writers, with a fresh read-only review.
   repository-owned checks, dependencies and settings.
 - [x] Qualify workflow source/caller identity, configuration-only PR validation,
   alternate default branches, repeated rendering, drift and held receipts.
-- [~] Complete independent review, full central policy gate and protected
+- [x] Complete independent review, full central policy gate and protected
   producer reception before selecting the consumer's immutable source.
 - [~] Migrate PelicanBench on its current main, reconcile overlapping T20
   documentation with its existing mutation work, run its unchanged native
   harness and verify the receiving observer and native protections.
+
+Current receiving record: [producer #626](https://github.com/edithatogo/repository-standards/pull/626)
+was received at `b95483b615841565708f3ae8c0439a4df4e037e0`. Its isolated
+[exact-source policy run](https://github.com/edithatogo/repository-standards/actions/runs/50607256709)
+passed all 302 modules and recorded 3,797 tests, including 90 skips, with zero
+failures, errors, crashes or timeouts. Downstream coverage processing remains a
+separate observation. [Consumer #266](https://github.com/edithatogo/pelican-bench/pull/266)
+passed 24 checks with two expected skips and was ordinarily squash-merged at
+`06713ef8a630492d5d27075365a7b7fec863acd3`. The received tree matches the reviewed
+and tested tree, and its task branch is deleted. All eight required native
+checks and conversation resolution remain enforced. The final candidate harness
+passed 2,748 tests, with nine skips, 11 passing subtests and 92.46% combined
+coverage. The [receiving push observer](https://github.com/edithatogo/pelican-bench/actions/runs/50614561886)
+has succeeded at the received pin, with its original artifact and receipt
+verified. The conflict caller and native CI remain queued. A current-main
+`workflow_run` observation and the final native adoption receipt remain open.
+
+### Received producer selection
+
+The pilot exposed an adopter gap: a complete implementation SHA was accepted
+before it reached central main. Fourteen later intermediate consumer runs could
+not resolve their reusable-workflow reference. The received producer above fixes
+the deployed pin; this follow-up makes the existing adopter enforce the source
+selection rule before another rollout.
+
+The observer guard and its tests have one writer. The CLI precondition, its
+tests, this record and the deployment documentation have a separate writer on
+the same isolated work package. Independent read-only review precedes one PR.
+No other open candidate owned these paths at the initial overlap check.
+
+- [x] Require fresh central identity and default-branch evidence for
+  plan/render/check/receipt. Accept a received ancestor as well as current main;
+  reject unreceived, divergent, malformed or changed evidence before output or
+  acceptance. Keep the pure renderer available for inert configuration tests.
+- [x] Enforce the documented clean producer checkout before the observer CLI
+  constructs its API client. All 12 staged, unstaged and untracked combinations
+  across the four modes failed before the fix. The ten-test adopter module now
+  passes, including clean and ignored-cache controls and cumulative compatibility.
+- [x] Complete focused qualification, independent review and changed-path
+  preflight. Both implementation and independent runs passed all 35 focused
+  tests on CPython 3.15.1 without skips. Review found no material issues;
+  both isolated changed test modules, 17 integrity checks, four Conductor
+  checks and four compilation/whitespace checks passed.
+- [~] Receive the actual candidate after hosted qualification and protected
+  integration. Local tests and the earlier producer's policy result do not
+  qualify this new candidate or expand consumer enrollment.
 
 The existing #24 provider-transaction hold, disabled hosted writer, model
 commissioning, private state provisioning and fleet expansion gates remain
@@ -53,8 +99,9 @@ environment evidence.
 `0f169f293d283956edcd10521a22a64db6084309` passed its shared configuration job
 and all eight required native checks. Its [unchanged hosted Python harness](https://github.com/edithatogo/pelican-bench/actions/runs/50595890417/job/156119728109)
 reported 2,735 passes, six skips, 11 passing subtests and 92.46% coverage.
-These are candidate observations; final producer selection and receiving-main
-execution remain pending, and the interrupted local attempts remain retained.
+These are historical candidate observations; the current receiving record above
+supersedes their pending producer selection. The interrupted local attempts
+remain retained.
 
 Concurrent reception switched the central repository to GitHub's default CodeQL
 setup. The [main setup run](https://github.com/edithatogo/repository-standards/actions/runs/50595381147)

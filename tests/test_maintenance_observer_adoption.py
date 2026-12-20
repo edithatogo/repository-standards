@@ -48,24 +48,36 @@ class ObserverAdoptionTests(unittest.TestCase):
         self.branch = dict(name="main", protected=True, commit={"sha": self.target.revision,
                            "commit": {"tree": {"sha": self.target.tree}}})
         self.workflow = dict(id=42, path=observer.WORKFLOW, state="active")
+        self.producer_meta = row(observer.PRODUCER, 1318044577)
+        self.producer_tip = "d" * 40
+        self.producer_branch = dict(name="main", commit={"sha": self.producer_tip,
+                                    "commit": {"tree": {"sha": "e" * 40}}})
+        self.producer_comparison = dict(status="ahead", ahead_by=1, behind_by=0,
+                                        base_commit={"sha": self.pin},
+                                        merge_base_commit={"sha": self.pin})
+        self.calls = []
 
     def get(self, path):
+        self.calls.append(path)
         root = "/repos/" + self.repo
+        producer = "/repos/" + observer.PRODUCER
         return deepcopy({
             root: self.meta, root + "/branches/main": self.branch,
             root + "/actions/runs/41": self.run,
             root + "/actions/workflows/42": self.workflow,
             root + "/actions/runs/41/attempts/1/jobs?per_page=100": self.jobs,
+            producer: self.producer_meta, producer + "/branches/main": self.producer_branch,
+            producer + f"/compare/{self.pin}...{self.producer_tip}?per_page=1": self.producer_comparison,
         }[path])
 
-    def execute(self, state="eligible"):
+    def execute(self, state="eligible", *, get=None):
         load = mc.load
         with (patch.object(mc, "load", side_effect=lambda path: {"repositories": [self.entry]}
                            if path == "registry/repositories.json" else load(path)),
               patch.object(inventory, "discover", return_value=({"discovery_complete": True},
                            {self.repo: state})), patch.object(inventory, "source"),
               patch.object(inventory, "inspect_target", return_value=self.target)):
-            return adoption.run(self.get, self.args, self.pin)
+            return adoption.run(get or self.get, self.args, self.pin)
 
     def test_render_is_repeatable_and_preserves_explicit_local_requirements(self):
         self.assertEqual(observer.render(self.repo, self.pin), self.files)
@@ -182,6 +194,145 @@ class ObserverAdoptionTests(unittest.TestCase):
         self.assertNotIn("receipt", result["reports"][0])
         self.assertEqual(result["reports"][0]["required_checks"], self.policy["required_checks"])
 
+    def test_unreceived_producer_cannot_render_or_accept_observer(self):
+        # A clean candidate SHA can exist without being on default-branch history.
+        self.producer_comparison.update(status="behind", ahead_by=0, behind_by=1,
+                                        merge_base_commit={"sha": self.producer_tip})
+        for mode in ("plan", "render", "check", "receipt"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as folder:
+                output = Path(folder) / "candidate"
+                self.args.mode = mode
+                self.args.output = output if mode == "render" else None
+                result = self.execute()
+                self.assertFalse(output.exists())
+                self.assertEqual(result["reports"], [{"blockers": ["unverified_observer_producer"],
+                                                     "write_authorized": False}])
+                self.assertEqual(result["sample"], {"evaluated": 1, "held": 1, "drift": None})
+
+    def test_received_ancestor_can_render_check_and_receive(self):
+        for mode in ("render", "check", "receipt"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as folder:
+                output = Path(folder) / "candidate"
+                self.args.mode = mode
+                self.args.output = output if mode == "render" else None
+                report = self.execute()["reports"][0]
+                proof = report["producer_reception"]
+                self.assertEqual((proof["pin"], proof["revision"], proof["relation"]),
+                                 (self.pin, self.producer_tip, "ancestor"))
+                self.assertEqual(report["blockers"], [])
+                self.assertFalse(report["write_authorized"] or report["native_checks_verified"])
+                if mode == "render":
+                    self.assertEqual(profile.drift(output, self.files), [])
+                if mode == "receipt":
+                    self.assertTrue(report["receipt"]["all_passed"])
+
+    def test_producer_tip_and_ancestor_use_bounded_live_evidence(self):
+        root = "/repos/" + observer.PRODUCER
+        for tip, relation in ((self.producer_tip, "ancestor"), (self.pin, "identical")):
+            with self.subTest(relation=relation), patch.dict(self.producer_branch["commit"], {"sha": tip}):
+                self.calls.clear()
+                proof = observer.received_producer(self.get, self.pin)
+                self.assertEqual(proof, {"repository": observer.PRODUCER, "repository_id": 1318044577,
+                                        "default_branch": "main", "revision": tip, "tree": "e" * 40,
+                                        "pin": self.pin, "relation": relation})
+                reads = [root, root + "/branches/main"]
+                if relation == "ancestor":
+                    reads.append(root + f"/compare/{self.pin}...{tip}?per_page=1")
+                self.assertEqual(self.calls, [*reads, root, root + "/branches/main"])
+
+    def test_producer_identity_and_ancestry_must_be_exact(self):
+        cases = [
+            (self.producer_meta, {"id": 1}),
+            (self.producer_meta, {"full_name": "edithatogo/replacement"}),
+            (self.producer_meta, {"owner": {"id": 1, "login": "edithatogo"}}),
+            (self.producer_meta, {"private": True}), (self.producer_meta, {"fork": True}),
+            (self.producer_meta, {"archived": True}), (self.producer_meta, {"disabled": True}),
+            (self.producer_meta, {"default_branch": "../main"}),
+            (self.producer_branch, {"name": "other"}),
+            (self.producer_branch["commit"], {"sha": "0" * 40}),
+            (self.producer_branch["commit"]["commit"]["tree"], {"sha": "main"}),
+            (self.producer_comparison, {"status": "diverged"}),
+            (self.producer_comparison, {"status": "behind"}),
+            (self.producer_comparison, {"status": "identical"}),
+            (self.producer_comparison, {"status": "unknown"}),
+            (self.producer_comparison, {"ahead_by": 0}),
+            (self.producer_comparison, {"ahead_by": True}),
+            (self.producer_comparison, {"behind_by": 1}),
+            (self.producer_comparison, {"behind_by": False}),
+            (self.producer_comparison, {"base_commit": {"sha": "f" * 40}}),
+            (self.producer_comparison, {"merge_base_commit": {"sha": "f" * 40}}),
+            (self.producer_comparison, {"merge_base_commit": None}),
+        ]
+        for subject, change in cases:
+            with self.subTest(change=change), patch.dict(subject, change), \
+                    self.assertRaisesRegex(ValueError, "unverified_observer_producer"):
+                observer.received_producer(self.get, self.pin)
+
+    def test_missing_or_unavailable_producer_evidence_cannot_write_a_candidate(self):
+        root = "/repos/" + observer.PRODUCER
+        paths = (root, root + "/branches/main", root + f"/compare/{self.pin}...{self.producer_tip}?per_page=1")
+        self.args.mode = "render"
+        for path in paths:
+            for missing in (None, {}, inventory.GitHubAPIError("fixture unavailable", status=404)):
+                with self.subTest(path=path, missing=missing), tempfile.TemporaryDirectory() as folder:
+                    self.args.output = Path(folder) / "candidate"
+                    def unavailable(candidate):
+                        if candidate == path:
+                            if isinstance(missing, Exception):
+                                raise missing
+                            return missing
+                        return self.get(candidate)
+                    report = self.execute(get=unavailable)["reports"][0]
+                    self.assertEqual(report, {"blockers": ["unverified_observer_producer"],
+                                              "write_authorized": False})
+                    self.assertFalse(self.args.output.exists())
+
+    def test_producer_reception_rechecks_identity_and_default_branch(self):
+        root = "/repos/" + observer.PRODUCER
+        changes = [
+            (root, ("id",), 1), (root, ("private",), True),
+            (root, ("default_branch",), "other"),
+            (root + "/branches/main", ("name",), "other"),
+            (root + "/branches/main", ("commit", "sha"), "f" * 40),
+            (root + "/branches/main", ("commit", "commit", "tree", "sha"), "f" * 40),
+        ]
+        for endpoint, keys, replacement in changes:
+            with self.subTest(keys=keys, replacement=replacement):
+                reads = {}
+                def changed(path):
+                    reads[path] = reads.get(path, 0) + 1
+                    value = self.get(path)
+                    if path == endpoint and reads[path] == 2:
+                        field = value
+                        for key in keys[:-1]:
+                            field = field[key]
+                        field[keys[-1]] = replacement
+                    return value
+                with self.assertRaisesRegex(ValueError, "unverified_observer_producer"):
+                    observer.received_producer(changed, self.pin)
+                self.assertEqual(reads[endpoint], 2)
+                self.assertLessEqual(sum(reads.values()), 5)
+
+    def test_receipt_verifies_producer_after_native_consumer_reads(self):
+        self.args.mode = "receipt"
+        def lost_reception(path):
+            value = self.get(path)
+            if path == "/repos/" + self.repo + "/actions/runs/41":
+                self.producer_comparison["status"] = "diverged"
+            return value
+        report = self.execute(get=lost_reception)["reports"][0]
+        self.assertEqual(report, {"blockers": ["unverified_observer_producer"], "write_authorized": False})
+
+    def test_receipt_rechecks_consumer_after_producer_reads(self):
+        self.args.mode = "receipt"
+        def consumer_advanced(path):
+            value = self.get(path)
+            if path == "/repos/" + observer.PRODUCER:
+                self.branch["commit"]["sha"] = "f" * 40
+            return value
+        report = self.execute(get=consumer_advanced)["reports"][0]
+        self.assertEqual(report, {"blockers": ["unverified_observer_preview"], "write_authorized": False})
+
     def test_unavailable_public_inventory_never_probes_a_target(self):
         for state in (None, "out_of_scope", "registry_identity_review", "incomplete_inventory"):
             with self.subTest(state=state):
@@ -264,7 +415,7 @@ class ObserverAdoptionTests(unittest.TestCase):
         argv = ["maintenance_adoption.py", "check", "--component", "pr-observer", "--target", self.repo]
         with patch("sys.argv", argv), patch.dict("os.environ", {"GH_TOKEN": "synthetic"}), \
                 patch.object(inventory, "_build_client"), patch.object(adoption, "run", return_value=result), \
-                patch.object(adoption.subprocess, "check_output", return_value=self.pin), \
+                patch.object(adoption.subprocess, "check_output", side_effect=[self.pin, "", self.pin, ""]), \
                 redirect_stdout(StringIO()), redirect_stderr(StringIO()):
             self.assertEqual(adoption.main(), 1)
             result["reports"][0]["blockers"] = []

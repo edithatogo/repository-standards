@@ -433,8 +433,13 @@ def main(argv=None):
             args.mode != "plan" and args.target in ("public", "configured")):
         parser.error("render requires a fresh --output; check, receipt and render require one public target")
     try:
-        client = inventory._build_client(os.environ["GH_TOKEN"])
         pin = profile.sha(subprocess.check_output(["git", "-C", str(mc.ROOT), "rev-parse", "HEAD"], text=True).strip())
+        if args.component == "pr-observer" and subprocess.check_output(
+                ["git", "-C", str(mc.ROOT), "status", "--porcelain", "--untracked-files=all",
+                 "--ignore-submodules=none"], text=True).strip():
+            print('{"blockers":["producer_checkout_dirty"],"write_authorized":false}')
+            return 2
+        client = inventory._build_client(os.environ["GH_TOKEN"])
         result = run(lambda path: client.request_json("GET", path, max_retries=0), args, pin)
     except (ValueError, TypeError, KeyError, AttributeError, OSError, inventory.GitHubAPIError, subprocess.SubprocessError):
         print('{"blockers":["inventory_unavailable"],"write_authorized":false}')

@@ -1,9 +1,15 @@
 """Synthetic public contracts; never use a credential or a live target."""
 from copy import deepcopy
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
+import io
+import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -116,3 +122,74 @@ class ResolverTests(unittest.TestCase):
                 mc.resolve(selected=["typst-build"], parameters={"typst-build": {"root": path}})
         self.assertIn("typst-build", mc.resolve(profile="research",
                                                parameters={"typst-build": {"root": "paper/main.typ"}}))
+
+
+class ObserverCLISourceTests(unittest.TestCase):
+    """A received HEAD cannot qualify uncommitted producer code."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        self.git("init", "-q")
+        (self.root / "producer.py").write_text("received = True\n")
+        (self.root / ".gitignore").write_text("cache/\n")
+        self.git("add", ".")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "received fixture")
+        self.pin = self.git("rev-parse", "HEAD").strip()
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.root), *args], text=True)
+
+    def invoke(self, mode="plan", component="pr-observer"):
+        output, errors = io.StringIO(), io.StringIO()
+        args = [mode, "--component", component, "--target", "edithatogo/pelican-bench"]
+        if mode == "render":
+            args += ["--output", str(self.root / "candidate")]
+        report = {"files": {}, "managed_drift": [], "blockers": [],
+                  "receipt": {"all_passed": True}}
+        with (patch.object(mc, "ROOT", self.root),
+              patch.dict(os.environ, {"GH_TOKEN": "synthetic-read-only"}),
+              patch.object(adoption.inventory, "_build_client") as build,
+              patch.object(adoption, "run", return_value={"reports": [report]}) as run,
+              redirect_stdout(output), redirect_stderr(errors)):
+            status = adoption.main(args)
+        return status, json.loads(output.getvalue()), build, run
+
+    def test_clean_checkout_and_ignored_runtime_cache_are_accepted(self):
+        (self.root / "cache").mkdir()
+        (self.root / "cache/runtime").write_text("local cache\n")
+        status, result, build, run = self.invoke()
+        self.assertEqual(status, 0)
+        self.assertIn("reports", result)
+        build.assert_called_once()
+        self.assertEqual(run.call_args.args[2], self.pin)
+
+    def test_uncommitted_producer_is_held_before_metadata_or_rendering(self):
+        for dirty in ("tracked", "staged", "untracked"):
+            for mode in ("plan", "render", "check", "receipt"):
+                with self.subTest(dirty=dirty, mode=mode):
+                    self.git("reset", "--hard", "-q", "HEAD")
+                    extra = self.root / "unreceived.py"
+                    extra.unlink(missing_ok=True)
+                    if dirty == "untracked":
+                        extra.write_text("unreceived = True\n")
+                    else:
+                        (self.root / "producer.py").write_text("received = False\n")
+                        if dirty == "staged":
+                            self.git("add", "producer.py")
+                    status, result, build, run = self.invoke(mode)
+                    self.assertEqual(status, 2)
+                    self.assertEqual(result, {"blockers": ["producer_checkout_dirty"],
+                                              "write_authorized": False})
+                    build.assert_not_called()
+                    run.assert_not_called()
+                    self.assertFalse((self.root / "candidate").exists())
+
+    def test_cumulative_mode_keeps_its_existing_local_checkout_contract(self):
+        (self.root / "producer.py").write_text("local change\n")
+        status, result, _, run = self.invoke(component="cumulative")
+        self.assertEqual(status, 0)
+        self.assertIn("reports", result)
+        run.assert_called_once()
