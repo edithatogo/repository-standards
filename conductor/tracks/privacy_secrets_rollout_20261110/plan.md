@@ -491,3 +491,65 @@ rare-venomics routing entry and its independent canary. All 308 entries from
 that main snapshot remain identical and ordered, followed by the two Digital
 Equity entries. The original review receipt retains its earlier source scope;
 new combined-source qualification is required before producer reception.
+
+
+### Received-main occurrence follow-up — 20 December 2026
+
+The original bounded review was received through PR #615 at
+`934cb949ac47f5705c40336dd174c7ee5fc2cab9`. During that qualification,
+Closer-to-Whom PR #269 was independently squashed to actual main
+`7e53e1d8485d0733cbcf39134ecc87956ac99348` at 01:43:26 UTC. Its software
+checks passed, but its privacy job again reported the unchanged receipt field.
+The original-commit review correctly does not admit this distinct occurrence.
+
+A separate candidate record binds only that observed received commit, the same
+receipt path and line, rule and matched-value digest. The immutable receipt blob
+is unchanged. Preserve all 307 earlier records and the existing 232 KiB limit.
+The two source canaries must independently fetch the original and actual
+received commits with their complete ancestry and no other refs, establish both
+exact identities and source blobs, and each report one detected, one reviewed
+and zero blocking findings before qualification. Unknown sources, cross-source
+identity substitution and the existing coordinate, staged, arbitrary-merge and
+unreviewed-neighbor controls remain blocking.
+
+The consumer corrections now belong to a new draft follow-up on its received
+main: retain the unchanged verifier implementation, project the original receipt
+losslessly, reconcile the actual failed receiving state, and pin the next
+qualified received producer. Ordinary protected producer and consumer checks
+remain separate gates. The earlier failures, original scientific input hold,
+and all scientific and publication boundaries remain unchanged.
+
+### Concurrent registry byte-budget reconciliation — 20 December 2026
+
+PR #618 independently added an exact rare-venomics source-provenance record on
+the same 307-record base and was received at
+`21c97b2d69c622dde35599423f75c673e9c6e96d` before this integration. The original literal combination of both additions
+would contain 309 records and 238,115 bytes, exceeding the unchanged 237,568-byte
+limit by 547 bytes. Independent green branches cannot qualify that combination.
+
+The bounded correction compacts JSON whitespace only in prior records 284–307;
+six were already compact, so 18 records change their whitespace. Every quoted
+byte and escape, parsed value, key and record order, reason and evidence URL
+remains unchanged. The current Closer-to-Whom append stays byte-identical.
+The first 307 records retain their canonical identity, with no scanner,
+matching, cap, permissions or workflow-policy change.
+
+The standalone 308-record candidate was 235,676 bytes. The current integrated
+registry preserves the received rare-venomics record as number 308, followed by
+the new CTW record as number 309. Its 236,522 bytes leave 1,046 bytes under the
+same limit. The unchanged loader accepts this candidate and both combined
+append orders, and rejects the original oversized combination. Native source
+qualification, the complete current policy gate, independent review and
+ordinary protected receiving remain required for the actual integrated source.
+
+### Digital Equity current-main reconciliation — 20 December 2026
+
+Received main `700caf123209bfbdd0fe12458e6c0f9c14c92aee` adds the second
+exact CTW occurrence and its independent source canary. This candidate keeps
+all 309 received records in their received order and byte representation,
+then appends the two original Digital Equity identities unchanged. The
+separate whole-file merge-copy registry is unchanged. The combined 311-entry
+registry occupies 238,021 bytes under the existing Digital Equity 240 KiB
+contract. The earlier CTW 232 KiB/236,522-byte observation remains historical.
+Fresh affected controls and current-base hosted checks are required before
+protected producer reception; no consumer pin is advanced by this merge.

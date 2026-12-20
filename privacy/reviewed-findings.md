@@ -21,6 +21,25 @@ rejection of every mismatched coordinate, staged and separate-merge occurrences,
 and an unreviewed neighbor. Producer publication and explicit consumer receiving
 remain separate gates.
 
+The actual CTW squash commit `7e53e1d8485d0733cbcf39134ecc87956ac99348`
+introduced a second exact occurrence of the same receipt blob. Its separate
+record preserves all 307 preceding entries and the unchanged 232 KiB cap.
+The [receiving follow-up](ctw-retained-verification-review.md#actual-receiving-squash-follow-up)
+requires a second immutable-source canary; the original review does not admit
+another commit by analogy. Arbitrary merges, staged matches and unreviewed
+neighbors remain blocking.
+
+A whitespace-only capacity update compacts existing records 284–307 while
+preserving every value, reason, evidence URL and ordering. The canonical prefix
+tests and 232 KiB limit remain unchanged. The standalone CTW candidate occupied
+235,676 bytes. [PR #618](https://github.com/edithatogo/repository-standards/pull/618)
+was received at `21c97b2d69c622dde35599423f75c673e9c6e96d`; its exact record
+remains number 308 and the new CTW occurrence follows as number 309. The CTW
+candidate received at `700caf123209bfbdd0fe12458e6c0f9c14c92aee` occupied
+236,522 bytes, leaving 1,046 bytes under its then-current 232 KiB cap. These
+figures remain historical measurements; the current Digital Equity combination
+and explicit cap are recorded below.
+
 ## Dapane synthetic tenant identifier — 12 December 2026
 
 One additional exact admission covers the deterministic synthetic UUID in
@@ -72,8 +91,8 @@ JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
 The scanner reads a maximum of 240 KiB for this registry, plus one byte to
-detect overflow. Any excess fails the scan. The current 310-entry registry uses
-238,796 bytes. Earlier capacity decisions are retained in the dated reviews below.
+detect overflow. Any excess fails the scan. The current 311-entry registry uses
+238,021 bytes. Earlier capacity decisions are retained in the dated reviews below.
 
 ### Explicit whole-file merge copies — 20 December 2026
 
