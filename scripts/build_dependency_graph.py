@@ -332,7 +332,9 @@ def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> No
 
 
 def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
-    conn = node.get("dependencyGraphManifests") or {}
+    conn = node.get("dependencyGraphManifests")
+    if conn is None:
+        return
     nodes = list(conn.get("nodes") or [])
     page_info = conn.get("pageInfo") or {}
     cursor = page_info.get("endCursor")
@@ -537,25 +539,35 @@ def build_graph(
                 all_edges.extend(extract_renovate_extends_edges(name, rtxt, known_names))
         for wtxt in wf_texts:
             all_edges.extend(extract_workflow_uses_edges(name, wtxt, known_names))
-        dgm = node.get("dependencyGraphManifests") or {}
-        manifests = dgm.get("nodes") or []
-        all_edges.extend(extract_manifest_edges(name, manifests, known_names))
-        if (
-            (dgm.get("pageInfo") or {}).get("hasNextPage")
-            or any(
-                ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage")
-                or m.get("exceedsMaxSize") is True
-                or m.get("parseable") is False
-                for m in manifests
-            )
-        ):
+        dgm = node.get("dependencyGraphManifests")
+        if dgm is None:
             unannotated_drift.append(
                 {
                     "repository": full,
                     "issue": "incomplete_dependency_graph",
-                    "detail": "dependencyGraphManifests or dependencies pagination was incomplete, oversized, or unparseable",
+                    "detail": "dependencyGraphManifests was unavailable (null)",
                 }
             )
+            manifests = []
+        else:
+            manifests = dgm.get("nodes") or []
+            all_edges.extend(extract_manifest_edges(name, manifests, known_names))
+            if (
+                (dgm.get("pageInfo") or {}).get("hasNextPage")
+                or any(
+                    ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage")
+                    or m.get("exceedsMaxSize") is True
+                    or m.get("parseable") is False
+                    for m in manifests
+                )
+            ):
+                unannotated_drift.append(
+                    {
+                        "repository": full,
+                        "issue": "incomplete_dependency_graph",
+                        "detail": "dependencyGraphManifests or dependencies pagination was incomplete, oversized, or unparseable",
+                    }
+                )
 
         if has_dependabot and has_renovate:
             unannotated_drift.append(

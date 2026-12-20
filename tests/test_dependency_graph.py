@@ -229,6 +229,21 @@ class DependencyGraphTests(unittest.TestCase):
         )
         self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
 
+    def test_null_dependency_graph_manifests_preserved_as_incomplete(self) -> None:
+        node = {"name": "alpha", "visibility": "PUBLIC", "defaultBranchRef": {"name": "main"}, "dependencyGraphManifests": None}
+        bdg._paginate_manifests("alpha", node)
+        self.assertIsNone(node["dependencyGraphManifests"])
+        standards = {"schema_version": 1, "standards": {}, "variations": []}
+        graph = bdg.build_graph(standards, raw_repos=[{"name": "alpha", "visibility": "PUBLIC"}], repo_details=[node])
+        self.assertIn(
+            {
+                "repository": "edithatogo/alpha",
+                "issue": "incomplete_dependency_graph",
+                "detail": "dependencyGraphManifests was unavailable (null)",
+            },
+            graph["unannotated_drift"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
