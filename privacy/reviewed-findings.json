@@ -3503,6 +3503,18 @@
         "https://github.com/edithatogo/closer-to-whom/blob/5e46a3484e55a2183bd5e2d9fd64755680ba34e6/conductor/receipts/CTW-080-current-method-candidate-2026-12-19.json#L64-L65",
         "https://api.github.com/repos/edithatogo/closer-to-whom/git/blobs/edad5e97add1953fb12805155a81e31ebae6d45e"
       ]
+    },
+    {
+      "commit": "c2740afb3f2f856f2084dc1cf34846ba551d22d3",
+      "path": "research/qualification/repository-routing-2026-12-17/continuation-2026-12-20.json",
+      "rule_id": "generic-api-key",
+      "line": 62,
+      "value_sha256": "3123547237debc08ed35281678dfad2d81f33b79ca9ef2d5c8d7e047363dc482",
+      "reason": "Public upstream Git revision, independently reconstructed from the signed tokenizers 1.0 release commit. This exact field records source provenance and has no credential role.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/c2740afb3f2f856f2084dc1cf34846ba551d22d3/research/qualification/repository-routing-2026-12-17/continuation-2026-12-20.json#L62",
+        "https://api.github.com/repos/huggingface/tokenizers/git/commits/e052d36970e84c51e8e7763688c0ef089f849b52"
+      ]
     }
   ]
 }
