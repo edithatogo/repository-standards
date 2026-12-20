@@ -218,7 +218,13 @@ executes the project. Do not overwrite local requirements during adoption.
 ## Execution and evidence
 
 PR and merge-group jobs run drift checks, synthetic mutation cases, privacy
-checks, a Cargo.lock CycloneDX inventory and LLVM coverage. Main also runs
+checks, a Cargo.lock CycloneDX inventory and LLVM coverage. They also compare
+the event's base and head through GitHub dependency review, using the central
+Source quality settings: all dependency scopes, low severity and above, no
+project checkout and no PR comments. Missing, failed, cancelled or skipped
+comparison evidence blocks the aggregate on these two events. It is not a
+replacement for the existing Rust advisory and scheduled dependency checks.
+Main also runs
 PR and branch assessment, issue planning, conflict reconciliation and a
 separate Codecov OIDC job. Only the measured artifact is passed to that job.
 An accepted upload still needs a provider processing receipt.
@@ -226,8 +232,11 @@ An accepted upload still needs a provider processing receipt.
 Scheduled and manual main jobs also run universal health, community defaults
 and local licence checks, ALint, OpenGrep, cargo-deny, Grype, Zizmor and
 Scorecard. They produce native results, including failures on unresolved
-baselines. No finding waivers or release publishing permissions are added.
+baselines. No release publishing permissions are added.
 The aggregate records all jobs, including failures and event-specific skips.
+Its `all_passed` field means every job required for that event succeeded and
+every ineligible job was skipped; a healthy PR does not claim scheduled scans
+or a main-only coverage upload ran. Any other result returns a failing exit.
 A successful job cannot qualify an external gate on its own.
 
 Issue events permit additive taxonomy labels only. Workflow completions load
@@ -237,6 +246,26 @@ IDs and blobs. The retry path requires central qualification plus the existing
 has observed an eligible zero-job failure and verified readback. Only a fresh
 main push with no jobs on attempt one can be retried. A changed workflow
 requires a new central review. No ordinary test failure triggers a retry.
+
+The generated workflow has one narrowly scoped Zizmor disposition on the
+`workflow_run` trigger. Independent review confirmed that it executes only the
+pinned producer, never triggering-run code, artifacts or logs. Job guards and
+the recovery reader bind the public repository, current main push, first
+attempt and reviewed workflow identity. The observer has read permissions;
+the separate retry writer remains disabled by both policy and the switch.
+Changing those boundaries or qualifying the writer requires renewed review.
+Other Zizmor findings remain blocking.
+
+Each event job retains one compact receipt for fourteen days, including a
+failed attempt when a report can be produced. The fixed-command wrapper keeps
+raw issue reports only in bounded memory. Artifacts contain numeric issue or
+workflow identities, reviewed taxonomy labels and enumerated outcomes, bound
+to the repository, source revision, producer, run and attempt. Issue titles,
+bodies, arbitrary labels and free-text errors are never copied to the receipt.
+The original command failure remains a failure; missing, malformed, oversized
+or timed-out reports cannot produce successful evidence. Label acknowledgements
+are not independent readback, and a startup observation is not repair evidence.
+The receipt adds no retry, source-write, merge or release authority.
 
 The [Conductor controller](conductor-cycle.md) uses plan mode until commissioned.
 The existing F03 writer retains issue implementation and closure, correction,

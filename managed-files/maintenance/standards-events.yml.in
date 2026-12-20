@@ -3,7 +3,7 @@ name: Maintenance events
 on:
   issues:
     types: [opened, edited, reopened]
-  workflow_run:  # Wakeup only. No upstream artifacts, logs or consumer checkout.
+  workflow_run:  # zizmor: ignore[dangerous-triggers] Reviewed pinned producer only; no triggering-run code execution, artifacts or logs; exact public main-run identity; startup writer disabled.
     workflows: __TARGETS__
     types: [completed]
     branches: [main]
@@ -43,9 +43,18 @@ jobs:
           ISSUE: ${{ github.event.issue.number }}
         run: |
           set -euo pipefail
+          umask 077
           [[ "$ISSUE" =~ ^[1-9][0-9]*$ ]]
-          python -B scripts/issue_label_triage.py --repo "$GITHUB_REPOSITORY" --issue "$ISSUE" --apply \
-            --json-out "$RUNNER_TEMP/labels.json" --markdown-out "$RUNNER_TEMP/labels.md"
+          python -B scripts/maintenance_event_receipt.py --job label --pin __PIN__ \
+            --output "$RUNNER_TEMP/maintenance-event-label.json"
+      - name: Retain bounded label evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maintenance-event-label-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-event-label.json
+          retention-days: 14
+          if-no-files-found: error
 
   observe-startup:
     if: >-
@@ -76,7 +85,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TARGET_RUN_ID: ${{ github.event.workflow_run.id }}
           TARGET_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
-        run: python -B scripts/maintenance_startup.py
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B scripts/maintenance_event_receipt.py --job observe-startup --pin __PIN__ \
+            --output "$RUNNER_TEMP/maintenance-event-observe-startup.json"
+      - name: Retain bounded startup observation
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maintenance-event-observe-startup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-event-observe-startup.json
+          retention-days: 14
+          if-no-files-found: error
 
   startup:
     if: >-
@@ -109,4 +130,16 @@ jobs:
           RETRY_ENABLED: ${{ vars.MAINTENANCE_CI_RETRY_ENABLED }}
           TARGET_RUN_ID: ${{ github.event.workflow_run.id }}
           TARGET_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
-        run: python -B scripts/maintenance_startup.py
+        run: |
+          set -euo pipefail
+          umask 077
+          python -B scripts/maintenance_event_receipt.py --job startup --pin __PIN__ \
+            --output "$RUNNER_TEMP/maintenance-event-startup.json"
+      - name: Retain bounded startup retry evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: maintenance-event-startup-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/maintenance-event-startup.json
+          retention-days: 14
+          if-no-files-found: error

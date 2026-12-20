@@ -17,17 +17,17 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "786d77b8f315ebdbfd418e16bf1a13c4e704ab48c779df199f311da47abd3e18",
-            mp.EVENTS: "d256a1d3046d374fcf57b3fa2bffeebde86aeba6580da9cb7c3855e138285585",
+            mp.WORKFLOW: "324924960022806182e7ed3053d8e76673571436738ac529eb2880911f959f9e",
+            mp.EVENTS: "475de238b3240be4a0d1ef31b7ab00c203414ed9a01a46b929f055e6cd433870",
         })
-        jobs = ("alint codecov community conductor conflicts coverage dependency-policy intake lock-inventory "
+        jobs = ("alint codecov community conductor conflicts coverage dependency-policy dependency-review intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "6122a275d8d7a67c169db519fa9ee433c7d11de1f5a4f0320c3073b073484562",
-            "merge_group": "d9642bbf146b58dbc1d4861fc577587e60d0aaa785c0e86caae6ee875576b1e3",
-            "push": "718cb04fb0138a44ebb96f3f9fb59b98e82d4b3f655fd01664e6f11d01a4ae3b",
-            "schedule": "00abf6d921aa782f5eee49dc97a5358fb66d1b7a6029bebbf44b1178dc498ddb",
-            "workflow_dispatch": "b366af58d9703da998a35885c1832840aa8dec324a9279e9c4e2691d26fda94a",
+            "pull_request": "6601355a64c49e7d24cd3aa332454a5bd279f736dcb27e96c8c2037a6d9d979a",
+            "merge_group": "07b6df9dd85bfe9b6605b42c9d65c57fd69f5445656cc6b4953ee6ce9022c773",
+            "push": "ef7bd7a45fb2613fd31cf4740ac45723c1420766f71c47e9d93147d1606cb2d5",
+            "schedule": "83ce7f04801e6a872bc84193bbb9f168a35b5f9ad90f1c95490abc658a8a266d",
+            "workflow_dispatch": "5a26bb2e89633fa669ce21239069964812720008ab14e14b259ac4b5f279878e",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
@@ -343,6 +343,30 @@ class ProfileTests(unittest.TestCase):
             self.assertIn("refs/heads/main", job["if"])
             self.assertIn(self.repo, job["if"])
 
+    def test_event_receipts_are_bounded_and_preserve_operation_failure(self):
+        import yaml
+        jobs = yaml.load(self.files[mp.EVENTS], Loader=yaml.BaseLoader)["jobs"]
+        for name, job in jobs.items():
+            with self.subTest(job=name):
+                commands = [step for step in job["steps"]
+                            if "maintenance_event_receipt.py" in step.get("run", "")]
+                self.assertEqual(len(commands), 1)
+                self.assertIn("--job " + name + " --pin " + self.pin, commands[0]["run"])
+                self.assertIn("set -euo pipefail", commands[0]["run"])
+                self.assertIn("umask 077", commands[0]["run"])
+                self.assertNotIn("continue-on-error", commands[0])
+                self.assertNotIn("--json-out", str(job))
+                self.assertNotIn("--markdown-out", str(job))
+                uploads = [step for step in job["steps"]
+                           if step.get("uses", "").startswith("actions/upload-artifact@")]
+                self.assertEqual(len(uploads), 1)
+                self.assertEqual(uploads[0]["if"], "always()")
+                expected = "${{ runner.temp }}/maintenance-event-" + name + ".json"
+                self.assertEqual(uploads[0]["with"]["path"], expected)
+                self.assertEqual(uploads[0]["with"]["retention-days"], "14")
+                self.assertEqual(uploads[0]["with"]["if-no-files-found"], "error")
+        self.assertIn("MAINTENANCE_CI_RETRY_ENABLED == 'true' && false", jobs["startup"]["if"])
+
     def test_failed_or_skipped_job_is_never_green_evidence(self):
         import yaml
         names = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)["jobs"]["evidence"]["needs"]
@@ -350,9 +374,10 @@ class ProfileTests(unittest.TestCase):
         needs["intake"]["result"] = "failure"
         needs["privacy"]["result"] = "skipped"
         needs["codecov"]["result"] = "skipped"
+        needs["dependency-review"]["result"] = "skipped"
         report = mp.receipt(self.repo, self.pin, "a"*40, needs, "schedule", "1", "2")
         self.assertEqual(report["unexpected_skips"], ["privacy"])
-        self.assertEqual(report["expected_skips"], ["codecov"])
+        self.assertEqual(report["expected_skips"], ["codecov", "dependency-review"])
         self.assertEqual(report["jobs"]["intake"], "failure")
         self.assertFalse(report["all_passed"])
         self.assertIn("release", report["external_gates"])
