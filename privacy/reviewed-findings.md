@@ -72,8 +72,8 @@ JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
 The scanner reads a maximum of 240 KiB for this registry, plus one byte to
-detect overflow. Any excess fails the scan. The current 309-entry registry uses
-237,950 bytes. Earlier capacity decisions are retained in the dated reviews below.
+detect overflow. Any excess fails the scan. The current 310-entry registry uses
+238,796 bytes. Earlier capacity decisions are retained in the dated reviews below.
 
 ### Explicit whole-file merge copies — 20 December 2026
 
