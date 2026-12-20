@@ -60,6 +60,22 @@ Keep the existing official Conductor root mapping. Source archives omit gitlink
 contents; preserve the pins and checkout contract instead of recording empty
 directories as complete dependencies.
 
+### Native updater discovery on 20 December 2026
+
+The receiver's root `.gitmodules` is authoritative for native Renovate submodule
+discovery. Its manager is scoped to `includePaths: [".gitmodules"]`; the nested
+donor file remains admitted provenance. Native discovery previously selected
+both files and attempted to resolve the donor's unprefixed paths from the
+receiver root, producing a mapping warning even though the actual publication
+gitlinks are present under `publishing/arxiv/.repo-tools/`.
+
+This discovery correction does not change either manifest blob or any gitlink.
+The root mapping continues to expose both publication tools; Conductor retains
+its separate stable-release update owner. Candidate qualification and receiving
+observations belong to the
+[skill-update follow-through](../skill_dependency_updates_20261216/plan.md#publication-submodule-discovery).
+The historical admitted source pins above retain their original date and scope.
+
 Neither manuscript donor had a repository licence file. Their imported material
 is not relicensed by the root Apache licence. The website's inherited CC BY-SA
 statement, upstream attribution and separate asset terms remain. Each component

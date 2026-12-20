@@ -9,7 +9,14 @@ explicitly separate and out of scope. The first live native APM source-pin updat
 was observed on 20 December in [PR #625](https://github.com/edithatogo/repository-standards/pull/625):
 hosted Renovate 45.41.4 regenerated the source lock with APM 0.42.0, and its original
 bot commit passed frozen installation, audit and live behavior qualification.
-The plan and PR distinguish this operating evidence from protected reception.
+The final candidate was received at `08d4710` after its enforced source and
+security gates passed. All 15 applicable PR checks are now successful, two jobs
+were intentionally skipped, and its task branch is deleted. The shared grouping
+repair was received through [PR #21](https://github.com/edithatogo/renovate-config/pull/21)
+at `691afa8`. The plan and PR preserve the distinction between these results and
+ordinary post-merge runs superseded by the subsequent F03 observer delivery. The bounded
+[publication submodule discovery follow-through](plan.md#publication-submodule-discovery)
+preserves the authoritative root mapping and the admitted donor metadata.
 
 - [Specification](spec.md)
 - [Implementation plan and evidence](plan.md)

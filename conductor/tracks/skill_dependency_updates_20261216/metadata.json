@@ -18,15 +18,19 @@
     "https://github.com/edithatogo/repository-standards/pull/504",
     "https://github.com/edithatogo/pelican-bench/pull/255",
     "https://github.com/edithatogo/repository-standards/pull/508",
-    "https://github.com/edithatogo/repository-standards/pull/516"
+    "https://github.com/edithatogo/repository-standards/pull/516",
+    "https://github.com/edithatogo/renovate-config/pull/21",
+    "https://github.com/edithatogo/repository-standards/pull/625"
   ],
   "estate_rollout": "not_in_scope",
-  "operational_observation": "first native APM source-pin update observed on 2026-12-20 in PR #625: hosted Renovate 45.41.4 generated original bot head af10d87a94f0bdf77149b7c9d160da9ddfc56a4e with the APM 0.42.0 lock; clean and repeated frozen installation, 15 local audit checks and five live tests passed; at this original-bot checkpoint final candidate checks, protected/main reception and pruning remained pending; follow https://github.com/edithatogo/repository-standards/pull/625 for receiving results",
+  "operational_observation": "first native APM source-pin update observed on 2026-12-20 through hosted Renovate 45.41.4 and received in PR #625 at 08d471098131c563ad18b26861b36dafb1e6b04a; final head 8862df2d12a0e0311f9298910132946aab871e42 has 15 successful checks and two intentional skips, including frozen APM 0.42.0 deployment, native audit and five live tests; task branch deleted; later PR #626 at b95483b615841565708f3ae8c0439a4df4e037e0 preserves all nine received paths and superseded ordinary post-merge validation runs; source, main-run and cleanup details remain in https://github.com/edithatogo/repository-standards/pull/625",
   "hosted_reception_verified": true,
   "main_merge_commits": {
     "pr_504": "4ffa433445e516337dde35f7041d6352905baa36",
     "pr_508": "b754ce5c1d27849a4491b57a1c4830bb567bafac",
-    "pr_516": "ece689c342512afd7ab6bb92de06a99a2c073f65"
+    "pr_516": "ece689c342512afd7ab6bb92de06a99a2c073f65",
+    "pr_625": "08d471098131c563ad18b26861b36dafb1e6b04a",
+    "renovate_config_pr_21": "691afa80efa26665f403f6a90a2f9ed772a4257c"
   },
   "dependabot_alerts_verified": {
     "observed_at": "2026-12-16",
