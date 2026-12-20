@@ -1,0 +1,32 @@
+initscript {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.openrewrite:plugin:7.39.0'
+    }
+}
+
+allprojects {
+    apply plugin: org.openrewrite.gradle.RewritePlugin
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // Apache-2.0 OpenRewrite recipe modules (no proprietary Moderne CLI required).
+        rewrite 'org.openrewrite.recipe:rewrite-static-analysis:2.41.1'
+        rewrite 'org.openrewrite.recipe:rewrite-github-actions:2.20.0'
+        rewrite 'org.openrewrite.recipe:rewrite-docker:0.3.0'
+        rewrite 'org.openrewrite.recipe:rewrite-terraform:2.11.0'
+    }
+    rewrite {
+        def selected = providers.gradleProperty('rewriteRecipe').orNull
+        if (selected != null && !selected.isEmpty()) {
+            activeRecipe(selected)
+        } else {
+            activeRecipe('org.openrewrite.github.FindOrAddPermissions')
+        }
+        exclusion('**/.git/**', '**/node_modules/**', '**/target/**', '**/build/**', '**/.venv/**')
+    }
+}
