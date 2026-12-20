@@ -18,6 +18,7 @@ from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.parse import unquote
 
+from _github_api import GitHubAPIError
 import repository_maintenance as maintenance
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -268,6 +269,25 @@ class CursorTests(unittest.TestCase):
             maintenance.cursor_packet(output.getvalue(), config())
         with self.assertRaisesRegex(maintenance.ObservationError, "cursor_archive_size"):
             maintenance.cursor_packet(b"x" * (maintenance.MAX_CURSOR_ARCHIVE_BYTES + 1), config())
+
+    def test_structured_provider_errors_distinguish_only_initial_cursor_404(self) -> None:
+        for status, state in ((404, "missing"), (503, "unavailable"), (None, "unavailable")):
+            with self.subTest(status=status):
+                get = Mock(side_effect=GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=status))
+                self.assertEqual(maintenance.restore_position(get, self.archive, config(), SOURCE),
+                                 (None, None, state))
+                get.assert_called_once()
+        for scope in ("artifacts", "comparison", "download"):
+            with self.subTest(scope=scope):
+                def get(path, **query):
+                    if (scope == "artifacts" and path.endswith("/artifacts") or
+                            scope == "comparison" and "/compare/" in path):
+                        raise GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=404)
+                    return self.get(path, **query)
+                archive = (Mock(side_effect=GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=404))
+                           if scope == "download" else self.archive)
+                self.assertEqual(maintenance.restore_position(get, archive, config(), "d" * 40),
+                                 (None, None, "unavailable"))
 
     def test_corrupt_deflate_stream_is_rejected_without_crashing_the_observer(self) -> None:
         raw = bytearray(self.payload)
@@ -690,6 +710,46 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(receipt["pr_inventory"]["count"], 0)
         self.assertFalse(receipt["applicable_checks_complete"])
         self.assertEqual(queue["tasks"], [])
+
+    def test_structured_intake_failure_yields_an_empty_held_queue(self) -> None:
+        for status in (503, None):
+            with self.subTest(status=status):
+                self.intake.inspect.side_effect = GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=status)
+                receipt, queue = self.collect()
+                self.assertEqual(receipt["state"], "held")
+                self.assertIn("ci_observation_unavailable", receipt["holds"])
+                self.assertEqual(queue["tasks"], [])
+                self.assertNotIn("PRIVATE_PROVIDER_PROSE", maintenance.encode([receipt, queue]).decode())
+
+    def test_structured_cursor_errors_hold_collection_except_first_deployment_404(self) -> None:
+        for scope, status in (("initial", 404), ("initial", 503), ("initial", None),
+                              ("artifacts", 404), ("comparison", 404), ("download", 404)):
+            with self.subTest(scope=scope, status=status):
+                cursor = CursorTests()
+                cursor.setUp()
+                cursor.payload = saved_position(7, source="d" * 40)
+                def get(path, **query):
+                    if (scope == "initial" and path.endswith("/repository-maintenance.yml/runs") or
+                            scope == "artifacts" and path.endswith("/artifacts") or
+                            scope == "comparison" and "/compare/" in path):
+                        raise GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=status)
+                    if "/actions/" in path or "/compare/" in path:
+                        return cursor.get(path, **query)
+                    return self.get(path, **query)
+                archive = (Mock(side_effect=GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=status))
+                           if scope == "download" else cursor.archive)
+                receipt, queue = maintenance.collect(config(), SOURCE, self.planner, self.intake, get,
+                                                      lambda: b'[{"number":7}]', archive)
+                if (scope, status) == ("initial", 404):
+                    self.assertEqual(receipt["scheduling"]["cursor_state"], "missing")
+                    self.assertEqual(receipt["state"], "observed")
+                    self.assertEqual(len(queue["tasks"]), 1)
+                else:
+                    self.assertEqual(receipt["scheduling"]["cursor_state"], "unavailable")
+                    self.assertEqual(receipt["state"], "held")
+                    self.assertIn("pr_position_cursor_unavailable", receipt["holds"])
+                    self.assertEqual(queue["tasks"], [])
+                self.assertNotIn("PRIVATE_PROVIDER_PROSE", maintenance.encode([receipt, queue]).decode())
 
     def test_changed_repository_or_default_branch_identity_fails_closed(self) -> None:
         for key, value in (
@@ -1239,6 +1299,40 @@ class CommandLineTests(unittest.TestCase):
         receipt = json.loads((self.output / "maintenance-receipt.json").read_text())
         self.assertEqual(receipt["holds"], ["observation_unavailable"])
         self.assertNotIn("PRIVATE_PROVIDER_PROSE", output.getvalue())
+
+    def test_actual_client_errors_during_initial_and_final_identity_replace_stale_outputs(self) -> None:
+        fixture = AdapterTests()
+        fixture.setUp()
+        self.output.mkdir()
+        for phase in ("initial_metadata", "initial_ref", "final_metadata", "final_ref"):
+            for status in (503, None, 404):
+                with self.subTest(phase=phase, status=status):
+                    counts = {}
+                    def get(path, **query):
+                        counts[path] = counts.get(path, 0) + 1
+                        selected = ("/repos/" + REPOSITORY +
+                                    ("/git/ref/heads/main" if phase.endswith("ref") else ""))
+                        if path == selected and counts[path] == (1 if phase.startswith("initial") else 2):
+                            raise GitHubAPIError("PRIVATE_PROVIDER_PROSE", status=status,
+                                                 url="https://api.github.com/PRIVATE_PROVIDER_PROSE",
+                                                 errors={"detail": "PRIVATE_PROVIDER_PROSE"})
+                        return fixture.get(path, **query)
+                    fixture.intake.get_public = get
+                    self.mocks[3].return_value = (fixture.planner, fixture.intake)
+                    (self.output / "agent-work-queue.json").write_text('{"tasks":["stale"]}')
+                    with patch.object(maintenance, "read_inventory", return_value=b'[{"number":7}]'), \
+                            patch("sys.stdout", new_callable=io.StringIO) as output:
+                        self.assertEqual(maintenance.main(self.argv), 1)
+                    raw = (self.output / "maintenance-receipt.json").read_bytes()
+                    receipt = json.loads(raw)
+                    queue = json.loads((self.output / "agent-work-queue.json").read_text())
+                    self.assertEqual(receipt["holds"], ["observation_unavailable"])
+                    self.assertEqual(receipt["state"], "held")
+                    self.assertEqual(queue["tasks"], [])
+                    self.assertEqual(queue["receipt_sha256"], hashlib.sha256(raw).hexdigest())
+                    self.assertFalse(queue["write_authorized"] or queue["merge_authorized"])
+                    self.assertNotIn("PRIVATE_PROVIDER_PROSE",
+                                     output.getvalue() + maintenance.encode([receipt, queue]).decode())
 
 
 if __name__ == "__main__":

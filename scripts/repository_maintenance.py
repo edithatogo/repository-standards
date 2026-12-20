@@ -30,6 +30,8 @@ from types import ModuleType
 from typing import Any
 from urllib.parse import quote
 
+from _github_api import GitHubAPIError
+
 STANDARDS_REPOSITORY = "edithatogo/repository-standards"
 MAX_INPUT_BYTES = 4 * 1024 * 1024
 MAX_CONFIG_BYTES = 65536
@@ -335,6 +337,7 @@ def load_standards(root: Path, expected_revision: str) -> tuple[ModuleType, Modu
             "maintenance_ci_recovery",
             "merge_conflict_controller",
             "merge_conflict_github",
+            "_github_api",
         )
         modules = [importlib.import_module(name) for name in names]
         if any(
@@ -459,13 +462,19 @@ def restore_position(
     root = "/repos/" + config.repository
     state, probes = "missing", 0
     try:
-        response = get(
-            root + "/actions/workflows/repository-maintenance.yml/runs",
-            branch=config.default_branch,
-            status="completed",
-            per_page=MAX_CURSOR_RUNS,
-            page=1,
-        )
+        try:
+            response = get(
+                root + "/actions/workflows/repository-maintenance.yml/runs",
+                branch=config.default_branch,
+                status="completed",
+                per_page=MAX_CURSOR_RUNS,
+                page=1,
+            )
+        except GitHubAPIError as error:
+            # Only this initial workflow lookup may be absent on first deployment.
+            return None, None, "missing" if error.status == 404 else "unavailable"
+        except OSError as error:
+            return None, None, "missing" if getattr(error, "code", None) == 404 else "unavailable"
         runs = response.get("workflow_runs") if isinstance(response, dict) else None
         if not isinstance(runs, list) or len(runs) > MAX_CURSOR_RUNS:
             raise ObservationError("cursor_run_inventory")
@@ -551,14 +560,7 @@ def restore_position(
                     continue
             if packet["position"] is not None:
                 return packet["position"], packet["ceiling"], "restored"
-    except OSError as error:
-        # A workflow can have no earlier registered run on its first deployment.
-        return (
-            (None, None, "missing")
-            if getattr(error, "code", None) == 404 and probes == 0
-            else (None, None, "unavailable")
-        )
-    except (ValueError, KeyError, TypeError):
+    except (GitHubAPIError, OSError, ValueError, KeyError, TypeError):
         return None, None, "unavailable"
     return None, None, state
 
@@ -882,7 +884,7 @@ def collect(
                 ci = intake.inspect(
                     get, config.name, continuation=hint, checkpoint_at=checkpoint_at
                 )
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    except (GitHubAPIError, OSError, ValueError, KeyError, TypeError, AttributeError):
         ci = {}
     if budget.exhausted is not None:
         # Central catches provider errors as held refs, even when this outer budget
@@ -1032,7 +1034,7 @@ def main(argv: list[str] | None = None) -> int:
             raise ObservationError("consumer_source_changed")
         receipt, queue = collect(config, source_revision, planner, intake, intake.get_public)
         code = 0
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (GitHubAPIError, OSError, ValueError, KeyError, TypeError) as error:
         # Keep provider and subprocess prose out of logs and public artifacts.
         print("Repository maintenance observation unavailable; no action was authorized.")
         receipt = base_receipt(config, source_revision)
