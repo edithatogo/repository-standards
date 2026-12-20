@@ -4481,6 +4481,22 @@
         "canonical": "multi-gitter",
         "rationale": "Local CLI for reproducible cross-repo rollout PRs."
       },
+      "estate_codemods": {
+        "canonical": "openrewrite + moderne-cli",
+        "cli_sync": "mod config recipes csv sync https://artifacts.codegenomeproject.org/recipes.csv",
+        "rationale": "Lossless Semantic Tree (LST) cross-repo migrations and security/modernization recipes via OpenRewrite, Moderne CLI (mod), and the Code Genome Project recipe marketplace.",
+        "recipe_catalog": "https://codegenomeproject.org/recipes",
+        "supported_ecosystems": [
+          "jvm_android",
+          "python",
+          "javascript_typescript",
+          "go",
+          "yaml",
+          "json",
+          "github_actions",
+          "docker"
+        ]
+      },
       "link_check": {
         "canonical": "lychee",
         "rationale": "Broken-link detection in documentation."
@@ -4537,7 +4553,7 @@
     }
   },
   "summary": {
-    "annotated_variations": 8,
+    "annotated_variations": 9,
     "by_ecosystem": {
       "go": 3,
       "javascript_typescript": 16,
@@ -4764,6 +4780,15 @@
   ],
   "variations": [
     {
+      "actual": "ast-grep + clippy --fix + cargo-deny",
+      "owner": "edithatogo",
+      "rationale": "OpenRewrite and Moderne CLI do not natively parse Rust yet; use ast-grep and native Cargo/Clippy tooling for Rust repositories.",
+      "repository": "edithatogo/* (Rust repos)",
+      "review_after": "2027-06-20",
+      "standard": "openrewrite + moderne-cli",
+      "subject": "estate_codemods"
+    },
+    {
       "actual": "public unarchived fork",
       "owner": "edithatogo",
       "rationale": "Explicitly preserved public fork relationship per conductor/tracks/template_consolidation_20261212/fork-retirement.md.",
@@ -4775,10 +4800,10 @@
     {
       "actual": "org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1",
       "owner": "edithatogo",
-      "rationale": "CallTrack is the estate's Android/JVM Kotlin application; OpenRewrite provides lossless semantic-tree refactoring and static-analysis recipes tailored to Gradle/JVM/Kotlin that non-JVM tools do not cover.",
+      "rationale": "CallTrack integrates org.openrewrite.rewrite:7.39.0 + rewrite-static-analysis:2.41.1 directly in Gradle (matching strict SHA-256 verification-metadata.xml); Python, TS/JS, and Go repos consume recipes via Moderne CLI (mod) and Code Genome Project.",
       "repository": "edithatogo/CallTrack",
       "review_after": "2027-06-20",
-      "standard": "ast-grep / ruff / biome (non-JVM)",
+      "standard": "openrewrite + moderne-cli (via Code Genome Project)",
       "subject": "codemod_static_analysis"
     },
     {

@@ -68,6 +68,22 @@
       "action_pinning": {
         "canonical": "pinact",
         "rationale": "Automated 40-char SHA pinning for GitHub Actions."
+      },
+      "estate_codemods": {
+        "canonical": "openrewrite + moderne-cli",
+        "recipe_catalog": "https://codegenomeproject.org/recipes",
+        "cli_sync": "mod config recipes csv sync https://artifacts.codegenomeproject.org/recipes.csv",
+        "supported_ecosystems": [
+          "jvm_android",
+          "python",
+          "javascript_typescript",
+          "go",
+          "yaml",
+          "json",
+          "github_actions",
+          "docker"
+        ],
+        "rationale": "Lossless Semantic Tree (LST) cross-repo migrations and security/modernization recipes via OpenRewrite, Moderne CLI (mod), and the Code Genome Project recipe marketplace."
       }
     },
     "ecosystems": {
@@ -106,9 +122,9 @@
     {
       "repository": "edithatogo/CallTrack",
       "subject": "codemod_static_analysis",
-      "standard": "ast-grep / ruff / biome (non-JVM)",
+      "standard": "openrewrite + moderne-cli (via Code Genome Project)",
       "actual": "org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1",
-      "rationale": "CallTrack is the estate's Android/JVM Kotlin application; OpenRewrite provides lossless semantic-tree refactoring and static-analysis recipes tailored to Gradle/JVM/Kotlin that non-JVM tools do not cover.",
+      "rationale": "CallTrack integrates org.openrewrite.rewrite:7.39.0 + rewrite-static-analysis:2.41.1 directly in Gradle (matching strict SHA-256 verification-metadata.xml); Python, TS/JS, and Go repos consume recipes via Moderne CLI (mod) and Code Genome Project.",
       "owner": "edithatogo",
       "review_after": "2027-06-20"
     },
@@ -174,6 +190,15 @@
       "rationale": "Only corpus-legislation-nz consolidated into archive-govt-nz; legislation is explicitly excluded as a non-donor consuming published datasets.",
       "owner": "edithatogo",
       "review_after": "2027-12-20"
+    },
+    {
+      "repository": "edithatogo/* (Rust repos)",
+      "subject": "estate_codemods",
+      "standard": "openrewrite + moderne-cli",
+      "actual": "ast-grep + clippy --fix + cargo-deny",
+      "rationale": "OpenRewrite and Moderne CLI do not natively parse Rust yet; use ast-grep and native Cargo/Clippy tooling for Rust repositories.",
+      "owner": "edithatogo",
+      "review_after": "2027-06-20"
     }
   ]
 }

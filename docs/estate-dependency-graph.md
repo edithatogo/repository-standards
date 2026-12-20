@@ -8,7 +8,7 @@ Source policy: [`registry/toolchain-standards.json`](../registry/toolchain-stand
 
 - **Visibility**: `private`: 85, `public`: 92
 - **Internal cross-repo edges**: **245**
-- **Annotated variations**: **8**
+- **Annotated variations**: **9**
 - **Detected drift items**: **39**
 
 ## Ecosystem Counts
@@ -55,8 +55,9 @@ flowchart LR
 
 | Repository | Subject | Actual | Rationale | Review After |
 |---|---|---|---|---|
+| `edithatogo/* (Rust repos)` | `estate_codemods` | ast-grep + clippy --fix + cargo-deny | OpenRewrite and Moderne CLI do not natively parse Rust yet; use ast-grep and native Cargo/Clippy tooling for Rust repositories. | `2027-06-20` |
 | `edithatogo/Academic-project-page-template` | `visibility_and_fork_retirement` | public unarchived fork | Explicitly preserved public fork relationship per conductor/tracks/template_consolidation_20261212/fork-retirement.md. | `2027-12-20` |
-| `edithatogo/CallTrack` | `codemod_static_analysis` | org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1 | CallTrack is the estate's Android/JVM Kotlin application; OpenRewrite provides lossless semantic-tree refactoring and static-analysis recipes tailored to Gradle/JVM/Kotlin that non-JVM tools do not cover. | `2027-06-20` |
+| `edithatogo/CallTrack` | `codemod_static_analysis` | org.openrewrite.rewrite:7.39.0 + org.openrewrite.recipe:rewrite-static-analysis:2.41.1 | CallTrack integrates org.openrewrite.rewrite:7.39.0 + rewrite-static-analysis:2.41.1 directly in Gradle (matching strict SHA-256 verification-metadata.xml); Python, TS/JS, and Go repos consume recipes via Moderne CLI (mod) and Code Genome Project. | `2027-06-20` |
 | `edithatogo/foi-process` | `rust_advisories` | chrono 0.4.45 (RUSTSEC-2026-0543 unmaintained) | No safe upgrade path for chrono while schemars 1.2.2 depends on chrono 0.4; serde 1.0.230 and serde_json 1.0.157 already upgraded. | `2027-03-31` |
 | `edithatogo/fyi-cli` | `rust_advisories` | 7 transitive RustSec exceptions expired 2026-12-14 (arti-client, p256/elliptic-curve, zbus/zvariant) | security/advisory-exceptions.json forbids unauthorized expiry extensions pending upstream crate upgrades or replacement. | `2027-03-31` |
 | `edithatogo/legislation` | `archive_consolidation` | standalone TypeScript CLI and MCP server | Only corpus-legislation-nz consolidated into archive-govt-nz; legislation is explicitly excluded as a non-donor consuming published datasets. | `2027-12-20` |
