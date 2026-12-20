@@ -168,7 +168,7 @@ new file mode 100644
 index 0000000..4e543fb
 --- /dev/null
 +++ b/.github/workflows/privacy-secrets.yml
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,47 @@
 +# Shared repository privacy baseline. Application dependencies are unchanged.
 +# Documentation: https://github.com/edithatogo/repository-standards/blob/main/docs/privacy-secrets-standard.md
 +# Presidio runs in isolated Python 3.12 because its current release excludes 3.15.
