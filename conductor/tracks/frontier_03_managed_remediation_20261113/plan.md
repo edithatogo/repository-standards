@@ -37,7 +37,33 @@ serialized Unicode configuration ceiling; all three now have refusal and
 accepted-path regressions. The shared profile reader permits at most 500
 entries/16 MiB; each serialized consumer config remains limited to 65,536 bytes.
 All six original central-intake fairness fixtures run centrally without skips.
-Full producer and live consumer reception remain the pending evidence above.
+
+The hosted review on [producer PR #626](https://github.com/edithatogo/repository-standards/pull/626)
+then identified the actual provider exception escaping the failure-receipt path.
+Revision `f2ec1ba6cab492322c2f06e5d82b1f05ab9cb6c4` handles that exception,
+retains sanitized receipts and empty queues, and limits first-deployment 404
+recovery to the initial own-workflow lookup. Independent review passed the final
+91 focused cases and six additional collection cases; changed-path preflight
+passed. Its [full hosted policy gate](https://github.com/edithatogo/repository-standards/actions/runs/50595809337/job/156119486195)
+passed all 302 modules; 3,797 tests were reported, including 90 capability skips,
+with zero failures/errors. The earlier failed local run remains separate
+environment evidence.
+
+[Pelican PR #265](https://github.com/edithatogo/pelican-bench/pull/265) at
+`0f169f293d283956edcd10521a22a64db6084309` passed its shared configuration job
+and all eight required native checks. Its [unchanged hosted Python harness](https://github.com/edithatogo/pelican-bench/actions/runs/50595890417/job/156119728109)
+reported 2,735 passes, six skips, 11 passing subtests and 92.46% coverage.
+These are candidate observations; final producer selection and receiving-main
+execution remain pending, and the interrupted local attempts remain retained.
+
+Concurrent reception switched the central repository to GitHub's default CodeQL
+setup. The [main setup run](https://github.com/edithatogo/repository-standards/actions/runs/50595381147)
+completed after this candidate's last commit, leaving its required analyses
+unobserved. This qualification-record update supplies a normal new commit event
+to the active setup. Preserve that setup, the disabled superseded advanced
+workflow and all protection rules. Require actual analyses and remaining checks
+on the updated candidate before protected reception; the successful setup scan
+does not qualify this PR.
 
 ## Scheduled work after both pilots, 19 December 2026
 
