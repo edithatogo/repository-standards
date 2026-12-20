@@ -5,5 +5,5 @@ targets:
   - codex
 dependencies:
   apm:
-    - edithatogo/authentext#5aab50aa0bf5f6cb7f974e424474ab817b5c6503 # main
+    - edithatogo/authentext#5f60e01630256e89c63adc5485b61d5e6d876c84 # main
     - DietrichGebert/ponytail/skills/ponytail#c01848810e995f356b91dfcf5d1d24fa8c5dda67 # main
