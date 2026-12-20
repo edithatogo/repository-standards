@@ -111,3 +111,14 @@ has passed. Central policy, shared-action canary, independent current-source
 review, protected producer reception, explicit consumer pin adoption and a
 fresh consumer receiving scan remain required. Natural schedule evidence,
 controller activation and scientific acceptance are separate gates.
+
+## Reconciliation with received routing review
+
+The candidate now includes main `21c97b2d69c622dde35599423f75c673e9c6e96d`
+through an ordinary merge. Its rare-venomics routing review, test and workflow
+are preserved. All 308 registry entries from that main remain identical and
+ordered; the two Digital Equity entries follow them. The combined registry
+has 310 entries and 238796 bytes, within the unchanged 240 KiB bound.
+The Digital Equity matcher and exact whole-file copy registry are unchanged.
+The earlier local receipt belongs to its named pre-merge source; the combined
+source requires fresh qualification and hosted receiving evidence.

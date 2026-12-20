@@ -3505,6 +3505,18 @@
       ]
     },
     {
+      "commit": "c2740afb3f2f856f2084dc1cf34846ba551d22d3",
+      "path": "research/qualification/repository-routing-2026-12-17/continuation-2026-12-20.json",
+      "rule_id": "generic-api-key",
+      "line": 62,
+      "value_sha256": "3123547237debc08ed35281678dfad2d81f33b79ca9ef2d5c8d7e047363dc482",
+      "reason": "Public upstream Git revision, independently reconstructed from the signed tokenizers 1.0 release commit. This exact field records source provenance and has no credential role.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/rare-venomics/blob/c2740afb3f2f856f2084dc1cf34846ba551d22d3/research/qualification/repository-routing-2026-12-17/continuation-2026-12-20.json#L62",
+        "https://api.github.com/repos/huggingface/tokenizers/git/commits/e052d36970e84c51e8e7763688c0ef089f849b52"
+      ]
+    },
+    {
       "commit": "4eec48abbad4abcacf22bcf9eb215a6283f9bfc9",
       "path": "conductor/verification/continuation-20261219/shared-runtime.json",
       "rule_id": "generic-api-key",
