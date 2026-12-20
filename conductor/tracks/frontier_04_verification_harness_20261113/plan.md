@@ -1,35 +1,49 @@
 # Execution plan — Archetype-based verification and scientific reproducibility
 
-## 17 December — typesetting component and receipt acceptance
+## 20 December — typesetting receiving reconciliation
 
-Continue central #5 within F04; use the [current readiness record](../../../docs/typesetting-acceptance.md)
-for scope, source identities, validation and remaining F05/F07 gates. The central
-package owns `scripts/audit_estate_conformance.py`,
-`scripts/verify_typesetting_receipt.py`, their focused tests, the affected registry
-entries and linked assessments. One integrator receives the two nonoverlapping
-writers; fresh independent reviewers remain read-only. Consumer replay retention
-has its own receiving boundary in the existing thesis consolidation track.
+Central #555 received as `b1fbd86cbc62b0181ce3f5edd4b79a47009d1660`;
+receiver #50 received as `aa9d3ee46570af9f33c8f3fa2f86aee01dbe43d3`.
+The [current readiness record](../../../docs/typesetting-acceptance.md) and
+[compact receiving evidence](typesetting-receiving-20261220.json) bind the
+implementation, exact hosted source trees, current native bundles and remaining
+F05/F07 gates. This is the existing F04 package; one integrator owns reception,
+bounded writers update its records and fresh reviewers remain read-only.
+Consumer implementation retains its separate thesis receiving boundary.
 
-- [~] Require existing executable controls for mixed document/Python components
-  and reject incomplete source inventory without changing document profiles.
-- [~] Consume the actual central-v1 Typst wrapper, bound artifact bytes and native
-  sidecars; retain partial status and all 51 unmet requirement dispositions.
-- [~] Correct stale arXiv coverage applicability, preserve historical provider
-  revisions, and reconcile current maintained receiver ownership.
-- [~] Resolve the seven maintained/superseded typesetting classifications from
-  actual receiving and release evidence without retiring repositories.
-- [~] Export and consume a schema-v1 LaTeX wrapper with its bounded native
-  sidecar, exact available artifacts, retained replay products and uncollected
-  specimen/acceptance gates. Leave full consumer requirements with UMTHESIS.
-- [ ] Pass focused adverse cases, the qualified Python 3.15.3 full policy command,
-  changed-path preflight, independent review and exact-head hosted reception.
+- [x] Reconcile mixed document/Python applicability, measured helper scope and
+  actual provider observations while preserving document profiles and unknowns.
+- [x] Resolve the seven maintenance/release/canonical classifications and
+  published-artifact applicability through their maintained successors.
+- [x] Preserve qualified compiler floors and exact build pins; current central
+  Typst 0.15.1 and TeX Live 2026 native starter checks passed.
+- [x] Re-observe the maintained receiver's thirteen required contexts, strict
+  base and conversation checks, zero mandatory approvals and owner recovery.
+  All thirteen contexts passed at `e8b3ddb`; historical donors remain separately
+  scoped and are not all protected.
+- [x] Qualify both schema-v1 native receipt paths at receiver revision
+  `e8b3ddb98b334169e37d86593c427f81cdd5d6d5` using central `21c97b2` on
+  Python 3.15.1. LaTeX consumes the hosted wrapper directly. Typst uses the
+  unchanged producer's local re-export over 1,395 byte-identical hosted native
+  inputs and the independently supplied 24-hour window. Producer exit 0 and
+  consumer exit 1 preserve a consistent partial result: 1,397 linked artifacts,
+  15 blocked and 36 unexecuted requirements. No renderer was re-executed.
+  LaTeX retains sixteen linked artifacts, eighteen canonical cases and an
+  uncollected metadata specimen. The original Typst invocation remains
+  diagnostic, and the earlier interrupted export remains unsuccessful history.
+- [x] Record native evidence under F04/F05/F07 and actual hosted reception:
+  final/receiving central implementation jobs passed 3,402 tests with 79 skips;
+  observed central `21c97b2` passed 3,703 tests with 87 skips on Python 3.15.1.
+  Preserve the historical 3,335-test failed local result and its causal controls.
 
-Central #5 closure requires all six governance checklist items, including actual
-consumption of both native receipt paths and exact final hosted reception.
-F04 and the consumer programme remain open for their broader acceptance gates.
-Actual settings readback is complete. Institutional/accessibility decisions,
-cross-environment replay and artifact-bound published-release assurance remain
-with their consumer owners.
+All six central governance conditions have evidence. Keep #5 open until this
+reconciliation passes final candidate checks and is received through the
+protected PR lane, then verify its final issue state. F04 and consumer UMTHESIS
+#13/#22 remain open for the full
+shared contract, institutional approval, accessibility, rights, independent
+replay and artifact-bound published-release assurance. The observed same-toolchain
+LaTeX PDF replay is byte-equal; it does not complete those broader gates. No
+whole-track completion, donor retirement or frontier certification is recorded.
 
 ## 17 December — macOS policy verification
 
