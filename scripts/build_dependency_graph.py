@@ -568,7 +568,8 @@ def build_graph(
             if (
                 (dgm.get("pageInfo") or {}).get("hasNextPage")
                 or any(
-                    ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage")
+                    m.get("dependencies") is None
+                    or ((m.get("dependencies") or {}).get("pageInfo") or {}).get("hasNextPage")
                     or m.get("exceedsMaxSize") is True
                     or m.get("parseable") is False
                     for m in manifests

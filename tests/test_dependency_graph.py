@@ -309,5 +309,33 @@ class DependencyGraphTests(unittest.TestCase):
             bdg.gql = orig_gql
 
 
+
+    def test_initial_null_manifest_dependencies_flagged_incomplete(self) -> None:
+        standards = {"schema_version": 1, "standards": {}, "variations": []}
+        node = {
+            "name": "alpha",
+            "visibility": "PUBLIC",
+            "defaultBranchRef": {"name": "main"},
+            "dependencyGraphManifests": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                "nodes": [
+                    {
+                        "filename": "Cargo.toml",
+                        "exceedsMaxSize": False,
+                        "parseable": True,
+                        "dependencies": None,
+                    }
+                ],
+            },
+        }
+        bdg._paginate_manifests("alpha", node)
+        graph = bdg.build_graph(
+            standards,
+            raw_repos=[{"name": "alpha", "visibility": "PUBLIC"}],
+            repo_details=[node],
+        )
+        self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
+
+
 if __name__ == "__main__":
     unittest.main()
