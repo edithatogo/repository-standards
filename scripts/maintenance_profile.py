@@ -173,6 +173,12 @@ def render(repo, pin, *, binding=None, branch="main"):
     if not isinstance(display, str) or not re.fullmatch(r"[A-Za-z0-9 -]{1,80}", display):
         raise ValueError("invalid runtime label")
     source_path = _relative_path(policy.get("opengrep_source_path", "tools"))
+    opengrep_inputs = "      source_path: " + source_path
+    if "opengrep_reviewed_findings" in policy:
+        reviewed_path = _relative_path(policy["opengrep_reviewed_findings"])
+        if not reviewed_path.endswith(".json") or re.search(r"__[A-Z]+__", reviewed_path):
+            raise ValueError("reviewed findings must name a literal JSON file")
+        opengrep_inputs += "\n      reviewed_findings: " + json.dumps(reviewed_path)
     names = [entry["name"] for entry in policy["workflows"]]
     if not names or not all(re.fullmatch(r"[A-Za-z0-9 -]+", name) for name in names):
         raise ValueError("invalid workflow names")
@@ -182,7 +188,7 @@ def render(repo, pin, *, binding=None, branch="main"):
         for key, value in {"PIN": sha(pin), "REPO": repo, "RUST": policy["rust"],
                            "QUALIFIED": json.dumps(policy.get("startup_retry_qualified") is True),
                            "GITCHECK": git_check, "HEALTH": health, "DISPLAY": display,
-                           "SOURCE": source_path,
+                           "OPENGREP": opengrep_inputs,
                            "TARGETS": json.dumps(names)}.items():
             source = source.replace("__" + key + "__", value)
         if re.search(r"__[A-Z]+__", source):

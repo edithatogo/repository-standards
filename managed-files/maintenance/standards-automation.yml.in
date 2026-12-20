@@ -324,7 +324,7 @@ __HEALTH__
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     uses: edithatogo/repository-standards/.github/workflows/reusable-opengrep-sast.yml@__PIN__
     with:
-      source_path: __SOURCE__
+__OPENGREP__
 
   dependency-policy:
     if: >-
