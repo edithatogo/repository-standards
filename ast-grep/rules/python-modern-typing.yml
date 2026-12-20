@@ -1,7 +1,7 @@
 id: python-legacy-typing-list
 language: python
 severity: hint
-message: Prefer built-in generic list[T] (Python 3.14+/3.15+) over typing.List[T].
+message: Prefer built-in generic list[T] (Python 3.14+/3.15+) over typing.List[T]. Use Ruff UP006 for scope-aware migration of `from typing import List`.
 rule:
-  pattern: List[$T]
+  pattern: typing.List[$T]
 fix: list[$T]

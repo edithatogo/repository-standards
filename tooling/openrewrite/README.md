@@ -14,7 +14,7 @@ OpenRewrite's `rewrite-python`, `rewrite-javascript`, and `rewrite-go` parsers u
 
 ## Usage
 
-Run from a target repository root (via `multi-gitter` or directly) using the shipped Gradle init script (`tooling/openrewrite/init.gradle`) so Gradle keeps the consumer repository as its project root:
+Run from an **existing Gradle project** root (i.e., a repository containing `settings.gradle` or `settings.gradle.kts`, such as `CallTrack`) via `multi-gitter` or directly using the shipped Gradle init script (`tooling/openrewrite/init.gradle`):
 
 ```bash
 gradle -I /path/to/repository-standards/tooling/openrewrite/init.gradle rewriteDryRun \
@@ -22,3 +22,5 @@ gradle -I /path/to/repository-standards/tooling/openrewrite/init.gradle rewriteD
 ```
 
 Do **not** pass `-p /path/to/repository-standards/tooling/openrewrite`, because `-p` changes Gradle's start directory away from the target repository and causes OpenRewrite to inspect the harness directory instead of the consumer project.
+
+Non-Gradle repositories (YAML, GitHub Actions, Dockerfile, or HCL without `settings.gradle` / `settings.gradle.kts`) cannot invoke `gradle -I` directly; use OSS **`ast-grep`**, **`actionlint`**, **`zizmor`**, **`pinact`**, and **`shfmt`** for those repositories instead.

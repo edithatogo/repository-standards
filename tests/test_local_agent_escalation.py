@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import f02_apply_settings as f02  # noqa: E402
 import fleet_rollout as fr  # noqa: E402
 import local_agent_escalation as lae  # noqa: E402
 
@@ -81,6 +82,10 @@ class LocalEscalationTests(unittest.TestCase):
         )
         self.assertIn("--dry-run", cmd)
         self.assertIn("--skip-forks", cmd)
+
+    def test_f02_preserves_branch_retention_and_squash(self) -> None:
+        self.assertIs(f02.STANDARD_REPO_PATCH["delete_branch_on_merge"], False)
+        self.assertIs(f02.STANDARD_REPO_PATCH["allow_squash_merge"], True)
 
 
 if __name__ == "__main__":
