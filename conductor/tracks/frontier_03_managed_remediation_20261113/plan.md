@@ -1,5 +1,44 @@
 # Execution plan — Bounded GitHub App remediation control plane
 
+## Shared PR observer and Pelican receiving pilot, 20 December 2026
+
+Owner authorization: proceed with the proposed shared maintenance package and
+existing-repository adopter, using PelicanBench as the first verified consumer.
+This work package extends the existing adopter with `--component pr-observer`.
+It extracts the received Pelican observer and its behavioral tests into the
+central producer, adds a pinned reusable workflow and a reviewed identity
+profile, then replaces the consumer copy with generated configuration/callers.
+One integrator owns producer and consumer reception; the extraction and inert
+adoption helper have separate writers, with a fresh read-only review.
+
+- [x] Preserve fair scheduling, request/time limits, cursor validation and
+  bounded unexecuted handoffs while removing consumer identity globals.
+- [x] Reuse plan/render/check/receipt with exact enrolled identities, reproducible
+  output and live receiving verification. Preserve cumulative defaults and
+  repository-owned checks, dependencies and settings.
+- [x] Qualify workflow source/caller identity, configuration-only PR validation,
+  alternate default branches, repeated rendering, drift and held receipts.
+- [~] Complete independent review, full central policy gate and protected
+  producer reception before selecting the consumer's immutable source.
+- [~] Migrate PelicanBench on its current main, reconcile overlapping T20
+  documentation with its existing mutation work, run its unchanged native
+  harness and verify the receiving observer and native protections.
+
+The existing #24 provider-transaction hold, disabled hosted writer, model
+commissioning, private state provisioning and fleet expansion gates remain
+independent. No new credential, ruleset, runner charge or autonomous writer is
+introduced. Ordinary authorized PR integration is the deployment mechanism for
+this pilot. Broader enrollment requires each repository's reviewed binding and
+receiving evidence; source tests do not establish estate rollout or time savings.
+
+Independent read-only review passed 87 focused cases on CPython 3.15.1. It first
+found renderer/runtime limit drift, a shared-registry size ceiling and a
+serialized Unicode configuration ceiling; all three now have refusal and
+accepted-path regressions. The shared profile reader permits at most 500
+entries/16 MiB; each serialized consumer config remains limited to 65,536 bytes.
+All six original central-intake fairness fixtures run centrally without skips.
+Full producer and live consumer reception remain the pending evidence above.
+
 ## Scheduled work after both pilots, 19 December 2026
 
 [#603](https://github.com/edithatogo/repository-standards/pull/603) under

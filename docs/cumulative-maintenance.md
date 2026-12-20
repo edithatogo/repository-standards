@@ -1,5 +1,72 @@
 # Cumulative maintenance
 
+## Shared PR observer deployment
+
+The `pr-observer` component of the existing adopter renders a small caller and
+configuration for the shared bounded observer. Its first registered consumer is
+PelicanBench. The central implementation owns PR/CI observation, fair scheduling,
+artifact validation and the unexecuted agent handoff queue. The reviewed
+[observer profile](../profiles/maintenance-observers.json) binds each consumer's
+numeric identity, default branch, actual CI names, required checks, Conductor
+track, verification instructions and dependency policy.
+
+From a clean checkout of a received standards revision, with the existing
+read-only GitHub credential in `GH_TOKEN`:
+
+```sh
+python scripts/maintenance_adoption.py plan --component pr-observer --target configured
+python scripts/maintenance_adoption.py render --component pr-observer --target edithatogo/pelican-bench --output ../pelican-observer-candidate
+python scripts/maintenance_adoption.py check --component pr-observer --target edithatogo/pelican-bench
+python scripts/maintenance_adoption.py receipt --component pr-observer --target edithatogo/pelican-bench --run-id NUMBER
+```
+
+The existing **Managed remediation plan** Actions form exposes the same
+`component` choice. Select `pr-observer`, keep `apply` off, and choose a mode
+and enrolled target. It retains the preview report and, for render mode, the
+generated files. No deployment token or local setup is needed for this preview.
+
+`render` requires a new output directory. It never modifies a consumer checkout.
+Repeated rendering from the same source produces identical files; `check`
+compares those bytes with the current consumer. The two managed files are
+`.github/repository-maintenance.json` and
+`.github/workflows/repository-maintenance.yml`. Review an existing-file change
+as one integration PR, retaining repository-owned instructions and checks.
+The observer profile does not replace native workflows, dependency locks or
+rulesets. An existing separately pinned conflict caller remains subject to its
+consumer's coupled-update contract.
+
+To enroll another public repository, first review its current default branch,
+numeric identity, actual workflow/check names, maintenance instructions and
+overlapping work. Add that exact binding to the observer profile and reconcile
+the existing estate registry. Receive the central profile before generating the
+consumer's files at its immutable commit. Validate the consumer configuration,
+run its full native harness, obtain independent review, and verify the final PR
+checks and receiving observer. Consumers can progress in parallel with one
+integrator per repository. The same render/check path supports later upgrades;
+do not rewrite an existing deployment PR from an outdated snapshot.
+
+The reusable workflow binds its executing `job.workflow_sha` to the caller's
+pin before checkout. Validation reads proposed configuration as data and runs
+only the central implementation. Observations read the trusted default branch
+and live public metadata. Both modes have read permissions only. Neither mode
+executes a consumer-supplied command or starts a model. No extra secrets or paid
+runner are required. The shared implementation keeps the original 80-read,
+420-second observation limits, finite PR scheduling cycle and two-item handoff
+limit. Source changes require fresh observations; previous CI results are never
+restored as acceptance evidence.
+
+`receipt` verifies the current consumer files and source, native workflow/run
+identity, attempt, successful observation steps and unchanged readback. It
+establishes reception of this observer only. Repository-wide test success,
+ruleset acceptance, an executed repair and a dependency merge retain their own
+evidence. A new producer pin starts a fresh scheduling cycle because artifacts
+from a different producer are ineligible.
+
+This component extends the existing installer with an ordinary reviewed PR
+path. The separately commissioned F03 unattended writer, settings writer and
+model execution retain their existing prerequisites below. Installing the
+observer does not satisfy those gates or register a new autonomous writer.
+
 ## Public modular preview
 
 Dispatch [Managed remediation plan](../.github/workflows/managed-remediation.yml)
