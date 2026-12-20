@@ -1,0 +1,66 @@
+name: Digital Equity privacy review qualification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/digitalequity-privacy-qualification.yml
+      - privacy/reviewed-findings.json
+      - privacy/reviewed-merge-copies.json
+      - privacy/digitalequity-source-review.md
+      - scripts/secrets_scan.py
+      - scripts/install_gitleaks.py
+      - tests/test_secrets_digitalequity_review.py
+      - tests/test_secrets_merge_copies.py
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/digitalequity-privacy-qualification.yml
+      - privacy/reviewed-findings.json
+      - privacy/reviewed-merge-copies.json
+      - privacy/digitalequity-source-review.md
+      - scripts/secrets_scan.py
+      - scripts/install_gitleaks.py
+      - tests/test_secrets_digitalequity_review.py
+      - tests/test_secrets_merge_copies.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: digitalequity-privacy-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  exact-source-canary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: scripts:tests
+      GIT_CONFIG_GLOBAL: /dev/null
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.1'
+      - name: Install checksum-verified Gitleaks
+        run: python scripts/install_gitleaks.py --destination "$RUNNER_TEMP/digitalequity-review-tools"
+      - name: Fetch the immutable public source without executing it
+        env:
+          DIGITAL_EQUITY_REVIEW_ROOT: ${{ runner.temp }}/digitalequity-review-source
+        run: |
+          set -euo pipefail
+          git init --quiet "$DIGITAL_EQUITY_REVIEW_ROOT"
+          git -C "$DIGITAL_EQUITY_REVIEW_ROOT" -c core.hooksPath=/dev/null fetch --quiet --no-tags --no-recurse-submodules https://github.com/edithatogo/digitalequity.git 742bfb5381011ccde018887455d9490dfbdbe786
+          git -C "$DIGITAL_EQUITY_REVIEW_ROOT" -c core.hooksPath=/dev/null checkout --quiet --detach 742bfb5381011ccde018887455d9490dfbdbe786
+      - name: Require original identities and independently verified merge copies
+        env:
+          GITLEAKS_BINARY: ${{ runner.temp }}/digitalequity-review-tools/gitleaks
+          DIGITAL_EQUITY_REVIEW_ROOT: ${{ runner.temp }}/digitalequity-review-source
+        run: |
+          test -x "$GITLEAKS_BINARY"
+          python -m unittest test_secrets_digitalequity_review test_secrets_merge_copies -v
