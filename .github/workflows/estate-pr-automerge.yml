@@ -2,7 +2,7 @@ name: Estate PR Auto-Merge
 
 on:
   schedule:
-    - cron: '41 */6 * * *'
+    - cron: '41 */2 * * *'
   workflow_dispatch:
     inputs:
       apply:
@@ -30,7 +30,7 @@ concurrency:
 jobs:
   estate-pr-automerge:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -53,7 +53,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           PR_OWNER: edithatogo
-          APPLY_MODE: ${{ inputs.apply || 'false' }}
+          APPLY_MODE: ${{ inputs.apply == true || (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') }}
           REPO_LIMIT: ${{ inputs.repo_limit || '0' }}
           ROLLOUT_CALLERS: ${{ inputs.rollout_callers || 'false' }}
           RUN_NUMBER: ${{ github.run_number }}

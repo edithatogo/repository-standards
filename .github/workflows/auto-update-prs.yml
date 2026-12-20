@@ -44,7 +44,7 @@ jobs:
       checks: read
       statuses: read
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Update eligible PR branches
         env:
@@ -53,6 +53,7 @@ jobs:
           PR_OWNER: ${{ github.repository_owner }}
           PR_APPLY_REQUESTED: ${{ inputs.apply == true }}
           PR_UPDATE_MODE: ${{ vars.PR_BRANCH_UPDATE_MODE || '' }}
+          PR_SKIP_PRIVATE: ${{ vars.PR_BRANCH_UPDATE_SKIP_PRIVATE || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -271,6 +272,9 @@ jobs:
             write_summary progress
             repository=$(jq -r '.full_name' <<< "$repository_record")
             is_private=$(jq -r '.private != false' <<< "$repository_record")
+            if [[ "$is_private" == true && "${PR_SKIP_PRIVATE:-false}" == true && -z "${PR_SCOPE:-}" ]]; then
+              continue
+            fi
             if [[ "$is_private" == false ]]; then
               repository_label=$repository
             else

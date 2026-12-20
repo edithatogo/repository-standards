@@ -200,15 +200,23 @@ def process_repo(token, owner, repo, apply_mode, stats):
                         print(f"[dry-run] Would resolve outdated bot thread on {owner}/{name}#{num}")
 
         # 4. Auto-approve trusted/own PRs and enable auto-merge or merge if clean
-        if name == "repository-standards" or author == owner:
-            decision, _ = evaluate_pull_request(pr, expected_owner=owner)
+        default_branch = repo.get("default_branch") or "main"
+        if name == "repository-standards":
+            decision, _ = evaluate_pull_request(pr, expected_owner=owner, base_branch=default_branch)
             if not decision["eligible"]:
                 continue
-        elif author in TRUSTED_BOTS:
-            if (pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED")
-                    or not live_branch_matches(pr, "baseRef") or not live_branch_matches(pr, "headRef")):
+        elif author == owner or author in TRUSTED_BOTS:
+            if (
+                pr.get("baseRefName") != default_branch
+                or pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED", "BEHIND")
+                or not live_branch_matches(pr, "baseRef")
+                or not live_branch_matches(pr, "headRef")
+            ):
                 continue
-            unresolved = any(not t["isResolved"] for t in pr["reviewThreads"]["nodes"])
+            threads_info = pr.get("reviewThreads") or {}
+            if (threads_info.get("pageInfo") or {}).get("hasNextPage"):
+                continue
+            unresolved = any(not t["isResolved"] for t in threads_info.get("nodes") or [])
             if pr.get("isCrossRepository") is not False or unresolved:
                 continue
         else:
