@@ -30,10 +30,16 @@ TRUSTED_CONFIG = Path(__file__).resolve().parents[1] / "privacy" / "gitleaks.tom
 TRUSTED_REVIEWED_FINDINGS = (
     Path(__file__).resolve().parents[1] / "privacy" / "reviewed-findings.json"
 )
-MAX_REVIEW_REGISTRY_BYTES = 232 * 1024
+TRUSTED_MERGE_COPIES = (
+    Path(__file__).resolve().parents[1] / "privacy" / "reviewed-merge-copies.json"
+)
+MAX_REVIEW_REGISTRY_BYTES = 240 * 1024
+MAX_MERGE_COPY_REGISTRY_BYTES = 16 * 1024
+MAX_MERGE_SOURCE_BYTES = 1024 * 1024
 PRIVATE_MATCH_PROCESSING = os.name == "posix"
 OFFLINE_CONSUMER_MOUNT = Path("/work")
 FindingIdentity = tuple[str, str, str, int, str]
+MergeCopy = tuple[FindingIdentity, str, str, str, int]
 
 
 class ScanError(Exception):
@@ -136,12 +142,10 @@ def load_reviewed_findings() -> set[FindingIdentity]:
     return reviewed
 
 
-def is_reviewed_nonsecret(
-    finding: Any, reviewed: set[FindingIdentity], *, enabled: bool
-) -> bool:
-    """Match raw scanner fields exactly; never normalize a finding into admission."""
-    if not enabled or not isinstance(finding, dict):
-        return False
+def finding_identity(finding: Any) -> FindingIdentity | None:
+    """Keep the scanner's exact coordinates; matched bytes remain private."""
+    if not isinstance(finding, dict):
+        return None
     commit, path, rule, line, value = (
         finding.get("Commit"),
         finding.get("File"),
@@ -154,12 +158,127 @@ def is_reviewed_nonsecret(
         or type(line) is not int
         or line < 1
     ):
-        return False
+        return None
     try:
         digest = hashlib.sha256(value.encode("utf-8")).hexdigest()
     except UnicodeError:
+        return None
+    return (commit, path, rule, line, digest)
+
+
+def is_reviewed_nonsecret(
+    finding: Any, reviewed: set[FindingIdentity], *, enabled: bool
+) -> bool:
+    """Match raw scanner fields exactly; never normalize a finding into admission."""
+    return enabled and finding_identity(finding) in reviewed
+
+
+def load_reviewed_merge_copies(reviewed: set[FindingIdentity]) -> set[MergeCopy]:
+    """Load explicit, whole-file merge provenance from the pinned producer only."""
+    try:
+        if TRUSTED_MERGE_COPIES.is_symlink():
+            raise ScanError("invalid_reviewed_merge_copies")
+        with TRUSTED_MERGE_COPIES.open("rb") as source:
+            raw = source.read(MAX_MERGE_COPY_REGISTRY_BYTES + 1)
+        if len(raw) > MAX_MERGE_COPY_REGISTRY_BYTES:
+            raise ScanError("invalid_reviewed_merge_copies")
+        registry = json.loads(raw, object_pairs_hook=unique_object)
+    except OSError as error:
+        raise ScanError("reviewed_merge_copies_unavailable") from error
+    except (ValueError, UnicodeError) as error:
+        raise ScanError("invalid_reviewed_merge_copies") from error
+    if (not isinstance(registry, dict)
+            or set(registry) != {"schema_version", "copies"}
+            or type(registry["schema_version"]) is not int
+            or registry["schema_version"] != 1
+            or not isinstance(registry["copies"], list)):
+        raise ScanError("invalid_reviewed_merge_copies")
+    copies: set[MergeCopy] = set()
+    origin_fields = ("commit", "path", "rule_id", "line", "value_sha256")
+    for entry in registry["copies"]:
+        if (not isinstance(entry, dict)
+                or set(entry) != {"origin", "source_commit", "source_blob", "source_sha256",
+                                  "source_line", "reason", "evidence_urls"}
+                or not isinstance(entry["origin"], dict)
+                or set(entry["origin"]) != set(origin_fields)):
+            raise ScanError("invalid_reviewed_merge_copies")
+        origin = tuple(entry["origin"][key] for key in origin_fields)
+        source, blob, digest, line = (entry["source_commit"], entry["source_blob"],
+                                      entry["source_sha256"], entry["source_line"])
+        reason, urls = entry["reason"], entry["evidence_urls"]
+        if (any(not isinstance(origin[index], str) for index in (0, 1, 2, 4))
+                or type(origin[3]) is not int or origin not in reviewed
+                or not all(isinstance(value, str) and re.fullmatch(
+                    r"[0-9a-f]{40}|[0-9a-f]{64}", value) and set(value) != {"0"}
+                    for value in (source, blob))
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or type(line) is not int or line < 1
+                or not isinstance(reason, str) or not 20 <= len(reason.strip()) <= 2048
+                or not isinstance(urls, list) or not 1 <= len(urls) <= 8
+                or any(not isinstance(url, str) or len(url) > 1024
+                       or not url.startswith(("https://github.com/", "https://api.github.com/"))
+                       or any(ord(char) < 32 for char in url) for url in urls)):
+            raise ScanError("invalid_reviewed_merge_copies")
+        copy = (origin, source, blob, digest, line)
+        if copy in copies:
+            raise ScanError("invalid_reviewed_merge_copies")
+        copies.add(copy)
+    return copies
+
+
+def is_reviewed_merge_copy(
+    finding: Any, copies: set[MergeCopy], root: Path, *, enabled: bool,
+    offline_container: bool = False,
+) -> bool:
+    """Prove an unchanged reviewed blob in an actual descendant merge."""
+    identity = finding_identity(finding) if enabled else None
+    if identity is None:
         return False
-    return (commit, path, rule, line, digest) in reviewed
+    commit, path, rule, line, value_digest = identity
+    candidates = [copy for copy in copies
+                  if (copy[0][1], copy[0][2], copy[4], copy[0][4])
+                  == (path, rule, line, value_digest)]
+    if not candidates or not REVISION.fullmatch(commit):
+        return False
+    end, match = finding.get("EndLine"), finding.get("Match")
+    if (type(end) is not int or end < line or not isinstance(match, str)
+            or not match or finding["Secret"] not in match):
+        return False
+    options = {"offline_container": offline_container}
+    try:
+        if git_output(root, "rev-parse", "--is-shallow-repository", **options) != "false":
+            return False
+        parents = git_output(root, "show", "-s", "--format=%P", commit, **options).split()
+        if len(parents) != 2 or any(not REVISION.fullmatch(parent) for parent in parents):
+            return False
+        for origin, source, blob, digest, _ in candidates:
+            if source == commit:
+                continue
+            try:
+                git_output(root, "merge-base", "--is-ancestor", origin[0], source, **options)
+                git_output(root, "merge-base", "--is-ancestor", source, commit, **options)
+                expected = f"100644 blob {blob}\t{path}\x00"
+                if any(git_output(root, "ls-tree", "-z", ref, "--", path, **options)
+                       != expected for ref in (source, commit)):
+                    continue
+                size = git_output(root, "cat-file", "-s", blob, **options)
+                if not size.isascii() or not size.isdecimal() or not 0 < int(size) <= MAX_MERGE_SOURCE_BYTES:
+                    continue
+                raw = git_bytes(root, "cat-file", "blob", blob, **options)
+                if len(raw) != int(size) or hashlib.sha256(raw).hexdigest() != digest:
+                    continue
+                lines = raw.decode("utf-8").splitlines(keepends=True)
+                if end > len(lines):
+                    continue
+                region = "".join(lines[line - 1:end])
+                offset = region.find(match)
+                if offset >= 0 and "\n" not in region[:offset] and match.count("\n") == end - line:
+                    return True
+            except (ScanError, UnicodeError):
+                continue
+    except ScanError:
+        return False
+    return False
 
 
 def clean_environment(
@@ -192,6 +311,7 @@ def clean_environment(
         GIT_TERMINAL_PROMPT="0",
         GIT_PAGER="cat",
         GIT_OPTIONAL_LOCKS="0",
+        GIT_NO_REPLACE_OBJECTS="1",
     )
     if offline_container:
         env.update(
@@ -208,12 +328,12 @@ def clean_environment(
     return env
 
 
-def git_output(
+def git_bytes(
     root: Path,
     *args: str,
     offline_container: bool = False,
     private_view: Path | None = None,
-) -> str:
+) -> bytes:
     try:
         result = subprocess.run(
             ["git", "-C", str(root), *args],
@@ -230,8 +350,18 @@ def git_output(
         raise ScanError("git_unavailable") from error
     if result.returncode != 0:
         raise ScanError("git_validation_failed")
+    return result.stdout
+
+
+def git_output(
+    root: Path,
+    *args: str,
+    offline_container: bool = False,
+    private_view: Path | None = None,
+) -> str:
     try:
-        return result.stdout.decode("utf-8").removesuffix("\n").removesuffix("\r")
+        return git_bytes(root, *args, offline_container=offline_container,
+                         private_view=private_view).decode("utf-8").removesuffix("\n").removesuffix("\r")
     except UnicodeError as error:
         raise ScanError("git_validation_failed") from error
 
@@ -337,6 +467,7 @@ def scan(
     if extension.get("disabledRules") or extension.get("path"):
         raise ScanError("default_rules_required")
     reviewed = load_reviewed_findings()
+    merge_copies = load_reviewed_merge_copies(reviewed)
     if offline_container and root != OFFLINE_CONSUMER_MOUNT:
         raise ScanError("invalid_offline_mount")
     if (
@@ -488,6 +619,11 @@ def scan(
             for finding in findings
             if not is_reviewed_nonsecret(
                 finding, reviewed, enabled=PRIVATE_MATCH_PROCESSING and not staged
+            )
+            and not is_reviewed_merge_copy(
+                finding, merge_copies, root,
+                enabled=PRIVATE_MATCH_PROCESSING and not staged,
+                offline_container=offline_container,
             )
         ]
         summary = summarise(blocking, root)

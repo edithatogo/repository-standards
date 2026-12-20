@@ -28,6 +28,9 @@ class RepositoryCase(unittest.TestCase):
         self.root.mkdir()
         self.config = self.directory / "trusted.toml"
         self.config.write_text("[extend]\nuseDefault = true\n", encoding="utf-8")
+        self.merge_registry = self.directory / "reviewed-merge-copies.json"
+        self.merge_registry.write_text('{"schema_version": 1, "copies": []}\n')
+        self.enterContext(patch.object(scanner, "TRUSTED_MERGE_COPIES", self.merge_registry))
         self.git("init", "--quiet")
         self.git("config", "user.name", "Synthetic Test")
         self.git("config", "user.email", "fixture@example.invalid")
@@ -1072,6 +1075,8 @@ class GitleaksIntegrationTests(RepositoryCase):
         (tooling / "privacy").mkdir()
         shutil.copyfile(scanner.__file__, tooling / "scripts" / "secrets_scan.py")
         shutil.copyfile(self.config, tooling / "privacy" / "gitleaks.toml")
+        shutil.copyfile(scanner.TRUSTED_MERGE_COPIES,
+                        tooling / "privacy" / "reviewed-merge-copies.json")
         registry = tooling / "privacy" / "reviewed-findings.json"
         registry.write_text(json.dumps({"schema_version": 1, "findings": [entry]}))
         command = [
