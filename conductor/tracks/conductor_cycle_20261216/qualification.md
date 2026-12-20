@@ -6,6 +6,11 @@ historical pre-reception observations below retain their original candidate
 identities. The final reception and fresh runtime attempt are reconciled in
 the [receiving checkpoint](#receiving-reconciliation-and-fresh-runtime-attempt).
 
+[Metadata](metadata.json) is the canonical current readiness record. The
+[20 December commissioning checkpoint](#commissioning-reception-checkpoint-2026-12-20)
+reconciles the later source deliveries and runtime contract. Earlier pending
+statements retain the scope and date of their original observations.
+
 Delivery PR: [#505](https://github.com/edithatogo/repository-standards/pull/505).
 The source qualification below is bound to candidate
 `a13ea1f5d4a0e11bc8d875fe4f93cda897e3d111`; subsequent evidence-only edits retain
@@ -547,3 +552,106 @@ and zero stdout bytes. No authentication values or configuration were copied or
 changed. The issue policy enables execution and closure, but its acceptance
 manifest remains empty. Phase 5 retains its actual runtime, durable-state and
 receiving gates.
+
+## Commissioning reception checkpoint 2026-12-20
+
+This checkpoint reconciles source already received through PRs #548 and #553
+against main `cde1264b18dcac210b2325ede9e5531349e01285`. Current readiness
+is recorded in [metadata](metadata.json); the preceding pre-reception statements
+remain history for their identified candidates.
+
+### Received commissioning source
+
+[PR #548](https://github.com/edithatogo/repository-standards/pull/548) received
+final candidate `be1de45db667335a77ebf2709a24e182f25bbb53` at
+`ff63c0a7bf3df475db9d1b44baf63d7998852826`. The final candidate, tested merge
+and receiving commit share tree `ba225b0b4ce5cf66220208f8b2e2cab2d5d4f0ca`.
+All 27 final check records concluded: 18 succeeded and nine conditional checks
+were skipped. The [native policy gate](https://github.com/edithatogo/repository-standards/actions/runs/49820704208)
+passed all 255 modules and 3,181 tests, with zero failures/errors and 69 skips.
+The [final Codex review](https://github.com/edithatogo/repository-standards/pull/548#issuecomment-7774502046)
+reported no major issues at that candidate and no unresolved native review
+threads remained. The [final CodeQL aggregate](https://github.com/edithatogo/repository-standards/runs/153505199350)
+also succeeded after the reusable-source corrections. These receipts complete
+the commissioning-diagnostics source task.
+
+[PR #553](https://github.com/edithatogo/repository-standards/pull/553) received
+combined candidate `e805903cd97d6fcdd89b0518e558a98f1a3539cb` at
+`f5ddb9438ee5fcd2583fb256549cc3a477a1d3af`. Both share tree
+`908f45ff04f02da5a6d028b9d9e7448c40ce5e2e`. All 21 final check records
+concluded: 15 succeeded and six conditional checks were skipped. The
+[native policy job](https://github.com/edithatogo/repository-standards/actions/runs/49908696715/job/153815568420)
+passed all 260 modules and 3,284 tests, with zero failures/errors, 70 skips and
+no crashes/timeouts. All ten receiving push workflows passed. The
+[receiving Estate validation](https://github.com/edithatogo/repository-standards/actions/runs/49909428686/job/153818257027)
+also passed 3,284 tests and five schema-acceptance cases.
+
+Independent source and merge-resolution reviews preceded reception. The fresh
+[Codex review of the receiving revision](https://github.com/edithatogo/repository-standards/pull/553#issuecomment-7786020385)
+completed against `f5ddb943` at 07:31:29 AEST on 17 December, after the
+07:29:08 AEST merge. It reported no findings. This records the actual sequence;
+it does not establish a pre-merge final combined-head review.
+
+### Preserved local qualification limitation
+
+The [full local run recorded in PR #553](https://github.com/edithatogo/repository-standards/pull/553)
+on earlier candidate
+`7ea20149c99e2934bb45563428106233398285cc` used Python 3.15.3 and exercised
+3,284 tests in 273.143 seconds: 70 skips, two failures and one error. The three
+unsuccessful cases are the unchanged offline DLP Unix-socket tests; this
+executor rejected socket creation with `PermissionError` before their intended
+bind/chmod or round-trip behavior. That run did not pass, and its results do not
+qualify different candidate bytes. The exact combined candidate's native hosted
+gate and receiving validation above passed all six socket cases. No test or
+production requirement was suppressed. The plan now distinguishes the recorded
+local failure from independent review and successful native source acceptance.
+
+### Native commissioning observation on 17 December
+
+The [receiving public plan](https://github.com/edithatogo/repository-standards/actions/runs/49909825952/job/153819683428)
+succeeded at `f5ddb9438ee5fcd2583fb256549cc3a477a1d3af` on Python 3.15.3.
+It returned `commissioning_report_completed` with `settings_ready=false` and
+all three declaration blockers: `cycle_not_enabled`,
+`missing_checkout_declaration` and `missing_state_declaration`. The private job
+was skipped. `controller_plan_executed`, `model_executed`,
+`consumer_runner_verified` and `receiving_verified` were all false, while
+`execution_readiness` remained `unverified`. Success verifies production of the
+public commissioning report; it does not qualify execution on a consumer runner.
+
+### Current runtime contract and operational gates
+
+[PR #606](https://github.com/edithatogo/repository-standards/pull/606), received at
+`3723466f0686592669a08f1d5f0df8f0b5e0cfa0`, changed the authoritative policy
+interpreter to Python 3.15.1. At the current checkpoint, AGENTS.md,
+`prepare_ci_python.VERSION` and the reusable workflow agree on that version.
+The earlier 3.15.2 and 3.15.3 observations above retain their historical scope.
+The track specification now links to the authoritative runtime contract to
+avoid maintaining another patch-version declaration.
+
+The fresh [public plan run 50593787503](https://github.com/edithatogo/repository-standards/actions/runs/50593787503)
+completed successfully at the same `cde1264b18dcac210b2325ede9e5531349e01285`
+main revision on 20 December. Its [configuration job](https://github.com/edithatogo/repository-standards/actions/runs/50593787503/job/156113230430)
+ran on GitHub-hosted `ubuntu-24.04`, set up CPython 3.15.1, and emitted the
+commissioning result at 16:59:25 AEST. All three declarations were false and
+the same three blockers were reported. The result was
+`commissioning_report_completed`, with `reason: execution_prerequisites_unverified`,
+`settings_ready: false` and `execution_readiness: unverified`.
+
+The private cycle job was skipped without a runner assignment.
+`controller_plan_executed`, `model_executed`, `consumer_runner_verified` and
+`receiving_verified` remained false. Consumer runner availability and Python,
+persistent checkout, private durable state, configuration/work package, qualified
+model runtime and receiving acceptance all remained unverified. This native
+observation verifies the current public reporting path on the authoritative
+runtime. No settings, providers, credentials or execution budgets were changed.
+
+Actual model execution, persistent consumer resumption/PR handoff and estate
+rollout remain unverified. The source receipts and public commissioning report
+do not enable a caller or complete Phase 5. The separately owned GitHub-hosted
+adapter remains in the F03 modular maintenance package.
+
+Qodo removal remains unverified on 20 December. Opening its installation URL
+reaches GitHub's Confirm access screen before app details are available, leaving
+the current installed/removed state unknown pending administrator
+reauthentication. The 16 December installation observation above remains
+historical; this checkpoint claims no removal.
