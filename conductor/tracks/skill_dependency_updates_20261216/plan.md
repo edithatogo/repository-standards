@@ -405,6 +405,14 @@ manager tests, strict configuration validation and the changed-path preflight.
 The shared repair has separate native policy coverage and its own hosted
 validator/receiving gate; those results are linked from the PR receipt.
 
+The shared repair was received through
+[PR #21](https://github.com/edithatogo/renovate-config/pull/21) on 20 December
+2026 at `691afa80efa26665f403f6a90a2f9ed772a4257c`. Its reviewed head passed
+the pinned Renovate 44.166.0 validator and privacy checks. The receiving main
+commit and deletion of its task branch were verified. Receiving-main jobs
+remain recorded in that PR; the central source update still requires its own
+final-head checks, protected merge and receiving-main verification in PR #625.
+
 The new APM 1.0.0 CLI release remains a separate paired tool/CLI update. The
 existing three-day PyPI release age, minimum group size of two, schedule, review
 and automerge holds remain in force. This source-update observation does not
