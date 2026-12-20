@@ -17,17 +17,17 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "324924960022806182e7ed3053d8e76673571436738ac529eb2880911f959f9e",
+            mp.WORKFLOW: "8a36e3cf909c8f95e306d703cbbd9fa03e7a641a9828fedca4ff6dfe8c49d8b0",
             mp.EVENTS: "475de238b3240be4a0d1ef31b7ab00c203414ed9a01a46b929f055e6cd433870",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy dependency-review intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "6601355a64c49e7d24cd3aa332454a5bd279f736dcb27e96c8c2037a6d9d979a",
-            "merge_group": "07b6df9dd85bfe9b6605b42c9d65c57fd69f5445656cc6b4953ee6ce9022c773",
-            "push": "ef7bd7a45fb2613fd31cf4740ac45723c1420766f71c47e9d93147d1606cb2d5",
-            "schedule": "83ce7f04801e6a872bc84193bbb9f168a35b5f9ad90f1c95490abc658a8a266d",
-            "workflow_dispatch": "5a26bb2e89633fa669ce21239069964812720008ab14e14b259ac4b5f279878e",
+            "pull_request": "0aaf7886704c2c6c96d6a8ea165eba5304fe8c019e59fb6d971701be4c05f5f0",
+            "merge_group": "beed33ca56e6358c281ec8eaf411521244c4458530ea56a2cfdefe2f7d0ef7f6",
+            "push": "28304341bff9517f3a4d51c0d7c063dbfa74ebdc2d9fcc41d293e17c13ddb1ac",
+            "schedule": "1fadd7af7a4545d21a5d9bb1ff941bd66d2a813cb1b11804510f51ebd0e28020",
+            "workflow_dispatch": "5c0e44d4472770e63f992df1f292f797983ab8e886b6d19747e358378ee49711",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
@@ -47,6 +47,44 @@ class ProfileTests(unittest.TestCase):
                 with self.subTest(value=value), self.assertRaisesRegex(ValueError, "immutable Markdown"):
                     policy["reviewed_immutable_markdown"] = value
                     mp.render(self.repo, self.pin)
+
+    def test_opengrep_reviewed_findings_requires_explicit_boolean_selection(self):
+        policy = mp.PROFILE["consumers"][self.repo]
+        selected = b"      reviewed_findings: '.github/opengrep-reviewed-findings.json'\n"
+        self.assertIs(policy.get("reviewed_opengrep_findings"), True)
+        self.assertEqual(self.files[mp.WORKFLOW].count(selected), 1)
+        previous = {**self.files, mp.WORKFLOW: self.files[mp.WORKFLOW].replace(selected, b"")}
+        with patch.dict(policy):
+            del policy["reviewed_opengrep_findings"]
+            self.assertEqual(mp.render(self.repo, self.pin), previous)
+            policy["reviewed_opengrep_findings"] = False
+            self.assertEqual(mp.render(self.repo, self.pin), previous)
+            for value in (1, 0, None, "true", "false", "../other.json", [], {}):
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, "OpenGrep"):
+                    policy["reviewed_opengrep_findings"] = value
+                    mp.render(self.repo, self.pin)
+        self.assertEqual(mp.render(self.repo, self.pin), self.files)
+
+    def test_opengrep_reviewed_findings_preserves_scan_and_other_consumers(self):
+        import yaml
+
+        workflow = yaml.load(self.files[mp.WORKFLOW], Loader=yaml.BaseLoader)
+        job = workflow["jobs"]["opengrep"]
+        self.assertEqual(job["with"], {"source_path": "tools",
+                                     "reviewed_findings": ".github/opengrep-reviewed-findings.json"})
+        self.assertEqual(job["uses"],
+                         mp.PRODUCER + "/.github/workflows/reusable-opengrep-sast.yml@" + self.pin)
+        self.assertEqual(set(job), {"if", "uses", "with"})
+        self.assertEqual(job["if"],
+                         "github.repository == 'edithatogo/digitalequity' && github.ref == 'refs/heads/main' && "
+                         "(github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')")
+        other = dict(mp.PROFILE["consumers"][self.repo])
+        other.pop("reviewed_opengrep_findings", None)
+        with patch.dict(mp.PROFILE["consumers"], {"edithatogo/synthetic": other}):
+            files = mp.render("edithatogo/synthetic", self.pin)
+            default = yaml.load(files[mp.WORKFLOW], Loader=yaml.BaseLoader)["jobs"]["opengrep"]
+            self.assertEqual(default["with"], {"source_path": "tools"})
+            self.assertNotIn(b"reviewed_findings", files[mp.EVENTS])
 
     def test_v1_cli(self):
         import contextlib

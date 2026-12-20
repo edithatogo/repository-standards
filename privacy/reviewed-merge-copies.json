@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "copies": [
+    {
+      "origin": {
+        "commit": "4eec48abbad4abcacf22bcf9eb215a6283f9bfc9",
+        "path": "conductor/verification/continuation-20261219/shared-runtime.json",
+        "rule_id": "generic-api-key",
+        "line": 218,
+        "value_sha256": "4d8b18ade9dbc0a80c22bee37f3e49308b4fd6910c56607f58b3e1e85bc1c933"
+      },
+      "source_commit": "742bfb5381011ccde018887455d9490dfbdbe786",
+      "source_blob": "4ab1b7dac1fc6c74ec80fed7cf87c5f3e0b8f027",
+      "source_sha256": "05541877a62da6de76ee2de8c9e8493d5d7ee90f2157e3fd8abf7de9d32816b8",
+      "source_line": 218,
+      "reason": "Exact digest in producer.runtime_logs_sha256[logs/secrets_-final.log], independently classified from the immutable typed test-log/artifact inventory, not an authentication or executable parameter. Original 49-test log unavailable; no preimage reproduction or renewed runtime qualification claimed. Merge reuse requires unchanged complete source bytes and proven ancestry.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/digitalequity/blob/742bfb5381011ccde018887455d9490dfbdbe786/conductor/verification/continuation-20261219/shared-runtime.json",
+        "https://api.github.com/repos/edithatogo/digitalequity/git/blobs/4ab1b7dac1fc6c74ec80fed7cf87c5f3e0b8f027"
+      ]
+    },
+    {
+      "origin": {
+        "commit": "a6bb43266398a3108607a0dca94865fd1c44aae9",
+        "path": "conductor/sources.md",
+        "rule_id": "generic-api-key",
+        "line": 965,
+        "value_sha256": "40f19a42aaaf227c3d3044914d85186c56776894aa2f179314effc8c34157677"
+      },
+      "source_commit": "742bfb5381011ccde018887455d9490dfbdbe786",
+      "source_blob": "029898dac535e9860520cb37b8a92db4da017420",
+      "source_sha256": "b60e25e4bf088ebb84f39737445bf37cee64b04860004150cb896c2da19c1094",
+      "source_line": 991,
+      "reason": "Documentary checksum of the public MyHospitals schema. Independent hashing of the retained 131614-byte OpenAPI 3.0.4/info 1.0 payload reproduced this match; fresh official bytes agree. No authentication or analytical-acquisition role. Merge reuse requires unchanged complete source bytes and proven ancestry.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/digitalequity/blob/742bfb5381011ccde018887455d9490dfbdbe786/conductor/sources.md",
+        "https://api.github.com/repos/edithatogo/digitalequity/git/blobs/029898dac535e9860520cb37b8a92db4da017420"
+      ]
+    }
+  ]
+}

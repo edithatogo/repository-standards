@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "status": "bounded_local_source_qualified_hosted_receiving_pending",
+  "checked_utc": "2026-12-20T02:18:27.201881+00:00",
+  "producer_base": "be847c7a31467143878f53e5a84abc9181ef750c",
+  "python": "3.15.1 (main, Oct 21 2026, 17:48:50) [Clang 23.1.3 ]",
+  "gitleaks": {
+    "version": "8.30.1",
+    "binary_sha256": "sha256:88f91962aa2f93ac6ab281d553b9e125f5197bbbce38f9f2437f7299c32e5509"
+  },
+  "qualification_inputs": [
+    {
+      "path": "scripts/secrets_scan.py",
+      "content_id": "sha256:67f84555823480d5b4aa20f33504bd55a707488d8b335786f7259fab030da207"
+    },
+    {
+      "path": "scripts/install_gitleaks.py",
+      "content_id": "sha256:5995885e3d1e39da26680ebe5e18cf32f03a2a28ffdaeb37ccad6c1a9f29c711"
+    },
+    {
+      "path": "privacy/reviewed-findings.json",
+      "content_id": "sha256:9f86a781ef0c54b870f9ad92d839b9416cd460a34aa378fdd9a03e38ff140c5c"
+    },
+    {
+      "path": "privacy/reviewed-merge-copies.json",
+      "content_id": "sha256:1e6576c4e0f455376c8f3bda27a2178bef01fd9befcef6b51082d246b56b52cc"
+    },
+    {
+      "path": "tests/test_secrets_scan.py",
+      "content_id": "sha256:194ec930df652e030027e5ab5f3731b85bebacaeeba28bcdd2c8c2456a11bf5d"
+    },
+    {
+      "path": "tests/test_secrets_align_review.py",
+      "content_id": "sha256:87d2c6ccd8ac78452a1dc3844c050ecc1f5e9f7a4f66078cfaaa5e61384eb9c9"
+    },
+    {
+      "path": "tests/test_secrets_osf_reviews.py",
+      "content_id": "sha256:cdc7ddec7f9c1ce3bb9f42b2644951183d32edacd40d4728a59bbf37b0793d9c"
+    },
+    {
+      "path": "tests/test_secrets_merge_copies.py",
+      "content_id": "sha256:8e2341aa703683cb61c1c34e0c8e75e92add02bbe2c4c56930e82bf05435ad36"
+    },
+    {
+      "path": "tests/test_secrets_digitalequity_review.py",
+      "content_id": "sha256:5540ed7e9e3156251ba39a53a3b4038e920107be26a92a7d814c38ca08560909"
+    },
+    {
+      "path": ".github/workflows/digitalequity-privacy-qualification.yml",
+      "content_id": "sha256:d30ed7c30a6b3f9f5ce2fbd48dc9fdf991b70b0c7d568e136cf9f9da2dbe51a8"
+    }
+  ],
+  "origin_scope": {
+    "consumer_head": "742bfb5381011ccde018887455d9490dfbdbe786",
+    "base": "f257b1e79e4634b9c8d93042a2c7187ef021fa46",
+    "hosted_merge": "cca7a89a6b825424eb5fb56ba4af246ec2a55936",
+    "failed_run_url": "https://github.com/edithatogo/digitalequity/actions/runs/50563566595",
+    "baseline_detected": 4,
+    "baseline_reviewed": 0,
+    "baseline_blocking": 4
+  },
+  "partial_openapi_only_review": {
+    "detected": 4,
+    "reviewed": 2,
+    "blocking": 2,
+    "exit_code": 1,
+    "preserved_as_failure": true
+  },
+  "local_replay_of_historical_hosted_range": {
+    "detected": 4,
+    "reviewed": 4,
+    "blocking": 0,
+    "exit_code": 0,
+    "receiving_claimed": false
+  },
+  "focused_mechanism_and_source_tests": {
+    "tests": 18,
+    "passed": 18,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 14.149
+  },
+  "all_secrets_regressions": {
+    "tests": 90,
+    "passed": 87,
+    "skipped": 3,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 184.721,
+    "skip_scope": "Unrequested exact source checkouts for Align, CTW and OSF; their native synthetic controls executed.",
+    "registry_serialization": "Same 309 record values as final, before preserving existing raw indentation and making unrelated appended-review assertions forward-compatible; final replay recorded separately."
+  },
+  "final_registry_and_source_replay": {
+    "tests": 5,
+    "passed": 5,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0,
+    "native_canary": {
+      "base_revision": "f257b1e79e4634b9c8d93042a2c7187ef021fa46",
+      "consumer_receiving_claimed": false,
+      "detected_finding_count": 4,
+      "finding_count": 0,
+      "original_runtime_log_reproduced": false,
+      "repository": "edithatogo/digitalequity",
+      "reviewed_nonsecret_count": 4,
+      "runtime_requalified": false,
+      "scope": "isolated_native_merge_of_pinned_source_and_base",
+      "source_revision": "742bfb5381011ccde018887455d9490dfbdbe786",
+      "tested_merge": "a7529cbed0da8b0a1a733d7beb2b02f20b772c24"
+    },
+    "scope": "Final serialization and append-compatible test assertions; exact prior prefix and both Digital Equity original/copy bindings remain required."
+  },
+  "registry": {
+    "prior_records_preserved": 307,
+    "prior_canonical_prefix_sha256": "sha256:bd1ba26142c14e10ea44186f22f7a404cf07b75b35e59db1c92d0debddaaac49",
+    "prior_bytes_preserved": true,
+    "records": 309,
+    "bytes": 237950,
+    "maximum_bytes": 245760,
+    "merge_copy_records": 2,
+    "merge_copy_registry_maximum_bytes": 16384,
+    "source_preimage_maximum_bytes": 1048576
+  },
+  "independent_source_roles": {
+    "openapi": {
+      "retained_payload_bytes": 131614,
+      "retained_and_fresh_official_payloads_identical": true,
+      "document_version": "OpenAPI 3.0.4 / info 1.0",
+      "analytical_admission": false
+    },
+    "log_inventory": {
+      "role": "Exact recorded checksum in immutable producer.runtime_logs_sha256[logs/secrets_-final.log], independently classified as typed test-log/artifact integrity metadata, with no authentication or executable-parameter role.",
+      "original_runtime_log_available": false,
+      "original_runtime_log_reproduced": false,
+      "runtime_requalified": false
+    }
+  },
+  "historical_full_audit": {
+    "observed_findings": 38,
+    "source": "307ec5f6b9bad8e13841ebb75a92b3ba278ed0bb",
+    "separate_unclosed_scope": true
+  },
+  "pending": [
+    "current canonical producer policy",
+    "shared-action canary",
+    "dedicated hosted source qualification",
+    "protected producer reception",
+    "explicit consumer source-closure and pin adoption",
+    "fresh consumer receiving scan"
+  ],
+  "natural_schedule_claimed": false,
+  "controller_execution_claimed": false
+}
