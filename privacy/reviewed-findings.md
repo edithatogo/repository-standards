@@ -53,7 +53,7 @@ blob identifier from its object bytes and checked the referenced workflow's
 qualified action pin. The registry links the exact introducing commit and
 objects. Public visibility alone never makes a credential safe to admit.
 
-An admission does not cover another commit, file, rule, line or value, even if
+An exact-identity entry does not cover another commit, file, rule, line or value, even if
 the text appears similar. Distinct values on the same line require separate
 entries, each with its own value digest and review. Paths are compared as
 reported, without normalization into an approved path. Staged findings and
@@ -61,9 +61,37 @@ findings lacking a commit are never admitted. Duplicate complete identities or
 JSON keys, unknown fields, invalid types, missing files and malformed registries
 fail closed.
 
-The scanner reads a maximum of 224 KiB for this registry, plus one byte to
-detect overflow. Any excess fails the scan. The previous 128 KiB limit left
-1,157 bytes for new identities. The reviewed registry now uses 216,579 bytes.
+The scanner reads a maximum of 240 KiB for this registry, plus one byte to
+detect overflow. Any excess fails the scan. The current 309-entry registry uses
+237,950 bytes. Earlier capacity decisions are retained in the dated reviews below.
+
+### Explicit whole-file merge copies — 20 December 2026
+
+[reviewed-merge-copies.json](reviewed-merge-copies.json) is a separate, closed
+producer registry for explicitly reviewed artifact copies in merges. It does
+not extend any exact entry implicitly. Each binding names an existing original
+review, an immutable source commit, the complete Git blob and its SHA-256, and
+the exact source line. Its substantive reason and immutable evidence links are
+reviewed centrally. Consumers cannot supply this registry or alter its entries.
+
+A finding is admitted through this separate proof only when its path, rule,
+line and matched-value digest agree; its actual private match appears in the
+bound source preimage; and the finding commit is a two-parent merge with complete
+ancestry. The original review must be an ancestor of the source anchor, which
+must be a strict ancestor of that merge. Both anchor and merge must contain the
+same complete regular-file blob and mode. The source body must reproduce its
+separately pinned SHA-256. Git object replacements do not participate in these
+proofs. Missing objects, unknown ancestry, different file bytes or modes, changed
+coordinates, unreviewed neighbors, ordinary commits and staged input receive
+no admission from this mechanism.
+
+The additional registry has a 16 KiB bound with one-byte overflow detection;
+source preimages have a 1 MiB bound. Existing upstream detector rules, private
+report processing and full-history/merge-diff coverage remain in force. The
+two initial bindings are documented in the
+[Digital Equity source review](digitalequity-source-review.md). They cover
+unchanged complete artifacts descended from the specific reviewed source, not
+arbitrary later uses of either digest. A changed artifact needs a new review.
 
 ## Global Medicines Atlas history — 12 December 2026
 

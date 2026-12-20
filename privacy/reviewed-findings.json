@@ -3503,6 +3503,28 @@
         "https://github.com/edithatogo/closer-to-whom/blob/5e46a3484e55a2183bd5e2d9fd64755680ba34e6/conductor/receipts/CTW-080-current-method-candidate-2026-12-19.json#L64-L65",
         "https://api.github.com/repos/edithatogo/closer-to-whom/git/blobs/edad5e97add1953fb12805155a81e31ebae6d45e"
       ]
+    },
+    {
+      "commit": "4eec48abbad4abcacf22bcf9eb215a6283f9bfc9",
+      "path": "conductor/verification/continuation-20261219/shared-runtime.json",
+      "rule_id": "generic-api-key",
+      "line": 218,
+      "value_sha256": "4d8b18ade9dbc0a80c22bee37f3e49308b4fd6910c56607f58b3e1e85bc1c933",
+      "reason": "Exact digest in producer.runtime_logs_sha256[logs/secrets_-final.log], independently classified from the immutable typed test-log/artifact inventory, not an authentication or executable parameter. Original 49-test log unavailable; no preimage reproduction or renewed runtime qualification claimed.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/digitalequity/blob/4eec48abbad4abcacf22bcf9eb215a6283f9bfc9/conductor/verification/continuation-20261219/shared-runtime.json#L199-L220"
+      ]
+    },
+    {
+      "commit": "a6bb43266398a3108607a0dca94865fd1c44aae9",
+      "path": "conductor/sources.md",
+      "rule_id": "generic-api-key",
+      "line": 965,
+      "value_sha256": "40f19a42aaaf227c3d3044914d85186c56776894aa2f179314effc8c34157677",
+      "reason": "Documentary checksum of the public MyHospitals schema. Independent hashing of the retained 131614-byte OpenAPI 3.0.4/info 1.0 payload reproduced this match; fresh official bytes agree. No authentication or analytical-acquisition role.",
+      "evidence_urls": [
+        "https://github.com/edithatogo/digitalequity/blob/a6bb43266398a3108607a0dca94865fd1c44aae9/conductor/sources.md#L946-L967"
+      ]
     }
   ]
 }

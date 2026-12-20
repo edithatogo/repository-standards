@@ -411,3 +411,44 @@ review and ordinary protected producer reception remain acceptance gates.
 After that reception, the consumer must adopt the exact immutable producer pin
 and pass its own scan and integration checks. Receiving evidence belongs to the
 producer and consumer PRs; no broader rollout or scientific closure is implied.
+
+
+## 20 December 2026 — Digital Equity artifact-copy review candidate
+
+One bounded producer package extends current central source
+`be847c7a31467143878f53e5a84abc9181ef750c`, preserving the received CTW and
+maintenance changes. It addresses the four actual findings in consumer PR 52's
+pinned historical base-to-merge scan. The
+[source review](../../../privacy/digitalequity-source-review.md) distinguishes
+the independently reproduced OpenAPI checksum from the log checksum classified
+through its immutable typed artifact inventory. The original log is unavailable;
+no payload reproduction or renewed 49-test runtime pass is claimed.
+
+- [x] Establish the four actual scanner identities and preserve the failed
+  exact-hosted-range and broader historical results separately.
+- [x] Review the two original source roles, the complete anchored artifacts at
+  `742bfb5381011ccde018887455d9490dfbdbe786`, and the qualified OpenAPI preimage.
+- [x] Qualify the explicit whole-file merge-copy mechanism locally with native
+  Git/Gitleaks, refusal controls and an isolated immutable-source merge canary
+  (18/18 focused tests; final serialization/source replay 5/5).
+- [ ] Pass current canonical policy, shared scanner/privacy controls, dedicated
+  hosted source qualification, independent review and protected producer reception.
+- [ ] Receive the explicit consumer pin and complete scanner data closure,
+  preserve its historical artifacts and execute fresh receiving checks.
+
+All 307 prior registry entries remain unchanged and ordered. A necessary 232-to-
+240-KiB capacity change retains exact-limit and one-byte-over refusal tests; the
+309-entry file uses 237,950 bytes. A separate 16 KiB trusted registry binds two
+complete source files and their exact original reviews. A merge admission
+requires the same regular-file blob and checksum, exact match preimage,
+original/source ancestry and a two-parent descendant merge. No target-owned
+ignore, path/value pattern or guessed future commit is admitted. Different
+artifacts and unknown lineage remain blocking. The wider historical audit,
+actual natural schedule and controller gates remain separate.
+
+Local secrets regression completed 90 cases: 87 passed, with three explicit
+unrequested external source-canary skips and no failures or errors. The exact
+historical hosted range replayed four findings, all four reviewed, zero blocking.
+The [qualification receipt](evidence/digitalequity-source-review-20261220.json)
+records software identities, scopes and limitations. These local passes do not
+close protected producer reception or the separately pinned consumer scan.
