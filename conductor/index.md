@@ -1,5 +1,7 @@
 # Repository standards Conductor
 
+- [Remaining-track implementation plan and Ponytail prompts (20 December 2026)](prompts/remaining-tracks-20261220/README.md)
+
 - [Current code-scanning remediation](code-scanning-remediation-20261216.md)
 
 - [Conductor implementation, review and repair cycle](tracks/conductor_cycle_20261216/index.md)
