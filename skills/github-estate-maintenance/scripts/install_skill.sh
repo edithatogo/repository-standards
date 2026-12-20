@@ -28,7 +28,7 @@ done
 
 mkdir -p "$AGENTS_SKILLS_DIR/$SKILL_NAME/scripts"
 cp "$SKILL_SRC/SKILL.md" "$AGENTS_SKILLS_DIR/$SKILL_NAME/SKILL.md"
-cp "$SKILL_SRC/scripts/"* "$AGENTS_SKILLS_DIR/$SKILL_NAME/scripts/"
+cp "$SKILL_SRC/scripts/"*.py "$SKILL_SRC/scripts/"*.sh "$AGENTS_SKILLS_DIR/$SKILL_NAME/scripts/"
 chmod +x "$AGENTS_SKILLS_DIR/$SKILL_NAME/scripts/"*.py "$AGENTS_SKILLS_DIR/$SKILL_NAME/scripts/"*.sh
 echo "Installed skill to $AGENTS_SKILLS_DIR/$SKILL_NAME"
 
