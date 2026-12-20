@@ -23,10 +23,10 @@ EXPECTED_CHECKOUT = (
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 )
 EXPECTED_CODEQL_INIT = (
-    "github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934"
+    "github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
 )
 EXPECTED_CODEQL_ANALYZE = (
-    "github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934"
+    "github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c"
 )
 PINNED_USES_RE = re.compile(
     r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}$"

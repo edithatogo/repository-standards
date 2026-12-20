@@ -23,6 +23,53 @@
         }
       ],
       "startup_retry_qualified": false
+    },
+    "edithatogo/align": {
+      "repository_id": 1501778668,
+      "rust": "1.100.1",
+      "runtime_label": "Align maintenance",
+      "opengrep_source_path": "scripts",
+      "opengrep_reviewed_findings": ".github/opengrep-reviewed-findings.json",
+      "reviewed_immutable_markdown": false,
+      "observation_revision": "4ab26f80a05d21df46787f27cf74ebd2e4ede407",
+      "external_conductor_contract": "conductor/standards-lock.json",
+      "workflows": [
+        {
+          "name": "CI",
+          "workflow_id": 459009293,
+          "workflow_path": ".github/workflows/ci.yml",
+          "workflow_sha": "5e1b01e5b99318a5878c3f0397191e32d62236d6"
+        },
+        {
+          "name": "Conductor plan",
+          "workflow_id": 459038048,
+          "workflow_path": ".github/workflows/conductor-plan.yml",
+          "workflow_sha": "6b3d3dd2cc21dd1a0c0460bf590f3edb0b913083"
+        }
+      ],
+      "external_jobs": {
+        "coverage": {
+          "workflow_id": 459009293,
+          "checks": ["Deterministic assurance"],
+          "scope": "Measured Rust and Python coverage through Align's existing pinned collector and native assurance adapter."
+        },
+        "codecov": {
+          "workflow_id": 459009293,
+          "checks": ["Submit measured Python coverage", "Submit measured Rust coverage"],
+          "scope": "Existing isolated Codecov submissions; provider processing requires its separate receipt."
+        },
+        "mutation": {
+          "workflow_id": 459009293,
+          "checks": ["Deterministic assurance"],
+          "scope": "Existing collector and Align test-effectiveness evidence; no copied donor collector or literal guard mutation."
+        },
+        "conductor": {
+          "workflow_id": 459038048,
+          "checks": ["plan"],
+          "scope": "Plan and pinned standards-source contracts only; runtime commissioning remains separate and disabled."
+        }
+      },
+      "startup_retry_qualified": false
     }
   },
   "external_gates": {
