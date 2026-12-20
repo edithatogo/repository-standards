@@ -1,5 +1,12 @@
 # Closer-to-Whom retained-input checksum review
 
+The original one-occurrence review below was received through
+[producer PR #615](https://github.com/edithatogo/repository-standards/pull/615)
+at `934cb949ac47f5705c40336dd174c7ee5fc2cab9`. Its historical proof remains
+scoped to the original source. The
+[actual receiving squash follow-up](#actual-receiving-squash-follow-up)
+records the additional occurrence and its separate native acceptance gate.
+
 ## Exact source and independently checked role
 
 The [failed receiving job](https://github.com/edithatogo/closer-to-whom/actions/runs/50562346438/job/156015562289)
@@ -103,3 +110,63 @@ This finding disposition grants no new scientific qualification, replacement
 input freeze, national report publication, historical PII coverage or broader
 privacy acceptance. The original scientific input hold and the failed receiving
 attempt remain part of the record.
+
+## Actual receiving squash follow-up
+
+Closer-to-Whom PR #269 was independently squashed to actual main
+`7e53e1d8485d0733cbcf39134ecc87956ac99348` before the lossless current-receipt
+projection and new privacy pin landed. Its sole parent is
+`a2cb63f0ec7943a31bf8a560451690ec36822eec`. The
+[received receipt at line 105](https://github.com/edithatogo/closer-to-whom/blob/7e53e1d8485d0733cbcf39134ecc87956ac99348/conductor/receipts/CTW-080g-retained-verification-2026-12-20.json#L105)
+has the same immutable blob `edad5e97add1953fb12805155a81e31ebae6d45e` as the
+original receipt. The retained-input role and matched-value digest above are
+unchanged, but the commit is a different coordinate.
+
+The actual [main privacy job](https://github.com/edithatogo/closer-to-whom/actions/runs/50566431821/job/156028301886)
+reported one `generic-api-key` finding at that path and line and exited one.
+Its redacted log does not expose the scanner's commit or matched value. The
+additional registry record is therefore a source-bound candidate identity until
+the real Gitleaks canary proves the full tuple on
+`a2cb63f0ec7943a31bf8a560451690ec36822eec..7e53e1d8485d0733cbcf39134ecc87956ac99348`.
+The original `886b464` qualification does not establish this new native result.
+
+The original received-main candidate at
+`471d4374546a295df6010e0c2cd0b8872d1840b7` appended only the actual-main record,
+retaining all 307 preceding entries byte-for-byte and in order. That historical
+308-entry registry occupied 237,269 bytes.
+
+A bounded formatting update now compacts existing records 284–307 using the
+registry's established compact representation. It removes 1,593 whitespace bytes
+outside JSON strings; every value, string escape, key and record order, full
+reason and evidence URL remains identical. The 307-record canonical prefix and
+its existing tests are unchanged. The standalone 308-entry candidate used
+235,676 bytes. [PR #618](https://github.com/edithatogo/repository-standards/pull/618)
+was then received at `21c97b2d69c622dde35599423f75c673e9c6e96d`. Its unchanged
+record is retained as number 308, followed by this new CTW record as number 309.
+The current combined registry uses 236,522 bytes under the unchanged
+237,568-byte cap, leaving 1,046 bytes of headroom. Both append orders pass the
+unchanged registry loader; the submitted tree preserves the received order.
+This size proof does not grant a new admission.
+
+No temporary-merge or generic content-hash admission is added. Scanner,
+installer, configuration, runtime pins and the existing native mismatch,
+staged, arbitrary-merge and neighbor controls remain unchanged.
+
+The workflow fetches the two explicit immutable heads into separate detached
+directories, each with complete ancestry and no other branch or tag refs.
+One helper accepts only those two heads, binds each to its own exact identity,
+and refuses an unknown source before scanning or emitting a receipt. Each range
+must independently produce exactly one detected, one reviewed and zero blocking
+findings. Cross-head identities, missing or duplicate observations, changed
+blobs and failed aggregates emit no receipt. Only fixed source/range metadata
+and proven aggregate counts are printed; the production matcher decides every
+admission.
+
+The eight-test module retains the original registry assertion, adds the actual
+main assertion, pins the 307-entry prefix, and runs both separate source canaries
+with the existing synthetic controls. Missing verified binaries or source
+checkouts remain explicit capability skips. Such skips do not qualify either
+native occurrence. Current-source hosted policy, native behavior and both source
+canaries remain required before ordinary protected producer integration; the
+consumer then needs the received immutable pin, lossless projection and its own
+actual receiving scan. Earlier passes and failures keep their original scope.

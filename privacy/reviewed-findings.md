@@ -21,6 +21,23 @@ rejection of every mismatched coordinate, staged and separate-merge occurrences,
 and an unreviewed neighbor. Producer publication and explicit consumer receiving
 remain separate gates.
 
+The actual CTW squash commit `7e53e1d8485d0733cbcf39134ecc87956ac99348`
+introduced a second exact occurrence of the same receipt blob. Its separate
+record preserves all 307 preceding entries and the unchanged 232 KiB cap.
+The [receiving follow-up](ctw-retained-verification-review.md#actual-receiving-squash-follow-up)
+requires a second immutable-source canary; the original review does not admit
+another commit by analogy. Arbitrary merges, staged matches and unreviewed
+neighbors remain blocking.
+
+A whitespace-only capacity update compacts existing records 284–307 while
+preserving every value, reason, evidence URL and ordering. The canonical prefix
+tests and 232 KiB limit remain unchanged. The standalone CTW candidate occupied
+235,676 bytes. [PR #618](https://github.com/edithatogo/repository-standards/pull/618)
+was received at `21c97b2d69c622dde35599423f75c673e9c6e96d`; its exact record
+remains number 308 and the new CTW occurrence follows as number 309. The current
+combined registry occupies 236,522 bytes, leaving 1,046 bytes below the unchanged
+cap. Earlier recorded sizes remain historical measurements of their own revisions.
+
 ## Dapane synthetic tenant identifier — 12 December 2026
 
 One additional exact admission covers the deterministic synthetic UUID in

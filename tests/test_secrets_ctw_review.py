@@ -1,4 +1,4 @@
-"""One retained-input checksum review, with native exact-identity controls."""
+"""Two exact retained-input checksum reviews with native blocking controls."""
 
 from __future__ import annotations
 
@@ -17,17 +17,37 @@ from test_secrets_scan import GITLEAKS_BINARY, RepositoryCase
 SOURCE_REPOSITORY = "edithatogo/closer-to-whom"
 SOURCE_BASE = "a2cb63f0ec7943a31bf8a560451690ec36822eec"
 SOURCE_HEAD = "886b46438664990c25c46af374ca0beec2dce81f"
+RECEIVED_SOURCE_HEAD = "7e53e1d8485d0733cbcf39134ecc87956ac99348"
 SOURCE_PATH = "conductor/receipts/CTW-080g-retained-verification-2026-12-20.json"
 SOURCE_BLOB = "edad5e97add1953fb12805155a81e31ebae6d45e"
 RULE = "generic-api-key"
 LINE = 105
 VALUE_DIGEST = "2761e53dd5bdba448ee565eefb854d901b81399a21921c5f78c63a15f40342ca"
 IDENTITY = (SOURCE_HEAD, SOURCE_PATH, RULE, LINE, VALUE_DIGEST)
+KNOWN_IDENTITIES = {
+    SOURCE_HEAD: IDENTITY,
+    RECEIVED_SOURCE_HEAD: (
+        RECEIVED_SOURCE_HEAD,
+        SOURCE_PATH,
+        RULE,
+        LINE,
+        VALUE_DIGEST,
+    ),
+}
 
 
-def emit_verified_canary_receipt(observed, code, summary) -> None:
+def known_source_identity(source_head):
+    if not isinstance(source_head, str) or source_head not in KNOWN_IDENTITIES:
+        raise AssertionError("Pinned CTW canary source equality failed")
+    return KNOWN_IDENTITIES[source_head]
+
+
+def emit_verified_canary_receipt(
+    observed, code, summary, *, source_head=SOURCE_HEAD
+) -> None:
     """Publish fixed aggregates only after exact identity and count equality."""
-    if observed != [(*IDENTITY, SOURCE_BLOB)]:
+    expected_identity = known_source_identity(source_head)
+    if observed != [(*expected_identity, SOURCE_BLOB)]:
         raise AssertionError("Pinned CTW canary identity equality failed")
     if (
         code,
@@ -41,7 +61,7 @@ def emit_verified_canary_receipt(observed, code, summary) -> None:
             {
                 "repository": SOURCE_REPOSITORY,
                 "source_base": SOURCE_BASE,
-                "source_head": SOURCE_HEAD,
+                "source_head": expected_identity[0],
                 "scope": "exact_commit_range",
                 "detected_finding_count": 1,
                 "reviewed_nonsecret_count": 1,
@@ -60,54 +80,98 @@ class CtwReviewRegistryTests(unittest.TestCase):
         }
         self.assertEqual(matches, {IDENTITY})
 
-    def test_all_306_prior_records_remain_identical_and_in_order(self) -> None:
+    def test_only_the_exact_received_main_identity_is_registered(self) -> None:
+        matches = {
+            item
+            for item in scanner.load_reviewed_findings()
+            if item[0] == RECEIVED_SOURCE_HEAD
+        }
+        self.assertEqual(matches, {KNOWN_IDENTITIES[RECEIVED_SOURCE_HEAD]})
+
+    def test_all_307_prior_records_remain_identical_and_in_order(self) -> None:
         entries = json.loads(scanner.TRUSTED_REVIEWED_FINDINGS.read_text())["findings"]
-        original = json.dumps(entries[:306], sort_keys=True, separators=(",", ":"))
+        original = json.dumps(entries[:307], sort_keys=True, separators=(",", ":"))
         self.assertEqual(
             hashlib.sha256(original.encode()).hexdigest(),
-            "e0a85b1581b4ae11bbf22021069ea03027a4540abe7248c02853be1642f534c6",
+            "bd1ba26142c14e10ea44186f22f7a404cf07b75b35e59db1c92d0debddaaac49",
         )
 
 
 class CtwCanaryReceiptTests(unittest.TestCase):
     def test_only_exact_result_emits_the_fixed_receipt(self) -> None:
-        output = io.StringIO()
         summary = {
             "detected_finding_count": 1,
             "reviewed_nonsecret_count": 1,
             "finding_count": 0,
         }
-        with contextlib.redirect_stdout(output):
-            emit_verified_canary_receipt([(*IDENTITY, SOURCE_BLOB)], 0, summary)
-        result = json.loads(output.getvalue())
-        self.assertEqual(result["source_base"], SOURCE_BASE)
-        self.assertEqual(result["source_head"], SOURCE_HEAD)
-        self.assertEqual(result["scope"], "exact_commit_range")
-        self.assertEqual(result["blocking_finding_count"], 0)
-        self.assertNotIn("observed", result)
+        for source_head, identity in KNOWN_IDENTITIES.items():
+            with self.subTest(source_head=source_head):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    emit_verified_canary_receipt(
+                        [(*identity, SOURCE_BLOB)],
+                        0,
+                        summary,
+                        source_head=source_head,
+                    )
+                self.assertEqual(
+                    json.loads(output.getvalue()),
+                    {
+                        "repository": SOURCE_REPOSITORY,
+                        "source_base": SOURCE_BASE,
+                        "source_head": source_head,
+                        "scope": "exact_commit_range",
+                        "detected_finding_count": 1,
+                        "reviewed_nonsecret_count": 1,
+                        "blocking_finding_count": 0,
+                    },
+                )
 
     def test_unknown_missing_duplicate_or_failed_result_emits_nothing(self) -> None:
-        exact = [(*IDENTITY, SOURCE_BLOB)]
         summary = {
             "detected_finding_count": 1,
             "reviewed_nonsecret_count": 1,
             "finding_count": 0,
         }
         cases = [
-            ([], 0, summary, "identity"),
-            (exact * 2, 0, summary, "identity"),
-            ([(*IDENTITY, "UNREVIEWED_BLOB")], 0, summary, "identity"),
-            ([("UNREVIEWED_COMMIT", *exact[0][1:])], 0, summary, "identity"),
-            (exact, 1, summary, "aggregate"),
-            (exact, 0, summary | {"finding_count": "UNREVIEWED_VALUE"}, "aggregate"),
-            (exact, 0, summary | {"detected_finding_count": 2}, "aggregate"),
+            ("f" * 40, [(*IDENTITY, SOURCE_BLOB)], 0, summary, "source"),
         ]
-        for observed, code, result, failure in cases:
+        for source_head, identity in KNOWN_IDENTITIES.items():
+            exact = [(*identity, SOURCE_BLOB)]
+            other_identity = next(
+                item for head, item in KNOWN_IDENTITIES.items() if head != source_head
+            )
+            cases.extend(
+                (source_head, observed, code, result, failure)
+                for observed, code, result, failure in (
+                    ([], 0, summary, "identity"),
+                    (exact * 2, 0, summary, "identity"),
+                    ([(*identity, "UNREVIEWED_BLOB")], 0, summary, "identity"),
+                    ([(*other_identity, SOURCE_BLOB)], 0, summary, "identity"),
+                    (
+                        [("UNREVIEWED_COMMIT", *exact[0][1:])],
+                        0,
+                        summary,
+                        "identity",
+                    ),
+                    (exact, 1, summary, "aggregate"),
+                    (
+                        exact,
+                        0,
+                        summary | {"finding_count": "UNREVIEWED_VALUE"},
+                        "aggregate",
+                    ),
+                    (exact, 0, summary | {"detected_finding_count": 2}, "aggregate"),
+                )
+            )
+        for source_head, observed, code, result, failure in cases:
             with self.subTest(failure=failure):
                 output = io.StringIO()
                 with contextlib.redirect_stdout(output):
                     with self.assertRaises(AssertionError) as caught:
-                        emit_verified_canary_receipt(observed, code, result)
+                        emit_verified_canary_receipt(
+                            observed, code, result, source_head=source_head
+                        )
                 self.assertEqual(
                     str(caught.exception),
                     "Pinned CTW canary " + failure + " equality failed",
@@ -198,18 +262,16 @@ class CtwSyntheticGitleaksTests(RepositoryCase):
         self.assertEqual(scan_with([entry]), (1, 2, 1, 1))
 
 
-@unittest.skipUnless(
-    GITLEAKS_BINARY and os.environ.get("CTW_REVIEW_ROOT"),
-    "Pinned public-source checkout not requested; set CTW_REVIEW_ROOT",
-)
 class CtwSourceCanaryTests(unittest.TestCase):
-    def test_actual_original_range_matches_the_one_reviewed_identity(self) -> None:
-        root = Path(os.environ["CTW_REVIEW_ROOT"]).resolve(strict=True)
+    def assert_source_canary(self, environment_name, source_head) -> None:
+        expected_identity = known_source_identity(source_head)
+        expected_head = expected_identity[0]
+        root = Path(os.environ[environment_name]).resolve(strict=True)
         for args, expected in (
-            (("rev-parse", "HEAD"), SOURCE_HEAD),
+            (("rev-parse", "HEAD"), expected_head),
             (("rev-parse", "--is-shallow-repository"), "false"),
             (("for-each-ref", "--format=%(refname)"), ""),
-            (("merge-base", SOURCE_BASE, SOURCE_HEAD), SOURCE_BASE),
+            (("merge-base", SOURCE_BASE, expected_head), SOURCE_BASE),
         ):
             self.assertTrue(
                 scanner.git_output(root, *args) == expected,
@@ -233,10 +295,10 @@ class CtwSourceCanaryTests(unittest.TestCase):
                     finding.get("StartLine"),
                     digest,
                 )
-                if identity == IDENTITY:
+                if identity == expected_identity:
                     self.assertLess(len(observed), 2, "Unexpected repeated candidate")
                     blob = scanner.git_output(
-                        root, "rev-parse", SOURCE_HEAD + ":" + SOURCE_PATH
+                        root, "rev-parse", expected_head + ":" + SOURCE_PATH
                     )
                     observed.append((*identity, blob))
             # The observer never admits a finding; production decides every result.
@@ -244,9 +306,23 @@ class CtwSourceCanaryTests(unittest.TestCase):
 
         with patch.object(scanner, "is_reviewed_nonsecret", observe_known_public_value):
             code, summary = scanner.scan(
-                root, base=SOURCE_BASE, head=SOURCE_HEAD, binary=GITLEAKS_BINARY
+                root, base=SOURCE_BASE, head=expected_head, binary=GITLEAKS_BINARY
             )
-        emit_verified_canary_receipt(observed, code, summary)
+        emit_verified_canary_receipt(observed, code, summary, source_head=expected_head)
+
+    @unittest.skipUnless(
+        GITLEAKS_BINARY and os.environ.get("CTW_REVIEW_ROOT"),
+        "Pinned original source not requested; set CTW_REVIEW_ROOT",
+    )
+    def test_actual_original_range_matches_the_one_reviewed_identity(self) -> None:
+        self.assert_source_canary("CTW_REVIEW_ROOT", SOURCE_HEAD)
+
+    @unittest.skipUnless(
+        GITLEAKS_BINARY and os.environ.get("CTW_RECEIVED_REVIEW_ROOT"),
+        "Pinned received source not requested; set CTW_RECEIVED_REVIEW_ROOT",
+    )
+    def test_actual_received_range_matches_the_one_reviewed_identity(self) -> None:
+        self.assert_source_canary("CTW_RECEIVED_REVIEW_ROOT", RECEIVED_SOURCE_HEAD)
 
 
 if __name__ == "__main__":
