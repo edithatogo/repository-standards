@@ -248,6 +248,66 @@ class DependencyGraphTests(unittest.TestCase):
             graph["unannotated_drift"],
         )
 
+    def test_null_subsequent_manifest_and_dep_pages_preserve_incomplete(self) -> None:
+        orig_gql = bdg.gql
+        try:
+            # 1. Subsequent manifest page returns null repository
+            bdg.gql = lambda _query, **_kw: {"repository": None}
+            node = {
+                "name": "alpha",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "dependencyGraphManifests": {
+                    "pageInfo": {"hasNextPage": True, "endCursor": "c1"},
+                    "nodes": [],
+                },
+            }
+            bdg._paginate_manifests("alpha", node)
+            self.assertTrue(node["dependencyGraphManifests"]["pageInfo"]["hasNextPage"])
+            graph = bdg.build_graph(
+                {"schema_version": 1, "standards": {}, "variations": []},
+                raw_repos=[{"name": "alpha", "visibility": "PUBLIC"}],
+                repo_details=[node],
+            )
+            self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
+
+            # 2. Subsequent dependency page returns manifest with null dependencies
+            bdg.gql = lambda _query, **_kw: {
+                "repository": {
+                    "dependencyGraphManifests": {
+                        "nodes": [{"filename": "Cargo.toml", "dependencies": None}]
+                    }
+                }
+            }
+            manifest = {
+                "filename": "Cargo.toml",
+                "exceedsMaxSize": False,
+                "parseable": True,
+                "dependencies": {
+                    "pageInfo": {"hasNextPage": True, "endCursor": "d1"},
+                    "nodes": [],
+                },
+            }
+            bdg._paginate_manifest_deps("alpha", manifest)
+            self.assertTrue(manifest["dependencies"]["pageInfo"]["hasNextPage"])
+            node2 = {
+                "name": "alpha",
+                "visibility": "PUBLIC",
+                "defaultBranchRef": {"name": "main"},
+                "dependencyGraphManifests": {
+                    "pageInfo": {"hasNextPage": False, "endCursor": None},
+                    "nodes": [manifest],
+                },
+            }
+            graph2 = bdg.build_graph(
+                {"schema_version": 1, "standards": {}, "variations": []},
+                raw_repos=[{"name": "alpha", "visibility": "PUBLIC"}],
+                repo_details=[node2],
+            )
+            self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph2["unannotated_drift"]})
+        finally:
+            bdg.gql = orig_gql
+
 
 if __name__ == "__main__":
     unittest.main()

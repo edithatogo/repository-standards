@@ -320,13 +320,19 @@ def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> No
             """,
             hawkeye=True,
         )
-        manifests = (((data.get("repository") or {}).get("dependencyGraphManifests") or {}).get("nodes")) or []
-        match = next((m for m in manifests if m.get("filename") == filename), None)
-        if not match:
+        repo = data.get("repository")
+        dgm = repo.get("dependencyGraphManifests") if isinstance(repo, dict) else None
+        if not isinstance(dgm, dict):
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
             break
-        next_conn = match.get("dependencies") or {}
+        manifests = dgm.get("nodes") or []
+        match = next((m for m in manifests if m.get("filename") == filename), None)
+        next_conn = match.get("dependencies") if isinstance(match, dict) else None
+        if not isinstance(next_conn, dict):
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
         nodes.extend(next_conn.get("nodes") or [])
-        page_info = next_conn.get("pageInfo") or {}
+        page_info = next_conn.get("pageInfo") or {"hasNextPage": True, "endCursor": None}
         cursor = page_info.get("endCursor")
     manifest_node["dependencies"] = {"nodes": nodes, "pageInfo": page_info}
 
@@ -360,9 +366,13 @@ def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
             """,
             hawkeye=True,
         )
-        next_conn = (data.get("repository") or {}).get("dependencyGraphManifests") or {}
+        repo = data.get("repository")
+        next_conn = repo.get("dependencyGraphManifests") if isinstance(repo, dict) else None
+        if not isinstance(next_conn, dict):
+            page_info = {**page_info, "hasNextPage": True, "endCursor": None}
+            break
         nodes.extend(next_conn.get("nodes") or [])
-        page_info = next_conn.get("pageInfo") or {}
+        page_info = next_conn.get("pageInfo") or {"hasNextPage": True, "endCursor": None}
         cursor = page_info.get("endCursor")
     for manifest_node in nodes:
         _paginate_manifest_deps(repo_name, manifest_node)
