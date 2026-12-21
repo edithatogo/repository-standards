@@ -1,13 +1,11 @@
 import hashlib
 import json
-import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-
 import privacy_scan as scanner
+
+ROOT = Path(__file__).resolve().parents[1]
 
 BLOB = "df5aa86af5823ddf31f7e21710a24f26ceabd353"
 PATH = "fixtures/connectivity-import/source-rows.json"
