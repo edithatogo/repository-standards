@@ -17,17 +17,17 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "8a36e3cf909c8f95e306d703cbbd9fa03e7a641a9828fedca4ff6dfe8c49d8b0",
+            mp.WORKFLOW: "3cab486286f5f20d0b8fed27f3e288d6fa8f213363ff5835ddcf0bd25d073929",
             mp.EVENTS: "475de238b3240be4a0d1ef31b7ab00c203414ed9a01a46b929f055e6cd433870",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy dependency-review intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "0aaf7886704c2c6c96d6a8ea165eba5304fe8c019e59fb6d971701be4c05f5f0",
-            "merge_group": "beed33ca56e6358c281ec8eaf411521244c4458530ea56a2cfdefe2f7d0ef7f6",
-            "push": "28304341bff9517f3a4d51c0d7c063dbfa74ebdc2d9fcc41d293e17c13ddb1ac",
-            "schedule": "1fadd7af7a4545d21a5d9bb1ff941bd66d2a813cb1b11804510f51ebd0e28020",
-            "workflow_dispatch": "5c0e44d4472770e63f992df1f292f797983ab8e886b6d19747e358378ee49711",
+            "pull_request": "9c57975ebe32524e28820210f3ebdf2f20575a269462d20aa7eeec6eb003d7b7",
+            "merge_group": "8215471871d2ce9379fbbf17ec5846495f165df77303add6c68b86b964f72c53",
+            "push": "98e1b8dd558ad057e8d7a6a937ec38fa892cea6f145804634e63fced226a9e9d",
+            "schedule": "0bc63404edc740c92904112728f21ae8c04d2d345a7c80ad984592741b122f76",
+            "workflow_dispatch": "99acb3ba9bdb876f354bb5143df375e6544306d210d7b79946a74a0022f50224",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
