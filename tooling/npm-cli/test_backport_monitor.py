@@ -123,5 +123,61 @@ class MonitorTests(unittest.TestCase):
                 monitor.main()
 
 
+    def captured_run(self, raw, destination):
+        path = self.root / "backport-manifest.json"
+        path.write_text(json.dumps(self.manifest))
+        with patch("sys.argv", ["audit", str(path), "--installed", str(self.installed),
+                                "--response-evidence", str(destination)]), \
+                patch("urllib.request.urlopen", return_value=io.BytesIO(raw)):
+            monitor.main()
+
+    def test_changed_advisory_retains_exact_response_but_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "response.json"
+            raw = json.dumps({"tar": [{**self.advisory, "severity": "critical"}]}, indent=2).encode()
+            with self.assertRaisesRegex(ValueError, "advisory changed"):
+                self.captured_run(raw, destination)
+            self.assertEqual(destination.read_bytes(), raw)
+
+    def test_reviewed_advisory_retains_same_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "response.json"
+            raw = json.dumps({"tar": [self.advisory]}).encode()
+            self.captured_run(raw, destination)
+            self.assertEqual(destination.read_bytes(), raw)
+
+    def test_response_evidence_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "response.json"
+            destination.write_bytes(b"prior observation")
+            with self.assertRaises(FileExistsError):
+                self.captured_run(json.dumps({"tar": [self.advisory]}).encode(), destination)
+            self.assertEqual(destination.read_bytes(), b"prior observation")
+
+    def test_response_evidence_rejects_source_directory(self):
+        destination = self.root / "review.json"
+        with self.assertRaisesRegex(ValueError, "outside"):
+            self.captured_run(json.dumps({"tar": [self.advisory]}).encode(), destination)
+        self.assertFalse(destination.exists())
+
+    def test_ambiguous_or_oversized_response_not_retained(self):
+        responses = (b'{"tar": [], "tar": []}', b'{"tar": [null]}',
+                     b'{"tar": [], "other": []}', b'{"tar": [NaN]}', b' ' * (256 * 1024 + 1))
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "response.json"
+            for raw in responses:
+                with self.subTest(size=len(raw)), self.assertRaises(ValueError):
+                    self.captured_run(raw, destination)
+                self.assertFalse(destination.exists())
+
+    def test_package_verification_failure_never_captures(self):
+        self.archive.write_bytes(b"not the reviewed archive")
+        with tempfile.TemporaryDirectory() as folder:
+            destination = Path(folder) / "response.json"
+            with self.assertRaisesRegex(ValueError, "archive hash"):
+                self.captured_run(json.dumps({"tar": [self.advisory]}).encode(), destination)
+            self.assertFalse(destination.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

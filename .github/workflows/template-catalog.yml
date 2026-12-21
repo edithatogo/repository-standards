@@ -121,7 +121,16 @@ jobs:
         run: |
           python "$STARTER_PROJECT_DIR/tooling/npm-cli/audit_upstream_backport.py" \
             "$STARTER_PROJECT_DIR/tooling/npm-cli/backport-manifest.json" \
-            --installed "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/tar"
+            --installed "$STARTER_PROJECT_DIR/tooling/npm-cli/node_modules/tar" \
+            --response-evidence "$RUNNER_TEMP/npm-upstream-advisories.json"
+      - name: Retain public advisory review input
+        if: ${{ !cancelled() && steps.npm_install.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-${{ matrix.profile }}-upstream-advisories-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/npm-upstream-advisories.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Preserve qualified Python build and coverage artifacts
         if: matrix.profile == 'python' || matrix.profile == 'data'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
