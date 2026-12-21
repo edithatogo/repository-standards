@@ -14,7 +14,8 @@ from inventory_interval_history import MAX_INTERVALS, _bounds
 
 WORKFLOW = ".github/workflows/inventory-telemetry-coverage.yml"
 MAX_ATTEMPTS = MAX_INTERVALS * 4
-FAILURES = {"failure", "cancelled", "timed_out", "action_required", "skipped"}
+FAILURES = {"failure", "cancelled", "timed_out", "action_required", "skipped",
+            "neutral", "stale", "startup_failure"}
 PENDING = {"queued", "in_progress", "waiting", "requested", "pending"}
 
 
