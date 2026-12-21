@@ -84,6 +84,7 @@ class ScheduleCadenceTests(unittest.TestCase):
                   {"head_branch":"feature"},{"head_sha":"bad"},
                   {"status":"queued","conclusion":"success"},
                   {"status":"completed","conclusion":None},
+                  {"status":[]}, {"conclusion":[]},
                   {"created_at":"2026-12-15T00:00:00Z"}]
         for mutation in variants:
             with self.subTest(mutation=mutation), self.assertRaises(cadence.CadenceError):
