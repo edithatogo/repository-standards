@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "review_kind": "exact_registry_record_revision",
+  "review_date": "2026-12-22",
+  "source_revision": "70c033ac0759e3659b1c45892d4b43214b369fd0",
+  "upstream": {
+    "name": "tar",
+    "version": "7.5.24"
+  },
+  "advisory_url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+  "previous_snapshot": {
+    "path": "vendor/upstream-advisories.json",
+    "sha256": "ae0cb1a54fe059b5d49f9a0ee674c10774c077aa6c13b455238872898e2b13df"
+  },
+  "prior_record": {
+    "id": 1251643,
+    "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+    "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+    "severity": "high",
+    "vulnerable_versions": "<8.0.0",
+    "cwe": [
+      "CWE-770"
+    ],
+    "cvss": {
+      "score": 0,
+      "vectorString": null
+    }
+  },
+  "observed_record": {
+    "id": 1253684,
+    "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+    "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+    "severity": "high",
+    "vulnerable_versions": "<8.0.0",
+    "cwe": [
+      "CWE-770"
+    ],
+    "cvss": {
+      "score": 0,
+      "vectorString": null
+    }
+  },
+  "prior_record_sha256": "69d7e3603fcffd1470ba1e620920b90e8a5236e2b2d14881d9598fda6cf9812e",
+  "observed_record_sha256": "7ef0a5f4a319c4acb011f7d0c9db21e7af54c0ef41cb47beee11ba59f1a15b9c",
+  "changed_fields": [
+    "id"
+  ],
+  "observed_records": 22,
+  "other_records_unchanged": 21,
+  "observed_record_sha256_by_url": {
+    "https://github.com/advisories/GHSA-25mm-r35j-6hgm": "a937d269cb035b244101824aafae695cee6703797428f4cc2fc97ab687bd8d77",
+    "https://github.com/advisories/GHSA-wpwg-r92p-fjjh": "6796b5b52fcee340d032358037b74f12512172a33645ebcc7cf5127fda29b263",
+    "https://github.com/advisories/GHSA-rgjp-p5j7-w36x": "a113827f0fc5fe3d7dcb9a872dc5bd8bd4f57a4991b7ad60df96ed20f1a49771",
+    "https://github.com/advisories/GHSA-qv2w-fc3h-pm27": "cfd51114c3c9cfe1a61069a8159d1b53ea5c4c893bd1e3e5a56ceda6d2b05ad0",
+    "https://github.com/advisories/GHSA-p96f-8xj2-g85p": "8577bffadf486efd717153de2023c5c6842210b43937ad36bd920756f0ad6481",
+    "https://github.com/advisories/GHSA-mpg7-vg3p-wc3m": "31da781dce1258d69da24982c1111b38d2003311d4495834065c2840dae28274",
+    "https://github.com/advisories/GHSA-mhqm-9wj8-w7r4": "c4f7517b1f7d1f916890b7875d64ee213cab7f23b2f1faa762172560208dd6c6",
+    "https://github.com/advisories/GHSA-jmj2-9c5q-vw73": "76344b9a81591ba1df2322962073c85b037be76f31800a469c3b321f8d78a63f",
+    "https://github.com/advisories/GHSA-hqgx-p3r3-2cfg": "29108045e4130f5ff13b74ba2887297c8d5afb1cbdf5a3b88f487a27cb88556e",
+    "https://github.com/advisories/GHSA-gvrf-jx37-rjv5": "3a041a14372aad46627a703d3ca57c3e20dfddd2bca90b5b456e1636c0de1d62",
+    "https://github.com/advisories/GHSA-6wwr-g865-f46r": "d384dcdd1e8a88558e5d20ccc53a6e19a6e1d6ce519edb1777fed34f2131a9a7",
+    "https://github.com/advisories/GHSA-4pf9-5fpx-xmr6": "9be0bb466c76b69738e38b0dade3675f2ac6c491f1bf16f635d4cc175d994d1b",
+    "https://github.com/advisories/GHSA-3wwj-8j6r-q339": "47da01f84f2db45c277997e902ccd09d51684653cbccaea02c7abe8dd2573bbc",
+    "https://github.com/advisories/GHSA-98v3-7xjr-fg83": "1316419dc29bb97ca604b421cb5e03c0b9e2a2c1a9efcda8435108dac245fd0f",
+    "https://github.com/advisories/GHSA-ffhw-4r4q-5cwv": "e814a8770808f999debe378514e2406995006d50244f98e31c98dff8c9d27c11",
+    "https://github.com/advisories/GHSA-7c32-79xj-j3jp": "c047fd2e2fab98ef44d83825dc2a76018af611d8f4bfe72b936591145129d59f",
+    "https://github.com/advisories/GHSA-72fp-85cc-g945": "03a9bb2fd19ebee8487b96699f6636c04d28f63207a2432c6a23230543f10481",
+    "https://github.com/advisories/GHSA-xm6h-2993-3ch9": "e9b6754f8de0047b2162f5e5156a63bf28253f8747f1032490dafa17a95e2b24",
+    "https://github.com/advisories/GHSA-9hmx-4f52-v64x": "fa576eaa3293237694ab7903fae3a016a425aaca064201597219ef0d1de763b4",
+    "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r": "8117d712c5539328b57f78ee345ae96581895f6c3439cfee78d1e68c3c3d4ae9",
+    "https://github.com/advisories/GHSA-343g-5v7x-x325": "c9a95f69a2877553811aabaeecf3edbbd8ec74ac9a0bfc5343f213421073f063",
+    "https://github.com/advisories/GHSA-9239-v992-p74f": "7ef0a5f4a319c4acb011f7d0c9db21e7af54c0ef41cb47beee11ba59f1a15b9c"
+  },
+  "captures": {
+    "run_id": 50866330155,
+    "response_bytes": 6934,
+    "response_sha256": "f9333f61b03153173ea62dc002450e14dac2b00f398f2c912ec7e9e3848acaf4",
+    "node": {
+      "job_id": 157001242372,
+      "artifact_id": 17466551989,
+      "archive_sha256": "f9d65881672abb4e09051abce4ff4c0b64e014dac92c046e86ffd38e81d927f0"
+    },
+    "docs": {
+      "job_id": 157001242244,
+      "artifact_id": 17465009006,
+      "archive_sha256": "b5fcfe7994f537ae990798930a825baf35c8fd33db6ca3299dc46f044e4cb8f0"
+    },
+    "response_bytes_identical": true
+  },
+  "public_advisory_review": {
+    "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+    "cve": "CVE-2026-140229",
+    "updated_on": "2026-12-21",
+    "affected_range": "<8.0.0",
+    "first_patched_upstream": "8.0.0",
+    "severity": "high",
+    "published_fix_references": [
+      "https://github.com/isaacs/node-tar/commit/73b352e0010d6c99794ea7374800816a46d3bdb2",
+      "https://github.com/isaacs/node-tar/commit/da66090c7a44b2140bd4a6343c478a8e411e1aa7"
+    ]
+  },
+  "coverage": {
+    "existing_patch_and_validation_evidence": [
+      "vendor/advisory-coverage.json",
+      "vendor/qualification.json",
+      "vendor/ordinary-stream-results.json"
+    ],
+    "patches": [
+      "vendor/patches/security-resource-limits.patch",
+      "vendor/patches/security-decompression-ratio-backpressure.patch"
+    ],
+    "distribution": {
+      "name": "@repository-standards/tar7-backport",
+      "version": "7.5.24-debian.2.1",
+      "archive": "vendor/repository-standards-tar7-backport-7.5.24-debian.2.1.tgz",
+      "sha256": "8433e5ffe76cdfccd54cb76b3f56574b7121ac97c79277da5ca52d3563b7a264"
+    },
+    "npm_distribution": {
+      "name": "npm",
+      "version": "12.2.3",
+      "archive": "vendor/npm-12.2.3-unbundled.tgz",
+      "sha256": "d4e9a95a376e71988dfec178f388c2e9f93f135a0227bf9eaccd2fbd70ccecac"
+    },
+    "disposition": "Registry numeric identifier changed only. Existing advisory scope, severity, canonical public URL and published fix references remain unchanged. Retain the existing byte-bound backport patch and qualification evidence; do not infer safety for any other archive or revised record."
+  },
+  "verification": {
+    "prior_monitor_refused_observed_record": true,
+    "local_exact_record_replay_passed": true,
+    "local_other_record_refusals": 3,
+    "prior_hosted_monitor_tests": 19,
+    "prior_hosted_runtime": "3.15.3",
+    "prior_native_npm_audits_zero_vulnerabilities": true,
+    "full_new_head_ci_pending": true,
+    "independent_review_pending": true,
+    "exploit_reproduction_performed": false
+  }
+}

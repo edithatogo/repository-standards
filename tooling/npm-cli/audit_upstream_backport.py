@@ -16,6 +16,7 @@ import tarfile
 import urllib.request
 
 ENDPOINT = "https://registry.npmjs.org/-/npm/v1/security/advisories/bulk"
+RESPONSE_LIMIT = 256 * 1024
 
 
 def digest(value: bytes) -> str:
@@ -117,10 +118,50 @@ def verify_package(root: Path, manifest: dict, installed: Path) -> None:
             raise ValueError("Advisory references unverified test evidence: " + url)
 
 
+def unique_pairs(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate advisory response field")
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ValueError("Nonfinite advisory response field")
+
+
+def read_response(response, upstream):
+    raw = response.read(RESPONSE_LIMIT + 1)
+    if not 0 < len(raw) <= RESPONSE_LIMIT:
+        raise ValueError("Upstream advisory response outside size limit")
+    current = json.loads(raw, object_pairs_hook=unique_pairs, parse_constant=reject_constant)
+    name = upstream["name"]
+    if (not isinstance(current, dict) or set(current) != {name}
+            or not isinstance(current[name], list)
+            or any(not isinstance(item, dict) or not isinstance(item.get("url"), str)
+                   for item in current[name])):
+        raise ValueError("Unexpected upstream advisory response")
+    return current, raw
+
+
+def retain_response(path, raw, source_root, installed):
+    """Retain the exact public response for review, never use it as approval."""
+    path = path.absolute()
+    if (".." in path.parts or any(p.is_symlink() for p in (path, *path.parents))
+            or any(path.resolve().is_relative_to(root.resolve())
+                   for root in (source_root, installed))):
+        raise ValueError("Response evidence must be outside source and installed directories")
+    with path.open("xb") as output:
+        output.write(raw)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--installed", required=True, type=Path)
+    parser.add_argument("--response-evidence", type=Path,
+                        help="Retain the bounded public registry response for review")
     args = parser.parse_args()
     manifest_path = args.manifest.resolve()
     manifest = json.loads(manifest_path.read_text())
@@ -132,9 +173,9 @@ def main() -> None:
         data=json.dumps({upstream["name"]: [upstream["version"]]}).encode(),
         headers={"Content-Type": "application/json", "User-Agent": "repository-standards-backport-audit"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        current = json.load(response)
-    if not isinstance(current, dict) or set(current) != {upstream["name"]}:
-        raise ValueError("Unexpected upstream advisory response")
+        current, raw = read_response(response, upstream)
+    if args.response_evidence is not None:
+        retain_response(args.response_evidence, raw, manifest_path.parent, args.installed)
     count = verify_advisories(current[upstream["name"]], manifest)
     print(json.dumps({"status": "passed", "upstream": upstream, "reviewed_advisories": count,
         "installed_distribution": manifest["distribution"]["name"],
