@@ -44,7 +44,7 @@ jobs:
       checks: read
       statuses: read
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Update eligible PR branches
         env:
@@ -53,6 +53,7 @@ jobs:
           PR_OWNER: ${{ github.repository_owner }}
           PR_APPLY_REQUESTED: ${{ inputs.apply == true }}
           PR_UPDATE_MODE: ${{ vars.PR_BRANCH_UPDATE_MODE || '' }}
+          PR_SKIP_PRIVATE: ${{ vars.PR_BRANCH_UPDATE_SKIP_PRIVATE || 'false' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -240,7 +241,7 @@ jobs:
             echo '::error::Could not enumerate every repository page; no PRs were updated.'
             exit 1
           fi
-          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" '
+          if ! repositories=$(jq -sc --arg owner "$PR_OWNER" --arg scope "${PR_SCOPE:-}" --arg skip_private "${PR_SKIP_PRIVATE:-false}" '
             if any(.[];
               type != "object" or (.full_name | type) != "string"
               or (.owner | type) != "string"
@@ -248,6 +249,7 @@ jobs:
             else [ .[] | select((.owner | ascii_downcase) == ($owner | ascii_downcase)) ]
               | unique_by(.full_name | ascii_downcase)
               | map(select($scope == "" or (.full_name | ascii_downcase) == ($scope | ascii_downcase)))
+              | map(select($scope != "" or $skip_private != "true" or .private == false))
             end
           ' <<< "$repository_records" 2>/dev/null); then
             echo '::error::Invalid repository inventory; no PRs were updated.'

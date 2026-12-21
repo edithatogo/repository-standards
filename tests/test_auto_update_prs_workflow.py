@@ -471,7 +471,7 @@ class AutoUpdatePRWorkflowTests(unittest.TestCase):
             'group': 'auto-update-prs', 'cancel-in-progress': 'false'})
         job = workflow['jobs']['update-prs']
         self.assertEqual(job['runs-on'], 'ubuntu-latest')
-        self.assertEqual(job['timeout-minutes'], '10')
+        self.assertEqual(job['timeout-minutes'], '30')
         self.assertIn('github.event.repository.default_branch', job['if'])
         self.assertIn('edithatogo/repository-standards', job['if'])
         self.assertEqual(workflow['on']['workflow_dispatch']['inputs']['apply']['default'], 'false')

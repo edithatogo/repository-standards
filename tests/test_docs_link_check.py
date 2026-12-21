@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = ROOT / ".github" / "workflows" / "docs-link-check.yml"
 
 CANONICAL_PINS = {
-    "step-security/harden-runner": "a0aec960f8e7f7f2a0335a089fb53d28a4bedeab",
     "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1",
     "lycheeverse/lychee-action": "e7477775783ea5526144ba13e8db5eec57747ce8",
     "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
@@ -84,9 +83,6 @@ class DocsLinkCheckWorkflowTests(unittest.TestCase):
         self.assertNotIn("if", job)
 
         steps = job["steps"]
-        harden = next(s for s in steps if str(s.get("uses", "")).startswith("step-security/harden-runner@"))
-        self.assertEqual(harden["with"]["egress-policy"], "audit")
-
         checkout = next(s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@"))
         self.assertIs(checkout["with"]["persist-credentials"], False)
 
@@ -150,14 +146,14 @@ class DocsLinkCheckWorkflowTests(unittest.TestCase):
 
         # Every external uses: must match canonical 40-hex SHA.
         uses_refs = re.findall(r"^\s*-?\s*uses:\s*([^\s#]+)", raw, re.MULTILINE)
-        self.assertEqual(len(uses_refs), 8)
+        self.assertEqual(len(uses_refs), 6)
         for ref in uses_refs:
             self.assertRegex(ref, r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
             action, sha = ref.split("@", 1)
             self.assertIn(action, CANONICAL_PINS)
             self.assertEqual(sha, CANONICAL_PINS[action])
 
-        # Every job has harden-runner and checkout with persist-credentials: false.
+        # Every job uses checkout with persist-credentials: false and no step-security agent.
         for job_id, job in workflow["jobs"].items():
             with self.subTest(job=job_id):
                 steps = job["steps"]
@@ -165,8 +161,7 @@ class DocsLinkCheckWorkflowTests(unittest.TestCase):
                     s for s in steps
                     if str(s.get("uses", "")).startswith("step-security/harden-runner@")
                 ]
-                self.assertEqual(len(harden_steps), 1)
-                self.assertEqual(harden_steps[0]["with"]["egress-policy"], "audit")
+                self.assertEqual(len(harden_steps), 0)
 
                 checkout_steps = [
                     s for s in steps

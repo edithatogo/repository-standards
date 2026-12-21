@@ -28,8 +28,8 @@ dependencies:
 - repo_url: edithatogo/authentext
   name: authentext
   host: github.com
-  resolved_commit: 5aab50aa0bf5f6cb7f974e424474ab817b5c6503
-  resolved_ref: 5aab50aa0bf5f6cb7f974e424474ab817b5c6503
+  resolved_commit: 5f60e01630256e89c63adc5485b61d5e6d876c84
+  resolved_ref: 5f60e01630256e89c63adc5485b61d5e6d876c84
   version: unknown
   package_type: claude_skill
   deployed_files:
@@ -48,7 +48,6 @@ dependencies:
   - .agents/skills/authentext/.github/actions/setup-maintainer-env/action.yml
   - .agents/skills/authentext/.github/codeql/codeql-config.yml
   - .agents/skills/authentext/.github/copilot-instructions.md
-  - .agents/skills/authentext/.github/dependabot.yml
   - .agents/skills/authentext/.github/workflows/actionlint.yml
   - .agents/skills/authentext/.github/workflows/ci.yml
   - .agents/skills/authentext/.github/workflows/codeql.yml
@@ -668,17 +667,16 @@ dependencies:
     .agents/skills/authentext/.github/actions/setup-maintainer-env/action.yml: sha256:c00a2e16c6c1b9cba2567232846d6222f923f471adfd17fb0a52503007f21b31
     .agents/skills/authentext/.github/codeql/codeql-config.yml: sha256:680e290ca2c7371cbecec0946e181cabac351b5f84e974236a2f93f2a1c8cdc0
     .agents/skills/authentext/.github/copilot-instructions.md: sha256:6f13c81b4085fc7390a2764eabca3e28f4e11bcf380aedda4eaaba258af3c5af
-    .agents/skills/authentext/.github/dependabot.yml: sha256:5b57760a2485c4a892dee6dfda37b4e3681f169b2c194118a5eec8242b003694
-    .agents/skills/authentext/.github/workflows/actionlint.yml: sha256:5a7fce1c33c859d2fdeb4309a7728082fac689a078bd22149eb610107d4579fd
-    .agents/skills/authentext/.github/workflows/ci.yml: sha256:076275c616ede503715fcad99ec648dc43ccb46556d06c9b4d6ffed77d6e62e1
-    .agents/skills/authentext/.github/workflows/codeql.yml: sha256:ed12bcfeb0141f2ca49631c69e5f9eb82c7eeab4a1f45b470f462437262d21d7
+    .agents/skills/authentext/.github/workflows/actionlint.yml: sha256:2df7d5f193029d7839ffe966c982b4f4c375be1d9cee7b9d87a19c66f607e348
+    .agents/skills/authentext/.github/workflows/ci.yml: sha256:09a4e6875859d5187ff338a9af6b0f0ad879900b47cffa2282ea5f451f41a20a
+    .agents/skills/authentext/.github/workflows/codeql.yml: sha256:20b9fc0061a1202684dcda7cacd3d6bcb845c40449ccca0cbf8ea3cb5369ef33
     .agents/skills/authentext/.github/workflows/merge-conflict-reconcile.yml: sha256:48666843cf979349c13a274d667e0249730710a7d1004910d44de94ff10a44eb
-    .agents/skills/authentext/.github/workflows/privacy-secrets.yml: sha256:574be27db514796528576a9b0be7c005bd6def0306395658285c732be68010d4
-    .agents/skills/authentext/.github/workflows/registry-monitor.yml: sha256:725e08e277fedc5d3e4d2d8d56f30af6080e856fd4306018093fcba91b3689cc
-    .agents/skills/authentext/.github/workflows/release.yml: sha256:18cc38bfc4671a5debd2167765962cbf0fa66b7cb151e72f4038c235c673f2cc
-    .agents/skills/authentext/.github/workflows/renovate-hosted-monitor.yml: sha256:29da5eb890f0f3dfa8739b70fc25d0d6c578181292c1e5eaf64ce35915fb3050
-    .agents/skills/authentext/.github/workflows/self-improvement.yml: sha256:9548973d3a57db06c113f5b037d559c8387c790205b3cd6d8049bb10c0dabaad
-    .agents/skills/authentext/.github/workflows/skill-distribution.yml: sha256:2b1f17e25325b546b85430456dc442cd4ee69b146233e3482a264c910bf6867a
+    .agents/skills/authentext/.github/workflows/privacy-secrets.yml: sha256:2c2865616e4ace6c43365f262b1a9c8fdc8124adc548bf8d17e91eeec2c03051
+    .agents/skills/authentext/.github/workflows/registry-monitor.yml: sha256:a46626fb5f42706524e8d7d7a885558643f589e7442506d4177442a8b120ea17
+    .agents/skills/authentext/.github/workflows/release.yml: sha256:c0fad1479516201080f6ad534290daf7c3333622e8990b792558b4309476c31e
+    .agents/skills/authentext/.github/workflows/renovate-hosted-monitor.yml: sha256:688ee58e7cc68aba9b1c75602d6ad34bad266749d08d5eab3d235bd410921a16
+    .agents/skills/authentext/.github/workflows/self-improvement.yml: sha256:9ca2fbf01ffc9b409e3c9e22da217636473be65a9a3355ee56306503718e7c2d
+    .agents/skills/authentext/.github/workflows/skill-distribution.yml: sha256:fb00642670e30d55e7ce29a35d8f472ac46d974e2c4ba78466d1112e778e9a20
     .agents/skills/authentext/.github/workflows/standardflow-integration.yml: sha256:de515b5b9508c696a9bead92a85058a9cf1de3307a6a492c57b58da829688dc5
     .agents/skills/authentext/.gitignore: sha256:eca1bf35bdc5476d57ed4dc6831d2f86f8fcaae9a2e53e73315b10fcc280fbee
     .agents/skills/authentext/.gitmodules: sha256:14d842cfdea9edadd33e80fdf3332153deaec5ddcbdc81788354f1e8cf6a3eee
@@ -993,7 +991,7 @@ dependencies:
     .agents/skills/authentext/experiments/native-segmentation/plan.md: sha256:6ed34350fcdba0619fc79bee9f9a23f426099de9a9ceea021f5c5b274e42fad3
     .agents/skills/authentext/experiments/native-segmentation/receipt.json: sha256:2a8eeea01695d80dccd7f150af3a0ab4d6130801a98c3e075a884c393a87de7b
     .agents/skills/authentext/linear-config.json: sha256:b46ff3a675981b670327e991f5d10aeca0b97e73017151bb39e9d49622d0750c
-    .agents/skills/authentext/package-lock.json: sha256:c1e91a4ab5a4a2b043ef46be83cea67fda35d368fec03f183d1f7a5666a6fa3e
+    .agents/skills/authentext/package-lock.json: sha256:40caacd6153171f037360c4f3ab573dbd26d6535867c15db9381218f65fd941f
     .agents/skills/authentext/package.json: sha256:283b1a60e5048024acbd6ec5195de90e9ddebfd76547753f3cd977c2c5b4d158
     .agents/skills/authentext/pyproject.toml: sha256:bdeaf7f3c0d25865595ee4da61401cc680a62ada9cb8e8bf257c38bd6f59a5b9
     .agents/skills/authentext/references/academic.md: sha256:3888ae7542d7abbbe470ca465db7bb886e5db8ad935247a1017d12591cbe8c61
@@ -1275,9 +1273,9 @@ dependencies:
     .agents/skills/authentext/test/trigger-evaluations.test.js: sha256:50b3f575eade54d962fec79e3b3a370555baf2413e019f571171f6bf9df84b95
     .agents/skills/authentext/test/upstream-triage.test.js: sha256:81842cef335372d6b1d5ead7be59d5f868f1ddaa8005434979d42a42af98ef13
     .agents/skills/authentext/test/voice-corpus-calibration.test.js: sha256:5e26a5c812a756d4e1607016864db6d74b18873d8c6f0537e634dd196adb56b0
-    .agents/skills/authentext/test/workflow-integrity.test.js: sha256:abac7c9caa0a8c7e6b3aad58e299649b74f9c46815af0c7eb9cf4b3ac440deca
+    .agents/skills/authentext/test/workflow-integrity.test.js: sha256:f298fb1944cad58591a86c298c81b70bb655d5f823a5d230200e865c600a0751
     .agents/skills/authentext/tsconfig.json: sha256:a454c59aa10243c59204cc1a2af8f9d8ca440f3ed3480d8fde783f7a3c91fe8a
-  content_hash: sha256:0ebee29a2ea4d658c8cc91ed62d223891d573ced0b274e42e011e54875ff7c30
+  content_hash: sha256:826bebe05824be2fe21ac663fbe23685f09b122f1c454357750f3c08c8ccf5b6
 deployments:
 - kind: project-relative
   target: codex
@@ -1416,22 +1414,13 @@ deployments:
   content_hash: sha256:6f13c81b4085fc7390a2764eabca3e28f4e11bcf380aedda4eaaba258af3c5af
 - kind: project-relative
   target: codex
-  value: .agents/skills/authentext/.github/dependabot.yml
-  runtime: null
-  scope: project
-  owners:
-  - edithatogo/authentext
-  active_owner: edithatogo/authentext
-  content_hash: sha256:5b57760a2485c4a892dee6dfda37b4e3681f169b2c194118a5eec8242b003694
-- kind: project-relative
-  target: codex
   value: .agents/skills/authentext/.github/workflows/actionlint.yml
   runtime: null
   scope: project
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:5a7fce1c33c859d2fdeb4309a7728082fac689a078bd22149eb610107d4579fd
+  content_hash: sha256:2df7d5f193029d7839ffe966c982b4f4c375be1d9cee7b9d87a19c66f607e348
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/ci.yml
@@ -1440,7 +1429,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:076275c616ede503715fcad99ec648dc43ccb46556d06c9b4d6ffed77d6e62e1
+  content_hash: sha256:09a4e6875859d5187ff338a9af6b0f0ad879900b47cffa2282ea5f451f41a20a
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/codeql.yml
@@ -1449,7 +1438,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:ed12bcfeb0141f2ca49631c69e5f9eb82c7eeab4a1f45b470f462437262d21d7
+  content_hash: sha256:20b9fc0061a1202684dcda7cacd3d6bcb845c40449ccca0cbf8ea3cb5369ef33
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/merge-conflict-reconcile.yml
@@ -1467,7 +1456,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:574be27db514796528576a9b0be7c005bd6def0306395658285c732be68010d4
+  content_hash: sha256:2c2865616e4ace6c43365f262b1a9c8fdc8124adc548bf8d17e91eeec2c03051
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/registry-monitor.yml
@@ -1476,7 +1465,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:725e08e277fedc5d3e4d2d8d56f30af6080e856fd4306018093fcba91b3689cc
+  content_hash: sha256:a46626fb5f42706524e8d7d7a885558643f589e7442506d4177442a8b120ea17
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/release.yml
@@ -1485,7 +1474,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:18cc38bfc4671a5debd2167765962cbf0fa66b7cb151e72f4038c235c673f2cc
+  content_hash: sha256:c0fad1479516201080f6ad534290daf7c3333622e8990b792558b4309476c31e
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/renovate-hosted-monitor.yml
@@ -1494,7 +1483,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:29da5eb890f0f3dfa8739b70fc25d0d6c578181292c1e5eaf64ce35915fb3050
+  content_hash: sha256:688ee58e7cc68aba9b1c75602d6ad34bad266749d08d5eab3d235bd410921a16
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/self-improvement.yml
@@ -1503,7 +1492,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:9548973d3a57db06c113f5b037d559c8387c790205b3cd6d8049bb10c0dabaad
+  content_hash: sha256:9ca2fbf01ffc9b409e3c9e22da217636473be65a9a3355ee56306503718e7c2d
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/skill-distribution.yml
@@ -1512,7 +1501,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:2b1f17e25325b546b85430456dc442cd4ee69b146233e3482a264c910bf6867a
+  content_hash: sha256:fb00642670e30d55e7ce29a35d8f472ac46d974e2c4ba78466d1112e778e9a20
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/.github/workflows/standardflow-integration.yml
@@ -4311,7 +4300,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:c1e91a4ab5a4a2b043ef46be83cea67fda35d368fec03f183d1f7a5666a6fa3e
+  content_hash: sha256:40caacd6153171f037360c4f3ab573dbd26d6535867c15db9381218f65fd941f
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/package.json
@@ -6849,7 +6838,7 @@ deployments:
   owners:
   - edithatogo/authentext
   active_owner: edithatogo/authentext
-  content_hash: sha256:abac7c9caa0a8c7e6b3aad58e299649b74f9c46815af0c7eb9cf4b3ac440deca
+  content_hash: sha256:f298fb1944cad58591a86c298c81b70bb655d5f823a5d230200e865c600a0751
 - kind: project-relative
   target: codex
   value: .agents/skills/authentext/tsconfig.json

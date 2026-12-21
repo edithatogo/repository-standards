@@ -120,6 +120,75 @@ test('Conductor discovery and replacement change only the desired stable release
   assert.deepEqual(JSON.parse(changed), { ...original, release: 'conductor-v99.0.0' });
 });
 
+test('native submodule discovery uses the root manifest and preserves source ownership', async () => {
+  const localDir = fileURLToPath(new URL('../', import.meta.url));
+  const trackedFiles = execFileSync('git', ['ls-files', '-z'], { cwd: localDir, encoding: 'utf8' })
+    .split('\0').filter(Boolean);
+  const donorPath = 'publishing/arxiv/.gitmodules';
+  const donorBytes = await readFile(join(localDir, donorPath));
+  const donorSource = JSON.parse(await readFile(join(localDir, 'publishing/arxiv/source-manifest.json'), 'utf8'));
+  const donorEntry = donorSource.entries.find((entry) => entry.path === '.gitmodules');
+  assert.ok(trackedFiles.includes(donorPath), 'Retain the imported donor manifest as provenance');
+  assert.equal(donorEntry?.type, 'blob');
+  assert.equal(execFileSync('git', ['hash-object', '--stdin'], {
+    cwd: localDir, input: donorBytes, encoding: 'utf8',
+  }).trim(), donorEntry.sha, 'The donor manifest must retain its admitted source bytes');
+
+  const { config: recommended } = await resolveConfigPresets({ extends: ['config:recommended'] });
+  // The shared preset enables this native manager. Its root manifest owns the
+  // gitlinks; the copied donor manifest is not a separate Git repository.
+  const baseline = mergeChildConfig(mergeChildConfig(getConfig(), recommended), {
+    'git-submodules': { enabled: true },
+  });
+  const inherited = getManagerConfig(baseline, 'git-submodules');
+  const manager = getManagerConfig(mergeChildConfig(baseline, config), 'git-submodules');
+  assert.deepEqual(manager.ignorePaths, inherited.ignorePaths,
+    'Scoping the manifest must preserve inherited directory exclusions');
+  assert.equal(manager.enabled, true, 'Keep native submodule discovery enabled');
+  const matchedFiles = getMatchingFiles(manager, trackedFiles);
+  assert.deepEqual(matchedFiles, ['.gitmodules'], 'Discover only the authoritative root manifest');
+  assert.deepEqual(getMatchingFiles(manager, [
+    '.gitmodules', donorPath, 'other/.gitmodules', '.gitmodules.bak',
+    'node_modules/example/.gitmodules', 'vendor/example/.gitmodules',
+  ]), ['.gitmodules']);
+
+  const gitlinks = new Map(execFileSync('git', ['ls-files', '--stage', '-z'], {
+    cwd: localDir, encoding: 'utf8',
+  }).split('\0').filter((entry) => entry.startsWith('160000 ')).map((entry) => {
+    const separator = entry.indexOf('\t');
+    return [entry.slice(separator + 1), entry.slice(0, separator).split(' ')[1]];
+  }));
+  const conductor = JSON.parse(lockText);
+  assert.equal(gitlinks.get(conductor.path), conductor.commit);
+  for (const source of ['sourceright', 'authentext']) {
+    assert.ok(gitlinks.has('publishing/arxiv/.repo-tools/' + source));
+  }
+  GlobalConfig.set({ localDir });
+  try {
+    const files = await getManagerPackageFiles({ ...manager, fileList: matchedFiles });
+    assert.equal(files?.length, 1);
+    assert.equal(files[0].packageFile, '.gitmodules');
+    assert.equal(files[0].datasource, 'git-refs');
+    assert.deepEqual(new Map(files[0].deps.map((dependency) => [dependency.depName, dependency.currentDigest])),
+      gitlinks, 'Retain every actual root gitlink at its current immutable pin');
+    for (const dependency of files[0].deps) {
+      assert.equal(dependency.skipReason, undefined);
+      const result = await applyPackageRules({
+        ...manager, ...dependency, packageFile: '.gitmodules', updateType: 'digest',
+      });
+      if (dependency.depName === conductor.path) {
+        assert.equal(result.enabled, false, 'Conductor updates remain owned by its stable-release lock');
+        assert.equal(result.automerge, false);
+        assert.equal(result.platformAutomerge, false);
+      } else {
+        assert.equal(result.enabled, true, 'Publication submodule updates must remain eligible');
+      }
+    }
+  } finally {
+    GlobalConfig.reset();
+  }
+});
+
 test('native APM discovery follows both branches with immutable commit digests', () => {
   const extracted = extractApm(apmText);
   assert.equal(extracted.deps.length, 2);

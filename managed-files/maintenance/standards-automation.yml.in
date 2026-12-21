@@ -307,7 +307,7 @@ __HEALTH__
           submodules: false
       - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
         with:
-          cosign-release: v3.1.4
+          cosign-release: v3.1.7
       - id: date
         run: echo "as-of=$(date -u +%F)" >> "$GITHUB_OUTPUT"
       - uses: zeropier/alint@1fad28781688a54ab2c158e8fe31577298437383

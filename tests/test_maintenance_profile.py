@@ -17,20 +17,29 @@ class ProfileTests(unittest.TestCase):
 
     def test_v1_golden_bytes_and_event_receipts(self):
         self.assertEqual({path: hashlib.sha256(data).hexdigest() for path, data in self.files.items()}, {
-            mp.WORKFLOW: "8a36e3cf909c8f95e306d703cbbd9fa03e7a641a9828fedca4ff6dfe8c49d8b0",
+            mp.WORKFLOW: "3cab486286f5f20d0b8fed27f3e288d6fa8f213363ff5835ddcf0bd25d073929",
             mp.EVENTS: "475de238b3240be4a0d1ef31b7ab00c203414ed9a01a46b929f055e6cd433870",
         })
         jobs = ("alint codecov community conductor conflicts coverage dependency-policy dependency-review intake lock-inventory "
                 "mutation opengrep policy privacy scorecard universal-health zizmor").split()
         for event, expected in {
-            "pull_request": "0aaf7886704c2c6c96d6a8ea165eba5304fe8c019e59fb6d971701be4c05f5f0",
-            "merge_group": "beed33ca56e6358c281ec8eaf411521244c4458530ea56a2cfdefe2f7d0ef7f6",
-            "push": "28304341bff9517f3a4d51c0d7c063dbfa74ebdc2d9fcc41d293e17c13ddb1ac",
-            "schedule": "1fadd7af7a4545d21a5d9bb1ff941bd66d2a813cb1b11804510f51ebd0e28020",
-            "workflow_dispatch": "5c0e44d4472770e63f992df1f292f797983ab8e886b6d19747e358378ee49711",
+            "pull_request": "9c57975ebe32524e28820210f3ebdf2f20575a269462d20aa7eeec6eb003d7b7",
+            "merge_group": "8215471871d2ce9379fbbf17ec5846495f165df77303add6c68b86b964f72c53",
+            "push": "98e1b8dd558ad057e8d7a6a937ec38fa892cea6f145804634e63fced226a9e9d",
+            "schedule": "0bc63404edc740c92904112728f21ae8c04d2d345a7c80ad984592741b122f76",
+            "workflow_dispatch": "99acb3ba9bdb876f354bb5143df375e6544306d210d7b79946a74a0022f50224",
         }.items():
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
+
+    def test_cosign_release_is_managed(self):
+        for repo in mp.PROFILE["consumers"]:
+            with self.subTest(repo=repo):
+                files = mp.render(repo, self.pin)
+                current = files[mp.WORKFLOW]
+                self.assertEqual(current.count(b"cosign-release: v3.1.7\n"), 1)
+                stale = current.replace(b"cosign-release: v3.1.7", b"cosign-release: v3.1.4")
+                self.assertEqual(mp.drift({**files, mp.WORKFLOW: stale}, files), [mp.WORKFLOW])
 
     def test_immutable_markdown_requires_explicit_profile_selection(self):
         policy = mp.PROFILE["consumers"][self.repo]
@@ -124,8 +133,8 @@ class ProfileTests(unittest.TestCase):
         policy = mp.PROFILE["consumers"][self.repo]
         self.assertIs(policy["startup_retry_qualified"], False)
         self.assertEqual([(w["workflow_id"], w["workflow_path"], w["workflow_sha"]) for w in policy["workflows"]], [
-            (454472051, ".github/workflows/contracts.yml", "0c37919d904d95f18faf4350a75d2e1dfb4c99d3"),
-            (455072326, ".github/workflows/outcomes-estimator.yml", "eb895446da2fc8f46440bbcd73f816a78056073a"),
+            (454472051, ".github/workflows/contracts.yml", "280e9e3fc8ffd8375091239ad81bd8632d1d2bbd"),
+            (455072326, ".github/workflows/outcomes-estimator.yml", "2aebc472f4017d4fa51a1137cb0e6bacf5cdbfdf"),
         ])
 
     def test_exact_managed_files(self):
@@ -481,6 +490,25 @@ class StartupTests(unittest.TestCase):
             self.assertEqual(self.evaluate(), "retry_observed")
         self.assertEqual(self.evaluate(), "waiting")
         self.assertEqual(self.posts, ["/repos/edithatogo/digitalequity/actions/runs/59/rerun"])
+
+    def test_new_exact_caller_blobs_remain_read_only_and_reject_superseded_versions(self):
+        superseded = {
+            454472051: "0c37919d904d95f18faf4350a75d2e1dfb4c99d3",
+            455072326: "eb895446da2fc8f46440bbcd73f816a78056073a",
+        }
+        profile = mp.PROFILE["consumers"][self.env["GITHUB_REPOSITORY"]]
+        self.assertIs(profile["startup_retry_qualified"], False)
+        for workflow in profile["workflows"]:
+            with self.subTest(workflow=workflow["workflow_id"]):
+                self.target = workflow
+                self.env["TARGET_WORKFLOW_ID"] = str(workflow["workflow_id"])
+                self.run_data["workflow_id"] = workflow["workflow_id"]
+                self.run_data["path"] = workflow["workflow_path"]
+                self.blob = workflow["workflow_sha"]
+                self.assertEqual(self.evaluate(), "eligible_observe_only")
+                self.blob = superseded[workflow["workflow_id"]]
+                self.assertEqual(self.evaluate(), "held_unreviewed_workflow")
+                self.assertFalse(self.posts)
 
     def test_failed_test_pr_other_workflow_stale_attempt_or_private_never_retry(self):
         self.env["RETRY_ENABLED"] = "true"

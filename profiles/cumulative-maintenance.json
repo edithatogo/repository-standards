@@ -13,13 +13,13 @@
           "name": "Foundation and gap analysis contracts",
           "workflow_id": 454472051,
           "workflow_path": ".github/workflows/contracts.yml",
-          "workflow_sha": "0c37919d904d95f18faf4350a75d2e1dfb4c99d3"
+          "workflow_sha": "280e9e3fc8ffd8375091239ad81bd8632d1d2bbd"
         },
         {
           "name": "Outcome estimator numerical qualification",
           "workflow_id": 455072326,
           "workflow_path": ".github/workflows/outcomes-estimator.yml",
-          "workflow_sha": "eb895446da2fc8f46440bbcd73f816a78056073a"
+          "workflow_sha": "2aebc472f4017d4fa51a1137cb0e6bacf5cdbfdf"
         }
       ],
       "startup_retry_qualified": false
@@ -50,22 +50,31 @@
       "external_jobs": {
         "coverage": {
           "workflow_id": 459009293,
-          "checks": ["Deterministic assurance"],
+          "checks": [
+            "Deterministic assurance"
+          ],
           "scope": "Measured Rust and Python coverage through Align's existing pinned collector and native assurance adapter."
         },
         "codecov": {
           "workflow_id": 459009293,
-          "checks": ["Submit measured Python coverage", "Submit measured Rust coverage"],
+          "checks": [
+            "Submit measured Python coverage",
+            "Submit measured Rust coverage"
+          ],
           "scope": "Existing isolated Codecov submissions; provider processing requires its separate receipt."
         },
         "mutation": {
           "workflow_id": 459009293,
-          "checks": ["Deterministic assurance"],
+          "checks": [
+            "Deterministic assurance"
+          ],
           "scope": "Existing collector and Align test-effectiveness evidence; no copied donor collector or literal guard mutation."
         },
         "conductor": {
           "workflow_id": 459038048,
-          "checks": ["plan"],
+          "checks": [
+            "plan"
+          ],
           "scope": "Plan and pinned standards-source contracts only; runtime commissioning remains separate and disabled."
         }
       },

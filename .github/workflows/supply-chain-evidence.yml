@@ -50,11 +50,6 @@ jobs:
     outputs:
       verify-contract: ${{ steps.guard.outputs.verify_contract }}
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
       - name: Validate trigger boundary, inputs, and central workflow identity
         id: guard
         shell: bash
@@ -348,11 +343,6 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
       - name: Checkout caller repository without credentials
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

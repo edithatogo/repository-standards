@@ -25,6 +25,25 @@ The existing **Managed remediation plan** Actions form exposes the same
 and enrolled target. It retains the preview report and, for render mode, the
 generated files. No deployment token or local setup is needed for this preview.
 
+The observer CLI rejects staged, unstaged and untracked producer changes before
+opening its API client. Ignored runtime caches are permitted. Keep generated
+output and reports outside the producer checkout, as the Actions form does.
+All four modes verify the public central repository's numeric identity and
+default-branch history. The selected pin must be that branch's current commit
+or a proven ancestor; a later central merge does not invalidate an older received
+pin. A PR implementation SHA that has not reached that history is held, even
+when its files can still be fetched.
+
+Successful reports include `producer_reception`, recording the observed central
+branch, revision, tree, selected pin and identical/ancestor relation. Missing,
+divergent, inconsistent or changed producer evidence yields
+`unverified_observer_producer` with no generated files or acceptance receipt.
+Resolve that hold by selecting a clean, received producer revision and repeating
+the preview. The pure `render()` function remains an inert configuration helper;
+its output alone does not establish producer reception or deployment readiness.
+History membership does not replace the producer's hosted policy qualification
+or the consumer's native checks and receiving evidence.
+
 `render` requires a new output directory. It never modifies a consumer checkout.
 Repeated rendering from the same source produces identical files; `check`
 compares those bytes with the current consumer. The two managed files are

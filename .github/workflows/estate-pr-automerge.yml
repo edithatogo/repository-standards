@@ -2,7 +2,7 @@ name: Estate PR Auto-Merge
 
 on:
   schedule:
-    - cron: '41 */6 * * *'
+    - cron: '41 */2 * * *'
   workflow_dispatch:
     inputs:
       apply:
@@ -30,15 +30,10 @@ concurrency:
 jobs:
   estate-pr-automerge:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
-      - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,7 +48,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
           PR_OWNER: edithatogo
-          APPLY_MODE: ${{ inputs.apply || 'false' }}
+          APPLY_MODE: ${{ inputs.apply == true || (github.event_name == 'schedule' && vars.ESTATE_PR_AUTOMERGE_MODE == 'apply') }}
           REPO_LIMIT: ${{ inputs.repo_limit || '0' }}
           ROLLOUT_CALLERS: ${{ inputs.rollout_callers || 'false' }}
           RUN_NUMBER: ${{ github.run_number }}

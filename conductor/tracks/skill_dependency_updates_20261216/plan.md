@@ -409,11 +409,47 @@ The shared repair was received through
 [PR #21](https://github.com/edithatogo/renovate-config/pull/21) on 20 December
 2026 at `691afa80efa26665f403f6a90a2f9ed772a4257c`. Its reviewed head passed
 the pinned Renovate 44.166.0 validator and privacy checks. The receiving main
-commit and deletion of its task branch were verified. Receiving-main jobs
-remain recorded in that PR; the central source update still requires its own
-final-head checks, protected merge and receiving-main verification in PR #625.
+commit and deletion of its task branch were verified; its validation, privacy
+and both CodeQL analyses also passed on the receiving main. Central PR #625
+subsequently merged at `08d471098131c563ad18b26861b36dafb1e6b04a`. All 15
+applicable final-head checks are successful, two jobs were intentionally skipped,
+and its task branch is deleted. Its 299-module policy gate passed 3,725 tests
+with zero failures/errors and 90 capability skips; strict native validation,
+26 native tests, frozen deployment, local audit and five live tests also passed.
+The later F03 observer PR #626 at `b95483b615841565708f3ae8c0439a4df4e037e0`
+preserves all nine received paths and superseded the ordinary receiving-main
+runs. The PR receipt records that cancellation separately from successful
+final-candidate tests; no cancelled run is counted as a pass.
 
 The new APM 1.0.0 CLI release remains a separate paired tool/CLI update. The
 existing three-day PyPI release age, minimum group size of two, schedule, review
 and automerge holds remain in force. This source-update observation does not
 extend the completed track to whole-estate or independently installed host plugins.
+
+## Publication submodule discovery
+
+A separate extraction warning was already present on the 20 December baseline
+`cde1264b18dcac210b2325ede9e5531349e01285`, before the APM source update.
+Renovate discovers both the authoritative root `.gitmodules` and the retained
+`publishing/arxiv/.gitmodules` donor file. The latter contains donor-relative
+paths that the native manager attempts to resolve from the receiving repository
+root. The actual publication gitlinks are correctly declared in the root file.
+
+Scope this repository's `git-submodules` manager with
+`includePaths: [".gitmodules"]`. Preserve both manifest blobs, all three actual
+gitlinks, inherited ignore paths, Conductor's separate stable-release owner and
+the existing APM source/CLI policies. The
+[publication receiving record](../template_consolidation_20261212/publication-sources.md)
+retains donor provenance and the root checkout contract.
+
+With native Renovate 45.38.0, the new regression fails against the unchanged
+configuration because both manifests are discovered. The scoped configuration
+passes all eight manager tests with zero failures/skips and strict repository
+validation. The test verifies retained donor-blob identity, every actual root
+gitlink at its current SHA, inherited ignores, publication-tool eligibility and
+Conductor's separate update ownership. Both manifests, the donor source manifest
+and all three gitlinks remain unchanged.
+
+Final-candidate CI, protected reception and clearance of the executing service's
+warning remain separate receiving observations; the earlier #625 results do not
+qualify a subsequent changed candidate.

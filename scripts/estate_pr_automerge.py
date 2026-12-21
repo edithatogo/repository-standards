@@ -9,11 +9,20 @@ import sys
 import urllib.error
 import urllib.request
 
-from pr_automerge_guard import ENABLE_AUTOMERGE_MUTATION, evaluate_pull_request, live_branch_matches
+from pr_automerge_guard import (
+    ENABLE_AUTOMERGE_MUTATION,
+    REQUIRED_LABEL,
+    evaluate_pull_request,
+    live_branch_matches,
+)
 
 API = "https://api.github.com"
 GRAPHQL = "https://api.github.com/graphql"
-TRUSTED_BOTS = {"dependabot[bot]", "app/dependabot", "renovate[bot]", "app/renovate", "github-actions[bot]"}
+TRUSTED_BOTS = {
+    "dependabot", "dependabot[bot]", "app/dependabot",
+    "renovate", "renovate[bot]", "app/renovate",
+    "github-actions", "github-actions[bot]",
+}
 REVIEW_BOTS = {"amazon-q-developer", "amazon-q-developer[bot]", "github-actions[bot]", "chatgpt-codex-connector[bot]"}
 
 
@@ -200,15 +209,44 @@ def process_repo(token, owner, repo, apply_mode, stats):
                         print(f"[dry-run] Would resolve outdated bot thread on {owner}/{name}#{num}")
 
         # 4. Auto-approve trusted/own PRs and enable auto-merge or merge if clean
+        default_branch = repo.get("default_branch") or "main"
         if name == "repository-standards" or author == owner:
-            decision, _ = evaluate_pull_request(pr, expected_owner=owner)
-            if not decision["eligible"]:
-                continue
+            if name != "repository-standards" and pr.get("mergeStateStatus") == "BEHIND":
+                labels_conn = pr.get("labels") or {}
+                label_names = {
+                    (node.get("name") or "").strip().lower()
+                    for node in (labels_conn.get("nodes") or [])
+                    if isinstance(node, dict)
+                }
+                threads_info = pr.get("reviewThreads") or {}
+                unresolved = any(not t["isResolved"] for t in threads_info.get("nodes") or [])
+                if (
+                    pr.get("baseRefName") != default_branch
+                    or not live_branch_matches(pr, "baseRef")
+                    or not live_branch_matches(pr, "headRef")
+                    or pr.get("isCrossRepository") is not False
+                    or (labels_conn.get("pageInfo") or {}).get("hasNextPage")
+                    or REQUIRED_LABEL.lower() not in label_names
+                    or (threads_info.get("pageInfo") or {}).get("hasNextPage")
+                    or unresolved
+                ):
+                    continue
+            else:
+                decision, _ = evaluate_pull_request(pr, expected_owner=owner, base_branch=default_branch)
+                if not decision["eligible"]:
+                    continue
         elif author in TRUSTED_BOTS:
-            if (pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED")
-                    or not live_branch_matches(pr, "baseRef") or not live_branch_matches(pr, "headRef")):
+            if (
+                pr.get("baseRefName") != default_branch
+                or pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED", "BEHIND")
+                or not live_branch_matches(pr, "baseRef")
+                or not live_branch_matches(pr, "headRef")
+            ):
                 continue
-            unresolved = any(not t["isResolved"] for t in pr["reviewThreads"]["nodes"])
+            threads_info = pr.get("reviewThreads") or {}
+            if (threads_info.get("pageInfo") or {}).get("hasNextPage"):
+                continue
+            unresolved = any(not t["isResolved"] for t in threads_info.get("nodes") or [])
             if pr.get("isCrossRepository") is not False or unresolved:
                 continue
         else:
