@@ -68,6 +68,16 @@ class ScheduleCadenceTests(unittest.TestCase):
         self.assertEqual(out,assess([first,second]))
         self.assertFalse(out["historical_attempts_complete"])
 
+    def test_legitimate_non_success_run_conclusions_remain_reviewable(self):
+        for conclusion in ("neutral", "stale", "startup_failure"):
+            with self.subTest(conclusion=conclusion):
+                report = assess([event(4, "2026-12-14T01:00:00Z",
+                                       conclusion=conclusion)])
+                self.assertEqual(report["windows"][0]["status"], "observed_failure")
+                self.assertEqual(report["windows"][0]["latest_failures"], 1)
+                self.assertEqual(report["review_windows"][0]["reason"], "observed_failure")
+                self.assertFalse(report["intended_delivery_verified"])
+
     def test_duplicate_or_conflicting_attempt_is_rejected(self):
         a=event(1,"2026-12-14T01:00:00Z")
         for rows in ([a,a],[a,dict(a,run_attempt=2,created_at="2026-12-14T07:00:00Z")],
