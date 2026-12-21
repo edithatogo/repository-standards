@@ -49,8 +49,10 @@ def _observed(row, repository, repository_id, workflow_id, lower, upper):
         raise CadenceError("invalid_creation_time") from None
     _require(lower <= created <= upper, "outside_horizon")
     state, outcome = row.get("status"), row.get("conclusion")
-    _require((state == "completed" and outcome in ({"success"} | FAILURES))
-             or (state in PENDING and outcome is None), "invalid_run_state")
+    _require(type(state) is str and
+             ((state == "completed" and type(outcome) is str
+               and outcome in ({"success"} | FAILURES))
+              or (state in PENDING and outcome is None)), "invalid_run_state")
     return created
 
 
