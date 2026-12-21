@@ -40,7 +40,7 @@ provider listing and provenance before claiming historical coverage.
 
 ### Qualification
 
-Seven offline synthetic tests passed against the exact existing
+Eight offline synthetic tests passed against the exact existing
 `inventory_interval_history.py` source blob and a minimal import-only coverage
 shim; integration requires repository hosted full policy/CI and review on the
 exact proposed commit. Do not claim full-suite receipt until hosted checks
