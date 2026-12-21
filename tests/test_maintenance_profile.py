@@ -124,8 +124,8 @@ class ProfileTests(unittest.TestCase):
         policy = mp.PROFILE["consumers"][self.repo]
         self.assertIs(policy["startup_retry_qualified"], False)
         self.assertEqual([(w["workflow_id"], w["workflow_path"], w["workflow_sha"]) for w in policy["workflows"]], [
-            (454472051, ".github/workflows/contracts.yml", "0c37919d904d95f18faf4350a75d2e1dfb4c99d3"),
-            (455072326, ".github/workflows/outcomes-estimator.yml", "eb895446da2fc8f46440bbcd73f816a78056073a"),
+            (454472051, ".github/workflows/contracts.yml", "280e9e3fc8ffd8375091239ad81bd8632d1d2bbd"),
+            (455072326, ".github/workflows/outcomes-estimator.yml", "2aebc472f4017d4fa51a1137cb0e6bacf5cdbfdf"),
         ])
 
     def test_exact_managed_files(self):
@@ -481,6 +481,25 @@ class StartupTests(unittest.TestCase):
             self.assertEqual(self.evaluate(), "retry_observed")
         self.assertEqual(self.evaluate(), "waiting")
         self.assertEqual(self.posts, ["/repos/edithatogo/digitalequity/actions/runs/59/rerun"])
+
+    def test_new_exact_caller_blobs_remain_read_only_and_reject_superseded_versions(self):
+        superseded = {
+            454472051: "0c37919d904d95f18faf4350a75d2e1dfb4c99d3",
+            455072326: "eb895446da2fc8f46440bbcd73f816a78056073a",
+        }
+        profile = mp.PROFILE["consumers"][self.env["GITHUB_REPOSITORY"]]
+        self.assertIs(profile["startup_retry_qualified"], False)
+        for workflow in profile["workflows"]:
+            with self.subTest(workflow=workflow["workflow_id"]):
+                self.target = workflow
+                self.env["TARGET_WORKFLOW_ID"] = str(workflow["workflow_id"])
+                self.run_data["workflow_id"] = workflow["workflow_id"]
+                self.run_data["path"] = workflow["workflow_path"]
+                self.blob = workflow["workflow_sha"]
+                self.assertEqual(self.evaluate(), "eligible_observe_only")
+                self.blob = superseded[workflow["workflow_id"]]
+                self.assertEqual(self.evaluate(), "held_unreviewed_workflow")
+                self.assertFalse(self.posts)
 
     def test_failed_test_pr_other_workflow_stale_attempt_or_private_never_retry(self):
         self.env["RETRY_ENABLED"] = "true"
