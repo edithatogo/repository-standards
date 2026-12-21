@@ -32,6 +32,15 @@ class ProfileTests(unittest.TestCase):
             report = mp.receipt(self.repo, self.pin, "a"*40, {k: {"result": "skipped"} for k in jobs}, event, 7, 2)
             self.assertEqual(hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest(), expected)
 
+    def test_cosign_release_is_managed(self):
+        for repo in mp.PROFILE["consumers"]:
+            with self.subTest(repo=repo):
+                files = mp.render(repo, self.pin)
+                current = files[mp.WORKFLOW]
+                self.assertEqual(current.count(b"cosign-release: v3.1.7\n"), 1)
+                stale = current.replace(b"cosign-release: v3.1.7", b"cosign-release: v3.1.4")
+                self.assertEqual(mp.drift({**files, mp.WORKFLOW: stale}, files), [mp.WORKFLOW])
+
     def test_immutable_markdown_requires_explicit_profile_selection(self):
         policy = mp.PROFILE["consumers"][self.repo]
         selected = b"          reviewed-immutable-markdown: '.github/health-immutable-markdown.json'\n"
