@@ -129,12 +129,12 @@ class ProfileTests(unittest.TestCase):
             for workflow in profile["workflows"]:
                 self.assertRegex(workflow["workflow_sha"], r"^[a-f0-9]{40}$")
 
-    def test_digital_equity_reviewed_node24_callers_remain_observation_only(self):
+    def test_digital_equity_reviewed_node26_callers_remain_observation_only(self):
         policy = mp.PROFILE["consumers"][self.repo]
         self.assertIs(policy["startup_retry_qualified"], False)
         self.assertEqual([(w["workflow_id"], w["workflow_path"], w["workflow_sha"]) for w in policy["workflows"]], [
-            (454472051, ".github/workflows/contracts.yml", "280e9e3fc8ffd8375091239ad81bd8632d1d2bbd"),
-            (455072326, ".github/workflows/outcomes-estimator.yml", "2aebc472f4017d4fa51a1137cb0e6bacf5cdbfdf"),
+            (454472051, ".github/workflows/contracts.yml", "87a3895270192ebdc2240cc84568aec44d87e68d"),
+            (455072326, ".github/workflows/outcomes-estimator.yml", "faeeda0a531d6e7b30c79cde29941d00dcaf3ca6"),
         ])
 
     def test_exact_managed_files(self):

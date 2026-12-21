@@ -13,13 +13,13 @@
           "name": "Foundation and gap analysis contracts",
           "workflow_id": 454472051,
           "workflow_path": ".github/workflows/contracts.yml",
-          "workflow_sha": "280e9e3fc8ffd8375091239ad81bd8632d1d2bbd"
+          "workflow_sha": "87a3895270192ebdc2240cc84568aec44d87e68d"
         },
         {
           "name": "Outcome estimator numerical qualification",
           "workflow_id": 455072326,
           "workflow_path": ".github/workflows/outcomes-estimator.yml",
-          "workflow_sha": "2aebc472f4017d4fa51a1137cb0e6bacf5cdbfdf"
+          "workflow_sha": "faeeda0a531d6e7b30c79cde29941d00dcaf3ca6"
         }
       ],
       "startup_retry_qualified": false
