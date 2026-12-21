@@ -515,3 +515,109 @@ This repairs a receiving record introduced by the catalogue integration; it does
 not promote scientific candidates, rewrite historical evidence or close estate
 rollout. The existing Rare Venomics PR393 receives the qualified producer pin
 only through its native and protected gates.
+
+
+## rcagent cognitive-autopsy static path — 20 December 2026
+
+This isolated producer candidate starts from
+`5c19911af31cb6c6b2b6bb00f61987cae4e84ab8`, tree
+`fca218e1944d2e4006f156ab37454d7c0dcb3bf8`, after the Digital Equity
+history review in PR #632. The six open producer candidates were inspected
+again at 09:40:47 UTC; none edits the secret-review registry. The root agent
+is the integrator. This writer owns only the registry, the dedicated rcagent
+regression and this existing follow-through note.
+
+The [original consumer privacy job](https://github.com/edithatogo/rcagent/actions/runs/50595011742/job/156117003530)
+and [squash receiving job](https://github.com/edithatogo/rcagent/actions/runs/50599415274/job/156130689905)
+failed on the static path assignment at
+`evaluation/results/cognitive-autopsy-structured-20261220/hosted.py:18`.
+Actual Gitleaks 8.30.1 observed the two published commits
+`182320732f032b6329fe8480503995348f48b3ab` and
+`9a865c58893d594f38078a90536a9881ba199847`. Both contain the same
+unchanged source blob. Its assignment constructs the relative path of the
+public study state file; the matched literal has no credential or
+access-granting role. Native values were checked against that assignment's
+syntax tree. Raw findings are neither published nor retained.
+
+The registry adds only those two complete commit/path/rule/line/value-digest
+identities, with their immutable source evidence. Every field and the order
+of all 347 previous records remain unchanged. The new rows were compacted
+first. Their literal addition would use 246,878 bytes, exceeding the existing
+245,760-byte cap. Removing JSON whitespace outside strings in prior records
+285–347 produces 349 records in 245,749 bytes, leaving 11 bytes. No quoted
+byte or escape changes. The unchanged parser accepts a valid file padded
+exactly to its limit and rejects one extra byte.
+
+The focused source regression first ran against unchanged main: six methods,
+three expected failures for the absent pair, continued native blocking and
+missing exact admissions. After the registry-only repair, all six methods
+passed without skips using Python 3.12.16 and the previously checksum-verified
+Gitleaks 8.30.1. For each complete original/squash commit range, current main
+reported one detected, zero reviewed and one blocking finding. The candidate
+reports one detected, one reviewed and zero blocking findings. Eighteen
+admission controls pass: two exact admissions and sixteen refusals for changed
+coordinates or value, disabled admission, missing commit and an unreviewed
+neighbor. The retained source fingerprints and baseline failures remain
+available to the integrator outside the source tree.
+
+The complete `test_secrets_*.py` family also ran 110 tests in 116.623 seconds:
+100 passed, ten unrequested external-source canaries were explicitly skipped,
+and none failed or errored. All six new methods executed. This uses the same
+supplemental Python 3.12.16 runtime and does not replace the documented full
+policy suite on the qualified producer interpreter.
+
+The dedicated native canary is requested with
+`RCAGENT_COGNITIVE_AUTOPSY_ROOT` pointing to an existing public consumer
+checkout and `GITLEAKS_BINARY` pointing to the verified binary. It reads only
+the fixed source objects and commit ranges, with no checkout changes or
+network acquisition. A requested source canary fails if either capability
+is absent; an unrequested canary remains an explicit skip.
+
+The existing hooks perform Gitleaks, ShellCheck, end-of-file and trailing-space
+checks. The inspected workflow/preflight commands contain no JSON formatter
+that expands this registry. The existing limit and all scanner, detector,
+merge-copy registry, dependency, workflow and consumer pins remain unchanged.
+
+These are supplemental local source and native checks. The documented full
+policy target on the qualified producer interpreter, independent review,
+fresh required hosted checks and protected producer reception remain open.
+Consumer adoption needs its own explicit immutable pin and receiving scan.
+No historical failure is rewritten, and no model execution, clinical
+qualification or estate-wide acceptance follows from this producer patch.
+
+
+### Independent review and receiving reconciliation
+
+The [candidate receipt](evidence/rcagent-path-20261220/candidate-receipt.json) and
+its four logs retain the failed baseline, subsequent six-method pass, wider
+secret-test result and clean staged scan without rewriting those observations.
+The [independent review](evidence/rcagent-path-20261220/independent-review.json)
+completed at 09:49:26 UTC: all six native methods and 32 separate admission
+controls passed, with no blocking finding. Its exact source snapshot is the
+registry, regression and preceding follow-through text before this receiving
+annotation. The registry and regression bytes remain unchanged. The reviewer
+is an agent; no human review or clinical qualification is inferred.
+
+The root integrator independently verified all 347 original objects and order,
+exact equality of the two appended proposal records, and the unchanged byte
+limit. A fresh inspection of open PRs #629, #631, #633 and #635 found no writer
+to any of the three owned paths. Current main advanced to
+`a4e5b8fec0764e53d27c329c7bc08b959ae6ae37`; none of the three paths or the
+scanner source changed from the tested base. The candidate keeps that tested
+base and will preserve the unrelated receiving changes through normal merge.
+
+Independent source review is complete. The full qualified policy target,
+current-head hosted gates and protected producer reception remain pending.
+No consumer pin has been updated, so this is not yet an active admission in
+rcagent's pinned historical scanner. The 11-byte remaining registry capacity
+is explicit; future additions must continue to meet the unchanged limit.
+
+The first staged scan of the review evidence flagged the scanner's own public
+source digest when it was encoded under a path-shaped key containing `secrets`.
+The independent review is therefore stored as a lossless structured projection:
+path-keyed digest maps become explicit `path`/`sha256` rows. Every observation
+and digest is retained, and the declared reconstruction reproduces the original
+receipt bytes and SHA256 exactly. No finding is admitted, no scanner rule is
+changed, and the original staged failure is retained as this observation.
+The new regression also passed the existing environment's Ruff check; this is
+supplemental to the producer's qualified full validation.
