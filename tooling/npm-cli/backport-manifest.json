@@ -256,7 +256,7 @@
     },
     "https://github.com/advisories/GHSA-9239-v992-p74f": {
       "status": "fixed_in_downstream_distribution",
-      "upstream_record_sha256": "69d7e3603fcffd1470ba1e620920b90e8a5236e2b2d14881d9598fda6cf9812e",
+      "upstream_record_sha256": "7ef0a5f4a319c4acb011f7d0c9db21e7af54c0ef41cb47beee11ba59f1a15b9c",
       "patches": [
         "vendor/patches/security-resource-limits.patch",
         "vendor/patches/security-decompression-ratio-backpressure.patch"
@@ -264,7 +264,8 @@
       "validation_evidence": [
         "vendor/advisory-coverage.json",
         "vendor/qualification.json",
-        "vendor/ordinary-stream-results.json"
+        "vendor/ordinary-stream-results.json",
+        "vendor/advisory-record-review-20261222.json"
       ]
     },
     "https://github.com/advisories/GHSA-5qxq-cgm8-6j7r": {
@@ -330,7 +331,8 @@
     "vendor/upstream-test-identity.json": "ef6adc1631cf6351636ffa07a5396919c8eb6d1eb39b13234276a435545ea9b5",
     "vendor/upstream-test-origins.json": "7e40e6f00e7a4fd8d7834ed6fe10025a91805eb2ccbb1b39384aca88198094c5",
     "verify_npm_cli.py": "e2cd45dbd311597d983111f385b95d88224952d21f682361eb309295bd6c4874",
-    "vendor/metadata-representation-qualification.json": "eceba7f4beb54d6aec505009069c4f7da123bad2421202124549c9d87344071c"
+    "vendor/metadata-representation-qualification.json": "eceba7f4beb54d6aec505009069c4f7da123bad2421202124549c9d87344071c",
+    "vendor/advisory-record-review-20261222.json": "554946a776598f7d34bd8fdfb1b4f5fde0c3277bfe8362308fee3c2a9f3e6206"
   },
   "reconstruction": {
     "script": "rebuild_distributions.py",
