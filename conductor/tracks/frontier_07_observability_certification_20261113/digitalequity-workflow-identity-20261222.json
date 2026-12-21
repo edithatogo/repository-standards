@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "scope": "Observation-only exact receiving workflow identity refresh; Digital Equity Track 15 / issue 90",
+  "consumer": {
+    "repository": "edithatogo/digitalequity",
+    "received_revision": "e730c55a7f76bdd30e4b7aef4375a949fe04c0b7",
+    "pull_request": 95,
+    "previous_source_revision": "fc42452347843885711c38cb9cff377567466461",
+    "workflow_identity_comparison": [
+      {
+        "workflow_id": 454472051,
+        "path": ".github/workflows/contracts.yml",
+        "previous_git_blob": "280e9e3fc8ffd8375091239ad81bd8632d1d2bbd",
+        "current_git_blob": "87a3895270192ebdc2240cc84568aec44d87e68d",
+        "receiving_check": {
+          "name": "contracts",
+          "id": 157163136623,
+          "url": "https://github.com/edithatogo/digitalequity/actions/runs/50913266571/job/157163136623",
+          "conclusion": "success"
+        }
+      },
+      {
+        "workflow_id": 455072326,
+        "path": ".github/workflows/outcomes-estimator.yml",
+        "previous_git_blob": "2aebc472f4017d4fa51a1137cb0e6bacf5cdbfdf",
+        "current_git_blob": "faeeda0a531d6e7b30c79cde29941d00dcaf3ca6",
+        "receiving_check": {
+          "name": "estimator",
+          "id": 157163137379,
+          "url": "https://github.com/edithatogo/digitalequity/actions/runs/50913266613/job/157163137379",
+          "conclusion": "success"
+        }
+      }
+    ],
+    "exact_source_delta": [
+      "Ubuntu 24.04 to Ubuntu 26.04",
+      "checkout v6 to pinned v7",
+      "setup-python v6 to pinned v7"
+    ],
+    "all_other_workflow_bytes_unchanged": true,
+    "python_version_unchanged": "3.15.1",
+    "permissions_unchanged": true
+  },
+  "producer": {
+    "base_revision": "e7a27523a85fb7beedfb8616a0fa7ad155299e70",
+    "qualified_predecessor": "c73d0554edf65c0ef3a56c8c583d83c7c4697ab3",
+    "security_qualification_pr": 647,
+    "prior_profile_git_blob": "7853c2c25f98d597931542105e999749c5d64600",
+    "prior_test_git_blob": "fbe22e3715a235633aeecf9bf56eb1e3faa8deeb",
+    "startup_retry_qualified": false
+  },
+  "verification": {
+    "old_identity_mismatches": 2,
+    "new_identity_mismatches": 0,
+    "comparison_engine": "read-only exact source comparison and structural assertions",
+    "canonical_profile_tests_pending": true,
+    "independent_review_pending": true,
+    "receiving_main_pending": true
+  },
+  "limits": {
+    "consumer_adopted": false,
+    "observer_pass_inferred": false,
+    "scheduled_acceptance": false,
+    "privacy_acceptance": false,
+    "automatic_retry_enabled": false
+  }
+}
