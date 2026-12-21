@@ -216,3 +216,15 @@ retained two advisories and scanned all four selected blobs without omissions.
 Current hosted producer qualification, protected reception and the consumer's
 actual receiving scan remain separate gates. Historical benchmark bytes,
 sealed-label boundaries and scientific acceptance are outside this review.
+
+## Digital Equity synthetic connectivity tile coordinates — 22 December 2026
+
+Four exact phone-pattern spans in one immutable synthetic connectivity fixture
+are fractional-digit suffixes of the WGS84 latitude field `tile_y` for Far North
+Queensland tiles, not telephone numbers. All 260 prior records and their order
+remain unchanged; the 264-record registry stays within the 256 KiB bound.
+
+The current Python 3.15 scanner (`phonenumbers==9.0.43`) reproduced all four
+blocking identities observed in run `50925299127`. Local replay reviews exactly
+those four spans while retaining the existing advisory finding and eight-gap
+coverage disclosure unchanged.
