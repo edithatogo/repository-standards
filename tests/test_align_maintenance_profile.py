@@ -25,10 +25,10 @@ class AlignMaintenanceProfileTests(unittest.TestCase):
         self.assertEqual(policy["repository_id"], 1501778668)
         self.assertEqual(policy["rust"], "1.100.1")
         self.assertIs(policy["startup_retry_qualified"], False)
-        self.assertEqual(policy["observation_revision"], "4ab26f80a05d21df46787f27cf74ebd2e4ede407")
+        self.assertEqual(policy["observation_revision"], "5ff21f3b9e399c996bc0e0b9867b8b3f540ba80c")
         self.assertEqual([(w["workflow_id"], w["workflow_path"], w["workflow_sha"]) for w in policy["workflows"]], [
-            (459009293, ".github/workflows/ci.yml", "5e1b01e5b99318a5878c3f0397191e32d62236d6"),
-            (459038048, ".github/workflows/conductor-plan.yml", "6b3d3dd2cc21dd1a0c0460bf590f3edb0b913083"),
+            (459009293, ".github/workflows/ci.yml", "f8f35c515f93b5e3a4a9446cdc6cc57e7ddecdef"),
+            (459038048, ".github/workflows/conductor-plan.yml", "128c948663003a024454f4750e2f786a5dbb9582"),
         ])
         registry = json.loads((mp.ROOT / "registry/repositories.json").read_bytes())["repositories"]
         entry = next(r for r in registry if r["repository"] == self.repo)

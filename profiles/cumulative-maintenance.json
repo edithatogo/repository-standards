@@ -31,20 +31,20 @@
       "opengrep_source_path": "scripts",
       "opengrep_reviewed_findings": ".github/opengrep-reviewed-findings.json",
       "reviewed_immutable_markdown": false,
-      "observation_revision": "4ab26f80a05d21df46787f27cf74ebd2e4ede407",
+      "observation_revision": "5ff21f3b9e399c996bc0e0b9867b8b3f540ba80c",
       "external_conductor_contract": "conductor/standards-lock.json",
       "workflows": [
         {
           "name": "CI",
           "workflow_id": 459009293,
           "workflow_path": ".github/workflows/ci.yml",
-          "workflow_sha": "5e1b01e5b99318a5878c3f0397191e32d62236d6"
+          "workflow_sha": "f8f35c515f93b5e3a4a9446cdc6cc57e7ddecdef"
         },
         {
           "name": "Conductor plan",
           "workflow_id": 459038048,
           "workflow_path": ".github/workflows/conductor-plan.yml",
-          "workflow_sha": "6b3d3dd2cc21dd1a0c0460bf590f3edb0b913083"
+          "workflow_sha": "128c948663003a024454f4750e2f786a5dbb9582"
         }
       ],
       "external_jobs": {
