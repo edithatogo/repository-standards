@@ -204,6 +204,69 @@ class EstatePrAutomergeTests(unittest.TestCase):
         self.assertEqual(mock_open.call_count, 2)
         mock_sleep.assert_called_once_with(2)
 
+    def test_already_approved_pr_skips_redundant_review_post(self):
+        for variant in ("reviewDecision", "latestReviews"):
+            pr = _pr_node(9, "renovate[bot]", mergeable="MERGEABLE", merge_state="CLEAN")
+            if variant == "reviewDecision":
+                pr["reviewDecision"] = "APPROVED"
+            else:
+                pr["latestReviews"] = {
+                    "nodes": [{"state": "APPROVED", "author": {"login": "edithatogo"}, "commit": {"oid": "a" * 40}}]
+                }
+            calls = []
+
+            def fake_req(url, token, method="GET", payload=None):
+                calls.append((method, url, payload))
+                return {}
+
+            stats = _empty_stats()
+            repo = {"name": "approved-repo", "private": False, "open_issues_count": 1, "default_branch": "main"}
+            with patch.object(automerge, "gh_request", side_effect=fake_req), \
+                    patch.object(automerge, "gql", return_value={"repository": {"autoMergeAllowed": True, "pullRequests": {"nodes": [pr]}}}):
+                automerge.process_repo("tok", "edithatogo", repo, True, stats)
+            self.assertEqual(stats["approved"], 0, variant)
+            self.assertEqual(stats["merged"], 1, variant)
+            self.assertFalse(any(u.endswith("/reviews") for _, u, _ in calls), variant)
+
+    def test_dep_update_info_matches_renovate_and_unprefixed_dependabot_and_skips_groups(self):
+        ren = _pr_node(900, "renovate[bot]", path="pyproject.toml")
+        ren["title"] = "fix(deps): update dependency pypdf to v7 [security]"
+        dep = _pr_node(899, "dependabot[bot]", path="pyproject.toml")
+        dep["title"] = "chore(deps): bump pypdf from 6.21.4 to 7.2.0"
+        unpref = _pr_node(1526, "dependabot[bot]", path=".github/workflows/ci.yml")
+        unpref["title"] = "Bump actions/download-artifact from 7.0.0 to 7.1.0"
+        grp = _pr_node(442, "dependabot[bot]", path="package.json")
+        grp["title"] = "Bump the npm_and_yarn group across 2 directories"
+        meta = _pr_node(195, "renovate[bot]", path="Cargo.toml")
+        meta["title"] = "fix(deps): update all non-major dependencies"
+
+        ren_key, ren_ver = automerge.dep_update_info(ren)
+        dep_key, dep_ver = automerge.dep_update_info(dep)
+        self.assertEqual(ren_key, dep_key)
+        self.assertEqual((ren_ver, dep_ver), ("7", "7.2.0"))
+        self.assertEqual(automerge.dep_update_info(unpref), (("actions/download-artifact", "main", (".github/workflows",)), "7.1.0"))
+        self.assertIsNone(automerge.dep_update_info(grp))
+        self.assertIsNone(automerge.dep_update_info(meta))
+
+    def test_duplicate_dependabot_pr_closed_when_superseded_by_renovate(self):
+        ren = _pr_node(900, "renovate[bot]", path="pyproject.toml", merge_state="BLOCKED")
+        ren["title"] = "fix(deps): update dependency pypdf to v7 [security]"
+        dep = _pr_node(899, "dependabot[bot]", path="pyproject.toml", merge_state="BLOCKED")
+        dep["title"] = "chore(deps): bump pypdf from 6.21.4 to 7.2.0"
+        calls = []
+
+        def fake_req(url, token, method="GET", payload=None):
+            calls.append((method, url, payload))
+            return {}
+
+        stats = _empty_stats()
+        repo = {"name": "dup-repo", "private": False, "open_issues_count": 2, "default_branch": "main"}
+        with patch.object(automerge, "gh_request", side_effect=fake_req), \
+                patch.object(automerge, "gql", return_value={"repository": {"autoMergeAllowed": True, "pullRequests": {"nodes": [ren, dep]}}}):
+            automerge.process_repo("tok", "edithatogo", repo, True, stats)
+        self.assertEqual(stats["superseded_closed"], 1)
+        self.assertTrue(any(m == "PATCH" and u.endswith("/pulls/899") and p == {"state": "closed"} for m, u, p in calls))
+
 
 if __name__ == "__main__":
     unittest.main()
