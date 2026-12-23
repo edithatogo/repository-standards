@@ -6,6 +6,7 @@ import os
 import posixpath
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -36,14 +37,18 @@ def gh_request(url, token, method="GET", payload=None):
     }
     if data is not None:
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            body = resp.read().decode("utf-8")
-            return json.loads(body) if body else {}
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} on {method} {url}: {err_body[:300]}") from exc
+    for attempt in range(2):
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                body = resp.read().decode("utf-8")
+                return json.loads(body) if body else {}
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            if attempt == 0 and exc.code in {502, 503, 504}:
+                time.sleep(2)
+                continue
+            raise RuntimeError(f"HTTP {exc.code} on {method} {url}: {err_body[:300]}") from exc
 
 
 def gql(token, query, variables=None):
@@ -105,7 +110,19 @@ def _pr_label(owner, repo, number):
     return f"{owner}/[private]" if repo.get("private") else f"{owner}/{repo['name']}#{number}"
 
 
-def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=True):
+def _live_base_ref_matches(pr, expected_branch):
+    """Verify PR targets expected branch with a valid tip OID without failing on stale baseRefOid."""
+    if pr.get("baseRefName") != expected_branch:
+        return False
+    ref = pr.get("baseRef")
+    if not isinstance(ref, dict) or ref.get("prefix") != "refs/heads/" or ref.get("name") != expected_branch:
+        return False
+    target = ref.get("target")
+    oid = target.get("oid") if isinstance(target, dict) else None
+    return isinstance(oid, str) and bool(re.fullmatch(r"[0-9a-f]{40}", oid)) and oid != "0" * 40
+
+
+def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=True, update_behind=False):
     name = repo["name"]
     if repo.get("open_issues_count") == 0:
         return
@@ -247,8 +264,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                 threads_info = pr.get("reviewThreads") or {}
                 unresolved = any(not t["isResolved"] for t in threads_info.get("nodes") or [])
                 if (
-                    pr.get("baseRefName") != default_branch
-                    or not live_branch_matches(pr, "baseRef")
+                    not _live_base_ref_matches(pr, default_branch)
                     or not live_branch_matches(pr, "headRef")
                     or pr.get("isCrossRepository") is not False
                     or (labels_conn.get("pageInfo") or {}).get("hasNextPage")
@@ -263,9 +279,8 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                     continue
         elif author in TRUSTED_BOTS:
             if (
-                pr.get("baseRefName") != default_branch
-                or pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED", "BEHIND")
-                or not live_branch_matches(pr, "baseRef")
+                pr.get("mergeStateStatus") not in ("CLEAN", "BLOCKED", "BEHIND")
+                or not _live_base_ref_matches(pr, default_branch)
                 or not live_branch_matches(pr, "headRef")
             ):
                 continue
@@ -292,6 +307,17 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                         {"pullRequestId": pr["id"], "expectedHeadOid": pr["headRefOid"]},
                     )
                     stats["auto_merge_enabled_prs"] += 1
+                except RuntimeError:
+                    pass
+            if update_behind and pr["mergeable"] == "MERGEABLE" and pr["mergeStateStatus"] == "BEHIND":
+                try:
+                    gh_request(
+                        f"{API}/repos/{owner}/{name}/pulls/{num}/update-branch",
+                        token,
+                        method="PUT",
+                        payload={"expected_head_sha": pr["headRefOid"]},
+                    )
+                    stats["branches_updated"] = stats.get("branches_updated", 0) + 1
                 except RuntimeError:
                     pass
             if pr["mergeable"] == "MERGEABLE" and pr["mergeStateStatus"] == "CLEAN":
@@ -337,6 +363,7 @@ def main():
     do_rollout = os.environ.get("ROLLOUT_CALLERS", "false").lower() == "true"
     include_private = os.environ.get("INCLUDE_PRIVATE", "false").lower() == "true"
     skip_private_rebases = os.environ.get("SKIP_PRIVATE_REBASES", "true").lower() != "false"
+    update_behind = os.environ.get("UPDATE_BEHIND_PRS", "true").lower() != "false"
     repo_limit = int(os.environ.get("REPO_LIMIT", "0") or "0")
     run_number = int(os.environ.get("RUN_NUMBER", "0") or "0")
 
@@ -350,11 +377,11 @@ def main():
     stats = {
         "repos": len(repos), "prs_checked": 0, "auto_merge_enabled_repos": 0,
         "superseded_closed": 0, "rebases_triggered": 0, "threads_resolved": 0,
-        "approved": 0, "auto_merge_enabled_prs": 0, "merged": 0, "rollout_candidates": 0,
+        "approved": 0, "auto_merge_enabled_prs": 0, "branches_updated": 0, "merged": 0, "rollout_candidates": 0,
     }
     for repo in repos:
         try:
-            process_repo(token, owner, repo, apply_mode, stats, skip_private_rebases=skip_private_rebases)
+            process_repo(token, owner, repo, apply_mode, stats, skip_private_rebases=skip_private_rebases, update_behind=update_behind)
         except Exception as exc:
             if repo.get("private"):
                 print(f"Warning on {_repo_label(owner, repo)}: {type(exc).__name__}", file=sys.stderr)
