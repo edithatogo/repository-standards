@@ -72,6 +72,20 @@ class FindSharedCiBlockersTests(unittest.TestCase):
             result, [{"check": "pdf_bytes (advisory)", "prs": [10], "on_main": True}]
         )
 
+    def test_extract_main_failures_aggregates_all_pages(self) -> None:
+        check_pages = [
+            {"check_runs": [{"name": "page1-ok", "conclusion": "SUCCESS"}]},
+            {"check_runs": [{"name": "page2-fail", "conclusion": "FAILURE"}]},
+        ]
+        status_pages = [
+            {"statuses": [{"context": "s1-ok", "state": "SUCCESS"}]},
+            {"statuses": [{"context": "s2-err", "state": "ERROR"}]},
+        ]
+        self.assertEqual(
+            MOD.extract_main_failures(check_pages, status_pages),
+            {"page2-fail", "s2-err"},
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

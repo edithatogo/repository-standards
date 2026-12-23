@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import sys
 from collections import defaultdict
 from typing import Any
 
@@ -61,6 +62,27 @@ def find_shared_blockers(
     return blockers
 
 
+def extract_main_failures(
+    check_run_pages: list[dict[str, Any]],
+    status_pages: list[dict[str, Any]],
+) -> set[str]:
+    """Aggregate failing check-run and commit-status names across paginated responses."""
+    failed: set[str] = set()
+    for page in check_run_pages:
+        for run in page.get("check_runs", []):
+            if str(run.get("conclusion") or "").upper() in FAILURE_CONCLUSIONS:
+                name = str(run.get("name") or "").strip()
+                if name:
+                    failed.add(name)
+    for page in status_pages:
+        for st in page.get("statuses", []):
+            if str(st.get("state") or "").upper() in FAILURE_CONCLUSIONS:
+                name = str(st.get("context") or "").strip()
+                if name:
+                    failed.add(name)
+    return failed
+
+
 def _gh_json(args: list[str]) -> Any:
     proc = subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
     if proc.returncode != 0:
@@ -68,7 +90,12 @@ def _gh_json(args: list[str]) -> Any:
     return json.loads(proc.stdout)
 
 
-def fetch_open_prs(repo: str, limit: int = 50) -> list[dict[str, Any]]:
+def _gh_pages(endpoint: str) -> list[dict[str, Any]]:
+    data = _gh_json(["api", "--paginate", "--slurp", endpoint])
+    return data if isinstance(data, list) else [data]
+
+
+def fetch_open_prs(repo: str, limit: int = 200) -> list[dict[str, Any]]:
     return _gh_json(
         [
             "pr",
@@ -89,17 +116,11 @@ def fetch_main_failures(repo: str, branch: str | None = None) -> set[str]:
     if not branch:
         meta = _gh_json(["api", f"repos/{repo}", "--jq", "{default_branch}"])
         branch = str(meta["default_branch"])
-    data = _gh_json(["api", f"repos/{repo}/commits/{branch}/check-runs?per_page=100"])
-    failed = {
-        str(run["name"]).strip()
-        for run in data.get("check_runs", [])
-        if str(run.get("conclusion") or "").upper() in FAILURE_CONCLUSIONS
-    }
-    status = _gh_json(["api", f"repos/{repo}/commits/{branch}/status"])
-    for st in status.get("statuses", []):
-        if str(st.get("state") or "").upper() in FAILURE_CONCLUSIONS:
-            failed.add(str(st["context"]).strip())
-    return failed
+    check_run_pages = _gh_pages(
+        f"repos/{repo}/commits/{branch}/check-runs?per_page=100"
+    )
+    status_pages = _gh_pages(f"repos/{repo}/commits/{branch}/status?per_page=100")
+    return extract_main_failures(check_run_pages, status_pages)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -108,23 +129,39 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--min-prs", type=int, default=2, help="Minimum non-draft PRs sharing a failure"
     )
+    parser.add_argument(
+        "--limit", type=int, default=200, help="Maximum number of open PRs to fetch"
+    )
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args(argv)
 
-    prs = fetch_open_prs(args.repo)
+    prs = fetch_open_prs(args.repo, limit=args.limit)
+    truncated = len(prs) >= args.limit
     main_failures = fetch_main_failures(args.repo)
     blockers = find_shared_blockers(prs, main_failures, min_prs=args.min_prs)
 
     if args.json:
-        print(json.dumps({"repo": args.repo, "blockers": blockers}, indent=2))
-    elif not blockers:
-        print(f"{args.repo}: no shared CI blockers found across {len(prs)} open PRs.")
+        payload: dict[str, Any] = {"repo": args.repo, "blockers": blockers}
+        if truncated:
+            payload["truncated"] = True
+            payload["limit"] = args.limit
+        print(json.dumps(payload, indent=2))
     else:
-        print(f"{args.repo}: {len(blockers)} shared CI blocker(s):")
-        for item in blockers:
-            pr_list = ", ".join(f"#{n}" for n in item["prs"])
-            tag = " [on default branch]" if item["on_main"] else ""
-            print(f"  - {item['check']}{tag}: {pr_list}")
+        if truncated:
+            print(
+                f"Warning: fetched {len(prs)} open PRs (hit --limit {args.limit}); results may be truncated.",
+                file=sys.stderr,
+            )
+        if not blockers:
+            print(
+                f"{args.repo}: no shared CI blockers found across {len(prs)} open PRs."
+            )
+        else:
+            print(f"{args.repo}: {len(blockers)} shared CI blocker(s):")
+            for item in blockers:
+                pr_list = ", ".join(f"#{n}" for n in item["prs"])
+                tag = " [on default branch]" if item["on_main"] else ""
+                print(f"  - {item['check']}{tag}: {pr_list}")
     return 0
 
 
