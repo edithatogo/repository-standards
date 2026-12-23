@@ -2,11 +2,11 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-12-23T13:25:00Z",
+  "reviewed_at_utc": "2026-12-23T13:35:00Z",
   "method": "native-npm-candidate-source-metadata-and-advisory-review",
   "review_scope": {
     "npm": "Updated promptfoo overrides to @hono/node-server 2.1.11 / hono 4.13.28 (GHSA-fchq-xxfc-3c5m fix).",
-    "python": "Updated transformers 5.22.2 -> 5.27.1 (GHSA-p9cj-vqc4-6qf6 fix) with kernels 0.19.3 and tomlkit 0.15.3."
+    "python": "Updated transformers 5.22.2 -> 5.27.1 (GHSA-p9cj-vqc4-6qf6 fix) with kernels 0.19.3, tomlkit 0.15.3, and gliner 0.2.30+transformers527 (upstream GLiNER PR #423 metadata bound)."
   },
   "previous_review": {
     "policy_commit": "bfa46dff18c0e182e735c199c571f60e6f279087",
@@ -19,9 +19,9 @@
   },
   "locked_inputs": {
     "security/offline-ai/provision/requirements.extra.lock": {
-      "bytes": 11290,
-      "sha256": "62e6b8857754727c25d1d8221c5d12b50a3794d62c1075c8c4b32a893699e824",
-      "git_blob_sha": "8d2fc908271c218483af2974c15e0ed8fb4cfa75"
+      "bytes": 15240,
+      "sha256": "7b7d71fd0f5863f91c4114e728d40b1a6f3becb15f7dd663deece7ac82ba1fb8",
+      "git_blob_sha": "617732e26a0a637ce8d0e586bdebc7845232d514"
     },
     "security/offline-ai/provision/promptfoo/package.json": {
       "bytes": 398,

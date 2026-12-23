@@ -22,6 +22,16 @@ dependencies = ["numpy (>=1.19.0,<2.5.0)", "preshed (<3.0.14)"]
 '''
 
 
+GLINER_PROJECT = '''[tool.setuptools.dynamic]
+version = {attr = "gliner.__version__"}
+
+[project]
+name = "gliner"
+dynamic = ["version"]
+dependencies = ["transformers>=4.51.3,<5.23.0"]
+'''
+
+
 class PrivacyWheelBuildTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="privacy-wheel-metadata-")
@@ -31,7 +41,7 @@ class PrivacyWheelBuildTests(unittest.TestCase):
     def source(self, name, directory=None):
         source = (directory or self.root) / name
         source.mkdir()
-        (source / "pyproject.toml").write_text(PROJECT)
+        (source / "pyproject.toml").write_text(GLINER_PROJECT if name.startswith("gliner-") else PROJECT)
         return source
 
     def metadata(self, source):
@@ -90,7 +100,7 @@ class PrivacyWheelBuildTests(unittest.TestCase):
                 mock.patch.object(BUILDER, "verify_presidio_notice") as verify, \
                 mock.patch.object(BUILDER.subprocess, "run", side_effect=build_command) as run:
             BUILDER.build(destination)
-        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_count, 4)
         self.assertEqual(verify.call_count, 2)
         self.assertEqual(len(metadata), 2)
         self.assertTrue(all(item["version"] == "2.2.366+python315.3" for item in metadata))

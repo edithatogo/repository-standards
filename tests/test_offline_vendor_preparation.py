@@ -139,7 +139,8 @@ class VendorPreparationTests(unittest.TestCase):
         directory.mkdir()
         names = ("presidio_analyzer-2.2.366+python315.3-py3-none-any.whl",
                  "presidio_anonymizer-2.2.366+python315.3-py3-none-any.whl",
-                 "pyyaml-6.0.3-py3-none-any.whl")
+                 "pyyaml-6.0.3-py3-none-any.whl",
+                 "gliner-0.2.30+transformers527-py3-none-any.whl")
         for name in names:
             (directory / name).write_bytes(b"synthetic built wheel")
         (directory / ".gitignore").write_bytes(b"*")
@@ -152,7 +153,7 @@ class VendorPreparationTests(unittest.TestCase):
         pins = PREP.stage_privacy_wheels(built, wheels)
         self.assertEqual({path.name for path in wheels.iterdir()}, set(names))
         self.assertEqual((built / ".gitignore").read_bytes(), b"*")
-        self.assertEqual(set(pins), {"presidio-analyzer", "presidio-anonymizer", "pyyaml"})
+        self.assertEqual(set(pins), {"presidio-analyzer", "presidio-anonymizer", "pyyaml", "gliner"})
         for name in names:
             self.assertEqual((wheels / name).read_bytes(), (built / name).read_bytes())
             self.assertEqual((wheels / name).stat().st_nlink, 1)

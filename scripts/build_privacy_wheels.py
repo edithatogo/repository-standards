@@ -36,7 +36,16 @@ SOURCES = {
         "05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2",
         "d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f",
     ),
+    "gliner-0.2.30": (
+        "03/3a/8b035ee9be6351a565690376851d01293c1327f0b6c00a537c9646a54585",
+        "836374222a1e27ae044b3fd07e12f52cb327e1a268de092371a4190a90ee6bf5",
+    ),
 }
+GLINER_CHANGES = (
+    ('"transformers>=4.51.3,<5.23.0"', '"transformers>=4.51.3,<5.28.0"'),
+    ('dynamic = ["version"]', 'version = "0.2.30+transformers527"'),
+    ('[tool.setuptools.dynamic]\nversion = {attr = "gliner.__version__"}\n', ""),
+)
 PRESIDIO_CHANGES = (
     ('version = "2.2.366"', 'version = "2.2.366+python315.3"'),
     ('requires-python = ">=3.11,<3.15"', 'requires-python = "==3.15.3"'),
@@ -84,6 +93,17 @@ def patch_presidio(source: Path) -> None:
     project.write_text(content, encoding="utf-8")
 
 
+def patch_gliner(source: Path) -> None:
+    """Apply upstream GLiNER PR #423 bound without importing torch at build time."""
+    project = source / "pyproject.toml"
+    content = project.read_text(encoding="utf-8")
+    for before, after in GLINER_CHANGES:
+        if content.count(before) != 1:
+            raise ValueError(f"Unexpected upstream metadata: {source.name}")
+        content = content.replace(before, after, 1)
+    project.write_text(content, encoding="utf-8")
+
+
 def verify_presidio_notice(wheel: Path) -> None:
     """Require the exact upstream MIT notice in every rebuilt Presidio wheel."""
     with ZipFile(wheel) as archive:
@@ -125,6 +145,8 @@ def build(destination: Path) -> None:
             source = verified_source(name, root)
             if name.startswith("presidio_"):
                 patch_presidio(source)
+            elif name.startswith("gliner-"):
+                patch_gliner(source)
             subprocess.run(
                 [
                     uv,

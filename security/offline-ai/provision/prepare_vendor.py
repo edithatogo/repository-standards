@@ -359,7 +359,8 @@ def stage_privacy_wheels(built_directory, wheels):
     if not stat.S_ISDIR(built_directory.lstat().st_mode):
         raise PreparationError("built-wheel-inventory")
     expected = {"presidio_analyzer": "2.2.366+python315.3",
-                "presidio_anonymizer": "2.2.366+python315.3", "pyyaml": "6.0.3"}
+                "presidio_anonymizer": "2.2.366+python315.3", "pyyaml": "6.0.3",
+                "gliner": "0.2.30+transformers527"}
     built = []
     for path in sorted(built_directory.iterdir()):
         info = path.lstat()
