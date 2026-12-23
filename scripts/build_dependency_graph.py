@@ -466,12 +466,13 @@ def extract_third_party_variations(
                 if not isinstance(dep, dict):
                     continue
                 dep_repo = ((dep.get("repository") or {}).get("nameWithOwner") or "").strip()
-                if dep_repo.lower().startswith(f"{OWNER.lower()}/"):
+                owner_prefix = f"{OWNER.lower()}/"
+                if dep_repo.lower().startswith(owner_prefix):
                     continue
                 name = str(dep.get("packageName") or "").strip()
                 req = str(dep.get("requirements") or "").strip()
                 mgr = str(dep.get("packageManager") or "UNKNOWN").strip()
-                if not name or not req:
+                if not name or not req or name.lower().startswith(owner_prefix):
                     continue
                 by_pkg.setdefault((mgr, name), {}).setdefault(req, set()).add(repo_full)
     variations: list[dict[str, Any]] = []
