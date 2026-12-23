@@ -389,8 +389,8 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
         f'{alias}: object(expression:"HEAD:{path}") {{ __typename }}'
         for alias, path in DEPENDABOT_CONFIG_FILES
     )
-    for i in range(0, len(raw_repos), 10):
-        chunk = raw_repos[i:i + 10]
+    for i in range(0, len(raw_repos), 2):
+        chunk = raw_repos[i:i + 2]
         fields: list[str] = []
         for idx, rinfo in enumerate(chunk):
             name = rinfo["name"]
