@@ -97,6 +97,14 @@ def dep_update_info(pr):
     return (m.group(1).lower(), base_ref, dirs), m.group(2)
 
 
+def _repo_label(owner, repo):
+    return f"{owner}/[private]" if repo.get("private") else f"{owner}/{repo['name']}"
+
+
+def _pr_label(owner, repo, number):
+    return f"{owner}/[private]" if repo.get("private") else f"{owner}/{repo['name']}#{number}"
+
+
 def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=True):
     name = repo["name"]
     if not repo.get("allow_auto_merge"):
@@ -104,7 +112,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
             gh_request(f"{API}/repos/{owner}/{name}", token, method="PATCH", payload={"allow_auto_merge": True})
             stats["auto_merge_enabled_repos"] += 1
         else:
-            print(f"[dry-run] Would enable allow_auto_merge on {owner}/{name}")
+            print(f"[dry-run] Would enable allow_auto_merge on {_repo_label(owner, repo)}")
 
     q = """
     query($owner: String!, $name: String!) {
@@ -188,7 +196,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                     )
                     stats["superseded_closed"] += 1
                 else:
-                    print(f"[dry-run] Would close superseded {owner}/{name}#{old_pr['number']} (replaced by #{newest})")
+                    print(f"[dry-run] Would close superseded {_pr_label(owner, repo, old_pr['number'])}")
 
     for pr in prs:
         num = pr["number"]
@@ -208,7 +216,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                     gh_request(f"{API}/repos/{owner}/{name}/issues/{num}/comments", token, method="POST", payload={"body": cmd})
                     stats["rebases_triggered"] += 1
                 else:
-                    print(f"[dry-run] Would comment '{cmd}' on {owner}/{name}#{num}")
+                    print(f"[dry-run] Would comment '{cmd}' on {_pr_label(owner, repo, num)}")
             continue
 
         # 3. Resolve outdated automated bot review threads
@@ -220,7 +228,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                         gql(token, "mutation($id: ID!) { resolveReviewThread(input: {threadId: $id}) { thread { id } } }", {"id": thread["id"]})
                         stats["threads_resolved"] += 1
                     else:
-                        print(f"[dry-run] Would resolve outdated bot thread on {owner}/{name}#{num}")
+                        print(f"[dry-run] Would resolve outdated bot thread on {_pr_label(owner, repo, num)}")
 
         # 4. Auto-approve trusted/own PRs and enable auto-merge or merge if clean
         default_branch = repo.get("default_branch") or "main"
@@ -294,7 +302,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                 except RuntimeError:
                     pass
         else:
-            print(f"[dry-run] Would evaluate approve/auto-merge/merge for {owner}/{name}#{num} ({pr['mergeStateStatus']})")
+            print(f"[dry-run] Would evaluate approve/auto-merge/merge for {_pr_label(owner, repo, num)} ({pr['mergeStateStatus']})")
 
 
 def rollout_callers(token, owner, repos, apply_mode, stats):
@@ -309,7 +317,7 @@ def rollout_callers(token, owner, repos, apply_mode, stats):
         except RuntimeError:
             pass
         if not apply_mode:
-            print(f"[dry-run] Would open rollout PR for {owner}/{name}")
+            print(f"[dry-run] Would open rollout PR for {_repo_label(owner, repo)}")
             continue
         # Opt-in rollout placeholder: requires contents:write PAT
         stats["rollout_candidates"] += 1
@@ -344,7 +352,10 @@ def main():
         try:
             process_repo(token, owner, repo, apply_mode, stats, skip_private_rebases=skip_private_rebases)
         except Exception as exc:
-            print(f"Warning on {owner}/{repo['name']}: {exc}", file=sys.stderr)
+            if repo.get("private"):
+                print(f"Warning on {_repo_label(owner, repo)}: {type(exc).__name__}", file=sys.stderr)
+            else:
+                print(f"Warning on {_repo_label(owner, repo)}: {exc}", file=sys.stderr)
     if do_rollout:
         rollout_callers(token, owner, repos, apply_mode, stats)
     print("Estate PR Auto-Merge Summary:", json.dumps(stats, indent=2))

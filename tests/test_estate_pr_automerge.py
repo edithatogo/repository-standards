@@ -94,6 +94,24 @@ class EstatePrAutomergeTests(unittest.TestCase):
         self.assertFalse(any(u.endswith("/issues/1/comments") for _, u, _ in calls))
         self.assertTrue(any(u.endswith("/pulls/2/merge") for _, u, _ in calls))
 
+    def test_private_repo_identifiers_are_redacted_in_logs(self):
+        import io
+        from contextlib import redirect_stdout
+
+        buf = io.StringIO()
+        repo = {"name": "secret-project", "private": True, "allow_auto_merge": False, "default_branch": "main"}
+        stats = {
+            "repos": 1, "prs_checked": 0, "auto_merge_enabled_repos": 0,
+            "superseded_closed": 0, "rebases_triggered": 0, "threads_resolved": 0,
+            "approved": 0, "auto_merge_enabled_prs": 0, "merged": 0, "rollout_candidates": 0,
+        }
+        with patch.object(automerge, "gql", return_value={"repository": {"pullRequests": {"nodes": []}}}), \
+                redirect_stdout(buf):
+            automerge.process_repo("tok", "edithatogo", repo, False, stats)
+        out = buf.getvalue()
+        self.assertIn("edithatogo/[private]", out)
+        self.assertNotIn("secret-project", out)
+
 
 if __name__ == "__main__":
     unittest.main()
