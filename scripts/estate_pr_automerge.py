@@ -107,16 +107,13 @@ def _pr_label(owner, repo, number):
 
 def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=True):
     name = repo["name"]
-    if not repo.get("allow_auto_merge"):
-        if apply_mode:
-            gh_request(f"{API}/repos/{owner}/{name}", token, method="PATCH", payload={"allow_auto_merge": True})
-            stats["auto_merge_enabled_repos"] += 1
-        else:
-            print(f"[dry-run] Would enable allow_auto_merge on {_repo_label(owner, repo)}")
+    if repo.get("open_issues_count") == 0:
+        return
 
     q = """
     query($owner: String!, $name: String!) {
       repository(owner: $owner, name: $name) {
+        autoMergeAllowed
         pullRequests(states: OPEN, first: 50, orderBy: {field: CREATED_AT, direction: DESC}) {
           nodes {
             id
@@ -157,9 +154,16 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
       }
     }
     """
-    prs = gql(token, q, {"owner": owner, "name": name})["repository"]["pullRequests"]["nodes"]
+    repo_data = gql(token, q, {"owner": owner, "name": name})["repository"]
+    prs = repo_data["pullRequests"]["nodes"]
     if not prs:
         return
+    if not repo_data.get("autoMergeAllowed"):
+        if apply_mode:
+            gh_request(f"{API}/repos/{owner}/{name}", token, method="PATCH", payload={"allow_auto_merge": True})
+            stats["auto_merge_enabled_repos"] += 1
+        else:
+            print(f"[dry-run] Would enable allow_auto_merge on {_repo_label(owner, repo)}")
 
     # 1. Close superseded dependency PRs (matching dependency, base branch, and manifest directory scope)
     by_dep = {}
@@ -356,6 +360,10 @@ def main():
                 print(f"Warning on {_repo_label(owner, repo)}: {type(exc).__name__}", file=sys.stderr)
             else:
                 print(f"Warning on {_repo_label(owner, repo)}: {exc}", file=sys.stderr)
+            msg = str(exc).lower()
+            if "rate_limited" in msg or "rate limit" in msg:
+                print("Stopping sweep early due to API rate limit.", file=sys.stderr)
+                break
     if do_rollout:
         rollout_callers(token, owner, repos, apply_mode, stats)
     print("Estate PR Auto-Merge Summary:", json.dumps(stats, indent=2))
