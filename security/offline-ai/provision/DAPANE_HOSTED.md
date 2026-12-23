@@ -201,3 +201,7 @@ package. The installed manifest identifies the replacements. The final image
 review checks all four files, the CPython fixes and every Grype finding.
 Ignored, changed or unresolved findings block adoption. A producer rehearsal
 alone cannot establish consumer acceptance.
+
+### December 23, 2026 Wolfi runtime refresh
+
+Refreshed the immutable Dapane image producer to upgrade `glibc-2.44` to `2.44-r39`, `python-3.15` to `3.15.3_git20261218-r0`, `sqlite-libs` to `3.55.0-r0` with an offline-rebuilt `libsqlite3.so.3.55.0` carrying upstream commit `3504ed01978e059f6cdc1610d91e6ce77b59cd2b` (`CVE-2026-152923`, verified by SHA-256 and FTS5 regression probe), `transformers` to `5.27.1` (`GHSA-p9cj-vqc4-6qf6`), and `hono` to `4.13.28` (`GHSA-fchq-xxfc-3c5m`).

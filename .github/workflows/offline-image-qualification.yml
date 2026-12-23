@@ -103,7 +103,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: edithatogo/repository-standards
-          ref: 3ff738d70e32be985b924b47bc56d71f3b8a2d2a
+          ref: 91f97745c1daeff57a3717d4aba7c90521dab0af
           persist-credentials: false
           submodules: false
           path: image-policy
@@ -124,7 +124,7 @@ jobs:
           POLICY_ROOT: ${{ github.workspace }}/image-policy
         run: |
           set -euo pipefail
-          test "$(git --no-replace-objects -C "$POLICY_ROOT" rev-parse HEAD)" = 3ff738d70e32be985b924b47bc56d71f3b8a2d2a
+          test "$(git --no-replace-objects -C "$POLICY_ROOT" rev-parse HEAD)" = 91f97745c1daeff57a3717d4aba7c90521dab0af
           bash -n "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh"
           bash "$POLICY_ROOT/security/offline-ai/provision/qualify_hosted.sh" \
             "$POLICY_ROOT" "$RUNNER_TEMP/dapane-offline-runtime" --gitleaks-reviewed-build
