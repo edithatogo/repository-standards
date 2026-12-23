@@ -14,7 +14,7 @@ import stat
 MODEL_FILES = frozenset({"gliner_config.json", "encoder/config.json",
                          "tokenizer_config.json", "tokenizer.json", "model.safetensors"})
 MODEL_ID = "microsoft/mdeberta-v3-base"
-GLINER_VERSION = "0.2.30"
+GLINER_VERSION = "0.2.30+transformers527"
 INVALID_BUNDLE = "Offline model bundle is invalid"
 INVALID_RUNTIME = "Offline model runtime is unavailable"
 

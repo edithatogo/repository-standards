@@ -57,7 +57,7 @@ class ContainerControlTests(unittest.TestCase):
             context = patch.object(CONTROL.os, target, return_value=value)
             context.start()
             self.addCleanup(context.stop)
-        context = patch.object(CONTROL.sys, "version_info", (3, 15, 2))
+        context = patch.object(CONTROL.sys, "version_info", (3, 15, 3))
         context.start()
         self.addCleanup(context.stop)
         context = patch.object(CONTROL.shutil, "which", return_value="/verified/tool")
