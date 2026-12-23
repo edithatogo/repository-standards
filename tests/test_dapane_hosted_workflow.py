@@ -15,7 +15,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/reusable-ai-sec-dapane.yml"
-PRODUCER = "f01f2c5b3bdab2b72b9e7e61e5c70bea6e3d6f3b"
+PRODUCER = "5c1e1958f9d77e73982a88959e8de726b40c0460"
 CONSUMER_POLICY = "d71c7e8614a6e570b4970600a8a65307958d4d9b"
 RCAGENT_POLICY = "b5a12d0e53467b553d813e224a0b14ef080d9327"
 IMAGE = "localhost/offline-ai-security@sha256:" + "a" * 64
