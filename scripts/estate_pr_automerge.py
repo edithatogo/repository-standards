@@ -53,17 +53,29 @@ def gql(token, query, variables=None):
     return res["data"]
 
 
-def list_public_repos(token, owner):
+def list_repos(token, owner, *, include_private=False):
     repos, page = [], 1
     while True:
-        batch = gh_request(f"{API}/users/{owner}/repos?type=public&per_page=100&page={page}&sort=full_name", token)
+        if include_private:
+            url = f"{API}/user/repos?affiliation=owner&per_page=100&page={page}&sort=full_name"
+        else:
+            url = f"{API}/users/{owner}/repos?type=public&per_page=100&page={page}&sort=full_name"
+        batch = gh_request(url, token)
         if not batch:
             break
-        repos.extend(r for r in batch if not r.get("archived") and not r.get("disabled"))
+        repos.extend(
+            r for r in batch
+            if (r.get("owner") or {}).get("login", owner).lower() == owner.lower()
+            and not r.get("archived") and not r.get("disabled")
+        )
         if len(batch) < 100:
             break
         page += 1
     return repos
+
+
+def list_public_repos(token, owner):
+    return list_repos(token, owner, include_private=False)
 
 
 def dep_update_info(pr):
@@ -85,7 +97,7 @@ def dep_update_info(pr):
     return (m.group(1).lower(), base_ref, dirs), m.group(2)
 
 
-def process_repo(token, owner, repo, apply_mode, stats):
+def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=True):
     name = repo["name"]
     if not repo.get("allow_auto_merge"):
         if apply_mode:
@@ -187,6 +199,8 @@ def process_repo(token, owner, repo, apply_mode, stats):
 
         # 2. Trigger @dependabot rebase / recreate on conflicting dependency PRs
         if pr["mergeable"] == "CONFLICTING" and author in {"dependabot[bot]", "app/dependabot", "dependabot"}:
+            if repo.get("private") and skip_private_rebases:
+                continue
             last_comment = (pr["comments"]["nodes"][-1]["body"] if pr["comments"]["nodes"] else "").strip()
             cmd = "@dependabot recreate" if last_comment == "@dependabot rebase" else "@dependabot rebase"
             if last_comment != cmd:
@@ -309,10 +323,12 @@ def main():
     owner = os.environ.get("PR_OWNER", "edithatogo")
     apply_mode = os.environ.get("APPLY_MODE", "false").lower() == "true"
     do_rollout = os.environ.get("ROLLOUT_CALLERS", "false").lower() == "true"
+    include_private = os.environ.get("INCLUDE_PRIVATE", "false").lower() == "true"
+    skip_private_rebases = os.environ.get("SKIP_PRIVATE_REBASES", "true").lower() != "false"
     repo_limit = int(os.environ.get("REPO_LIMIT", "0") or "0")
     run_number = int(os.environ.get("RUN_NUMBER", "0") or "0")
 
-    repos = list_public_repos(token, owner)
+    repos = list_repos(token, owner, include_private=include_private)
     if repos:
         offset = run_number % len(repos)
         repos = repos[offset:] + repos[:offset]
@@ -326,7 +342,7 @@ def main():
     }
     for repo in repos:
         try:
-            process_repo(token, owner, repo, apply_mode, stats)
+            process_repo(token, owner, repo, apply_mode, stats, skip_private_rebases=skip_private_rebases)
         except Exception as exc:
             print(f"Warning on {owner}/{repo['name']}: {exc}", file=sys.stderr)
     if do_rollout:
