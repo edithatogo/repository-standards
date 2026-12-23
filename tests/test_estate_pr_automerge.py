@@ -13,7 +13,7 @@ def _empty_stats(repos=1):
     return {
         "repos": repos, "prs_checked": 0, "auto_merge_enabled_repos": 0,
         "superseded_closed": 0, "rebases_triggered": 0, "threads_resolved": 0,
-        "approved": 0, "auto_merge_enabled_prs": 0, "merged": 0, "rollout_candidates": 0,
+        "approved": 0, "auto_merge_enabled_prs": 0, "branches_updated": 0, "merged": 0, "rollout_candidates": 0,
     }
 
 
@@ -116,7 +116,7 @@ class EstatePrAutomergeTests(unittest.TestCase):
     def test_rate_limit_stops_sweep_without_leaking_private_name(self):
         seen = []
 
-        def fake_process(token, owner, repo, apply_mode, stats, skip_private_rebases=True):
+        def fake_process(token, owner, repo, apply_mode, stats, skip_private_rebases=True, update_behind=False):
             seen.append(repo["name"])
             raise RuntimeError("GraphQL errors: [{'type': 'RATE_LIMITED', 'message': 'API rate limit exceeded'}]")
 
@@ -134,6 +134,75 @@ class EstatePrAutomergeTests(unittest.TestCase):
         self.assertIn("edithatogo/[private]", err.getvalue())
         self.assertNotIn("secret-1", err.getvalue())
         self.assertIn("rate limit", err.getvalue().lower())
+
+    def test_trusted_bot_pr_merges_when_base_ref_oid_lags_main_tip(self):
+        pr = _pr_node(7, "renovate[bot]", mergeable="MERGEABLE", merge_state="CLEAN")
+        pr["baseRefOid"] = "b" * 40
+        pr["baseRef"]["target"]["oid"] = "c" * 40
+        calls = []
+
+        def fake_req(url, token, method="GET", payload=None):
+            calls.append((method, url, payload))
+            return {}
+
+        stats = _empty_stats()
+        repo = {"name": "lag-repo", "private": False, "open_issues_count": 1, "default_branch": "main"}
+        with patch.object(automerge, "gh_request", side_effect=fake_req), \
+                patch.object(automerge, "gql", return_value={"repository": {"autoMergeAllowed": True, "pullRequests": {"nodes": [pr]}}}):
+            automerge.process_repo("tok", "edithatogo", repo, True, stats)
+        self.assertEqual(stats["merged"], 1)
+        self.assertTrue(any(m == "PUT" and u.endswith("/pulls/7/merge") for m, u, _ in calls))
+
+    def test_behind_pr_updates_branch_when_enabled(self):
+        pr = _pr_node(2, "renovate[bot]", mergeable="MERGEABLE", merge_state="BEHIND")
+        pr["baseRefOid"] = "b" * 40
+        pr["baseRef"]["target"]["oid"] = "c" * 40
+        calls = []
+
+        def fake_req(url, token, method="GET", payload=None):
+            calls.append((method, url, payload))
+            return {}
+
+        stats = _empty_stats()
+        repo = {"name": "behind-repo", "private": False, "open_issues_count": 1, "default_branch": "main"}
+        with patch.object(automerge, "gh_request", side_effect=fake_req), \
+                patch.object(automerge, "gql", return_value={"repository": {"autoMergeAllowed": True, "pullRequests": {"nodes": [pr]}}}):
+            automerge.process_repo("tok", "edithatogo", repo, True, stats, update_behind=True)
+        self.assertEqual(stats["branches_updated"], 1)
+        self.assertEqual(stats["merged"], 0)
+        self.assertTrue(any(m == "PUT" and u.endswith("/pulls/2/update-branch") and p == {"expected_head_sha": "a" * 40} for m, u, p in calls))
+        self.assertFalse(any(u.endswith("/pulls/2/merge") for _, u, _ in calls))
+
+        # Private repo with skip_private_rebases=True must NOT call update-branch.
+        priv_calls = []
+        priv_stats = _empty_stats()
+        priv_repo = {"name": "priv-behind", "private": True, "open_issues_count": 1, "default_branch": "main"}
+        with patch.object(automerge, "gh_request", side_effect=lambda u, t, method="GET", payload=None: priv_calls.append((method, u)) or {}), \
+                patch.object(automerge, "gql", return_value={"repository": {"autoMergeAllowed": True, "pullRequests": {"nodes": [pr]}}}):
+            automerge.process_repo("tok", "edithatogo", priv_repo, True, priv_stats, skip_private_rebases=True, update_behind=True)
+        self.assertEqual(priv_stats["branches_updated"], 0)
+        self.assertFalse(any(u.endswith("/update-branch") for _, u in priv_calls))
+
+    def test_gh_request_retries_once_on_http_502(self):
+        import urllib.error
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+            def read(self):
+                return b'{"ok": true}'
+
+        err = urllib.error.HTTPError("https://api.github.com/graphql", 502, "Bad Gateway", {}, io.BytesIO(b"<html>502</html>"))
+        with patch.object(automerge.urllib.request, "urlopen", side_effect=[err, FakeResp()]) as mock_open, \
+                patch.object(automerge.time, "sleep") as mock_sleep:
+            res = automerge.gh_request("https://api.github.com/graphql", "tok", method="POST", payload={"query": "{}"})
+        self.assertEqual(res, {"ok": True})
+        self.assertEqual(mock_open.call_count, 2)
+        mock_sleep.assert_called_once_with(2)
 
 
 if __name__ == "__main__":
