@@ -356,6 +356,7 @@ class DependencyGraphTests(unittest.TestCase):
                                 {"packageName": "pypdf", "packageManager": "PIP", "requirements": ">= 6,< 7", "repository": {"nameWithOwner": "py-pdf/pypdf"}},
                                 {"packageName": "single-repo-only", "packageManager": "PIP", "requirements": "== 1.0", "repository": None},
                                 {"packageName": "single-repo-only", "packageManager": "PIP", "requirements": "== 2.0", "repository": None},
+                                {"packageName": "edithatogo/beta", "packageManager": "ACTIONS", "requirements": "v1", "repository": None},
                                 {"packageName": "aligned", "packageManager": "PIP", "requirements": "== 1.0", "repository": None},
                                 {"packageName": "internal-pkg", "packageManager": "PIP", "requirements": "== 0.1", "repository": {"nameWithOwner": "edithatogo/beta"}},
                             ],
@@ -379,6 +380,7 @@ class DependencyGraphTests(unittest.TestCase):
                             "pageInfo": {"hasNextPage": False, "endCursor": None},
                             "nodes": [
                                 {"packageName": "pypdf", "packageManager": "PIP", "requirements": ">= 7,< 8", "repository": {"nameWithOwner": "py-pdf/pypdf"}},
+                                {"packageName": "edithatogo/beta", "packageManager": "ACTIONS", "requirements": "v2", "repository": None},
                                 {"packageName": "aligned", "packageManager": "PIP", "requirements": "== 1.0", "repository": None},
                             ],
                         },
