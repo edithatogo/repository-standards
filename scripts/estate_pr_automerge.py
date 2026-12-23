@@ -309,7 +309,12 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
                     stats["auto_merge_enabled_prs"] += 1
                 except RuntimeError:
                     pass
-            if update_behind and pr["mergeable"] == "MERGEABLE" and pr["mergeStateStatus"] == "BEHIND":
+            if (
+                update_behind
+                and not (repo.get("private") and skip_private_rebases)
+                and pr["mergeable"] == "MERGEABLE"
+                and pr["mergeStateStatus"] == "BEHIND"
+            ):
                 try:
                     gh_request(
                         f"{API}/repos/{owner}/{name}/pulls/{num}/update-branch",

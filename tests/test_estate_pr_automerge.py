@@ -173,6 +173,16 @@ class EstatePrAutomergeTests(unittest.TestCase):
         self.assertTrue(any(m == "PUT" and u.endswith("/pulls/2/update-branch") and p == {"expected_head_sha": "a" * 40} for m, u, p in calls))
         self.assertFalse(any(u.endswith("/pulls/2/merge") for _, u, _ in calls))
 
+        # Private repo with skip_private_rebases=True must NOT call update-branch.
+        priv_calls = []
+        priv_stats = _empty_stats()
+        priv_repo = {"name": "priv-behind", "private": True, "open_issues_count": 1, "default_branch": "main"}
+        with patch.object(automerge, "gh_request", side_effect=lambda u, t, method="GET", payload=None: priv_calls.append((method, u)) or {}), \
+                patch.object(automerge, "gql", return_value={"repository": {"autoMergeAllowed": True, "pullRequests": {"nodes": [pr]}}}):
+            automerge.process_repo("tok", "edithatogo", priv_repo, True, priv_stats, skip_private_rebases=True, update_behind=True)
+        self.assertEqual(priv_stats["branches_updated"], 0)
+        self.assertFalse(any(u.endswith("/update-branch") for _, u in priv_calls))
+
     def test_gh_request_retries_once_on_http_502(self):
         import urllib.error
 
