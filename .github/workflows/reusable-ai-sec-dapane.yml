@@ -39,7 +39,7 @@ jobs:
           test "$VERIFY_MODEL" = true
           case "$GITHUB_REPOSITORY" in
             edithatogo/dapane)
-              consumer_policy=d71c7e8614a6e570b4970600a8a65307958d4d9b
+              consumer_policy=d34118ac173ee99590407c6a31196b3c782ccb8b
               evidence_prefix=dapane
               ;;
             edithatogo/rcagent)
@@ -273,7 +273,7 @@ jobs:
           evidence = Path(os.environ["RUNNER_TEMP"]) / "offline-runtime/evidence"
           producer = "91f97745c1daeff57a3717d4aba7c90521dab0af"
           profiles = {
-              "edithatogo/dapane": ("d71c7e8614a6e570b4970600a8a65307958d4d9b", "dapane"),
+              "edithatogo/dapane": ("d34118ac173ee99590407c6a31196b3c782ccb8b", "dapane"),
               "edithatogo/rcagent": ("b5a12d0e53467b553d813e224a0b14ef080d9327", "rcagent"),
           }
           repository = os.environ["GITHUB_REPOSITORY"]
