@@ -3,7 +3,9 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "find_shared_ci_blockers.py"
+MODULE_PATH = (
+    Path(__file__).resolve().parents[1] / "scripts" / "find_shared_ci_blockers.py"
+)
 SPEC = importlib.util.spec_from_file_location("find_shared_ci_blockers", MODULE_PATH)
 assert SPEC and SPEC.loader
 MOD = importlib.util.module_from_spec(SPEC)
@@ -47,7 +49,9 @@ def test_includes_single_pr_when_also_failing_on_main() -> None:
         {
             "number": 10,
             "isDraft": False,
-            "statusCheckRollup": [{"name": "pdf_bytes (advisory)", "conclusion": "FAILURE"}],
+            "statusCheckRollup": [
+                {"name": "pdf_bytes (advisory)", "conclusion": "FAILURE"}
+            ],
         },
         {
             "number": 11,
@@ -56,5 +60,7 @@ def test_includes_single_pr_when_also_failing_on_main() -> None:
         },
     ]
 
-    result = MOD.find_shared_blockers(prs, main_failures={"pdf_bytes (advisory)"}, min_prs=2)
+    result = MOD.find_shared_blockers(
+        prs, main_failures={"pdf_bytes (advisory)"}, min_prs=2
+    )
     assert result == [{"check": "pdf_bytes (advisory)", "prs": [10], "on_main": True}]

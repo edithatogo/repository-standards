@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Find CI check names failing across multiple open PRs or the default branch.
 
 Stdlib-only helper that uses ``gh`` to detect shared base-branch blockers so one
@@ -10,11 +9,12 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
-import sys
 from collections import defaultdict
 from typing import Any
 
-FAILURE_CONCLUSIONS = frozenset({"FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"})
+FAILURE_CONCLUSIONS = frozenset(
+    {"FAILURE", "ERROR", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
+)
 
 
 def _check_name(ctx: dict[str, Any]) -> str:
@@ -55,7 +55,9 @@ def find_shared_blockers(
         if len(pr_nums) >= min_prs or (on_main and pr_nums):
             blockers.append({"check": name, "prs": pr_nums, "on_main": on_main})
 
-    blockers.sort(key=lambda item: (-int(item["on_main"]), -len(item["prs"]), item["check"]))
+    blockers.sort(
+        key=lambda item: (-int(item["on_main"]), -len(item["prs"]), item["check"])
+    )
     return blockers
 
 
@@ -67,10 +69,20 @@ def _gh_json(args: list[str]) -> Any:
 
 
 def fetch_open_prs(repo: str, limit: int = 50) -> list[dict[str, Any]]:
-    return _gh_json([
-        "pr", "list", "-R", repo, "--state", "open", "--limit", str(limit),
-        "--json", "number,title,isDraft,statusCheckRollup",
-    ])
+    return _gh_json(
+        [
+            "pr",
+            "list",
+            "-R",
+            repo,
+            "--state",
+            "open",
+            "--limit",
+            str(limit),
+            "--json",
+            "number,title,isDraft,statusCheckRollup",
+        ]
+    )
 
 
 def fetch_main_failures(repo: str, branch: str | None = None) -> set[str]:
@@ -93,7 +105,9 @@ def fetch_main_failures(repo: str, branch: str | None = None) -> set[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("repo", help="GitHub repository in owner/name form")
-    parser.add_argument("--min-prs", type=int, default=2, help="Minimum non-draft PRs sharing a failure")
+    parser.add_argument(
+        "--min-prs", type=int, default=2, help="Minimum non-draft PRs sharing a failure"
+    )
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
     args = parser.parse_args(argv)
 
