@@ -337,5 +337,77 @@ class DependencyGraphTests(unittest.TestCase):
         self.assertIn("incomplete_dependency_graph", {d["issue"] for d in graph["unannotated_drift"]})
 
 
+    def test_extract_third_party_variations_groups_graphql_requirements(self) -> None:
+        standards = {"schema_version": 1, "standards": {}, "variations": []}
+        alpha = {
+            "name": "alpha",
+            "visibility": "PUBLIC",
+            "defaultBranchRef": {"name": "main"},
+            "dependencyGraphManifests": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                "nodes": [
+                    {
+                        "filename": "pyproject.toml",
+                        "exceedsMaxSize": False,
+                        "parseable": True,
+                        "dependencies": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {"packageName": "pypdf", "packageManager": "PIP", "requirements": ">= 6,< 7", "repository": {"nameWithOwner": "py-pdf/pypdf"}},
+                                {"packageName": "single-repo-only", "packageManager": "PIP", "requirements": "== 1.0", "repository": None},
+                                {"packageName": "single-repo-only", "packageManager": "PIP", "requirements": "== 2.0", "repository": None},
+                                {"packageName": "edithatogo/beta", "packageManager": "ACTIONS", "requirements": "v1", "repository": None},
+                                {"packageName": "aligned", "packageManager": "PIP", "requirements": "== 1.0", "repository": None},
+                                {"packageName": "internal-pkg", "packageManager": "PIP", "requirements": "== 0.1", "repository": {"nameWithOwner": "edithatogo/beta"}},
+                            ],
+                        },
+                    }
+                ],
+            },
+        }
+        beta = {
+            "name": "beta",
+            "visibility": "PUBLIC",
+            "defaultBranchRef": {"name": "main"},
+            "dependencyGraphManifests": {
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+                "nodes": [
+                    {
+                        "filename": "pyproject.toml",
+                        "exceedsMaxSize": False,
+                        "parseable": True,
+                        "dependencies": {
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {"packageName": "pypdf", "packageManager": "PIP", "requirements": ">= 7,< 8", "repository": {"nameWithOwner": "py-pdf/pypdf"}},
+                                {"packageName": "edithatogo/beta", "packageManager": "ACTIONS", "requirements": "v2", "repository": None},
+                                {"packageName": "aligned", "packageManager": "PIP", "requirements": "== 1.0", "repository": None},
+                            ],
+                        },
+                    }
+                ],
+            },
+        }
+        graph = bdg.build_graph(
+            standards,
+            raw_repos=[{"name": "alpha", "visibility": "PUBLIC"}, {"name": "beta", "visibility": "PUBLIC"}],
+            repo_details=[alpha, beta],
+        )
+        self.assertEqual(graph["summary"]["third_party_variation_count"], 1)
+        self.assertEqual(
+            graph["third_party_version_variations"],
+            [
+                {
+                    "package_manager": "PIP",
+                    "package_name": "pypdf",
+                    "versions": {
+                        ">= 6,< 7": ["edithatogo/alpha"],
+                        ">= 7,< 8": ["edithatogo/beta"],
+                    },
+                }
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

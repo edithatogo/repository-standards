@@ -309,9 +309,9 @@ def _paginate_manifest_deps(repo_name: str, manifest_node: dict[str, Any]) -> No
                     filename
                     exceedsMaxSize
                     parseable
-                    dependencies(first: 100, after: "{cursor}") {{
+                    dependencies(first: 50, after: "{cursor}") {{
                       pageInfo {{ hasNextPage endCursor }}
-                      nodes {{ packageName repository {{ nameWithOwner }} }}
+                      nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
                     }}
                   }}
                 }}
@@ -349,15 +349,15 @@ def _paginate_manifests(repo_name: str, node: dict[str, Any]) -> None:
             f"""
             query {{
               repository(owner:"{OWNER}", name:"{repo_name}") {{
-                dependencyGraphManifests(first: 20, after: "{cursor}") {{
+                dependencyGraphManifests(first: 10, after: "{cursor}") {{
                   pageInfo {{ hasNextPage endCursor }}
                   nodes {{
                     filename
                     exceedsMaxSize
                     parseable
-                    dependencies(first: 100) {{
+                    dependencies(first: 50) {{
                       pageInfo {{ hasNextPage endCursor }}
-                      nodes {{ packageName repository {{ nameWithOwner }} }}
+                      nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
                     }}
                   }}
                 }}
@@ -419,27 +419,75 @@ def _fetch_repo_details(raw_repos: list[dict[str, Any]]) -> dict[str, dict[str, 
                   deny_toml: object(expression:"HEAD:deny.toml") {{ __typename }}
                   biome_json: object(expression:"HEAD:biome.json") {{ __typename }}
                   pre_commit: object(expression:"HEAD:.pre-commit-config.yaml") {{ __typename }}
-                  dependencyGraphManifests(first: 20) {{
+                  dependencyGraphManifests(first: 10) {{
                     pageInfo {{ hasNextPage endCursor }}
                     nodes {{
                       filename
                       exceedsMaxSize
                       parseable
-                      dependencies(first: 100) {{
+                      dependencies(first: 50) {{
                         pageInfo {{ hasNextPage endCursor }}
-                        nodes {{ packageName repository {{ nameWithOwner }} }}
+                        nodes {{ packageName packageManager requirements repository {{ nameWithOwner }} }}
                       }}
                     }}
                   }}
                 }}"""
             )
-        data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=True)
+        try:
+            data = gql("query {\n" + "\n".join(fields) + "\n}", hawkeye=True)
+        except RuntimeError:
+            # Retry one repo at a time and mark unrecoverable repos unavailable.
+            data = {}
+            for idx, (rinfo, field) in enumerate(zip(chunk, fields, strict=True)):
+                try:
+                    single = gql("query {\n" + field + "\n}", hawkeye=True)
+                    data[f"r{idx}"] = single.get(f"r{idx}")
+                except RuntimeError:
+                    data[f"r{idx}"] = None
         for idx, rinfo in enumerate(chunk):
             node = data.get(f"r{idx}")
             if node is not None:
-                _paginate_manifests(rinfo["name"], node)
+                try:
+                    _paginate_manifests(rinfo["name"], node)
+                except RuntimeError:
+                    node = None
             details_by_name[rinfo["name"]] = node
     return details_by_name
+
+
+def extract_third_party_variations(
+    manifests_by_repo: dict[str, list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Return external packages whose GraphQL `requirements` vary across repos."""
+    by_pkg: dict[tuple[str, str], dict[str, set[str]]] = {}
+    for repo_full, manifests in manifests_by_repo.items():
+        for manifest in manifests:
+            for dep in (manifest.get("dependencies") or {}).get("nodes") or []:
+                if not isinstance(dep, dict):
+                    continue
+                dep_repo = ((dep.get("repository") or {}).get("nameWithOwner") or "").strip()
+                owner_prefix = f"{OWNER.lower()}/"
+                if dep_repo.lower().startswith(owner_prefix):
+                    continue
+                name = str(dep.get("packageName") or "").strip()
+                req = str(dep.get("requirements") or "").strip()
+                mgr = str(dep.get("packageManager") or "UNKNOWN").strip()
+                if not name or not req or name.lower().startswith(owner_prefix):
+                    continue
+                by_pkg.setdefault((mgr, name), {}).setdefault(req, set()).add(repo_full)
+    variations: list[dict[str, Any]] = []
+    for (mgr, name), req_map in sorted(by_pkg.items()):
+        distinct_repos = {repo for repos in req_map.values() for repo in repos}
+        if len(req_map) < 2 or len(distinct_repos) < 2:
+            continue
+        variations.append(
+            {
+                "package_manager": mgr,
+                "package_name": name,
+                "versions": {req: sorted(repos) for req, repos in sorted(req_map.items())},
+            }
+        )
+    return variations
 
 
 def build_graph(
@@ -463,6 +511,7 @@ def build_graph(
     annotated_repos = {v["repository"] for v in standards.get("variations", [])}
     repositories_out: list[dict[str, Any]] = []
     all_edges: list[dict[str, str]] = []
+    manifests_by_repo: dict[str, list[dict[str, Any]]] = {}
     unannotated_drift: list[dict[str, str]] = []
     eco_counts: Counter[str] = Counter()
     vis_counts: Counter[str] = Counter()
@@ -564,6 +613,7 @@ def build_graph(
             manifests = []
         else:
             manifests = dgm.get("nodes") or []
+            manifests_by_repo[full] = manifests
             all_edges.extend(extract_manifest_edges(name, manifests, known_names))
             if (
                 (dgm.get("pageInfo") or {}).get("hasNextPage")
@@ -625,6 +675,8 @@ def build_graph(
         "unannotated_drift_count": len(unannotated_drift),
     }
 
+    third_party_variations = extract_third_party_variations(manifests_by_repo)
+    summary["third_party_variation_count"] = len(third_party_variations)
     return {
         "schema_version": 1,
         "owner": OWNER,
@@ -638,6 +690,7 @@ def build_graph(
         ),
         "repositories": repositories_out,
         "edges": edges_out,
+        "third_party_version_variations": third_party_variations,
         "unannotated_drift": sorted(
             unannotated_drift,
             key=lambda d: (d["issue"], d["repository"].lower()),
