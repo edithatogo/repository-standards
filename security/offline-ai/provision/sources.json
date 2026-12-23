@@ -52,7 +52,7 @@
     "security/offline-ai/provision/promptfoo/package.json": "5d03f65f5e52a47228b30ac70c9a3064027b4da99cdc4a515db7a9e4d04b47de",
     "security/offline-ai/provision/requirements.extra.lock": "8dff90e3d0de90b82e4685c505a5e2099487ea42ad0933b5b07cc302c966e302",
     "security/offline-ai/provision/promptfoo/package-lock.json": "352a4ea39c07a7175af98702786d24770f4349077d79f315f8c3d8410e42ec69",
-    "security/offline-ai/provision/dependency-review.json": "8eec79f709c95e5d1818af95eeb1497c97f2705e012bdbf320d5dc24f14de943",
+    "security/offline-ai/provision/dependency-review.json": "99f705f74f467c0829122acfcf1a63106a4b73ab3e98907ca94caabff6a4937d",
     "security/offline-ai/provision/gitleaks_candidate.py": "052d79e8ab69d41e24170add1615e47f3ed8a305a221107903a05ac491fdf420",
     "security/offline-ai/provision/gitleaks-build-sources.json": "6d583b4d640eebccae6ae0d60a6e1c0150a756a1038bf07efd423390024c71e0",
     "security/offline-ai/provision/gitleaks-reviewed/build.json": "5b31253f7f21f7b1ebf8cbb93aac282d77531302f8ee3934d5b914c73687efc8",

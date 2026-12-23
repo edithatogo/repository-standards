@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "offline-upstream-dependency-review",
   "status": "reviewed-for-preparation",
-  "reviewed_at_utc": "2026-12-23T11:15:00+00:00",
+  "reviewed_at_utc": "2026-12-23T11:14:00+00:00",
   "method": "exact-npm-lock-registry-metadata-dry-run-and-audit-review",
   "review_scope": {
     "npm": "One changed release (hono 4.13.18 -> 4.13.28) compared with previous reviewed lock. Registry metadata/integrity, script-disabled dry-run and npm audit verified locally; candidate_evidence and target_runtime_evidence remain historical from run 47708129437.",
@@ -36,10 +36,10 @@
   },
   "source_pull_requests": [
     {
-      "pr": 378,
-      "base_sha": "37f86d58e02eeaab43f991f985aa01fa1a94b6e9",
-      "head_sha": "e0861d68b4e9ea5ace57dcb1621cad41d27cb4d7",
-      "disposition": "Exact single-release candidate reviewed after receiving #376."
+      "pr": 653,
+      "base_sha": "51e0e66f7c0d21245e1812523ddf4da1328ad043",
+      "head_sha": "921c26e7f58e19bd57093e1e1dc5b3bf3664bd4e",
+      "disposition": "Exact hono 4.13.18 -> 4.13.28 lockfile update reviewed after receiving #652."
     }
   ],
   "python": {
@@ -173,27 +173,25 @@
     "retained_identity_basis": "601 unchanged identities and metadata inherit the previous immutable review; one new registry observation. No repeat registry query for retained releases.",
     "changed_releases_verified": [
       {
-        "name": "cross-spawn",
-        "version": "7.1.2",
-        "previous_version": "7.1.1",
-        "path": "node_modules/cross-spawn",
-        "source": "https://registry.npmjs.org/cross-spawn/7.1.2",
-        "observed_at_utc": "2026-12-06T22:07:50.543497+00:00",
-        "canonical_metadata_sha256": "cef7a5143be74e7ab8deaedd7d694a43feecaca8b65dfebc6b5286c26ec681f1",
-        "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
-        "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
+        "name": "hono",
+        "version": "4.13.28",
+        "previous_version": "4.13.18",
+        "path": "node_modules/hono",
+        "source": "https://registry.npmjs.org/hono/4.13.28",
+        "observed_at_utc": "2026-12-23T11:14:00+00:00",
+        "integrity": "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==",
+        "resolved": "https://registry.npmjs.org/hono/-/hono-4.13.28.tgz",
         "license": "MIT",
         "engines": {
-          "node": ">= 8"
+          "node": ">=16.9.0"
         },
         "verified": true,
         "metadata_fields_matched": [
-          "dependencies",
-          "optionalDependencies",
-          "peerDependencies",
-          "peerDependenciesMeta",
+          "tarball",
+          "integrity",
           "engines",
-          "license"
+          "license",
+          "lifecycle_scripts"
         ]
       }
     ],
@@ -212,7 +210,8 @@
       "locked_inputs_unchanged": true,
       "stdout_sha256": "bfc9177547b9ba546427245128504fff9df4de94d239086000280c4f0d995c9c",
       "stdout_format": "npm text prefix followed by JSON summary",
-      "include_optional": true
+      "include_optional": true,
+      "historical_source_run": 47708129437
     },
     "audit_before": null,
     "audit_before_scope": "No same-run before audit; prior review historical.",
@@ -228,12 +227,13 @@
       "exit_code": 0,
       "stdout_sha256": "66b3aeb409558ba89e2700e01f19002ca31746dbf3a4f6ea8a09cefa737d8f72",
       "locked_inputs_unchanged": true,
-      "source_run": 47708129437
+      "source_run": 47708129437,
+      "historical": true
     },
     "advisory_dispositions": [],
-    "compatibility_review": "Promptfoo stays 0.125.1. Only cross-spawn changed from 7.1.1 to 7.1.2; previous basic-ftp and Hono updates retained. Exact lock dry-run/audit passed on Node 24.22.3/npm 11.19.1, 598 selected Linux packages, no lifecycle scripts or node_modules. Zero reported npm advisories; no claim of exploit-specific tests or actual installation.",
+    "compatibility_review": "Promptfoo stays 0.125.1. Only hono changed from 4.13.18 to 4.13.28; previous cross-spawn, basic-ftp and Hono updates retained. Registry metadata (tarball, integrity, MIT, node >=16.9.0, no lifecycle scripts), local npm ci --ignore-scripts --dry-run (595 packages) and npm --ignore-scripts --package-lock-only audit (0 advisories) passed. Prior ci_dry_run stdout_sha256 and audit_after_evidence remain historical from run 47708129437.",
     "compatibility_sources": [
-      "https://registry.npmjs.org/cross-spawn/7.1.2"
+      "https://registry.npmjs.org/hono/4.13.28"
     ]
   },
   "qualification": {
