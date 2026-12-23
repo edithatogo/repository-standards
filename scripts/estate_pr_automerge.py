@@ -132,7 +132,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
             headRefOid
             autoMergeRequest { enabledAt mergeMethod }
             author { login }
-            labels(first: 20) {
+            labels(first: 50) {
               pageInfo { hasNextPage }
               nodes { name }
             }
@@ -140,7 +140,7 @@ def process_repo(token, owner, repo, apply_mode, stats, *, skip_private_rebases=
               nodes { path }
             }
             comments(last: 3) { nodes { body author { login } } }
-            reviewThreads(first: 20) {
+            reviewThreads(first: 100) {
               pageInfo { hasNextPage }
               nodes {
                 id
